@@ -7,8 +7,14 @@ import { campaignUI } from './campaign/interface.js'
 import * as T from '../vendor/three.module.min.js';
 import { villageLife } from './village/daily.js';
 const asset = path => new URL('../assets/'+path,import.meta.url).href
-function reportLoad(detail){document.dispatchEvent(new CustomEvent('island-load',{detail}))}
-reportLoad('Préparation du paysage')
+function reportLoad(detail){
+ document.dispatchEvent(new CustomEvent('island-load',{detail}))
+ // Donner une image à la barre avant chaque étape synchrone coûteuse.
+ if(document.getElementById('prologue')?.classList.contains('paced')){
+  return new Promise(resolve=>setTimeout(resolve,180))
+ }
+}
+await reportLoad('Préparation du paysage')
 async function readAsset(path){
  const r=await fetch(asset(path))
  if(!r.ok)throw Error('Ressource introuvable '+path)
@@ -43,7 +49,7 @@ icons.push(
  '<circle cx="32" cy="10" r="8" fill="#edb64b"/><path d="M1 23Q12 5 38 25L44 33H1" fill="#e1ae60"/><path d="M2 26Q14 33 23 25T44 22V33H2" fill="#4aabb8"/>',
  '<path stroke="#885330" stroke-width="5" d="M23 18V33"/><circle fill="#58883b" cx="23" cy="14" r="14"/><path fill="#e44b2e" d="M12 17a4 4 0 1 0 8 0a4 4 0 1 0-8 0M22 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M25 21a4 4 0 1 0 8 0a4 4 0 1 0-8 0"/>',
  '<path stroke="#5b4235" stroke-width="4" d="M13 18v13m14-13v13"/><ellipse fill="#d2c49c" cx="20" cy="16" rx="17" ry="11"/><circle fill="#fffdf3" cx="14" cy="13" r="9"/><circle fill="#fffdf3" cx="23" cy="11" r="10"/><ellipse fill="#534638" cx="34" cy="16" rx="8" ry="9"/><circle fill="white" cx="36" cy="14" r="2"/>')
-reportLoad('Préparation de la lumière')
+await reportLoad('Préparation de la lumière')
 let ren;
 try{ren=new T.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true})}catch(e){$('label').textContent='WebGL 2 requis · ouvrir dans Chrome avec accélération graphique.';throw e}
 ren.setPixelRatio(min(devicePixelRatio,2));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
@@ -55,7 +61,7 @@ const palette=new Map();
 function rgb(h){if(!palette.has(h))palette.set(h,new T.Color('#'+h));return palette.get(h)}
 function geometry(P,C){let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.computeVertexNormals();return g}
 const lib={};for(const [id,parts] of Object.entries(models)){let p=[],c=[];for(let [h,verts] of parts){p.push(...verts);let col=rgb(h);for(let i=0;i<verts.length;i+=3)c.push(col.r,col.g,col.b)}lib[id]=geometry(p,c)}
-reportLoad('Création des villages')
+await reportLoad('Création des villages')
 const solid=new T.MeshStandardMaterial({vertexColors:true,roughness:1,side:T.DoubleSide});
 let world=new T.Group(),grid=new T.Group(),targets=[],p=[],c=[],instances={},tileList,season;
 scene.add(world,grid);
@@ -3308,7 +3314,6 @@ function pause(){ if(paused&&banks36.length){moveBanks36(true);paint()}mixAt=-1;
  $('again').hidden=paused||!lastTurn||!!ghost||!!campaign?.game?.ended
 }
 $('pause').onclick=()=>{paused=!paused;pause()}
-requestAnimationFrame(animate)
 Object.assign(sea.material.uniforms,{time:grainTime,detail39,vista39,contactMap:{value:shadowField}})
 // Même palette linéaire pour la rivière et sa chute.
 const freshWater42=`
@@ -6023,7 +6028,7 @@ if(campaignRoot){
   document.addEventListener(event,wake,{passive:true})
  $('fit').onclick=()=>{autoFrame=true;fit()}
  $('season').onchange=$('preset').onchange=null
- reportLoad('Premier regard sur l’archipel')
+ await reportLoad('Premier regard sur l’archipel')
  configure34();window.onresize=resize;showMap();pause()
  let lastSize=cv.clientWidth+'/'+cv.clientHeight
  new ResizeObserver(()=>{
@@ -6476,3 +6481,5 @@ function deer38(){
  })
 }
 
+// Démarrer seulement une fois la scène initiale prête.
+requestAnimationFrame(animate)

@@ -179,48 +179,52 @@ nav>*{padding:0}
 #prologue .emblem{position:relative;width:min(94vw,49dvh,430px);margin-bottom:clamp(100px,19vh,166px)}
 .emblem svg{height:auto;width:100%;display:block;overflow:visible}
 #seed,#sapling,#cottage,#canopy g,#skiff{transform-box:fill-box;transform-origin:50% 100%}
-#seed{animation:seed .9s both}
+#seed{animation:seed 1.5s both}
 @keyframes seed{0%{opacity:0;transform:translateY(-202px) rotate(120deg)}40%{opacity:1}72%{transform:translateY(-3px)}100%{transform:scale(.05)}}
-#sapling{animation:sprout .59s .62s both}
+#sapling{animation:sprout 1.07s 1.05s both}
 @keyframes sprout{0%{transform:scale(.02,0)}76%{transform:scale(1,1.05)}100%{transform:scale(1)}}
-#canopy g{animation:sprout .51s var(--wait) both;filter:brightness(var(--tone))}
-#canopy polygon{animation:seasons 3.28s 1.04s both}
+#canopy g{animation:sprout .88s var(--wait) both;filter:brightness(var(--tone))}
+#canopy polygon{animation:seasons 5.65s 1.85s both}
 @keyframes seasons{0%,13%{fill:#ffb1a3}29%,38%{fill:#89bf62}55%,62%{fill:#ef8836}81%,90%{fill:#c7e4f1}100%{fill:#a1c56c}}
-#canopy circle{animation:bloom 2.2s 1s both}
+#canopy circle{animation:bloom 3.86s 1.85s both}
 @keyframes bloom{0%,25%{opacity:1}40%,100%{opacity:0}}
-#cottage{animation:sprout .6s 1.58s both}
+#cottage{animation:sprout 1s 2.9s both}
 #sparks circle{animation:firefly 2.7s ease-in-out infinite alternate}
 @keyframes firefly{to{opacity:.18;transform:translate(1px,-7px)}}
 #skiff{animation:rockBoat 2.6s ease-in-out infinite alternate}
 @keyframes rockBoat{from{transform:translate(-5px,1px) rotate(-4deg)}to{transform:translate(5px,-2px) rotate(3deg)}}
 #ripples{animation:glint 2.3s infinite alternate}
 @keyframes glint{to{opacity:.35;transform:translateX(4px)}}
-.wordmark,#loadCopy{position:absolute;top:104%;left:50%;width:min(90vw,410px);translate:-50% 0}
-.wordmark{animation:studio 4.18s both}
+.wordmark{position:absolute;top:104%;left:50%;width:min(90vw,410px);translate:-50% 0;animation:studio 7.5s both}
 .wordmark b,#loadCopy h2{display:block;font:normal clamp(32px,6dvh,54px)/1.07 Georgia;letter-spacing:-.03em;margin:0}
 .wordmark span{display:block;color:#ffdd91;font:600 12px system-ui;letter-spacing:.28em;margin-top:12px}
-@keyframes studio{0%,27%{opacity:0;transform:translateY(12px)}43%,90%{opacity:1;transform:none}100%{opacity:0}}
-#loadCopy{visibility:hidden}
-#prologue.loading .wordmark{display:none}
-#prologue.loading #loadCopy{visibility:visible}
-#prologue.loading #canopy polygon{animation:seasons 9s infinite}
-#prologue.loading #sapling,#prologue.loading #canopy g,#prologue.loading #cottage{animation:none}
-#prologue.loading #seed,.failed #bootBar{display:none}
-#loadCopy h2{font-size:clamp(27px,4.7dvh,42px)}
-#bootStage{font:600 11px system-ui;letter-spacing:.09em;color:#ffdf9a}
-#bootTip{font:italic 16px/1.35 Georgia;color:#daeee0;margin:13px auto 0;max-width:320px}
-#bootBar{width:65%;height:4px;display:block;margin:17px auto 12px;border:0;border-radius:4px;background:#ffffff25;appearance:none;overflow:hidden;accent-color:#fed387}
+@keyframes studio{0%,24%{opacity:0;transform:translateY(12px)}40%,93%{opacity:1;transform:none}100%{opacity:0}}
+#crossing{display:none;width:min(94vw,60dvh,490px)}
+#crossing svg{height:auto;width:100%;margin:0 auto 2dvh}
+#prologue.loading{background:radial-gradient(ellipse at 50% 40%,#126572,#093846 54%,#041f2d)}
+#prologue.loading .emblem,.failed #bootBar{display:none}
+#prologue.loading #crossing{display:block;animation:landfall .44s ease-out both}
+@keyframes landfall{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+#passage{animation:passage 7s ease-in-out infinite alternate;transform-origin:206px 184px}
+@keyframes passage{0%{transform:translate(-39px,1px) rotate(3deg)}36%{transform:translate(-5px,-3px) rotate(-3deg)}72%{transform:translate(29px,2px) rotate(2deg)}100%{transform:translate(54px,0) rotate(-2deg)}}
+#swell{animation:glint 1.8s infinite alternate}
+#loadCopy h2{font-size:clamp(34px,5.6dvh,52px)}
+#bootStage{font:600 12px system-ui;letter-spacing:.06em;color:#ffdf9a}
+#bootTip{font:italic 16px/1.35 Georgia;color:#daeee0;margin:16px auto 0;max-width:320px;min-height:2.7em}
+#bootBar{width:69%;height:6px;display:block;margin:20px auto 14px;border:0;border-radius:4px;background:#ffffff25;appearance:none;overflow:hidden;accent-color:#fed387}
 #bootBar::-webkit-progress-bar{background:transparent}
-#bootBar::-webkit-progress-value{background:#fed387}
+#bootBar::-webkit-progress-value{background:#fed387;transition:width .25s ease-out}
 #bootBar::-moz-progress-bar{background:#fed387}
 #skipLogo{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));background:#0d383c;color:#fceacc;border:1px solid #d6c48f55;font-size:12px;min-height:44px;border-radius:24px;padding:8px 18px}
-@media(max-height:520px){
- #prologue .emblem{margin:0 auto 34px;display:flex;align-items:center;width:min(90vw,750px)}
- .emblem svg{width:45%;max-height:68dvh}
- .wordmark,#loadCopy{position:static;width:55%;translate:none}
+@media(max-height:520px) and (orientation:landscape){
+ #prologue .emblem,#prologue.loading #crossing{margin:0 auto 38px;display:flex;align-items:center;width:min(92vw,780px)}
+ #prologue.loading .emblem{display:none}
+ .emblem svg,#crossing svg{width:48%;max-height:68dvh;margin:0}
+ .wordmark,#loadCopy{position:static;width:52%;translate:none}
  #bootTip{font-size:13px}
 }
-@media(prefers-reduced-motion:reduce){#prologue *,#prologue{animation:none!important;transition:none!important}#canopy polygon{fill:#96bb72}}
+@media(prefers-reduced-motion:reduce){#prologue *,#prologue{animation:none!important;transition:none!important}}
+
 
 /* Survol de l’île terminée. */
 body.flying main{display:block;position:fixed;inset:0;height:100dvh}

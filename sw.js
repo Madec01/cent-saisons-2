@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='96a87e237062a482'
+const version='542bdba2fe06f991'
 const revisions={
  "assets/audio/sfx/credits.json": "3c7150bb3f0ae4f6cda5fee29f489d94c980f47f18f86c551c64f31d32d351f1",
  "assets/audio/sfx/fauna_arrive.ogg": "54a78a87658ca4088bcb493f2929611945380359f99c7f33930733b9d9cbcada",
@@ -45,14 +45,14 @@ const revisions={
  "assets/icons/icon-192.png": "3c5b6b18aa76dff3ffe2e6cbf431aa6098e723a9bff45d46ddad7f7e583b8710",
  "assets/icons/icon-512.png": "904702c60123bd90fcb8013fdd3adf08a08699d61647d63b45474fd92dac8fcf",
  "assets/models/models.json": "70110757a08702c5a47a0adc28b0151c64247a096b2a5ce0b8a5d5dbb7df25f1",
- "campaign.css": "3416838f1d1ed15d30269e669825db712c2369b02726a5075cc90378470d99ba",
- "index.html": "0ac4ca652696d241282dd5b0db86f556460f8a930da2ca9cd63ea109301a175f",
+ "campaign.css": "c2b2de9695b9dfbdac711470863384cb363e6eba0830c718ace62da70619a458",
+ "index.html": "c7e6e1fcab3ea436ad2e248784edf6e1df34f56366cfec046c21bebb434fcbd5",
  "manifest.webmanifest": "b20cb00995c7b379deeb0f3b2f566526253c630f6117e70dfbddc8dc632bb824",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
  "src/campaign/chapter.js": "867c637fff0db3cda009465144b03ecb66aa5fc4e927dd1552c0dfe3493ca43f",
  "src/campaign/inlets.js": "373152125fc72241a12680a35bbf0e9b8572a296effb1556dce759b75ccea430",
  "src/campaign/interface.js": "8e1feb1ac7d0bb1be0877449aa4a2f6af6a545e50af2a7aaf034ec624c865f65",
- "src/campaign/prologue.js": "18633e36bcffd0688e89de0d31b2898534a56fa0ba8d6b818b809bdce8018601",
+ "src/campaign/prologue.js": "0ba2cecbe6e2ba92136ddd68095a1a39d05e53c65ce2004fbd5473630431dc58",
  "src/campaign/token.js": "55302d819f4b20f6e4024a6dc994f0127b7a98c5cfbcb2205fc7a003678676eb",
  "src/campaign/trails.js": "59d5148c9dd19dbc42bdabff029ad77bfd6ed83fdaac374b70c4a68d48d2c42e",
  "src/campaign/voyage.js": "3ad63cf12a7f2049cae1ba2a6f28e1ca2268038f87356e5e98bff9958c47ea1d",
@@ -87,7 +87,7 @@ const revisions={
  "src/game/water.js": "4887548cfbe1f94f95bbf1be319a22cf199c4d498c9cb55f6b70322fe91f8c8d",
  "src/game/wishes.js": "e90ee65b3dc2f0465725445866cb42bc67eb497c2d96f10e4241d777f494c725",
  "src/install.js": "584a3d40c597515832f9f41400bc8288a8c7ef541a1734adc37d01f42d240f82",
- "src/main.js": "a90720fdf7a654d4d431d066acacaa0d0498e640ab24f07821b02fb2779abe3b",
+ "src/main.js": "0c15985dcbb094d4c6c8b16d421fea4559e41ca9e8d986486fde9657050059c9",
  "src/update.js": "ea2b2074cfbc27df54a1ce8229790f2c4d0e203a070176f6f8a8a92e39500e51",
  "src/village/daily.js": "5286be75afd7dbf1d954a3d56aeab16d071ec8f89f9f968e11b1db88abc2fc92",
  "style.css": "a0860ab27d459f05244b3998ff0a2d3f39d037610b353813b1705fa80ad7a673",

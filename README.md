@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.4
+# Cent Saisons 2 · V4.4.1
 
 **Livre I · Chapitre 1 — Prise en main**
 
@@ -28,7 +28,7 @@ Près de l’eau, les champs deviennent des jardins irrigués. Les maraîchers y
 
 ## Ouverture et survol de fin de partie
 
-L’arbre de MaDeC Games traverse les saisons à l’ouverture. Tu peux passer cette introduction. La barre de chargement suit la préparation du moteur et de la carte.
+L’arbre de MaDeC Games traverse les saisons en 7,5 secondes. Un voilier prend ensuite le relais pendant le chargement du paysage. La barre suit les étapes de préparation du moteur et de la carte. La traversée reste visible au moins 3,2 secondes en lecture normale. **Passer l’introduction** ou la préférence de réduction des animations supprime cette attente. **Entrer** ouvre directement la carte dès qu’elle est prête.
 
 La dernière pose enregistre ton île avant le survol. La caméra fait un tour complet en 23 secondes, du printemps à l’hiver. Les étapes dépendent des régions de ta partie. Après la nuit, les points et les étoiles apparaissent à l’aube. **Passer le survol** mène directement au bilan. Si les animations sont en pause ou si ton appareil demande de réduire les mouvements, le bilan s’ouvre directement.
 
@@ -99,6 +99,7 @@ node tests/inlets.mjs
 python3 -m pip install playwright
 python3 -m playwright install chromium
 python3 tests/run.py campaign
+python3 tests/opening.py
 python3 tests/mobile.py
 python3 tests/update.py
 python3 tests/run.py
