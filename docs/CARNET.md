@@ -4,6 +4,44 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis communiquer le lien à Martin pour ses essais sur téléphone. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.6 · Les vœux des habitants
+
+Départ sur la V4.5 publiée (`50e1c0f`). Garder les trois îles du chapitre, les recettes, la file, les points et les seuils. Les vœux sont facultatifs. Les récompenses décorent les villages jusque dans les souvenirs. Les tours déjà enregistrés suffisent pour reconstruire les étapes et le dénouement des parties anciennes.
+
+| Île | Lison · simple | Basile · évolutif |
+| --- | --- | --- |
+| L’Anse aux Lapins | Champ contre hameau | Champ, verger contre un champ, prairie |
+| Le Gué des Roches | Eau contre montagne | Prairie, champ contre une prairie, verger |
+| Les Trois Prés | Forêt contre hameau | Forêt, verger contre une forêt, champ |
+
+Une étape de Basile par saison au maximum. Un pâturage compte comme une prairie. Une étape peut attendre plusieurs saisons. Lison offre une jardinière, Basile apporte sa charrette.
+
+Alba prépare la fête après la pose du deuxième hameau. Dès la huitième pose, le premier voisin admissible posé contre un hameau décide de la fête. Prairie ou verger donnent des guirlandes de fleurs. Forêt ou montagne donnent des lampions. On peut laisser passer une occasion en posant ailleurs. La fête reste au hameau choisi et cohabite avec les fusions.
+
+### Fonctionnement
+
+- Le bouton **Vœux** ouvre les portraits et les étapes. Il s’éclaire quand la miniature valide une étape. Le nom de l’habitant et le dénouement éventuel sont affichés avant confirmation. Une bulle signale les progrès après la pose.
+- La faisabilité est évaluée pour chaque vœu avec les saisons, les voisinages libres, les poses enregistrées et une copie de la file restante. Les choix futurs du joueur peuvent encore fermer une possibilité. Un vœu manqué ne bloque jamais l’île.
+- **Voir** cadre le décor réel, puis rend la main sans déplacer la miniature. Le bilan rappelle les vœux exaucés et la fête. Les portraits sont des dessins SVG locaux. Les décors utilisent les formes et les animations du village existant.
+- Le stockage de campagne reste à la version 1. Les anciens souvenirs peuvent déjà montrer une fête. Une nouvelle tentative permet de découvrir un autre dénouement.
+
+### Contrôles effectués
+
+- Node · Les six suites de règles, progression, fusions, mer, criques et chemins passent. Le scénario des vœux vérifie les 100 poses et leurs aperçus sur les trois îles. La première réunit les trois récompenses à la pose 14. La deuxième fête les fleurs sur la dernière tuile. Sur la troisième, un verger mal placé à la pose 17 rend la récolte impossible avant le dernier champ.
+- Compatibilité · Reprise pendant le guide, import d’une ancienne partie, fusion d’un château sur la place de la fête, choix du dernier tour, transfert et relecture des souvenirs. Le score de référence de la première île reste à 136 sans fusion.
+- Chromium tactile simulé · Contrôle des dimensions à 320, 360, 390, 393 et 768 px de large. Ouverture des portraits, progression simultanée, changement de dénouement en rejouant, retour à la miniature, bilan et souvenir. Les quatre gros plans ont été rendus avec WebGL. Le dessin final est désactivé entre les captures pour accélérer le test.
+- Installation · Migration depuis la V4.5, réutilisation des sons, mise à jour par le bouton du menu, installation neuve, redémarrage hors connexion et refus d’une mise à jour incomplète. Les essais ont été relancés avec un délai plus long sur le serveur de test. Cache reconstruit avec 100 fichiers, révision `99b3a0a29f51cd57`.
+
+### Vues dans le jeu
+
+| Jardinière | Charrette | Fleurs | Lampions |
+| --- | --- | --- | --- |
+| ![Lison](village-simple.png) | ![Basile](village-cart.png) | ![Alba et les fleurs](village-fleurs.png) | ![Alba et les lampions](village-story.png) |
+
+### À vérifier sur téléphone
+
+Essayer les deux fêtes sur L’Anse aux Lapins. Après le guide, poser la prairie contre un hameau pour les fleurs. Pour les lampions, poser cette prairie ailleurs, puis la forêt contre le hameau. Vérifier la lisibilité des étapes, les gros plans et la fluidité sur Les Trois Prés. La prochaine piste est la liberté de choix dans la file. Les super-fusions et la refonte 3D restent reportées.
+
 ## V4.5 · Mer vivante et découvertes
 
 Départ sur la V4.4.1 (`6ac87e2f`). Le dépôt contient les trois îles du chapitre 1, le guide, les souvenirs, la carte postale et le survol. Les essais de V4.5 décrits dans la note de reprise n’étaient pas dans le dépôt. Les nouveautés sont donc recréées ici.
