@@ -1,0 +1,197 @@
+{
+  "tile_place_1": {
+    "file": "sfx/tile_place_1.ogg",
+    "duration": 0.314,
+    "loop": false,
+    "source": "impactWood_medium_000.ogg",
+    "author": "Kenney",
+    "license": "CC0 1.0",
+    "packs": [
+      "kenney_impact"
+    ],
+    "note": "pose de tuile, « toc » bois (variante 1)"
+  },
+  "tile_place_2": {
+    "file": "sfx/tile_place_2.ogg",
+    "duration": 0.314,
+    "loop": false,
+    "source": "impactWood_medium_001.ogg",
+    "author": "Kenney",
+    "license": "CC0 1.0",
+    "packs": [
+      "kenney_impact"
+    ],
+    "note": "pose de tuile, « toc » bois (variante 2)"
+  },
+  "tile_place_3": {
+    "file": "sfx/tile_place_3.ogg",
+    "duration": 0.359,
+    "loop": false,
+    "source": "impactWood_medium_002.ogg + wooden_03.ogg",
+    "author": "Kenney + rubberduck",
+    "license": "CC0 1.0",
+    "packs": [
+      "kenney_impact",
+      "rd_100sfx"
+    ],
+    "note": "pose de tuile, « toc » bois (variante 3)"
+  },
+  "tile_place_4": {
+    "file": "sfx/tile_place_4.ogg",
+    "duration": 0.379,
+    "loop": false,
+    "source": "impactWood_medium_003.ogg + wooden_02.ogg",
+    "author": "Kenney + rubberduck",
+    "license": "CC0 1.0",
+    "packs": [
+      "kenney_impact",
+      "rd_100sfx"
+    ],
+    "note": "pose de tuile, « toc » bois (variante 4)"
+  },
+  "tile_bounce": {
+    "file": "sfx/tile_bounce.ogg",
+    "duration": 0.315,
+    "loop": false,
+    "source": "impactWood_light_000.ogg + impactWood_light_003.ogg",
+    "author": "Kenney",
+    "license": "CC0 1.0",
+    "packs": [
+      "kenney_impact"
+    ],
+    "note": "rebond léger : deux petits bois rapprochés, le second plus aigu et plus faible"
+  },
+  "point_1": {
+    "file": "sfx/point_1.ogg",
+    "duration": 0.879,
+    "loop": false,
+    "source": "glockenspiel C5 + celesta C5",
+    "author": "Frank Wen",
+    "license": "CC BY 3.0",
+    "packs": [
+      "fluidr3"
+    ],
+    "note": "point 1 : C5 (gamme montante)"
+  },
+  "point_2": {
+    "file": "sfx/point_2.ogg",
+    "duration": 0.93,
+    "loop": false,
+    "source": "glockenspiel D5 + celesta D5",
+    "author": "Frank Wen",
+    "license": "CC BY 3.0",
+    "packs": [
+      "fluidr3"
+    ],
+    "note": "point 2 : D5 (gamme montante)"
+  },
+  "point_3": {
+    "file": "sfx/point_3.ogg",
+    "duration": 0.913,
+    "loop": false,
+    "source": "glockenspiel E5 + celesta E5",
+    "author": "Frank Wen",
+    "license": "CC BY 3.0",
+    "packs": [
+      "fluidr3"
+    ],
+    "note": "point 3 : E5 (gamme montante)"
+  },
+  "point_4": {
+    "file": "sfx/point_4.ogg",
+    "duration": 0.839,
+    "loop": false,
+    "source": "glockenspiel G5 + celesta G5",
+    "author": "Frank Wen",
+    "license": "CC BY 3.0",
+    "packs": [
+      "fluidr3"
+    ],
+    "note": "point 4 : G5 (gamme montante)"
+  },
+  "point_5": {
+    "file": "sfx/point_5.ogg",
+    "duration": 0.864,
+    "loop": false,
+    "source": "glockenspiel A5 + celesta A5",
+    "author": "Frank Wen",
+    "license": "CC BY 3.0",
+    "packs": [
+      "fluidr3"
+    ],
+    "note": "point 5 : A5 (gamme montante)"
+  },
+  "point_bad": {
+    "file": "sfx/point_bad.ogg",
+    "duration": 0.792,
+    "loop": false,
+    "source": "marimba C3 + marimba G2",
+    "author": "Frank Wen",
+    "license": "CC BY 3.0",
+    "packs": [
+      "fluidr3"
+    ],
+    "note": "point perdu : note grave douce de marimba"
+  },
+  "region_close": {
+    "file": "sfx/region_close.ogg",
+    "duration": 1.379,
+    "loop": false,
+    "source": "orchestral_harp C4/E4/G4 + glockenspiel C6",
+    "author": "Frank Wen",
+    "license": "CC BY 3.0",
+    "packs": [
+      "fluidr3"
+    ],
+    "note": "région fermée : accord chaleureux harpe + glockenspiel (1,5 s)"
+  },
+  "region_big": {
+    "file": "sfx/region_big.ogg",
+    "duration": 1.793,
+    "loop": false,
+    "source": "orchestral_harp C3/G3/E4/B4/D5 + tubular_bells C5 + glockenspiel E6",
+    "author": "Frank Wen",
+    "license": "CC BY 3.0",
+    "packs": [
+      "fluidr3"
+    ],
+    "note": "grande région : accord large (Cmaj9) + cloche tubulaire (2 s)"
+  },
+  "fauna_arrive": {
+    "file": "sfx/fauna_arrive.ogg",
+    "duration": 0.814,
+    "loop": false,
+    "source": "plop_02.ogg + glockenspiel A5/E6",
+    "author": "rubberduck + Frank Wen",
+    "license": "CC0 1.0 + CC BY 3.0",
+    "packs": [
+      "rd_100sfx",
+      "fluidr3"
+    ],
+    "note": "animal qui apparaît : pop + petit carillon"
+  },
+  "season_sweep": {
+    "file": "sfx/season_sweep.ogg",
+    "duration": 2.145,
+    "loop": false,
+    "source": "wind.ogg",
+    "author": "felix.blume",
+    "license": "CC0 1.0",
+    "packs": [
+      "fs_wind"
+    ],
+    "note": "balayage de saison : rafale réelle de 2,2 s prise dans wind.ogg"
+  },
+  "fauna_leave": {
+    "file": "sfx/fauna_leave.ogg",
+    "duration": 0.553,
+    "loop": false,
+    "source": "plop_02.ogg + plop_01.ogg",
+    "author": "rubberduck",
+    "license": "CC0 1.0",
+    "packs": [
+      "rd_100sfx"
+    ],
+    "note": "animal qui part : trois pops descendants"
+  }
+}

@@ -1,0 +1,138 @@
+{
+  "spring": {
+    "file": "music/spring.ogg",
+    "duration": 80.499,
+    "loop": true,
+    "source": "Morning",
+    "author": "Kevin MacLeod",
+    "license": "CC BY 4.0",
+    "attribution": "\"Morning\" Kevin MacLeod (incompetech.com) — Licensed under Creative Commons: By Attribution 4.0 License — http://creativecommons.org/licenses/by/4.0/",
+    "note": "printemps : piano et cordes légères, aube claire — thème de la saison"
+  },
+  "birds": {
+    "file": "ambience/birds.ogg",
+    "duration": 64,
+    "loop": true,
+    "source": "Forest quiet atmosphere with some birds",
+    "author": "felix.blume",
+    "license": "CC0 1.0",
+    "packs": [
+      "fs_birds"
+    ],
+    "note": "forêt et oiseaux : printemps / été, dosée selon la forêt de l'île"
+  },
+  "summer": {
+    "file": "music/summer.ogg",
+    "duration": 111.939,
+    "loop": true,
+    "source": "Kalimba Relaxation Music",
+    "author": "Kevin MacLeod",
+    "license": "CC BY 4.0",
+    "attribution": "\"Kalimba Relaxation Music\" Kevin MacLeod (incompetech.com) — Licensed under Creative Commons: By Attribution 4.0 License — http://creativecommons.org/licenses/by/4.0/",
+    "note": "été : kalimba chaude et lente, chaleur paisible"
+  },
+  "autumn": {
+    "file": "music/autumn.ogg",
+    "duration": 104.276,
+    "loop": true,
+    "source": "Evening",
+    "author": "Kevin MacLeod",
+    "license": "CC BY 4.0",
+    "attribution": "\"Evening\" Kevin MacLeod (incompetech.com) — Licensed under Creative Commons: By Attribution 4.0 License — http://creativecommons.org/licenses/by/4.0/",
+    "note": "automne : calme, crépusculaire, mélancolie douce"
+  },
+  "winter": {
+    "file": "music/winter.ogg",
+    "duration": 95.847,
+    "loop": true,
+    "source": "Gymnopedie No 1",
+    "author": "Kevin MacLeod",
+    "license": "CC BY 4.0",
+    "attribution": "\"Gymnopedie No 1\" Kevin MacLeod (incompetech.com) — Licensed under Creative Commons: By Attribution 4.0 License — http://creativecommons.org/licenses/by/4.0/",
+    "note": "hiver : « Ethereal Relaxation » absent du miroir ; la Gymnopédie n° 1 (piano lent, dépouillé, froid et clair) est le plus hivernal des candidats"
+  },
+  "stream": {
+    "file": "ambience/stream.ogg",
+    "duration": 64,
+    "loop": true,
+    "source": "Relaxing River Sound",
+    "author": "IceVFX",
+    "license": "CC0 1.0",
+    "packs": [
+      "fs_stream"
+    ],
+    "note": "ruisseau : près des rivières"
+  },
+  "sea": {
+    "file": "ambience/sea.ogg",
+    "duration": 64,
+    "loop": true,
+    "source": "Crashing Waves - Pacific Ocean",
+    "author": "SecureSubset",
+    "license": "CC0 1.0",
+    "packs": [
+      "fs_waves"
+    ],
+    "note": "vagues douces au loin (passe-bas 1,1 kHz : la mer autour de l'île)"
+  },
+  "wind": {
+    "file": "ambience/wind.ogg",
+    "duration": 64,
+    "loop": true,
+    "source": "Wind on bushes with muffled gust of wind, twig branch, close to desert ground",
+    "author": "felix.blume",
+    "license": "CC0 1.0",
+    "packs": [
+      "fs_wind"
+    ],
+    "note": "vent sur les buissons : automne / hiver"
+  },
+  "rain": {
+    "file": "ambience/rain.ogg",
+    "duration": 64,
+    "loop": true,
+    "source": "Soft rain on a tile roof",
+    "author": "richwise",
+    "license": "CC0 1.0",
+    "packs": [
+      "fs_rain"
+    ],
+    "note": "pluie douce sur un toit : transition d'automne"
+  },
+  "crickets": {
+    "file": "ambience/crickets.ogg",
+    "duration": 64,
+    "loop": true,
+    "source": "Crickets (close recording)",
+    "author": "felix.blume",
+    "license": "CC0 1.0",
+    "packs": [
+      "fs_crickets"
+    ],
+    "note": "grillons : nuits d'été"
+  },
+  "harbour": {
+    "file": "ambience/harbour.ogg",
+    "duration": 64,
+    "loop": true,
+    "source": "Gulls on the harbor",
+    "author": "Joseph Sardin (BigSoundBank)",
+    "license": "CC0 1.0",
+    "packs": [
+      "bsb_gulls"
+    ],
+    "note": "mouettes et ressac du port : Livre II, selon les ports posés"
+  },
+  "winter_air": {
+    "file": "ambience/winter.ogg",
+    "duration": 64,
+    "loop": true,
+    "source": "Wind on bushes with muffled gust of wind, twig branch, close to desert ground",
+    "author": "felix.blume",
+    "license": "CC0 1.0",
+    "packs": [
+      "fs_wind"
+    ],
+    "note": "vent doux passe-bas : hiver, neige et ombres bleues"
+  }
+}
