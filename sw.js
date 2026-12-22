@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='eb67125d9a73c851'
+const version='6aa3e584f2f87b42'
 const revisions={
  "assets/audio/sfx/credits.json": "3c7150bb3f0ae4f6cda5fee29f489d94c980f47f18f86c551c64f31d32d351f1",
  "assets/audio/sfx/fauna_arrive.ogg": "54a78a87658ca4088bcb493f2929611945380359f99c7f33930733b9d9cbcada",
@@ -46,7 +46,7 @@ const revisions={
  "assets/icons/icon-512.png": "904702c60123bd90fcb8013fdd3adf08a08699d61647d63b45474fd92dac8fcf",
  "assets/models/models.json": "70110757a08702c5a47a0adc28b0151c64247a096b2a5ce0b8a5d5dbb7df25f1",
  "campaign.css": "0a29b6aa4a5eb99bfc9f37f04c78ccd378369ef49e058e0574082989141eb6c5",
- "index.html": "dd10c454eb8451707dc17212c02687f3bda12414b8cdde3ed3daf4fca0e925c5",
+ "index.html": "ad054e4ed3f55fb0254923b249d1553171285310eae8118197bd30878511b01a",
  "manifest.webmanifest": "b20cb00995c7b379deeb0f3b2f566526253c630f6117e70dfbddc8dc632bb824",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
  "src/campaign/chapter.js": "24c6ec51040294a165a8efbb4a19f093b1ea3ab75153b97a64075d2ede1a2f65",
@@ -95,7 +95,7 @@ const revisions={
  "src/game/wishes.js": "e90ee65b3dc2f0465725445866cb42bc67eb497c2d96f10e4241d777f494c725",
  "src/install.js": "584a3d40c597515832f9f41400bc8288a8c7ef541a1734adc37d01f42d240f82",
  "src/landmarks.js": "697a385b06a493302b0313df1fb4f8dd6b3169536fc141cf638481487a98c80c",
- "src/main.js": "39c258f32e16448f1d4a2afa430fa6d5ceb3b4e7819d83958c47761d19b6d8b3",
+ "src/main.js": "46a67ee311f2f92ea0dcd5d9c1f27253e78426ffdda9a54e1df0c4b95e5084f8",
  "src/update.js": "ea2b2074cfbc27df54a1ce8229790f2c4d0e203a070176f6f8a8a92e39500e51",
  "src/village/celebrations.js": "a78561a6ac733c5a617da76994dad0bc02d476a77f8c5d9c762fa3bda90065bb",
  "src/village/daily.js": "5286be75afd7dbf1d954a3d56aeab16d071ec8f89f9f968e11b1db88abc2fc92",

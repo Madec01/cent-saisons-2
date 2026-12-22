@@ -3843,10 +3843,10 @@ function refreshPreview(){
 }
 // Les repères utilisent des géométries partagées. Seuls les disques de
 // sélection et la miniature sont inscrits dans les cibles du toucher.
-const futureRim=new T.RingGeometry(1.84,1.91,6,1,PI/6).rotateX(-PI/2)
-const futureFill=new T.CircleGeometry(1.84,6,PI/6).rotateX(-PI/2)
-const availableRim=new T.RingGeometry(1.79,1.91,6,1,PI/6).rotateX(-PI/2)
-const availableDot=new T.CircleGeometry(.15,16).rotateX(-PI/2)
+const futureRim=new T.RingGeometry(1.85,1.91,6,1,PI/6).rotateX(-PI/2)
+const futureFill=new T.CircleGeometry(1.85,6,PI/6).rotateX(-PI/2)
+const availableRim=new T.RingGeometry(1.82,1.91,6,1,PI/6).rotateX(-PI/2)
+const availableDot=new T.CircleGeometry(.125,16).rotateX(-PI/2)
 function gridMarks(name,shape,cells,color,opacity){
  if(!cells.length)return
  const material=new T.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false})
@@ -3869,7 +3869,7 @@ function guides(){
   if(campaign&&!campaign.allowed(q,r)){later.push(t);continue}
   if(!campaign&&!board.canPlace(q,r))continue
   const active=ghost&&ghost.q===q&&ghost.r===r
-  const opacity=active?.001:guided?.84:campaign?.36:.19
+  const opacity=active?.001:guided?.63:campaign?.16:.19
   const face=new T.Mesh(new T.CircleGeometry(1.91,6,PI/6),new T.MeshBasicMaterial({
    transparent:true,opacity,color:guided?0xffcf54:0xffffff,side:T.DoubleSide
   }))
@@ -3878,19 +3878,19 @@ function guides(){
   if(active&&campaign){preview42(t);continue}
   if(campaign&&!guided){free.push(t);continue}
   if(guided){
-   const ring=new T.Mesh(new T.RingGeometry(.39,.46,32),new T.MeshBasicMaterial({color:0xfff9d1,transparent:true,opacity:.96}))
+   const ring=new T.Mesh(new T.RingGeometry(.39,.46,32),new T.MeshBasicMaterial({color:0xfff9d1,transparent:true,opacity:.80}))
    ring.rotation.x=-PI/2;ring.position.set(t.x,.015,t.z);grid.add(ring)
   }
   const pts=[]
   for(let i=0;i<6;i++)pts.push(new T.Vector3(t.x+1.91*cos(PI/6+i*PI/3),active?.18:-.023,t.z+1.91*sin(PI/6+i*PI/3)))
   grid.add(new T.LineLoop(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({
-   color:active||guided?0xffde69:0xe9ffff,transparent:true,opacity:active?1:.76
+   color:active||guided?0xffde69:0xe9ffff,transparent:true,opacity:active?1:guided?.58:.76
   })))
  }
- gridMarks('Cases futures',futureFill,later,0x166071,.15)
- gridMarks('Contours futurs',futureRim,later,0xe2ffff,.49)
- gridMarks('Contours jouables',availableRim,free,0xf6fff9,.96)
- gridMarks('Points de pose',availableDot,free,0xfffdf1,.98)
+ gridMarks('Cases futures',futureFill,later,0x166071,.06)
+ gridMarks('Contours futurs',futureRim,later,0xe2ffff,.28)
+ gridMarks('Contours jouables',availableRim,free,0xf6fff9,.64)
+ gridMarks('Points de pose',availableDot,free,0xfffdf1,.82)
 }
 // Le ruban suit la chaîne hydrologique du jeu. Sa coordonnée longitudinale
 // mesure la distance parcourue depuis la source, y compris dans les coudes.

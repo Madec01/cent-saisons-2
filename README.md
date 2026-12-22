@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.6.1
+# Cent Saisons 2 · V4.6.2
 
 **Livre I · Chapitre 1 — Prise en main**
 
