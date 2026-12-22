@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.4.1
+# Cent Saisons 2 · V4.5
 
 **Livre I · Chapitre 1 — Prise en main**
 
@@ -25,6 +25,24 @@ La flèche en haut à gauche revient à la sélection des îles. Le menu **☰ �
 Les chemins de terre relient les bourgs sur les terres praticables et empruntent les ponts existants. Ils évoluent avec les poses. Le tracé visuel ne change pas les règles de points. Lors du changement de saison, la dernière tuile et les rives remodelées changent de couleur avec le reste de l’île.
 
 Près de l’eau, les champs deviennent des jardins irrigués. Les maraîchers y plantent des choux et des bettes au printemps et les récoltent en automne. Des rigoles bordées d’herbe séparent les rangs. Les chemins peuvent traverser ces parcelles.
+
+## Carnet des découvertes
+
+Le bouton **Carnet** indique le nombre de recettes disponibles. Pour transformer la place d’un hameau, réunis les deux voisins indiqués. Ils doivent tous deux toucher ce hameau.
+
+| Bâtiment | Voisins | Points |
+| --- | --- | ---: |
+| Cidrerie | Verger et champ | +4 |
+| Observatoire | Montagne et eau | +5 |
+| Château | Montagne et forêt | +6 |
+
+**Choisir** rapproche la caméra de la place. Si plusieurs hameaux conviennent, les flèches permettent de les comparer. Seul **Fusionner** valide la transformation. Tu conserves tes tuiles et leurs voisinages. Un hameau ne peut recevoir qu’un bâtiment et chaque recette ne sert qu’une fois par île. Les découvertes restent cochées dans ta collection, même si tu recommences.
+
+Si une fusion est disponible après la dernière pose, choisis tes bâtiments ou renonce aux possibilités restantes avec **Terminer l’île**. **Retour à l’île** laisse ce choix en attente, même après avoir quitté le jeu. Le souvenir est consultable sans modifier les records.
+
+## Au large
+
+Dans **Faune**, suis la baleine, le groupe de dauphins ou le voilier. Glisse sur la mer pour reprendre la caméra. **Construire** revient au plateau pendant la partie. Si les animations sont en pause, touche **Animer**.
 
 ## Ouverture et survol de fin de partie
 
@@ -54,7 +72,7 @@ Après publication sur GitHub Pages, ouvre [Cent Saisons](https://madec01.github
 
 ## Sauvegarder et transférer
 
-Chaque pose confirmée est enregistrée dans le stockage local du navigateur sous la clé `cent-saisons-2.campaign.v1`. Une partie en cours par île est conservée. Le jeu reconstruit le plateau et la file à partir des poses. La campagne utilise un espace distinct des anciennes parties du laboratoire.
+Chaque pose confirmée est enregistrée dans le stockage local du navigateur sous la clé `cent-saisons-2.campaign.v1`. Une partie en cours par île est conservée. Le jeu reconstruit le plateau et la file à partir des poses et des décisions du carnet. Les sauvegardes V4.4.1 restent lisibles. La campagne utilise un espace distinct des anciennes parties du laboratoire.
 
 Utilise **Sauvegardes → Exporter** avant de changer d’appareil, de navigateur ou d’adresse du jeu. Depuis la nouvelle adresse, choisis **Sauvegardes → Importer** et sélectionne le fichier JSON. L’import validé remplace la progression de la campagne sur cet appareil. Il n’y a pas de synchronisation en ligne.
 
@@ -76,6 +94,9 @@ Après toute modification des fichiers servis, lancer `node tools/offline.mjs` d
 
 ## Reprendre le développement
 
+Voir le [carnet de développement](docs/CARNET.md) pour les décisions, les contrôles et les prochaines étapes.
+
+
 | Chemin | Rôle |
 | --- | --- |
 | `index.html`, `style.css`, `campaign.css` | Menus, plateau et adaptation tactile |
@@ -94,10 +115,14 @@ Le contrôle de progression utilise Node.js 24. Les tests de navigateur utilisen
 
 ```sh
 node tests/progression.mjs
+node tests/fusions.mjs
+node tests/marine.mjs
 node tests/trails.mjs
 node tests/inlets.mjs
 python3 -m pip install playwright
 python3 -m playwright install chromium
+python3 tests/notebook.py
+python3 tests/marine.py
 python3 tests/run.py campaign
 python3 tests/opening.py
 python3 tests/mobile.py
