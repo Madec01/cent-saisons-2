@@ -33,7 +33,7 @@ const [models,clips]=await Promise.all([readAsset('models/models.json'),readAsse
 })
 import {Board} from './game/board.js';
 import {apply,preview} from './game/rules.js';
-import {key,DIRS} from './game/hex.js';
+import {key,parse,DIRS} from './game/hex.js';
 import {SEASONS} from './data/tiles.js';
 const $=id=>document.getElementById(id),cv=document.querySelector('canvas'),dialog=document.querySelector('dialog');
 $('help').onclick=()=>dialog.showModal();
@@ -3810,14 +3810,17 @@ function paint(){
 }
 function fit(){
  follow=null
- const frame=campaign&&!onMap&&shown?[...tileList,...board.legalCells().filter(p=>campaign.allowed(p.q,p.r)).map(p=>cell(p.q,p.r,1))]:tileList
+ // Le cadrage reste stable quand la frontière des poses avance.
+ const plan=campaign&&!onMap&&shown
+ const frame=plan?Array.from(board.mask,k=>cell(...parse(k),0)):tileList
  let X=[],Y=[];for(let t of frame){X.push(t.x*cos(yaw)-t.z*sin(yaw));let y=-(t.x*sin(yaw)+t.z*cos(yaw))*sin(angle);Y.push(y-1.6,y+(t.f===0?2.36:1.55))}
  let x0=min(...X),x1=max(...X),a=(x0+x1)/2,b=-(min(...Y)+max(...Y))/2/sin(angle);
  cx=a*cos(yaw)+b*sin(yaw);cz=-a*sin(yaw)+b*cos(yaw);cy=0;
  span=max(8,x1-x0+6.6,(max(...Y)-min(...Y)+3)*cv.clientWidth/cv.clientHeight)
- if(campaign?.target){
-  span=max(x1-x0+6.15,(max(...Y)-min(...Y)+2)*cv.clientWidth/cv.clientHeight)
-  cx+=cos(yaw)*span*.04;cz-=sin(yaw)*span*.04
+ if(plan){
+  const h=cv.clientHeight
+  const gap=min(h*.24,$('toolbar').offsetHeight+10)
+  span=max(x1-x0+5.3,(max(...Y)-min(...Y)+.6)*cv.clientWidth/max(1,h-2*gap))
  }
  paint()
 }
@@ -3838,25 +3841,56 @@ function refreshPreview(){
  if(campaign){guides();ui();paint()}
  else draw()
 }
+// Les repères utilisent des géométries partagées. Seuls les disques de
+// sélection et la miniature sont inscrits dans les cibles du toucher.
+const futureRim=new T.RingGeometry(1.84,1.91,6,1,PI/6).rotateX(-PI/2)
+const futureFill=new T.CircleGeometry(1.84,6,PI/6).rotateX(-PI/2)
+const availableRim=new T.RingGeometry(1.79,1.91,6,1,PI/6).rotateX(-PI/2)
+const availableDot=new T.CircleGeometry(.15,16).rotateX(-PI/2)
+function gridMarks(name,shape,cells,color,opacity){
+ if(!cells.length)return
+ const material=new T.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false})
+ const batch=new T.InstancedMesh(shape,material,cells.length)
+ batch.name=name
+ const matrix=new T.Matrix4()
+ cells.forEach(({x,z},i)=>batch.setMatrixAt(i,matrix.makeTranslation(x,-.018,z)))
+ batch.renderOrder=1
+ grid.add(batch)
+}
 function guides(){
  clear(grid);targets=[];grid.visible=shown;
  if(campaign&&(onMap||campaign.game.ended))return
- for(let {q,r} of board.legalCells()){
  const guided=!!campaign?.target
- if(guided&&!campaign.allowed(q,r))continue
- let t=cell(q,r,0),active=ghost&&ghost.q===q&&ghost.r===r;
- let g=new T.CircleGeometry(1.91,6,PI/6),m=new T.MeshBasicMaterial({transparent:true,opacity:active?.001:guided?.74:.19,color:guided?0xffcf54:0xffffff,side:T.DoubleSide});
- let o=new T.Mesh(g,m);o.rotation.x=-PI/2;o.position.set(t.x,-.029,t.z);o.userData=t;grid.add(o);targets.push(o)
- if(active&&campaign)preview42(t)
- if(active&&campaign)continue
- if(guided&&!active){
-  const ring=new T.Mesh(new T.RingGeometry(.39,.46,32),new T.MeshBasicMaterial({color:0xfff9d1,transparent:true,opacity:.96}))
-  ring.rotation.x=-PI/2;ring.position.set(t.x,.015,t.z);grid.add(ring)
+ const free=[],later=[]
+ for(const k of board.mask){
+  const [q,r]=parse(k)
+  if(!board.isEmpty(q,r))continue
+  const t=cell(q,r,0)
+  if(campaign&&!campaign.allowed(q,r)){later.push(t);continue}
+  if(!campaign&&!board.canPlace(q,r))continue
+  const active=ghost&&ghost.q===q&&ghost.r===r
+  const opacity=active?.001:guided?.84:campaign?.36:.19
+  const face=new T.Mesh(new T.CircleGeometry(1.91,6,PI/6),new T.MeshBasicMaterial({
+   transparent:true,opacity,color:guided?0xffcf54:0xffffff,side:T.DoubleSide
+  }))
+  face.rotation.x=-PI/2;face.position.set(t.x,-.029,t.z)
+  face.userData=t;grid.add(face);targets.push(face)
+  if(active&&campaign){preview42(t);continue}
+  if(campaign&&!guided){free.push(t);continue}
+  if(guided){
+   const ring=new T.Mesh(new T.RingGeometry(.39,.46,32),new T.MeshBasicMaterial({color:0xfff9d1,transparent:true,opacity:.96}))
+   ring.rotation.x=-PI/2;ring.position.set(t.x,.015,t.z);grid.add(ring)
+  }
+  const pts=[]
+  for(let i=0;i<6;i++)pts.push(new T.Vector3(t.x+1.91*cos(PI/6+i*PI/3),active?.18:-.023,t.z+1.91*sin(PI/6+i*PI/3)))
+  grid.add(new T.LineLoop(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({
+   color:active||guided?0xffde69:0xe9ffff,transparent:true,opacity:active?1:.76
+  })))
  }
-
- let pts=[];for(let i=0;i<6;i++)pts.push(new T.Vector3(t.x+1.91*cos(PI/6+i*PI/3),active?.18:-.023,t.z+1.91*sin(PI/6+i*PI/3)));
- let l=new T.LineLoop(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:active||guided?0xffde69:0xe9ffff,transparent:true,opacity:active?1:.76}));grid.add(l)
- }
+ gridMarks('Cases futures',futureFill,later,0x166071,.15)
+ gridMarks('Contours futurs',futureRim,later,0xe2ffff,.49)
+ gridMarks('Contours jouables',availableRim,free,0xf6fff9,.96)
+ gridMarks('Points de pose',availableDot,free,0xfffdf1,.98)
 }
 // Le ruban suit la chaîne hydrologique du jeu. Sa coordonnée longitudinale
 // mesure la distance parcourue depuis la source, y compris dans les coudes.

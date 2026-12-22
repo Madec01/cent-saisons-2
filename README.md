@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.6
+# Cent Saisons 2 · V4.6.1
 
 **Livre I · Chapitre 1 — Prise en main**
 
@@ -15,10 +15,12 @@ Ce premier chapitre reprend les trois premières îles de la campagne originale 
 ## Jouer
 
 1. Choisis une île. Les sept premières poses de L’Anse aux Lapins sont guidées. Tu peux quitter le guide quand tu veux.
-2. Touche une case claire pour voir une miniature sur bois patiné et les points. Les côtés verts indiquent les bonus et les rouges les pénalités. **Touche à nouveau la même case pour poser, sans limite de temps.** Une autre case déplace la sélection. Touche le vide pour l’annuler. Les boutons **Poser** et **Annuler** restent disponibles.
+2. Les contours fins dessinent les limites de l’île dès le départ. Les cases jouables sont claires avec un point blanc. Pendant le guide, suis la case dorée. Touche une case jouable pour voir une miniature sur bois patiné et les points. Les côtés verts indiquent les bonus et les rouges les pénalités. **Touche à nouveau la même case pour poser, sans limite de temps.** Une autre case déplace la sélection. Touche le vide pour l’annuler. Les boutons **Poser** et **Annuler** restent disponibles.
 3. Observe la ligne de saison et les deux prochaines tuiles. Touche le score pour connaître les points du dernier tour et les seuils des étoiles.
 4. **Vue libre** masque les cases. **Vie** et **Faune** rapprochent la caméra des habitants et des animaux. Fais glisser l’île pour reprendre la main. À deux doigts, pince pour zoomer et tourne pour pivoter. Ouvre **☰ → Recentrer** pour retrouver la vue générale.
 5. Le bilan conserve ton record et le dernier paysage terminé. **Revoir mon île** réouvre ce souvenir, même si tu as entamé une nouvelle tentative.
+
+La file laisse une case vide sur L’Anse aux Lapins et deux sur chacune des autres îles. Tu choisis leur emplacement au fil des poses.
 
 La flèche en haut à gauche revient à la sélection des îles. Le menu **☰ → Aide et objectif** permet de relire l’objectif et de recommencer l’île en cours. Les réglages de son, lumière et météo restent disponibles. Les saisons suivent les poses. Le bouton **Animer** lance les mouvements si le navigateur a demandé de les réduire.
 
@@ -136,6 +138,7 @@ python3 -m pip install playwright
 python3 -m playwright install chromium
 python3 tests/notebook.py
 WISH_RENDER=1 python3 tests/residents.py
+GRID_RENDER=1 python3 tests/grid.py
 python3 tests/marine.py
 python3 tests/run.py campaign
 python3 tests/opening.py

@@ -4,6 +4,23 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis communiquer le lien à Martin pour ses essais sur téléphone. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.6.1 · Voir toute l’île dès le départ
+
+À partir de la V4.6 (`a1fcedd`), Martin souhaite retrouver le plan du premier jeu pour anticiper ses placements.
+
+- Le cadrage de construction utilise toutes les cases de l’île, y compris pendant les sept poses du guide. Il tient compte de la rotation et de la barre d’outils.
+- Les cases encore fermées ont un contour fin et un fond bleuté. Celles où la tuile peut être posée sont claires, avec un bord renforcé et un point blanc. L’unique cible du guide reste dorée.
+- Les repères sont regroupés pour limiter le travail graphique sur téléphone. Seules les cases autorisées et la miniature répondent au toucher. **Vue libre**, les photos et le bilan conservent le paysage sans grille.
+- La file, les règles et les sauvegardes restent inchangées. Sur 30, 36 et 48 cases, les joueurs en occupent respectivement 29, 34 et 46 en fin de partie, tuiles initiales comprises.
+
+### Contrôles effectués
+
+`tests/grid.py` vérifie les cibles au toucher, le passage du guide au jeu libre, l’annulation de la miniature, le masquage de la grille, la rotation et le cadrage. Essais sous Chromium en format tactile à 360 × 740, 320 × 568, 812 × 393 et 393 × 852. Les deux captures WebGL ci-dessous montrent le début de la première île. Le cache hors ligne porte la révision `eb67125d9a73c851`.
+
+| Première pose guidée | Après la première pose, guide quitté |
+| --- | --- |
+| ![Plan pendant le guide](plan-guide.png) | ![Cases disponibles](plan-libre.png) |
+
 ## V4.6 · Les vœux des habitants
 
 Départ sur la V4.5 publiée (`50e1c0f`). Garder les trois îles du chapitre, les recettes, la file, les points et les seuils. Les vœux sont facultatifs. Les récompenses décorent les villages jusque dans les souvenirs. Les tours déjà enregistrés suffisent pour reconstruire les étapes et le dénouement des parties anciennes.
