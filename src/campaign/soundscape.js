@@ -19,7 +19,9 @@ function simplify(levels){
 }
 
 export function closeMix({tiles,animals,springs,cx,cz,width,night,rain,wind,winter,thaw,center},level,targets){
- const focus=smooth((17-width)/14)
+ // Une case mesure environ 3,46 unités de large. Dès que la vue
+ // dépasse deux cases et demie, seul le fond de l’île subsiste.
+ const focus=smooth((8.5-width)/5.5)
  // Un courant voisin reste inaudible quand on regarde un plan d’eau calme,
  // même en vue large ou près de la jonction d’une rivière et d’un lac.
  const fresh=center?.f===4&&!center.inlet
@@ -28,7 +30,7 @@ export function closeMix({tiles,animals,springs,cx,cz,width,night,rain,wind,wint
  if(blockFlow)targets.stream=0
  if(still)targets.sea=targets.harbour=0
  if(!focus||!level){simplify(targets);return 1}
- const near=(p,start=1.05,end=2.65)=>1-smooth((hypot(p.x-cx,p.z-cz)-start)/(end-start))
+ const near=(p,start=1.26,end=2.22)=>1-smooth((hypot(p.x-cx,p.z-cz)-start)/(end-start))
  const day=1-night,clear=1-rain
  let birds=0,grass=0,peak=0,village=0,stream=0,lake=0,coast=center?0:1,port=0,herd=0
  for(const t of tiles){
@@ -56,25 +58,24 @@ export function closeMix({tiles,animals,springs,cx,cz,width,night,rain,wind,wint
   if(a.s==='cow'||a.s==='sheep')herd=max(herd,near(a.body.position,.63,2.2))
  }
  const local={
-  village:village*.54*(1-.82*port)*day*(1-.8*rain),
-  herd:herd*.45*(1-.74*night)*(1-.66*rain),
-  birds:birds*.82*day*clear*(winter?.16:1),
-  crickets:max(grass,birds,village*.78)*.68*night*clear*(winter?0:1),
-  wind:max(peak*.46,grass*.16)*wind*(winter?.35:1),
+  village:village*.51*(1-.82*port)*day*(1-.8*rain),
+  herd:herd*.32*(1-.74*night)*(1-.66*rain),
+  birds:birds*.42*day*clear*(winter?.16:1),
+  crickets:max(grass,birds,village*.78)*.56*night*clear*(winter?0:1),
+  wind:max(peak*.43,grass*.09)*wind*(winter?.35:1),
   winter_air:winter?.29:0,
   sea:still?0:coast*.52*(1-.77*port),
-  harbour:still?0:port*.69*(1-.92*night)*clear,
-  stream:blockFlow?0:stream*.56*thaw,
-  lake:(fresh&&!still)||center?.inlet?0:lake*.48*thaw,
+  harbour:still?0:port*.43*(1-.92*night)*clear,
+  stream:blockFlow?0:stream*.47*thaw,
+  lake:(fresh&&!still)||center?.inlet?0:lake*.50*thaw,
   rain:rain*.48
  }
- // Le niveau d'écoute tient compte du cumul des sources et du curseur
- // existant. La musique ne recule que si le lieu a un son à faire entendre.
- const power=hypot(...Object.values(local))
- const gain=level*3/(1+2*level)*focus/max(1,power/1.16)
- for(const [id,value] of Object.entries(local))targets[id]=(targets[id]||0)*(1-focus)+gain*value
+ // Les coefficients compensent les différences de niveau des prises de son.
+ // Le zoom croise les deux plans sans amplifier le réglage de l’utilisateur.
+ for(const [id,value] of Object.entries(local))targets[id]=(targets[id]||0)*(1-focus)+level*focus*value
  simplify(targets)
- return 1-.52*smooth(hypot(...Object.values(targets))/.29)
+ // À zoom constant, la musique reste stable quand on traverse les biomes.
+ return 1-.44*focus*smooth(level/.20)
 }
 
 // Les ambiances passent par le contexte débloqué par le premier toucher.
@@ -94,7 +95,7 @@ export function ambiencePlayer(ctx,output,url){
   node.connect(slot.gain)
   slot.gain.gain.cancelScheduledValues(ctx.currentTime)
   slot.gain.gain.setValueAtTime(0,ctx.currentTime)
-  slot.gain.gain.setTargetAtTime(slot.level,ctx.currentTime,.26)
+  slot.gain.gain.setTargetAtTime(slot.level,ctx.currentTime,.18)
   node.start(0,offset)
   slot.starts++
   slot.node=node
@@ -147,11 +148,13 @@ export function ambiencePlayer(ctx,output,url){
     load(id,slot)
    }
    if(v===slot.level)continue
+   // Suivre rapidement le recul, y compris pendant les pas intermédiaires.
+   const fade=v<slot.level?.055:.16
    slot.level=v
    clearTimeout(slot.timer)
-   if(slot.node)slot.gain.gain.setTargetAtTime(v,ctx.currentTime,v?.23:.14)
+   if(slot.node)slot.gain.gain.setTargetAtTime(v,ctx.currentTime,fade)
    if(v)start(id,slot)
-   else slot.timer=setTimeout(()=>stop(slot),770)
+   else slot.timer=setTimeout(()=>stop(slot),320)
   }
  }
  function pause(){

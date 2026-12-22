@@ -4302,39 +4302,27 @@ function interval33(time,period,duration,offset,id){
 }
 function mixLevels(seconds=clock){
  const wet=weatherNow.rain,n=night.value,win=season===3
- let level=paused?0:+$('ambience').value/100
- const zoom=1-.71*smooth01((span-3)/17)
- const near=(x,z)=>1-smooth01((hypot(x-cx,z-cz)-1.4)/6.7)
- let water=0,port=0,woods=0,coast=0
- for(let t of tileList){
-  let local=near(t.x,t.z)
-  if(t.waterKind==='river'&&!t.inlet)water=max(water,local)
-  if([1,3,6].includes(t.f))woods=max(woods,local)
-  if(t.port)port=max(port,near(t.port.x,t.port.z))
-  for(let a of t.edges)coast=max(coast,near(a.samples[9].x,a.samples[9].z))
- }
+ const volume=paused&&!(stillStart&&campaign)?0:+$('ambience').value/100
+ // La vue d’ensemble appartient à toute l’île. Déplacer la caméra ne
+ // change ni la brise ni les passages des oiseaux et des grillons.
  const gate=(period,duration,offset,k)=>interval33(seconds,period,duration,offset,k)
- // Un temps de repos commun ménage également de vrais silences d'ambiance.
- let rest=1-smooth01(((seconds%51)-37)/2)*smooth01((51-seconds%51)/2)
- let bed=level*rest*zoom*(1.6-.6*zoom)
- const crossing=dawn415?1:0
+ const rest=1-smooth01(((seconds%51)-37)/2)*smooth01((51-seconds%51)/2)
+ const bed=volume*rest
+ let green=0
+ for(const t of tileList)if([1,3,5,7,10,11].includes(t.f))green++
+ const cover=min(1,green*3/max(1,tileList.length))
+ const life=win?0:bed*cover*(1-wet)
  const targets={
-  birds:bed*woods*(win?.07:.45)*(1-n)*(1-wet)*max(crossing*.71,gate(29,8,2,1)),
-  crickets:bed*woods*(win?0:.32)*n*(1-wet)*max(crossing*.68,gate(34,9,3,2)),
-  wind:bed*(.14*breeze.value+.24*weatherNow.storm)*gate(27,8,18,3),
-  sea:bed*coast*.21*gate(32,10,19,4),
-  rain:bed*.39*wet*gate(43,27,5,5),
-  stream:bed*water*thaw.value*.33*gate(33,13,3,6),
-  winter_air:win?bed*.19*gate(37,13,4,7):0,
-  harbour:bed*port*.25*(1-.95*n)*(1-wet)*gate(39,7,1,8)
+  birds:life*.14*(1-n)*max(dawn415?.71:0,gate(29,8,2,1)),
+  crickets:life*.19*n*max(dawn415?.68:0,gate(34,9,3,2)),
+  wind:win?0:bed*(.17*breeze.value+.08*weatherNow.storm)*(1-.7*wet),
+  rain:bed*.22*wet,
+  winter_air:win?bed*.13:0,
+  stream:0
  }
- const sum=Object.values(targets).reduce((a,b)=>a+b,0)
- const scale=min(1,level*.48/max(.001,sum))
- for(let id in targets)targets[id]*=scale
- const volume=paused&&stillStart&&campaign?+$('ambience').value/100:level
  const width=span/max(1,.85*cv.clientWidth/max(1,cv.clientHeight))
- const music=onMap?1:closeMix({
-  tiles:tileList,animals:fauna,springs,cx,cz,width,night:n,rain:wet,wind:breeze.value,
+ const music=closeMix({
+  tiles:tileList,animals:fauna,springs,cx,cz,width:onMap?Infinity:width,night:n,rain:wet,wind:breeze.value,
   winter:win,thaw:thaw.value,center:groundAt(cx,cz)
  },volume,targets)
  targets[themes[season]]=+$('music').value/100*(1-.28*n-.14*wet)*music
@@ -5916,7 +5904,7 @@ $('preset').onchange=()=>{const i=$('preset').selectedIndex;if([31,41,42,43].inc
 $('rotate').onclick=()=>{follow=null;yaw+=PI/3;fit()};$('fit').onclick=fit;
 $('grid').onclick=()=>{if(!campaign&&!shown&&span<6)fit();shown=!shown;grid.visible=shown;if(campaign&&shown)fit();if(ghost){ghost=null;draw()}else{ui();paint()}};
 $('photo').onclick=()=>{grid.visible=false;paint();let a=document.createElement('a');a.download='Cent-Saisons-'+SEASONS[season]+'.png';a.href=cv.toDataURL();a.click();grid.visible=shown;paint()};
-function zoom(k,queue=false){autoFrame=false;span=min(65,max(1.15,span*k));if(queue)cameraDirty34=true;else paint()}
+function zoom(k,queue=false){autoFrame=false;mixAt=-1;span=min(65,max(1.15,span*k));if(queue)cameraDirty34=true;else paint()}
 $('plus').onclick=()=>zoom(.79);$('minus').onclick=()=>zoom(1.26);
 function tap(x,y){
  if(!shown||onMap)return

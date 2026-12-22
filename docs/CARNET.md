@@ -4,6 +4,21 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis communiquer le lien à Martin pour ses essais sur téléphone. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.6.5 · De l’île au biome
+
+Martin entendait encore le dernier biome longtemps après avoir dézoomé. En gros plan, les bruitages couvraient le reste du jeu.
+
+- En vue large, calculer une ambiance commune à partir de la végétation de l’île, de la météo, de la saison et de l’heure. Garder la brise, les passages d’oiseaux ou de grillons et les moments calmes. Aucun village, troupeau, port ou cours d’eau ne suit le centre de la caméra en vue large.
+- Resserrer la zone d’écoute autour de la tuile regardée. Entre 3 et 8,5 unités de largeur de référence, passer progressivement des détails au fond commun. Le seuil précédent était de 17. Recalculer le mixage dès le geste de zoom et arrêter une piste devenue inaudible après 320 ms de fondu.
+- Supprimer l’amplification du curseur des ambiances. Avec le réglage de départ à 23 %, le gain en gros plan passe de 0,225 à 0,104 au hameau, de 0,227 à 0,115 au lac et de 0,388 à 0,097 en forêt. La musique suit le zoom et garde un niveau stable lorsqu’on passe d’un lieu à l’autre à distance constante. Les réglages enregistrés restent inchangés.
+- Cache hors connexion `28ebd2ade68546fd`, 104 fichiers. Aucun ajout de piste.
+
+### Contrôles effectués
+
+- `node tests/sound.mjs` vérifie la décroissance des sons au recul, les douze terrains, les niveaux, les frontières entre milieux aquatiques et la limite de deux ambiances.
+- `python3 tests/sound.py` contrôle les pistes Web Audio dans Chromium tactile simulé. Après un recul rapide depuis le hameau, son gain résiduel est inférieur à 2 % à 220 ms. La brise est audible dans le signal. L’équilibre à l’oreille sur les haut-parleurs du téléphone reste à apprécier.
+- `python3 tests/run.py ambiance paysage vie` contrôle le fond commun lors des déplacements, les silences et les niveaux sur 600 instants de la vue générale.
+
 ## V4.6.4 · Lacs et village
 
 Martin trouvait la V4.6.3 trop chargée. En gros plan, chaque case d’eau intérieure déclenchait le même courant, même au milieu d’un lac. Les pas et les coups de bois synthétiques du hameau sonnaient artificiels.
