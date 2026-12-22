@@ -1,0 +1,125 @@
+import {portrait} from './portraits.js'
+
+const $=id=>document.getElementById(id)
+const who={simple:'Lison',season:'Basile',story:'Alba'}
+const kind={simple:'Simple',season:'Évolutif',story:'Narratif'}
+const titles={simple:'La jardinière de Lison',season:'La charrette de Basile',flowers:'La fête des fleurs',lights:'La veillée des lampions'}
+const party={flowers:'Fête des fleurs',lights:'Veillée des lampions'}
+const introductions=[
+ 'J’aimerais un champ tout près de nos maisons.',
+ 'Une source au pied de la montagne ferait du bien à mes fleurs.',
+ 'Les jeunes plants ont besoin d’ombre près de nos maisons.'
+]
+const pairs=['Un champ contre un hameau','De l’eau contre une montagne','Une forêt contre un hameau']
+const crops=[
+ ['Un champ','Un verger contre un champ','Une prairie'],
+ ['Une prairie','Un champ contre une prairie','Un verger'],
+ ['Une forêt','Un verger contre une forêt','Un champ']
+]
+function quote(w,i){
+ if(w.id==='simple')return w.done?'J’ai mis mes plus belles fleurs dans la jardinière !':introductions[i]
+ if(w.id==='season')return [
+  'Aide-moi à remplir ma charrette au fil des saisons.',
+  'La terre a bien pris. Continuons à cultiver ces terres.',
+  'Il me manque bien peu de choses pour partir au marché !',
+  'La charrette est pleine. Au marché, les amis !'
+ ][w.progress]
+ if(!w.progress)return 'Si d’autres familles s’installent ici, je réunirai les deux hameaux.'
+ if(!w.done)return 'Tout le monde est là. On tresse des fleurs ou on allume les lampions ?'
+ return w.outcome==='flowers'?'Les enfants ont tressé des guirlandes. On dansera sous les fleurs !':
+  'Les anciens ont rallumé les lampions. Ce soir, je raconterai la première traversée.'
+}
+function steps(w,items){
+ return '<ol>'+items.map((s,i)=>'<li class="'+(i<w.progress?'checked':i===w.progress?'active':'')+'"><i>'+
+  (i<w.progress?'✓':i+1)+'</i>'+s+'</li>').join('')+'</ol>'
+}
+function instructions(w,i){
+ if(w.id==='simple')return steps(w,[pairs[i]])
+ if(w.id==='season')return steps(w,crops[i])+'<small>Une étape par saison. Les pâturages comptent comme prairies.</small>'
+ return steps(w,['Pose un deuxième hameau',w.done?party[w.outcome]:'Dès la 8ᵉ pose, contre un hameau'])+
+  (w.done?'':'<div class="choices">'+[
+    ['flowers','Prairie, pâturage ou verger → fleurs'],['lights','Forêt ou montagne → lampions']
+   ].map(([k,s])=>w.options.includes(k)?s:'<s>'+s+'</s>').join('<br>')+'</div>')
+}
+function progress(w){
+ return who[w.id]+' · '+(w.outcome?party[w.outcome]:w.done?'Vœu exaucé':w.progress+'/'+w.total)
+}
+export function wishPanel(c,visit){
+ const dialog=$('residents'),news=$('wishNews'),button=$('wishes')
+ let restore,timer
+ function clearNews(){clearTimeout(timer);news.hidden=true}
+ function leave(){
+  restore?.()
+  restore=null
+  dialog.classList.remove('visiting')
+  $('wishesList').hidden=false
+  $('wishVisit').hidden=true
+ }
+ function close(){leave();dialog.close()}
+ function inspect(w){
+  $('wishesList').hidden=true
+  $('wishVisit').hidden=false
+  $('wishPlace').textContent=titles[w.outcome||w.id]
+  dialog.classList.add('visiting')
+  restore=visit(w)
+  $('backWishes').focus()
+ }
+ function list(){
+  clearNews()
+  leave()
+  const i=c.id-1
+  $('wishIsland').textContent=c.story.name
+  $('wishCards').replaceChildren()
+  for(const w of c.wishes){
+   const el=document.createElement('article')
+   el.className='wish'+(w.done?' fulfilled':'')
+   const note=!w.possible?(c.game.ended?'Vœu inachevé':'Impossible avec les tuiles et les cases restantes.'):
+    w.waiting?'Suite à la prochaine saison':''
+   el.innerHTML='<div class="row">'+portrait(w.id)+'<div><strong>'+who[w.id]+'</strong><small>'+kind[w.id]+'</small></div>'+
+    '<b>'+(w.done?'✓ Exaucé':w.progress+' / '+w.total)+'</b></div><p>« '+quote(w,i)+' »</p>'+
+    instructions(w,i)+(note?'<div class="wishNote">'+note+'</div>':'')
+   if(w.done){
+    const show=document.createElement('button')
+    show.dataset.reward=w.id
+    show.textContent='Voir '+titles[w.outcome||w.id].replace(/^La /,'la ')+' ›'
+    show.onclick=()=>inspect(w)
+    el.append(show)
+   }
+   $('wishCards').append(el)
+  }
+  if(!dialog.open)dialog.showModal()
+  dialog.scrollTop=0
+  $('leaveWishes').focus({preventScroll:true})
+ }
+ button.onclick=list
+ $('closeWishes').onclick=$('leaveWishes').onclick=$('leaveVisit').onclick=close
+ $('backWishes').onclick=list
+ dialog.oncancel=e=>{e.preventDefault();if(restore)list();else close()}
+ function hud(ghost){
+  const wishes=c.wishes,done=wishes.filter(w=>w.done).length
+  button.querySelector('b').textContent=done+'/3'
+  const advances=ghost?c.previewResidents(ghost.q,ghost.r):[]
+  button.classList.toggle('promising',!!advances.length)
+  if(ghost)clearNews()
+  const {offer,options}=wishes.find(w=>w.id==='story')
+  if(!ghost&&offer)$('tip').textContent=options.length===1?
+   'Alba · '+party[offer]+' si tu poses cette tuile contre un hameau.':offer==='flowers'?
+   'Alba · Pose contre un hameau pour la fête des fleurs, ou ailleurs pour attendre les lampions.':
+   'Alba · Pose contre un hameau pour la veillée des lampions, ou ailleurs pour attendre les fleurs.'
+  if(advances.length)$('tip').textContent=advances.map(progress).join('  ·  ')+' · Retouche la case pour poser.'
+ }
+ function announce(){
+  clearNews()
+  const advanced=c.wishes.filter(w=>w.turns.at(-1)===c.game.placements)
+  if(!advanced.length)return
+  news.innerHTML=advanced.map(w=>'<div>'+portrait(w.id)+progress(w)+'</div>').join('')
+  news.hidden=false
+  timer=setTimeout(clearNews,4000)
+ }
+ function summary(){
+  const done=c.wishes.filter(w=>w.done),alba=done.find(w=>w.outcome)
+  $('wishSummary').innerHTML=done.map(w=>portrait(w.id)).join('')+'<span>Vœux exaucés · '+done.length+' / 3'+
+   (alba?'<br>'+party[alba.outcome]:'')+'</span>'
+ }
+ return {hud,announce,clearNews,summary}
+}

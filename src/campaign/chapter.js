@@ -1,5 +1,6 @@
 // Le chapitre est la seule porte d'entrée publique. Les autres définitions
 // sont conservées dans data pour pouvoir étendre la campagne sans la renuméroter.
+import {residents} from './residents.js'
 import { recipes, discoveries, build } from './discoveries.js'
 import { Island } from '../game/island.js'
 import { campaignIsland, islandOptions, unlockedUpTo, CHAPTER_LEN } from '../data/campaign.js'
@@ -120,6 +121,12 @@ export class Campaign {
  get limit(){return Math.min(chapter.length,unlockedUpTo(this.data))}
  get target(){return this.run?.guide&&steps[this.game.placements]||null}
  get pending(){return !!this.run?.pending}
+ get wishes(){return this.game?residents(this):[]}
+ previewResidents(q,r){
+  if(!this.game||this.memory||!Number.isInteger(q)||!Number.isInteger(r)||!this.allowed(q,r))return []
+  return residents(this,{q,r,tile:this.game.current})
+ }
+ wishPreview(q,r){return this.previewResidents(q,r).map(w=>w.id)}
  get discoveries(){return discoveries(this.game.board,this.run.fusions)}
  get story(){return chapter[this.id-1]}
  get earned(){return this.game.thresholds.filter(n=>n<=this.game.score).length}
