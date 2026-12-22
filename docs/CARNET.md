@@ -4,6 +4,22 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis communiquer le lien à Martin pour ses essais sur téléphone. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.6.2 · Grille plus discrète
+
+Le plan complet de la V4.6.1 (`b8eb65e`) reste visible. Les trois marquages laissent davantage transparaître la mer. La taille des zones tactiles et les règles de pose sont conservées.
+
+| Repère | Opacité du fond en V4.6.1 | Opacité en V4.6.2 | Autre ajustement |
+| --- | ---: | ---: | --- |
+| Case future | 15 % | 6 % | Contour plus fin et moins lumineux |
+| Case jouable | 36 % | 16 % | Liseré aminci et point blanc plus petit |
+| Case du guide | 84 % | 63 % | Cercle et contour doré adoucis |
+
+Le test tactile `tests/grid.py` passe sur les trois îles sous Chromium, y compris les rotations, la sélection et la vue libre. Les captures WebGL à 360 × 740 permettent de comparer le résultat à la V4.6.1 ci-dessous. Cache hors ligne `6aa3e584f2f87b42`.
+
+| Avec guide | Après la première pose, guide quitté |
+| --- | --- |
+| ![Case dorée](grille-guide.png) | ![Cases jouables](grille-libre.png) |
+
 ## V4.6.1 · Voir toute l’île dès le départ
 
 À partir de la V4.6 (`a1fcedd`), Martin souhaite retrouver le plan du premier jeu pour anticiper ses placements.
