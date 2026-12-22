@@ -1,5 +1,9 @@
 # Carnet de développement · Cent Saisons 2
 
+## Publication des versions
+
+À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis communiquer le lien à Martin pour ses essais sur téléphone. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
+
 ## V4.5 · Mer vivante et découvertes
 
 Départ sur la V4.4.1 (`6ac87e2f`). Le dépôt contient les trois îles du chapitre 1, le guide, les souvenirs, la carte postale et le survol. Les essais de V4.5 décrits dans la note de reprise n’étaient pas dans le dépôt. Les nouveautés sont donc recréées ici.
@@ -50,9 +54,9 @@ Sur L’Anse aux Lapins, utiliser les coordonnées de [tests/route.mjs](../tests
 - Brume estivale · Le contrôle de 5 h 42 attendait une intensité supérieure à celle prévue à cette heure. Le test vérifie maintenant un écart avec 13 h supérieur à 0,20 à 5 h 42 et à 0,22 au pic de 6 h 12. Le calcul du jeu est inchangé.
 - Suite navigateur · 15 scénarios sur 17 sont passés lors de l’exécution groupée. Les deux autres, ambiance et matières, sont passés en relance ciblée après correction. Le survol du chapitre est testé sans rendu dans le scénario de campagne. Le rendu WebGL est testé séparément.
 
-### À vérifier avant publication
+### Essais sur téléphone après publication
 
-Sur un téléphone physique, mesurer la fluidité sur Les Trois Prés sous la pluie, tester le carnet en cours de partie et pendant la dernière pose, puis contrôler le survol et la carte postale avec les bâtiments. Vérifier la lisibilité des trajets en vue générale et l’équilibre des points. La branche de développement ne modifie pas la version publique.
+Sur un téléphone physique, mesurer la fluidité sur Les Trois Prés sous la pluie, tester le carnet en cours de partie et pendant la dernière pose, puis contrôler le survol et la carte postale avec les bâtiments. Vérifier la lisibilité des trajets en vue générale et l’équilibre des points.
 
 ### Captures du jeu
 
