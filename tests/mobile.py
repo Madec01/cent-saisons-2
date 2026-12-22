@@ -37,6 +37,18 @@ with sync_playwright() as p:
   t.eval_on_selector(sel,"el=>el.click()")
  boot()
  checkSize('carte')
+ button('#installGame')
+ t.wait_for_function("e('offlineStatus').textContent.includes('Prêt')",polling=100)
+ print(t.inner_text('#offlineStatus'))
+ button('#installInfo form button')
+ t.wait_for_function('!!navigator.serviceWorker.controller',polling=100)
+ t.context.set_offline(True)
+ boot()
+ print('hors connexion', t.evaluate('''async()=>{
+ const r=await fetch('./assets/audio/soundtrack/spring.mp3',{headers:{Range:'bytes=12-43'}})
+ if(r.status!==206||(await r.arrayBuffer()).byteLength!==32)throw Error('audio hors ligne')
+ return r.headers.get('Content-Range')
+ }'''))
  button('[data-island="1"]')
  checkSize('debut')
  button('#begin')
@@ -64,10 +76,22 @@ with sync_playwright() as p:
  assert not t.is_disabled('#place')
  button('#undo')
  assert t.is_disabled('#place')
- t.touchscreen.tap(*pos)
  t.evaluate('window.frame(1000)')
  button('#pause')
- button('#place')
+ # Un geste à deux doigts ne doit pas consommer la tuile. Les deux
+ # touchers suivants gardent leur horodatage même en rendu logiciel.
+ import time
+ session=t.context.new_cdp_session(t)
+ def event(kind,points,delay):
+  session.send('Input.dispatchTouchEvent',dict(type=kind,touchPoints=[dict(x=x,y=y,id=i) for i,(x,y) in enumerate(points)],timestamp=start+delay))
+ start=time.time()
+ event('touchStart',[pos,[pos[0]+22,pos[1]]],0)
+ event('touchEnd',[],.06)
+ assert t.is_disabled('#place') and '27 tuiles' in t.inner_text('#reserve')
+ start=time.time()
+ for n in [0,.19]:
+  event('touchStart',[pos],n)
+  event('touchEnd',[],n+.05)
  t.evaluate('window.frame(1075)')
  checkSize('pose')
  assert '26 tuiles' in t.inner_text('#reserve')

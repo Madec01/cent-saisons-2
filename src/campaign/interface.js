@@ -121,7 +121,7 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons}){
   let info=done?'Île terminée · '+stars(g.result.stars):!shown?'Explore ton île':next?'Prochaine étoile à '+next+' pts':'Trois étoiles obtenues'
   if(ghost){
    const p=g.preview(ghost.q,ghost.r)
-   const explain=[...p.edges,...p.base].filter(b=>b.pts).map(b=>b.label).filter(Boolean)
+   const explain=[...p.edges,...p.base].filter(b=>b.pts).filter(b=>b.label).map(b=>(b.pts>0?'+':'')+b.pts+' '+b.label)
    if(p.closes.length)explain.unshift('Région close')
    info='Aperçu  '+(p.total>0?'+':'')+p.total+' pts'+(explain.length?'  ·  '+explain.slice(0,2).join(' · '):'')
   }

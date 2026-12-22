@@ -156,3 +156,4 @@ nav>*{padding:0}
  .brand{margin-bottom:13px}.brand h2{font-size:36px}.island{min-height:65px;padding:8px 11px}
  #archipelago{gap:7px}.chapter{margin-bottom:7px}.utility{margin-top:7px}
 }
+.utility{flex-wrap:wrap;row-gap:2px}

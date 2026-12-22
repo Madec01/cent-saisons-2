@@ -672,11 +672,17 @@ function channel35(t,x,z){
 }
 
 function shoreLevel(t,x,z,h){
- let d=.64,rock=0
+ let d=.64,rock=0,coast
  for(let a of t.shore){
  let b=(x-a.x-a.dx)**2+(z-a.z-a.dz)**2
- if(b<d){d=b;rock=a.cliff}}
+ if(b<d){d=b;rock=a.cliff;coast=a}}
  if(d>=.64)return h
+ // Les caps font partie du versant. Le pied des combes rejoint le niveau de la mer.
+ if(coast.isCliff39){
+  const u=smooth01(sqrt(d)/.8)
+  const foot=-.032+coast.bluff41*(.29+.52*min(h,.88)+.16*noise(x*3,z*3))
+  return foot+(h-foot)*u
+ }
  let c=max(0,min(1,(rock-.58)*3.3)),w=.44-.46*habitat(x,z)+.69*noise(x*.83,z*.83)+.115*noise(3*x,3*z)
  let u=min(1,sqrt(d)/max(.21,w))
  let beach=-.044+(h+.044)*u*(1.09-.09*u)
@@ -713,6 +719,13 @@ function outline(map){
  let w=.53*noise(p.x*.96+4,p.z*.96)+.19*noise(p.x*3,p.z*3)+.063*noise(p.x*9,p.z*9)
  p.nx=dz/r;p.nz=-dx/r;p.dx=p.u-p.x+w*p.nx;p.dz=p.v-p.z+w*p.nz
  p.cliff=min(1,max(0,p.cliff+.58*noise(p.x,p.z)))
+ if(p.isCliff39){
+  let taper=1
+  for(let i=1,b=p.before,c=p.after;i<=6;i++,b=b.before,c=c.after){
+   if(!b.isCliff39||!c.isCliff39){taper=smooth01((i-1)/6);break}
+  }
+  p.bluff41=taper*smooth01((noise(p.u*.88+11,p.v*.88)+.25*noise(p.u*2,p.v*2)+.055)/.29)
+ }
  index.set(cid(p.x,p.z),p)
  }
  for(let t of map.values())t.shore=all.filter(p=>hypot(p.x-t.x,p.z-t.z)<2.95)
@@ -742,8 +755,8 @@ function geology(t){
  let spurs=[]
  for(let i=0;i<5;i++){
  let theta=angle+[0,3.04,1.52,4.41,2.38][i]+rand(31+i)*.44
- let l=i<2?.65+rand(41+i)*.44:.74+rand(41+i)*.55
- spurs.push({dx:l*cos(theta),dz:l*sin(theta),l2:l*l,end:peak*(i<2?.65+.26*rand(12+i):.17+.28*rand(12+i)),width:i<2?.79:.61})}
+ let l=i<2?.67+rand(41+i)*.47:.94+rand(41+i)*.59
+ spurs.push({dx:l*cos(theta),dz:l*sin(theta),l2:l*l,end:peak*(i<2?.65+.26*rand(12+i):.17+.28*rand(12+i)),width:i<2?.98:.81})}
  return {root,peak,spurs}
 }
 function broadleaf(id,colors,slim,far=false){
@@ -1928,52 +1941,33 @@ for(let k=0;k<3;k++)model('Ecueil37'+k,(b,c,r,put)=>{
  shape37(put,'a09785',-.02,.151,.01,w*.76,.092,w*.67,k,tilt)
  shape37(put,'5c6643',w*.42,.023,w*.36,.122,.069,.081)
 })
-// Les coupes successives partagent les mêmes points, y compris au joint de deux tuiles.
+// Coupe exclusivement côté mer. Le premier point est le dernier sommet du sol.
 function wall39(a){
- const x=a.x+a.dx,z=a.z+a.dz,dx=a.nx,dz=a.nz
- let taper=1
- for(let i=0,b=a,c=a;i<4;i++,b=b.before,c=c.after){
-  if(!b.isCliff39||!c.isCliff39){taper=smooth01((i+.28)/4);break}
+ const [x,h,z]=a.land41
+ const scale=smooth01((h+.03)/.41),fault=noise(x*4,z*4)
+ function bed(k,w){
+  const r=scale*(w*(1+.64*fault)+.05*k*noise(7*x,7*z))
+  return [x+a.nx*r,h-(h+.092)*k,z+a.nz*r]
  }
- const l=(.49+.51*smooth01((a.cliff-.25)/.54))*taper
- const fault=noise(x*2.35,z*2.35),fiss=noise(x*7.6,z*7.6)
- const h=.018+l*(.79+.41*noise(x*1.1,z*1.1)+.33*fault+.104*fiss)
- const out=.018+l*(.126+.23*fault+.14*fiss+.048*sin(x*24-z*18))
- const tilt=.061*sin(3*x+2*z)+.039*noise(4*x,4*z)
- function point(r,k,shift=0){
-  const y=k<0?-.098:h*k+l*(1-k)*tilt
-  const d=out+r*l+shift*fiss+.122*l*(1-k)
-  return [x+dx*d,y,z+dz*d]
- }
- return [point(.105,-1),point(.035,.105,.05),point(-.04,.24),point(.027,.32),point(-.013,.55,.09),point(-.076,.59,.026),point(-.029,.635,.053),point(-.11,.895),point(-.168,.964),point(-.203,1),point(-.44,.87),point(-.683,.4),point(-.70,-1)]
+ return [[x,h,z],bed(.24,.044),bed(.32,.083),bed(.61,.091),bed(.72,.15),bed(.82,.138),bed(1,.21)]
 }
-function cliff39(t,hash){
- const bands=['464443','695851','a17e61','c9a889','927460','bba184','debe98','c1a17d','707d43','939940','778040','786755']
- const ledge=season===3?['b2bfc1','e9edef','bfcbcf']:season===2?['897331','b19138','917a34']:season===0?['63943b','93bc47','769440']:bands.slice(8,11)
- let idx=0
- for(let edge of t.edges){
-  for(const a of edge.samples){
-   const b=a.after,u=wall39(a),v=wall39(b),x=a.x+a.dx,z=a.z+a.dz
-   let f=hash(2300+idx++),d=hash(701+idx)
-   for(let j=0;j<u.length-1;j++){
-    const color=j>=8&&j<11?ledge[j-8]:bands[j]
-    const scale=.94+.2*noise(4*x,4*z)+.13*(f-.5)
-    quad(u[j],v[j],v[j+1],u[j+1],color)
-    for(let n=c.length-18;n<c.length;n++)c[n]*=scale
-   }
-   for(const j of [0,u.length-1])if((a===edge.samples[0]&&j===0)||(a===edge.samples[17]&&j!==0)){
-    let side=j?v:u
-    for(let k=1;k<side.length-1;k++)tri(side[0],side[k],side[k+1],'8c7c68')
-   }
-   const peak=u[9]
-   if(peak[1]>.22&&d>.39)obj('Oyat37',peak[0]-.038*a.nx,peak[1]-.016,peak[2]-.038*a.nz,.61+.56*f,d*9)
-   if(f>.40){
-    const dist=.18+d*.32,k=.29+.88*f
-    obj('Bloc39'+idx%4,x+dist*a.nx,-.06,z+dist*a.nz,k,idx*2.411)
-    if(idx%3===0)reef37(x+dist*a.nx,z+dist*a.nz,k*.137)
-   }
-   if(d>.93) obj('Bloc39'+idx%4,u[3][0],u[3][1]-.117,u[3][2],.54+f,idx*.213)
+function cliff41(a,b,seed,hash){
+ const u=wall39(a),v=wall39(b),[x,h,z]=u[0]
+ if(max(h,v[0][1])>-.032){
+  const palette=['8c8071','a3957e','827970','716a62','605b56','514e48']
+  for(let j=0;j<palette.length;j++){
+   quad(u[j],v[j],v[j+1],u[j+1],palette[j])
+   const k=.96+.22*noise(4*x,4*z)+.09*(hash(seed+j)-.5)
+   for(let i=c.length-18;i<c.length;i++)c[i]*=k
   }
+ }
+ const mass=(a.bluff41||0)*.42+noise(x*1.6,z*1.6)+.14
+ if(hash(seed+712)>mass)return
+ for(let j=0;j<1+floor(2.42*hash(seed+81));j++){
+  const d=.12+.19*j+.19*hash(seed+7*j),size=(.33+.79*hash(seed+101+j))*(1-.64*d)
+  const side=.26*(hash(seed+319+j)-.5),u=x+a.nx*d+a.nz*side,v=z+a.nz*d-a.nx*side
+  obj('Bloc39'+(seed+j)%4,u,-.042*size,v,size,seed+j*2.39)
+  if(size>.52&&j)reef37(u,v,.17*size)
  }
 }
 for(let j=0;j<4;j++)model('Bloc39'+j,(b,c,r,put)=>{
@@ -2352,10 +2346,24 @@ function habitat37(t,map,hash,onPath,trees,win){
  }
 }
 
+// Un col commun par paire de sommets. La courbure et la cote sont
+// définies dans le repère de l’île pour les deux côtés du raccord.
+function ridges41(map){
+ const peaks=[...map.values()].filter(t=>t.f===0)
+ for(const t of peaks)t.geo=geology(t)
+ const ridges=[]
+ for(const a of peaks)for(const b of peaks){
+  if(a.x>=b.x||hypot(a.x-b.x,a.z-b.z)>3.5)continue
+  const p=a.geo.root,q=b.geo.root,dx=q.x-p.x,dz=q.z-p.z,len=hypot(dx,dz)
+  ridges.push({a,b,p,dx:dx/len,dz:dz/len,len,bend:.72*noise(p.x+.3,q.z+.7),
+   saddle:min(a.geo.peak,b.geo.peak)*(.52+.28*noise(p.z+7,q.x))})
+ }
+ return ridges
+}
 function terrain(t,map){
  const {x:X,z:Z,f,q,r}=t,win=season===3,seed=(q+4)*317+53*(r+4),hash=(i)=>rnd(i,seed);
  let adj=DIRS.map(([u,v])=>map.get(key(q+u,r+v))),near=[t,...adj.filter(Boolean)],mount=near.filter(a=>a.f===0),wet=near.filter(a=>a.f===4),forest=near.filter(a=>a.f===1);
- for(let m of mount)m.geo??=geology(m);let links=[];for(let a of mount)for(let b of mount)if(a.x<b.x&&hypot(a.x-b.x,a.z-b.z)<3.5)links.push([a,b]);
+ const links=map.ridges41.filter(link=>mount.includes(link.a)&&mount.includes(link.b))
  const hills=tileList.filter(a=>a.f===6&&hypot(a.x-X,a.z-Z)<5.2)
  let body=waterMap.get(key(q,r)),river=body?.kind==='river'
  let ends=wet.filter(a=>a!==t)
@@ -2405,15 +2413,17 @@ function terrain(t,map){
  let u=x+.27*noise(x*1.35,z*1.35),v=z+.29*noise(x+3,z)
  for(let a of mount){
  let {root,peak,spurs}=a.geo,dx=u-root.x,dz=v-root.z
- let envelope=max(0,min(1,(1.89-hypot(u-a.x,v-a.z))/.64))
+ let envelope=smooth01((2.29-hypot(u-a.x,v-a.z))/.98)
  for(let s of spurs){
  let m=max(0,min(1,(dx*s.dx+dz*s.dz)/s.l2)),dist=hypot(dx-m*s.dx,dz-m*s.dz)
  let level=peak+(s.end-peak)*m-.19*sin(PI*m)
  h=max(h,level*max(0,1-dist/s.width)**1.17*envelope)}
- h=max(h,peak*.54*max(0,1-hypot(dx,dz)/1.77))}
- for(let [a,b] of links){
- let d=line(u,v,a,b)
- h=max(h,(1.28+.32*sin(3.9*u+2*v)+.26*noise(u*3,v*3))*max(0,1-d/1.53)**1.22)}
+ h=max(h,peak*.65*max(0,1-hypot(dx,dz)/2.28)*envelope)}
+ for(let {a,b,p,dx,dz,len,bend,saddle} of links){
+  const f=max(0,min(1,((u-p.x)*dx+(v-p.z)*dz)/len)),arch=sin(PI*f)
+  const d=hypot(u-p.x-f*dx*len+dz*bend*arch,v-p.z-f*dz*len-dx*bend*arch)
+  const height=saddle+((1-f)*a.geo.peak+f*b.geo.peak-saddle)*(1-arch)
+  h=max(h,(height+.19*noise(2*u,2*v))*max(0,1-d/(1.17+.34*arch))**1.18)}
  h+=min(1,max(0,(h-.16)*3))*(.21*noise(x*3,z*3)+.14*noise(x*6,z*6)+.052*sin(13*x+5*z))}
   if(f===5&&t.crop36==='riz'&&crop(x,z))h=.114
   if(f===5&&t.crop36==='vigne')h+=.133*smooth01(margin(x-X,z-Z))*(1+.64*sin(x*.93+z*.51))
@@ -2446,6 +2456,11 @@ function terrain(t,map){
  if(local>.136)h=['88887b','9e9989','aaa799','847e75'][floor(j*4)]
  else if(local>-.095)h=y<-.007?'878857':(season===2?'9e853c':j<.5?'779948':'88a950')
  if(win&&y>.008)h='d5e0df'
+ }
+ if(mount.length&&y>.038&&y<.85&&(!win||y<.49)){
+  const grade=(u,v)=>abs(u[1]-v[1])/max(.001,hypot(u[0]-v[0],u[2]-v[2]))
+  if(max(grade(a,b),grade(b,d),grade(d,a))>.81+.27*noise(x,z))
+   h=['807a71','968b7e','787574','8f8577'][floor(j*4)]
  }
  if(f===4)t.bed36.push(p.length)
  tri(a,d,b,h)
@@ -2497,6 +2512,11 @@ function terrain(t,map){
  let u=L[n-i][i],v=L[n-i-1][i+1],low=(a,h)=>[a[0],h,a[2]];
  
  let edge=t.border[k],left=edge.samples[i],right=left.after
+ if(f===0){
+  left.land41=u;right.land41=v
+  cliff41(left,right,k*91+i,hash)
+  continue
+ }
  let cliff=(left.cliff+right.cliff)*.5
  if(max(u[1],v[1])>-.035){
  quad(u,v,low(v,-.055),low(u,-.055),cliff>.55?(i%3?'81796b':'958777'):'cdb382')}
@@ -2510,7 +2530,6 @@ function terrain(t,map){
  obj('Roseaux',px,H(px,pz)-.017,pz,.53+.76*rand,i)}
  if(cliff>.53&&(!t.outlet||channel35(t,u[0],u[2])>.19)&&hash(90*k+i)>.58)obj('Roc-0'+(i%3+1),u[0]+left.nx*.095,-.038,u[2]+left.nz*.095,.34+hash(55*i)*.71,i)
  }}
- if(f===0&&t.cliff37)cliff39(t,hash)
  geoInfo.end=p.length
  if(river){
   for(let i=0;i<164;i++){
@@ -2761,6 +2780,7 @@ function terrain(t,map){
  if(y<.08){if(y>0&&!win&&i<120)obj('Roseaux',x,y-.025,z,1.25,w*6);continue}
  if(y>.33&&y<1.38&&i<184&&(f!==6||noise(x*1.9,z*1.9)>.19))obj('Roc-0'+(1+i%3),x,y-.048,z,.32+.44*v,w*6)
  if(y>.68)continue;
+ if(f===0&&hypot(H(x+.054,z)-H(x-.054,z),H(x,z+.054)-H(x,z-.054))>.084)continue
  let dense=f===1||forest.some(a=>hypot(x-a.x,z-a.z)<2.21+.4*noise(x,z));
  if(y<.3&&i<85&&f!==5&&!win&&f!==2)obj(i%2?'Fleurs':'Boutons-or',x,y-.016,z,.38+.39*v,w*6)
  if(f===6&&!dense&&i>33||f===5||f===4||f===2&&edge>.53||!dense&&f===3&&noise(x*.83,z*.83)<.29)continue;
@@ -2770,7 +2790,7 @@ function terrain(t,map){
  let leaf=dense&&y<.49&&w+patch>.59
  if(leaf)id=hash(i+1260)<.24?(v>.39?'Sakura':'Pommier'):(v>.45?'Oak':'Birch')
  if(f===1&&hash(i+2391)<.083)id='Peuplier'
- id=species35(t,x,z,id,hash(i+3266),w,near,edge)
+ id=f===0&&y>.28?'Sapin-0'+(1+i%3):species35(t,x,z,id,hash(i+3266),w,near,edge)
  let scale=((dense?.65:.52)+v*.58+.16*patch)*(blossoms.includes(id)?.87:1)
  let rot35=id==='Bois35PinMaritime'?.27+.44*noise(x,z):w*6
  obj(id,x,y-.032,z,scale,rot35)
@@ -3360,6 +3380,40 @@ function fit(){
  }
  paint()
 }
+// Le survol reste dans la grille. Aucun objet du monde ni de la faune ne change.
+function preview41(t){
+ const color=new T.Color([0xb4bdc4,0x68b886,0xe5b67b,0xc0df77,0x64d1ec,0xf4cb57,0xa7c671][choice]??0xbce294)
+ const verts=[],colors=[]
+ function surface(a,b,c,light){
+  for(const p of [a,b,c]){
+   verts.push(...p);colors.push(color.r*light,color.g*light,color.b*light)
+  }
+ }
+ const radius=1.89,high=[1.05,.34,.19,.09,-.09,.12,.58][choice]??.11
+ const top=[t.x-.2,.19+high,t.z+.06]
+ function point(i,r,h){
+  const angle=PI/6+i*PI/3
+  return [t.x+r*cos(angle),h,t.z+r*sin(angle)]
+ }
+ for(let i=0;i<6;i++){
+  const a=point(i,radius,.16),b=point(i+1,radius,.16)
+  const c=point(i,1,.18+high*.37),d=point(i+1,1,.18+high*.37)
+  surface(a,b,c,.88);surface(c,b,d,.88)
+  surface(c,d,top,1+.32*sin(PI*i/3))
+ }
+ const mesh=new T.Mesh(geometry(verts,colors),new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.61,depthWrite:false,side:T.DoubleSide}))
+ mesh.renderOrder=1;grid.add(mesh)
+ for(const edge of campaign.game.preview(t.q,t.r).edges){
+  const other=atCell(edge),angle=Math.atan2(other.z-t.z,other.x-t.x)
+  const mark=new T.Mesh(new T.BoxGeometry(.083,.048,1.51),new T.MeshBasicMaterial({color:edge.pts>0?0x75ffb2:0xff7666}))
+  mark.position.set(t.x+1.57*cos(angle),.21,t.z+1.57*sin(angle))
+  mark.rotation.y=-angle;grid.add(mark)
+ }
+}
+function refreshPreview(){
+ if(campaign&&!fullPreview){guides();ui();paint()}
+ else draw()
+}
 function guides(){
  clear(grid);targets=[];grid.visible=shown;
  if(campaign&&(onMap||campaign.game.ended))return
@@ -3369,6 +3423,7 @@ function guides(){
  let t=cell(q,r,0),active=ghost&&ghost.q===q&&ghost.r===r;
  let g=new T.CircleGeometry(1.91,6,PI/6),m=new T.MeshBasicMaterial({transparent:true,opacity:active?.001:guided?.74:.19,color:guided?0xffcf54:0xffffff,side:T.DoubleSide});
  let o=new T.Mesh(g,m);o.rotation.x=-PI/2;o.position.set(t.x,-.029,t.z);o.userData=t;grid.add(o);targets.push(o)
+ if(active&&campaign&&!fullPreview)preview41(t)
  if(guided&&!active){
   const ring=new T.Mesh(new T.RingGeometry(.39,.46,32),new T.MeshBasicMaterial({color:0xfff9d1,transparent:true,opacity:.96}))
   ring.rotation.x=-PI/2;ring.position.set(t.x,.015,t.z);grid.add(ring)
@@ -3537,12 +3592,12 @@ function draw(){
  resetPlan310();ink.fillStyle='#fff';ink.fillRect(0,0,1536,1536);clear(world);season=$('season').selectedIndex;
 
  tileList=[...board.tiles.values()].map(t=>({...cell(t.q,t.r,visualTile(t)),ruin:t.family==='ruins'}));
- if(ghost)tileList.push(cell(ghost.q,ghost.r,choice));
+ if(ghost&&(!campaign||fullPreview))tileList.push(cell(ghost.q,ghost.r,choice));
  for(const [q,r,f,v] of presets[mode]||[])if(v&&f===5)tileList.find(t=>t.q===q&&t.r===r).variety36=v
  if(mode===24||mode===19)for(const t of tileList)if(t.f===5)t.variety36='ble'
  reset33();rows33.length=fleet.length=pollinators.length=hands33.length=birds33.length=0;
  populate();ren.shadowMap.needsUpdate=true;let map=new Map(tileList.map(t=>[key(t.q,t.r),t]));
- map.joints=new Map();connectDistricts(map);farms36(map);shores=outline(map);estuaries35(map);ecology37(map);planSites(map);let last=action&&!paused?history.at(-1):null
+ map.joints=new Map();connectDistricts(map);farms36(map);shores=outline(map);estuaries35(map);ecology37(map);planSites(map);map.ridges41=ridges41(map);let last=action&&!paused?history.at(-1):null
  for(let t of tileList)if(!last||last[0]!==t.q||last[1]!==t.r)terrain(t,map)
  if(last){
   flush()
@@ -3557,7 +3612,7 @@ function draw(){
  
  flush();riverRoute(map);flush();shadowField.needsUpdate=true;light();buildLife();gather33();lanterns();poolActors34();moveLife(0);guides()
  beginBanks36(prev36,action)
- if(last){beginPose(action);moveLife(0)}
+ if(last){beginPose(action,prev36);moveLife(0)}
  if(seasonSource)startSeason();else {tintCrop36();tintLeaves();thaw.value=season===3?0:1}
  mixAt=-1;mix31()
  ui();paint()
@@ -4005,12 +4060,29 @@ function moveSeason(done=false){
  }
 }
 function finishSeason(){if(seasonFade)moveSeason(true)}
-function planGrowth(a){
+function planGrowth(a,previous){
  let {tile:t,center}=a
  function record(b,i,delay,duration,y0,color=null){
   let attr=b.geo.attributes
   const pos=attr.position.array,colors=attr.color.array
   a.ground.push({attr,i,delay,duration,y0,y:pos[i+1],color,target:color?colors.slice(i,i+3):null})
+ }
+ if(t.f===0){
+  const neighbors=previous.filter(m=>m.f===0&&hypot(m.x-t.x,m.z-t.z)<3.5&&(m.q!==t.q||m.r!==t.r))
+  for(const m of tileList){
+   if(m!==t&&!neighbors.some(n=>m.q===n.q&&m.r===n.r))continue
+   const b=m.bank,xyz=b.geo.attributes.position.array
+   for(let i=b.start;i<b.end;i+=3){
+    const x=xyz[i],y=xyz[i+1],z=xyz[i+2],d=hypot(x-t.x,z-t.z)
+    if(y<=.12||d>2.65)continue
+    let base=.12
+    for(const n of neighbors){
+     if(hypot(x-n.x,z-n.z)<2.13)base=max(base,n.H(x,z))
+    }
+    const change=smooth01((2.65-d)/.63)
+    if(y>base+.005)record(b,i,.245+.16*smooth01(d/2),.53,y-(y-base)*change)
+   }
+  }
  }
  if(t.f===4){
   const b=t.bank,xyz=b.geo.attributes.position.array
@@ -4045,7 +4117,7 @@ function planGrowth(a){
     let u=(i-road.start)/18/count
     for(let j=0;j<6;j++){
      let f=u+(j===2||j===4||j===5?1/count:0)
-     let delay=linked?.22+.39*f:fromEdge?.60+.54*(1-f):.87+.61*f
+     let delay=linked?.88+.29*f:fromEdge?1.12+.36*(1-f):1.17+.42*f
      record(b,i+3*j,delay,.155,arr[i+3*j+1]-.075)
     }
    }
@@ -4067,13 +4139,13 @@ function moveGround(a,time){
 
 const atCell=t=>({x:D*(t.q+t.r/2),z:3*t.r})
 const gold='#ffdc87',ice='#a4eaff',good='#a9f3c7',bad='#ffab99'
-function beginPose(action){
+function beginPose(action,prior){
  let {q,r,f,tile,result,meshes,seasonEvents,to,extra,previous}=action
  const center=atCell(action),wet=f===4
  const a=drop={start:clock,tile,center,wet,objects:meshes,extras:action.extras,
   display:score-result.total-extra,items:[],sounds:[],flights:[],growing:[],duration:2.08,
   ground:[],spawned:[],wave:[],paid:0,impact:false}
- planGrowth(a)
+ planGrowth(a,prior)
  function item(kind,position,start,life,props={}){
   a.items.push({kind,...position,start,life,...props});a.duration=max(a.duration,start+life)
  }
@@ -4096,7 +4168,7 @@ function beginPose(action){
    let x=original[i*16+12],z=original[i*16+14]
    let distance=hypot(x-center.x,z-center.z)
    const wave=(x-center.x)*.83+(z-center.z)*.54+.12*sin(x*5+z*2)
-   let wait=m.name==='Tablier'?.96:crop?.32+.98*smooth01((wave+1.65)/3.3):tree?.29+min(1,distance/2)*.61+.28*rnd(i,9):flower?.42+distance*.32:.22+.12*min(2,distance)+.095*rnd(i,9)
+   let wait=m.name==='Tablier'?1.17:crop?.64+.69*smooth01((wave+1.65)/3.3):tree?.76+min(1,distance/2)*.34+.16*rnd(i,9):flower?.88+distance*.21:.79+.12*min(2,distance)+.095*rnd(i,9)
    delays.push(wait)
   }
   m.frustumCulled=false;a.growing.push({m,original,delays,crop,tree,flower})
@@ -4106,7 +4178,7 @@ function beginPose(action){
  for(let i=0;i<rim.length;i++){
   const p=rim[i],q=rim[(i+1)%rim.length]
   for(let v of [p,q,[q[0],-.9,q[2]],p,[q[0],-.9,q[2]],[p[0],-.9,p[2]]]){
-   verts.push(v[0],v[1],v[2]);let c=rgb(v[1]<-.6?'654637':i%3?'a8875c':'ad9164')
+   verts.push(v[0],f===0?min(.12,v[1]):v[1],v[2]);let c=rgb(v[1]<-.6?'654637':i%3?'a8875c':'ad9164')
    colors.push(c.r,c.g,c.b)
   }
  }
@@ -4118,7 +4190,7 @@ function beginPose(action){
  if(result.total>0)item('stars',center,.26,.9,{count:7,color:gold})
  if(result.total<0)sound('point_bad',.39,.4)
  if(result.total>=3)sound('point_'+min(4,Math.ceil(result.total/3)),.43,.30)
- let delay=.31
+ let delay=1.02
  for(let e of result.edges){
   let other=atCell(e),p={x:(center.x+other.x)/2,z:(center.z+other.z)/2}
   label(p,signed(e.pts),e.pts<0?bad:good,delay,-4,false,.79)
@@ -4129,7 +4201,7 @@ function beginPose(action){
   label(center,signed(b.pts)+' '+b.label,ice,delay,22+line++*23)
   delay+=.09
  }
- let totalAt=max(.57,delay+.04)
+ let totalAt=max(1.47,delay+.04)
  if(result.total){
   label(center,signed(result.total),result.total>0?gold:bad,totalAt,-36,true,1.08)
   flight(center,result.total,totalAt+.47,result.total>0?gold:bad)
@@ -4162,7 +4234,7 @@ function beginPose(action){
   let i=before.findIndex(v=>v.species===animal.s&&v.q===animal.q&&v.r===animal.r)
   if(i<0)i=before.findIndex(v=>v.species===animal.s)
   if(i>=0){before.splice(i,1);continue}
-  let p={x:animal.x,z:animal.z},t=.72+a.spawned.length*.14
+  let p={x:animal.x,z:animal.z},t=1.43+a.spawned.length*.14
   a.spawned.push({animal,t})
   item('stars',p,t,.86,{count:9,color:'#fff6da'})
   if(animal.s!=='sheep'||a.spawned.filter(v=>v.animal.s==='sheep').length===1)label(p,habitats[animal.s][0],good,t+.09,-18,false,1.15)
@@ -4219,7 +4291,7 @@ function tickPose(){
    }
    m.instanceMatrix.needsUpdate=true
   }
-  for(let m of a.extras)m.visible=t>.64
+  for(let m of a.extras)m.visible=t>1.05
   ren.shadowMap.needsUpdate=true
  }else if(!a.settled){
   a.settled=true;a.rim.visible=false
@@ -5120,24 +5192,38 @@ $('grid').onclick=()=>{if(!campaign&&!shown&&span<6)fit();shown=!shown;grid.visi
 $('photo').onclick=()=>{grid.visible=false;paint();let a=document.createElement('a');a.download='Cent-Saisons-'+SEASONS[season]+'.png';a.href=cv.toDataURL();a.click();grid.visible=shown;paint()};
 function zoom(k,queue=false){autoFrame=false;span=min(65,max(1.15,span*k));if(queue)cameraDirty34=true;else paint()}
 $('plus').onclick=()=>zoom(.79);$('minus').onclick=()=>zoom(1.26);
-function tap(x,y){
+let lastTap=null,fullPreview=read('preview41',false)
+function tap(x,y,time=performance.now(),kind='mouse'){
+ const previous=lastTap;lastTap=null
  if(!shown)return;let r=cv.getBoundingClientRect();
  ray.setFromCamera(new T.Vector2((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2),camera);
- let hit=ray.intersectObjects(targets,false)[0];if(!hit){if(ghost){ghost=null;draw()}return}
- let t=hit.object.userData;ghost=ghost&&ghost.q===t.q&&ghost.r===t.r?null:t;draw()
+ let hit=ray.intersectObjects(targets,false)[0];if(!hit){if(ghost){ghost=null;refreshPreview()}return}
+ const t=hit.object.userData,same=ghost&&ghost.q===t.q&&ghost.r===t.r
+ if(campaign&&same&&previous&&previous.kind===kind&&previous.t===ghost&&
+    time>=previous.time&&time-previous.time<=460&&hypot(x-previous.x,y-previous.y)<(kind==='touch'?34:16)){
+  submitCampaign();return
+ }
+ ghost=same&&!campaign?null:t
+ if(ghost)lastTap={x,y,time,kind,t}
+ refreshPreview()
 }
 let fingers=new Map(),moved=false,origin;
-cv.onpointerdown=e=>{follow=null;cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,e);moved=fingers.size>1;origin=e};
+cv.onpointerdown=e=>{follow=null;cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,e);moved=fingers.size>1;if(moved)lastTap=null;origin=e};
 const distance=([a,b])=>hypot(a.clientX-b.clientX,a.clientY-b.clientY);
 cv.onpointermove=e=>{let old=fingers.get(e.pointerId);if(!old)return;
  let prev=[...fingers.values()];fingers.set(e.pointerId,e);
  if(fingers.size>1){let l=distance([...fingers.values()]);if(l>5)zoom(distance(prev)/l,true);return}
- if(hypot(e.clientX-origin.clientX,e.clientY-origin.clientY)>5)moved=true;if(!moved)return;autoFrame=false;
+ if(hypot(e.clientX-origin.clientX,e.clientY-origin.clientY)>7)moved=true;if(!moved)return;lastTap=null;autoFrame=false;
  let k=span/cv.clientWidth,x=(old.clientX-e.clientX)*k,z=(old.clientY-e.clientY)*k/sin(angle);
  cx+=x*cos(yaw)+z*sin(yaw);cz+=-x*sin(yaw)+z*cos(yaw);cameraDirty34=true};
-cv.onpointerup=e=>{fingers.delete(e.pointerId);if(!moved)tap(e.clientX,e.clientY)};
-cv.onpointercancel=e=>{fingers.delete(e.pointerId);moved=true};
-cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?.89:1.12,true)};
+cv.onpointerup=e=>{
+ if(!fingers.delete(e.pointerId))return
+ if(!moved&&!fingers.size&&e.button===0&&distance([origin,e])<=7&&e.timeStamp-origin.timeStamp<600)
+  tap(e.clientX,e.clientY,e.timeStamp,e.pointerType)
+ else lastTap=null
+};
+cv.onpointercancel=e=>{fingers.delete(e.pointerId);lastTap=null;moved=true};
+cv.onwheel=e=>{lastTap=null;e.preventDefault();zoom(e.deltaY<0?.89:1.12,true)};
 function resize(){ren.setSize(cv.clientWidth,cv.clientHeight,false);if(tileList){if(onMap)mapView();else fit()}}
 const campaignRoot=$('voyage')
 let campaign,chapterUI,onMap=false,showEnd=false
@@ -5151,7 +5237,7 @@ function syncCampaign(placed){
  lastTurn=ledger.length?{...ledger.at(-1)}:null
  history=ledger.map(t=>[t.q,t.r,t.f,t.s])
  $('season').selectedIndex=SEASONS.indexOf(g.season)
- ghost=null;shown=!g.ended
+ ghost=null;lastTap=null;shown=!g.ended
  queued=placed&&!paused?lastTurn:null
  showEnd=placed&&g.ended
  draw()
@@ -5210,7 +5296,12 @@ if(campaignRoot){
   icons,index:visualTile,names,seasons:Object.fromEntries(SEASONS.map((s,index)=>[s,{name:seasonNames[index],index}]))
  })
  $('place').onclick=submitCampaign
- $('undo').onclick=()=>{ghost=null;draw()}
+ $('undo').onclick=()=>{lastTap=null;ghost=null;refreshPreview()}
+ $('fullPreview').checked=fullPreview
+ $('fullPreview').onchange=e=>{
+  fullPreview=e.target.checked;save('preview41',fullPreview);lastTap=null
+  if(ghost)draw()
+ }
  $('help').onclick=()=>$('guide').showModal()
  $('fit').onclick=()=>{autoFrame=true;fit()}
  $('season').onchange=$('preset').onchange=null

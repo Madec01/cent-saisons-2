@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.0
+# Cent Saisons 2 · V4.1
 
 **Livre I · Chapitre 1 — Prise en main**
 
@@ -15,12 +15,16 @@ Ce premier chapitre reprend les trois premières îles de la campagne originale 
 ## Jouer
 
 1. Choisis une île. Les sept premières poses de L’Anse aux Lapins sont guidées. Tu peux quitter le guide quand tu veux.
-2. Touche une case claire pour prévisualiser la première tuile de la file. Touche une autre case pour comparer. **Annuler** efface l’aperçu. **Poser** confirme définitivement le coup.
+2. Touche une case claire pour voir le relief et les points. Les côtés verts indiquent les bonus et les rouges les pénalités. Touche une autre case pour comparer. **Double-touche ou double-clique sur la même case** pour valider. Les boutons **Poser** et **Annuler** restent disponibles. Pour voir la tuile complète avant la pose, coche **Aperçu détaillé** dans les réglages.
 3. Observe la ligne de saison et les deux prochaines tuiles. Touche le score pour connaître les points du dernier tour et les seuils des étoiles.
 4. **Vue libre** masque les cases. **Vie** et **Faune** rapprochent la caméra des habitants et des animaux. Fais glisser l’île pour reprendre la main. Le bouton **⌖** recentre le plateau.
 5. Le bilan conserve ton record et le dernier paysage terminé. **Revoir mon île** réouvre ce souvenir, même si tu as entamé une nouvelle tentative.
 
 La flèche en haut à gauche revient à la sélection des îles. Le bouton **?** permet de relire l’objectif et de recommencer l’île en cours. Les réglages de son, lumière et météo restent disponibles. Les saisons suivent les poses. Le bouton **Animer** lance les mouvements si le navigateur a demandé de les réduire.
+
+## Installer le jeu
+
+Après publication sur GitHub Pages, ouvre [Cent Saisons](https://madec01.github.io/cent-saisons-2/) en HTTPS. Choisis **Installer** sur la carte des îles et suis les indications du navigateur. Attends que « Prêt hors connexion » apparaisse avant de couper le réseau. La première visite télécharge environ 21 Mo avec les musiques, les ambiances et les bruitages. Si le navigateur libère du stockage, il faudra rouvrir le jeu en ligne.
 
 ## Sauvegarder et transférer
 
@@ -37,6 +41,10 @@ python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est prête pour une activation ultérieure de GitHub Pages.
+
+## Mettre à jour la version hors connexion
+
+Après toute modification des fichiers servis, lancer `node tools/offline.mjs` depuis la racine et inclure `sw.js` dans le même commit. Le cache est propre à l’adresse du jeu. La mise à jour s’installe en arrière-plan lors de la prochaine visite en ligne et prend le relais quand toutes les fenêtres du jeu sont fermées. Les sauvegardes sont indépendantes du cache.
 
 ## Reprendre le développement
 
@@ -66,5 +74,13 @@ python3 tests/run.py
 ```
 
 Les tests de logique accélèrent le jeu en désactivant le dessin final. Les tests de rendu et de navigation mobile gardent WebGL actif. Pour reproduire le montage de démonstration, lancer `python3 tools/film.py` puis `python3 tools/montage.py` avec FFmpeg installé. Les captures restent dans `captures/`, ignoré par Git.
+
+Pour comparer les reliefs V4.0 et V4.1, préparer une copie de la V4.0 dans un autre répertoire et exécuter les commandes suivantes depuis la V4.1. La troisième prise utilise un plateau de test à trois montagnes. Les autres montrent la première île. Le montage reprend le canevas WebGL et ajoute le son depuis les pistes du jeu.
+
+```sh
+python3 tools/coast.py before ../cent-saisons-v4.0
+python3 tools/coast.py after
+python3 tools/coast-film.py
+```
 
 [Crédits des ressources](CREDITS.md) · [Licence du code](LICENSE)

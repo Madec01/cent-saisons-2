@@ -12,7 +12,26 @@ window.check=()=>{
    const t=targets[0]?.userData
    check(!!t,'case introuvable '+id+' / '+g.placements)
    const prev=g.score,previewed=g.preview(t.q,t.r)
-   ghost=t;ui();$('place').click()
+   if(id===1&&g.placements===0){
+    const original=tileList,mesh=world.children[0]
+    const rect=cv.getBoundingClientRect()
+    const pt=new T.Vector3(t.x,-.029,t.z).project(camera)
+    const x=rect.left+rect.width*(1+pt.x)/2,y=rect.top+rect.height*(1-pt.y)/2
+    // Le test sans rendu doit mettre à jour les matrices de la grille avant chaque clic.
+    const click=time=>{grid.updateMatrixWorld(true);tap(x,y,time)}
+    click(100)
+    check(tileList===original&&world.children[0]===mesh&&ghost&&$('info').textContent.includes('Aperçu'),'aperçu sans reconstruction')
+    $('fullPreview').click()
+    check(fullPreview&&tileList.length===original.length+1&&read('preview41',false),'aperçu détaillé')
+    $('fullPreview').click()
+    check(!fullPreview&&tileList.length===original.length,'retour au voile')
+    click(900)
+    check(g.placements===0,'aucune pose tardive')
+    click(1090)
+    check(g.placements===1,'double clic')
+   }else{
+    ghost=t;ui();$('place').click()
+   }
    check(ghost===null&&lastTurn&&lastTurn.result.total===previewed.total,'aperçu')
    check(score===prev+lastTurn.extra+previewed.total,'score')
    check(!campaign.failed&&season===SEASONS.indexOf(g.season),'saison')

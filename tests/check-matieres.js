@@ -13,10 +13,12 @@ window.check=()=>{
  let sections=0
  for(const t of cliffs)for(const e of t.edges)for(const a of e.samples){
   const u=wall39(a)
-  check(u.length===13&&u.flat().every(Number.isFinite),'profil')
-  check(u[0][1]<0&&u[12][1]<0,'fondations des parois')
+  check(u.length>=4&&u.flat().every(Number.isFinite),'profil')
+  check(u[0].every((v,i)=>v===a.land41[i])&&u.at(-1)[1]<0,'fondations des parois')
   sections++
  }
+ const heights=cliffs.flatMap(t=>t.edges.flatMap(e=>e.samples.map(a=>a.land41[1])))
+ check(min(...heights)<.01&&max(...heights)>.1,'alternance de criques et de caps '+[min(...heights),max(...heights)])
  stats.coupes=sections
  const top=cliffs[0].edges[0].samples[9]
  const signature=JSON.stringify(wall39(top))

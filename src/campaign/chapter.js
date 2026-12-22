@@ -14,7 +14,7 @@ export const chapter = Array.from({length:CHAPTER_LEN},(_,i)=>{
 })
 const blank=()=>({version:1,plays:{},best:{},stars:{},runs:{},memories:{},seeds:0})
 const steps=[
- [1,0,'Touche la case dorée, puis « Poser ». La prairie doit toucher une terre existante.'],
+ [1,0,'Touche deux fois la case dorée pour poser. La prairie doit toucher une terre existante.'],
  [2,0,'Place la forêt entre la roche et la prairie pour profiter des deux voisinages.'],
  [-1,0,'Un champ près du hameau rapporte deux points.'],
  [-1,1,'Le nouveau hameau touche à la fois le champ et le village.'],

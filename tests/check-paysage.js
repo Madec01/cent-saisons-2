@@ -17,7 +17,7 @@ window.check=()=>{
   if(i===18)check(a.ground.length>24,'routes')
   if(i===19)check(crops.length>0,'semis')
   if(i===20)check(a.items.some(it=>it.kind==='banner'),'grande région')
-  clock+=.89;tickPose()
+  clock+=i===18?1.42:.89;tickPose()
   if(i===15||i===18)check(a.ground.some(o=>o.done)&&a.ground.some(o=>!o.done),'onde')
   if(i===19){
    let varying=crops[0].delays
