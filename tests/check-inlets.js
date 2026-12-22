@@ -1,0 +1,44 @@
+window.check=()=>{
+ function check(cond,msg){if(!cond)throw Error(msg)}
+ // Un lac en hiver, puis la dernière case qui l’ouvre sur la mer.
+ mode=presets.length
+ presets.push([[1,0,4],[2,0,4],[1,-1,3],[1,1,3],[2,-1,3],[2,1,3],[3,-1,3]])
+ history=[];paused=false;season=$('season').selectedIndex=3;replay()
+ const water=()=>tileList.filter(t=>t.f===4)
+ const surface=(t,limit)=>{
+  const {start,end,geo}=t.bank
+  if(!geo.attributes.uv)return false // Aucune surface d’eau douce dans ce lot.
+  for(let i=start/3;i<end/3;i++)if(geo.attributes.uv.getX(i)<limit)return true
+  return false
+ }
+ check(water().every(t=>!t.inlet&&surface(t,-.5)),'lac intérieur gelé')
+ choice=4;ghost={q:3,r:0}
+ const pts=preview(board,3,0,spec(4),SEASONS[3]).total
+ $('place').onclick()
+ check(drop&&score===pts&&water().length===3,'pose et score')
+ check(water().every(t=>t.inlet?.name==='Bras de mer'),'ouverture du lac')
+ check(water().filter(t=>t.flood43&&surface(t,-2.5)).length===2,'fondu des deux cases du lac')
+ const end=drop.tile
+ for(const j of end.inlet.sides){
+  const pt=end.border[5-j].samples[9]
+  const x=pt.x+pt.dx,z=pt.z+pt.dz
+  check(end.H(x,z)<-.07,'passe obstruée')
+  const red=ctx.getImageData(floor(768+x*48),floor(768+z*48),1,1).data[0]
+  check(red<160,'écume en travers de la passe')
+ }
+ const started=drop.start
+ for(const time of [.4,.8,1.6,2.1]){
+  clock=started+time;tickPose();moveBanks36()
+ }
+ finishPose();draw()
+ check(water().every(t=>t.inlet&&!surface(t,-.5)),'mer sans glace ni surface superposée')
+ $('undo').onclick()
+ check(score===0&&water().every(t=>!t.inlet&&surface(t,-.5)),'restauration du lac')
+ for(const family of ['rock','forest','hamlet','meadow','water','field','hill','pasture']){
+  const piece=makeToken(family,lib)
+  check(piece.isMesh&&!piece.children.length,'un seul maillage par aperçu')
+  const {position,color}=piece.geometry.attributes
+  check(position.count===color.count&&position.array.every(Number.isFinite),'modèle '+family)
+  piece.geometry.dispose();piece.material.dispose()
+ }
+}

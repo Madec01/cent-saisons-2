@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.2.2
+# Cent Saisons 2 · V4.3
 
 **Livre I · Chapitre 1 — Prise en main**
 
@@ -15,7 +15,7 @@ Ce premier chapitre reprend les trois premières îles de la campagne originale 
 ## Jouer
 
 1. Choisis une île. Les sept premières poses de L’Anse aux Lapins sont guidées. Tu peux quitter le guide quand tu veux.
-2. Touche une case claire pour voir une miniature sur bois et les points. Les côtés verts indiquent les bonus et les rouges les pénalités. **Touche à nouveau la même case pour poser, sans limite de temps.** Une autre case déplace la sélection. Touche le vide pour l’annuler. Les boutons **Poser** et **Annuler** restent disponibles.
+2. Touche une case claire pour voir une miniature sur bois patiné et les points. Les côtés verts indiquent les bonus et les rouges les pénalités. **Touche à nouveau la même case pour poser, sans limite de temps.** Une autre case déplace la sélection. Touche le vide pour l’annuler. Les boutons **Poser** et **Annuler** restent disponibles.
 3. Observe la ligne de saison et les deux prochaines tuiles. Touche le score pour connaître les points du dernier tour et les seuils des étoiles.
 4. **Vue libre** masque les cases. **Vie** et **Faune** rapprochent la caméra des habitants et des animaux. Fais glisser l’île pour reprendre la main. À deux doigts, pince pour zoomer et tourne pour pivoter. Ouvre **☰ → Recentrer** pour retrouver la vue générale.
 5. Le bilan conserve ton record et le dernier paysage terminé. **Revoir mon île** réouvre ce souvenir, même si tu as entamé une nouvelle tentative.
@@ -27,6 +27,8 @@ Les chemins de terre relient les bourgs sur les terres praticables et empruntent
 Près de l’eau, les champs deviennent des jardins irrigués. Les maraîchers y plantent des choux et des bettes au printemps et les récoltent en automne. Des rigoles bordées d’herbe séparent les rangs. Les chemins peuvent traverser ces parcelles.
 
 ## Eau, nuits et téléphone
+
+Sur le bord définitif de l’île, une tuile d’eau ouvre une crique. Selon les tuiles suivantes, elle peut devenir une baie, un bras de mer, un fjord entre deux parois ou un chenal. Quand une pose relie un lac à la mer, l’eau marine progresse vers l’intérieur et reste libre en hiver. Une case jouable encore vide ne suffit pas à ouvrir un lac. Ces formes sont visuelles et conservent les règles de score de la campagne.
 
 La cascade partage la palette de la rivière. Son courant accélère dans les pentes et l’écume se forme aux impacts. Les eaux intérieures se teintent selon la profondeur et la proximité du marais. Les roselières et les chenaux évoluent quand on ajoute une tuile. Les chemins et les sols foncent sous la pluie. Les petites rides apparaissent surtout à la surface de l’eau.
 
@@ -85,6 +87,7 @@ Le contrôle de progression utilise Node.js 24. Les tests de navigateur utilisen
 ```sh
 node tests/progression.mjs
 node tests/trails.mjs
+node tests/inlets.mjs
 python3 -m pip install playwright
 python3 -m playwright install chromium
 python3 tests/run.py campaign
