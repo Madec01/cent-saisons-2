@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.6.2
+# Cent Saisons 2 · V4.6.3
 
 **Livre I · Chapitre 1 — Prise en main**
 
@@ -78,9 +78,15 @@ Dans **Son et image → Nuit**, choisis le bouton manuel, l’accélération cha
 
 Sur téléphone, garde la qualité automatique pour commencer. Le jeu plafonne la résolution WebGL et simplifie les modèles lointains. L’interface garde sa définition. Le profil **Léger** limite aussi les particules et la fréquence des rafraîchissements.
 
+## Écouter l’île
+
+Zoome et centre un lieu pour entendre son ambiance. En journée, essaie de passer du hameau à une forêt, puis à l’eau. La musique baisse progressivement quand les sons du lieu prennent le relais. En reculant, tu retrouves les ambiances espacées de la vue générale.
+
+Dans **Son et image**, règle **Ambiances des lieux** pour la nature, les troupeaux et le village. **Bruitages de jeu** règle les effets des poses, du score et des événements. La musique garde son propre réglage. Les niveaux enregistrés sont conservés.
+
 ## Installer le jeu
 
-Après publication sur GitHub Pages, ouvre [Cent Saisons](https://madec01.github.io/cent-saisons-2/) en HTTPS. Choisis **Installer** sur la carte des îles et suis les indications du navigateur. Attends que « Prêt hors connexion » apparaisse avant de couper le réseau. La première visite télécharge environ 21 Mo avec les musiques, les ambiances et les bruitages. Si le navigateur libère du stockage, il faudra rouvrir le jeu en ligne.
+Après publication sur GitHub Pages, ouvre [Cent Saisons](https://madec01.github.io/cent-saisons-2/) en HTTPS. Choisis **Installer** sur la carte des îles et suis les indications du navigateur. Attends que « Prêt hors connexion » apparaisse avant de couper le réseau. La première visite télécharge environ 22 Mo avec les musiques, les ambiances et les bruitages. Si le navigateur libère du stockage, il faudra rouvrir le jeu en ligne.
 
 ## Sauvegarder et transférer
 
@@ -131,6 +137,7 @@ Le contrôle de progression utilise Node.js 24. Les tests de navigateur utilisen
 node tests/progression.mjs
 node tests/fusions.mjs
 node tests/residents.mjs
+node tests/sound.mjs
 node tests/marine.mjs
 node tests/trails.mjs
 node tests/inlets.mjs
@@ -139,6 +146,7 @@ python3 -m playwright install chromium
 python3 tests/notebook.py
 WISH_RENDER=1 python3 tests/residents.py
 GRID_RENDER=1 python3 tests/grid.py
+python3 tests/sound.py
 python3 tests/marine.py
 python3 tests/run.py campaign
 python3 tests/opening.py

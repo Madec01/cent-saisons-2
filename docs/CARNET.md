@@ -4,6 +4,26 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis communiquer le lien à Martin pour ses essais sur téléphone. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.6.3 · Les sons en gros plan
+
+Retour de Martin sur la V4.6.2 (`b7196a7`). Les bruitages étaient discrets et le zoom pouvait rester sans effet audible. Les ambiances jouaient uniquement pendant certaines fenêtres, avec une longue pause commune et un plafond de volume. Le hameau ne disposait pas d’une ambiance propre.
+
+- Conserver les respirations en vue générale. À mesure que la caméra se rapproche, faire entendre les sources proches du centre, même pendant les anciens silences. Réduire la musique en fonction du son présent. Utiliser des fondus au déplacement et un compresseur pour les crêtes.
+- Ajouter deux boucles originales. Le hameau mêle pas, travail du bois et cloche. Les clochettes suivent la position des vaches et des moutons. La côte, le port, les eaux intérieures, le relief et la végétation tiennent compte de la distance, du jour, du gel et de la météo.
+- Déclencher les boucles par Web Audio après le premier geste. Décoder à la demande à 24 kHz, arrêter les pistes inaudibles et libérer les tampons inutilisés. Les animations réduites au démarrage permettent d’écouter un lieu. La pause manuelle coupe les ambiances.
+- Rehausser aussi les effets de pose et de score. Les curseurs, les sauvegardes et le zéro de chaque réglage sont conservés. Le réglage **Ambiances des lieux** pilote les sons liés à la caméra.
+- Cache hors connexion `251fbb541fa3a678`, 103 fichiers. Les deux nouvelles boucles ajoutent environ 505 ko.
+
+### Contrôles effectués
+
+- `node tests/sound.mjs` couvre les douze terrains, les transitions, le port, les troupeaux, le gel, la pluie et les niveaux.
+- `python3 tests/sound.py` mesure le signal Web Audio après mixage dans Chromium tactile simulé, musique coupée et animations réduites. Signaux vérifiés au village, dans la forêt de jour et de nuit, sur l’eau douce, en montagne et en mer. Retour au silence vérifié en reculant pendant une fenêtre calme, en coupant le curseur et en mettant le jeu en pause.
+- Les scénarios `ambiance`, `paysage` et `vie` de `tests/run.py` passent. La respiration sonore est contrôlée en vue générale et la continuité de la rivière en gros plan.
+
+### À écouter sur téléphone
+
+Comparer le hameau et la forêt en journée, puis la forêt à la nuit tombée. Reculer jusqu’à retrouver la grille complète. Contrôler le confort au haut-parleur et au casque, en particulier le premier plan sonore quand la musique est forte.
+
 ## V4.6.2 · Grille plus discrète
 
 Le plan complet de la V4.6.1 (`b8eb65e`) reste visible. Les trois marquages laissent davantage transparaître la mer. La taille des zones tactiles et les règles de pose sont conservées.

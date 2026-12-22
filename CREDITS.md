@@ -6,7 +6,9 @@ Le dépôt contient [Three.js](https://threejs.org/) r170 sous [licence MIT](ven
 
 ## Son
 
-Les pistes proviennent du dossier `assets/audio` du jeu initial. Le dépôt conserve les originaux OGG et les conversions MP3 des musiques et ambiances. Le montage vidéo utilise un extrait de *Morning* de [Kevin MacLeod](https://incompetech.com/) avec des extraits d’ambiances, un réglage des niveaux et des fondus. Les effets de points et de région utilisent des notes échantillonnées de FluidR3 de Frank Wen, assemblées et mixées pour le jeu.
+Les ambiances originales `village.mp3` (pas, bois frappé, cloche) et `herd.mp3` (clochettes du troupeau) sont synthétisées sans échantillons externes par [tools/village-sounds.py](tools/village-sounds.py). Pour les régénérer, utiliser Python 3, NumPy, SciPy et FFmpeg.
+
+Les autres pistes proviennent du dossier `assets/audio` du jeu initial. Le dépôt conserve les originaux OGG et les conversions MP3 des musiques et ambiances. Le montage vidéo utilise un extrait de *Morning* de [Kevin MacLeod](https://incompetech.com/) avec des extraits d’ambiances, un réglage des niveaux et des fondus. Les effets de points et de région utilisent des notes échantillonnées de FluidR3 de Frank Wen, assemblées et mixées pour le jeu.
 
 Les licences applicables sont [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) et [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Les fichiers de crédits conservent les attributions et les noms des sources.
 
