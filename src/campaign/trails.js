@@ -2,7 +2,7 @@ import {DIRS,key} from '../game/hex.js'
 
 // Réseau visuel seulement. Les points des sentiers restent calculés par les règles.
 function cost(t){
- if(t.ruin||t.lagoon37||t.crop36==='riz')return Infinity
+ if(t.ruin||t.lagoon37)return Infinity
  switch(t.f){
   case 2:case 3:return 1
   case 8:case 10:case 11:return 1.24

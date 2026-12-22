@@ -23,8 +23,11 @@ for(const a of map.values()){
 const mid=map.get('-1,0')
 const bend=countryBend(mid,mid,random)
 assert.ok(Math.abs(bend.z)>.1)
-for(const [f,crop] of [[4],[0],[7],[5,'riz']]){
- const m=scene([[-1,0,2],[0,0,f,crop],[1,0,2]])
+const garden=scene([[-1,0,2],[0,0,5,'maraichage'],[1,0,2]])
+linkVillages(garden)
+assert.equal(garden.get('0,0').trails.size,2)
+for(const f of [4,0,7]){
+ const m=scene([[-1,0,2],[0,0,f],[1,0,2]])
  linkVillages(m)
  assert.equal(m.get('-1,0').trails,undefined)
  if(f===4){

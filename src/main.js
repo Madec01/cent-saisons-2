@@ -1083,7 +1083,7 @@ const crops36={
  mais:['Maïs',2,'Semis','Épis verts','Récolte','Repos','ac8041'],
  colza:['Colza',1,'Floraison','Moisson','Chaumes','Repos','b28b4a'],
  vigne:['Vignes',2,'Débourrement','Raisins verts','Vendanges','Cépages au repos','a17849'],
- riz:['Rizière',2,'Repiquage','Croissance','Récolte','Repos','62a5a0'],
+ maraichage:['Jardins irrigués',2,'Plantation','Feuillage','Récolte','Repos','87643e'],
  jardin:['Potager',2,'Plantation','Maturation','Cueillette','Repos','8c5c37'],
  foin:['Prairie de fauche',1,'Herbe tendre','Fenaison','Regain','Repos','97a440']
 }
@@ -1109,7 +1109,7 @@ function farms36(map){
   // Les scènes de démonstration peuvent commencer avec une variété donnée.
   let type=fields.map(t=>t.variety36).find(Boolean)
   const local=rnd(a.q+413,a.r+88)
-  if(!type)type=has(4)?'riz':has(6)?(has(1)?'lavande':'vigne'):has(0)?'foin':
+  if(!type)type=has(4)?'maraichage':has(6)?(has(1)?'lavande':'vigne'):has(0)?'foin':
     has(2)&&fields.length===1?'jardin':has(1)?'mais':has(3)?(local<.48?'colza':'soleil'):
     ['soleil','colza','ble','ble'][floor(local*4)]
   const info=crops36[type]
@@ -1127,10 +1127,15 @@ function nextSeason36(){
  $('season').selectedIndex=(season+1)%4;$('season').onchange()
 }
 $('year36').onchange=()=>{yearAt36=clock;if($('year36').checked){paused=false;pause()}}
+// Un tablier court, posé au-dessus d’une rigole et réutilisé entre les parcelles.
+model('Passerelle422',(box)=>{
+ for(let side of [-1,1])box('633e26',0,.014,side*.075,.32,.022,.021)
+ for(let j=-2;j<=2;j++)box(j%2?'bc844e':'d3a66c',j*.062,.037,0,.057,.024,.195+.009*cos(j*4))
+})
 const cropShapes36=[]
 // Une même topologie avec quatre états par sommet. Pendant la transition,
 // tiges, boutons, fruits et feuilles évoluent sans recréer les rangs.
-for(const type of Object.keys(crops36))for(const far of [false,true]){
+for(const type of [...Object.keys(crops36),'bette'])for(const far of [false,true]){
  const name='Culture36'+type+(far?'#far':''),stages=[]
  for(let s=0;s<4;s++){
   model(name,(box,cyl,roof,put)=>{
@@ -1212,6 +1217,19 @@ for(const type of Object.keys(crops36))for(const far of [false,true]){
       else shape37(put,shade,ax,.164-.021*row,az,r,r*1.16,r)
      }
     }
+   }else if(type==='maraichage'||type==='bette'){
+    // Deux silhouettes complémentaires, avec le même nombre de sommets à chaque saison.
+    const chard=type==='bette',size=[.52,1,1.05,.057][s]
+    const tones=chard?['496c29','789b32','a8bc42']:['36735a','589c68','a4c85a']
+    for(let i=0;i<(far?3:6);i++){
+     const a=i*2.4,r=size*(chard?.036:.052),h=size*(chard?.072:.049)
+     const blade=new T.OctahedronGeometry(1)
+     blade.scale(.047*size,h,.064*size)
+     put(blade,winter?'a68c68':tones[i%3],r*cos(a),h*.81,r*sin(a),0,1.57-a,-.31)
+     if(chard&&!far)rod([0,0,0],[r*cos(a),h*1.35,r*sin(a)],.009*size,ripe?'af2641':'c7523b')
+    }
+    const w=size*(chard?.031:.06)
+    head(0,.067*size,0,w,w*1.04,w,chard?(ripe?'a73044':'ca5533'):young?'bbdf70':'c4de89')
    }else if(type==='jardin'){
     for(let j=0;j<(far?3:6);j++){
      const a=j*2.4,w=[.036,.062,.07,.006][s]
@@ -1220,16 +1238,16 @@ for(const type of Object.keys(crops36))for(const far of [false,true]){
     const w=[.001,.032,.06,.0001][s]
     for(let i=0;i<(far?1:5);i++)head(.021*cos(i*2.4),.103,.022*sin(i*2.4),w*.95,w*.84,w*.86,ripe?(i%2?'d6550a':'fd8e17'):'93bf3f')
    }else{
-    const rice=type==='riz',rape=type==='colza',hay=type==='foin'
-    let h=(rice?[.077,.171,.192,.032]:rape?[.196,.203,.044,.024]:hay?[.096,.182,.098,.039]:[.076,.204,.044,.025])[s]
+    const rape=type==='colza',hay=type==='foin'
+    let h=(rape?[.196,.203,.044,.024]:hay?[.096,.182,.098,.039]:[.076,.204,.044,.025])[s]
     for(let i=0;i<(far?4:7);i++){
      let a=i*2.4,x=.063*cos(a),z=.054*sin(a),y=h*(.72+.29*rnd(i,878))
-     let gold=rice?ripe:!hay&&s>=1
+     let gold=!hay&&s>=1
      const col=gold?(i%2?'cf8c30':'efb74b'):hay&&s===1?'9eae42':i%2?green:leaf
      let g=new T.OctahedronGeometry(1);g.scale(.011,y*.53,.013)
-     put(g,col,x*(rice?.48:.76),y*.48,z*.78,0,-a,-.12)
-     let bloom=rape&&young,r=bloom?.033:rice?.012:.016
-     head(x*(rice?.64:.84),y,z*.82,r,bloom?.023:y*.197,r,bloom?i%2?'ffd20b':'ffeb38':gold?i%2?'ffc042':'ffe299':hay&&s===1?'ddd273':leaf)
+     put(g,col,x*.76,y*.48,z*.78,0,-a,-.12)
+     let bloom=rape&&young,r=bloom?.033:.016
+     head(x*.84,y,z*.82,r,bloom?.023:y*.197,r,bloom?i%2?'ffd20b':'ffeb38':gold?i%2?'ffc042':'ffe299':hay&&s===1?'ddd273':leaf)
     }
    }
   })
@@ -2547,7 +2565,6 @@ function terrain(t,map){
   const height=saddle+((1-f)*a.geo.peak+f*b.geo.peak-saddle)*(1-arch)
   h=max(h,(height+.19*noise(2*u,2*v))*max(0,1-d/(1.17+.34*arch))**1.18)}
  h+=min(1,max(0,(h-.16)*3))*(.21*noise(x*3,z*3)+.14*noise(x*6,z*6)+.052*sin(13*x+5*z))}
-  if(f===5&&t.crop36==='riz'&&crop(x,z))h=.114
   if(f===5&&t.crop36==='vigne')h+=.133*smooth01(margin(x-X,z-Z))*(1+.64*sin(x*.93+z*.51))
   h=shoreLevel(t,x,z,grade37(t,x,z,h));return wet.length?min(h,-.16+max(0,water(x,z)+.23)*.81):h}
  if(f===4)t.bed36=[]
@@ -2586,9 +2603,6 @@ function terrain(t,map){
  if(f===5&&!win&&crop(x,z)){
    const soil=crops36[t.crop36][6]
    h=season===0?'99603a':soil
-   if(t.crop36==='riz'){
-    h=season===2?'9e974c':'50999c'
-   }
    if(t.crop36==='foin')h=season===2?'9aae47':'92b741'
    if(t.crop36==='vigne')h='98903f'
  }
@@ -2615,13 +2629,19 @@ function terrain(t,map){
  for(let i=0;i<3;i++)c.push(col.r,col.g,col.b)
  if(f>=7&&y<.63)shadeLand37(t,a,d,b,season)
  if(f===5&&!win&&y>.078&&y<.495){
-  const wetRice=t.crop36==='riz',hay=t.crop36==='foin'
-  const soil=rgb(wetRice?(season===2?'9e974c':'50999c'):hay?(season===2?'9aae47':'92b741'):t.crop36==='vigne'?'98903f':season===0?'99603a':crops36[t.crop36][6])
+  const garden=t.crop36==='maraichage',hay=t.crop36==='foin'
+  const soil=rgb(garden?(season===0?'735337':season===2?'997447':'795237'):hay?(season===2?'9aae47':'92b741'):t.crop36==='vigne'?'98903f':season===0?'99603a':crops36[t.crop36][6])
   for(let i=p.length-9;i<p.length;i+=3){
    const u=p[i],v=p[i+2],x0=u+.019*sin(8*v+u),z0=v+.014*sin(7*u)
    const pad=.061
    let f=(2*crop(x0,z0)+crop(x0+pad,z0)+crop(x0-pad,z0)+crop(x0,z0+pad)+crop(x0,z0-pad))/6
    if(!f&&!crop(x,z))continue
+   if(garden){
+    // Alignement commun aux parcelles qui se touchent. La terre reste visible entre les rangs.
+    const col=((u-(merged?.017:X))*ca+(v-(merged?.011:Z))*sa)/.174
+    const verge=abs(col-6*Math.round(col/6))
+    f*=(.73+.26*noise(u*1.6,v*1.6))*smooth01((verge-.3)/.93)
+   }
    const grass36=rgb(grass[1]),m=1+.09*noise(u*6,v*6)
    for(let j=0;j<3;j++){
     const k='rgb'[j];c[i+j]=m*(grass36[k]*(1-f)+soil[k]*f)
@@ -2728,13 +2748,13 @@ function terrain(t,map){
  const dx=end.x-center.x,dz=end.z-center.z,l=hypot(dx,dz),v=(hash(302+index)-.5)*.51
  let nodes=[]
  for(let j=0;j<=22;j++){
- if(f===5&&main&&!t.mill&&j<(t.crop36==='riz'?15:9))continue
+ if(f===5&&main&&!t.mill&&j<9)continue
  let a=j/22,b=sin(PI*a)*(v+.049*sin(PI*a*2))
  let reach=main&&j===22?1.019:a,x=center.x+dx*reach+b*dz,z=center.z+dz*reach-b*dx
  if(!main&&(H(x,z)<.075||margin(x-X,z-Z)<.32))break
  nodes.push({x,z})}
  if(nodes.length<5)return
- if(f===5&&main&&!t.mill&&index!==97&&t.crop36!=='riz'&&!t.cart36){
+ if(f===5&&main&&!t.mill&&index!==97&&!t.cart36){
   const a=nodes[0],x=a.x,z=a.z
   if(H(x,z)>.085&&margin(x-X,z-Z)>.38){
    if(!paths.some(a=>a.f===2))obj('Charrette36',x,H(x,z)-.009,z,.95,-Math.atan2(dz,dx))
@@ -2903,15 +2923,34 @@ function terrain(t,map){
  let ix=merged?Math.round((X*ca+Z*sa)/.174):0,iz=merged?Math.round((Z*ca-X*sa)/.103):0
  if(f===5)for(let i=ix-13;i<=ix+13;i++)for(let j=iz-21;j<=iz+21;j++){
  let x=(merged?.017:X)+i*.174*ca-j*.103*sa,z=(merged?.011:Z)+j*.103*ca+i*.174*sa;if(margin(x-X,z-Z)<0||!crop(x,z)||onPath(x,z)||H(x,z)<.078)continue;
- const type=t.crop36,wide=['vigne','lavande','jardin','riz'].includes(type)
- if(type==='riz'&&i%4===0){
-   const h=H(x,z)
-   const spot=(u,v)=>[x+ca*u-sa*v,h+.016,z+sa*u+ca*v]
-   const a=spot(-.032,-.052),b=spot(.032,-.052),c=spot(.032,.052),d=spot(-.032,.052)
-   const e=spot(0,-.052),g=spot(0,.052);e[1]+=.024;g[1]+=.024
-   quad(a,d,g,e,win?'c5d5cf':'879540');quad(e,g,c,b,win?'e7eff4':'acaf54')
+ const type=t.crop36,wide=['vigne','lavande','jardin','maraichage'].includes(type)
+ if(type==='maraichage'&&i%6===0){
+   // La rigole suit le sol. Les deux talus et le filet d'eau sont intégrés
+   // à la géométrie du terrain, sans couche d'eau sur toute la parcelle.
+   const cross=(v)=>{
+    const u=.022*sin((j+v)*.46+i)
+    const width=.9+.14*sin((j+v)*.83+i)
+    return [-.091,-.042,.042,.091].map((offset,n)=>{
+     const w=offset*width
+     const px=x+ca*(u+w)-sa*.103*v,pz=z+sa*(u+w)+ca*.103*v
+     return [px,H(px,pz)+(n===0||n===3?.007:.018),pz]
+    })
+   }
+   const a=cross(-.5),b=cross(.5)
+   const colors=['778848','458f89','99a54d']
+   for(let n=0;n<3;n++){
+    // UV.y vaut 2 sur le talus, 3 sur l'eau. Le dégel suit celui des rivières.
+    for(let k=0;k<6;k++)geoInfo.waterUV.push(2*(p.length/3+k),0,n===1?3:2)
+    quad(a[n],b[n],b[n+1],a[n+1],colors[n])
+   }
+   t.channels422=(t.channels422??0)+1
+   const score=hypot(x-X,z-Z)+.25*abs(sin(i+j))
+   if(score<(t.deck422?.score??Infinity)&&margin(x-X,z-Z)>.36&&H(x,z)>.096&&
+     [-1,1].every(d=>crop(x+ca*d*.165,z+sa*d*.165)&&!onPath(x+ca*d*.165,z+sa*d*.165))){
+     t.deck422={x,z,score}
+   }
   }
- if(wide&&i%2===0||['soleil','jardin','vigne','mais'].includes(type)&&j%2)continue
+ if(wide&&i%2===0||['soleil','jardin','maraichage','vigne','mais'].includes(type)&&j%2)continue
  if(type==='vigne'&&j%6===0)obj('Pieu37',x,H(x,z)-.021,z,1.05,-rot)
  if(type==='vigne'&&(season===1||season===2)){
    const d=hypot(x-X-.54*ca+.68*sa,z-Z-.54*sa-.68*ca)
@@ -2924,13 +2963,17 @@ function terrain(t,map){
     t.vineEye37?.position.set(x,H(x,z)+.202,z)
    }
  }
- const cropId='Culture36'+type
+ const cropId='Culture36'+(type==='maraichage'&&Math.abs(i)%6===3?'bette':type)
  const rotation=type==='soleil'?.28*(hash(i*51+j)-.5):type==='vigne'?-rot:rot*.14+.22*(hash(178*i+j)-.5)
- const scale=type==='vigne'?1.075+.165*hash(81*i+j):type==='jardin'?1.25:type==='lavande'?1.29:.81+.21*hash(81*i+j)
+ const scale=type==='vigne'?1.075+.165*hash(81*i+j):type==='jardin'?1.25:type==='maraichage'?1.27:type==='lavande'?1.29:.81+.21*hash(81*i+j)
  const variation=type==='vigne'?1:.86+.195*hash(781+i*143+j)+.21*noise(x*1.9,z*1.9)
  obj(cropId,x,H(x,z)-.009,z,scale*variation,rotation+(type==='vigne'||type==='soleil'?0:.266*(hash(i*136+j)-.5)))
  registerCrop34(t,i,j,cropId)
  if(season===1&&(type==='soleil'||type==='lavande')&&hash(i*171+j)>.94)nectar.push({x,y:H(x,z)+.205,z})
+ }
+ if(t.deck422){
+  const {x,z}=t.deck422
+  obj('Passerelle422',x,H(x,z)-.003,z,1,-rot)
  }
  let trees=[];t.trunks=trees;t.water=water
  habitat37(t,map,hash,onPath,trees,win)
@@ -3292,10 +3335,13 @@ solid.onBeforeCompile=shader=>{
  float w=sin(site.x*8.+site.z*5.+seconds*2.4+sin(site.z*7.));
  diffuseColor.rgb*=.91+.08*w;
  diffuseColor.rgb+=vec3(.27)*smoothstep(.76,1.,w)*smoothstep(-.183,-.166,site.y);}
- if(groundFace>.5&&abs(site.y-.114)<.00002&&vColor.g>vColor.r*1.6&&vColor.b>vColor.r*1.6){
+ if(groundFace>.5&&id39.y>1.5){
+   if(id39.y>2.5){
     float gleam=sin(site.x*8.+sin(site.z*29.)+seconds)*cos(site.z*47.-seconds*1.4);
-    diffuseColor.rgb+=vec3(.043,.091,.092)*(.55+.45*gleam)+vec3(.26)*smoothstep(.85,1.,gleam);
+    diffuseColor.rgb+=vec3(.033,.074,.068)*(.55+.45*gleam)+vec3(.15)*smoothstep(.85,1.,gleam);
     diffuseColor.rgb=mix(diffuseColor.rgb,warmTint,dusk*.21);
+    diffuseColor.rgb=mix(vec3(.51,.68,.75),diffuseColor.rgb,ice415);
+   }else diffuseColor.rgb=mix(vec3(.73,.82,.86),diffuseColor.rgb,ice415);
  }
 `)
  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
@@ -3565,7 +3611,7 @@ presets.push(
 presets.push(
  [[0,0,2],[0,-1,2],[-1,0,5,'soleil'],[-1,1,3],[0,1,5,'lavande'],[1,0,3],[1,-1,5,'ble'],[1,-2,5,'ble'],[0,-2,1],[-1,-1,6],[-2,0,3],[-2,1,1],[1,1,6],[2,-1,1],[2,0,3],[-2,2,5,'colza'],[0,2,1]],
  [[0,0,2],[0,-1,2],[-1,0,5,'vigne'],[-1,-1,5,'vigne'],[-1,1,6],[0,1,3],[1,0,5,'jardin'],[1,-1,6],[2,-1,1],[0,-2,0],[1,-2,1],[-2,1,3],[1,1,3],[-2,0,1],[0,2,5,'mais']],
- [[-2,0,0],[-1,0,4],[0,0,4],[1,0,4],[0,1,5,'riz'],[-1,1,5,'riz'],[-2,1,1],[-1,-1,1],[0,-1,5,'foin'],[1,-1,3],[1,1,2],[0,2,2],[-1,2,3],[1,-2,6],[2,-1,3]],
+ [[-2,0,0],[-1,0,4],[0,0,4],[1,0,4],[0,1,5,'maraichage'],[-1,1,5,'maraichage'],[-2,1,1],[-1,-1,1],[0,-1,5,'foin'],[1,-1,3],[1,1,2],[0,2,2],[-1,2,3],[1,-2,6],[2,-1,3]],
  [[0,0,5],[-1,0,3],[0,-1,3],[-1,1,3]])
 presets.push(
  [[0,0,9],[-1,0,0],[-1,-1,0],[0,-1,8],[1,-1,1],[1,0,9],[2,-1,8],[2,-2,6],[1,-2,1],[0,-2,3],[-1,-2,1],[-2,0,8],[-2,1,9]],
@@ -4869,7 +4915,7 @@ function birdsOver33(){
 const rows33=[],hands33=[]
 let farmRest=0
 function workRow33(t,merged,rot,crop,onPath){
- if(t.f!==5||rows33.length>=12||season!==crops36[t.crop36][1]&&!(season===0&&t.crop36==='riz'))return
+ if(t.f!==5||rows33.length>=12||season!==crops36[t.crop36][1]&&!(season===0&&t.crop36==='maraichage'))return
  const ca=cos(rot),sa=sin(rot),u=merged?.017:t.x,v=merged?.011:t.z
  const point=(i,j)=>({x:u+i*.174*ca-j*.103*sa,z:v+j*.103*ca+i*.174*sa})
  const ix=Math.round(((t.x-u)*ca+(t.z-v)*sa)/.174),iz=Math.round(((t.z-v)*ca-(t.x-u)*sa)/.103)
@@ -4952,7 +4998,7 @@ model('Gerbe',(b,c)=>{
 })
 // Métiers. Tous les décors restent interactifs, la caméra suit le repère du personnage.
 const workers38=[]
-const tasks38={vigne:'Vendanges à la hotte',lavande:'Bouquets de lavande',jardin:'Au potager',ble:'Moisson du blé',foin:'Fenaison',riz:'Repiquage du riz',soleil:'Graines de tournesol',mais:'Cueillette du maïs',colza:'Coupe du colza'}
+const tasks38={vigne:'Vendanges à la hotte',lavande:'Bouquets de lavande',jardin:'Au potager',ble:'Moisson du blé',foin:'Fenaison',maraichage:'Plantation des légumes',soleil:'Graines de tournesol',mais:'Cueillette du maïs',colza:'Coupe du colza'}
 function job38(title,target,size,yaw,pitch=.50,farm=false){
  workers38.push({title,target})
  if(views.some(v=>v.title===title))return
@@ -5005,7 +5051,7 @@ function limbs38(root,torso,col){
 }
 function labour38(root,torso,holder,type,coat){
  const {legs,arms}=limbs38(root,torso,coat),[L,R]=arms
- const scythe=['ble','foin','colza'].includes(type)||type==='riz'&&season===2,vine=type==='vigne',lav=type==='lavande',veg=type==='jardin'
+ const scythe=['ble','foin','colza'].includes(type),vine=type==='vigne',lav=type==='lavande',veg=type==='jardin'||type==='maraichage'
  let tool,item,fruit=[]
  if(scythe){tool=cast33(holder,'Faux');tool.position.set(0,-.034,.015)}
  if(vine){
@@ -5022,10 +5068,8 @@ function labour38(root,torso,holder,type,coat){
   block38(R,0,-.201,.014,.076,.011,.036,'666c72')
   basket38(torso,-.061,-.018,-.015,.82)
  }else if(!scythe){
-  const rice=type==='riz'
   item=figure(R,0,-.066,0)
-  if(rice)for(let i=-1;i<=1;i++)block38(item,.008*i,-.028,0,.006,.093,.007,'a3c648').rotation.z=i*.19
-  else part(item,0,-.016,0,.022,.035,.02,type==='mais'?'ffcf39':'a36318',stone)
+  part(item,0,-.016,0,.022,.035,.02,type==='mais'?'ffcf39':'a36318',stone)
   basket38(torso,0,0,-.05)
  }
  return {legs,arms,item,fruit,animate(sec,pace,blend,sign,done,heading){
@@ -5052,7 +5096,7 @@ function farmer33(row){
  let {t,lanes,rot,id}=row,{a,b}=lanes[0],root=figure(),torso=figure(root,0,.059,0),arms=figure(torso,0,.046,.026)
  const j=floor(rnd(t.q+25,t.r+12)*coats39.length)
  cast33(torso,'Ouvrier'+j)
- const type=t.crop36,handPick=['vigne','jardin','soleil','mais'].includes(type)
+ const type=t.crop36,handPick=['vigne','jardin','maraichage','soleil','mais'].includes(type)
  const rig=labour38(root,torso,arms,type,coats39[j])
  const legs=rig.legs
  let foot=new T.Mesh(contact,shade);foot.rotation.x=-PI/2;foot.scale.set(.067,.041,1);theatre.add(foot)
@@ -5071,8 +5115,8 @@ function farmer33(row){
   bundles.push({bundle,appear:k*leg+duration*f+.38})
  }
  feature('Travail des champs',root,2.98,1.04-rot)
- const sow=type==='riz'&&season===0
- const title=type==='riz'&&!sow?'Moisson du riz':tasks38[type]
+ const sow=type==='maraichage'&&season===0
+ const title=type==='maraichage'&&!sow?'Récolte des légumes':tasks38[type]
  if(title)job38(title,root,type==='vigne'?1.21:1.38,PI-rot-.048,.54,true)
  worker.rig=rig
  motion.push(sec=>{
@@ -5101,7 +5145,7 @@ function farmer33(row){
   }
   const active=riseAt(x,z,1.16),size=active*(1-smooth01((elapsed36-period+1.12)/.98))*(1-smooth01(night.value*1.35))*(1-smooth01(weatherNow.rain*1.3))
   const swing=sec*4.9+id
-  const shift=type==='vigne'?.129:type==='jardin'?.088:type==='lavande'?.081:0
+  const shift=type==='vigne'?.129:type==='maraichage'?.067:type==='jardin'?.088:type==='lavande'?.081:0
   x-=shift*cos(rot);z-=shift*sin(rot)
   root.position.set(x,t.H(x,z)+.005,z);root.scale.setScalar(size);root.rotation.y=heading
   rig.animate(elapsed36,pace,swingBlend,k%2?-1:1,min(1,time/harvestTime),heading)

@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.2.1
+# Cent Saisons 2 · V4.2.2
 
 **Livre I · Chapitre 1 — Prise en main**
 
@@ -23,6 +23,8 @@ Ce premier chapitre reprend les trois premières îles de la campagne originale 
 La flèche en haut à gauche revient à la sélection des îles. Le menu **☰ → Aide et objectif** permet de relire l’objectif et de recommencer l’île en cours. Les réglages de son, lumière et météo restent disponibles. Les saisons suivent les poses. Le bouton **Animer** lance les mouvements si le navigateur a demandé de les réduire.
 
 Les chemins de terre relient les bourgs sur les terres praticables et empruntent les ponts existants. Ils évoluent avec les poses. Le tracé visuel ne change pas les règles de points. Lors du changement de saison, la dernière tuile et les rives remodelées changent de couleur avec le reste de l’île.
+
+Près de l’eau, les champs deviennent des jardins irrigués. Les maraîchers y plantent des choux et des bettes au printemps et les récoltent en automne. Des rigoles bordées d’herbe séparent les rangs. Les chemins peuvent traverser ces parcelles.
 
 ## Eau, nuits et téléphone
 

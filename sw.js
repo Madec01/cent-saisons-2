@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='d417dae0c088c4d7'
+const version='fa077eaf8cdfab05'
 const revisions={
  "assets/audio/sfx/credits.json": "3c7150bb3f0ae4f6cda5fee29f489d94c980f47f18f86c551c64f31d32d351f1",
  "assets/audio/sfx/fauna_arrive.ogg": "54a78a87658ca4088bcb493f2929611945380359f99c7f33930733b9d9cbcada",
@@ -46,13 +46,13 @@ const revisions={
  "assets/icons/icon-512.png": "904702c60123bd90fcb8013fdd3adf08a08699d61647d63b45474fd92dac8fcf",
  "assets/models/models.json": "70110757a08702c5a47a0adc28b0151c64247a096b2a5ce0b8a5d5dbb7df25f1",
  "campaign.css": "c3233095329df3106301ca291e92f0e5c311ed7411d8f544de35ac84365cc5c2",
- "index.html": "27fa8af504f410abc609bc1ed56f0bb91c30e67db983ca7e045551d6dc7b5bba",
+ "index.html": "765ea63ff4f7ca87fc8cb3dd203066493d38a401e74b47d71eaa66b4463a791a",
  "manifest.webmanifest": "b20cb00995c7b379deeb0f3b2f566526253c630f6117e70dfbddc8dc632bb824",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
  "src/campaign/chapter.js": "867c637fff0db3cda009465144b03ecb66aa5fc4e927dd1552c0dfe3493ca43f",
  "src/campaign/interface.js": "93a5299fd2b5386328a58936cf69702a0b9692894a84f37ce7cce1ce1c1dc903",
  "src/campaign/token.js": "1d7150f2dc0ec9ecf67cb632265dac45f9536b74de46d7c9a86386b3412476dd",
- "src/campaign/trails.js": "54e43ebed44689ae15b54f15565e00c82646c92154fb3163512169f7691b3d70",
+ "src/campaign/trails.js": "59d5148c9dd19dbc42bdabff029ad77bfd6ed83fdaac374b70c4a68d48d2c42e",
  "src/core/math.js": "a41b6622fd1bc48df80eabedc1f605e8dca2419b2f3e9736e97fb4ff8398d29c",
  "src/data/archetypes.js": "dc82ef9ce930aa6eb2606fd48f4bda28bec9ed43c7d49072696be122c4dd97d5",
  "src/data/archipel.js": "22668c982dd0e4bfda20357879055ea0ca838763129b1498229bf48a055e9ebf",
@@ -84,7 +84,7 @@ const revisions={
  "src/game/water.js": "4887548cfbe1f94f95bbf1be319a22cf199c4d498c9cb55f6b70322fe91f8c8d",
  "src/game/wishes.js": "e90ee65b3dc2f0465725445866cb42bc67eb497c2d96f10e4241d777f494c725",
  "src/install.js": "584a3d40c597515832f9f41400bc8288a8c7ef541a1734adc37d01f42d240f82",
- "src/main.js": "4c149c60325215dca4114603dfdf328368802caba4b7b9617948ba7b228d004c",
+ "src/main.js": "61e93eb965d7d35138c1957e91f870fdcb8ab9c9e2ec8787192897eb96426a53",
  "src/update.js": "ea2b2074cfbc27df54a1ce8229790f2c4d0e203a070176f6f8a8a92e39500e51",
  "src/village/daily.js": "5286be75afd7dbf1d954a3d56aeab16d071ec8f89f9f968e11b1db88abc2fc92",
  "style.css": "a0860ab27d459f05244b3998ff0a2d3f39d037610b353813b1705fa80ad7a673",

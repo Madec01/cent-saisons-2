@@ -7,10 +7,14 @@ window.check=()=>{
    test(m,s)
    for(let t of tileList)if(t.f===5){
     types.add(t.crop36)
+    if(t.crop36==='maraichage'){
+     check(t.channels422>4&&t.deck422,'rigoles et passerelle')
+     check(world.children.some(m=>m.name==='Culture36bette'),'rangs de légumes')
+    }
     const w=hands33.find(h=>h.row.t===t)
-    check(Boolean(w)===(s===crops36[t.crop36][1]||t.crop36==='riz'&&s===0),'travail '+t.crop36+' '+s)
+    check(Boolean(w)===(s===crops36[t.crop36][1]||t.crop36==='maraichage'&&s===0),'travail '+t.crop36+' '+s)
     if(!w)continue
-    if(s===0)check(w.row.lanes.every(l=>l.plants.every(p=>p.attr.getX(p.index)<.1)),'repiquage initial')
+    if(s===0)check(w.row.lanes.every(l=>l.plants.every(p=>p.attr.getX(p.index)<.1)),'plantation initiale')
     worked.add(t.crop36)
     for(let i=1;i<w.row.lanes.length;i++){
      rows++
@@ -25,7 +29,7 @@ window.check=()=>{
  }
  check(types.size===9&&worked.size===9,'cultures')
  test(33,1)
- for(const [f,type] of [[4,'riz'],[2,'jardin'],[6,'vigne'],[1,'mais'],[0,'foin']]){
+ for(const [f,type] of [[4,'maraichage'],[2,'jardin'],[6,'vigne'],[1,'mais'],[0,'foin']]){
   choice=f;ghost={q:1,r:0};draw()
   check(tileList[0].crop36===type,'affinité '+type)
  }

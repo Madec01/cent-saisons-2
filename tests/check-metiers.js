@@ -39,7 +39,7 @@ window.check=()=>{
  const cart=pick('Livraison'),trip=pick('Trajet'),home=trip.position.clone()
  advance(1);const p=cart.position.clone()
  advance(4);check(cart.position.distanceTo(p)>.35,'roulage')
- solar=20;light();advance(.2);check(trip.position.distanceTo(home)>.43,'retour')
+ solar=sets415[season]-1;light();advance(.2);check(trip.position.distanceTo(home)>.43,'retour')
  solar=23;light();advance(.25)
  check(cart.scale.x<.01&&!pick('Pêche').visible&&!pick('Jour de marché').visible,'nuit')
  solar=11;light();advance(.25);check(cart.scale.x>.95,'matin')
@@ -59,6 +59,7 @@ window.check=()=>{
  for(let [m,s] of [[30,1],[31,2],[32,0],[35,0],[23,1],[26,1],[41,3],[42,0],[38,2],[27,1]]){
   test(m,s);advance(1.3)
  }
- check(seen.has('Au potager')&&seen.has('Repiquage du riz'),'autres travaux')
+ test(32,2)
+ check(seen.has('Au potager')&&seen.has('Plantation des légumes')&&seen.has('Récolte des légumes'),'autres travaux')
  return {subjects:[...seen],herd:herd.length}
 }
