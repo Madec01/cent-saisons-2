@@ -1,3 +1,4 @@
+import {voyage,postcard} from './campaign/voyage.js'
 import {inlets} from './campaign/inlets.js'
 import {linkVillages,trailNodes,countryBend} from './campaign/trails.js'
 import {makeToken} from './campaign/token.js'
@@ -6,6 +7,8 @@ import { campaignUI } from './campaign/interface.js'
 import * as T from '../vendor/three.module.min.js';
 import { villageLife } from './village/daily.js';
 const asset = path => new URL('../assets/'+path,import.meta.url).href
+function reportLoad(detail){document.dispatchEvent(new CustomEvent('island-load',{detail}))}
+reportLoad('Préparation du paysage')
 async function readAsset(path){
  const r=await fetch(asset(path))
  if(!r.ok)throw Error('Ressource introuvable '+path)
@@ -40,6 +43,7 @@ icons.push(
  '<circle cx="32" cy="10" r="8" fill="#edb64b"/><path d="M1 23Q12 5 38 25L44 33H1" fill="#e1ae60"/><path d="M2 26Q14 33 23 25T44 22V33H2" fill="#4aabb8"/>',
  '<path stroke="#885330" stroke-width="5" d="M23 18V33"/><circle fill="#58883b" cx="23" cy="14" r="14"/><path fill="#e44b2e" d="M12 17a4 4 0 1 0 8 0a4 4 0 1 0-8 0M22 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M25 21a4 4 0 1 0 8 0a4 4 0 1 0-8 0"/>',
  '<path stroke="#5b4235" stroke-width="4" d="M13 18v13m14-13v13"/><ellipse fill="#d2c49c" cx="20" cy="16" rx="17" ry="11"/><circle fill="#fffdf3" cx="14" cy="13" r="9"/><circle fill="#fffdf3" cx="23" cy="11" r="10"/><ellipse fill="#534638" cx="34" cy="16" rx="8" ry="9"/><circle fill="white" cx="36" cy="14" r="2"/>')
+reportLoad('Préparation de la lumière')
 let ren;
 try{ren=new T.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true})}catch(e){$('label').textContent='WebGL 2 requis · ouvrir dans Chrome avec accélération graphique.';throw e}
 ren.setPixelRatio(min(devicePixelRatio,2));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
@@ -51,6 +55,7 @@ const palette=new Map();
 function rgb(h){if(!palette.has(h))palette.set(h,new T.Color('#'+h));return palette.get(h)}
 function geometry(P,C){let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.computeVertexNormals();return g}
 const lib={};for(const [id,parts] of Object.entries(models)){let p=[],c=[];for(let [h,verts] of parts){p.push(...verts);let col=rgb(h);for(let i=0;i<verts.length;i+=3)c.push(col.r,col.g,col.b)}lib[id]=geometry(p,c)}
+reportLoad('Création des villages')
 const solid=new T.MeshStandardMaterial({vertexColors:true,roughness:1,side:T.DoubleSide});
 let world=new T.Group(),grid=new T.Group(),targets=[],p=[],c=[],instances={},tileList,season;
 scene.add(world,grid);
@@ -569,6 +574,7 @@ function light(dt=0){
  sky.groundColor.set(0xe4c498).lerp(sunsetGround,warm).lerp(nightGround,n)
  lampPower.value=n*lamps.value
  if(seasonFade)seasonFade.goal=lightSnapshot()
+ if(tour44?.fade)blendSky(tour44.fade.light,lightSnapshot(),smooth01((tour44.elapsed-tour44.fade.start)/1.6))
  refreshClock();if(!dt&&tileList){mixAt=-1;mix31()}
 }
 function controls(){
@@ -1288,11 +1294,11 @@ function cropSnapshot36(){
 function tintCrop36(prior=null,time=5){
  cropShapes36.forEach(({g,stages},idx)=>{
   const attrs=g.attributes,goal=stages[season],old=prior?.[idx]
+  const f=smooth01((time-.30-.27*rnd(idx,99))/2.15)
   for(const [k,attr] of [['p',attrs.position],['c',attrs.color]]){
    const data=attr.array
    if(!old||time>=3.5)data.set(goal[k])
    else for(let j=0;j<data.length;j+=9){
-    const f=smooth01((time-.30-.27*rnd(idx,99))/2.15)
     for(let i=j;i<j+9;i++)data[i]=old[k][i]+(goal[k][i]-old[k][i])*f
    }
    attr.needsUpdate=true
@@ -3282,7 +3288,11 @@ function animate(now){
  adapt34(now)
  if(now-stamp<profile34.interval){if(cameraDirty34)paint();return}
  let dt=min(.085,(now-stamp)*.001);clock+=dt;
- if(autoSun||dawn415||front){
+ if(tour44){
+  moveTour(dt)
+  if(!tour44)return
+  light(dt)
+ }else if(autoSun||dawn415||front){
   if(!onMap)timeOfDay415(min(.25,(now-stamp)*.001))
   if(!onMap||front)light(dt)
  }
@@ -3307,12 +3317,14 @@ const freshWater42=`
    vec3 abyss=mix(vec3(.012,.188,.207),vec3(.031,.135,.098),silt);
    return mix(shallow,abyss,depth);
  }`
+const travelTint={value:new T.Vector3()}
 solid.onBeforeCompile=shader=>{
+ shader.uniforms.travelTint=travelTint
  Object.assign(shader.uniforms,{nightMix:night,lampMix:lamps,sunPower:direct,cloudMix:cloud,mistMix:haze,lightField:{value:lanternMap}})
  shader.uniforms.ice415=thaw;shader.uniforms.deposits=deposits;shader.uniforms.arrival=construction;shader.uniforms.streamPulse=streamPulse;shader.uniforms.seconds=grainTime;shader.uniforms.dusk=blush;shader.uniforms.warmTint=tint
  shader.uniforms.town310={value:town310};shader.uniforms.vista39=vista39;shader.uniforms.detail39=detail39;shader.uniforms.contactMap={value:shadowField};shader.uniforms.occlusion=contactPower;shader.uniforms.matter=texturePower
  shader.vertexShader='varying vec2 id39;varying float groundFace;varying vec3 world29;varying float houseSeed;uniform float seconds;varying vec3 site;\n'+shader.vertexShader.replace('#include <project_vertex>', 'site=transformed;id39=uv;\n#ifdef USE_INSTANCING\ngroundFace=0.;world29=(instanceMatrix*vec4(transformed,1.)).xyz;houseSeed=(distance(color.rgb,vec3(.930,.445,.084))<.009||distance(color.rgb,vec3(.888,.451,.125))<.009||distance(color.rgb,vec3(.847,.402,.098))<.009)?fract(sin(dot(instanceMatrix[3].xz,vec2(23.,17.)))*1983.):-1.;\n#else\ngroundFace=1.;world29=transformed;houseSeed=-1.;\n#endif\n#include <project_vertex>')
- shader.fragmentShader=cloudCode+freshWater42+'uniform float ice415;uniform vec4 deposits;varying vec2 id39;varying float groundFace;uniform sampler2D lightField;varying vec3 world29;varying float houseSeed;uniform vec3 streamPulse,arrival;uniform float dusk;uniform vec3 warmTint;uniform sampler2D contactMap;uniform sampler2D town310;uniform float matter;uniform float occlusion;uniform float seconds;varying vec3 site;\n'+shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+ shader.fragmentShader=cloudCode+freshWater42+'uniform vec3 travelTint;uniform float ice415;uniform vec4 deposits;varying vec2 id39;varying float groundFace;uniform sampler2D lightField;varying vec3 world29;varying float houseSeed;uniform vec3 streamPulse,arrival;uniform float dusk;uniform vec3 warmTint;uniform sampler2D contactMap;uniform sampler2D town310;uniform float matter;uniform float occlusion;uniform float seconds;varying vec3 site;\n'+shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
  if(groundFace>.5&&id39.x<-.5){
    vec2 q=site.xz;
    float silt=id39.x< -2.5?0.:clamp(-1.-id39.x,0.,1.);
@@ -3408,6 +3420,14 @@ solid.onBeforeCompile=shader=>{
    base39=mix(base39,path,packed310);
  }
  diffuseColor.rgb=mix(diffuseColor.rgb,base39,matter);
+ if(travelTint.x+travelTint.y+travelTint.z>0.){
+  float meadow=green39*(1.-max(road,edge310));
+  diffuseColor.rgb*=mix(vec3(1.),vec3(.93,1.,.75),meadow*travelTint.x);
+  float relief=(.8+.24*grain.g+patch39*.12)*(1.-.56*(1.-ao));
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.63,.39,.066)*relief,travelTint.y*meadow);
+  float snowCover=travelTint.z*smoothstep(-.02,.08,site.y)*(1.-smoothstep(.21,.85,slope39));
+  diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.72,.80,.85)*relief,snowCover*(1.-.4*road));
+ }
  }else{
  diffuseColor.rgb*=1.-occlusion*.27*(1.-smoothstep(.0,.18,site.y));
  vec4 tint39=texture2D(detail39,(world29.xz+world29.y*vec2(.45,.71))*.41);
@@ -4434,6 +4454,16 @@ function startSeason(){
  moveSeason()
 }
 function frontAt(x,z){return .91+.046*x+.054*z+.19*sin(.85*x-.78*z)+.045*cos(6*x+z)}
+function blendSky(a,b,f) {
+  sunSide.value=a.side+(b.side-a.side)*f
+  blush.value=a.blush+(b.blush-a.blush)*f
+  tint.value.lerpColors(a.tint,b.tint,f)
+  sky.groundColor.lerpColors(a.groundLight,b.groundLight,f)
+  sun.color.lerpColors(a.light,b.light,f);sky.color.lerpColors(a.sky,b.sky,f)
+  sun.position.lerpVectors(a.pos,b.pos,f);sun.intensity=a.strength+f*(b.strength-a.strength)
+  sky.intensity=a.skyStrength+f*(b.skyStrength-a.skyStrength)
+  night.value=a.night+f*(b.night-a.night);lampPower.value=night.value*lamps.value
+ }
 function moveSeason(done=false){
  let fade=seasonFade,t=done?5:clock-fade.start
  for(const {attr,i,val} of fade.cut){
@@ -4458,17 +4488,7 @@ function moveSeason(done=false){
   }
   m.instanceMatrix.needsUpdate=true
  }
- const a=fade.source,b=fade.goal,f=smooth01(t/2.5)
- {
-  sunSide.value=a.side+(b.side-a.side)*f
-  blush.value=a.blush+(b.blush-a.blush)*f
-  tint.value.lerpColors(a.tint,b.tint,f)
-  sky.groundColor.lerpColors(a.groundLight,b.groundLight,f)
-  sun.color.lerpColors(a.light,b.light,f);sky.color.lerpColors(a.sky,b.sky,f)
-  sun.position.lerpVectors(a.pos,b.pos,f);sun.intensity=a.strength+f*(b.strength-a.strength)
-  sky.intensity=a.skyStrength+f*(b.skyStrength-a.skyStrength)
-  night.value=a.night+f*(b.night-a.night);lampPower.value=night.value*lamps.value
- }
+ blendSky(fade.source,fade.goal,smooth01(t/2.5))
  ren.shadowMap.needsUpdate=true
  if(t>=3.55){
   for(let {m,old,src} of fade.flora){
@@ -5748,9 +5768,9 @@ cv.onpointerup=e=>{
 }
 cv.onpointercancel=e=>{fingers.delete(e.pointerId);moved=true}
 cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?.89:1.12,true)}
-function resize(){ren.setSize(cv.clientWidth,cv.clientHeight,false);if(tileList){if(onMap)mapView();else fit()}}
+function resize(){ren.setSize(cv.clientWidth,cv.clientHeight,false);if(tileList){if(tour44){moveTour(0);paint()}else if(onMap)mapView();else fit()}}
 const campaignRoot=$('voyage')
-let campaign,chapterUI,onMap=false,showEnd=false
+let campaign,chapterUI,onMap=false,showEnd=false,tour44=null
 const visualTile=t=>t.family==='ruins'?3:t.family==='meadow'&&t.variant===3?11:keys.indexOf(t.family)
 function syncCampaign(placed){
  const g=campaign.game
@@ -5771,9 +5791,135 @@ function syncCampaign(placed){
  draw()
  if(showEnd&&!drop)finishChapter()
 }
+function recapPlan(){
+ return voyage(board,waterMap,campaign.story.name,yaw)
+}
 function finishChapter(){
  showEnd=false
- if(!document.querySelector('dialog[open]'))chapterUI.end()
+ const other=document.querySelector('dialog[open]')
+ if(other){
+  const ended=campaign.game
+  if(other.id!=='final')other.addEventListener('close',()=>{
+   if(!onMap&&ended===campaign.game&&ended.ended&&!tour44)finishChapter()
+  },{once:true})
+  return
+ }
+ if(paused||matchMedia('(prefers-reduced-motion: reduce)').matches)openResult()
+ else launchTour()
+}
+function openResult(){
+ chapterUI.end()
+ const box=$('highlights')
+ box.replaceChildren()
+ function row(title,value){
+  const line=document.createElement('div'),b=document.createElement('b')
+  line.textContent=title;b.textContent=value;line.append(b);box.append(line)
+ }
+ const plan=recapPlan()
+ for(const stop of plan.stops)if(stop!==plan.all)row(stop.title,tileCount(stop.count))
+ const move=campaign.game.result.bestMove
+ if(move)row('Meilleure pose · '+names[keys.indexOf(move.family)],signed(move.pts)+' pts')
+}
+function tileCount(n){return n+' tuile'+(n>1?'s':'')}
+function launchTour(){
+ if(tour44||!campaign.game.ended||onMap)return
+ if($('final').open)$('final').close()
+ finishPose();finishSeason();cancelDawn415();moveBanks36(true)
+ follow=null;fingers.clear()
+ tour44={plan:recapPlan(),elapsed:0,focus:null,marks:0,
+  saved:{yaw,angle,cx,cy,cz,span,solar,season,paused,weather:$('weather').value,
+   weatherNow:{...weatherNow},weatherType,front,deposit:deposits.value.clone()}}
+ paused=false
+ $('weather').value='clear'
+ $('flyName').textContent=campaign.story.name
+ $('flight').hidden=false
+ document.body.classList.add('flying')
+ document.querySelector('main').inert=true
+ $('leaveFlight').focus({preventScroll:true})
+ ren.setSize(cv.clientWidth,cv.clientHeight,false)
+ moveTour(0)
+ light();paint()
+ stamp=performance.now()
+}
+function moveTour(dt){
+ const trip=tour44
+ trip.elapsed+=dt
+ const shot=trip.plan.frame(trip.elapsed,cv.clientWidth/cv.clientHeight)
+ if(shot.done){endTour();return}
+ solar=shot.solar
+ if(shot.season!==season){
+  // Les trois îles se terminent au printemps. On conserve leur géométrie
+  // et on interpole les palettes en mémoire, sans régénérer le terrain.
+  const leaves=new Map([...canopies].map(([id,m])=>[id,m.tones[season]]))
+  leaves.needles=larch35[0].size
+  trip.fade={leaves,crops:cropShapes36.map(({stages})=>stages[season]),start:shot.start,light:lightSnapshot()}
+  season=shot.season
+ }
+ if(trip.fade){
+  const age=trip.elapsed-trip.fade.start
+  tintLeaves(trip.fade.leaves,age);tintCrop36(trip.fade.crops,age)
+  if(age>=3.5)trip.fade=null
+ }
+ const {summer,fall,frost}=shot
+ travelTint.value.set(summer-fall,fall-frost,frost)
+ thaw.value=1-frost
+ deposits.value.y=trip.saved.deposit.y*(1-summer)+.36*frost
+ yaw=shot.yaw;angle=shot.pitch;span=shot.width;cx=shot.x;cz=shot.z;cy=.27
+ if(trip.focus!==shot.stop||trip.index!==shot.season){
+  trip.focus=shot.stop;trip.index=shot.season
+  $('flySeason').textContent=seasonNames[season]
+  $('flySpot').textContent=shot.stop.title
+  $('flySize').textContent=tileCount(shot.stop.count)
+ }
+ $('flyTime').style.transform='scaleX('+trip.elapsed/trip.plan.duration+')'
+ $('flyFocus').style.opacity=shot.opacity
+ $('flyResult').hidden=trip.elapsed<19.85
+ if(!$('flyResult').hidden){
+  $('flyResult').style.opacity=smooth01((trip.elapsed-19.85)/.48)
+  const current=Math.round(score*shot.scoreProgress)
+  $('flyScore').textContent=current+' pts'
+  const n=campaign.game.thresholds.filter(s=>s<=current).length
+  $('flyStars').textContent='★'.repeat(n)+'☆'.repeat(3-n)
+  if(n>trip.marks){playSound('point_'+n,.24);trip.marks=n}
+ }
+}
+function endTour(){
+ if(!tour44)return
+ const old=tour44.saved
+ tour44=null
+ finishSeason()
+ $('flight').hidden=true
+ document.body.classList.remove('flying')
+ document.querySelector('main').inert=false
+ paused=old.paused;solar=old.solar
+ $('weather').value=old.weather
+ Object.assign(weatherNow,old.weatherNow)
+ weatherType=old.weatherType;front=old.front
+ cloud.value=weatherNow.cloud;deposits.value.copy(old.deposit)
+ season=old.season
+ travelTint.value.set(0,0,0);thaw.value=season===3?0:1
+ tintLeaves();tintCrop36()
+ yaw=old.yaw;angle=old.angle;span=old.span;cx=old.cx;cy=old.cy;cz=old.cz
+ ren.setSize(cv.clientWidth,cv.clientHeight,false)
+ shadowTime=-1;light();paint();pause()
+ stamp=performance.now()
+ openResult()
+}
+function sendCard(){
+ if(!campaign.game.ended||onMap||tour44)return
+ const old={cx,cy,cz,angle,span,follow,solar}
+ const {all}=recapPlan()
+ // Réserver la hauteur de la légende même en orientation paysage.
+ try{
+  follow=null;cx=all.x;cz=all.z;cy=.42;angle=.84
+  span=(2*all.radius+2)*max(1.13,cv.clientWidth/cv.clientHeight*.87)
+  solar=rises415[season]+3.3
+  light();paint()
+  postcard(cv,campaign.story.name,score,campaign.game.result.stars)
+ }finally{
+  ;({cx,cy,cz,angle,span,follow,solar}=old)
+  light();paint()
+ }
 }
 function clearIsland(){
  cancelDawn415()
@@ -5808,7 +5954,7 @@ function showMap(){
  preparing=true;draw();preparing=false;resize()
 }
 function submitCampaign(){
- if(campaign.game.ended){chapterUI.end();return}
+ if(campaign.game.ended){showEnd=false;finishPose();finishSeason();openResult();return}
  if(!shown){shown=grid.visible=true;ui();fit();return}
  if(!ghost||!campaign.allowed(ghost.q,ghost.r))return
  unlockSound();finishPose()
@@ -5827,6 +5973,10 @@ function submitCampaign(){
 let autoFrame=true
 if(campaignRoot){
  campaign=new Campaign()
+ $('leaveFlight').onclick=endTour
+ $('replayFlight').onclick=launchTour
+ $('saveCard').onclick=sendCard
+ document.addEventListener('keydown',e=>{if(tour44&&e.key==='Escape'){e.preventDefault();endTour()}})
  chapterUI=campaignUI(campaign,{
   open:(...args)=>{autoFrame=true;openIsland(...args)},home:showMap,
   skip:()=>{campaign.skip();ghost=null;draw();fit()},
@@ -5873,6 +6023,7 @@ if(campaignRoot){
   document.addEventListener(event,wake,{passive:true})
  $('fit').onclick=()=>{autoFrame=true;fit()}
  $('season').onchange=$('preset').onchange=null
+ reportLoad('Premier regard sur l’archipel')
  configure34();window.onresize=resize;showMap();pause()
  let lastSize=cv.clientWidth+'/'+cv.clientHeight
  new ResizeObserver(()=>{

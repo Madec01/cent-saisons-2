@@ -172,3 +172,86 @@ nav>*{padding:0}
 #label,#water,#toolbar,#clock{transition:opacity .28s}
 .quiet #label,.quiet #water,.quiet #toolbar,.quiet #clock{opacity:.42;transition-duration:1.1s}
 @media(prefers-reduced-motion:reduce){.quiet #label,.quiet #water,.quiet #toolbar,.quiet #clock{opacity:1;transition:none}}
+
+/* Le théâtre de poche ne crée aucun second contexte WebGL. */
+#prologue{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;overflow:hidden;text-align:center;background:radial-gradient(ellipse at 50% 42%,#175354,#092e36 53%,#051d27);color:#fff3d4;transition:opacity .5s}
+#prologue.away{opacity:0;pointer-events:none}
+#prologue .emblem{position:relative;width:min(94vw,49dvh,430px);margin-bottom:clamp(100px,19vh,166px)}
+.emblem svg{height:auto;width:100%;display:block;overflow:visible}
+#seed,#sapling,#cottage,#canopy g,#skiff{transform-box:fill-box;transform-origin:50% 100%}
+#seed{animation:seed .9s both}
+@keyframes seed{0%{opacity:0;transform:translateY(-202px) rotate(120deg)}40%{opacity:1}72%{transform:translateY(-3px)}100%{transform:scale(.05)}}
+#sapling{animation:sprout .59s .62s both}
+@keyframes sprout{0%{transform:scale(.02,0)}76%{transform:scale(1,1.05)}100%{transform:scale(1)}}
+#canopy g{animation:sprout .51s var(--wait) both;filter:brightness(var(--tone))}
+#canopy polygon{animation:seasons 3.28s 1.04s both}
+@keyframes seasons{0%,13%{fill:#ffb1a3}29%,38%{fill:#89bf62}55%,62%{fill:#ef8836}81%,90%{fill:#c7e4f1}100%{fill:#a1c56c}}
+#canopy circle{animation:bloom 2.2s 1s both}
+@keyframes bloom{0%,25%{opacity:1}40%,100%{opacity:0}}
+#cottage{animation:sprout .6s 1.58s both}
+#sparks circle{animation:firefly 2.7s ease-in-out infinite alternate}
+@keyframes firefly{to{opacity:.18;transform:translate(1px,-7px)}}
+#skiff{animation:rockBoat 2.6s ease-in-out infinite alternate}
+@keyframes rockBoat{from{transform:translate(-5px,1px) rotate(-4deg)}to{transform:translate(5px,-2px) rotate(3deg)}}
+#ripples{animation:glint 2.3s infinite alternate}
+@keyframes glint{to{opacity:.35;transform:translateX(4px)}}
+.wordmark,#loadCopy{position:absolute;top:104%;left:50%;width:min(90vw,410px);translate:-50% 0}
+.wordmark{animation:studio 4.18s both}
+.wordmark b,#loadCopy h2{display:block;font:normal clamp(32px,6dvh,54px)/1.07 Georgia;letter-spacing:-.03em;margin:0}
+.wordmark span{display:block;color:#ffdd91;font:600 12px system-ui;letter-spacing:.28em;margin-top:12px}
+@keyframes studio{0%,27%{opacity:0;transform:translateY(12px)}43%,90%{opacity:1;transform:none}100%{opacity:0}}
+#loadCopy{visibility:hidden}
+#prologue.loading .wordmark{display:none}
+#prologue.loading #loadCopy{visibility:visible}
+#prologue.loading #canopy polygon{animation:seasons 9s infinite}
+#prologue.loading #sapling,#prologue.loading #canopy g,#prologue.loading #cottage{animation:none}
+#prologue.loading #seed,.failed #bootBar{display:none}
+#loadCopy h2{font-size:clamp(27px,4.7dvh,42px)}
+#bootStage{font:600 11px system-ui;letter-spacing:.09em;color:#ffdf9a}
+#bootTip{font:italic 16px/1.35 Georgia;color:#daeee0;margin:13px auto 0;max-width:320px}
+#bootBar{width:65%;height:4px;display:block;margin:17px auto 12px;border:0;border-radius:4px;background:#ffffff25;appearance:none;overflow:hidden;accent-color:#fed387}
+#bootBar::-webkit-progress-bar{background:transparent}
+#bootBar::-webkit-progress-value{background:#fed387}
+#bootBar::-moz-progress-bar{background:#fed387}
+#skipLogo{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));background:#0d383c;color:#fceacc;border:1px solid #d6c48f55;font-size:12px;min-height:44px;border-radius:24px;padding:8px 18px}
+@media(max-height:520px){
+ #prologue .emblem{margin:0 auto 34px;display:flex;align-items:center;width:min(90vw,750px)}
+ .emblem svg{width:45%;max-height:68dvh}
+ .wordmark,#loadCopy{position:static;width:55%;translate:none}
+ #bootTip{font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){#prologue *,#prologue{animation:none!important;transition:none!important}#canopy polygon{fill:#96bb72}}
+
+/* Survol de l’île terminée. */
+body.flying main{display:block;position:fixed;inset:0;height:100dvh}
+body.flying main section{width:100%;height:100%;pointer-events:none}
+body.flying main :is(header,nav,footer),body.flying section>*:not(canvas){display:none!important}
+#flight{position:fixed;inset:0;z-index:90;touch-action:none;user-select:none;color:#fff8df;text-shadow:0 2px 6px #002732ad;background:linear-gradient(#03222e9e,transparent 19%,transparent 65%,#03232bcf);text-align:center;animation:openFlight .58s both}
+.flyHead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:max(15px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));font:italic 19px Georgia;text-align:left}
+#leaveFlight{background:#082c32d1;color:#fff6e2;border:1px solid #fff4;border-radius:26px;min-height:44px;font-size:12px;white-space:nowrap;padding-inline:15px}
+#flyFocus,#flyResult{position:absolute;bottom:max(7dvh,env(safe-area-inset-bottom) + 22px);left:0;right:0}
+#flight strong{display:block;font:normal clamp(24px,5.6dvw,40px) Georgia;line-height:1.12;margin:7px 0}
+#flight .kicker,#flyStars{color:#ffdc91;letter-spacing:3px}
+#flySize{color:white;letter-spacing:1px;font-size:12px}
+#flyStars{font-size:26px;letter-spacing:8px}
+.timeline{position:absolute;bottom:0;left:0;right:0;height:3px;background:#fff2}
+.timeline i{display:block;width:100%;height:100%;background:#ffde9a;transform-origin:left}
+@keyframes openFlight{from{opacity:0}to{opacity:1}}
+#final #summary{margin-top:3px;font-size:13px;font-weight:600}
+#highlights{margin:14px 0;font:14px Georgia;padding:8px 0;border-block:1px solid #9a794444}
+#highlights div{display:flex;justify-content:space-between;gap:9px;padding:4px 0}
+#highlights b{font:600 12px system-ui;color:#586b4c}
+#final .keepsakes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#final button{min-height:44px}
+.keepsakes button{background:#edead9;font-size:12px;padding:7px}
+#medals i{font-style:normal;display:inline-block}
+@media(prefers-reduced-motion:no-preference){
+ #final[open] #medals i{animation:medal .55s both;animation-delay:var(--step)}
+ @keyframes medal{0%{transform:translateY(7px) scale(.5);opacity:0}60%{transform:scale(1.2)}100%{transform:none;opacity:1}}
+}
+@media(max-height:500px){
+ #flyFocus,#flyResult{bottom:15px}
+ #flight strong{font-size:24px;margin:2px 0}
+ #flyStars{font-size:18px}
+ .flyHead{padding-top:6px}
+}

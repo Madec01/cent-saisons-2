@@ -83,7 +83,8 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons}){
   const {game:g,id,story}=c
   $('endTitle').textContent=id===chapter.length?'Chapitre 1 terminé':label(id)+' terminée'
   $('endName').textContent=story.name
-  $('medals').textContent=stars(g.result.stars)+(g.result.gold?'  ·  Or':'')
+  $('medals').innerHTML=[...stars(g.result.stars)].map((s,i)=>'<i style="--step:'+i*.16+'s">'+s+'</i>').join('')+(g.result.gold?'  ·  Or':'')
+  $('medals').setAttribute('aria-label',g.result.stars+' étoiles sur 3')
   $('summary').textContent=g.score+' pts  ·  Record '+c.data.best[id]+' pts  ·  '+g.stats.closed+' régions closes'
   $('memory').textContent=story.memory.join(' ')
   $('next').textContent=id===chapter.length?'Retour aux îles':'Île suivante'

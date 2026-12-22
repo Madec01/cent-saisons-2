@@ -74,6 +74,19 @@ window.check=()=>{
    if(g.placements>45)throw Error('trop de poses')
   }
   check($('final').open&&campaign.data.plays[id]===1,'bilan')
+  const saved=campaign.export(),initialYaw=yaw,hour=solar,terrain=tileList,originalSeason=season
+  $('replayFlight').click()
+  check(tour44&&!$('flight').hidden&&!$('final').open,'début du survol')
+  for(const [t,s] of [[3.7,0],[4.5,1],[8,1],[9.1,2],[13,2],[13.5,3],[17.4,3],[22.6,3]]){
+   moveTour(t-tour44.elapsed);light(.03)
+   check(season===s&&terrain===tileList,'saison sans reconstruction '+t)
+   if(t===17.4)check(night.value>.8&&thaw.value===0,'nuit hivernale')
+  }
+  check(abs(yaw-initialYaw-2*PI)<.00001&&$('flyScore').textContent===g.score+' pts','rotation et décompte')
+  moveTour(1)
+  check($('final').open&&!tour44&&paused&&yaw===initialYaw&&solar===hour&&season===originalSeason,'retour au bilan')
+  $('replayFlight').click();moveTour(10);$('leaveFlight').click()
+  check($('final').open&&campaign.export()===saved&&travelTint.value.length()===0,'survol interrompu sans effet sur la sauvegarde')
   results.push([id,g.placements,g.score,g.result.stars])
   $('inspectIsland').click();$('home').click()
   check(campaign.limit===min(id+1,3),'déblocage')
@@ -81,5 +94,10 @@ window.check=()=>{
  check(document.querySelectorAll('[data-island]').length===3,'chapitre 1')
  document.querySelector('.memory').click()
  check(campaign.game.ended&&campaign.data.plays[1]===1&&!targets.length,'souvenir')
+ $('place').click()
+ check($('final').open,'bilan du souvenir')
+ $('replayFlight').click()
+ check(tour44&&campaign.data.plays[1]===1,'relecture du souvenir')
+ $('leaveFlight').click()
  return results
 }

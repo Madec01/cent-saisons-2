@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.3
+# Cent Saisons 2 · V4.4
 
 **Livre I · Chapitre 1 — Prise en main**
 
@@ -25,6 +25,14 @@ La flèche en haut à gauche revient à la sélection des îles. Le menu **☰ �
 Les chemins de terre relient les bourgs sur les terres praticables et empruntent les ponts existants. Ils évoluent avec les poses. Le tracé visuel ne change pas les règles de points. Lors du changement de saison, la dernière tuile et les rives remodelées changent de couleur avec le reste de l’île.
 
 Près de l’eau, les champs deviennent des jardins irrigués. Les maraîchers y plantent des choux et des bettes au printemps et les récoltent en automne. Des rigoles bordées d’herbe séparent les rangs. Les chemins peuvent traverser ces parcelles.
+
+## Ouverture et survol de fin de partie
+
+L’arbre de MaDeC Games traverse les saisons à l’ouverture. Tu peux passer cette introduction. La barre de chargement suit la préparation du moteur et de la carte.
+
+La dernière pose enregistre ton île avant le survol. La caméra fait un tour complet en 23 secondes, du printemps à l’hiver. Les étapes dépendent des régions de ta partie. Après la nuit, les points et les étoiles apparaissent à l’aube. **Passer le survol** mène directement au bilan. Si les animations sont en pause ou si ton appareil demande de réduire les mouvements, le bilan s’ouvre directement.
+
+Depuis **Revoir mon île → Bilan**, choisis **Revoir le survol** ou **Carte postale** pour enregistrer une image JPEG de ton île avec son nom, son score et ses étoiles. Le survol conserve la sauvegarde, l’heure et le point de vue de départ.
 
 ## Eau, nuits et téléphone
 
