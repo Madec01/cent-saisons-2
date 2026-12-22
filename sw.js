@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='6aa3e584f2f87b42'
+const version='251fbb541fa3a678'
 const revisions={
  "assets/audio/sfx/credits.json": "3c7150bb3f0ae4f6cda5fee29f489d94c980f47f18f86c551c64f31d32d351f1",
  "assets/audio/sfx/fauna_arrive.ogg": "54a78a87658ca4088bcb493f2929611945380359f99c7f33930733b9d9cbcada",
@@ -26,6 +26,7 @@ const revisions={
  "assets/audio/soundtrack/crickets.ogg": "4d3d0dc76ad29ba801f0b222c1785becec8548617142359295e9dd93d47c24dd",
  "assets/audio/soundtrack/harbour.mp3": "8278b7455b8ca071dba3efe78c9ba8f6258947eebdbf4402dcef6f627ce73f74",
  "assets/audio/soundtrack/harbour.ogg": "60172f71cebba83a54b331b3a1d79bb45feca74ee255f47aed64b1cbc037898f",
+ "assets/audio/soundtrack/herd.mp3": "75ddb2bc0cffce307874485b30930aff4b1b9af1a2645568e55b56def0de0b65",
  "assets/audio/soundtrack/rain.mp3": "d229895a3887531d4f531cc349e940c422e6efe5816ce58668830cc9985ee30d",
  "assets/audio/soundtrack/rain.ogg": "1d3f1707416ccd7c91172ddb5f96666ac63362d92df97d4f0774247e575d61ff",
  "assets/audio/soundtrack/sea.mp3": "29b300d8a7f607d9836c20783583a1fa84488f6bb72a47ebb05841c8cab0cc8f",
@@ -36,6 +37,7 @@ const revisions={
  "assets/audio/soundtrack/stream.ogg": "2a700bd4a7bf2eb3510141db34931de8c84b5aa39421c7ed2460fa1dba045ff2",
  "assets/audio/soundtrack/summer.mp3": "28fc7ebe12f59e1d3c94877adf9e6f72658387844b9f6c13b494497efe4176a6",
  "assets/audio/soundtrack/summer.ogg": "01da936d111a0cecd63f5d791f7049c42a5d1bdfa9d07eb95b4c3dbb59b74037",
+ "assets/audio/soundtrack/village.mp3": "db6a275e00f8104975303386f9aace4b66281fe87b2f4b76975bcd33d39b9078",
  "assets/audio/soundtrack/wind.mp3": "69dd88e16a818a28f7938c4a92456761d8d05b6274de967bca8b727db9454299",
  "assets/audio/soundtrack/wind.ogg": "034512d72ef00298a193e0174e393a173f2dea596c127c44c1fedb7463e0c2f1",
  "assets/audio/soundtrack/winter.mp3": "5b02d83eff9e2d52bb7cc62b9ee31ce48cf0447768b98694cabbbc2a5b6f1845",
@@ -46,7 +48,7 @@ const revisions={
  "assets/icons/icon-512.png": "904702c60123bd90fcb8013fdd3adf08a08699d61647d63b45474fd92dac8fcf",
  "assets/models/models.json": "70110757a08702c5a47a0adc28b0151c64247a096b2a5ce0b8a5d5dbb7df25f1",
  "campaign.css": "0a29b6aa4a5eb99bfc9f37f04c78ccd378369ef49e058e0574082989141eb6c5",
- "index.html": "ad054e4ed3f55fb0254923b249d1553171285310eae8118197bd30878511b01a",
+ "index.html": "72c85d01fcbab43eb93d6558a4b5c38339ede63bd6f16007a2a5c6b4ba840ecd",
  "manifest.webmanifest": "b20cb00995c7b379deeb0f3b2f566526253c630f6117e70dfbddc8dc632bb824",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
  "src/campaign/chapter.js": "24c6ec51040294a165a8efbb4a19f093b1ea3ab75153b97a64075d2ede1a2f65",
@@ -59,6 +61,7 @@ const revisions={
  "src/campaign/portraits.js": "963c41b9a5d8d6b764695339bb61e2d2afe6d1962eb18b5493d81b673d89433a",
  "src/campaign/prologue.js": "0ba2cecbe6e2ba92136ddd68095a1a39d05e53c65ce2004fbd5473630431dc58",
  "src/campaign/residents.js": "0021fd110c2f685a1ae73b0bf7c3a477b754d6a1c66ad4d89758ac6d5f2a3193",
+ "src/campaign/soundscape.js": "450b5a9c8cd81b7fad17ad024aae148196706eda36336a1f4fa9194151b78d8c",
  "src/campaign/token.js": "55302d819f4b20f6e4024a6dc994f0127b7a98c5cfbcb2205fc7a003678676eb",
  "src/campaign/trails.js": "59d5148c9dd19dbc42bdabff029ad77bfd6ed83fdaac374b70c4a68d48d2c42e",
  "src/campaign/voyage.js": "3ad63cf12a7f2049cae1ba2a6f28e1ca2268038f87356e5e98bff9958c47ea1d",
@@ -95,7 +98,7 @@ const revisions={
  "src/game/wishes.js": "e90ee65b3dc2f0465725445866cb42bc67eb497c2d96f10e4241d777f494c725",
  "src/install.js": "584a3d40c597515832f9f41400bc8288a8c7ef541a1734adc37d01f42d240f82",
  "src/landmarks.js": "697a385b06a493302b0313df1fb4f8dd6b3169536fc141cf638481487a98c80c",
- "src/main.js": "46a67ee311f2f92ea0dcd5d9c1f27253e78426ffdda9a54e1df0c4b95e5084f8",
+ "src/main.js": "eeaf621b35858d63aef543cb305cdefa3bbfacd24f3a014cd361f82f257aeb50",
  "src/update.js": "ea2b2074cfbc27df54a1ce8229790f2c4d0e203a070176f6f8a8a92e39500e51",
  "src/village/celebrations.js": "a78561a6ac733c5a617da76994dad0bc02d476a77f8c5d9c762fa3bda90065bb",
  "src/village/daily.js": "5286be75afd7dbf1d954a3d56aeab16d071ec8f89f9f968e11b1db88abc2fc92",

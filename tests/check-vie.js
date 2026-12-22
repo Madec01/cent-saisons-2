@@ -59,6 +59,8 @@ window.check=()=>{
  cx+=14;check(near>0&&!mixLevels(2).stream,'distance')
  cx=p.x;solar=23;light();tick33()
  check(night.value>.95&&froth.color.b<.15&&rapids.children[0].material.uniforms.day.value>.95,'nuit')
+ check(mixLevels(44).stream>.2,'rivière audible en gros plan même entre les fenêtres')
+ span=22
  let silence=0,peak=0
  for(let j=0;j<600;j++){
   const m=mixLevels(j/5)

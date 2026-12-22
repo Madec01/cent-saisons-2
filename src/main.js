@@ -1,3 +1,4 @@
+import {closeMix,ambiencePlayer} from './campaign/soundscape.js'
 import {landmarks} from './landmarks.js'
 import {celebrate} from './village/celebrations.js'
 import {notebook} from './campaign/notebook.js'
@@ -3328,13 +3329,15 @@ function animate(now){
  moveLife(dt);stamp=now;grainTime.value=clock
  for(let m of wheels)m.rotation.z=-clock*.63;for(let m of rotors)m.rotation.z=clock*.83;for(let a of fauna)a.update(clock,dt)
  if(drop)tickPose()
- moveBanks36();mix31();if(seasonFade)moveSeason();nextSeason36()
+ moveBanks36();if(seasonFade)moveSeason();nextSeason36()
  paint()
 }
 function pause(){ if(paused&&banks36.length){moveBanks36(true);paint()}mixAt=-1;mix31();if(paused&&front){light();mixAt=-1;mix31();paint()}if(paused&&seasonFade){finishSeason();paint()} $('pause').textContent=paused?'Animer':'Pause';if(paused&&drop){finishPose();paint();if(showEnd)finishChapter()}
  $('again').hidden=paused||!lastTurn||!!ghost||!!campaign?.game?.ended
 }
-$('pause').onclick=()=>{paused=!paused;pause()}
+// La réduction des animations au démarrage ne coupe pas le son du lieu.
+let stillStart=paused
+$('pause').onclick=()=>{stillStart=false;paused=!paused;pause()}
 Object.assign(sea.material.uniforms,{time:grainTime,detail39,vista39,contactMap:{value:shadowField}})
 // Même palette linéaire pour la rivière et sa chute.
 const freshWater42=`
@@ -3803,6 +3806,8 @@ function paint(){
  if(preparing)return
  cameraDirty34=false
  tick33()
+ if(paused&&stillStart)mixAt=-1
+ mix31()
  let a=cv.clientWidth/cv.clientHeight;
  camera.left=-span/2;camera.right=span/2;camera.top=span/(2*a);camera.bottom=-camera.top;
  const pitch=follow?.pitch??(follow?.title==='Grappes de raisin'?.358:angle);camera.position.set(cx+sin(yaw)*cos(pitch)*55,cy+55*sin(pitch),cz+cos(yaw)*cos(pitch)*55);
@@ -4237,7 +4242,17 @@ $('stats').onclick=()=>{
  $('account').showModal()
 }
 let soundEnabled=read('audio3',true),audioCtx,bank={},sources=new Set()
-let prepared=false
+let prepared=false,ambiences,audioBus
+function audioOutput(){
+ if(!audioBus){
+  audioBus=audioCtx.createDynamicsCompressor()
+  audioBus.threshold.value=-5
+  audioBus.knee.value=6
+  audioBus.ratio.value=8
+  audioBus.connect(audioCtx.destination)
+ }
+ return audioBus
+}
 function unlockSound(){
  if(!soundEnabled||prepared||!window.AudioContext)return
  try{
@@ -4266,7 +4281,7 @@ function unlock31(){
   try{audioCtx=new AudioContext()}catch{}
  }
  unlockSound()
- if(audioCtx?.state==='suspended')audioCtx.resume().catch(()=>{})
+ if(audioCtx?.state==='suspended'||audioCtx?.state==='interrupted')audioCtx.resume().catch(()=>{})
  mixAt=-1;mix31()
 }
 document.addEventListener('pointerdown',unlock31)
@@ -4274,7 +4289,7 @@ document.addEventListener('keydown',unlock31)
 document.addEventListener('click',()=>{if(!hasGesture||audioCtx?.state==='suspended')unlock31()})
 document.addEventListener('visibilitychange',()=>{
  stamp=performance.now()
- if(document.hidden){storeHour();for(let {el} of air31.values())el.pause();for(let src of sources)src.stop()}
+ if(document.hidden){storeHour();ambiences?.pause();for(let {el} of air31.values())el.pause();for(let src of sources)src.stop()}
  else{mixAt=-1;mix31()}
 })
 // Courtes fenêtres espacées, légèrement différentes à chaque passage.
@@ -4300,7 +4315,7 @@ function mixLevels(seconds=clock){
  const gate=(period,duration,offset,k)=>interval33(seconds,period,duration,offset,k)
  // Un temps de repos commun ménage également de vrais silences d'ambiance.
  let rest=1-smooth01(((seconds%51)-37)/2)*smooth01((51-seconds%51)/2)
- let bed=level*rest*zoom
+ let bed=level*rest*zoom*(1.6-.6*zoom)
  const crossing=dawn415?1:0
  const targets={
   birds:bed*woods*(win?.07:.45)*(1-n)*(1-wet)*max(crossing*.71,gate(29,8,2,1)),
@@ -4315,42 +4330,51 @@ function mixLevels(seconds=clock){
  const sum=Object.values(targets).reduce((a,b)=>a+b,0)
  const scale=min(1,level*.48/max(.001,sum))
  for(let id in targets)targets[id]*=scale
- targets[themes[season]]=+$('music').value/100*(1-.28*n-.14*wet)
+ const volume=paused&&stillStart&&campaign?+$('ambience').value/100:level
+ const width=span/max(1,.85*cv.clientWidth/max(1,cv.clientHeight))
+ const music=onMap?1:closeMix({
+  tiles:tileList,animals:fauna,springs,cx,cz,width,night:n,rain:wet,wind:breeze.value,
+  winter:win,thaw:thaw.value,offshore:!groundAt(cx,cz)
+ },volume,targets)
+ targets[themes[season]]=+$('music').value/100*(1-.28*n-.14*wet)*music
  return targets
 }
 function mix31(){
- if(!hasGesture||!audioCtx||document.hidden||!waterMap||clock-mixAt<.15)return
- mixAt=clock
- let targets=mixLevels()
- for(let id of new Set([...Object.keys(targets),...air31.keys()])){
-  let vol=targets[id]||0,slot=air31.get(id)
+ if(!hasGesture||!audioCtx||document.hidden||!waterMap||audioCtx.currentTime-mixAt<.09)return
+ mixAt=audioCtx.currentTime
+ const levels=mixLevels()
+ const output=audioOutput()
+ ambiences??=ambiencePlayer(audioCtx,output,id=>asset('audio/soundtrack/'+id+'.mp3'))
+ for(const id of themes){
+  const vol=levels[id]||0
+  delete levels[id]
+  let slot=air31.get(id)
   if(!slot&&vol>.002){
-   let el=new Audio(asset('audio/soundtrack/'+id+'.mp3'))
-   el.loop=themes.includes(id);el.playsInline=true
+   const el=new Audio(asset('audio/soundtrack/'+id+'.mp3'))
+   el.loop=true;el.playsInline=true
    const gain=audioCtx.createGain();gain.gain.value=0
-   audioCtx.createMediaElementSource(el).connect(gain);gain.connect(audioCtx.destination)
+   audioCtx.createMediaElementSource(el).connect(gain);gain.connect(output)
    slot={el,gain,last:-1};air31.set(id,slot)
   }
   if(!slot)continue
-  let {gain,el}=slot
-  if(vol>.002&&el.paused){
-   if(!el.loop&&Number.isFinite(el.duration))el.currentTime=Math.random()*max(.001,el.duration-(id==='rain'?29:15))
-   el.play().catch(()=>{})
-  }
+  const {gain,el}=slot
+  if(vol>.002&&el.paused)el.play().catch(()=>{})
   if(vol<.002&&gain.gain.value<.001&&!el.paused)el.pause()
   if(abs(slot.last-vol)>.0005){
-   gain.gain.setTargetAtTime(vol,audioCtx.currentTime,themes.includes(id)?.87:.53)
+   gain.gain.setTargetAtTime(vol,audioCtx.currentTime,vol&&slot.last>0?.29:.87)
    slot.last=vol
    clearTimeout(slot.stop)
    if(vol<.002)slot.stop=setTimeout(()=>{if(slot.last<.002)el.pause()},5400)
   }
  }
+ ambiences.update(levels)
 }
 
 let lastChime=-1
 function playSound(name,volume){
  if(!audioCtx||!soundEnabled||document.hidden||audioCtx.state==='closed')return
- volume*=+$('effectsVolume').value/100
+ const effects=+$('effectsVolume').value/100
+ volume*=2*effects/(1+effects)
  if(volume<.001||sources.size>=3)return
  if(name.startsWith('point')){
   if(audioCtx.currentTime-lastChime<.24)return
@@ -4358,7 +4382,7 @@ function playSound(name,volume){
  }
  let paintFX=audioCtx,g=paintFX.createGain(),buf=bank[name],now=paintFX.currentTime
  const node=buf?paintFX.createBufferSource():paintFX.createOscillator()
- g.connect(paintFX.destination);node.connect(g)
+ g.connect(audioOutput());node.connect(g)
  if(buf){
   node.buffer=buf;node.playbackRate.value=.98+.04*Math.random();g.gain.value=volume
  }else{

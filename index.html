@@ -38,7 +38,7 @@
  <div class="chapter"><strong>Prise en main</strong><span id="total"></span></div>
  <div id="archipelago"></div>
  <div class="utility"><button id="backup">Sauvegardes</button><button id="preferences">Son et image</button><button id="installGame">Installer</button></div>
- <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.6.2</small></div>
+ <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.6.3</small></div>
  <div id="updateStatus" role="status"></div>
  <span id="welcome" role="status">Préparation des îles…</span>
  </div>
@@ -46,7 +46,7 @@
 <dialog id="installInfo" aria-labelledby="installTitle">
  <img src="./assets/icons/icon-192.png" width="64" height="64" alt="" style="border-radius:16px">
  <h2 id="installTitle">Installer Cent Saisons</h2>
- <p id="offlineStatus" role="status">Préparation du jeu hors connexion… Environ 21 Mo à télécharger lors de la première visite.</p>
+ <p id="offlineStatus" role="status">Préparation du jeu hors connexion… Environ 22 Mo à télécharger lors de la première visite.</p>
  <p><strong>Android</strong> · Dans Chrome, ouvre le menu ⋮ et choisis « Ajouter à l’écran d’accueil », puis « Installer ».</p>
  <p><strong>iPhone</strong> · Dans Safari, touche Partager puis « Sur l’écran d’accueil ».</p>
  <p>Pour retrouver ta partie sur un autre appareil, utilise « Sauvegardes ».</p>
@@ -120,7 +120,7 @@
  <div class="actions"><button id="inspectIsland">Voir l’île</button><button id="next" class="primary"></button></div>
 </dialog>
 <dialog id="saves">
- <div class="kicker">Cent Saisons · V4.6.2</div><h2>Sauvegardes</h2>
+ <div class="kicker">Cent Saisons · V4.6.3</div><h2>Sauvegardes</h2>
  <p>Chaque pose est sauvegardée dans ce navigateur. La progression reste propre à cet appareil et à cette adresse web.</p>
  <p>Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil. L’import remplace la progression de la campagne après confirmation.</p>
  <input id="loadfile" type="file" accept=".json,application/json" hidden>
@@ -138,7 +138,7 @@
 <option value="auto">Accélérer chaque nuit</option>
 <option value="normal">Durée normale</option>
 </select></label>
-<p>À la fin du coucher du soleil, passe en douceur aux premières lueurs du matin. « Accélérer chaque nuit » active le défilement du jour.</p><label hidden><input disabled id=year36 type=checkbox style="display:inline;width:auto"> Année en boucle · 1 min par saison</label><label>Soleil direct<output id=directText></output><input id=direct type=range min=0 max=100 value=78></label><label>Lueurs du village<output id=lampsText></output><input id=lamps type=range min=0 max=100 value=52></label><label>Qualité graphique <output id=level34></output><select id=quality34 aria-label="Qualité graphique"><option value=auto>Automatique</option><option value=rich>Détaillé</option><option value=normal>Équilibré</option><option value=lean>Léger</option></select></label><label>Musique<output id=musicText></output><input type=range id=music min=0 max=100></label><label>Ambiances naturelles<output id=ambienceText></output><input type=range id=ambience min=0 max=100></label><label>Volume des bruitages<output id=effectsVolumeText></output><input type=range id=effectsVolume min=0 max=100></label><label><input id=sound type=checkbox style="display:inline;width:auto"> Sons de pose et de score</label><label><input id=vibrate type=checkbox style="display:inline;width:auto"> Vibrer à la pose</label><label>Vent<output id=windText></output><input id=wind type=range min=0 max=100 value=65></label><label>Ombres de contact<output id="shadeText"></output><input type=range id=shade min=0 max=100 value=83></label><label>Textures<output id="surfaceText"></output><input type=range id=surface min=0 max=100 value=76></label><form method=dialog><button type=button id=natural>Réinitialiser</button><button>Fermer</button></form></dialog><dialog id=atlas><h2>Les bâtiments</h2><p>« Voir » centre la caméra. Le bouton ☰ puis ⌖ revient à la vue générale.</p><button id=visit>Maison suivante</button><div id=indexSites></div><form method=dialog><button>Fermer</button></form></dialog>
+<p>À la fin du coucher du soleil, passe en douceur aux premières lueurs du matin. « Accélérer chaque nuit » active le défilement du jour.</p><label hidden><input disabled id=year36 type=checkbox style="display:inline;width:auto"> Année en boucle · 1 min par saison</label><label>Soleil direct<output id=directText></output><input id=direct type=range min=0 max=100 value=78></label><label>Lueurs du village<output id=lampsText></output><input id=lamps type=range min=0 max=100 value=52></label><label>Qualité graphique <output id=level34></output><select id=quality34 aria-label="Qualité graphique"><option value=auto>Automatique</option><option value=rich>Détaillé</option><option value=normal>Équilibré</option><option value=lean>Léger</option></select></label><label>Musique<output id=musicText></output><input type=range id=music min=0 max=100></label><label>Ambiances des lieux<output id=ambienceText></output><input type=range id=ambience min=0 max=100></label><label>Bruitages de jeu<output id=effectsVolumeText></output><input type=range id=effectsVolume min=0 max=100></label><label><input id=sound type=checkbox style="display:inline;width:auto"> Sons de pose et de score</label><label><input id=vibrate type=checkbox style="display:inline;width:auto"> Vibrer à la pose</label><label>Vent<output id=windText></output><input id=wind type=range min=0 max=100 value=65></label><label>Ombres de contact<output id="shadeText"></output><input type=range id=shade min=0 max=100 value=83></label><label>Textures<output id="surfaceText"></output><input type=range id=surface min=0 max=100 value=76></label><form method=dialog><button type=button id=natural>Réinitialiser</button><button>Fermer</button></form></dialog><dialog id=atlas><h2>Les bâtiments</h2><p>« Voir » centre la caméra. Le bouton ☰ puis ⌖ revient à la vue générale.</p><button id=visit>Maison suivante</button><div id=indexSites></div><form method=dialog><button>Fermer</button></form></dialog>
 
 <div id="prologue" aria-label="Ouverture de Cent Saisons">
  <div class="emblem">
