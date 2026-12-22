@@ -3278,6 +3278,7 @@ function populate(){
  const coastal=inlets(b,waterMap)
  for(const t of tileList){
   const id=key(t.q,t.r)
+  if(t.f===4)t.waterKind=waterMap.get(id)?.kind
   if(!coastal.has(id))continue
   t.inlet=coastal.get(id)
   waterMap.get(id).inlet43=t.inlet.name
@@ -4307,7 +4308,7 @@ function mixLevels(seconds=clock){
  let water=0,port=0,woods=0,coast=0
  for(let t of tileList){
   let local=near(t.x,t.z)
-  if(t.f===4&&!t.inlet&&waterMap.get(key(t.q,t.r))?.kind==='river')water=max(water,local)
+  if(t.waterKind==='river'&&!t.inlet)water=max(water,local)
   if([1,3,6].includes(t.f))woods=max(woods,local)
   if(t.port)port=max(port,near(t.port.x,t.port.z))
   for(let a of t.edges)coast=max(coast,near(a.samples[9].x,a.samples[9].z))
@@ -4334,7 +4335,7 @@ function mixLevels(seconds=clock){
  const width=span/max(1,.85*cv.clientWidth/max(1,cv.clientHeight))
  const music=onMap?1:closeMix({
   tiles:tileList,animals:fauna,springs,cx,cz,width,night:n,rain:wet,wind:breeze.value,
-  winter:win,thaw:thaw.value,offshore:!groundAt(cx,cz)
+  winter:win,thaw:thaw.value,center:groundAt(cx,cz)
  },volume,targets)
  targets[themes[season]]=+$('music').value/100*(1-.28*n-.14*wet)*music
  return targets

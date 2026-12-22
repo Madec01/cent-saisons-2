@@ -1,4 +1,4 @@
-"""Ambiances originales du village et du troupeau. Python, NumPy, SciPy, FFmpeg."""
+"""Troupeau et archive sonore du village V4.6.3. Python, NumPy, SciPy, FFmpeg."""
 from pathlib import Path
 import subprocess
 import numpy as np
@@ -25,7 +25,7 @@ def add(pos,pulse,volume):
  start=int(hz*pos)
  k=min(len(pulse),len(track)-start)
  track[start:start+k]+=pulse[:k]*volume
-def write(name):
+def write(name,directory=root):
  # Premières réflexions sur la pierre puis courte réverbération extérieure.
  t=time(.7)
  echo=noise(len(t),200,4800)*np.exp(-t/.126)
@@ -34,7 +34,7 @@ def write(name):
  out=np.tanh(out*2.7)
  out*=.78/np.max(np.abs(out))
  subprocess.run(['ffmpeg','-loglevel','error','-y','-f','f32le','-ar',str(hz),'-ac','1','-i','-',
-                 '-b:a','56k',str(root/(name+'.mp3'))],input=out.astype('<f4').tobytes(),check=True)
+                 '-b:a','56k',str(directory/(name+'.mp3'))],input=out.astype('<f4').tobytes(),check=True)
 
 track=np.zeros(hz*length)
 # Des pas sur le gravier, quelques coups sur le bois et le timbre du clocher.
@@ -50,7 +50,10 @@ for start,n in [(.72,3),(5.4,4),(12.3,2),(22.7,5),(31,3)]:
   strike(start+i*.435+rng.uniform(-.04,.04),rng.uniform(312,335),.052,
          [(1,1),(1.54,.48),(2.77,.35),(4.1,.22)],rng.uniform(.09,.17))
 strike(15.1,294,1.3,[(.5,.36),(1,.72),(1.19,.28),(1.5,.18),(2,.4),(2.68,.17),(3.1,.12)],.103)
-write('village')
+# Conserver la séquence aléatoire du troupeau sans écraser la prise de son du village.
+archive=Path(__file__).resolve().parents[1]/'captures'
+archive.mkdir(exist_ok=True)
+write('village-v463',archive)
 
 track.fill(0)
 # Cloches irrégulières de trois tailles, avec le rebond du battant.
