@@ -43,7 +43,7 @@ ren.setPixelRatio(min(devicePixelRatio,2));ren.shadowMap.enabled=true;ren.shadow
 let scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,140),sun=new T.DirectionalLight(0xffedcb,2.1);
 scene.add(new T.HemisphereLight(0xfffaff,0xbac6ce,1.79),sun);sun.position.set(-11,18,8);sun.castShadow=true;const shadowSize=matchMedia("(pointer:coarse)").matches?1024:1536;sun.shadow.mapSize.set(shadowSize,shadowSize);Object.assign(sun.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:.1,far:65});sun.shadow.normalBias=.018;sun.shadow.bias=-.0002;
 let sea=new T.Mesh(new T.PlaneGeometry(220,220),new T.ShaderMaterial({vertexShader:'varying vec3 p;void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}'}))
-sea.rotation.x=-PI/2;sea.position.y=-.035;scene.add(sea)
+sea.renderOrder=3;sea.rotation.x=-PI/2;sea.position.y=-.035;scene.add(sea)
 const palette=new Map();
 function rgb(h){if(!palette.has(h))palette.set(h,new T.Color('#'+h));return palette.get(h)}
 function geometry(P,C){let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.computeVertexNormals();return g}
@@ -438,7 +438,7 @@ let stormAge=0,stormPeriod=6.7
 function climate(dt){
  const w=weatherNow,layer=deposits.value
  const dry=[.037,.067,.028,.018][season]
- layer.x=min(1,max(0,layer.x+dt*(w.rain*.19-dry*(1-w.rain))))
+ layer.x=min(1,max(0,layer.x+dt*(w.rain*(.095+.031*w.storm)-dry*(1-w.rain))))
  layer.y=min(1,max(0,layer.y+dt*(w.snow*.096-(1-w.snow)*(dry+.099*w.rain))))
  layer.z=w.rain
  if(w.storm>.05){
@@ -472,12 +472,57 @@ function updateWeather(dt,dawn){
  cloud.value=weatherNow.cloud;haze.value=weatherNow.haze
  if(t>=1)front=null
 }
+const rises415=[6,5,7,8],sets415=[20,21,19,17]
+let nightMode415=read('nightMode415','manual'),dawn415=null
+function canDawn415(){
+ return solar>=sets415[season]+.32||solar<rises415[season]
+}
+function startDawn415(){
+ if(dawn415||!canDawn415()||onMap)return
+ const rise=rises415[season]
+ const start=solar>=sets415[season]?solar-24:solar
+ // Le temps solaire est continu à minuit. Seule sa vitesse change.
+ const hours=rise+.42-start
+ dawn415={start,hours,duration:min(8,1.1+hours*.94),age:0,season,resumePause:paused}
+ if(paused){paused=false;pause()}
+ refreshClock()
+}
+function cancelDawn415(){
+ const restore=dawn415?.resumePause
+ dawn415=null
+ if(restore){paused=true;pause()}
+}
+function timeOfDay415(dt){
+ if(dawn415&&dawn415.season!==season)cancelDawn415()
+ if(!dawn415&&autoSun){
+  solar=(solar+dt*.15)%24
+  if(nightMode415==='auto'&&canDawn415()&&!onMap)startDawn415()
+ }
+ const d=dawn415
+ if(!d)return
+ d.age+=dt
+ const f=min(1,d.age/d.duration)
+ // Ralentir aux deux horizons. L'horloge des objets et le score restent indépendants.
+ const u=.13*f+.87*(.5-.5*cos(PI*f))
+ solar=(d.start+d.hours*u+24)%24
+ if(f===1){
+  cancelDawn415()
+  $('hour').value=solar
+ }
+}
 function refreshClock(){
  const minutes=floor(solar*60+1e-7)%1440
+ const btn=$('dawn415')
+ if(btn){
+  const hide=!dawn415&&(nightMode415!=='manual'||!canDawn415())
+  if(btn.hidden!==hide)btn.hidden=hide
+  const label=dawn415?'Arrêter le défilement':'☾ Jusqu’à l’aube'
+  if(btn.textContent!==label)btn.textContent=label
+ }
  if(minutes!==lastMinute){
   lastMinute=minutes
   $('hourText').textContent=floor(minutes/60)+' h '+String(minutes%60).padStart(2,'0')
-  if(autoSun)$('hour').value=minutes/60
+  if(autoSun||dawn415)$('hour').value=minutes/60
  }
  let label=$('hourText').textContent+' · '+profiles[weatherType].name+(front?'…':'')
  if($('clock').textContent!==label)$('clock').textContent=label
@@ -487,9 +532,9 @@ const sunsetSky=new T.Color(0xf9a4a1),sunsetGround=new T.Color(0xce6754),twiligh
 let lastMinute=-1,shadowTime=-1,shadowSeason=-1
 function light(dt=0){
  
- const rise=[6,5,7,8][season],set=[20,21,19,17][season]
- updateWeather(dt,rise)
- haze.value=min(.92,weatherNow.haze+.29*Math.exp(-((solar-rise-.7)**2)*.92)*(1.-.53*weatherNow.cloud))
+ const rise=rises415[season],set=sets415[season]
+ updateWeather(dawn415?dt*2.35:dt,rise)
+ haze.value=min(.92,weatherNow.haze*($('weather').value==='auto'?.58:1)+.26*Math.exp(-((solar-rise-.7)**2)*.92)*(1.-.53*weatherNow.cloud))
  const length=set-rise,since=(solar-rise+24)%24,isDay=since<length
  // The two arcs meet at each horizon. Midnight never resets the light direction.
  const u=isDay?since/length:(since-length)/(24-length)
@@ -524,13 +569,15 @@ function controls(){
 }
 controls()
 $('weather').onchange=()=>{light();mixAt=-1;mix31();paint()}
-$('dark').onclick=()=>{$('hour').value=solar=23;light();paint();$('settings').close()}
+$('dark').onclick=()=>{cancelDawn415();$('hour').value=solar=23;light();paint();$('settings').close()}
 $('lighting').onclick=()=>$('settings').showModal()
-$('hour').oninput=()=>{solar=+$('hour').value;light();paint()}
+$('hour').oninput=()=>{cancelDawn415();solar=+$('hour').value;light();paint()}
 for(let id of ['shade','surface','wind','direct','lamps'])$(id).oninput=()=>{controls();light();moveLife(0);paint()}
-$('cycle').onchange=()=>{autoSun=$('cycle').checked;if(autoSun){paused=false;pause()}}
+$('cycle').onchange=()=>{cancelDawn415();autoSun=$('cycle').checked;save('cycle415',autoSun);if(autoSun){paused=false;pause()}}
 $('natural').onclick=()=>{
- $('weather').value='clear';deposits.value.set(0,0,0,0);sheet.intensity=0;solar=9;autoSun=false;$('cycle').checked=false
+ cancelDawn415()
+ $('weather').value='clear';deposits.value.set(0,0,0,0);sheet.intensity=0;solar=9;autoSun=false;$('cycle').checked=false;save('cycle415',false)
+ if($('nightMode415')){nightMode415='manual';$('nightMode415').value=nightMode415;save('nightMode415',nightMode415)}
  for(const id of ['wind','hour','shade','surface','direct','lamps'])$(id).value=$(id).defaultValue
  controls();light();moveLife(0);paint()
 }
@@ -552,9 +599,17 @@ let submeshes=[]
 function flush(){
  if(p.length){
   let g=geometry(p,c)
-  if(submeshes.some(t=>t.roads.length||t.square310)){
+  if(submeshes.some(t=>t.roads.length||t.square310||t.waterUV?.length)){
    const uv=new Float32Array(p.length/3*2)
    for(let bank of submeshes){
+    // UV négatifs réservés aux eaux intérieures. Même lot que le terrain.
+    if(bank.waterUV){
+     const data=bank.waterUV
+     for(let i=0;i<data.length;i+=3){
+      uv[data[i]]=data[i+1];uv[data[i]+1]=data[i+2]
+     }
+     bank.waterUV=null
+    }
     for(let street of bank.roads)for(let k=street.start;k<street.end;k+=3){
      const n=k/3
      uv[2*n]=1;uv[2*n+1]=[-1,1,1,-1,1,-1][(k-street.start)/3%6]
@@ -1824,6 +1879,11 @@ function shape37(put,col,x,y,z,w,h,d,yaw=0,tilt=0,detail=false){
  const g=detail?new T.DodecahedronGeometry(1):new T.IcosahedronGeometry(1)
  g.scale(w,h,d);put(g,col,x,y,z,0,yaw,tilt)
 }
+model('BoisMort415',(b,c,r,put)=>{
+ timber35(put,[-.29,.032,0],[.28,.071,.036],.055,.046,'715539',6)
+ timber35(put,[.08,.05,.016],[.18,.154,-.027],.022,.013,'887254',5)
+ b('728035',-.07,.087,.003,.21,.019,.05)
+})
 model('Massette37',(b,c,r,put)=>{
  for(let j=0;j<7;j++){
   const a=j*2.4,x=.07*cos(a),z=.075*sin(a),h=.14+.095*rnd(j,64)
@@ -2009,6 +2069,10 @@ function ecology37(map){
    if(t.lagoon37)t.lagoon37.bay37=t
   }
   if(t.f===7)t.inlet37=find(4)
+  if(t.f===4||t.f===7){
+   t.channels415=near.filter(a=>a.f===7||t.f===7&&a.f===4)
+   t.fens415=[t,...near].filter(a=>a.f===7)
+  }
   if(t.f===8)t.stones37=find(0)||find(6)
   if(t.f===10)t.hive37=find(3)||find(11)||find(5)
   if(t.f===11)t.shed37=find(2)||find(6)
@@ -2033,12 +2097,45 @@ function mixLand37(t,x,z){
  }
  return 1-w
 }
+// Un seul tracé entre deux centres, identique quel que soit le côté évalué.
+function reeds415(t,x,z){
+ let d=10
+ for(const a of t.channels415){
+  const u=t.x<a.x?t:a,v=u===t?a:t
+  const dx=(v.x-u.x)/D,dz=(v.z-u.z)/D
+  const along=((x-u.x)*dx+(z-u.z)*dz)/D
+  const cross=(x-u.x)*dz-(z-u.z)*dx
+  const bend=sin(PI*along)*(.29*sin(5.1*along+u.z)+.17*noise(x*1.6,z*1.6))
+  const width=.205+.095*noise(x*1.5,z*1.5)+.058*sin(3*x+z)
+  d=min(d,hypot(cross-bend,D*max(0,-along,along-1))-width)
+ }
+ return d
+}
 function fen37(t,x,z){
- const u=x+.267*sin(z*2.7),v=z+.165*sin(x*3.1)
- let d=.50*noise(1.34*u,1.34*v)+.14*noise(u*3.6,v*3.6)+.072*sin(u*3.18+v*1.77)
- d=min(d,.54*(hypot(x-t.x+.31,z-t.z-.12)-.58))
- if(t.inlet37)d=min(d,line(x,z,t,t.inlet37)-.425+.22*noise(x*3,z*3))
- return d+.28*(1-mixLand37(t,x,z))*(t.inlet37&&line(x,z,t,t.inlet37)<.66?0:1)
+ const u=x+.19*sin(z*2.7),v=z+.145*sin(x*3.1)
+ const beds=noise(u*1.18,v*1.18)+.31*noise(u*2.9,v*2.9)
+ const cove=hypot(u-t.x+.16,v-t.z-.12)-.49+.18*noise(u*3,v*3)
+ const bank=.26*(1-mixLand37(t,x,z))
+ return min(.74*cove+bank,.56*beds+.141+bank,reeds415(t,x,z))
+}
+// Le masque vert existant coupe l’écume de mer aux sorties du marais.
+// Une seule série de traits par rive, lors du recalcul du terrain.
+function brackish415(t,water){
+ if(!t.edges.length)return
+ ctx.save();ctx.globalCompositeOperation='lighter'
+ ctx.beginPath()
+ let open=false
+ for(const edge of t.edges)for(const a of edge.samples){
+  const b=a.after,x=a.x+a.dx,z=a.z+a.dz
+  if(water(x,z)>.09)continue
+  open=true
+  ctx.moveTo(768+48*x,768+48*z)
+  ctx.lineTo(768+48*(b.x+b.dx),768+48*(b.z+b.dz))
+ }
+ if(open)for(let i=9;i>0;i--){
+  ctx.lineWidth=i*8;ctx.strokeStyle='rgba(0,255,0,.135)';ctx.stroke()
+ }
+ ctx.restore()
 }
 function bay37(t,x,z){
  const water=t.lagoon37
@@ -2059,7 +2156,7 @@ function grade37(t,x,z,h){
  let w=mixLand37(t,x,z)
  if(t.f===7){
   const d=fen37(t,x,z)
-  return min(h+.045*w,-.118+.285*smooth01((d+.095)/.286))
+  return min(h+.042*w,-.105+.269*smooth01((d+.114)/.275))
  }
  if(t.f===8){
   return h+w*(.101+.132*noise(x*1.18,z*1.18)+.039*sin(x*2+z*2.7))
@@ -2244,19 +2341,28 @@ function habitat37(t,map,hash,onPath,trees,win){
  if(f===0)rocks37(t,map,hash)
  if(f<7)return
  if(f===7){
-  let lilies=0
+  let lilies=0,logs=0
+  const wood=t.near37.some(v=>v.f===1)
   for(let i=0;i<510;i++){
    const [x,z]=sample(i)
    if(margin(x-X,z-Z)<.051)continue
    const y=H(x,z),d=t.water(x,z),v=hash(1620+i)
-   if(!win&&d<-.071&&y<-.048&&i<176&&noise(x*1.12,z*1.12)>.023){
+   if(!win&&d<-.074&&y<-.049&&i<250&&(lilies===0||noise(x*1.12,z*1.12)>.087)&&lilies<12){
     obj('Nenuphar37',x,-.004,z,.58+.59*v,i)
     if(!lilies++)closeup35('Nénuphars',x,0,z,2.52,.38)
    }
-   if(d<.025||d>.27||y<.003||y>.213)continue
-   if(i<87&&v>.68&&y>.081&&margin(x-X,z-Z)>.36&&trees.every(([u,b])=>hypot(u-x,b-z)>.46)){
+   if(d<.005||d>.46||y<.004||y>.215)continue
+   const patch=noise(2.14*x,2.14*z)+.27*noise(x*5,z*5)
+   if(!win&&i<405&&d>.049&&patch>-.19){
+    place('Touffe39'+(season===2?2:patch<.08?0:1),x,z,.88+1.23*v,i,-.009)
+   }
+   if(!logs&&i<185&&y<.059&&margin(x-X,z-Z)>.36&&v>.66){
+    place('BoisMort415',x,z,.58+.35*v,5*v,-.014);logs++
+   }
+   if(d>.32||patch<-.07)continue
+   if(i<(wood?122:84)&&v>.63&&y>.081&&margin(x-X,z-Z)>.36&&trees.every(([u,b])=>hypot(u-x,b-z)>.46)){
     place(i%2?'Saule':'Bois35Aulne',x,z,.65+.34*v,i,-.026);trees.push([x,z])
-   }else if(!win&&noise(2.84*x,2.84*z)>-.26)place(i%3?'Massette37':'Roseaux',x,z,.53+.76*v,i,-.027)
+   }else if(!win&&i<325&&d<.215)place(i%3?'Roseaux':'Massette37',x,z,.42+.62*v,i,-.016)
    else if(v>.72)place('Roc-01',x,z,.254,i,-.031)
   }
   const ham=t.near37.find(a=>a.f===2)
@@ -2367,7 +2473,7 @@ function terrain(t,map){
  const hills=tileList.filter(a=>a.f===6&&hypot(a.x-X,a.z-Z)<5.2)
  let body=waterMap.get(key(q,r)),river=body?.kind==='river'
  let ends=wet.filter(a=>a!==t)
- if(f===4&&!river)for(let a of near)if(a.f===7||a.lagoon37===t)ends.push(a)
+ if(f===4&&!river)for(let a of near)if(a.lagoon37===t)ends.push(a)
  if(river&&body.chain[0]===key(q,r)&&(mount.length||hills.length)){
   t.source=mount[0]||hills[0]
   ends.push({x:X+.39*(t.source.x-X),z:Z+.39*(t.source.z-Z),spring:true})
@@ -2384,7 +2490,13 @@ function terrain(t,map){
  if(!river&&ends.length){
  for(let a of ends)for(let b of ends)if(a.x<b.x&&hypot(a.x-b.x,a.z-b.z)<3.5)
  d=min(d,hypot(x-(X+a.x+b.x)/3,z-(Z+a.z+b.z)/3)-.97)}
+ if(river)d+=.079*sin(x*2.49-z*2.05)+.055*noise(3*x,3*z)
+ if(t.channels415.length){
+  const seam=reeds415(t,x,z)
+  d=min(d,seam-.15*smooth01(margin(x-X,z-Z)/.94))
+ }
  return min(d+.104*noise(4*x,4*z),hypot(x-X,z-Z)-.24,t.outlet?channel35(t,x,z):10)}
+ if(f===7||f===4&&!river||t.lagoon37)brackish415(t,water)
  t.H=H
  const fields=near.filter(a=>a.f===5),merged=f===5&&fields.length>1
  const rot=merged?.39:hash(230)*2.8,ca=cos(rot),sa=sin(rot)
@@ -2429,7 +2541,27 @@ function terrain(t,map){
   if(f===5&&t.crop36==='vigne')h+=.133*smooth01(margin(x-X,z-Z))*(1+.64*sin(x*.93+z*.51))
   h=shoreLevel(t,x,z,grade37(t,x,z,h));return wet.length?min(h,-.16+max(0,water(x,z)+.23)*.81):h}
  if(f===4)t.bed36=[]
- const geoInfo=t.bank={start:p.length,geo:null,roads:[]}
+ const geoInfo=t.bank={start:p.length,geo:null,roads:[],waterUV:[]}
+ function surface415(a,d,b){
+  // La bathymétrie et les mélanges sont évalués à la pose, puis interpolés par le GPU.
+  const start=p.length/3
+  const at=v=>[v[0],-.008,v[2]]
+  tri(at(a),at(d),at(b),win?'addef0':'359eaf')
+  let j=start
+  for(const v of [a,d,b]){
+   const [x,h,z]=v
+   if(v.silt415===undefined){
+    let silt=0
+    for(const m of t.fens415||[]){
+     const r=hypot(x-m.x,z-m.z)+.24*noise(x*1.52,z*1.52)
+     silt=max(silt,smooth01((2.61-r)/1.52))
+    }
+    v.silt415=-1-silt
+    v.depth415=smooth01((.032-h)/.20)
+   }
+   geoInfo.waterUV.push(2*j++,v.silt415,v.depth415)
+  }
+ }
  submeshes.push(geoInfo)
  const n=18,grass=season===1&&board.get(q,r)?.dry?['c7aa66','ceb270','c5b362']:ground[season];
  function land(a,b,d){
@@ -2491,7 +2623,8 @@ function terrain(t,map){
    }
   }
  }
- if((f===4||f===7||t.lagoon37)&&water(x,z)<.14&&min(a[1],b[1],d[1])<-.007){let at=p=>[p[0],-.008,p[2]];tri(at(a),at(d),at(b),win?'addef0':f===7?'418b83':f===9||t.bay37?'42b6bc':'359eaf')}}
+ if((f===4||f===7||t.lagoon37)&&min(a[1],b[1],d[1])<-.007&&water(x,z)<.18)surface415(a,d,b)
+ }
  for(let k=0;k<6;k++){
  let a=PI/6+k*PI/3,b=a+PI/3,L=[];
  for(let i=0;i<=n;i++){L[i]=[];for(let j=0;j<=n-i;j++){
@@ -2966,8 +3099,10 @@ function animate(now){
  adapt34(now)
  if(now-stamp<profile34.interval){if(cameraDirty34)paint();return}
  let dt=min(.085,(now-stamp)*.001);clock+=dt;
- if(autoSun)solar=(solar+dt*.15)%24
- if(autoSun||front)light(dt)
+ if(autoSun||dawn415||front){
+  timeOfDay415(dt)
+  light(dt)
+ }
  climate(dt)
  if(night.value>.7||weatherNow.rain>.7)farmRest+=dt
  moveLife(dt);stamp=now;grainTime.value=clock
@@ -2984,11 +3119,43 @@ requestAnimationFrame(animate)
 Object.assign(sea.material.uniforms,{time:grainTime,detail39,vista39,contactMap:{value:shadowField}})
 solid.onBeforeCompile=shader=>{
  Object.assign(shader.uniforms,{nightMix:night,lampMix:lamps,sunPower:direct,cloudMix:cloud,mistMix:haze,lightField:{value:lanternMap}})
- shader.uniforms.deposits=deposits;shader.uniforms.arrival=construction;shader.uniforms.streamPulse=streamPulse;shader.uniforms.seconds=grainTime;shader.uniforms.dusk=blush;shader.uniforms.warmTint=tint
+ shader.uniforms.ice415=thaw;shader.uniforms.deposits=deposits;shader.uniforms.arrival=construction;shader.uniforms.streamPulse=streamPulse;shader.uniforms.seconds=grainTime;shader.uniforms.dusk=blush;shader.uniforms.warmTint=tint
  shader.uniforms.town310={value:town310};shader.uniforms.vista39=vista39;shader.uniforms.detail39=detail39;shader.uniforms.contactMap={value:shadowField};shader.uniforms.occlusion=contactPower;shader.uniforms.matter=texturePower
  shader.vertexShader='varying vec2 id39;varying float groundFace;varying vec3 world29;varying float houseSeed;uniform float seconds;varying vec3 site;\n'+shader.vertexShader.replace('#include <project_vertex>', 'site=transformed;id39=uv;\n#ifdef USE_INSTANCING\ngroundFace=0.;world29=(instanceMatrix*vec4(transformed,1.)).xyz;houseSeed=(distance(color.rgb,vec3(.930,.445,.084))<.009||distance(color.rgb,vec3(.888,.451,.125))<.009||distance(color.rgb,vec3(.847,.402,.098))<.009)?fract(sin(dot(instanceMatrix[3].xz,vec2(23.,17.)))*1983.):-1.;\n#else\ngroundFace=1.;world29=transformed;houseSeed=-1.;\n#endif\n#include <project_vertex>')
- shader.fragmentShader=cloudCode+'uniform vec4 deposits;varying vec2 id39;varying float groundFace;uniform sampler2D lightField;varying vec3 world29;varying float houseSeed;uniform vec3 streamPulse,arrival;uniform float dusk;uniform vec3 warmTint;uniform sampler2D contactMap;uniform sampler2D town310;uniform float matter;uniform float occlusion;uniform float seconds;varying vec3 site;\n'+shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
- if(groundFace>.5){
+ shader.fragmentShader=cloudCode+'uniform float ice415;uniform vec4 deposits;varying vec2 id39;varying float groundFace;uniform sampler2D lightField;varying vec3 world29;varying float houseSeed;uniform vec3 streamPulse,arrival;uniform float dusk;uniform vec3 warmTint;uniform sampler2D contactMap;uniform sampler2D town310;uniform float matter;uniform float occlusion;uniform float seconds;varying vec3 site;\n'+shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+ if(groundFace>.5&&id39.x<-.5){
+   vec2 q=site.xz;
+   float silt=clamp(-1.-id39.x,0.,1.);
+   float deep=id39.y;
+   float moving=1.-.6*silt;
+   vec4 drift=texture2D(detail39,q*.19+seconds*vec2(.014,.004));
+   vec4 surf=texture2D(detail39,q*vec2(.34,.75)+.09*drift.rg+seconds*vec2(-.011,.008));
+   float patch415=(drift.r-.5)*.49+(surf.g-.5)*.16;
+   float depth=smoothstep(.03,1.09,deep+.08*sin(q.x*1.7+q.y*2.6)+patch415);
+   vec3 shallow=mix(vec3(.146,.427,.349),vec3(.212,.314,.129),silt);
+   vec3 abyss=mix(vec3(.012,.188,.207),vec3(.031,.135,.098),silt);
+   vec3 pool=mix(shallow,abyss,depth);
+   vec2 dir=normalize(cameraPosition.xz-q+.0001);
+   vec2 uv=(q+.074*(surf.rg-.5)+.11*(drift.rg-.5)-dir*.29)/32.+.5;
+   float occlusion415=texture2D(contactMap,uv).r;
+   float wave=sin(q.y*32.+q.x*6.+4.*surf.r+seconds*1.69);
+   float glint=smoothstep(.671,.96,surf.b+.147*wave)*smoothstep(.34,.71,drift.g);
+   pool*=mix(.5,1.,occlusion415)*(.96+.77*patch415+.047*moving*wave);
+   pool+=vec3(.014,.096,.081)*smoothstep(.39,.75,drift.r+.2*surf.g-.11)*(1.-silt);
+   pool+=vec3(.031,.185,.14)*(1.-silt)*(1.-depth)*(1.-smoothstep(.0,.074,abs(.55*surf.g+.45*drift.g-.5)));
+   pool+=vec3(.33,.51,.51)*glint*moving*(1.-cloudMix)*(.75-.71*dusk);
+   pool=mix(pool,warmTint,dusk*(.09+.21*glint+.07*surf.r));
+   if(deposits.z>.01&&vista39<.8){
+    vec2 cell=floor(q*3.3);
+    vec2 center=fract(q*3.3)-.5;
+    float phase=fract(seconds*1.47+fract(sin(dot(cell,vec2(4.71,7.36)))*137.));
+    float circle=1.-smoothstep(.012,.065,abs(length(center)-.44*phase));
+    pool+=vec3(.081,.123,.14)*circle*(1.-phase)*deposits.z;
+   }
+   float surge=streamPulse.z*exp(-dot(q-streamPulse.xy,q-streamPulse.xy)*.91);
+   pool+=vec3(.19,.42,.49)*surge;
+   diffuseColor.rgb=mix(vec3(.42,.71,.83)*(.97+.24*patch415),pool,ice415);
+ }else if(groundFace>.5){
  float ao=texture2D(contactMap,site.xz/32.+.5).r;
  vec2 dist31=abs(site.xz-arrival.xy);
  float cover31=1.-smoothstep(1.69,1.81,max(dist31.x,dist31.y*.866+dist31.x*.5));
@@ -3087,17 +3254,7 @@ solid.onBeforeCompile=shader=>{
     diffuseColor.rgb+=vec3(.043,.091,.092)*(.55+.45*gleam)+vec3(.26)*smoothstep(.85,1.,gleam);
     diffuseColor.rgb=mix(diffuseColor.rgb,warmTint,dusk*.21);
  }
- if(abs(site.y+.008)<.00001 && vColor.b>0.3 && vColor.r<0.16){
- vec4 currents=texture2D(detail39,site.xz*.38+vec2(.01,-.05)*seconds);
- float w=sin(site.x*12.+seconds*2.7+sin(site.z*19.)+currents.g*3.)*sin(site.z*24.+seconds*1.5+sin(site.x*11.)+currents.r*4.);
- diffuseColor.rgb*=vec3(.67,.96,.93)*(.89+.21*currents.r);
- diffuseColor.rgb*=.89+.10*w+.068*sin(site.z*4.+site.x*3.);
- diffuseColor.rgb+=vec3(.47)*smoothstep(.69,1.,w)*(.3+currents.b);
- float radius=distance(site.xz,streamPulse.xy);
- float surge=streamPulse.z*exp(-radius*radius*.91);
- diffuseColor.rgb+=vec3(.28,.64,.65)*surge*(.7+.3*sin(13.*radius-seconds*9.));
- diffuseColor.rgb=mix(diffuseColor.rgb,warmTint,dusk*(.17+.54*smoothstep(.35,1.,w)));
- }`)
+`)
  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
  if(world29.y>.007&&(deposits.x+deposits.y>.001)){
    vec2 p32=world29.xz;
@@ -3106,11 +3263,11 @@ solid.onBeforeCompile=shader=>{
    float hollow=sin(p32.x*5.+sin(p32.y*7.))*cos(p32.y*6.+.8*sin(p32.x*4.));
    float pattern32=sin(14.*p32.x+sin(25.*p32.y))*cos(17.*p32.y+sin(11.*p32.x));
    float lowland=groundFace*(1.-smoothstep(.15,.26,world29.y));
-   float film=smoothstep(.99,1.23,hollow+.23*pattern32+.56*deposits.x)*up32*lowland*deposits.x;
-   float ring=length(fract(p32*4.)-.5)-.43*fract(seconds*1.67+sin(dot(floor(p32*4.),vec2(4.,8.))));
-   float ripple=(1.-smoothstep(.008,.047,abs(ring)))*deposits.z;
-   outgoingLight*=1.-deposits.x*(.085+.15*up32);
-   outgoingLight=mix(outgoingLight,vec3(.21,.36,.44)*(1.-.75*nightMix)*(.93+.44*ripple+.07*pattern32),film*.82);
+   float film=smoothstep(1.11,1.31,hollow+.23*pattern32+.21*deposits.x)*up32*lowland*deposits.x;
+   float sheen=deposits.x*up32*(.45+.32*pattern32);
+   outgoingLight*=1.-deposits.x*(.067+.129*up32);
+   outgoingLight+=vec3(.014,.021,.022)*sheen*(1.-.8*nightMix);
+   outgoingLight=mix(outgoingLight,vec3(.19,.26,.27)*(1.-.83*nightMix),film*.39);
    float pack=smoothstep(.07,.69,deposits.y+.22*hollow+.09*pattern32)*up32*smoothstep(0.,.21,deposits.y);
    outgoingLight=mix(outgoingLight,vec3(.68,.77,.84)*(.87+.09*pattern32)*(1.-.81*nightMix),pack*.87);
  }
@@ -3126,7 +3283,7 @@ solid.onBeforeCompile=shader=>{
    float grain=sin(site.x*239.+site.z*97.+sin(46.*site.y))*cos(site.y*310.+site.x*14.);
    outgoingLight*=1.+matter*(.07*grain-.086*cos(69.*site.z+sin(site.x*37.)));
  }
- if(groundFace>.5&&abs(site.y+.008)<.00001&&vColor.b>.3){
+ if(groundFace>.5&&id39.x<-.5){
    outgoingLight=mix(outgoingLight,outgoingLight*vec3(.19,.28,.39),nightMix);
  }
  float lit=texture2D(lightField,world29.xz/32.+.5).r;
@@ -3142,7 +3299,7 @@ solid.onBeforeCompile=shader=>{
  Object.assign(shader.uniforms,{depthMap:{value:depthMap},beacons:{value:beaconRays},sideSun:sunSide})
  shader.vertexShader='uniform float sideSun;uniform sampler2D depthMap;\n'+shader.vertexShader.replace('#include <project_vertex>',`
  #ifndef USE_INSTANCING
- if(abs(site.y+.008)<.00001&&color.b>.3){
+ if(id39.x<-.5){
    float sea35=texture2D(depthMap,site.xz/32.+.5).g;
    transformed.y-=.026*smoothstep(.04,.96,sea35);
  }
@@ -3151,7 +3308,7 @@ solid.onBeforeCompile=shader=>{
  shader.fragmentShader=shader.fragmentShader.replace('void main() {',seaCode35+'\nvoid main() {').replace('#include <colorspace_fragment>',`
  #include <colorspace_fragment>
  #ifndef USE_INSTANCING
- if(abs(site.y+.008)<.00001&&vColor.b>.3){
+ if(id39.x<-.5){
    float current=texture2D(depthMap,site.xz/32.+.5).g;
    if(current>.001){
     float blend=smoothstep(.02,.94,current+.055*sin(site.z*9.+site.x*6.-seconds*1.3));
@@ -3305,6 +3462,45 @@ meadow34('Wheat',['bf7f29','ffce57','f4aa35','ffe899'],true)
 meadow34('Semis',['557230','a5be3f','81a832','d6da66'],true)
 meadow34('Moisson',['996421','cc7725','ed9736','ffc353'],true)
 
+// Modèles lointains. Même emprise, mêmes emplacements et lots d’instances.
+// Les détails plus fins qu’un pixel reviennent en rapprochant la caméra.
+for(const [id,color] of [['Boutons-or','ffc342'],['Fleurs','e798bc'],['Corolles390','fffce7'],['Corolles391','ecd076']])
+ meadow34(id,['789436',color])
+for(const id of ['Roseaux','Massette37','Fougere','Oyat37']){
+ model(id+'#far',(box,c,r,put)=>{
+  const tall=id==='Massette37'||id==='Roseaux'
+  for(let i=0;i<5;i++){
+   const h=(tall?.177:.094)*(.76+.63*rnd(i,78))
+   const blade=new T.ConeGeometry(.026,h,3,1,true)
+   put(blade,i%2?'91a944':'668138',.062*sin(i*2.39),h*.44,.062*cos(i*2.39),.39*sin(i),i,.32*cos(i))
+  }
+  if(id==='Massette37')box('92522c',0,.22,0,.022,.069,.021)
+ })
+}
+for(let i=0;i<4;i++)model('Bloc39'+i+'#far',(b,c,r,put)=>{
+ const g=new T.OctahedronGeometry(1);g.scale(.213,.18,.179)
+ put(g,['938573','6f6b62','b9ab91','7b7869'][i],0,.052,0,.135*i,i*.285,.26-i*.14)
+})
+model('Jardin#far',box=>{
+ box('795637',0,.007,0,.25,.033,.165)
+ for(let i=-1;i<=1;i++)box(i?'8ca742':'69783d',.079*i,.037,0,.056,.042,.14)
+})
+// Conserver les grandes faces et les fenêtres éclairées, toujours visibles de nuit.
+// Le petit index réutilise les attributs du modèle original, y compris les UV.
+function facade415(id){
+ const g=lib[id]
+ if(!g||g.index||!g.attributes.uv)return
+ const {position:p,color:c}=g.attributes,indices=[]
+ const a=new T.Vector3(),b=new T.Vector3(),d=new T.Vector3()
+ for(let i=0;i<p.count;i+=3){
+  a.fromBufferAttribute(p,i);b.fromBufferAttribute(p,i+1);d.fromBufferAttribute(p,i+2)
+  if(b.sub(a).cross(d.sub(a)).lengthSq()>.0000012||c.getX(i)>.77&&c.getY(i)>.35&&c.getZ(i)<.18)indices.push(i,i+1,i+2)
+ }
+ if(!indices.length)return
+ const mesh=new T.BufferGeometry()
+ for(const [key,attr] of Object.entries(g.attributes))mesh.setAttribute(key,attr)
+ mesh.setIndex(indices);lib[id+'#far']=mesh
+}
 const mask=[];for(let q=-3;q<=3;q++)for(let r=-3;r<=3;r++)if(abs(q+r)<=3)mask.push(key(q,r));
 const presets=[[[0,0,0]],[[0,0,0],[1,0,0],[0,1,0]],[[0,0,0],[1,0,1],[0,1,2]],[[0,0,0],[-1,0,0],[0,-1,0],[1,-1,1],[1,0,1],[0,1,2],[-1,1,3],[-2,1,1],[-1,2,4],[0,2,5],[1,1,2],[2,0,5],[2,-1,3]],[[0,0,0]]];
 presets.push([[-2,0,0],[-1,0,4],[0,0,4],[1,0,4],[1,1,4],[1,2,4],[-1,-1,1],[0,-1,1],[1,-1,1],[2,-1,1],[2,0,1],[2,1,3],[0,1,2],[-1,1,5],[0,2,5],[-2,1,3],[-2,2,3],[-1,2,3]],[[0,0,1],[-1,0,1],[1,0,1],[-1,1,1],[0,1,1],[0,-1,0],[1,1,2]],[[0,0,5]],[[0,0,0],[1,0,4]])
@@ -3498,6 +3694,7 @@ function riverRoute(map){
     append(x,-.004-.027*smooth01((f-.16)/.65),z,(.17+.19*f),0)
    }
   }
+  if(season===2)body.drift415=path.filter(v=>!v.fall&&v.y>-.011)
   let P=[],uv=[],indices=[]
   for(let [i,a] of path.entries()){
    let prev=path[max(0,i-1)],next=path[min(path.length-1,i+1)]
@@ -3520,11 +3717,11 @@ function riverRoute(map){
     void main(){
      float x=stream.x,d=stream.y,f=stream.z;
      float lane=x+.13*sin(d*6.+x*2.);
-     float rush=d*15.-sec*10.+1.8*sin(9.*lane+d*2.)+.81*sin(d*11.+lane*18.-sec*4.);
+     float rush=d*15.-sec*8.6+1.8*sin(9.*lane+d*2.)+.81*sin(d*11.+lane*18.-sec*4.);
      float foam=smoothstep(.66,1.,sin(rush)*.68+.37*sin(2.4*rush+lane*28.));
      float ripples=smoothstep(.49,1.,cos(lane*27.+.9*sin(rush*.64))*sin(rush*.48));
      float white=exp(-19.*(d-pool)*(d-pool))*(.53+.27*sin(6.*rush));
-     float opacity=mix(.014+.24*foam+.12*ripples+white,.93,f);
+     float opacity=mix(.009+.126*foam+.068*ripples+white,.87,f);
      vec3 tone=mix(vec3(.12,.52,.62),vec3(.94,1.,1.),clamp(.19+foam+ripples+.26*cos(lane*16.+sin(rush)+sin(d*16.))+white,0.,1.));
      vec2 offset=abs(location-growth.xy);
      float placed=smoothstep(1.65,1.8,max(offset.x,offset.x*.5+offset.y*.866));
@@ -3799,9 +3996,10 @@ function mixLevels(seconds=clock){
  // Un temps de repos commun ménage également de vrais silences d'ambiance.
  let rest=1-smooth01(((seconds%51)-37)/2)*smooth01((51-seconds%51)/2)
  let bed=level*rest*zoom
+ const crossing=dawn415?1:0
  const targets={
-  birds:bed*woods*(win?.07:.45)*(1-n)*(1-wet)*gate(29,8,2,1),
-  crickets:bed*woods*(win?0:.32)*n*(1-wet)*gate(34,9,3,2),
+  birds:bed*woods*(win?.07:.45)*(1-n)*(1-wet)*max(crossing*.71,gate(29,8,2,1)),
+  crickets:bed*woods*(win?0:.32)*n*(1-wet)*max(crossing*.68,gate(34,9,3,2)),
   wind:bed*(.14*breeze.value+.24*weatherNow.storm)*gate(27,8,18,3),
   sea:bed*coast*.21*gate(32,10,19,4),
   rain:bed*.39*wet*gate(43,27,5,5),
@@ -4947,7 +5145,66 @@ function spray33(p){
   splash.instanceMatrix.needsUpdate=cloudlet.instanceMatrix.needsUpdate=true
  })
 }
+// Un seul lot pour la faune de détail et les feuilles sur l’eau.
+// Les trajets sûrs sont choisis à la pose, sans chercher de rive à chaque image.
+function pondLife415(){
+ if(season===3)return
+ const shoals=[],wings=[]
+ const trails=waterMap.bodies.map(b=>b.drift415).filter(p=>p?.length>6).slice(0,3)
+ for(const t of tileList){
+  if(t.f===7&&season<2&&wings.length<4)wings.push(t)
+  if(t.f!==4||t.bridge||shoals.length>=4)continue
+  const phi=t.q*3.71+t.r*5.2
+  for(let j=0;j<9;j++){
+   const a=phi+j*2.39,dx=.53*cos(a),dz=.53*sin(a)
+   if(![-1,-.5,0,.5,1].every(f=>t.water(t.x+dx*f,t.z+dz*f)<-.16))continue
+   shoals.push({t,dx,dz,phi,a});break
+  }
+ }
+ if(!shoals.length&&!wings.length&&!trails.length)return
+ const group=batch33(leaf33,leafPaint,shoals.length*6+wings.length*5+trails.length*3)
+ let n=0
+ const tint=h=>group.setColorAt(n++,rgb(h))
+ for(const s of shoals)for(let k=0;k<6;k++)tint(k%2?'27636a':'1c5259')
+ for(const w of wings){tint('148491');for(let k=0;k<4;k++)tint('a1dbcc')}
+ for(const p of trails)for(let k=0;k<3;k++)tint(k===1?'bb5124':'da9435')
+ motion.push(sec=>{
+  const fade=smooth01((cv.width/span-45)/56)*(1-night.value)*(1-weatherNow.rain)
+  group.visible=fade>.01
+  if(!group.visible)return
+  let i=0
+  for(const {t,dx,dz,phi,a} of shoals){
+   const f=(sec*.085+phi+100)%1,side=.06*sin(12*f+phi)
+   const size=fade*riseAt(t.x,t.z,1.58)*smooth01(min(f,.74-f)*6)
+   for(let j=0;j<3;j++){
+    const u=f*2.46-.91+j*.08,v=side+(j-1)*.135
+    const x=t.x+dx*u+dz*v,z=t.z+dz*u-dx*v
+    stamp33(group,i++,x,-.004,z,.053*size,.002,.013*size,0,-a)
+    stamp33(group,i++,x-.092*dx,-.004,z-.092*dz,.022*size,.002,.013*size,0,-a+.62*sin(13*sec+j))
+   }
+  }
+  for(const t of wings){
+   const f=sec*.91+t.z*2+t.x,x=t.x+.43*sin(f)+.084*cos(f*3),z=t.z+.31*sin(f*1.52)
+   const h=.25+.065*sin(f*4),a=Math.atan2(-.47*cos(1.52*f),.39*cos(f)-.23*sin(f*3))
+   const size=fade*riseAt(t.x,t.z,1.45)
+   stamp33(group,i++,x,h,z,.047*size,.007*size,.007*size,0,a)
+   for(let k of [-1,1])for(let sign of [-1,1]){
+    const u=.027*sign,v=.009*k
+    stamp33(group,i++,x+sin(a)*u+cos(a)*v,h+.008,z+cos(a)*u-sin(a)*v,.009*size,.003*size,.032*size,.51*sin(sec*39)*sign,a+.24*k*sign)
+   }
+  }
+  for(const path of trails)for(let k=0;k<3;k++){
+   const f=(sec*.061+.37*k)%1,u=f*(path.length-1)
+   const j=floor(u),a=path[j],b=path[j+1]||a
+   const x=a.x+(b.x-a.x)*(u-j),z=a.z+(b.z-a.z)*(u-j)
+   const size=fade*riseAt(x,z,1.45)*smooth01(min(f,1-f)*10)
+   stamp33(group,i++,x,.002,z,.034*size,.005*size,.017*size,0,k+sec*.74)
+  }
+  group.instanceMatrix.needsUpdate=true
+ })
+}
 function gather33(){
+ pondLife415()
  for(let t of tileList)if(t.port)launch33(t)
  for(let r of rows33){
    r.lanes=r.lanes.filter(l=>l.plants.length)
@@ -5050,7 +5307,8 @@ let requested34=read('quality34','auto'),tier34='normal',lastShadow34=-10
 let profile34=profiles34.normal,lastRaf34=0,frames34=0,sum34=0,lastChange34=0,fast34=0
 function quality34(id){
  tier34=id;profile34=profiles34[id]
- const dpr=min(devicePixelRatio,profile34.ratio)
+ // Le HUD reste en pixels CSS natifs. Seul le tampon WebGL est plafonné.
+ const dpr=min(devicePixelRatio,profile34.ratio,requested34==='auto'&&matchMedia('(pointer:coarse)').matches?1.32:2)
  if(ren.getPixelRatio()!==dpr)ren.setPixelRatio(dpr)
  let size=profile34.shadow
  if(sun.shadow.mapSize.x!==size){
@@ -5078,7 +5336,7 @@ function adapt34(now){
  sum34+=ms;frames34++
  if(sum34<2900)return
  const mean=sum34/frames34
- const slow=mean>38,fast=mean<20
+ const slow=mean>34,fast=mean<19
  fast34=fast?fast34+1:0
  frames34=sum34=0
  if(slow&&tier34==='normal'){quality34('lean');lastChange34=now}
@@ -5087,6 +5345,17 @@ function adapt34(now){
 // Réunir les pièces opaques des personnages et animaux. Le graphe d'animation
 // continue à calculer les mouvements articulés, les lots envoient les poses au GPU.
 const actorMaterial34=new T.MeshStandardMaterial({flatShading:true,roughness:1})
+// Même brume que le sol pour éviter que les passants se détachent à l’aube.
+actorMaterial34.onBeforeCompile=shader=>{
+ Object.assign(shader.uniforms,{mistMix:haze,cloudMix:cloud,nightMix:night,seconds:grainTime})
+ shader.vertexShader='varying vec3 actor415;\n'+shader.vertexShader.replace('#include <project_vertex>',`
+  actor415=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;
+  #include <project_vertex>`)
+ shader.fragmentShader=cloudCode+'varying vec3 actor415;uniform float seconds;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+  outgoingLight*=shade29(actor415.xz,seconds);
+  outgoingLight=mix(outgoingLight,mix(vec3(.69,.76,.82),vec3(.127,.175,.273),nightMix),veil29(actor415.xz,seconds)*clamp(1.-actor415.y*.6,0.,1.));
+  #include <opaque_fragment>`)
+}
 let actorBatches34=[]
 function poolActors34(){
  actorBatches34=[]
@@ -5160,12 +5429,16 @@ function prepare34(){
  const refresh=ren.shadowMap.needsUpdate
  const pixels=cv.width/span
  for(let m of world.children)if(m.isInstancedMesh){
+  const home=/^(Chalet|Longere|Alpage|Colombages|Brique|Pecheur|Auberge)/.test(m.name)
+  if(home&&!lib[m.name+'#far']&&pixels<55&&profile34.far)facade415(m.name)
   const small=lib[m.name+'#far']
   if(small){
-   const cutoff=profile34.far*(m.material===straw||m.name.startsWith('Bouquet')?1.32:1)
+   const cutoff=(home?min(48,profile34.far):profile34.far)*(m.material===straw||m.name.startsWith('Bouquet')?1.32:1)
    if(pixels<cutoff*.92)m.geometry=small
    else if(pixels>cutoff*1.08)m.geometry=lib[m.name]
   }
+  if(m.userData.detailShadow===undefined)m.userData.detailShadow=/^(Corolles39|Bouquet|Boutons-or|Fleurs|Touffe39|Roseaux|Oyat37|Fougere|Bloc39|Jardin|Massette37)/.test(m.name)
+  if(m.userData.detailShadow)m.castShadow=!profile34.far||pixels>profile34.far*.87
   if(span<9.5&&!refresh&&m.count>=10&&!drop&&!seasonFade)subset34(m)
   else{
    m.layers.enable(0)
@@ -5248,6 +5521,7 @@ function finishChapter(){
  if(!document.querySelector('dialog[open]'))chapterUI.end()
 }
 function clearIsland(){
+ cancelDawn415()
  showEnd=false;finishPose();finishSeason();seasonSource=null;follow=null;ghost=null
  fauna=[];tracks=[];queued=null;farmAges36.clear();bankMode36=-1
 }
@@ -5296,6 +5570,24 @@ if(campaignRoot){
   icons,index:visualTile,names,seasons:Object.fromEntries(SEASONS.map((s,index)=>[s,{name:seasonNames[index],index}]))
  })
  $('place').onclick=submitCampaign
+ $('cycle').checked=autoSun=read('cycle415',false)
+ $('nightMode415').value=nightMode415
+ $('nightMode415').onchange=e=>{
+  cancelDawn415()
+  nightMode415=e.target.value;save('nightMode415',nightMode415)
+  if(nightMode415==='auto'){
+   autoSun=true;$('cycle').checked=true;save('cycle415',true)
+   if(!paused&&canDawn415()&&!onMap)startDawn415()
+  }
+  refreshClock()
+ }
+ $('dawn415').onclick=()=>{
+  if(dawn415){
+   if(nightMode415==='auto'){autoSun=false;$('cycle').checked=false;save('cycle415',false)}
+   cancelDawn415();refreshClock()
+  }
+  else startDawn415()
+ }
  $('undo').onclick=()=>{lastTap=null;ghost=null;refreshPreview()}
  $('fullPreview').checked=fullPreview
  $('fullPreview').onchange=e=>{

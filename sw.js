@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='e5699fce698aacb2'
+const version='82771a53a64b06f3'
 const paths=[
  "assets/audio/sfx/fauna_arrive.ogg",
  "assets/audio/sfx/fauna_leave.ogg",

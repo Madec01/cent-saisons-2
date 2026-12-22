@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.1
+# Cent Saisons 2 · V4.1.5
 
 **Livre I · Chapitre 1 — Prise en main**
 
@@ -21,6 +21,16 @@ Ce premier chapitre reprend les trois premières îles de la campagne originale 
 5. Le bilan conserve ton record et le dernier paysage terminé. **Revoir mon île** réouvre ce souvenir, même si tu as entamé une nouvelle tentative.
 
 La flèche en haut à gauche revient à la sélection des îles. Le bouton **?** permet de relire l’objectif et de recommencer l’île en cours. Les réglages de son, lumière et météo restent disponibles. Les saisons suivent les poses. Le bouton **Animer** lance les mouvements si le navigateur a demandé de les réduire.
+
+## Eau, nuits et téléphone
+
+Les eaux intérieures se teintent selon la profondeur et la proximité du marais. Les roselières et les chenaux évoluent quand on ajoute une tuile. Les chemins et les sols foncent sous la pluie. Les petites rides apparaissent surtout à la surface de l’eau.
+
+À la fin du coucher du soleil, touche **Jusqu’à l’aube** sous l’horloge. Une nuit entière passe en huit secondes environ. Si tu es déjà près du lever du soleil, le trajet est plus court. Les heures de lever et de coucher suivent la saison. Seule la lumière avance plus vite, les poses, le score et les animations du village gardent leur rythme.
+
+Dans **Son et image → Nuit**, choisis le bouton manuel, l’accélération chaque nuit ou la durée normale. L’accélération automatique active le défilement du jour. Le mode et le défilement sont mémorisés sur cet appareil. Si les animations sont en pause, utilise **Animer**.
+
+Sur téléphone, garde la qualité automatique pour commencer. Le jeu plafonne la résolution WebGL et simplifie les modèles lointains. L’interface garde sa définition. Le profil **Léger** limite aussi les particules et la fréquence des rafraîchissements.
 
 ## Installer le jeu
 
@@ -81,6 +91,21 @@ Pour comparer les reliefs V4.0 et V4.1, préparer une copie de la V4.0 dans un a
 python3 tools/coast.py before ../cent-saisons-v4.0
 python3 tools/coast.py after
 python3 tools/coast-film.py
+```
+
+Pour reproduire la comparaison verticale de l’eau, utiliser une copie de la V4.1, puis la V4.1.5. Le montage contient quatre plateaux de test et le passage du village à l’aube. Le son est remonté à partir des pistes du jeu.
+
+```sh
+python3 tools/water.py old415 ../cent-saisons-v4.1
+python3 tools/water.py new415
+python3 tools/water-film.py
+```
+
+Le test suivant joue la troisième île jusqu’au bilan puis mesure la même vue sous la pluie, en qualité légère. Lancer les deux commandes successivement, en dehors de tout enregistrement. Le temps lu comprend une synchronisation avec WebGL. Un rendu logiciel sur ordinateur ne permet pas de déduire le débit d’images sur un téléphone.
+
+```sh
+BENCH=1 python3 tools/water.py old415 ../cent-saisons-v4.1
+BENCH=1 python3 tools/water.py new415
 ```
 
 [Crédits des ressources](CREDITS.md) · [Licence du code](LICENSE)

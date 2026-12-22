@@ -32,7 +32,8 @@ with sync_playwright() as a:
    if name!='campaign':p.route(url,lambda r:r.fulfill(content_type='text/html',body=Path('tests/lab.fixture').read_text()))
    p.goto(url,timeout=140000)
    p.wait_for_function('window.check!==undefined',polling=80,timeout=120000)
-   p.evaluate('check()')
+   result=p.evaluate('check()')
+   if name=='eau':print('Eau',result,flush=True)
    assert not errors,errors[:3]
    print(name,'OK',flush=True)
   except Exception as e:

@@ -157,3 +157,6 @@ nav>*{padding:0}
  #archipelago{gap:7px}.chapter{margin-bottom:7px}.utility{margin-top:7px}
 }
 .utility{flex-wrap:wrap;row-gap:2px}
+#dawn415{position:absolute;right:9px;top:49px;min-height:34px;background:#163343ed;color:#ffe9b6;font-size:12px;padding:7px 11px;border:1px solid #ffdda964;box-shadow:0 2px 6px #082a3433}
+#nightMode415{max-width:100%;margin:4px 0 0;display:block;width:100%}
+@media(max-height:520px){#dawn415{right:50%;transform:translateX(50%);top:8px;font-size:11px}}
