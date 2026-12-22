@@ -1,68 +1,70 @@
-# Cent Saisons 2
+# Cent Saisons 2 · V4.0
 
-**Labo V3.11 · La vie du bourg**
+**Livre I · Chapitre 1 — Prise en main**
 
-![Deux habitants en terrasse entre le phare et le marché](docs/village.jpg)
+![Sélection des îles de la campagne](docs/campagne.jpg)
 
-Construis une île sur un plateau de 37 cases. L’atelier libre permet de choisir ses tuiles et de régler la saison, l’heure et la météo. Dans le défi, les saisons avancent au fil des poses.
+Ce premier chapitre reprend les trois premières îles de la campagne originale dans le moteur 3D de Cent Saisons 2. Il suffit de terminer une île pour ouvrir la suivante. Les étoiles indiquent la qualité du score. Les modes libres et les chapitres suivants restent de côté pour cette version.
 
-## Visiter le bourg
+| Île | Cases | Tuiles à poser | Saison | Seuils des étoiles |
+| --- | ---: | ---: | ---: | --- |
+| L’Anse aux Lapins | 30 | 27 | 6 poses | 69 · 99 · 129 |
+| Le Gué des Roches | 36 | 31 | 7 poses | 79 · 112 · 148 |
+| Les Trois Prés | 48 | 42 | 9 poses | 120 · 173 · 221 |
 
-Lors de la première visite, la caméra s’ouvre sur **Un jour au bourg**. Pour retrouver les sept activités, sélectionne ce scénario en été, par temps clair, en journée. Ouvre **Vie → Activités**, puis touche le nom d’une scène. Si **Animer** apparaît en bas de l’écran, touche ce bouton pour lancer le mouvement.
+## Jouer
 
-| Activité | Détail à observer |
-| --- | --- |
-| La lessive | Les ourlets ondulent sous le vent, les pinces restent fixes. |
-| Jeu de ballon | Deux enfants alternent les passes et les frappes du pied. |
-| Sur le banc | Un habitant se repose près du marché. |
-| À la terrasse | Les clients discutent et lèvent leur verre. |
-| Dans la basse-cour | Les poules avancent, se retournent et picorent à des rythmes différents. |
-| Livraison au marché | Le livreur dépose une cagette à côté du comptoir et repart les mains vides. |
-| Les volets | Règle l’heure de 20 h 30 à 22 h 30 en été pour voir les battants se fermer, maison après maison. |
+1. Choisis une île. Les sept premières poses de L’Anse aux Lapins sont guidées. Tu peux quitter le guide quand tu veux.
+2. Touche une case claire pour prévisualiser la première tuile de la file. Touche une autre case pour comparer. **Annuler** efface l’aperçu. **Poser** confirme définitivement le coup.
+3. Observe la ligne de saison et les deux prochaines tuiles. Touche le score pour connaître les points du dernier tour et les seuils des étoiles.
+4. **Vue libre** masque les cases. **Vie** et **Faune** rapprochent la caméra des habitants et des animaux. Fais glisser l’île pour reprendre la main. Le bouton **⌖** recentre le plateau.
+5. Le bilan conserve ton record et le dernier paysage terminé. **Revoir mon île** réouvre ce souvenir, même si tu as entamé une nouvelle tentative.
 
-La place disponible et les bâtiments déterminent les activités du village. Les scènes extérieures s’effacent la nuit et sous une forte pluie. Le jeu de ballon et le linge sont absents en hiver. La livraison est décorative et ne modifie ni le score ni les ressources.
+La flèche en haut à gauche revient à la sélection des îles. Le bouton **?** permet de relire l’objectif et de recommencer l’île en cours. Les réglages de son, lumière et météo restent disponibles. Les saisons suivent les poses. Le bouton **Animer** lance les mouvements si le navigateur a demandé de les réduire.
 
-Fais glisser la carte pour quitter le suivi. Utilise **⌖** pour recadrer l’île ou choisis une tuile pour reprendre la construction. **Vie → Décors et vues** propose aussi des plans sur la place, le parvis et les façades.
+## Sauvegarder et transférer
 
-## Lancer le jeu
+Chaque pose confirmée est enregistrée dans le stockage local du navigateur sous la clé `cent-saisons-2.campaign.v1`. Une partie en cours par île est conservée. Le jeu reconstruit le plateau et la file à partir des poses. La campagne utilise un espace distinct des anciennes parties du laboratoire.
 
-Le jeu utilise WebGL 2, des modules JavaScript et des ressources locales. Depuis la racine du dépôt, lance un serveur HTTP, par exemple avec Python 3.
+Utilise **Sauvegardes → Exporter** avant de changer d’appareil, de navigateur ou d’adresse du jeu. Depuis la nouvelle adresse, choisis **Sauvegardes → Importer** et sélectionne le fichier JSON. L’import validé remplace la progression de la campagne sur cet appareil. Il n’y a pas de synchronisation en ligne.
+
+## Lancer depuis le dépôt
+
+Il faut un navigateur compatible WebGL 2 et un serveur statique. Depuis la racine du dépôt, lance par exemple la commande suivante avec Python 3.
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Ouvre [le jeu en local](http://127.0.0.1:8000/). Le double-clic sur la page HTML ne charge pas les modules. Le jeu fonctionne aussi depuis un hébergement statique à la racine ou dans un sous-dossier. Aucune compilation ni dépendance distante n’est requise pour jouer.
+Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est prête pour une activation ultérieure de GitHub Pages.
 
-Le son démarre après une interaction. Les réglages, poses et records sont enregistrés dans le navigateur, sous le préfixe `cent-saisons-2.lab.`. Les sauvegardes des anciens labos restent séparées.
+## Reprendre le développement
 
-## Organisation
-
-| Chemin | Contenu |
+| Chemin | Rôle |
 | --- | --- |
-| `index.html`, `style.css` | Interface et mise en page tactile |
-| `src/main.js` | Scène 3D, modèles procéduraux, interface, météo et son |
-| `src/village/daily.js` | Placement et animation des sept scènes du bourg |
-| `src/game/`, `src/data/`, `src/core/` | Plateau, règles, faune, saisons, chemins, rivières, données et calculs |
-| `assets/models/`, `assets/audio/` | Géométries, musiques, ambiances et bruitages |
-| `kit/` | Fichier de travail Blender et modèles GLB individuels |
-| `vendor/` | Three.js et sa licence |
-| `tests/`, `tools/` | Contrôles et capture vidéo du moteur |
+| `index.html`, `style.css`, `campaign.css` | Menus, plateau et adaptation tactile |
+| `src/campaign/chapter.js` | Accès au chapitre, guide, sauvegardes et reprise |
+| `src/campaign/interface.js` | Sélection, file de tuiles, objectifs et bilans |
+| `src/game/island.js`, `src/data/campaign.js` | Moteur des tours et définitions originales, y compris les chapitres en réserve |
+| `src/main.js`, `src/village/` | Rendu 3D, interactions, animations, météo et vie du village |
+| `assets/`, `vendor/`, `kit/` | Géométries, musiques, sons, Three.js et modèles de travail Blender |
+| `tests/`, `tools/` | Contrôles de progression, tests visuels et captures |
 
-## Vérifier et filmer
+La [branche archive/labo-v3.11](https://github.com/Madec01/cent-saisons-2/tree/archive/labo-v3.11) conserve le laboratoire complet, ses 44 scènes et ses outils. Les tests de régression du laboratoire chargent leur propre page de test depuis Playwright. La page publique démarre uniquement la campagne. Les modes du jeu initial restent dans [les sources originales](https://github.com/Madec01/claude/tree/graphismes/canvas-saisons).
 
-Les tests et les captures utilisent Python 3 et Chromium avec Playwright. FFmpeg avec les filtres drawtext et libx264 est requis pour assembler la vidéo.
+### Vérifications
+
+Le contrôle de progression utilise Node.js 24. Les tests de navigateur utilisent Python 3 et Chromium avec Playwright. La variable facultative `CHROMIUM_PATH` permet d’utiliser un Chromium déjà installé.
 
 ```sh
+node tests/progression.mjs
 python3 -m pip install playwright
 python3 -m playwright install chromium
-python3 tests/run.py daily villages
-python3 tests/run.py
+python3 tests/run.py campaign
 python3 tests/mobile.py
-python3 tools/capture.py
-python3 tools/compose.py
+python3 tests/run.py
 ```
 
-Les tests logiques désactivent le dessin final. Le test `rendu`, la simulation mobile et les captures conservent le rendu WebGL. Les scripts ouvrent un serveur local temporaire. La variable facultative `CHROMIUM_PATH` désigne un navigateur déjà installé. Les captures sont produites dans `captures/`, dossier ignoré par Git.
+Les tests de logique accélèrent le jeu en désactivant le dessin final. Les tests de rendu et de navigation mobile gardent WebGL actif. Pour reproduire le montage de démonstration, lancer `python3 tools/film.py` puis `python3 tools/montage.py` avec FFmpeg installé. Les captures restent dans `captures/`, ignoré par Git.
 
-La V3.11 conserve les règles du labo. La campagne et les modes complets du premier jeu restent à intégrer. Voir les [crédits des ressources](CREDITS.md) et la [licence du code](LICENSE).
+[Crédits des ressources](CREDITS.md) · [Licence du code](LICENSE)

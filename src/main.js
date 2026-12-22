@@ -1,3 +1,5 @@
+import { Campaign } from './campaign/chapter.js'
+import { campaignUI } from './campaign/interface.js'
 import * as T from '../vendor/three.module.min.js';
 import { villageLife } from './village/daily.js';
 const asset = path => new URL('../assets/'+path,import.meta.url).href
@@ -2610,7 +2612,10 @@ function terrain(t,map){
  lane({x:x-.45*cos(ang),z:z-.45*sin(ang)},97,true)
  break
  }}
- if(f===0||f===1&&adj.some(a=>a?.f===2)){
+ if(t.ruin){
+  mark('Ruines',X,H(X,Z)-.028,Z,1.44,.36);lots.push({x:X,z:Z,rad:.48})
+ }
+ if(f===0||f===1&&!tileList.some(a=>a.ruin)&&adj.some(a=>a?.f===2)){
  let id=f===0?'Tour':'Ruines'
  if(!monuments.some(a=>a.id===id))for(let i=0;i<28;i++){
  let ang=i*2.39+.74,x=X+cos(ang)*1.21,z=Z+sin(ang)*1.21,y=H(x,z)
@@ -2917,8 +2922,8 @@ function spawn(a,t){
 function populate(){
  petals31.length=0
  previousFauna=fauna.map(v=>v.snapshot());previousSteps=tracks.map(f=>f());tracks=[]
- paths28=[];chimneys=[];walkers=[];live.clear();fauna=[];let b=new Board(mask)
- for(let t of tileList){b.place(t.q,t.r,spec(t.f)).dry=!!board.get(t.q,t.r)?.dry;if(t.f===4&&season===3)b.get(t.q,t.r).frozen=true}
+ paths28=[];chimneys=[];walkers=[];live.clear();fauna=[];let b=new Board(board.mask)
+ for(let t of tileList){b.place(t.q,t.r,board.get(t.q,t.r)||spec(t.f)).dry=!!board.get(t.q,t.r)?.dry;if(t.f===4&&season===3)b.get(t.q,t.r).frozen=true}
  waterMap=classifyWater(b)
  for(let a of evaluate(b,SEASONS[season]).values()){
  let t=tileList.find(t=>t.q===a.q&&t.r===a.r);(t.animals??=[]).push(a)
@@ -2951,8 +2956,8 @@ function animate(now){
  moveBanks36();mix31();if(seasonFade)moveSeason();nextSeason36()
  paint()
 }
-function pause(){ if(paused&&banks36.length){moveBanks36(true);paint()}mixAt=-1;mix31();if(paused&&front){light();mixAt=-1;mix31();paint()}if(paused&&seasonFade){finishSeason();paint()} $('pause').textContent=paused?'Animer':'Pause';if(paused&&drop){finishPose();paint()}
- $('again').hidden=paused||!lastTurn||!!ghost
+function pause(){ if(paused&&banks36.length){moveBanks36(true);paint()}mixAt=-1;mix31();if(paused&&front){light();mixAt=-1;mix31();paint()}if(paused&&seasonFade){finishSeason();paint()} $('pause').textContent=paused?'Animer':'Pause';if(paused&&drop){finishPose();paint();if(showEnd)finishChapter()}
+ $('again').hidden=paused||!lastTurn||!!ghost||!!campaign?.game?.ended
 }
 $('pause').onclick=()=>{paused=!paused;pause()}
 requestAnimationFrame(animate)
@@ -3344,19 +3349,33 @@ function paint(){
 }
 function fit(){
  follow=null
- let X=[],Y=[];for(let t of tileList){X.push(t.x*cos(yaw)-t.z*sin(yaw));let y=-(t.x*sin(yaw)+t.z*cos(yaw))*sin(angle);Y.push(y-1.6,y+(t.f===0?2.36:1.55))}
+ const frame=campaign&&!onMap&&shown?[...tileList,...board.legalCells().filter(p=>campaign.allowed(p.q,p.r)).map(p=>cell(p.q,p.r,1))]:tileList
+ let X=[],Y=[];for(let t of frame){X.push(t.x*cos(yaw)-t.z*sin(yaw));let y=-(t.x*sin(yaw)+t.z*cos(yaw))*sin(angle);Y.push(y-1.6,y+(t.f===0?2.36:1.55))}
  let x0=min(...X),x1=max(...X),a=(x0+x1)/2,b=-(min(...Y)+max(...Y))/2/sin(angle);
  cx=a*cos(yaw)+b*sin(yaw);cz=-a*sin(yaw)+b*cos(yaw);cy=0;
- span=max(8,x1-x0+6.6,(max(...Y)-min(...Y)+3)*cv.clientWidth/cv.clientHeight);paint()
+ span=max(8,x1-x0+6.6,(max(...Y)-min(...Y)+3)*cv.clientWidth/cv.clientHeight)
+ if(campaign?.target){
+  span=max(x1-x0+6.15,(max(...Y)-min(...Y)+2)*cv.clientWidth/cv.clientHeight)
+  cx+=cos(yaw)*span*.04;cz-=sin(yaw)*span*.04
+ }
+ paint()
 }
 function guides(){
  clear(grid);targets=[];grid.visible=shown;
+ if(campaign&&(onMap||campaign.game.ended))return
  for(let {q,r} of board.legalCells()){
+ const guided=!!campaign?.target
+ if(guided&&!campaign.allowed(q,r))continue
  let t=cell(q,r,0),active=ghost&&ghost.q===q&&ghost.r===r;
- let g=new T.CircleGeometry(1.91,6,PI/6),m=new T.MeshBasicMaterial({transparent:true,opacity:active?.001:.19,color:0xffffff,side:T.DoubleSide});
- let o=new T.Mesh(g,m);o.rotation.x=-PI/2;o.position.set(t.x,-.029,t.z);o.userData=t;grid.add(o);targets.push(o);
+ let g=new T.CircleGeometry(1.91,6,PI/6),m=new T.MeshBasicMaterial({transparent:true,opacity:active?.001:guided?.74:.19,color:guided?0xffcf54:0xffffff,side:T.DoubleSide});
+ let o=new T.Mesh(g,m);o.rotation.x=-PI/2;o.position.set(t.x,-.029,t.z);o.userData=t;grid.add(o);targets.push(o)
+ if(guided&&!active){
+  const ring=new T.Mesh(new T.RingGeometry(.39,.46,32),new T.MeshBasicMaterial({color:0xfff9d1,transparent:true,opacity:.96}))
+  ring.rotation.x=-PI/2;ring.position.set(t.x,.015,t.z);grid.add(ring)
+ }
+
  let pts=[];for(let i=0;i<6;i++)pts.push(new T.Vector3(t.x+1.91*cos(PI/6+i*PI/3),active?.18:-.023,t.z+1.91*sin(PI/6+i*PI/3)));
- let l=new T.LineLoop(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:active?0xffde69:0xe9ffff,transparent:true,opacity:active?1:.76}));grid.add(l)
+ let l=new T.LineLoop(new T.BufferGeometry().setFromPoints(pts),new T.LineBasicMaterial({color:active||guided?0xffde69:0xe9ffff,transparent:true,opacity:active?1:.76}));grid.add(l)
  }
 }
 // Le ruban suit la chaîne hydrologique du jeu. Sa coordonnée longitudinale
@@ -3517,9 +3536,9 @@ function draw(){
  let action=queued;queued=null
  resetPlan310();ink.fillStyle='#fff';ink.fillRect(0,0,1536,1536);clear(world);season=$('season').selectedIndex;
 
- tileList=[...board.tiles.values()].map(t=>cell(t.q,t.r,t.family==='meadow'&&t.variant===3?11:keys.indexOf(t.family)));
+ tileList=[...board.tiles.values()].map(t=>({...cell(t.q,t.r,visualTile(t)),ruin:t.family==='ruins'}));
  if(ghost)tileList.push(cell(ghost.q,ghost.r,choice));
- for(const [q,r,f,v] of presets[mode])if(v&&f===5)tileList.find(t=>t.q===q&&t.r===r).variety36=v
+ for(const [q,r,f,v] of presets[mode]||[])if(v&&f===5)tileList.find(t=>t.q===q&&t.r===r).variety36=v
  if(mode===24||mode===19)for(const t of tileList)if(t.f===5)t.variety36='ble'
  reset33();rows33.length=fleet.length=pollinators.length=hands33.length=birds33.length=0;
  populate();ren.shadowMap.needsUpdate=true;let map=new Map(tileList.map(t=>[key(t.q,t.r),t]));
@@ -3569,6 +3588,12 @@ function replay(){
 }
 function signed(n){return n>0?'+'+n:String(n)}
 function ui(){
+ if(campaign){
+  if(onMap)return
+  showScore();$('again').hidden=!lastTurn||!!ghost||paused||campaign.game.ended
+  chapterUI.hud(ghost,shown)
+  return
+ }
  const done=board.tiles.size===37,challenge=mode===4;
  $('year36').disabled=challenge;if(challenge)$('year36').checked=false;$('season').disabled=challenge;showScore();$('again').hidden=!lastTurn||!!ghost||paused;
  $('undo').disabled=!history.length;$('place').disabled=!ghost&&!done;$('place').textContent=done?'Rejouer':'Poser';
@@ -3618,6 +3643,11 @@ function settleSeason(s){
 }
 function showScore(){
  const value=drop?drop.display:score
+ if(campaign&&!onMap){
+  const n=campaign.game.thresholds.filter(v=>v<=value).length
+  $('stats').textContent=value+' pts  '+('★'.repeat(n)+'☆'.repeat(3-n))
+  return
+ }
  $('stats').textContent=value+' pts · '+board.tiles.size+'/37'
 }
 $('stats').onclick=()=>{
@@ -3642,7 +3672,12 @@ $('stats').onclick=()=>{
  }
  line('Bilan de l’île',score+' pts',true)
  line('Poses et régions',ledger.reduce((v,t)=>v+t.result.total,0))
- if(mode===4)for(let t of ledger)if(t.to!==null)line('Passage en '+seasonNames[t.to].toLowerCase(),signed(t.extra))
+ if(mode===4||campaign)for(let t of ledger)if(t.to!==null)line('Passage en '+seasonNames[t.to].toLowerCase(),signed(t.extra))
+ if(campaign){
+  line('Seuils des étoiles',campaign.game.thresholds.join(' · '),true)
+  line('Étoile d’or',campaign.game.goldThreshold)
+  line('Record',campaign.data.best[campaign.id]||'—')
+ }
  $('account').showModal()
 }
 let soundEnabled=read('audio3',true),audioCtx,bank={},sources=new Set()
@@ -4163,12 +4198,13 @@ function restorePose(a){
 function finishPose(){
  if(!drop)return
  world.remove(drop.rim);drop.rim.geometry.dispose();restorePose(drop);drop=null;moveLife(0);showScore()
- paintFX.clearRect(0,0,innerWidth,innerHeight)
+ overlay.hidden=true
+ paintFX.resetTransform();paintFX.clearRect(0,0,overlay.width,overlay.height)
 }
 function tickPose(){
  const a=drop,t=clock-a.start
  construction.value.set(a.center.x,a.center.z,t)
- if(t>=a.duration){finishPose();return}
+ if(t>=a.duration){finishPose();if(showEnd)finishChapter();return}
  if(t<1.98){
   moveGround(a,t)
   const fall=min(1,t/.225),u=max(0,t-.225)
@@ -4219,6 +4255,7 @@ $('again').onclick=()=>{
 }
 const projected=new T.Vector3()
 function drawEffects(){
+ overlay.hidden=false
  const a=drop,t=clock-a.start,R=cv.getBoundingClientRect(),DPR=min(2,devicePixelRatio)
  if(overlay.width!==Math.round(innerWidth*DPR)||overlay.height!==Math.round(innerHeight*DPR)){
   overlay.width=Math.round(innerWidth*DPR);overlay.height=Math.round(innerHeight*DPR)
@@ -5079,9 +5116,9 @@ $('undo').onclick=()=>{finishPose();history.pop();replay();fit()};
 $('reset').onclick=()=>{if(!history.length||confirm('Effacer les poses de cette scène ?'))start(true)};
 $('preset').onchange=()=>{const i=$('preset').selectedIndex;if([31,41,42,43].includes(i)){preferredSeason=i===42?1:i===43?0:2;$('season').selectedIndex=preferredSeason}start()};$('season').onchange=()=>{if(!paused)takeSeasonSnapshot();draw()};
 $('rotate').onclick=()=>{follow=null;yaw+=PI/3;fit()};$('fit').onclick=fit;
-$('grid').onclick=()=>{if(!shown&&span<6)fit();shown=!shown;grid.visible=shown;if(ghost){ghost=null;draw()}else{ui();paint()}};
+$('grid').onclick=()=>{if(!campaign&&!shown&&span<6)fit();shown=!shown;grid.visible=shown;if(campaign&&shown)fit();if(ghost){ghost=null;draw()}else{ui();paint()}};
 $('photo').onclick=()=>{grid.visible=false;paint();let a=document.createElement('a');a.download='Cent-Saisons-'+SEASONS[season]+'.png';a.href=cv.toDataURL();a.click();grid.visible=shown;paint()};
-function zoom(k,queue=false){span=min(65,max(1.15,span*k));if(queue)cameraDirty34=true;else paint()}
+function zoom(k,queue=false){autoFrame=false;span=min(65,max(1.15,span*k));if(queue)cameraDirty34=true;else paint()}
 $('plus').onclick=()=>zoom(.79);$('minus').onclick=()=>zoom(1.26);
 function tap(x,y){
  if(!shown)return;let r=cv.getBoundingClientRect();
@@ -5095,13 +5132,98 @@ const distance=([a,b])=>hypot(a.clientX-b.clientX,a.clientY-b.clientY);
 cv.onpointermove=e=>{let old=fingers.get(e.pointerId);if(!old)return;
  let prev=[...fingers.values()];fingers.set(e.pointerId,e);
  if(fingers.size>1){let l=distance([...fingers.values()]);if(l>5)zoom(distance(prev)/l,true);return}
- if(hypot(e.clientX-origin.clientX,e.clientY-origin.clientY)>5)moved=true;if(!moved)return;
+ if(hypot(e.clientX-origin.clientX,e.clientY-origin.clientY)>5)moved=true;if(!moved)return;autoFrame=false;
  let k=span/cv.clientWidth,x=(old.clientX-e.clientX)*k,z=(old.clientY-e.clientY)*k/sin(angle);
  cx+=x*cos(yaw)+z*sin(yaw);cz+=-x*sin(yaw)+z*cos(yaw);cameraDirty34=true};
 cv.onpointerup=e=>{fingers.delete(e.pointerId);if(!moved)tap(e.clientX,e.clientY)};
 cv.onpointercancel=e=>{fingers.delete(e.pointerId);moved=true};
 cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?.89:1.12,true)};
-function resize(){ren.setSize(cv.clientWidth,cv.clientHeight,false);if(tileList)fit()}
+function resize(){ren.setSize(cv.clientWidth,cv.clientHeight,false);if(tileList){if(onMap)mapView();else fit()}}
+const campaignRoot=$('voyage')
+let campaign,chapterUI,onMap=false,showEnd=false
+const visualTile=t=>t.family==='ruins'?3:t.family==='meadow'&&t.variant===3?11:keys.indexOf(t.family)
+function syncCampaign(placed){
+ const g=campaign.game
+ board=g.board;score=g.score;choice=g.current?visualTile(g.current):0
+ ledger=campaign.turns
+ for(const t of ledger)t.f=visualTile(t.tile)
+ // Les animations de pose ajoutent leurs objets 3D à une copie du tour.
+ lastTurn=ledger.length?{...ledger.at(-1)}:null
+ history=ledger.map(t=>[t.q,t.r,t.f,t.s])
+ $('season').selectedIndex=SEASONS.indexOf(g.season)
+ ghost=null;shown=!g.ended
+ queued=placed&&!paused?lastTurn:null
+ showEnd=placed&&g.ended
+ draw()
+ if(showEnd&&!drop)finishChapter()
+}
+function finishChapter(){
+ showEnd=false
+ if(!document.querySelector('dialog[open]'))chapterUI.end()
+}
+function clearIsland(){
+ showEnd=false;finishPose();finishSeason();seasonSource=null;follow=null;ghost=null
+ fauna=[];tracks=[];queued=null;farmAges36.clear();bankMode36=-1
+}
+function openIsland(id,options){
+ if(!campaign.open(id,options))return
+ clearIsland();onMap=false;document.body.classList.remove('atlas')
+ $('voyage').hidden=true
+ unlockSound();preparing=true;mode=-1;angle=.84;yaw=0
+ syncCampaign(false);preparing=false;resize()
+}
+function mapView(){
+ const square=monuments.find(v=>v.id==='Fontaine')
+ cx=square.x-.12;cy=.18;cz=square.z+.05
+ span=max(3.75,3.8*cv.clientWidth/cv.clientHeight);yaw=-.94;angle=.68
+ paint()
+}
+function showMap(){
+ clearIsland();onMap=true;mode=42
+ $('voyage').hidden=false;document.body.classList.add('atlas')
+ $('season').selectedIndex=1
+ chapterUI.cards()
+ board=new Board(mask)
+ for(const [q,r,f] of presets[42])board.place(q,r,spec(f))
+ lastTurn=null;ledger=[];history=[];score=0;shown=false
+ preparing=true;draw();preparing=false;resize()
+}
+function submitCampaign(){
+ if(campaign.game.ended){chapterUI.end();return}
+ if(!shown){shown=grid.visible=true;ui();fit();return}
+ if(!ghost||!campaign.allowed(ghost.q,ghost.r))return
+ unlockSound();finishPose()
+ const g=campaign.game
+ if(g.inSeason+1===g.seasonLength&&!paused)takeSeasonSnapshot()
+ campaign.place(ghost.q,ghost.r)
+ syncCampaign(true)
+ if(paused)playSound('tile_place_1',.44)
+ // Ne pas perdre la prochaine case du guide si le joueur a changé le zoom.
+ if(campaign.target||g.ended||autoFrame)fit()
+}
+let autoFrame=true
+if(campaignRoot){
+ campaign=new Campaign()
+ chapterUI=campaignUI(campaign,{
+  open:(...args)=>{autoFrame=true;openIsland(...args)},home:showMap,
+  skip:()=>{campaign.skip();ghost=null;draw();fit()},
+  icons,index:visualTile,names,seasons:Object.fromEntries(SEASONS.map((s,index)=>[s,{name:seasonNames[index],index}]))
+ })
+ $('place').onclick=submitCampaign
+ $('undo').onclick=()=>{ghost=null;draw()}
+ $('help').onclick=()=>$('guide').showModal()
+ $('fit').onclick=()=>{autoFrame=true;fit()}
+ $('season').onchange=$('preset').onchange=null
+ configure34();window.onresize=resize;showMap();pause()
+ let lastSize=cv.clientWidth+'/'+cv.clientHeight
+ new ResizeObserver(()=>{
+  const size=cv.clientWidth+'/'+cv.clientHeight
+  if(size===lastSize)return
+  lastSize=size
+  ren.setSize(cv.clientWidth,cv.clientHeight,false)
+  if(onMap)mapView();else paint()
+ }).observe(cv)
+}else{
 let welcome310=read('preset',null)===null
 configure34();$('preset').selectedIndex=read('preset',42);if([24,30,32,34,42].includes($('preset').selectedIndex))$('season').selectedIndex=1;if([31,41].includes($('preset').selectedIndex))$('season').selectedIndex=2;window.onresize=resize;resize();start();pause()
 if(welcome310&&mode===42&&!history.length){
@@ -5113,6 +5235,7 @@ if(welcome310&&mode===42&&!history.length){
  }
 }
 
+}
 // Un acteur partage les mêmes primitives instanciées que les habitants et la faune.
 function person38(title,x,y,z,yaw,coat,hat='ce8d39',size=1.36,look=.68,pitch=.46){
  const root=figure(),torso=figure(root,0,.059,0),head=figure(torso,0,.087,.002)

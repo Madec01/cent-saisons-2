@@ -24,37 +24,67 @@ with sync_playwright() as p:
  t.add_init_script('''window.els=[];const create=AudioContext.prototype.createMediaElementSource;AudioContext.prototype.createMediaElementSource=function(el){els.push(el);return create.call(this,el)}
  window.requestAnimationFrame=fn=>{window.frame=fn;return 1}
  window.e=id=>document.getElementById(id)''')
- t.goto(url)
- t.wait_for_function("window.frame && document.querySelectorAll('#tray button').length===12",polling=80)
- print('Ouverture',t.title(),t.inner_text('#label'),t.inner_text('#info'))
- dims=t.evaluate('''()=>[document.documentElement.scrollWidth,innerWidth,document.documentElement.scrollHeight,innerHeight,document.querySelector("canvas").height,document.querySelectorAll('#tray button').length]''')
- print(dims)
- assert dims[0]==dims[1] and dims[2]==dims[3] and dims[5]==12
- rect=t.locator('#pause').bounding_box()
- t.touchscreen.tap(rect['x']+rect['width']/2,rect['y']+rect['height']/2)
+ Path("captures").mkdir(exist_ok=True)
+ def checkSize(name):
+  dims=t.evaluate('[document.documentElement.scrollWidth,innerWidth,document.documentElement.scrollHeight,innerHeight]')
+  print(name,dims,errors[:1])
+  assert dims[0]==dims[1] and dims[2]==dims[3] and not errors
+  t.screenshot(path='captures/'+name+'.png')
+ def boot():
+  t.goto(url,timeout=140000)
+  t.wait_for_function("document.querySelectorAll('.island').length===3",polling=80)
+ def button(sel):
+  t.eval_on_selector(sel,"el=>el.click()")
+ boot()
+ checkSize('carte')
+ button('[data-island="1"]')
+ checkSize('debut')
+ button('#begin')
+ checkSize('tour')
+ # Repérer la pastille ivoire dans la case guidée et jouer au toucher.
+ pos=t.evaluate('''()=>{
+ const cv=document.querySelector('canvas'),box=cv.getBoundingClientRect()
+ const buf=document.createElement('canvas'),ctx=buf.getContext('2d')
+ buf.width=cv.width;buf.height=cv.height;ctx.drawImage(cv,0,0)
+ const data=ctx.getImageData(0,0,cv.width,cv.height).data
+ const count=new Map()
+ for(let y=0;y<cv.height;y++)for(let x=0;x<cv.width;x++){
+  const i=4*(y*cv.width+x)
+  if(data[i]>185&&data[i+1]>152&&data[i+2]<140&&data[i]-data[i+2]>74){
+   const key=Math.floor(x/16)+':'+Math.floor(y/16)
+   count.set(key,1+(count.get(key)||0))
+  }
+ }
+ const [x,y]=[...count].sort((a,b)=>b[1]-a[1])[0][0].split(':').map(Number)
+ return [box.x+(x*16+8)*box.width/cv.width,box.y+(y*16+8)*box.height/cv.height]
+}''')
+ print('Pointage',pos)
+ t.touchscreen.tap(*pos)
+ checkSize('apercu')
+ assert not t.is_disabled('#place')
+ button('#undo')
+ assert t.is_disabled('#place')
+ t.touchscreen.tap(*pos)
  t.evaluate('window.frame(1000)')
- t.wait_for_timeout(1450)
- print('volume',t.evaluate("""['music','ambience','effectsVolume'].map(id=>+e(id).value)"""))
+ button('#pause')
+ button('#place')
+ t.evaluate('window.frame(1075)')
+ checkSize('pose')
+ assert '26 tuiles' in t.inner_text('#reserve')
+ t.wait_for_timeout(900)
  print('pistes',t.evaluate('els.map(el=>[el.currentTime,el.duration,el.error?.message])'))
- assert t.evaluate('els.some(el=>el.currentTime>0&&!el.paused)')
- Path('captures').mkdir(exist_ok=True)
- t.screenshot(path='captures/mobile.png')
- t.evaluate('''()=>{e('life33').click();e('activity38').click();[...e('discover33').children].find(b=>b.textContent==='Jeu de ballon').click();window.frame(1075);e('clock').click()}''')
- t.screenshot(path='captures/settings.png')
- for quality in ['rich','lean']:
-  t.select_option('#quality34',quality)
-  t.evaluate("window.frame(1200)")
-  assert t.input_value('#quality34')==quality
- t.evaluate("""()=>{for(const id of ['music','ambience','effectsVolume']){e(id).value=0;e(id).oninput()}e('settings').close()}""")
- t.wait_for_timeout(5700)
- assert t.evaluate('els.every(el=>el.paused)')
- t.reload()
- t.wait_for_function("window.frame && document.querySelectorAll('#tray button').length===12",polling=80)
- assert t.evaluate("""['music','ambience','effectsVolume'].every(id=>+e(id).value===0)""")
- assert t.input_value('#quality34')=='lean'
- t.evaluate('''()=>{let canvas=document.querySelector('canvas');canvas.dispatchEvent(new WheelEvent('wheel',{deltaY:-100}));window.frame(1900)}''')
- print('muted, preferences OK',errors)
- assert not errors
+ for w,h in [(1280,790),(360,740),(812,393),(393,852)]:
+  t.set_viewport_size({'width':w,'height':h})
+  t.evaluate("window.dispatchEvent(new Event('resize'))")
+  checkSize('tour'+str(w))
+ button('#home')
+ assert 'Reprendre' in t.inner_text('[data-island="1"]')
+ boot()
+ button('[data-island="1"]')
+ assert '26 tuiles' in t.inner_text('#reserve')
+ button('#home')
+ t.set_viewport_size({'width':1280,'height':790})
+ t.evaluate("window.dispatchEvent(new Event('resize'))")
+ checkSize('paysage')
  b.close()
-
 server.shutdown()

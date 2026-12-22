@@ -23,6 +23,7 @@ with sync_playwright() as a:
  p.on('console',lambda m:errors.append(m.text[:330]) if m.type=='error' else None)
  p.add_init_script('window.requestAnimationFrame=fn=>{window.frame=fn;return 1}')
  p.route('**/src/main.js',lambda route:route.fulfill(content_type='application/javascript',body=Path('src/main.js').read_text()+'\n'+Path('tools/scenes.js').read_text()))
+ p.route('http://127.0.0.1:%s/'%server.server_port,lambda r:r.fulfill(content_type='text/html',body=Path('tests/lab.fixture').read_text()))
  p.goto("http://127.0.0.1:%s/"%server.server_port,timeout=120000)
  p.wait_for_function('window.shoot!==undefined',polling=80,timeout=120000)
  plans=p.evaluate("plans")

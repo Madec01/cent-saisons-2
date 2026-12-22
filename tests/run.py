@@ -22,13 +22,14 @@ with sync_playwright() as a:
   if len(sys.argv)>1 and name not in sys.argv[1:]: continue
   p=b.new_page(viewport={'width':640,'height':732},reduced_motion='reduce')
   errors=[]
-  p.on('pageerror',lambda e: errors.append(str(e)[:175]))
+  p.on('pageerror',lambda e: (errors.append(str(e)[:175]),print(str(e)[:175],flush=True)))
   p.on('response',lambda r:errors.append(str(r.status)+' '+r.url) if r.status>=400 else None)
   p.add_init_script('window.requestAnimationFrame=fn=>{window.frame=fn;return 1}')
   script=Path('src/main.js').read_text()
   if name!='rendu':script=script.replace('ren.render(scene,camera)','void 0')
   p.route('**/src/main.js',lambda route:route.fulfill(content_type='application/javascript',body=script+'\n'+f.read_text()))
   try:
+   if name!='campaign':p.route(url,lambda r:r.fulfill(content_type='text/html',body=Path('tests/lab.fixture').read_text()))
    p.goto(url,timeout=140000)
    p.wait_for_function('window.check!==undefined',polling=80,timeout=120000)
    p.evaluate('check()')

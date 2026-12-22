@@ -1,0 +1,158 @@
+:root{--ink:#193f38;--pine:#174d41;--paper:#fbf6e8;--gold:#ffda8a;--shelf:clamp(355px,37vw,535px)}
+body{color:var(--ink);background:var(--paper)}
+[hidden]{display:none!important}
+button{transition:background .15s,transform .15s}
+button:not(:disabled):active{transform:translateY(1px)}
+button:focus-visible{outline:3px solid #ee9e45;outline-offset:2px}
+button.primary,#place{background:var(--pine);color:white;padding-inline:20px}
+h1,h2,.name b,.chapter strong,.story{font-family:Georgia,'Times New Roman',serif}
+header{background:#123d38;padding:10px clamp(10px,2.4vw,36px);gap:13px}
+header .heading{flex:1}
+header small,.kicker{font-weight:680;letter-spacing:1.75px;text-transform:uppercase;font-size:10px}
+header small{color:#f5d894}
+header h1{font-size:clamp(18px,2vw,25px)}
+#home,#help{height:39px;width:39px;padding:0;border:1px solid #fff4;font:22px Georgia}
+#home{font:30px Georgia}
+#stats{font-size:15px;color:var(--gold);padding:10px}
+nav{background:#f8f2de;justify-content:center;gap:14px;padding:8px 0;font-size:13px}
+#seasonTitle{font-weight:750}
+#reserve{font-variant-numeric:tabular-nums}
+#pips{display:flex;gap:4px}
+#pips i{width:9px;height:9px;border-radius:100%;border:1px solid #578373}
+#pips i.filled{background:#3a8569}
+#water{text-shadow:0 1px 5px #003d5a,0 1px 2px #003d5a}
+#toolbar{justify-content:center;gap:6px;bottom:10px}
+#toolbar button,aside button{border:0;box-shadow:0 2px 6px #06424b26}
+footer{padding:10px 12px max(9px,env(safe-area-inset-bottom));gap:7px;box-shadow:0 -1px 12px #164c4a26;z-index:2}
+footer>*{width:min(100%,760px)}
+#tray{flex:1;align-items:center;font:20px Georgia;gap:12px}
+#tray>div{display:flex;align-items:center;gap:6px;line-height:1.1;font:600 13px system-ui}
+#tray .current{background:#e2eddb;padding:6px 12px;border:1px solid #92b899;border-radius:13px}
+#tray em{display:block;font:600 9px system-ui;letter-spacing:1px;text-transform:uppercase;color:#4f735f}
+#tray .waiting{color:#556655}
+#tray .waiting svg{width:32px}
+#tray svg{width:44px}
+#info{font-size:12px;text-align:center;flex:none;color:#37685d}
+#place{min-height:44px;min-width:106px}
+#place:disabled{background:#57746a;color:white;opacity:.85}
+#advice{display:flex;align-items:center;gap:8px;justify-content:space-between;font-size:13px;line-height:1.34;padding-bottom:7px;border-bottom:1px solid #153f3820}
+#skip,.utility button,.memory{border:none;background:none;text-decoration:underline;text-underline-offset:3px;color:#346358;padding:5px;font-size:12px;white-space:nowrap}
+#skip{font-size:11px}
+dialog{box-shadow:0 20px 70px #042c3861;padding:24px;width:min(440px,92vw);max-width:92vw}
+dialog h2{margin:8px 0;font-size:30px;line-height:1.15}
+dialog h3{margin:16px 0 0}
+dialog p{margin:12px 0}
+dialog .kicker{color:#82602e}
+dialog .story{font-size:18px;line-height:1.44}
+dialog::backdrop{background:#072e34a8}
+.actions,.targets{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:18px}
+.targets{padding:12px 4px;background:#f1ebd9;border-radius:14px;text-align:center;justify-content:space-around;font-size:12px}
+.targets b{display:block;color:#a0610c;font-size:17px}
+#medals{color:#a76a14;font-size:24px;letter-spacing:3px}
+#summary{font-size:13px;font-weight:650}
+body.atlas{background:#174f48}
+body.atlas main{position:fixed;inset:0 0 0 var(--shelf);display:block}
+.atlas main section{width:100%;height:100%;pointer-events:none}
+.atlas main header,.atlas main nav,.atlas main footer,.atlas section>*:not(canvas){display:none}
+#voyage{position:fixed;inset:0 auto 0 0;overflow:auto;display:flex;align-items:safe center;width:var(--shelf);box-shadow:6px 0 28px #042b3052;background:radial-gradient(ellipse at 30% 0%,#fffcf0,transparent 58%),#fbf5e6}
+.shelf{padding:32px clamp(24px,3vw,53px);width:100%}
+.brand{margin:0 0 clamp(26px,6vh,76px)}
+.brand .kicker{color:#806437;display:flex;align-items:center;gap:9px}
+.brand .kicker i{height:1px;width:31px;background:#ba975b}
+.brand h2{font-size:clamp(38px,4.7vw,72px);line-height:1.15;letter-spacing:-.05em;margin:12px 0 2px -2px;font-weight:normal}
+.brand p{font:italic clamp(18px,1.8vw,25px) Georgia;color:#487165;margin:0}
+.chapter,.utility{display:flex;align-items:center;justify-content:space-between}
+.chapter{margin-bottom:13px}
+.chapter strong{font-size:22px;font-weight:normal}
+#total{font-weight:750;color:#8b611a;font-size:14px}
+#archipelago{display:grid;gap:11px}
+.island{width:100%;padding:14px 13px;display:flex;align-items:center;text-align:left;gap:12px;border-radius:18px;background:var(--pine);color:#fff9e6;box-shadow:0 4px 8px #2e544319;border-color:transparent}
+.island:not(:disabled):hover{background:#256654}
+.token{display:grid;place-items:center;flex:none;background:#fff2cd;border-radius:50%;width:48px;height:48px}
+.token svg{width:36px;height:auto}
+.name{display:grid;gap:4px;flex:1}
+.name b{font-size:clamp(17px,1.5vw,22px);font-weight:normal;line-height:1.1}
+.name span{font-size:12px;opacity:.85;font-weight:500}
+.mark{color:#ffdc91;letter-spacing:1px;font-size:17px}
+.island:not(:disabled) .mark:only-child{font-size:20px}
+.island:disabled{opacity:1;color:#576d63;background:#f0eddd;border-color:#26453214;box-shadow:none}
+.island:disabled .token{background:#e3e3d1;filter:saturate(.6)}
+.mark .lock{height:17px;width:17px;color:#63786e}
+.memory{padding:9px 10px 2px}
+.utility{justify-content:flex-start;gap:13px;margin-top:21px}
+.utility button{padding:6px 0}
+.utility small{margin-left:auto;color:#64776b;letter-spacing:1px}
+#welcome{font-size:12px}
+@media(max-width:740px) and (orientation:portrait){
+ body.atlas main{inset:0 0 auto;height:37dvh}
+ #voyage{inset:34dvh 0 0;width:100%;border-radius:26px 26px 0 0;box-shadow:0 -8px 28px #0e464335;align-items:flex-start}
+ .shelf{max-width:520px;margin:auto;padding:21px 6% max(14px,env(safe-area-inset-bottom))}
+ .brand{margin-bottom:22px}
+ .brand h2{font-size:43px;margin:6px 0 0;letter-spacing:-1.6px}
+ .brand p{font-size:17px}
+ .island{padding:11px 14px;min-height:70px}
+ .token{width:44px;height:44px}
+ .name b{font-size:19px}
+ .chapter{margin-bottom:10px}
+ .chapter strong{font-size:20px}
+ .utility{margin-top:13px}
+}
+@media(max-width:570px){
+ header{padding:8px;gap:7px}
+ header small{font-size:9px;letter-spacing:.8px}
+ header h1{font-size:clamp(14px,4.6vw,20px)}
+ #stats{font-size:12px;padding:8px 6px}
+ #home,#help{width:32px;height:36px}
+ nav{font-size:12px;gap:10px}
+ #pips{gap:3px}
+ #pips i{width:7px;height:7px}
+ #tray{gap:6px}
+ #tray div.current{padding:6px}
+ #tray .current svg{width:31px}
+ #tray .current div{font-size:11px}
+ #tray .waiting{display:block;text-align:center;font-size:9px}
+ #tray .waiting svg{width:25px;height:26px}
+ #tray .waiting em{display:none}
+ #place,#undo{min-width:0;padding:10px;font-size:12px}
+ .row{gap:5px}
+ footer{padding:7px 8px max(6px,env(safe-area-inset-bottom));gap:5px}
+ #toolbar{left:4px;right:4px;gap:4px;max-width:none;bottom:6px}
+ #toolbar button{font-size:11px;padding:8px 6px}
+ #advice{font-size:12px;gap:2px}
+ aside{gap:4px;right:6px}
+ aside button{height:33px;width:33px}
+ dialog{padding:20px}
+ #label{font-size:11px}
+}
+@media(max-width:363px){#tray .waiting:last-child{display:none}.island{padding:9px;gap:9px}.name b{font-size:16px}}
+@media(max-height:520px){
+ main{display:flex;flex-direction:column}
+ header{display:flex;padding:4px 10px}header h1{font-size:16px}header small{display:none}
+ nav{padding:4px;font-size:11px}
+ footer{padding:3px 8px;gap:3px}
+ #tray{flex-wrap:nowrap}
+ #tray .current{padding:2px 9px}
+ #tray svg{height:26px}#place{min-height:32px;padding:6px 12px}
+ #advice{padding:1px;font-size:11px}
+ #info{font-size:11px}
+ aside{right:4px;display:grid;grid-template-columns:repeat(2,30px);gap:3px}
+ aside button{width:30px;height:30px;font-size:16px}
+ #toolbar{bottom:4px}
+ #toolbar button{font-size:10px;padding:5px}
+ .shelf{padding:16px 25px}.brand{margin-bottom:16px}.brand h2{font-size:36px;margin:5px 0}.brand p{display:none}
+ .island{padding:7px}.token{width:38px;height:38px}.token svg{width:30px}
+ .utility{margin-top:10px}
+}
+.atlas section>*:not(canvas){display:none!important}
+nav>*{padding:0}
+.island:not(:disabled) .mark:not(:has(svg)){font-size:20px}
+@media(min-width:741px){.island:not(:disabled) .mark{font-size:23px}}
+@media(max-width:740px) and (orientation:portrait){
+ .shelf{margin:0 auto}
+ body.atlas main{height:42dvh}
+ #voyage{inset:39dvh 0 0}
+}
+@media(max-height:755px) and (orientation:portrait){
+ .brand{margin-bottom:13px}.brand h2{font-size:36px}.island{min-height:65px;padding:8px 11px}
+ #archipelago{gap:7px}.chapter{margin-bottom:7px}.utility{margin-top:7px}
+}

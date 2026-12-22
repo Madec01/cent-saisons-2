@@ -1,0 +1,131 @@
+import { chapter } from './chapter.js'
+import { islandThresholds } from '../data/campaign.js'
+const $=id=>document.getElementById(id)
+const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n)
+const label=n=>'Île 0'+n
+const warn='Sauvegarde locale indisponible. Exporte ta progression avant de quitter.'
+const advice=[
+ 'Au printemps, rapproche l’eau des montagnes et des champs.',
+ 'En été, une prairie sans eau, forêt ni marais voisin se dessèche.',
+ 'En automne, chaque verger rapporte des points pour ses hameaux voisins.',
+ 'En hiver, les hameaux au bord de la même eau gelée se retrouvent pour une veillée.'
+]
+
+export function campaignUI(c,{open,home,skip,icons,index,names,seasons}){
+ const art=(i)=>'<svg viewBox="0 0 46 34" aria-hidden="true">'+icons[i]+'</svg>'
+ const present=(id,restart=false)=>{
+  if(id>c.limit)return
+  const story=chapter[id-1],run=c.data.runs[id]
+  if(run?.moves.length&&!restart){open(id);return}
+  $('startTitle').textContent=label(id)+'  ·  '+story.def.cells+' cases'
+  $('startName').textContent=story.name
+  $('intro').textContent=story.intro.join(' ')
+  $('mission').textContent=story.def.intention
+  $('goals').innerHTML=islandThresholds(story.def).slice(0,3).map((value,i)=>'<span><b>'+stars(i+1)+'</b>'+value+' pts</span>').join('')
+  $('begin').onclick=()=>{$('opening').close();open(id,{restart})}
+  $('opening').showModal()
+ }
+ const cards=()=>{
+  const {stars:won,plays,best,runs,memories}=c.data
+  $('total').textContent='★ '+Object.values(won).reduce((a,b)=>a+b,0)+' / 9'
+  $('archipelago').replaceChildren()
+  chapter.forEach(({def,name},k)=>{
+   const id=def.id,locked=id>c.limit,n=runs[id]?.moves.length||0
+   const row=document.createElement('div'),b=document.createElement('button')
+   b.disabled=locked;b.className='island';b.dataset.island=id
+   const state=locked?'Termine l’île 0'+k:n?'Reprendre · '+n+' pose'+(n>1?'s':''):plays[id]?'Rejouer · '+best[id]+' pts':'Commencer · '+def.cells+' cases'
+   const lock='<svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-label="Verrouillée"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>'
+   b.innerHTML='<span class="token">'+art([3,0,1][k])+'</span><span class="name"><b>'+name+'</b><span>'+state+'</span></span><span class="mark">'+(locked?lock:plays[id]?stars(won[id]||0):'›')+'</span>'
+   b.onclick=()=>present(id)
+   row.append(b)
+   if(memories[id]){
+    const visit=document.createElement('button');visit.className='memory'
+    visit.textContent='Revoir mon île · '+memories[id].score+' pts'
+    visit.onclick=()=>open(id,{memory:true})
+    row.append(visit)
+   }
+   $('archipelago').append(row)
+  })
+  $('welcome').textContent=c.failed||c.blocked?warn:''
+ }
+ $('home').onclick=home
+ $('cancelStart').onclick=()=>$('opening').close()
+ $('skip').onclick=skip
+ $('preferences').onclick=()=>$('settings').showModal()
+ $('backup').onclick=()=>{$('saveResult').textContent=c.failed||c.blocked?warn:'Progression enregistrée sur cet appareil.';$('saves').showModal()}
+ $('writefile').onclick=()=>{
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([c.export()],{type:'application/json'}))
+  a.download='Cent-Saisons-campagne.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+ }
+ $('readfile').onclick=()=>$('loadfile').click()
+ $('loadfile').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return
+  e.target.value=''
+  if(!confirm('Remplacer la campagne de cet appareil par cette sauvegarde ?'))return
+  try{
+   if(file.size>500000)throw Error()
+   c.import(await file.text());cards();$('saveResult').textContent='Progression restaurée.'
+  }catch{$('saveResult').textContent='Import impossible. La progression actuelle est conservée.'}
+ }
+ $('back').onclick=()=>$('guide').close()
+ $('reset').onclick=()=>{
+  if(confirm('Recommencer cette île ? Les poses en cours seront perdues. Les records sont conservés.')){
+   $('guide').close();open(c.id,{restart:true})
+  }
+ }
+ $('inspectIsland').onclick=()=>$('final').close()
+ $('next').onclick=()=>{
+  $('final').close();home()
+  if(c.id<chapter.length)present(c.id+1)
+ }
+ function end(){
+  const {game:g,id,story}=c
+  $('endTitle').textContent=id===chapter.length?'Chapitre 1 terminé':label(id)+' terminée'
+  $('endName').textContent=story.name
+  $('medals').textContent=stars(g.result.stars)+(g.result.gold?'  ·  Or':'')
+  $('summary').textContent=g.score+' pts  ·  Record '+c.data.best[id]+' pts  ·  '+g.stats.closed+' régions closes'
+  $('memory').textContent=story.memory.join(' ')
+  $('next').textContent=id===chapter.length?'Retour aux îles':'Île suivante'
+  if(!$('final').open)$('final').showModal()
+ }
+ function hud(ghost,shown){
+  const {game:g,story,id}=c,done=g.ended,s=seasons[g.season],t=c.target
+  $('number').textContent='Chapitre 1   /   '+label(id)
+  $('islandTitle').textContent=$('storyTitle').textContent=story.name
+  $('quote').textContent=story.intro.join(' ')
+  $('adventure').textContent=story.def.intention+' '+advice[s.index]
+  $('seasonTitle').textContent=s.name
+  $('pips').innerHTML=Array.from({length:g.seasonLength},(_,i)=>'<i'+(i<g.inSeason?' class="filled"':'')+'></i>').join('')
+  $('pips').setAttribute('aria-label',g.inSeason+' poses sur '+g.seasonLength+' dans la saison')
+  $('reserve').textContent=done?'Île terminée':g.queue.remaining+' tuile'+(g.queue.remaining>1?'s':'')+' à poser'
+  $('grid').textContent=shown?'Vue libre':'Cases'
+  $('grid').hidden=done
+  $('label').textContent=g.board.tiles.size+' / '+g.board.cells+' cases'
+  $('advice').hidden=done||!shown
+  $('tip').textContent=t?t[2]:id===1&&g.placements===7&&c.run.guide?'La prairie est close. À toi de choisir les prochaines cases.':g.inSeason===0&&id>1&&!g.placements?story.def.intention:advice[s.index]
+  $('skip').hidden=!t
+  $('reset').hidden=done
+  $('tray').replaceChildren()
+  if(done)$('tray').textContent=story.name
+  else for(const [i,tile] of g.queue.list.entries()){
+   const el=document.createElement('div'),f=index(tile)
+   el.className=i?'waiting':'current'
+   el.innerHTML=art(f)+'<div><em>'+(i?'Puis':'À poser')+'</em>'+names[f]+'</div>'
+   $('tray').append(el)
+  }
+  $('undo').hidden=done||!ghost
+  $('place').disabled=!done&&!ghost&&shown
+  $('place').textContent=done?'Bilan':!shown?'Construire':'Poser'
+  const next=g.thresholds.find(n=>n>g.score)
+  let info=done?'Île terminée · '+stars(g.result.stars):!shown?'Explore ton île':next?'Prochaine étoile à '+next+' pts':'Trois étoiles obtenues'
+  if(ghost){
+   const p=g.preview(ghost.q,ghost.r)
+   const explain=[...p.edges,...p.base].filter(b=>b.pts).map(b=>b.label).filter(Boolean)
+   if(p.closes.length)explain.unshift('Région close')
+   info='Aperçu  '+(p.total>0?'+':'')+p.total+' pts'+(explain.length?'  ·  '+explain.slice(0,2).join(' · '):'')
+  }
+  $('info').textContent=c.failed||c.blocked?warn:info
+ }
+ return {hud,end,cards}
+}
