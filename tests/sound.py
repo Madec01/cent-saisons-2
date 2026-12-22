@@ -45,6 +45,7 @@ with sync_playwright() as pw:
    syncCampaign(false)
    return waterMap.get('1,-1').kind
   }
+  window.setClock=seconds=>clock=seconds
   window.listenAt=(q,r,width)=>{
    const t=cell(q,r,0)
    cx=t.x;cz=t.z
@@ -64,15 +65,31 @@ with sync_playwright() as pw:
  p.wait_for_timeout(6000)
  def check(q,r,name):
   mix=p.evaluate(f'listenAt({q},{r},3)')
-  assert mix[name]>.1,(name,mix)
+  assert .045<mix[name]<.135,(name,mix)
   if name=='lake':assert mix['stream']==mix['sea']==0,mix
   if name=='stream':assert mix['lake']==0,mix
   p.wait_for_function('!!tracksAudio.get("'+name+'")?.node',timeout=30000)
   p.wait_for_timeout(400)
   peak=p.evaluate('rms()')
   print(name,mix[name],peak,flush=True)
-  assert peak>.001 and peak<.95,(name,peak)
+  assert peak>.001 and peak<.065,(name,peak)
  check(0,0,'village')
+ # Prendre du recul sans attendre le silence périodique de la vue générale.
+ before,after=p.evaluate('''async()=>{
+  setClock(12) // Brise seule, pour mesurer ensuite le début du chant en forêt.
+  const v=tracksAudio.get('village').gain.gain
+  const loud=v.value
+  listenAt(0,0,9)
+  await new Promise(resolve=>setTimeout(resolve,220))
+  return [loud,v.value]
+ }''')
+ print('Gain du hameau au recul',before,after)
+ assert before>.06 and after<before*.05
+ p.wait_for_timeout(160)
+ assert p.evaluate('!tracksAudio.get("village").node')
+ p.wait_for_function('!!tracksAudio.get("wind")?.node')
+ assert p.evaluate('rms()')>.0001
+ p.evaluate('setClock(44)')
  check(2,0,'birds')
  p.eval_on_selector('#hour','el=>{el.value=23;el.oninput()}')
  check(2,0,'crickets')

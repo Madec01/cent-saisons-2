@@ -59,16 +59,25 @@ window.check=()=>{
  cx+=14;check(near>0&&!mixLevels(2).stream,'distance')
  cx=p.x;solar=23;light();tick33()
  check(night.value>.95&&froth.color.b<.15&&rapids.children[0].material.uniforms.day.value>.95,'nuit')
- check(mixLevels(44).stream>.2,'rivière audible en gros plan même entre les fenêtres')
+ check(mixLevels(44).stream>.05&&mixLevels(44).stream<.12,'rivière audible en gros plan même entre les fenêtres')
  span=22
+ const far=mixLevels(2)
+ cx+=14
+ const moved=mixLevels(2)
+ for(const id of new Set([...Object.keys(far),...Object.keys(moved)])){
+  check((far[id]||0)===(moved[id]||0),'fond stable au déplacement '+id)
+ }
+ cx=p.x
  let silence=0,peak=0
  for(let j=0;j<600;j++){
   const m=mixLevels(j/5)
+  check(!m.stream&&!m.sea&&!m.harbour&&!m.lake&&!m.village&&!m.herd,'détail en vue générale')
+  check(Object.entries(m).filter(([id,v])=>!themes.includes(id)&&v>0).length<=2,'superposition')
   let sound=Object.entries(m).reduce((s,[id,v])=>s+(themes.includes(id)?0:v),0)
   if(sound===0)silence++
   peak=max(peak,sound)
  }
- check(silence>60&&peak<.112,'respiration sonore')
+ check(silence>60&&peak>.01&&peak<.06,'respiration sonore')
  paused=true;check(mixLevels(2).stream===0,'pause')
  $('ambience').value=0;paused=false;check(!mixLevels(2).stream,'ambiance coupée')
  let now=10000
