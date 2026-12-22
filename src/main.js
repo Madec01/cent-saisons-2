@@ -603,7 +603,7 @@ for(let id of ['shade','surface','wind','direct','lamps'])$(id).oninput=()=>{con
 $('cycle').onchange=()=>{cancelDawn415();autoSun=$('cycle').checked;save('cycle42',autoSun);if(autoSun){paused=false;pause()}}
 $('natural').onclick=()=>{
  cancelDawn415()
- $('weather').value='clear';deposits.value.set(0,0,0,0);sheet.intensity=0;solar=8;autoSun=!!campaign;$('cycle').checked=autoSun;save('cycle42',autoSun)
+ $('weather').value='clear';deposits.value.set(0,0,0,0);sheet.intensity=0;solar=+$('hour').defaultValue;autoSun=!!campaign;$('cycle').checked=autoSun;save('cycle42',autoSun)
  if(campaign){$('dayLength').value=dayLength=90;save('dayLength',90)}
  if($('nightMode415')){nightMode415='manual';$('nightMode415').value=nightMode415;save('nightMode415',nightMode415)}
  for(const id of ['wind','hour','shade','surface','direct','lamps'])$(id).value=$(id).defaultValue
@@ -3796,7 +3796,7 @@ $('visit').onclick=()=>{
 }
 let mode=2,board,history=[],score,choice=0,ghost=null,shown=true,hand,selected=0,best=0;
 let yaw=0,angle=.756,span=10,cx=0,cz=0,cy=.46;
-const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),0),point=new T.Vector3();
+const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),.029),point=new T.Vector3();
 let preparing=false
 function paint(){
  if(preparing)return
@@ -5861,9 +5861,14 @@ function tap(x,y){
  if(cameraDirty34)paint()
  const r=cv.getBoundingClientRect()
  ray.setFromCamera(new T.Vector2((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2),camera)
- const hit=ray.intersectObjects(targets,false)[0]
- if(!hit){if(ghost){ghost=null;refreshPreview()}return}
- const t=hit.object.userData,same=ghost&&ghost.q===t.q&&ghost.r===t.r
+ let t=ray.intersectObjects(targets,false)[0]?.object.userData
+ // Au centre d’un hexagone, les six triangles partagent un sommet.
+ // Si le rayon passe entre eux par arrondi, vérifier la case sur son plan.
+ if(!t&&ray.ray.intersectPlane(plane,point)){
+  t=targets.find(({userData:a})=>margin(point.x-a.x,point.z-a.z)>=A-1.91*cos(PI/6))?.userData
+ }
+ if(!t){if(ghost){ghost=null;refreshPreview()}return}
+ const same=ghost&&ghost.q===t.q&&ghost.r===t.r
  if(campaign&&same){submitCampaign();return}
  ghost=same?null:t
  refreshPreview()

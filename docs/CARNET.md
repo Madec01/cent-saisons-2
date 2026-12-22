@@ -42,6 +42,11 @@ Sur L’Anse aux Lapins, utiliser les coordonnées de [tests/route.mjs](../tests
 - Ouverture · Déroulement normal, passage rapide, mouvements réduits et message d’erreur vérifiés.
 - Reprise · Le test de mise à jour a mis en évidence une réécriture du JSON V4.4.1 à l’ouverture. Corrigé pour différer cette écriture au premier changement.
 
+- Mise à jour locale depuis V4.4.1 · Réutilisation des sons, première installation, boutons, détection de version identique, refus de contenu incomplet et reprise hors ligne avec le fichier initial intact vérifiés après correction.
+- Campagne · Le scénario des trois îles a détecté un appui ignoré au centre exact d’un hexagone. Après ajout d’un test de position sur le plan de la grille, le parcours passe avec les transitions, le bilan et le survol.
+- Écrans simulés · Gestes tactiles, aperçu, pose, audio hors ligne et heure de reprise vérifiés. Contrôles de dimensions à 360 × 740, 393 × 852, 812 × 393 et 1280 × 790.
+- Laboratoire · Le test d’ambiance a relevé un décalage entre l’heure réinitialisée et la valeur du curseur, déjà présent sur V4.4.1. Le réglage reprend désormais l’heure par défaut de chaque page (8 h en campagne, 9 h au laboratoire). Le test ciblé passe après correction.
+
 ### Captures du jeu
 
 | Carnet | Cidrerie | Observatoire | Château |

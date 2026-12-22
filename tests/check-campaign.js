@@ -41,9 +41,11 @@ window.check=()=>{
     const b=targets[1].userData
     select(t);select(b)
     check(g.placements===7&&ghost.q===b.q&&ghost.r===b.r,'changement de case')
-    select(t);check(g.placements===7,'retour à la première case')
+    select(t);check(g.placements===7&&ghost?.q===t.q&&ghost?.r===t.r,'retour à la première case '+JSON.stringify({t,b,ghost}))
+    check(grid.getObjectByName('Miniature'),'miniature avant confirmation')
     paused=false;select(t)
-    check(drop?.piece&&g.placements===8,'transition depuis la miniature')
+    check(g.placements===8,'confirmation de la pose '+JSON.stringify({t,b,ghost}))
+    check(drop?.piece,'transition depuis la miniature '+JSON.stringify({drop:!!drop,paused}))
     clock+=.5;tickPose()
     check(!drop.piece,'fin de la transition')
     finishPose();paused=true
