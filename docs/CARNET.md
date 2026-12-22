@@ -4,6 +4,21 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis communiquer le lien à Martin pour ses essais sur téléphone. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.6.4 · Lacs et village
+
+Martin trouvait la V4.6.3 trop chargée. En gros plan, chaque case d’eau intérieure déclenchait le même courant, même au milieu d’un lac. Les pas et les coups de bois synthétiques du hameau sonnaient artificiels.
+
+- Utiliser la classification de l’eau recalculée après les poses. Un étang, un lac ou un lac de montagne au centre de la caméra coupe le courant, le ressac et le port voisins. Un enregistrement de vaguelettes prend le relais au zoom. Le gel coupe le clapotis.
+- Remplacer le village synthétique par un enregistrement de clocher lointain et d’oiseaux, avec deux passages de voix assourdies sur la place. Les trois sources CC0 figurent dans `CREDITS.md`.
+- Retenir au plus deux ambiances à chaque calcul, avec des fondus lors des déplacements. Conserver les réglages existants et la montée du son au zoom.
+- Cache hors connexion `51155962ea2e7dab`, 104 fichiers. Les deux pistes modifiées ajoutent environ 560 ko au total.
+
+### Contrôles effectués
+
+- `node tests/sound.mjs` vérifie les douze terrains, les jonctions entre lac et rivière, la proximité d’une source et le nombre de pistes pendant les déplacements.
+- `python3 tests/sound.py` vérifie le signal Web Audio dans Chromium en mode tactile simulé. Après 5, 13 puis 18 poses, la même case passe d’étang à rivière puis à lac de montagne gelé. Les contrôles du zoom, de la pause et du volume passent également.
+- Les scénarios `paysage` et `vie` de `tests/run.py` passent. Le naturel du rendu reste à apprécier sur les haut-parleurs du téléphone.
+
 ## V4.6.3 · Les sons en gros plan
 
 Retour de Martin sur la V4.6.2 (`b7196a7`). Les bruitages étaient discrets et le zoom pouvait rester sans effet audible. Les ambiances jouaient uniquement pendant certaines fenêtres, avec une longue pause commune et un plafond de volume. Le hameau ne disposait pas d’une ambiance propre.

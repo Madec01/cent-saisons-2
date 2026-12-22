@@ -6,7 +6,15 @@ Le dépôt contient [Three.js](https://threejs.org/) r170 sous [licence MIT](ven
 
 ## Son
 
-Les ambiances originales `village.mp3` (pas, bois frappé, cloche) et `herd.mp3` (clochettes du troupeau) sont synthétisées sans échantillons externes par [tools/village-sounds.py](tools/village-sounds.py). Pour les régénérer, utiliser Python 3, NumPy, SciPy et FFmpeg.
+Les trois prises de son suivantes sont disponibles sur Freesound sous [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Les extraits ont été filtrés, ajustés en volume et montés en boucle avec [tools/field-recordings.py](tools/field-recordings.py), à partir des aperçus MP3 haute qualité.
+
+| Ambiance | Enregistrement | Auteur |
+| --- | --- | --- |
+| Hameau, clocher et oiseaux | [faraway angelus with spring birds](https://freesound.org/people/bruno.auzet/sounds/720436/) | bruno.auzet |
+| Hameau, voix lointaines | [CROWD village square.wav](https://freesound.org/people/nicoproson/sounds/648483/) | nicoproson |
+| Lacs et étangs | [Gentle lapping lake water waves cottage 24 96 180721.wav](https://freesound.org/people/TRP/sounds/573163/) | TRP |
+
+Les clochettes du troupeau (`herd.mp3`) sont synthétisées sans échantillons externes par [tools/village-sounds.py](tools/village-sounds.py). L’ancienne piste de village synthétique est conservée uniquement pour comparaison dans les captures du script. Les outils de préparation sonore utilisent Python 3, NumPy, SciPy et FFmpeg.
 
 Les autres pistes proviennent du dossier `assets/audio` du jeu initial. Le dépôt conserve les originaux OGG et les conversions MP3 des musiques et ambiances. Le montage vidéo utilise un extrait de *Morning* de [Kevin MacLeod](https://incompetech.com/) avec des extraits d’ambiances, un réglage des niveaux et des fondus. Les effets de points et de région utilisent des notes échantillonnées de FluidR3 de Frank Wen, assemblées et mixées pour le jeu.
 

@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.6.3
+# Cent Saisons 2 · V4.6.4
 
 **Livre I · Chapitre 1 — Prise en main**
 
@@ -80,13 +80,13 @@ Sur téléphone, garde la qualité automatique pour commencer. Le jeu plafonne l
 
 ## Écouter l’île
 
-Zoome et centre un lieu pour entendre son ambiance. En journée, essaie de passer du hameau à une forêt, puis à l’eau. La musique baisse progressivement quand les sons du lieu prennent le relais. En reculant, tu retrouves les ambiances espacées de la vue générale.
+Zoome et centre un lieu pour entendre son ambiance. En journée, essaie de passer du hameau à une forêt, puis à l’eau. Au village, écoute les oiseaux, le clocher et les voix au loin. Les étangs et les lacs ont un clapotis léger. Le courant accompagne les rivières. Le gel coupe les sons d’eau douce. La musique baisse progressivement quand les sons du lieu prennent le relais. En reculant, tu retrouves les ambiances espacées de la vue générale.
 
 Dans **Son et image**, règle **Ambiances des lieux** pour la nature, les troupeaux et le village. **Bruitages de jeu** règle les effets des poses, du score et des événements. La musique garde son propre réglage. Les niveaux enregistrés sont conservés.
 
 ## Installer le jeu
 
-Après publication sur GitHub Pages, ouvre [Cent Saisons](https://madec01.github.io/cent-saisons-2/) en HTTPS. Choisis **Installer** sur la carte des îles et suis les indications du navigateur. Attends que « Prêt hors connexion » apparaisse avant de couper le réseau. La première visite télécharge environ 22 Mo avec les musiques, les ambiances et les bruitages. Si le navigateur libère du stockage, il faudra rouvrir le jeu en ligne.
+Après publication sur GitHub Pages, ouvre [Cent Saisons](https://madec01.github.io/cent-saisons-2/) en HTTPS. Choisis **Installer** sur la carte des îles et suis les indications du navigateur. Attends que « Prêt hors connexion » apparaisse avant de couper le réseau. La première visite télécharge environ 23 Mo avec les musiques, les ambiances et les bruitages. Si le navigateur libère du stockage, il faudra rouvrir le jeu en ligne.
 
 ## Sauvegarder et transférer
 

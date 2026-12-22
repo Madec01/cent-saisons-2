@@ -18,7 +18,6 @@ with sync_playwright() as pw:
  p.on('pageerror',lambda e: (errors.append(str(e)),print(e,flush=True)))
  p.on('console',lambda msg:(errors.append(msg.text),print(msg.text,flush=True)) if msg.type=='error' else None)
  p.set_default_timeout(120000)
- p.set_default_timeout(120000)
  # Mesurer le signal, même quand les animations sont réduites et la musique est coupée.
  script=Path('src/main.js').read_text().replace('ren.render(scene,camera)','void 0')+'''
  window.stageSound=()=>{
@@ -41,6 +40,11 @@ with sync_playwright() as pw:
    }
    return peak
   }
+  window.changeWater=moves=>{
+   for(const [q,r] of moves)if(!campaign.place(q,r))throw Error('Pose de test refusée')
+   syncCampaign(false)
+   return waterMap.get('1,-1').kind
+  }
   window.listenAt=(q,r,width)=>{
    const t=cell(q,r,0)
    cx=t.x;cz=t.z
@@ -61,6 +65,8 @@ with sync_playwright() as pw:
  def check(q,r,name):
   mix=p.evaluate(f'listenAt({q},{r},3)')
   assert mix[name]>.1,(name,mix)
+  if name=='lake':assert mix['stream']==mix['sea']==0,mix
+  if name=='stream':assert mix['lake']==0,mix
   p.wait_for_function('!!tracksAudio.get("'+name+'")?.node',timeout=30000)
   p.wait_for_timeout(400)
   peak=p.evaluate('rms()')
@@ -71,7 +77,7 @@ with sync_playwright() as pw:
  p.eval_on_selector('#hour','el=>{el.value=23;el.oninput()}')
  check(2,0,'crickets')
  p.eval_on_selector('#hour','el=>{el.value=12;el.oninput()}')
- check(1,-1,'stream')
+ check(1,-1,'lake')
  check(2,-1,'wind')
  check(-4,-4,'sea')
  assert p.evaluate('Array.from(tracksAudio.values()).filter(s=>s.node).length')==1
@@ -86,6 +92,14 @@ with sync_playwright() as pw:
  quiet()
  p.eval_on_selector('#ambience','el=>{el.value=23;el.oninput()}')
  check(0,0,'village')
+ assert p.evaluate('changeWater([[0,1],[1,1],[-2,1],[-2,2],[-1,2],[2,-2],[-2,0],[0,-1]])')=='river'
+ check(1,-1,'stream')
+ assert p.evaluate('changeWater([[0,-2],[3,-2],[-1,-1],[-1,-2],[1,-2]])')=='mountainLake'
+ # Au passage en hiver le lac de montagne est gelé.
+ frozen=p.evaluate('listenAt(1,-1,3)')
+ assert frozen['lake']==frozen['stream']==0,frozen
+ p.wait_for_timeout(1000)
+ assert p.evaluate('!tracksAudio.get("stream")?.node')
  p.tap('#pause')
  p.tap('#pause')
  quiet()
