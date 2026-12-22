@@ -33,7 +33,12 @@ window.check=()=>{
  preset(43,3)
  check(!instances39('Touffe39')&&!instances39('Corolles39')&&!theatre.children.some(o=>o.material===motes39),'repos hivernal')
  preset(35,1,5.7)
- const dawn=haze.value;solar=13;light();check(dawn>haze.value+.22,'dissipation au soleil')
+ // À 5 h 42, la brume se forme encore. Son pic suit le lever d’été de 42 minutes.
+ const dawn=haze.value
+ solar=rises415[1]+.7;light()
+ const peak=haze.value
+ solar=13;light()
+ check(dawn>haze.value+.2&&peak>dawn&&peak>haze.value+.22,'dissipation au soleil')
  solar=22;light();clock=4;tick33()
  const m=theatre.children.find(o=>o.material===motes39)
  check(m?.count>0&&m.instanceMatrix.array.every(Number.isFinite),'lucioles')

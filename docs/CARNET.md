@@ -47,6 +47,13 @@ Sur L’Anse aux Lapins, utiliser les coordonnées de [tests/route.mjs](../tests
 - Écrans simulés · Gestes tactiles, aperçu, pose, audio hors ligne et heure de reprise vérifiés. Contrôles de dimensions à 360 × 740, 393 × 852, 812 × 393 et 1280 × 790.
 - Laboratoire · Le test d’ambiance a relevé un décalage entre l’heure réinitialisée et la valeur du curseur, déjà présent sur V4.4.1. Le réglage reprend désormais l’heure par défaut de chaque page (8 h en campagne, 9 h au laboratoire). Le test ciblé passe après correction.
 
+- Brume estivale · Le contrôle de 5 h 42 attendait une intensité supérieure à celle prévue à cette heure. Le test vérifie maintenant un écart avec 13 h supérieur à 0,20 à 5 h 42 et à 0,22 au pic de 6 h 12. Le calcul du jeu est inchangé.
+- Suite navigateur · 15 scénarios sur 17 sont passés lors de l’exécution groupée. Les deux autres, ambiance et matières, sont passés en relance ciblée après correction. Le survol du chapitre est testé sans rendu dans le scénario de campagne. Le rendu WebGL est testé séparément.
+
+### À vérifier avant publication
+
+Sur un téléphone physique, mesurer la fluidité sur Les Trois Prés sous la pluie, tester le carnet en cours de partie et pendant la dernière pose, puis contrôler le survol et la carte postale avec les bâtiments. Vérifier la lisibilité des trajets en vue générale et l’équilibre des points. La branche de développement ne modifie pas la version publique.
+
 ### Captures du jeu
 
 | Carnet | Cidrerie | Observatoire | Château |
