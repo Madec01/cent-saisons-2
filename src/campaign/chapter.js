@@ -1,5 +1,6 @@
 // Le chapitre est la seule porte d'entrée publique. Les autres définitions
 // sont conservées dans data pour pouvoir étendre la campagne sans la renuméroter.
+import { recipes, discoveries, build } from './discoveries.js'
 import { Island } from '../game/island.js'
 import { campaignIsland, islandOptions, unlockedUpTo, CHAPTER_LEN } from '../data/campaign.js'
 import { STORY } from '../data/story.js'
@@ -12,7 +13,7 @@ export const chapter = Array.from({length:CHAPTER_LEN},(_,i)=>{
  const def=campaignIsland(i+1)
  return {def,...STORY.islands[def.story]}
 })
-const blank=()=>({version:1,plays:{},best:{},stars:{},runs:{},memories:{},seeds:0})
+const blank=()=>({version:1,plays:{},best:{},stars:{},runs:{},memories:{},discovered:[],seeds:0})
 const steps=[
  [1,0,'Touche la case dorée pour voir la miniature, puis la même case pour poser, à ton rythme.'],
  [2,0,'Place la forêt entre la roche et la prairie pour profiter des deux voisinages.'],
@@ -26,8 +27,8 @@ function createRun(id){
  const def=chapter[id-1].def
  return new Island(def,islandOptions(def))
 }
-// Les coordonnées suffisent pour cette file déterministe. Une reprise reconstruit
-// aussi la ventilation du score et les événements de la dernière saison.
+// La file est déterministe. Les coordonnées reconstituent la pose, puis les
+// décisions volontaires du même tour sont rejouées dans l'ordre du carnet.
 function play(game,q,r){
  const tile=game.current
  if(!Number.isInteger(q)||!Number.isInteger(r)||!game.canPlace(q,r))throw Error('Pose invalide')
@@ -49,10 +50,21 @@ function play(game,q,r){
  }
  return {q,r,s,tile,previous,result,extra,seasonEvents,to:change?SEASONS.indexOf(game.season):null}
 }
-function rebuild(id,moves){
- const game=createRun(id)
- const turns=moves.map(([q,r])=>play(game,q,r))
- return {game,turns}
+function rebuild(id,{moves,fusions:choices=[]}){
+ if(!Array.isArray(choices)||choices.length>recipes.length)throw Error('Carnet invalide')
+ const game=createRun(id),turns=[],fusions=[]
+ for(const [q,r] of moves){
+  turns.push(play(game,q,r))
+  while(choices[fusions.length]?.at===game.placements){
+   const f=choices[fusions.length]
+   if(!build(game,fusions,f.id,f.q,f.r))throw Error('Fusion impossible')
+  }
+ }
+ if(fusions.length!==choices.length)throw Error('Tour de fusion invalide')
+ return {game,turns,fusions}
+}
+function available(game,fusions){
+ return discoveries(game.board,fusions).some(d=>d.sites.some(s=>!s.missing.length))
 }
 function decode(raw){
  const value=JSON.parse(raw),out=blank()
@@ -62,6 +74,12 @@ function decode(raw){
     Object.keys(value[k]).some(id=>!chapter.some(s=>String(s.def.id)===id)))throw Error('Chapitre incompatible')
  }
  out.seeds=value.seeds
+ if(value.discovered!==undefined){
+  const ids=value.discovered
+  if(!Array.isArray(ids)||ids.length>recipes.length||new Set(ids).size!==ids.length||
+     ids.some(id=>!recipes.some(r=>r.id===id)))throw Error('Découverte invalide')
+  out.discovered=ids
+ }
  for(const {def:{id}} of chapter){
   const unlocked=id<=unlockedUpTo(out)
   for(const k of ['plays','best','stars']){
@@ -74,9 +92,14 @@ function decode(raw){
    if(!run)continue
    if(!unlocked||!Array.isArray(run.moves)||run.moves.length>48||typeof run.guide!=='boolean')throw Error('Île invalide')
    if(run.guide&&(id!==1||run.moves.slice(0,steps.length).some(([q,r],i)=>steps[i][0]!==q||steps[i][1]!==r)))throw Error('Parcours invalide')
-   const {game}=rebuild(id,run.moves)
-   if(game.score!==run.score||game.ended!==(k==='memories'))throw Error('Partie incompatible')
-   out[k][id]={moves:run.moves.map(([q,r])=>[q,r]),score:game.score,guide:!!run.guide}
+   const {game,fusions}=rebuild(id,run)
+   // Un dernier choix en attente n'a encore rapporté aucune récompense.
+   if(run.pending!==undefined&&(run.pending!==true||k!=='runs'||
+      !(fusions.some(f=>f.at===game.placements)||available(game,fusions))))throw Error('Dernier tour invalide')
+   if(game.score!==run.score||game.ended!==(k==='memories'||!!run.pending))throw Error('Partie incompatible')
+   out[k][id]={moves:run.moves.map(([q,r])=>[q,r]),score:game.score,guide:run.guide,fusions}
+   if(run.pending)out[k][id].pending=true
+   for(const {id} of fusions)if(!out.discovered.includes(id))out.discovered.push(id)
    if(Number.isFinite(run.hour)&&run.hour>=0&&run.hour<24)out[k][id].hour=run.hour
   }
   if(Boolean(out.plays[id])!==Boolean(out.memories[id]))throw Error('Souvenir manquant')
@@ -96,15 +119,17 @@ export class Campaign {
  }
  get limit(){return Math.min(chapter.length,unlockedUpTo(this.data))}
  get target(){return this.run?.guide&&steps[this.game.placements]||null}
+ get pending(){return !!this.run?.pending}
+ get discoveries(){return discoveries(this.game.board,this.run.fusions)}
  get story(){return chapter[this.id-1]}
  get earned(){return this.game.thresholds.filter(n=>n<=this.game.score).length}
  open(id,{restart=false,memory=false}={}){
   if(!Number.isInteger(id)||id<1||id>this.limit)return false
   let run=this.data[memory?'memories':'runs'][id]
-  if(memory&&!run)return false
-  if(!run||restart)run={moves:[],score:0,guide:id===1&&!this.data.plays[1]}
-  const current=rebuild(id,run.moves)
-  Object.assign(this,{id,run,...current})
+  if(memory&&(!run||restart))return false
+  if(!run||restart)run={moves:[],fusions:[],score:0,guide:id===1&&!this.data.plays[1]}
+  const {game,turns}=rebuild(id,run)
+  Object.assign(this,{id,run,game,turns,memory})
   if(!memory){this.data.runs[id]=run;this.save()}
   return true
  }
@@ -115,18 +140,36 @@ export class Campaign {
  }
  place(q,r){
   if(!this.allowed(q,r))return null
-  const {game,run,id,data}=this,turn=play(game,q,r)
+  const {game,run}=this,turn=play(game,q,r)
   this.turns.push(turn);run.moves.push([q,r]);run.score=game.score
   if(game.ended){
-   data.plays[id]=(data.plays[id]||0)+1
-   data.best[id]=Math.max(game.score,data.best[id]||0)
-   data.stars[id]=Math.max(game.result.stars,data.stars[id]||0)
-   data.seeds+=game.result.seeds
-   data.memories[id]=run
-   delete data.runs[id]
+   run.pending=true
+   if(!available(game,run.fusions)){this.finish();return turn}
   }
   this.save()
   return turn
+ }
+ fuse(id,q,r){
+  const {game,run,data}=this
+  if(this.memory||data.runs[this.id]!==run||!game||!build(game,run.fusions,id,q,r))return false
+  run.score=game.score
+  if(!data.discovered.includes(id))data.discovered.push(id)
+  this.save()
+  return true
+ }
+ finish(){
+  const {game,run,id,data}=this
+  if(!this.pending||data.runs[id]!==run||!game.ended)return false
+  delete run.pending
+  data.plays[id]=(data.plays[id]||0)+1
+  data.best[id]=Math.max(game.score,data.best[id]||0)
+  data.stars[id]=Math.max(game.result.stars,data.stars[id]||0)
+  data.seeds+=game.result.seeds
+  data.memories[id]=run
+  delete data.runs[id]
+  this.memory=true
+  this.save()
+  return true
  }
  save(){
   if(this.blocked)return

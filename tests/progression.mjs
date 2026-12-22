@@ -26,6 +26,7 @@ for(let id=1;id<=3;id++){
    assert.deepEqual(c.game.serialize(),state)
   }
  }
+ if(c.pending)assert.ok(c.finish())
  assert.equal(c.data.plays[id],1)
  assert.equal(c.limit,Math.min(3,id+1))
  const copy=new Campaign(store)

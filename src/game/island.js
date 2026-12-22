@@ -1118,6 +1118,15 @@ export class Island {
     // l'harmonie : les fleurs ouvertes paient à la fin, avant que les étoiles se comptent
     let harmo = null;
     if (this.harmonieOn && !this.tempo && !this.brume && !this.garden) { const h = harmonie(this.board, this.def); harmo = { fleurs: h.fleurs.map((f) => ({ id: f.id, nom: f.nom, ok: f.ok, detail: f.detail, valeur: f.valeur, seuil: f.seuil, friches: f.friches || 0 })), ouvertes: h.ouvertes, pts: h.pts, total: h.total }; this.stats.harmonie = h.ouvertes; if (h.total) this.addBonus(h.total, 'harmonie'); }
+    this.result = { reason, brume, harmonie: harmo };
+    this.refreshResult();
+    this.emit({ type: 'end', result: this.result });
+    return this.result;
+  }
+
+  // Les choix du dernier tour peuvent encore modifier le score. Actualiser le
+  // bilan sans déclencher à nouveau les effets de fin de partie.
+  refreshResult() {
     const cells = this.board.cells;
     const th = this.thresholds;
     let stars = 0;
@@ -1130,8 +1139,6 @@ export class Island {
     const dominant = dom && dom.share >= 0.3 ? dom : null;
     const libre = this.infinite || this.garden || !!this.brume || !!this.tempo || !!this.def.formes;   // pas d'étoiles ni de graines d'île hors campagne et Île du jour
     const seeds = (libre ? 0 : stars) * BALANCE.seeds.star + this.stats.wishesDone * BALANCE.seeds.wish + (libre ? 0 : BALANCE.seeds.island);
-    this.result = { island: this.def.id, score: this.score, stars: libre ? 0 : stars, gold: gold && !this.brume, brume, goldThreshold: this.goldThreshold, thresholds: th, tally: { ...this.tally }, bestMove: this.bestMove, dominant, archetype: (() => { const a = archetypeOf(this.board); return a ? { id: a.id, family: a.family, size: a.size } : null; })(), reason, placements: this.placements, seasons: this.seasonsPassed.length, stats: { ...this.stats }, harmonie: harmo, fauna: this.fauna.size, wishesDone: this.stats.wishesDone, wishesTotal, seeds, cells, filled: this.board.placed };
-    this.emit({ type: 'end', result: this.result });
-    return this.result;
+    Object.assign(this.result, { island: this.def.id, score: this.score, stars: libre ? 0 : stars, gold: gold && !this.brume, goldThreshold: this.goldThreshold, thresholds: th, tally: { ...this.tally }, bestMove: this.bestMove, dominant, archetype: (() => { const a = archetypeOf(this.board); return a ? { id: a.id, family: a.family, size: a.size } : null; })(), placements: this.placements, seasons: this.seasonsPassed.length, stats: { ...this.stats }, fauna: this.fauna.size, wishesDone: this.stats.wishesDone, wishesTotal, seeds, cells, filled: this.board.placed });
   }
 }

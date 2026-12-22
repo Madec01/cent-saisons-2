@@ -18,6 +18,7 @@
 </header>
 <nav aria-label="Tour">
  <span id="seasonTitle"></span><span id="pips"></span><span id="reserve"></span>
+ <button id="discover" aria-haspopup="dialog" aria-controls="notebook"><svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5Q8 2 2 3v13q6-1 10 2 4-3 10-2V3q-6-1-10 2v13"/></svg>Carnet<b hidden></b></button>
 </nav>
 <div hidden><select id="preset" disabled></select><select id="season" disabled><option>Printemps</option><option>Été</option><option>Automne</option><option>Hiver</option></select></div>
 <section><canvas></canvas><div id=label>Préparation du paysage…</div><div id=water></div><button id=clock onclick="document.getElementById('settings').showModal()"></button><button id="dawn415" hidden>☾ Jusqu’à l’aube</button><div id=toolbar><button id=grid>Masquer les cases</button><button id=life33>Vie</button><button id=animals>Faune</button><button id=pause>Pause</button><button id=photo>Photo</button><button id=again hidden>Revoir la pose</button></div></section>
@@ -36,7 +37,7 @@
  <div class="chapter"><strong>Prise en main</strong><span id="total"></span></div>
  <div id="archipelago"></div>
  <div class="utility"><button id="backup">Sauvegardes</button><button id="preferences">Son et image</button><button id="installGame">Installer</button></div>
- <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.4.1</small></div>
+ <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.5</small></div>
  <div id="updateStatus" role="status"></div>
  <span id="welcome" role="status">Préparation des îles…</span>
  </div>
@@ -60,6 +61,19 @@
   <button id="howTo">Aide et objectif</button><button class="primary">Fermer</button>
  </div>
 </dialog>
+<dialog id="notebook" aria-labelledby="bookTitle">
+ <div id="bookList">
+  <div class="kicker" id="collection"></div>
+  <h2 id="bookTitle">Carnet des découvertes</h2>
+  <p id="bookIntro"></p>
+  <div id="recipes"></div>
+  <div class="actions"><button id="closeBook">Retour à l’île</button><button id="settle" class="primary" hidden>Terminer l’île</button></div>
+ </div>
+ <div id="bookSite" hidden>
+  <div class="row"><button id="prevSite" aria-label="Hameau précédent">‹</button><div aria-live="polite"><strong id="siteTitle"></strong><div id="siteInfo"></div></div><button id="nextSite" aria-label="Hameau suivant">›</button></div>
+  <div class="actions"><button id="backBook">Carnet</button><button id="confirmSite" class="primary"></button></div>
+ </div>
+</dialog>
 <dialog id="guide">
  <div class="kicker">Carnet de voyage</div><h2 id="storyTitle"></h2>
  <p id="quote"></p>
@@ -67,6 +81,7 @@
  <h3>Comment jouer</h3>
  <p>Touche une case claire pour voir la miniature et les points. Les côtés verts indiquent un bonus, les rouges une pénalité. Touche à nouveau la même case quand tu veux pour poser. Une autre case déplace l’aperçu. Touche le vide pour annuler. La file avance de gauche à droite. Une pose validée est définitive.</p>
  <p>Les voisins compatibles rapportent des points. Ferme une région en comblant toutes les cases disponibles autour d’elle. Chaque changement de saison récompense aussi les habitats et les sentiers.</p>
+ <p>Le carnet indique les voisins dont chaque hameau a besoin. Regarde la place avant de choisir son bâtiment. Une fusion est définitive et ne consomme aucune tuile.</p>
  <p>Termine ta file pour ouvrir l’île suivante, même sans étoile. Touche ton score pour consulter les seuils et le détail du dernier tour.</p>
  <div class="actions"><button id="reset">Recommencer</button><button id="back" class="primary">Retour</button></div>
 </dialog>
@@ -91,14 +106,14 @@
  <div class="actions"><button id="inspectIsland">Voir l’île</button><button id="next" class="primary"></button></div>
 </dialog>
 <dialog id="saves">
- <div class="kicker">Cent Saisons · V4.4.1</div><h2>Sauvegardes</h2>
+ <div class="kicker">Cent Saisons · V4.5</div><h2>Sauvegardes</h2>
  <p>Chaque pose est sauvegardée dans ce navigateur. La progression reste propre à cet appareil et à cette adresse web.</p>
  <p>Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil. L’import remplace la progression de la campagne après confirmation.</p>
  <input id="loadfile" type="file" accept=".json,application/json" hidden>
  <div class="actions"><button id="readfile">Importer</button><button class="primary" id="writefile">Exporter</button></div>
  <p id="saveResult" role="status"></p><form method="dialog"><button>Fermer</button></form>
 </dialog>
-<dialog id=journal33><h2>La vie de l’île</h2><p>Choisis un sujet à suivre. Glisse sur le paysage pour reprendre la main, ou touche ☰ puis ⌖ pour voir toute l’île.</p><div id=metiers38><button id=activity38>Activités</button><button id=land38>Décors et vues</button></div><p id=rest38 hidden></p><div id=discover33></div><form method=dialog><button>Fermer</button></form></dialog><dialog id=account><h2>Les points de l’île</h2><div id=balance></div><form method=dialog><button>Retour au plateau</button></form></dialog><dialog id=book><h2>Carnet de terrain</h2><p>« Voir » centre la caméra sur un animal présent. Utilise ☰ puis ⌖ pour retrouver l’île entière.</p><div id=list></div><p>En hiver, les lacs et les rivières gèlent. Les animaux apparaissent selon les habitats créés.</p><form method=dialog><button>Fermer</button></form></dialog><dialog id=settings><h2>Lumière, matières et son</h2><p>Le soleil suit les saisons. La vitesse du cycle ne change ni les poses ni le rythme des habitants.</p><button type=button id=dark>Voir la nuit</button> <select id=weather aria-label="Météo"><option value=clear>Dégagé</option><option value=auto>Selon la saison</option><option value=clouds>Nuages</option><option value=rain>Pluie</option><option value=storm>Orage</option><option value=snow>Neige</option><option value=fog>Brume</option></select><label>Heure solaire<output id="hourText"></output><input type=range id=hour min=0 max=23.983333333333334 step=0.016666666666666666 value=8></label><label><input id=cycle checked type=checkbox style="display:inline;width:auto"> Défilement du jour</label>
+<dialog id=journal33><h2>La vie de l’île</h2><p>Choisis un sujet à suivre. Glisse sur le paysage pour reprendre la main, ou touche ☰ puis ⌖ pour voir toute l’île.</p><div id=metiers38><button id=activity38>Activités</button><button id=land38>Décors et vues</button></div><p id=rest38 hidden></p><div id=discover33></div><form method=dialog><button>Fermer</button></form></dialog><dialog id=account><h2>Les points de l’île</h2><div id=balance></div><form method=dialog><button>Retour au plateau</button></form></dialog><dialog id=book><h2>Carnet de terrain</h2><p>« Suivre » accompagne les visiteurs du large. Glisse pour reprendre la main. « Voir » cadre un animal de l’île. Utilise ☰ puis ⌖ pour retrouver l’île entière.</p><div id=list></div><p>En hiver, les lacs et les rivières gèlent. Les animaux apparaissent selon les habitats créés.</p><form method=dialog><button>Fermer</button></form></dialog><dialog id=settings><h2>Lumière, matières et son</h2><p>Le soleil suit les saisons. La vitesse du cycle ne change ni les poses ni le rythme des habitants.</p><button type=button id=dark>Voir la nuit</button> <select id=weather aria-label="Météo"><option value=clear>Dégagé</option><option value=auto>Selon la saison</option><option value=clouds>Nuages</option><option value=rain>Pluie</option><option value=storm>Orage</option><option value=snow>Neige</option><option value=fog>Brume</option></select><label>Heure solaire<output id="hourText"></output><input type=range id=hour min=0 max=23.983333333333334 step=0.016666666666666666 value=8></label><label><input id=cycle checked type=checkbox style="display:inline;width:auto"> Défilement du jour</label>
 <label>Cycle jour et nuit<select id="dayLength">
 <option value="180">Lent · 3 min</option>
 <option value="90" selected>Normal · 1 min 30</option>

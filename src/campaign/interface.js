@@ -99,7 +99,7 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons}){
   $('seasonTitle').textContent=s.name
   $('pips').innerHTML=Array.from({length:g.seasonLength},(_,i)=>'<i'+(i<g.inSeason?' class="filled"':'')+'></i>').join('')
   $('pips').setAttribute('aria-label',g.inSeason+' poses sur '+g.seasonLength+' dans la saison')
-  $('reserve').textContent=done?'Île terminée':g.queue.remaining+' tuile'+(g.queue.remaining>1?'s':'')+' à poser'
+  $('reserve').textContent=c.pending?'Dernier choix':done?'Île terminée':g.queue.remaining+' tuile'+(g.queue.remaining>1?'s':'')+' à poser'
   $('grid').textContent=shown?'Vue libre':'Cases'
   $('grid').hidden=done
   $('label').textContent=g.board.tiles.size+' / '+g.board.cells+' cases'
@@ -117,9 +117,9 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons}){
   }
   $('undo').hidden=done||!ghost
   $('place').disabled=!done&&!ghost&&shown
-  $('place').textContent=done?'Bilan':!shown?'Construire':'Poser'
+  $('place').textContent=c.pending?'Carnet':done?'Bilan':!shown?'Construire':'Poser'
   const next=g.thresholds.find(n=>n>g.score)
-  let info=done?'Île terminée · '+stars(g.result.stars):!shown?'Explore ton île':next?'Prochaine étoile à '+next+' pts':'Trois étoiles obtenues'
+  let info=c.pending?'Ouvre le carnet pour terminer l’île.':done?'Île terminée · '+stars(g.result.stars):!shown?'Explore ton île':next?'Prochaine étoile à '+next+' pts':'Trois étoiles obtenues'
   if(ghost){
    const p=g.preview(ghost.q,ghost.r)
    const explain=[...p.edges,...p.base].filter(b=>b.pts).filter(b=>b.label).map(b=>(b.pts>0?'+':'')+b.pts+' '+b.label)

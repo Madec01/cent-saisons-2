@@ -1,0 +1,39 @@
+# Carnet de développement · Cent Saisons 2
+
+## V4.5 · Mer vivante et découvertes
+
+Départ sur la V4.4.1 (`6ac87e2f`). Le dépôt contient les trois îles du chapitre 1, le guide, les souvenirs, la carte postale et le survol. Les essais de V4.5 décrits dans la note de reprise n’étaient pas dans le dépôt. Les nouveautés sont donc recréées ici.
+
+### Décisions
+- Conserver les trois îles, le rendu et les gestes actuels. Utiliser Blender pour les nouveaux éléments sans refonte graphique.
+- Garder les associations automatiques. Proposer trois fusions volontaires par le carnet, sans monnaie. Une seule par hameau et par recette sur l’île. Les voisins restent en place.
+- Recettes et gains d’essai, à équilibrer après quelques parties.
+
+| Place du hameau | Deux voisins nécessaires | Gain |
+| --- | --- | --- |
+| Cidrerie | Verger et champ | +4 |
+| Observatoire | Montagne et eau | +5 |
+| Château | Montagne et forêt | +6 |
+
+La dernière pose peut encore ouvrir un choix. Conserver alors la partie jusqu’à la validation du bilan. Revoir une île reste une consultation.
+
+### Après cette version
+Recueillir les retours sur la mer, les choix et la fluidité sur téléphone. Puis approfondir les vœux et tester davantage de liberté dans la file. Les super-fusions, dont la forêt ancestrale, sont reportées. L’histoire, l’atlas navigable et l’extension de la campagne attendront. La refonte 3D est mise de côté.
+
+### Mise en œuvre
+
+Le bouton **Faune** suit la baleine, trois dauphins et le voilier. Le circuit tient compte des tuiles, des cases jouables et des récifs. Le changement de paysage recalcule le circuit. Les barques, le voilier du chargement et le futur bateau pilotable restent distincts.
+
+Le carnet présente les voisins manquants et le gain, puis cadre le hameau sélectionné. Les flèches comparent les sites. La collection reste acquise lors des nouvelles tentatives. Chaque décision est enregistrée avec le numéro de pose, la recette et les coordonnées. L’import rejoue et valide les choix avant de remplacer la partie locale.
+
+Les six modèles sont générés avec Blender 4.3.2 par `kit/landmarks.py` et `tools/marine.py`. Le jeu charge directement les deux modules générés. Les bâtiments utilisent le rendu groupé des villages et les effets marins partagent un même lot de particules.
+
+![Modèles Blender de la cidrerie, de l’observatoire et du château](batiments-v45.png)
+
+### Parcours de référence
+
+Sur L’Anse aux Lapins, utiliser les coordonnées de [tests/route.mjs](../tests/route.mjs). Le guide reste actif. Au tour 10, choisir l’observatoire en (0, 0). Au tour 15, choisir le château en (−1, 1). Au tour 25, choisir la cidrerie en (0, 2). Après 27 poses, ce parcours donne 136 points sans fusion ou 151 avec les trois. Sur Le Gué des Roches, le deuxième scénario de [tests/fusions.mjs](../tests/fusions.mjs) ouvre la cidrerie à la toute dernière pose.
+
+### Vérifications
+
+- Node.js 24 · Les cinq scripts de progression, fusions, sentiers, bras de mer et navigation passent. Cela couvre les 100 poses, les trois souvenirs, l’import V4.4.1, le refus d’un fichier altéré, les doublons, les choix du dernier tour et les trajectoires avec récifs simulés.

@@ -73,6 +73,13 @@ window.check=()=>{
    check(!campaign.failed&&season===SEASONS.indexOf(g.season),'saison')
    if(g.placements>45)throw Error('trop de poses')
   }
+  if(campaign.pending){
+   check($('notebook').open&&!$('final').open,'dernier choix avant bilan')
+   $('closeBook').click()
+   check(!$('final').open&&campaign.pending,'aucune décision implicite')
+   $('place').click()
+   $('settle').click()
+  }
   check($('final').open&&campaign.data.plays[id]===1,'bilan')
   const saved=campaign.export(),initialYaw=yaw,hour=solar,terrain=tileList,originalSeason=season
   $('replayFlight').click()
