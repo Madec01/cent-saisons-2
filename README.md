@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.2
+# Cent Saisons 2 · V4.2.1
 
 **Livre I · Chapitre 1 — Prise en main**
 
@@ -21,6 +21,8 @@ Ce premier chapitre reprend les trois premières îles de la campagne originale 
 5. Le bilan conserve ton record et le dernier paysage terminé. **Revoir mon île** réouvre ce souvenir, même si tu as entamé une nouvelle tentative.
 
 La flèche en haut à gauche revient à la sélection des îles. Le menu **☰ → Aide et objectif** permet de relire l’objectif et de recommencer l’île en cours. Les réglages de son, lumière et météo restent disponibles. Les saisons suivent les poses. Le bouton **Animer** lance les mouvements si le navigateur a demandé de les réduire.
+
+Les chemins de terre relient les bourgs sur les terres praticables et empruntent les ponts existants. Ils évoluent avec les poses. Le tracé visuel ne change pas les règles de points. Lors du changement de saison, la dernière tuile et les rives remodelées changent de couleur avec le reste de l’île.
 
 ## Eau, nuits et téléphone
 
@@ -80,6 +82,7 @@ Le contrôle de progression utilise Node.js 24. Les tests de navigateur utilisen
 
 ```sh
 node tests/progression.mjs
+node tests/trails.mjs
 python3 -m pip install playwright
 python3 -m playwright install chromium
 python3 tests/run.py campaign

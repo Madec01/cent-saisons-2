@@ -47,6 +47,24 @@ window.check=()=>{
     clock+=.5;tickPose()
     check(!drop.piece,'fin de la transition')
     finishPose();paused=true
+   }else if(season===3&&g.inSeason+1===g.seasonLength){
+    paused=false
+    ghost=t;ui();$('place').click()
+    check(season===0&&seasonFade?.source.season===3,'retour au printemps')
+    for(const n of tileList)if(hypot(n.x-drop.center.x,n.z-drop.center.z)<3.5)
+     check(seasonFade.ground.some(v=>v.attr===n.bank.geo.attributes.color&&v.start===n.bank.start),'fondu de la rive voisine')
+    const bank=drop.tile.bank
+    const fresh=seasonFade.ground.find(v=>v.attr===bank.geo.attributes.color&&v.start===bank.start)
+    check(fresh&&fresh.prior.some((v,i)=>Math.abs(v-fresh.target[i])>.15),'palette hivernale sur la dernière tuile '+id)
+    const {prior,target,attr,start}=fresh
+    for(const elapsed of [.42,1.3,3.54]){
+     clock=drop.start+elapsed;tickPose();moveSeason()
+     const current=attr.array.subarray(start,start+prior.length)
+     if(elapsed===.42)check(current.every((v,i)=>Math.abs(v-prior[i])<.00001),'neige de départ')
+     if(elapsed===1.3)check(current.some((v,i)=>Math.abs(v-prior[i])>.01&&Math.abs(v-target[i])>.01),'fondu progressif')
+     if(elapsed===3.54)check(current.every((v,i)=>Math.abs(v-target[i])<.00001),'printemps complet')
+    }
+    finishPose();finishSeason();paused=true
    }else{
     ghost=t;ui();$('place').click()
    }

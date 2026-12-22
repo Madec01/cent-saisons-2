@@ -1,3 +1,4 @@
+import {linkVillages,trailNodes,countryBend} from './campaign/trails.js'
 import {makeToken} from './campaign/token.js'
 import { Campaign } from './campaign/chapter.js'
 import { campaignUI } from './campaign/interface.js'
@@ -2182,7 +2183,7 @@ const soil37=[
  ['79934f','879e4d','999047','b6cbcc'],['889746','919248','a17646','c4d2d2'],
  ['e9c987','f5d399','e7bf81','deceac'],['93c850','8ba942','c29d4b','d6e5ec'],
  ['9ccc57','9bbc4b','bcab52','d6e3e3']]
-function shadeLand37(t,a,d,b){
+function shadeLand37(t,a,d,b,season){
  const color=rgb(soil37[t.f-7][season]),pale=rgb(season===3?'d8e6e5':'ffdfa3')
  const moss=rgb(season===3?'bed5d7':t.f===7?'637e45':t.f===9?'bd994d':'7b9239')
  for(let [i,v] of [a,d,b].entries()){
@@ -2572,8 +2573,15 @@ function terrain(t,map){
   }
  }
  submeshes.push(geoInfo)
- const n=18,grass=season===1&&board.get(q,r)?.dry?['c7aa66','ceb270','c5b362']:ground[season];
- function land(a,b,d){
+ const n=18
+ // La tuile posée n'existait pas lors du cliché de la saison précédente.
+ // Calculer les deux palettes sur les mêmes sommets, sans reconstruire le plateau.
+ const affected=seasonSource?.placed
+ const outgoing=seasonSource&&(t.rim||affected&&near.some(n=>n.q===affected.q&&n.r===affected.r))?[]:null
+ const grassFor=s=>s===1&&board.get(q,r)?.dry?['c7aa66','ceb270','c5b362']:ground[s]
+ const grassNow=grassFor(season),grassThen=outgoing&&grassFor(seasonSource.season)
+ function paintFace(a,b,d,season,grass){
+ const win=season===3
  let x=(a[0]+b[0]+d[0])/3,y=(a[1]+b[1]+d[1])/3,z=(a[2]+b[2]+d[2])/3,j=rnd(floor(x*70),floor(z*70)),h=grass[floor(j*3)];
  if(f===5&&!win&&crop(x,z)){
    const soil=crops36[t.crop36][6]
@@ -2603,9 +2611,9 @@ function terrain(t,map){
   if(max(grade(a,b),grade(b,d),grade(d,a))>.81+.27*noise(x,z))
    h=['807a71','968b7e','787574','8f8577'][floor(j*4)]
  }
- if(f===4)t.bed36.push(p.length)
- tri(a,d,b,h)
- if(f>=7&&y<.63)shadeLand37(t,a,d,b)
+ const col=rgb(h)
+ for(let i=0;i<3;i++)c.push(col.r,col.g,col.b)
+ if(f>=7&&y<.63)shadeLand37(t,a,d,b,season)
  if(f===5&&!win&&y>.078&&y<.495){
   const wetRice=t.crop36==='riz',hay=t.crop36==='foin'
   const soil=rgb(wetRice?(season===2?'9e974c':'50999c'):hay?(season===2?'9aae47':'92b741'):t.crop36==='vigne'?'98903f':season===0?'99603a':crops36[t.crop36][6])
@@ -2632,7 +2640,18 @@ function terrain(t,map){
    }
   }
  }
- if((f===4||f===7||t.lagoon37)&&min(a[1],b[1],d[1])<-.007&&water(x,z)<.18)surface415(a,d,b)
+ return (f===4||f===7||t.lagoon37)&&min(a[1],b[1],d[1])<-.007?water(x,z):10
+ }
+ function land(a,b,d){
+ if(f===4)t.bed36.push(p.length)
+ p.push(a[0],a[1],a[2],d[0],d[1],d[2],b[0],b[1],b[2])
+ if(outgoing){
+  paintFace(a,b,d,seasonSource.season,grassThen)
+  for(let j=c.length-9;j<c.length;j++)outgoing[j-geoInfo.start]=c[j]
+  c.length-=9
+ }
+ const waterDistance=paintFace(a,b,d,season,grassNow)
+ if(waterDistance<.18)surface415(a,d,b)
  }
  for(let k=0;k<6;k++){
  let a=PI/6+k*PI/3,b=a+PI/3,L=[];
@@ -2673,6 +2692,12 @@ function terrain(t,map){
  if(cliff>.53&&(!t.outlet||channel35(t,u[0],u[2])>.19)&&hash(90*k+i)>.58)obj('Roc-0'+(i%3+1),u[0]+left.nx*.095,-.038,u[2]+left.nz*.095,.34+hash(55*i)*.71,i)
  }}
  geoInfo.end=p.length
+ if(outgoing&&seasonSource.ground.get(key(q,r))?.length!==geoInfo.end-geoInfo.start){
+  // Conserver les rochers et la surface de l’eau, dont le gel a son propre fondu.
+  const prior=new Float32Array(geoInfo.end-geoInfo.start)
+  for(let i=0;i<prior.length;i++)prior[i]=outgoing[i]??c[geoInfo.start+i]
+  seasonSource.ground.set(key(q,r),prior)
+ }
  if(river){
   for(let i=0;i<164;i++){
    const x=X+(hash(10622+i)-.5)*D,z=Z+(hash(14892+i)-.5)*4
@@ -2684,7 +2709,7 @@ function terrain(t,map){
  }
  const paths=t.roads||[],lanes=[],lots=[],dust=win?'c9bcaa':'c5a06a'
  const hub=a=>({x:a.x+.48*(rnd(a.q+16,a.r+27)-.5),z:a.z+.52*(rnd(a.r+72,a.q+63)-.5)})
- const center=hub(t);t.center38=center
+ const center=countryBend(t,hub(t),rnd);t.center38=center
  function road(nodes,width,colour,rise=.013){
  const origin=p.length
  if(nodes.length>1)trace310(nodes,width,f===2&&(t.market||t.church)&&width>.045)
@@ -2724,7 +2749,11 @@ function terrain(t,map){
  let k=rnd(q+a.q+21,r+a.r+74)-.5
  let end={x:(a.x+X)*.5+k*abs(a.z-Z)*.13,z:(a.z+Z)*.5-k*(a.z===Z?Math.sign(a.x-X):Math.sign(a.z-Z))*(a.x-X)*.13}
  const firstRoute=paths28.length
- lane(a.f===4?{x:(a.x+X)/2,z:(a.z+Z)/2}:end,20+i,true)
+ if(t.trails?.has(a)||t.f===2&&a.f===2){
+  const nodes=trailNodes(t,a,center,rnd)
+  lanes.push(...nodes)
+  road(nodes,t.f===2&&a.f===2?.073:.059,win?'dcd4c6':'c49a65',.015)
+ }else lane(a.f===4?{x:(a.x+X)/2,z:(a.z+Z)/2}:end,20+i,true)
  if(paths28.length>firstRoute)(t.lanes38??=new Map()).set(a,paths28.at(-1))
  }
  let onPath=(x,z)=>lanes.some(a=>(a.x-x)**2+(a.z-z)**2<.018)||lots.some(a=>(a.x-x)**2+(a.z-z)**2<(a.rad+.09)**2)
@@ -2780,7 +2809,7 @@ function terrain(t,map){
  let id=f===0?'Tour':'Ruines'
  if(!monuments.some(a=>a.id===id))for(let i=0;i<28;i++){
  let ang=i*2.39+.74,x=X+cos(ang)*1.21,z=Z+sin(ang)*1.21,y=H(x,z)
- if(y<.09||y>.31||abs(H(x+.14,z)-H(x-.14,z))>.087||abs(H(x,z+.14)-H(x,z-.14))>.087)continue
+ if(y<.09||y>.31||lanes.some(a=>hypot(a.x-x,a.z-z)<.44)||abs(H(x+.14,z)-H(x-.14,z))>.087||abs(H(x,z+.14)-H(x,z-.14))>.087)continue
  mark(id,x,y-.044,z,.86,ang);lots.push({x,z,rad:.33});break
  }}
  if(river&&adj.some(a=>a?.f===2)&&!monuments.some(a=>a.id==='Hydro')){
@@ -3680,7 +3709,7 @@ function riverRoute(map){
     let size=.43+.65*rnd(i,16+side)
     const rx=x+r*dz/D,rz=z-r*dx/D
     obj((season===3?'Roc-0':'WetRoc-0')+(i%3+1),rx,h-.067,rz,size,i*2.4)
-    if(i%8===3&&season!==3){
+    if(i%8===3){
      const u=rx+.094*side*dz/D,v=rz-.094*side*dx/D,y=groundAt(u,v)?.H(u,v)
      if(y>.035&&abs(y-h)<.14)obj('Fougere',u,y-.017,v,1.15,i)
     }
@@ -3826,7 +3855,7 @@ function draw(){
  if(mode===24||mode===19)for(const t of tileList)if(t.f===5)t.variety36='ble'
  reset33();rows33.length=fleet.length=pollinators.length=hands33.length=birds33.length=0;
  populate();ren.shadowMap.needsUpdate=true;let map=new Map(tileList.map(t=>[key(t.q,t.r),t]));
- map.joints=new Map();connectDistricts(map);farms36(map);shores=outline(map);estuaries35(map);ecology37(map);planSites(map);map.ridges41=ridges41(map);let last=action&&!paused?history.at(-1):null
+ map.joints=new Map();connectDistricts(map);farms36(map);shores=outline(map);estuaries35(map);ecology37(map);planSites(map);linkVillages(map);map.ridges41=ridges41(map);let last=action&&!paused?history.at(-1):null
  for(let t of tileList)if(!last||last[0]!==t.q||last[1]!==t.r)terrain(t,map)
  if(last){
   flush()
@@ -4187,7 +4216,7 @@ function takeSeasonSnapshot(){
  for(let m of world.children)if(m.isInstancedMesh&&seasonalName.test(m.name))
   old.push({name:m.name,geometry:m.geometry,material:m.material,grain:m.instanceColor?.array.slice(),array:m.instanceMatrix.array.slice()})
  finishSeason()
- seasonSource={cuts,cropStates,waterState,leaves,ground,old,...sourceLight}
+ seasonSource={season,cuts,cropStates,waterState,leaves,ground,old,...sourceLight}
 }
 function startSeason(){
  const source=seasonSource;seasonSource=null
@@ -4201,12 +4230,11 @@ function startSeason(){
  }
  // Les couleurs changent sur chaque triangle du sol, sans image figée.
  for(let t of tileList){
-  if(t===drop?.tile)continue
   let b=t.bank,prior=source.ground.get(key(t.q,t.r))
   if(!prior||prior.length!==b.end-b.start)continue
   const attr=b.geo.attributes.color,xyz=b.geo.attributes.position.array
   let target=attr.array.slice(b.start,b.end),delay=new Float32Array(target.length/9)
-  for(let i=0;i<delay.length;i++)delay[i]=frontAt(xyz[b.start+i*9],xyz[b.start+i*9+2])
+  for(let i=0;i<delay.length;i++)delay[i]=max(t===drop?.tile ? .92 : 0,frontAt(xyz[b.start+i*9],xyz[b.start+i*9+2]))
   fade.ground.push({prior,target,attr,start:b.start,delay})
  }
  let known=new Set(),tiles=new Set(drop?.objects||[])
@@ -4322,7 +4350,7 @@ function planGrowth(a,previous){
   let nearRock=tileList.find(v=>v.f===0&&hypot(v.x-t.x,v.z-t.z)<3.5)
   let src=previous||nearRock||tileList.find(v=>v!==t&&v.f===4&&hypot(v.x-t.x,v.z-t.z)<3.5)
   let dx=(next?.x??t.x)-(src?.x??t.x),dz=(next?.z??t.z)-(src?.z??t.z),len=hypot(dx,dz)||1
-  let green=rgb(ground[season][1])
+  let green=rgb(ground[seasonSource?.season??season][1])
   for(let i=b.start;i<b.end;i+=3){
    let x=xyz[i],y=xyz[i+1],z=xyz[i+2]
    if(y>.125||abs(y+.008)<.00001||t.water(x,z)>.14)continue
@@ -4404,6 +4432,9 @@ function beginPose(action,prior){
    let distance=hypot(x-center.x,z-center.z)
    const wave=(x-center.x)*.83+(z-center.z)*.54+.12*sin(x*5+z*2)
    let wait=m.name==='Tablier'?1.17:crop?.64+.69*smooth01((wave+1.65)/3.3):tree?.76+min(1,distance/2)*.34+.16*rnd(i,9):flower?.88+distance*.21:.79+.12*min(2,distance)+.095*rnd(i,9)
+   // Garder les fleurs sous la neige jusqu'au passage du dégel local.
+   if(seasonSource?.season===3&&seasonalName.test(m.name))
+    wait=max(wait,min(1.48,.46+frontAt(x,z)))
    delays.push(wait)
   }
   m.frustumCulled=false;a.growing.push({m,original,delays,crop,tree,flower})
@@ -5622,7 +5653,10 @@ function submitCampaign(){
  if(!ghost||!campaign.allowed(ghost.q,ghost.r))return
  unlockSound();finishPose()
  const g=campaign.game
- if(g.inSeason+1===g.seasonLength&&!paused)takeSeasonSnapshot()
+ if(g.inSeason+1===g.seasonLength&&!paused){
+  takeSeasonSnapshot()
+  seasonSource.placed={q:ghost.q,r:ghost.r}
+ }
  campaign.run.hour=solar
  campaign.place(ghost.q,ghost.r)
  syncCampaign(true)
@@ -5962,7 +5996,7 @@ function routes38(){
    const actor=person38('Trajet du village aux champs',0,0,0,0,'315c81','dfb14a',1.64,.88)
    basket38(actor.torso,0,.007,-.048)
    motion.push(sec=>{
-    const dawn=[6,5,7,8][season],dusk=[20,21,19,17][season]
+    const dawn=rises415[season],dusk=sets415[season]
     const am=smooth01((solar-dawn)/1.95),pm=smooth01((solar-dusk+1.93)/1.95)
     const f=am-pm,d=.19+(route.len-.64)*(1-f),p=route.at(d)
     const step=sin(PI*f),atWork=f>.98,away=solar>dusk||solar<dawn
