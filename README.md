@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.5
+# Cent Saisons 2 · V4.6
 
 **Livre I · Chapitre 1 — Prise en main**
 
@@ -25,6 +25,16 @@ La flèche en haut à gauche revient à la sélection des îles. Le menu **☰ �
 Les chemins de terre relient les bourgs sur les terres praticables et empruntent les ponts existants. Ils évoluent avec les poses. Le tracé visuel ne change pas les règles de points. Lors du changement de saison, la dernière tuile et les rives remodelées changent de couleur avec le reste de l’île.
 
 Près de l’eau, les champs deviennent des jardins irrigués. Les maraîchers y plantent des choux et des bettes au printemps et les récoltent en automne. Des rigoles bordées d’herbe séparent les rangs. Les chemins peuvent traverser ces parcelles.
+
+## Vœux des habitants
+
+Sur chaque île, ouvre **Vœux** pour suivre les trois habitants. Quand tu choisis une case, l’aperçu indique à qui ta pose va faire plaisir. Tu peux changer de case avant de confirmer.
+
+- **Lison** te fait découvrir un voisinage. Sur la première île, pose un champ contre un hameau pour recevoir sa jardinière.
+- **Basile** prépare le marché. Réalise ses trois étapes dans l’ordre, sur trois saisons différentes. Tu peux laisser passer une saison. Une fois la récolte prête, retrouve sa charrette sur la place.
+- **Alba** rêve de réunir les deux hameaux. Après la pose du deuxième hameau et à partir de la huitième tuile, le premier voisin admissible posé contre un hameau décide de la fête. Une prairie, un pâturage ou un verger donnent des guirlandes de fleurs. Une forêt ou une montagne donnent des lampions.
+
+Chaque récompense se visite avec **Voir**, y compris dans tes souvenirs. Les vœux restent facultatifs et les points sont inchangés. Si une demande devient impossible, tu peux terminer l’île normalement. Les parties commencées avant la mise à jour retrouvent leurs vœux à partir des poses enregistrées.
 
 ## Carnet des découvertes
 
@@ -101,6 +111,8 @@ Voir le [carnet de développement](docs/CARNET.md) pour les décisions, les cont
 | --- | --- |
 | `index.html`, `style.css`, `campaign.css` | Menus, plateau et adaptation tactile |
 | `src/campaign/chapter.js` | Accès au chapitre, guide, sauvegardes et reprise |
+| `src/campaign/residents.js`, `wish-panel.js`, `portraits.js` | Règles des vœux, suivi et portraits |
+| `src/village/celebrations.js` | Décors des habitants et points de vue |
 | `src/campaign/interface.js` | Sélection, file de tuiles, objectifs et bilans |
 | `src/game/island.js`, `src/data/campaign.js` | Moteur des tours et définitions originales, y compris les chapitres en réserve |
 | `src/main.js`, `src/village/` | Rendu 3D, interactions, animations, météo et vie du village |
@@ -116,12 +128,14 @@ Le contrôle de progression utilise Node.js 24. Les tests de navigateur utilisen
 ```sh
 node tests/progression.mjs
 node tests/fusions.mjs
+node tests/residents.mjs
 node tests/marine.mjs
 node tests/trails.mjs
 node tests/inlets.mjs
 python3 -m pip install playwright
 python3 -m playwright install chromium
 python3 tests/notebook.py
+WISH_RENDER=1 python3 tests/residents.py
 python3 tests/marine.py
 python3 tests/run.py campaign
 python3 tests/opening.py

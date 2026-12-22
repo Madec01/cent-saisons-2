@@ -17,11 +17,12 @@
  <button id="help" aria-label="Menu de l’île" aria-haspopup="dialog" aria-controls="islandMenu">☰</button>
 </header>
 <nav aria-label="Tour">
- <span id="seasonTitle"></span><span id="pips"></span><span id="reserve"></span>
+ <span class="seasonLine"><span id="seasonTitle"></span><span id="pips"></span></span><span id="reserve"></span>
+ <button id="wishes" aria-haspopup="dialog" aria-controls="residents">Vœux <b>0/3</b></button>
  <button id="discover" aria-haspopup="dialog" aria-controls="notebook"><svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5Q8 2 2 3v13q6-1 10 2 4-3 10-2V3q-6-1-10 2v13"/></svg>Carnet<b hidden></b></button>
 </nav>
 <div hidden><select id="preset" disabled></select><select id="season" disabled><option>Printemps</option><option>Été</option><option>Automne</option><option>Hiver</option></select></div>
-<section><canvas></canvas><div id=label>Préparation du paysage…</div><div id=water></div><button id=clock onclick="document.getElementById('settings').showModal()"></button><button id="dawn415" hidden>☾ Jusqu’à l’aube</button><div id=toolbar><button id=grid>Masquer les cases</button><button id=life33>Vie</button><button id=animals>Faune</button><button id=pause>Pause</button><button id=photo>Photo</button><button id=again hidden>Revoir la pose</button></div></section>
+<section><canvas></canvas><div id=label>Préparation du paysage…</div><div id=water></div><button id=clock onclick="document.getElementById('settings').showModal()"></button><button id="dawn415" hidden>☾ Jusqu’à l’aube</button><div id="wishNews" role="status" hidden></div><div id=toolbar><button id=grid>Masquer les cases</button><button id=life33>Vie</button><button id=animals>Faune</button><button id=pause>Pause</button><button id=photo>Photo</button><button id=again hidden>Revoir la pose</button></div></section>
 
 <footer>
  <div id="advice"><span id="tip"></span><button id="skip">Passer le guide</button></div>
@@ -37,7 +38,7 @@
  <div class="chapter"><strong>Prise en main</strong><span id="total"></span></div>
  <div id="archipelago"></div>
  <div class="utility"><button id="backup">Sauvegardes</button><button id="preferences">Son et image</button><button id="installGame">Installer</button></div>
- <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.5</small></div>
+ <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.6</small></div>
  <div id="updateStatus" role="status"></div>
  <span id="welcome" role="status">Préparation des îles…</span>
  </div>
@@ -59,6 +60,18 @@
   <button id="rotate">↻ Pivoter</button><button id="fit">⌖ Recentrer</button>
   <button id="sites">Bâtiments</button><button id="lighting">Son et image</button>
   <button id="howTo">Aide et objectif</button><button class="primary">Fermer</button>
+ </div>
+</dialog>
+<dialog id="residents" aria-label="Vœux des habitants">
+ <div id="wishesList">
+  <div class="row"><div class="kicker" id="wishIsland"></div><button id="leaveWishes" aria-label="Fermer" autofocus>×</button></div>
+  <h2>Vœux des habitants</h2>
+  <div id="wishCards"></div>
+  <button class="primary" id="closeWishes">Retour à l’île</button>
+ </div>
+ <div id="wishVisit" hidden>
+  <strong id="wishPlace"></strong>
+  <div class="actions"><button id="backWishes">Vœux</button><button class="primary" id="leaveVisit">Retour à l’île</button></div>
  </div>
 </dialog>
 <dialog id="notebook" aria-labelledby="bookTitle">
@@ -100,13 +113,14 @@
 <dialog id="final" aria-labelledby="endName">
  <div class="kicker" id="endTitle"></div><h2 id="endName"></h2>
  <div id="medals"></div><p id="summary"></p>
+ <div id="wishSummary"></div>
  <div id="highlights"></div>
  <p class="story" id="memory"></p>
  <div class="keepsakes"><button id="replayFlight">Revoir le survol</button><button id="saveCard">Carte postale ↓</button></div>
  <div class="actions"><button id="inspectIsland">Voir l’île</button><button id="next" class="primary"></button></div>
 </dialog>
 <dialog id="saves">
- <div class="kicker">Cent Saisons · V4.5</div><h2>Sauvegardes</h2>
+ <div class="kicker">Cent Saisons · V4.6</div><h2>Sauvegardes</h2>
  <p>Chaque pose est sauvegardée dans ce navigateur. La progression reste propre à cet appareil et à cette adresse web.</p>
  <p>Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil. L’import remplace la progression de la campagne après confirmation.</p>
  <input id="loadfile" type="file" accept=".json,application/json" hidden>

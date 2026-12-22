@@ -296,3 +296,70 @@ nav{padding:3px 4px;flex-wrap:nowrap}
 }
 @media(max-width:359px){#discover svg{display:none}nav>*{font-size:11px}nav{gap:4px}}
 @media(max-height:520px){#discover{min-height:26px;padding:2px 6px}#notebook.visiting{padding:7px 12px}#bookSite .actions{margin-top:4px}}
+
+/* Vœux des habitants */
+.seasonLine{display:flex;align-items:center;gap:12px}
+#wishes{display:flex;align-items:center;gap:5px;padding:5px 8px;min-height:33px;color:var(--pine)}
+#wishes b{font-size:11px;background:#d9ecda;padding:2px 5px;border-radius:20px}
+#wishes.promising{background:var(--gold);border-color:#d6a649}
+#wishNews{position:absolute;inset:12px 0 auto;margin:auto;width:max-content;max-width:96%;pointer-events:none;border-radius:18px;background:#fff9eafb;box-shadow:0 3px 20px #163c3844;padding:4px 12px 4px 5px;font:650 13px system-ui}
+#wishNews div,#wishSummary{display:flex;align-items:center;gap:6px}
+#wishSummary{font-size:13px;font-weight:650}
+.wish-portrait{display:block;width:46px;height:46px;margin:0;flex:none}
+#wishNews svg,#wishSummary svg{width:32px;height:32px;margin:0}
+#residents{padding:16px;overscroll-behavior:contain;background:var(--paper);max-height:91dvh}
+#residents h2{font-size:clamp(23px,6.6vw,29px);margin:0 0 12px}
+#leaveWishes{margin-left:auto;font:24px Georgia;width:36px;height:36px;padding:0}
+#closeWishes{width:100%;margin-top:12px;min-height:42px}
+#wishCards{display:grid;gap:10px}
+.wish{padding:11px 13px;border-radius:16px;background:#fffdf6;border:1px solid #e6dabc;font-size:13px;line-height:1.42}
+.wish.fulfilled{background:#f1f8e9;border-color:#bdd4b7}
+.wish strong,#wishPlace{font:600 19px Georgia}
+.wish small{display:block;letter-spacing:normal;font:500 12px/1.35 system-ui;color:#52685f}
+.wish .row small{color:#855513}
+.wish b{margin-left:auto;font-size:12px;white-space:nowrap;background:#f9edcd;border-radius:16px;padding:4px 9px}
+.fulfilled b{background:#d7e9c8;color:var(--pine)}
+.wish p{margin:5px 0 8px;font:italic 15px/1.25 Georgia}
+.wish ol{list-style:none;padding:0;margin:6px 0;display:grid;gap:4px}
+.wish li{display:flex;align-items:center;gap:7px}
+.wish li i{display:block;flex:none;text-align:center;border-radius:100%;width:18px;background:#ecebdd;font:600 11px/18px system-ui}
+.wish li.active{font-weight:650}
+.wish li.active i{background:var(--gold)}
+.wish li.checked i{background:var(--pine);color:white}
+.wish .choices{margin-left:25px;font-size:12px}
+.wish button{margin-top:3px;width:100%;background:#fffef5}
+.wishNote{margin-top:6px;font-size:12px;color:#8f4e1b;font-weight:650}
+#residents.visiting{margin:auto auto max(8px,env(safe-area-inset-bottom));text-align:center;padding:12px}
+#residents.visiting::backdrop{background:transparent}
+#wishVisit .actions{margin-top:8px}
+@media(max-width:540px){
+ nav{gap:7px}
+ #pips{gap:2px}
+ #pips i{width:6px;height:6px}
+ #wishes,#discover{padding:4px 6px;font-size:12px}
+ #wishNews{top:48px}
+}
+@media(max-width:485px){
+ .seasonLine{flex-direction:column;gap:3px}
+ #discover svg{display:none}
+ nav{gap:5px}
+ #wishes,#discover{padding:4px;gap:3px}
+ #residents{padding:12px}
+ .wish{padding:9px 10px}
+}
+@media(max-width:390px){
+ #pips i{width:5px;height:5px}
+ nav{gap:6px}
+ #reserve{max-width:92px;text-align:center}
+}
+@media(max-width:350px){
+ nav{gap:4px}
+ #reserve{max-width:58px}
+ #wishes,#discover{font-size:11px}
+}
+@media(max-height:520px){
+ #wishes{min-height:26px;padding:2px 6px}
+ #residents.visiting{padding:6px 10px}
+ #wishVisit .actions{margin-top:3px}
+ #wishNews{top:6px}
+}

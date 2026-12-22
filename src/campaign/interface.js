@@ -1,3 +1,4 @@
+import {wishPanel} from './wish-panel.js'
 import { chapter } from './chapter.js'
 import { islandThresholds } from '../data/campaign.js'
 const $=id=>document.getElementById(id)
@@ -11,7 +12,8 @@ const advice=[
  'En hiver, les hameaux au bord de la même eau gelée se retrouvent pour une veillée.'
 ]
 
-export function campaignUI(c,{open,home,skip,icons,index,names,seasons}){
+export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit}){
+ const wishes=wishPanel(c,visit)
  const art=(i)=>'<svg viewBox="0 0 46 34" aria-hidden="true">'+icons[i]+'</svg>'
  const present=(id,restart=false)=>{
   if(id>c.limit)return
@@ -80,6 +82,7 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons}){
   if(c.id<chapter.length)present(c.id+1)
  }
  function end(){
+  wishes.summary()
   const {game:g,id,story}=c
   $('endTitle').textContent=id===chapter.length?'Chapitre 1 terminé':label(id)+' terminée'
   $('endName').textContent=story.name
@@ -105,6 +108,7 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons}){
   $('label').textContent=g.board.tiles.size+' / '+g.board.cells+' cases'
   $('advice').hidden=done||!shown
   $('tip').textContent=ghost?'Touche à nouveau la même case pour poser.':t?t[2]:id===1&&g.placements===7&&c.run.guide?'La prairie est close. À toi de choisir les prochaines cases.':g.inSeason===0&&id>1&&!g.placements?story.def.intention:advice[s.index]
+  wishes.hud(ghost)
   $('skip').hidden=!t
   $('reset').hidden=done
   $('tray').replaceChildren()
@@ -128,5 +132,5 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons}){
   }
   $('info').textContent=c.failed||c.blocked?warn:info
  }
- return {hud,end,cards}
+ return {hud,end,cards,progress:wishes.announce,clearNews:wishes.clearNews}
 }

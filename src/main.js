@@ -1,4 +1,5 @@
 import {landmarks} from './landmarks.js'
+import {celebrate} from './village/celebrations.js'
 import {notebook} from './campaign/notebook.js'
 import {voyage,postcard} from './campaign/voyage.js'
 import {marineModels} from './campaign/marine-models.js'
@@ -4073,7 +4074,9 @@ function draw(){
  $('animals').textContent='Faune · '+fauna.length
  $('water').textContent=[...new Set(waterMap.bodies.map(b=>b.inlet43||KIND_LABEL[b.kind]+(b.kind==='river'&&b.exit35?' → mer':'')))].join(' · ')
  
- flush();riverRoute(map);flush();shadowField.needsUpdate=true;light();buildLife();gather33();lanterns();poolActors34();moveLife(0);guides()
+ flush();riverRoute(map);flush();shadowField.needsUpdate=true;light();buildLife();gather33()
+ wishViews=campaign&&!onMap?celebrate({theatre,figure,part,block:block38,stone,tiles:tileList,night,breeze,motion,groundAt,rise:riseAt},campaign.wishes):[]
+ lanterns();poolActors34();moveLife(0);guides()
  beginBanks36(prev36,action)
  if(last){beginPose(action,prev36);moveLife(0)}
  if(seasonSource)startSeason();else {tintCrop36();tintLeaves();thaw.value=season===3?0:1}
@@ -5908,6 +5911,7 @@ cv.onpointercancel=e=>{fingers.delete(e.pointerId);moved=true}
 cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?.89:1.12,true)}
 function resize(){ren.setSize(cv.clientWidth,cv.clientHeight,false);if(tileList){if(tour44){moveTour(0);paint()}else if(onMap)mapView();else fit()}}
 const campaignRoot=$('voyage')
+let wishViews=[]
 let campaign,chapterUI,bookUI,onMap=false,showEnd=false,tour44=null
 const visualTile=t=>t.family==='ruins'?3:t.family==='meadow'&&t.variant===3?11:keys.indexOf(t.family)
 function syncCampaign(placed){
@@ -5928,6 +5932,7 @@ function syncCampaign(placed){
  bookUI.refresh()
  showEnd=placed&&g.ended
  draw()
+ if(placed&&!g.ended)chapterUI.progress()
  if(showEnd&&!drop)finishChapter()
 }
 function recapPlan(){
@@ -6064,6 +6069,7 @@ function sendCard(){
  }
 }
 function clearIsland(){
+ chapterUI.clearNews()
  cancelDawn415()
  showEnd=false;finishPose();finishSeason();seasonSource=null;follow=null;ghost=null
  fauna=[];tracks=[];queued=null;farmAges36.clear();bankMode36=-1
@@ -6097,12 +6103,16 @@ function showMap(){
  preparing=true;draw();preparing=false;resize()
 }
 // L’inspection est réversible. Même une miniature en attente reste sélectionnée.
-function focusSite({q,r},built){
+function focusSite({q,r},built,view){
  const saved={yaw,angle,cx,cy,cz,span}
  const t=cell(q,r,2)
  follow=null;grid.visible=false
  cx=t.x;cz=t.z;cy=.34;angle=built?.47:.79;yaw=.14
  span=max(built?3.2:8.4,(built?3:6)*cv.clientWidth/cv.clientHeight)
+ if(view){
+  cx=view.x;cy=view.y;cz=view.z;yaw=view.yaw;angle=view.pitch
+  span=view.span*max(1,.82*cv.clientWidth/cv.clientHeight)
+ }
  paint()
  return (repaint=true)=>{
   ;({yaw,angle,cx,cy,cz,span}=saved)
@@ -6136,6 +6146,10 @@ if(campaignRoot){
  $('saveCard').onclick=sendCard
  document.addEventListener('keydown',e=>{if(tour44&&e.key==='Escape'){e.preventDefault();endTour()}})
  chapterUI=campaignUI(campaign,{
+  visit(w){
+   finishPose();finishSeason()
+   return focusSite(w.site,true,wishViews.find(v=>v.id===w.id))
+  },
   open:(...args)=>{autoFrame=true;openIsland(...args)},home:showMap,
   skip:()=>{campaign.skip();ghost=null;draw();fit()},
   icons,index:visualTile,names,seasons:Object.fromEntries(SEASONS.map((s,index)=>[s,{name:seasonNames[index],index}]))
