@@ -14,7 +14,7 @@ export const chapter = Array.from({length:CHAPTER_LEN},(_,i)=>{
 })
 const blank=()=>({version:1,plays:{},best:{},stars:{},runs:{},memories:{},seeds:0})
 const steps=[
- [1,0,'Touche deux fois la case dorée pour poser. La prairie doit toucher une terre existante.'],
+ [1,0,'Touche la case dorée pour voir la miniature, puis la même case pour poser, à ton rythme.'],
  [2,0,'Place la forêt entre la roche et la prairie pour profiter des deux voisinages.'],
  [-1,0,'Un champ près du hameau rapporte deux points.'],
  [-1,1,'Le nouveau hameau touche à la fois le champ et le village.'],
@@ -77,6 +77,7 @@ function decode(raw){
    const {game}=rebuild(id,run.moves)
    if(game.score!==run.score||game.ended!==(k==='memories'))throw Error('Partie incompatible')
    out[k][id]={moves:run.moves.map(([q,r])=>[q,r]),score:game.score,guide:!!run.guide}
+   if(Number.isFinite(run.hour)&&run.hour>=0&&run.hour<24)out[k][id].hour=run.hour
   }
   if(Boolean(out.plays[id])!==Boolean(out.memories[id]))throw Error('Souvenir manquant')
   if((out.best[id]||out.stars[id])&&!out.plays[id])throw Error('Record isolé')

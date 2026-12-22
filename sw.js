@@ -1,6 +1,7 @@
 // Liste générée par node tools/offline.mjs
-const version='59288eddbf2e5ec5'
+const version='d0326c38a10714e0'
 const revisions={
+ "assets/audio/sfx/credits.json": "3c7150bb3f0ae4f6cda5fee29f489d94c980f47f18f86c551c64f31d32d351f1",
  "assets/audio/sfx/fauna_arrive.ogg": "54a78a87658ca4088bcb493f2929611945380359f99c7f33930733b9d9cbcada",
  "assets/audio/sfx/fauna_leave.ogg": "9a4021a5881dedfcef553e4aecc642c588170d0d8bad870bc9b35eeec0f01b32",
  "assets/audio/sfx/point_1.ogg": "4987d12b684b1ec610fa21d36a48e8904938ab69308d090d17b9aa65ba5fbd25",
@@ -44,12 +45,13 @@ const revisions={
  "assets/icons/icon-192.png": "3c5b6b18aa76dff3ffe2e6cbf431aa6098e723a9bff45d46ddad7f7e583b8710",
  "assets/icons/icon-512.png": "904702c60123bd90fcb8013fdd3adf08a08699d61647d63b45474fd92dac8fcf",
  "assets/models/models.json": "70110757a08702c5a47a0adc28b0151c64247a096b2a5ce0b8a5d5dbb7df25f1",
- "campaign.css": "3633b4ed5a9336da62592b7631358744f7c1e167fcab56c0f62196d3fa0f6dee",
- "index.html": "a10611b76a70f4d377543b4ef91d8e9e38cf3a11b36c5dfbb23adcd49e366487",
+ "campaign.css": "c3233095329df3106301ca291e92f0e5c311ed7411d8f544de35ac84365cc5c2",
+ "index.html": "73639463ebaee2704b57fddd15fbe00ad9d929c3472682d3a28361deac97b697",
  "manifest.webmanifest": "b20cb00995c7b379deeb0f3b2f566526253c630f6117e70dfbddc8dc632bb824",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
- "src/campaign/chapter.js": "12f027293721fbe3a0aabe5aa0c83d8f31f9ada77565ca74e6891df0f30fbda1",
- "src/campaign/interface.js": "4b5cc4c371c54aa51cdba01057d2faf819285d651a1355f119428040af9b3e78",
+ "src/campaign/chapter.js": "867c637fff0db3cda009465144b03ecb66aa5fc4e927dd1552c0dfe3493ca43f",
+ "src/campaign/interface.js": "93a5299fd2b5386328a58936cf69702a0b9692894a84f37ce7cce1ce1c1dc903",
+ "src/campaign/token.js": "1d7150f2dc0ec9ecf67cb632265dac45f9536b74de46d7c9a86386b3412476dd",
  "src/core/math.js": "a41b6622fd1bc48df80eabedc1f605e8dca2419b2f3e9736e97fb4ff8398d29c",
  "src/data/archetypes.js": "dc82ef9ce930aa6eb2606fd48f4bda28bec9ed43c7d49072696be122c4dd97d5",
  "src/data/archipel.js": "22668c982dd0e4bfda20357879055ea0ca838763129b1498229bf48a055e9ebf",
@@ -81,7 +83,7 @@ const revisions={
  "src/game/water.js": "4887548cfbe1f94f95bbf1be319a22cf199c4d498c9cb55f6b70322fe91f8c8d",
  "src/game/wishes.js": "e90ee65b3dc2f0465725445866cb42bc67eb497c2d96f10e4241d777f494c725",
  "src/install.js": "584a3d40c597515832f9f41400bc8288a8c7ef541a1734adc37d01f42d240f82",
- "src/main.js": "c44136742f0f5307d789771becf6561f530503ac2b0bbf9700f7903a1e15c454",
+ "src/main.js": "66933d65d1a4a9e8e01161095307b55b0bfe8675be7a5b5f90c09206ee80c63f",
  "src/update.js": "ea2b2074cfbc27df54a1ce8229790f2c4d0e203a070176f6f8a8a92e39500e51",
  "src/village/daily.js": "5286be75afd7dbf1d954a3d56aeab16d071ec8f89f9f968e11b1db88abc2fc92",
  "style.css": "a0860ab27d459f05244b3998ff0a2d3f39d037610b353813b1705fa80ad7a673",

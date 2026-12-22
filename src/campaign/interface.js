@@ -103,7 +103,7 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons}){
   $('grid').hidden=done
   $('label').textContent=g.board.tiles.size+' / '+g.board.cells+' cases'
   $('advice').hidden=done||!shown
-  $('tip').textContent=t?t[2]:id===1&&g.placements===7&&c.run.guide?'La prairie est close. À toi de choisir les prochaines cases.':g.inSeason===0&&id>1&&!g.placements?story.def.intention:advice[s.index]
+  $('tip').textContent=ghost?'Touche à nouveau la même case pour poser.':t?t[2]:id===1&&g.placements===7&&c.run.guide?'La prairie est close. À toi de choisir les prochaines cases.':g.inSeason===0&&id>1&&!g.placements?story.def.intention:advice[s.index]
   $('skip').hidden=!t
   $('reset').hidden=done
   $('tray').replaceChildren()

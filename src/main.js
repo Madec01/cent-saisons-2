@@ -1,3 +1,4 @@
+import {makeToken} from './campaign/token.js'
 import { Campaign } from './campaign/chapter.js'
 import { campaignUI } from './campaign/interface.js'
 import * as T from '../vendor/three.module.min.js';
@@ -472,7 +473,14 @@ function updateWeather(dt,dawn){
  cloud.value=weatherNow.cloud;haze.value=weatherNow.haze
  if(t>=1)front=null
 }
-const rises415=[6,5,7,8],sets415=[20,21,19,17]
+const rises415=[6.5,5.5,7,8],sets415=[20,21.5,18.5,17]
+let dayLength=read('dayLength',90)
+if(![45,90,180].includes(dayLength))dayLength=90
+function storeHour(){
+ if(onMap||!campaign?.run||campaign.game.ended||campaign.run.hour===solar)return
+ campaign.run.hour=solar
+ campaign.save()
+}
 let nightMode415=read('nightMode415','manual'),dawn415=null
 function canDawn415(){
  return solar>=sets415[season]+.32||solar<rises415[season]
@@ -495,7 +503,7 @@ function cancelDawn415(){
 function timeOfDay415(dt){
  if(dawn415&&dawn415.season!==season)cancelDawn415()
  if(!dawn415&&autoSun){
-  solar=(solar+dt*.15)%24
+  solar=(solar+dt*24/dayLength)%24
   if(nightMode415==='auto'&&canDawn415()&&!onMap)startDawn415()
  }
  const d=dawn415
@@ -573,10 +581,11 @@ $('dark').onclick=()=>{cancelDawn415();$('hour').value=solar=23;light();paint();
 $('lighting').onclick=()=>$('settings').showModal()
 $('hour').oninput=()=>{cancelDawn415();solar=+$('hour').value;light();paint()}
 for(let id of ['shade','surface','wind','direct','lamps'])$(id).oninput=()=>{controls();light();moveLife(0);paint()}
-$('cycle').onchange=()=>{cancelDawn415();autoSun=$('cycle').checked;save('cycle415',autoSun);if(autoSun){paused=false;pause()}}
+$('cycle').onchange=()=>{cancelDawn415();autoSun=$('cycle').checked;save('cycle42',autoSun);if(autoSun){paused=false;pause()}}
 $('natural').onclick=()=>{
  cancelDawn415()
- $('weather').value='clear';deposits.value.set(0,0,0,0);sheet.intensity=0;solar=9;autoSun=false;$('cycle').checked=false;save('cycle415',false)
+ $('weather').value='clear';deposits.value.set(0,0,0,0);sheet.intensity=0;solar=8;autoSun=!!campaign;$('cycle').checked=autoSun;save('cycle42',autoSun)
+ if(campaign){$('dayLength').value=dayLength=90;save('dayLength',90)}
  if($('nightMode415')){nightMode415='manual';$('nightMode415').value=nightMode415;save('nightMode415',nightMode415)}
  for(const id of ['wind','hour','shade','surface','direct','lamps'])$(id).value=$(id).defaultValue
  controls();light();moveLife(0);paint()
@@ -3100,8 +3109,8 @@ function animate(now){
  if(now-stamp<profile34.interval){if(cameraDirty34)paint();return}
  let dt=min(.085,(now-stamp)*.001);clock+=dt;
  if(autoSun||dawn415||front){
-  timeOfDay415(dt)
-  light(dt)
+  if(!onMap)timeOfDay415(min(.25,(now-stamp)*.001))
+  if(!onMap||front)light(dt)
  }
  climate(dt)
  if(night.value>.7||weatherNow.rain>.7)farmRest+=dt
@@ -3117,12 +3126,19 @@ function pause(){ if(paused&&banks36.length){moveBanks36(true);paint()}mixAt=-1;
 $('pause').onclick=()=>{paused=!paused;pause()}
 requestAnimationFrame(animate)
 Object.assign(sea.material.uniforms,{time:grainTime,detail39,vista39,contactMap:{value:shadowField}})
+// Même palette linéaire pour la rivière et sa chute.
+const freshWater42=`
+ vec3 freshWater(float depth,float silt){
+   vec3 shallow=mix(vec3(.146,.427,.349),vec3(.212,.314,.129),silt);
+   vec3 abyss=mix(vec3(.012,.188,.207),vec3(.031,.135,.098),silt);
+   return mix(shallow,abyss,depth);
+ }`
 solid.onBeforeCompile=shader=>{
  Object.assign(shader.uniforms,{nightMix:night,lampMix:lamps,sunPower:direct,cloudMix:cloud,mistMix:haze,lightField:{value:lanternMap}})
  shader.uniforms.ice415=thaw;shader.uniforms.deposits=deposits;shader.uniforms.arrival=construction;shader.uniforms.streamPulse=streamPulse;shader.uniforms.seconds=grainTime;shader.uniforms.dusk=blush;shader.uniforms.warmTint=tint
  shader.uniforms.town310={value:town310};shader.uniforms.vista39=vista39;shader.uniforms.detail39=detail39;shader.uniforms.contactMap={value:shadowField};shader.uniforms.occlusion=contactPower;shader.uniforms.matter=texturePower
  shader.vertexShader='varying vec2 id39;varying float groundFace;varying vec3 world29;varying float houseSeed;uniform float seconds;varying vec3 site;\n'+shader.vertexShader.replace('#include <project_vertex>', 'site=transformed;id39=uv;\n#ifdef USE_INSTANCING\ngroundFace=0.;world29=(instanceMatrix*vec4(transformed,1.)).xyz;houseSeed=(distance(color.rgb,vec3(.930,.445,.084))<.009||distance(color.rgb,vec3(.888,.451,.125))<.009||distance(color.rgb,vec3(.847,.402,.098))<.009)?fract(sin(dot(instanceMatrix[3].xz,vec2(23.,17.)))*1983.):-1.;\n#else\ngroundFace=1.;world29=transformed;houseSeed=-1.;\n#endif\n#include <project_vertex>')
- shader.fragmentShader=cloudCode+'uniform float ice415;uniform vec4 deposits;varying vec2 id39;varying float groundFace;uniform sampler2D lightField;varying vec3 world29;varying float houseSeed;uniform vec3 streamPulse,arrival;uniform float dusk;uniform vec3 warmTint;uniform sampler2D contactMap;uniform sampler2D town310;uniform float matter;uniform float occlusion;uniform float seconds;varying vec3 site;\n'+shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+ shader.fragmentShader=cloudCode+freshWater42+'uniform float ice415;uniform vec4 deposits;varying vec2 id39;varying float groundFace;uniform sampler2D lightField;varying vec3 world29;varying float houseSeed;uniform vec3 streamPulse,arrival;uniform float dusk;uniform vec3 warmTint;uniform sampler2D contactMap;uniform sampler2D town310;uniform float matter;uniform float occlusion;uniform float seconds;varying vec3 site;\n'+shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
  if(groundFace>.5&&id39.x<-.5){
    vec2 q=site.xz;
    float silt=clamp(-1.-id39.x,0.,1.);
@@ -3132,9 +3148,7 @@ solid.onBeforeCompile=shader=>{
    vec4 surf=texture2D(detail39,q*vec2(.34,.75)+.09*drift.rg+seconds*vec2(-.011,.008));
    float patch415=(drift.r-.5)*.49+(surf.g-.5)*.16;
    float depth=smoothstep(.03,1.09,deep+.08*sin(q.x*1.7+q.y*2.6)+patch415);
-   vec3 shallow=mix(vec3(.146,.427,.349),vec3(.212,.314,.129),silt);
-   vec3 abyss=mix(vec3(.012,.188,.207),vec3(.031,.135,.098),silt);
-   vec3 pool=mix(shallow,abyss,depth);
+   vec3 pool=freshWater(depth,silt);
    vec2 dir=normalize(cameraPosition.xz-q+.0001);
    vec2 uv=(q+.074*(surf.rg-.5)+.11*(drift.rg-.5)-dir*.29)/32.+.5;
    float occlusion415=texture2D(contactMap,uv).r;
@@ -3576,38 +3590,21 @@ function fit(){
  }
  paint()
 }
-// Le survol reste dans la grille. Aucun objet du monde ni de la faune ne change.
-function preview41(t){
- const color=new T.Color([0xb4bdc4,0x68b886,0xe5b67b,0xc0df77,0x64d1ec,0xf4cb57,0xa7c671][choice]??0xbce294)
- const verts=[],colors=[]
- function surface(a,b,c,light){
-  for(const p of [a,b,c]){
-   verts.push(...p);colors.push(color.r*light,color.g*light,color.b*light)
-  }
- }
- const radius=1.89,high=[1.05,.34,.19,.09,-.09,.12,.58][choice]??.11
- const top=[t.x-.2,.19+high,t.z+.06]
- function point(i,r,h){
-  const angle=PI/6+i*PI/3
-  return [t.x+r*cos(angle),h,t.z+r*sin(angle)]
- }
- for(let i=0;i<6;i++){
-  const a=point(i,radius,.16),b=point(i+1,radius,.16)
-  const c=point(i,1,.18+high*.37),d=point(i+1,1,.18+high*.37)
-  surface(a,b,c,.88);surface(c,b,d,.88)
-  surface(c,d,top,1+.32*sin(PI*i/3))
- }
- const mesh=new T.Mesh(geometry(verts,colors),new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.61,depthWrite:false,side:T.DoubleSide}))
- mesh.renderOrder=1;grid.add(mesh)
+// Une seule miniature figure dans la grille, sans reconstruire le paysage.
+function preview42(t){
+ const mesh=makeToken(choice===11?'pasture':keys[choice])
+ mesh.position.set(t.x,0,t.z)
+ mesh.userData=t
+ grid.add(mesh);targets.push(mesh)
  for(const edge of campaign.game.preview(t.q,t.r).edges){
   const other=atCell(edge),angle=Math.atan2(other.z-t.z,other.x-t.x)
   const mark=new T.Mesh(new T.BoxGeometry(.083,.048,1.51),new T.MeshBasicMaterial({color:edge.pts>0?0x75ffb2:0xff7666}))
-  mark.position.set(t.x+1.57*cos(angle),.21,t.z+1.57*sin(angle))
+  mark.position.set(t.x+1.57*cos(angle),.257,t.z+1.57*sin(angle))
   mark.rotation.y=-angle;grid.add(mark)
  }
 }
 function refreshPreview(){
- if(campaign&&!fullPreview){guides();ui();paint()}
+ if(campaign){guides();ui();paint()}
  else draw()
 }
 function guides(){
@@ -3619,7 +3616,8 @@ function guides(){
  let t=cell(q,r,0),active=ghost&&ghost.q===q&&ghost.r===r;
  let g=new T.CircleGeometry(1.91,6,PI/6),m=new T.MeshBasicMaterial({transparent:true,opacity:active?.001:guided?.74:.19,color:guided?0xffcf54:0xffffff,side:T.DoubleSide});
  let o=new T.Mesh(g,m);o.rotation.x=-PI/2;o.position.set(t.x,-.029,t.z);o.userData=t;grid.add(o);targets.push(o)
- if(active&&campaign&&!fullPreview)preview41(t)
+ if(active&&campaign)preview42(t)
+ if(active&&campaign)continue
  if(guided&&!active){
   const ring=new T.Mesh(new T.RingGeometry(.39,.46,32),new T.MeshBasicMaterial({color:0xfff9d1,transparent:true,opacity:.96}))
   ring.rotation.x=-PI/2;ring.position.set(t.x,.015,t.z);grid.add(ring)
@@ -3634,6 +3632,17 @@ function guides(){
 const rapids=new T.Group(),thaw={value:1}
 scene.add(rapids)
 function groundAt(x,z){return tileList.find(t=>margin(x-t.x,z-t.z)>=-.00001)}
+// Couleur humide et mousse sur la face haute des galets au bord des rapides.
+for(const id of ['Roc-01','Roc-02','Roc-03']){
+ const g=lib[id].clone(),{color,normal,position}=g.attributes
+ for(let i=0;i<color.count;i++){
+  const moss=normal.getY(i)>.57&&noise(position.getX(i)*13,position.getZ(i)*13)>.04
+  const c=new T.Color().fromBufferAttribute(color,i).multiplyScalar(.59)
+  if(moss)c.lerp(rgb('597237'),.75)
+  color.setXYZ(i,c.r,c.g,c.b)
+ }
+ lib['Wet'+id]=g
+}
 function riverRoute(map){
  clear(rapids)
  for(const body of waterMap.bodies){
@@ -3669,7 +3678,12 @@ function riverRoute(map){
    if(i>2&&i%2===1)for(let side of [-1,1]){
     let r=(.19+.062*rnd(i,side))*side
     let size=.43+.65*rnd(i,16+side)
-    obj('Roc-0'+(i%3+1),x+r*dz/D,h-.067,z-r*dx/D,size,i*2.4)
+    const rx=x+r*dz/D,rz=z-r*dx/D
+    obj((season===3?'Roc-0':'WetRoc-0')+(i%3+1),rx,h-.067,rz,size,i*2.4)
+    if(i%8===3&&season!==3){
+     const u=rx+.094*side*dz/D,v=rz-.094*side*dx/D,y=groundAt(u,v)?.H(u,v)
+     if(y>.035&&abs(y-h)<.14)obj('Fougere',u,y-.017,v,1.15,i)
+    }
    }
    descent.push([x,h,z,.112+.055*(1-f)+.017*sin(f*16),smooth01(f*7)])
    if(h>(m.f===6?.37:.89)&&i>17)break
@@ -3695,38 +3709,56 @@ function riverRoute(map){
    }
   }
   if(season===2)body.drift415=path.filter(v=>!v.fall&&v.y>-.011)
-  let P=[],uv=[],indices=[]
+  let P=[],uv=[],indices=[],flowTime=0
   for(let [i,a] of path.entries()){
    let prev=path[max(0,i-1)],next=path[min(path.length-1,i+1)]
    let vx=next.x-prev.x,vz=next.z-prev.z,k=a.r/max(.01,hypot(vx,vz))
+   const segment=a.len-prev.len,grade=max(0,(prev.y-a.y)/max(.001,segment))
+   flowTime+=segment/(.48+.38*a.fall+1.6*grade)
    for(let side of [-1,1]){
-    P.push(a.x+vz*k*side,a.y,a.z-vx*k*side)
-    uv.push(side,a.len,a.fall)
+    const width=k*side*(1+a.fall*(.12*sin(a.len*14+side*2)+.066*cos(a.len*8)))
+    P.push(a.x+vz*width,a.y,a.z-vx*width)
+    uv.push(side,a.len,a.fall,flowTime)
    }
    let n=i*2
    if(i)indices.push(n-2,n-1,n,n-1,n+1,n)
   }
   const geom=new T.BufferGeometry()
   geom.setAttribute('position',new T.Float32BufferAttribute(P,3))
-  geom.setAttribute('flow',new T.Float32BufferAttribute(uv,3));geom.setIndex(indices)
+  geom.setAttribute('flow',new T.Float32BufferAttribute(uv,4));geom.setIndex(indices)
   const material=new T.ShaderMaterial({transparent:true,side:T.DoubleSide,depthWrite:false,
-   uniforms:{sec:grainTime,day:night,melt:thaw,pool:{value:pool},reach35:{value:path.at(-1).len},growth:construction},
-   vertexShader:`attribute vec3 flow;varying vec3 stream;varying vec2 location;
+   uniforms:{sec:grainTime,day:night,melt:thaw,detail39,dusk:blush,warmTint:tint,cloudMix:cloud,pool:{value:pool},reach35:{value:path.at(-1).len},growth:construction},
+   vertexShader:`attribute vec4 flow;varying vec4 stream;varying vec2 location;
     void main(){location=position.xz;stream=flow;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-   fragmentShader:`varying vec3 stream;varying vec2 location;uniform float sec,day,melt,pool,reach35;uniform vec3 growth;
+   fragmentShader:freshWater42+`
+    varying vec4 stream;varying vec2 location;
+    uniform sampler2D detail39;
+    uniform float sec,day,melt,pool,reach35,dusk,cloudMix;uniform vec3 growth,warmTint;
     void main(){
      float x=stream.x,d=stream.y,f=stream.z;
-     float lane=x+.13*sin(d*6.+x*2.);
-     float rush=d*15.-sec*8.6+1.8*sin(9.*lane+d*2.)+.81*sin(d*11.+lane*18.-sec*4.);
-     float foam=smoothstep(.66,1.,sin(rush)*.68+.37*sin(2.4*rush+lane*28.));
-     float ripples=smoothstep(.49,1.,cos(lane*27.+.9*sin(rush*.64))*sin(rush*.48));
-     float white=exp(-19.*(d-pool)*(d-pool))*(.53+.27*sin(6.*rush));
-     float opacity=mix(.009+.126*foam+.068*ripples+white,.87,f);
-     vec3 tone=mix(vec3(.12,.52,.62),vec3(.94,1.,1.),clamp(.19+foam+ripples+.26*cos(lane*16.+sin(rush)+sin(d*16.))+white,0.,1.));
+     // Deux échelles de remous entraînées par le courant, plus rapides sur les pentes.
+     float run=stream.w-sec;
+     vec4 swash=texture2D(detail39,vec2(.18*x,.31*run)+.033*location);
+     vec4 mist=texture2D(detail39,vec2(.33*x,.54*run)+.21*swash.rg+.09*location);
+     float lane=x+.23*(swash.r-.5)+.095*(mist.g-.5);
+     float eddy=.57*swash.r+.43*mist.g;
+     float impact=exp(-19.*(d-pool)*(d-pool));
+     float curl=sin(19.*run+6.*mist.r+3.1*lane+sin(7.*lane+8.*d));
+     float crest=smoothstep(.42,.82,swash.g+.19*curl)*smoothstep(.41,.69,mist.b);
+     float foam=smoothstep(.54,.79,eddy+.14*impact)*(.34+.66*mist.b)+.66*crest*f;
+     float glint=smoothstep(.68,.95,mist.r)*(.23+.77*swash.g);
+     vec3 tone=freshWater(.37+.39*(swash.g-.5),0.);
+     tone*=.84+.55*(eddy-.5)+.095*curl*f;
+     tone=mix(tone,warmTint,dusk*.16);
+     tone=mix(tone,vec3(.78,.89,.83),min(.91,foam*(.54+.64*impact)+.29*glint+.12*impact));
+     tone*=1.-.33*cloudMix;
+     tone=mix(tone,vec3(.004,.016,.034)+tone*vec3(.047,.094,.145),day);
+     float opacity=mix(.105*foam+.041*glint+impact*(.12+.53*foam),.69+.21*foam,f);
      vec2 offset=abs(location-growth.xy);
      float placed=smoothstep(1.65,1.8,max(offset.x,offset.x*.5+offset.y*.866));
      float alpha=opacity*(1.-smoothstep(.76,1.,abs(lane)))*smoothstep(0.,.16,d)*smoothstep(0.,.75,reach35-d);
-     gl_FragColor=vec4(mix(tone,vec3(.027,.073,.135)+vec3(.065,.092,.125)*(.21+foam+ripples+.58*white),day),alpha*melt*max(placed,smoothstep(.55,1.2,growth.z)));
+     gl_FragColor=vec4(tone,alpha*melt*max(placed,smoothstep(.55,1.2,growth.z)));
+     #include <colorspace_fragment>
     }`})
   rapids.add(new T.Mesh(geom,material))
  }
@@ -3789,7 +3821,7 @@ function draw(){
  resetPlan310();ink.fillStyle='#fff';ink.fillRect(0,0,1536,1536);clear(world);season=$('season').selectedIndex;
 
  tileList=[...board.tiles.values()].map(t=>({...cell(t.q,t.r,visualTile(t)),ruin:t.family==='ruins'}));
- if(ghost&&(!campaign||fullPreview))tileList.push(cell(ghost.q,ghost.r,choice));
+ if(ghost&&!campaign)tileList.push(cell(ghost.q,ghost.r,choice));
  for(const [q,r,f,v] of presets[mode]||[])if(v&&f===5)tileList.find(t=>t.q===q&&t.r===r).variety36=v
  if(mode===24||mode===19)for(const t of tileList)if(t.f===5)t.variety36='ble'
  reset33();rows33.length=fleet.length=pollinators.length=hands33.length=birds33.length=0;
@@ -3969,7 +4001,8 @@ document.addEventListener('pointerdown',unlock31)
 document.addEventListener('keydown',unlock31)
 document.addEventListener('click',()=>{if(!hasGesture||audioCtx?.state==='suspended')unlock31()})
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden){for(let {el} of air31.values())el.pause();for(let src of sources)src.stop()}
+ stamp=performance.now()
+ if(document.hidden){storeHour();for(let {el} of air31.values())el.pause();for(let src of sources)src.stop()}
  else{mixAt=-1;mix31()}
 })
 // Courtes fenêtres espacées, légèrement différentes à chaque passage.
@@ -4343,6 +4376,10 @@ function beginPose(action,prior){
  const a=drop={start:clock,tile,center,wet,objects:meshes,extras:action.extras,
   display:score-result.total-extra,items:[],sounds:[],flights:[],growing:[],duration:2.08,
   ground:[],spawned:[],wave:[],paid:0,impact:false}
+ if(action.piece){
+  a.piece=action.piece;delete action.piece
+  scene.add(a.piece)
+ }
  planGrowth(a,prior)
  function item(kind,position,start,life,props={}){
   a.items.push({kind,...position,start,life,...props});a.duration=max(a.duration,start+life)
@@ -4465,8 +4502,13 @@ function restorePose(a){
  for(let m of a.extras)m.visible=true
  streamPulse.value.z=0;construction.value.z=4;ren.shadowMap.needsUpdate=true
 }
+function removePiece(a){
+ if(!a.piece)return
+ scene.remove(a.piece);a.piece.geometry.dispose();a.piece.material.dispose();a.piece=null
+}
 function finishPose(){
  if(!drop)return
+ removePiece(drop)
  world.remove(drop.rim);drop.rim.geometry.dispose();restorePose(drop);drop=null;moveLife(0);showScore()
  overlay.hidden=true
  paintFX.resetTransform();paintFX.clearRect(0,0,overlay.width,overlay.height)
@@ -4478,7 +4520,12 @@ function tickPose(){
  if(t<1.98){
   moveGround(a,t)
   const fall=min(1,t/.225),u=max(0,t-.225)
-  const lift=.86*(1-fall*fall)+.088*abs(sin(u*20))*Math.exp(-u*9)
+  if(a.piece){
+   a.piece.position.y=.12*sin(PI*fall)-.32*smooth01((t-.14)/.28)
+   a.piece.scale.y=1-.999*smooth01((t-.12)/.28)
+   if(t>=.42)removePiece(a)
+  }
+  const lift=campaign?-.48*(1-smooth01((t-.12)/.38))+.024*sin(u*13)*Math.exp(-u*6):.86*(1-fall*fall)+.088*abs(sin(u*20))*Math.exp(-u*9)
   a.rim.visible=lift>.002;a.rim.position.y=lift
   for(let m of a.objects)m.position.y=lift
   for(let {m,original,delays,crop,tree,flower} of a.growing){
@@ -5128,19 +5175,19 @@ function leafStorm33(){
 }
 // Gouttes balistiques et fines particules en suspension au pied des chutes.
 function spray33(p){
- let splash=batch33(stone,froth,64),cloudlet=batch33(plumeGeo,mist33,16)
+ let splash=batch33(stone,froth,32),cloudlet=batch33(plumeGeo,mist33,6)
  feature('Au pied de la cascade',{position:new T.Vector3(p.x,p.y+.39,p.z-.41)},4.12,-.16)
  motion.push(sec=>{
   let strength=thaw.value*riseAt(p.x,p.z,.8)*(1-night.value*.76)
-  splash.count=Math.ceil(64*profile34.particles)
+  splash.count=Math.ceil(32*profile34.particles)
   for(let j=0;j<splash.count;j++){
-   let a=(sec*(1.12+rnd(j,9))+rnd(j,2))%1,d=.04+a*.29*rnd(j,83),k=.015*sin(a*PI)*strength
+   let a=(sec*(1.12+rnd(j,9))+rnd(j,2))%1,d=.04+a*.29*rnd(j,83),k=.010*sin(a*PI)*strength
    stamp33(splash,j,p.x+d*cos(j*2.4),p.y+.031+a*(1-a)*(.44+.49*rnd(j,5)),p.z+d*sin(j*2.4),k,k*1.32,k)
   }
-  cloudlet.count=Math.ceil(16*profile34.particles)
+  cloudlet.count=Math.ceil(6*profile34.particles)
   for(let j=0;j<cloudlet.count;j++){
-   let a=(sec*.62+j/cloudlet.count)%1,w=.22+.47*a
-   stamp33(cloudlet,j,p.x+.118*cos(j)+a*.28*breeze.value,p.y+.06+.34*a,p.z+.105*sin(j),w,strength*.21*sin(PI*a),1)
+   let a=(sec*.62+j/cloudlet.count)%1,w=.17+.22*a
+   stamp33(cloudlet,j,p.x+.118*cos(j)+a*.16*breeze.value,p.y+.035+.21*a,p.z+.105*sin(j),w,strength*.068*sin(PI*a),1)
   }
   splash.instanceMatrix.needsUpdate=cloudlet.instanceMatrix.needsUpdate=true
  })
@@ -5265,7 +5312,7 @@ function journal38(active){
  $('activity38').setAttribute('aria-pressed',String(active))
  $('land38').setAttribute('aria-pressed',String(!active))
  $('rest38').hidden=!active||!(nightOff||rainOff||paused)
- $('rest38').textContent=nightOff?'Les travailleurs sont rentrés. Choisis une heure de jour dans le menu ☀.':rainOff?'Les travaux reprendront après la pluie.':'Le jeu est en pause. Touche Animer pour reprendre.'
+ $('rest38').textContent=nightOff?'Les travailleurs sont rentrés. Règle l’heure dans « Son et image ».':rainOff?'Les travaux reprendront après la pluie.':'Le jeu est en pause. Touche Animer pour reprendre.'
  for(const v of [...views].sort((a,b)=>(b.role38||0)-(a.role38||0))){
   if(Boolean(v.role38)!==active)continue
   const w=v.role38===2?hands33.find(h=>h.root===v.target):null
@@ -5283,7 +5330,7 @@ function journal38(active){
   }
   box.append(b)
  }
- if(!box.children.length)box.textContent=active?'Aucune activité visible pour le moment. Essaie la scène Un jour au bourg en été.':'Ajoute un champ, des arbres ou un village pour observer la vie de l’île.'
+ if(!box.children.length)box.textContent=active?'Aucune activité visible pour le moment. Observe les cultures et le village en journée.':'Ajoute un champ, des arbres ou un village pour observer la vie de l’île.'
  $('journal33').scrollTop=0
 }
 $('activity38').onclick=()=>journal38(true)
@@ -5465,38 +5512,51 @@ $('grid').onclick=()=>{if(!campaign&&!shown&&span<6)fit();shown=!shown;grid.visi
 $('photo').onclick=()=>{grid.visible=false;paint();let a=document.createElement('a');a.download='Cent-Saisons-'+SEASONS[season]+'.png';a.href=cv.toDataURL();a.click();grid.visible=shown;paint()};
 function zoom(k,queue=false){autoFrame=false;span=min(65,max(1.15,span*k));if(queue)cameraDirty34=true;else paint()}
 $('plus').onclick=()=>zoom(.79);$('minus').onclick=()=>zoom(1.26);
-let lastTap=null,fullPreview=read('preview41',false)
-function tap(x,y,time=performance.now(),kind='mouse'){
- const previous=lastTap;lastTap=null
- if(!shown)return;let r=cv.getBoundingClientRect();
- ray.setFromCamera(new T.Vector2((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2),camera);
- let hit=ray.intersectObjects(targets,false)[0];if(!hit){if(ghost){ghost=null;refreshPreview()}return}
+function tap(x,y){
+ if(!shown||onMap)return
+ if(cameraDirty34)paint()
+ const r=cv.getBoundingClientRect()
+ ray.setFromCamera(new T.Vector2((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2),camera)
+ const hit=ray.intersectObjects(targets,false)[0]
+ if(!hit){if(ghost){ghost=null;refreshPreview()}return}
  const t=hit.object.userData,same=ghost&&ghost.q===t.q&&ghost.r===t.r
- if(campaign&&same&&previous&&previous.kind===kind&&previous.t===ghost&&
-    time>=previous.time&&time-previous.time<=460&&hypot(x-previous.x,y-previous.y)<(kind==='touch'?34:16)){
-  submitCampaign();return
- }
- ghost=same&&!campaign?null:t
- if(ghost)lastTap={x,y,time,kind,t}
+ if(campaign&&same){submitCampaign();return}
+ ghost=same?null:t
  refreshPreview()
 }
-let fingers=new Map(),moved=false,origin;
-cv.onpointerdown=e=>{follow=null;cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,e);moved=fingers.size>1;if(moved)lastTap=null;origin=e};
-const distance=([a,b])=>hypot(a.clientX-b.clientX,a.clientY-b.clientY);
-cv.onpointermove=e=>{let old=fingers.get(e.pointerId);if(!old)return;
- let prev=[...fingers.values()];fingers.set(e.pointerId,e);
- if(fingers.size>1){let l=distance([...fingers.values()]);if(l>5)zoom(distance(prev)/l,true);return}
- if(hypot(e.clientX-origin.clientX,e.clientY-origin.clientY)>7)moved=true;if(!moved)return;lastTap=null;autoFrame=false;
- let k=span/cv.clientWidth,x=(old.clientX-e.clientX)*k,z=(old.clientY-e.clientY)*k/sin(angle);
- cx+=x*cos(yaw)+z*sin(yaw);cz+=-x*sin(yaw)+z*cos(yaw);cameraDirty34=true};
+let fingers=new Map(),moved=false,origin
+cv.onpointerdown=e=>{
+ follow=null;cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,e)
+ moved=fingers.size>1;origin=e
+}
+const distance=([a,b])=>hypot(a.clientX-b.clientX,a.clientY-b.clientY)
+const bearing=([a,b])=>Math.atan2(b.clientY-a.clientY,b.clientX-a.clientX)
+cv.onpointermove=e=>{
+ const old=fingers.get(e.pointerId)
+ if(!old)return
+ const prev=[...fingers.values()]
+ fingers.set(e.pointerId,e)
+ if(fingers.size>1){
+  const next=[...fingers.values()],l=distance(next)
+  if(l>12&&distance(prev)>12){
+   yaw+=bearing(next)-bearing(prev)
+   zoom(distance(prev)/l,true)
+  }
+  return
+ }
+ if(hypot(e.clientX-origin.clientX,e.clientY-origin.clientY)>7)moved=true
+ if(!moved)return
+ autoFrame=false
+ const k=span/cv.clientWidth,x=(old.clientX-e.clientX)*k,z=(old.clientY-e.clientY)*k/sin(angle)
+ cx+=x*cos(yaw)+z*sin(yaw);cz+=-x*sin(yaw)+z*cos(yaw);cameraDirty34=true
+}
 cv.onpointerup=e=>{
  if(!fingers.delete(e.pointerId))return
- if(!moved&&!fingers.size&&e.button===0&&distance([origin,e])<=7&&e.timeStamp-origin.timeStamp<600)
-  tap(e.clientX,e.clientY,e.timeStamp,e.pointerType)
- else lastTap=null
-};
-cv.onpointercancel=e=>{fingers.delete(e.pointerId);lastTap=null;moved=true};
-cv.onwheel=e=>{lastTap=null;e.preventDefault();zoom(e.deltaY<0?.89:1.12,true)};
+ if(!moved&&!fingers.size&&e.button===0&&distance([origin,e])<=7)
+  tap(e.clientX,e.clientY)
+}
+cv.onpointercancel=e=>{fingers.delete(e.pointerId);moved=true}
+cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?.89:1.12,true)}
 function resize(){ren.setSize(cv.clientWidth,cv.clientHeight,false);if(tileList){if(onMap)mapView();else fit()}}
 const campaignRoot=$('voyage')
 let campaign,chapterUI,onMap=false,showEnd=false
@@ -5510,8 +5570,12 @@ function syncCampaign(placed){
  lastTurn=ledger.length?{...ledger.at(-1)}:null
  history=ledger.map(t=>[t.q,t.r,t.f,t.s])
  $('season').selectedIndex=SEASONS.indexOf(g.season)
- ghost=null;lastTap=null;shown=!g.ended
+ ghost=null;shown=!g.ended
  queued=placed&&!paused?lastTurn:null
+ if(queued){
+  const piece=grid.getObjectByName('Miniature')
+  if(piece){grid.remove(piece);queued.piece=piece}
+ }
  showEnd=placed&&g.ended
  draw()
  if(showEnd&&!drop)finishChapter()
@@ -5527,7 +5591,10 @@ function clearIsland(){
 }
 function openIsland(id,options){
  if(!campaign.open(id,options))return
- clearIsland();onMap=false;document.body.classList.remove('atlas')
+ clearIsland()
+ $('hour').value=solar=campaign.run.hour??8
+ stamp=performance.now()
+ onMap=false;document.body.classList.remove('atlas')
  $('voyage').hidden=true
  unlockSound();preparing=true;mode=-1;angle=.84;yaw=0
  syncCampaign(false);preparing=false;resize()
@@ -5539,7 +5606,8 @@ function mapView(){
  paint()
 }
 function showMap(){
- clearIsland();onMap=true;mode=42
+ storeHour()
+ clearIsland();onMap=true;solar=9;mode=42
  $('voyage').hidden=false;document.body.classList.add('atlas')
  $('season').selectedIndex=1
  chapterUI.cards()
@@ -5555,6 +5623,7 @@ function submitCampaign(){
  unlockSound();finishPose()
  const g=campaign.game
  if(g.inSeason+1===g.seasonLength&&!paused)takeSeasonSnapshot()
+ campaign.run.hour=solar
  campaign.place(ghost.q,ghost.r)
  syncCampaign(true)
  if(paused)playSound('tile_place_1',.44)
@@ -5570,31 +5639,44 @@ if(campaignRoot){
   icons,index:visualTile,names,seasons:Object.fromEntries(SEASONS.map((s,index)=>[s,{name:seasonNames[index],index}]))
  })
  $('place').onclick=submitCampaign
- $('cycle').checked=autoSun=read('cycle415',false)
+ $('cycle').checked=autoSun=read('cycle42',true)
+ $('dayLength').value=dayLength
+ $('dayLength').onchange=e=>{
+  dayLength=+e.target.value;save('dayLength',dayLength)
+  $('cycle').checked=true;$('cycle').onchange()
+ }
+ window.addEventListener('pagehide',storeHour)
  $('nightMode415').value=nightMode415
  $('nightMode415').onchange=e=>{
   cancelDawn415()
   nightMode415=e.target.value;save('nightMode415',nightMode415)
   if(nightMode415==='auto'){
-   autoSun=true;$('cycle').checked=true;save('cycle415',true)
-   if(!paused&&canDawn415()&&!onMap)startDawn415()
+   autoSun=true;$('cycle').checked=true;save('cycle42',true)
+   if(paused){paused=false;pause()}
+   if(canDawn415()&&!onMap)startDawn415()
   }
   refreshClock()
  }
  $('dawn415').onclick=()=>{
   if(dawn415){
-   if(nightMode415==='auto'){autoSun=false;$('cycle').checked=false;save('cycle415',false)}
+   if(nightMode415==='auto'){autoSun=false;$('cycle').checked=false;save('cycle42',false)}
    cancelDawn415();refreshClock()
   }
   else startDawn415()
  }
- $('undo').onclick=()=>{lastTap=null;ghost=null;refreshPreview()}
- $('fullPreview').checked=fullPreview
- $('fullPreview').onchange=e=>{
-  fullPreview=e.target.checked;save('preview41',fullPreview);lastTap=null
-  if(ghost)draw()
+ $('undo').onclick=()=>{ghost=null;refreshPreview()}
+ const menu=$('islandMenu')
+ $('help').onclick=()=>menu.showModal()
+ menu.addEventListener('click',e=>{if(e.target.closest('button'))menu.close()},true)
+ $('howTo').onclick=()=>$('guide').showModal()
+ let dimTimer
+ function wake(){
+  document.body.classList.remove('quiet')
+  clearTimeout(dimTimer)
+  if(!onMap)dimTimer=setTimeout(()=>document.body.classList.add('quiet'),5500)
  }
- $('help').onclick=()=>$('guide').showModal()
+ for(const event of ['pointerdown','pointermove','keydown','wheel','click'])
+  document.addEventListener(event,wake,{passive:true})
  $('fit').onclick=()=>{autoFrame=true;fit()}
  $('season').onchange=$('preset').onchange=null
  configure34();window.onresize=resize;showMap();pause()

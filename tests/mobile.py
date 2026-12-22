@@ -53,7 +53,12 @@ with sync_playwright() as p:
  checkSize('debut')
  button('#begin')
  checkSize('tour')
- button('#clock')
+ assert t.is_hidden('#plus') and t.is_hidden('#sites')
+ button('#help')
+ assert t.is_visible('#plus')
+ button('#lighting')
+ assert t.is_hidden('#plus') and t.is_visible('#settings')
+ assert t.is_checked('#cycle') and t.input_value('#dayLength')=='90'
  button('#dark')
  assert t.is_visible('#dawn415')
  checkSize('nuit415')
@@ -64,7 +69,7 @@ with sync_playwright() as p:
  t.eval_on_selector('#nightMode415', '''el=>{el.value='auto';el.onchange({target:el})}''')
  assert t.is_checked('#cycle')
  button('#natural')
- assert not t.is_checked('#cycle') and t.is_hidden('#dawn415')
+ assert t.is_checked('#cycle') and t.is_hidden('#dawn415')
  button('#settings form button:last-child')
  # Repérer la pastille ivoire dans la case guidée et jouer au toucher.
  pos=t.evaluate('''()=>{
@@ -90,7 +95,7 @@ with sync_playwright() as p:
  button('#undo')
  assert t.is_disabled('#place')
  t.evaluate('window.frame(1000)')
- button('#pause')
+ if t.inner_text('#pause')=='Animer':button('#pause')
  # Un geste à deux doigts ne doit pas consommer la tuile. Les deux
  # touchers suivants gardent leur horodatage même en rendu logiciel.
  import time
@@ -102,7 +107,7 @@ with sync_playwright() as p:
  event('touchEnd',[],.06)
  assert t.is_disabled('#place') and '27 tuiles' in t.inner_text('#reserve')
  start=time.time()
- for n in [0,.19]:
+ for n in [0,60]:
   event('touchStart',[pos],n)
   event('touchEnd',[],n+.05)
  t.evaluate('window.frame(1075)')
@@ -114,11 +119,12 @@ with sync_playwright() as p:
   t.set_viewport_size({'width':w,'height':h})
   t.evaluate("window.dispatchEvent(new Event('resize'))")
   checkSize('tour'+str(w))
+ t.eval_on_selector('#hour', "el=>{el.value=16;el.oninput()}")
  button('#home')
  assert 'Reprendre' in t.inner_text('[data-island="1"]')
  boot()
  button('[data-island="1"]')
- assert '26 tuiles' in t.inner_text('#reserve')
+ assert '26 tuiles' in t.inner_text('#reserve') and t.inner_text('#clock').startswith('16 h')
  button('#home')
  t.set_viewport_size({'width':1280,'height':790})
  t.evaluate("window.dispatchEvent(new Event('resize'))")

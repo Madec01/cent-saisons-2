@@ -65,7 +65,7 @@ with tempfile.TemporaryDirectory() as work,sync_playwright() as pw:
  t.click('#updateGame')
  t.wait_for_function("document.querySelector('.release small')?.textContent==='A' && window.run")
  assert t.evaluate("run.game.placements===1")
- assert not any('/audio/' in path for path in requests),requests
+ assert not any(path.split('?')[0].endswith(('.ogg','.mp3')) for path in requests),requests
  print('Migration depuis le lien, réutilisation audio et reprise OK')
  t.click('#updateGame')
  t.wait_for_function("document.querySelector('#updateStatus').textContent.includes('est à jour')&&!document.querySelector('#updateGame').disabled")
@@ -78,7 +78,7 @@ with tempfile.TemporaryDirectory() as work,sync_playwright() as pw:
  t.click('#updateGame')
  t.wait_for_function("document.querySelector('.release small')?.textContent==='B' && window.run")
  assert t.evaluate('run.game.placements===1')
- assert not any('/audio/' in path for path in requests),requests
+ assert not any(path.split('?')[0].endswith(('.ogg','.mp3')) for path in requests),requests
  print('Bouton depuis le menu, version identique, hors ligne et mise à jour OK')
  fresh=browser.new_page()
  fresh.goto(url+'mise-a-jour.html')

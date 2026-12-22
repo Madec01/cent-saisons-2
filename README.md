@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.1.6
+# Cent Saisons 2 · V4.2
 
 **Livre I · Chapitre 1 — Prise en main**
 
@@ -15,16 +15,18 @@ Ce premier chapitre reprend les trois premières îles de la campagne originale 
 ## Jouer
 
 1. Choisis une île. Les sept premières poses de L’Anse aux Lapins sont guidées. Tu peux quitter le guide quand tu veux.
-2. Touche une case claire pour voir le relief et les points. Les côtés verts indiquent les bonus et les rouges les pénalités. Touche une autre case pour comparer. **Double-touche ou double-clique sur la même case** pour valider. Les boutons **Poser** et **Annuler** restent disponibles. Pour voir la tuile complète avant la pose, coche **Aperçu détaillé** dans les réglages.
+2. Touche une case claire pour voir une miniature sur bois et les points. Les côtés verts indiquent les bonus et les rouges les pénalités. **Touche à nouveau la même case pour poser, sans limite de temps.** Une autre case déplace la sélection. Touche le vide pour l’annuler. Les boutons **Poser** et **Annuler** restent disponibles.
 3. Observe la ligne de saison et les deux prochaines tuiles. Touche le score pour connaître les points du dernier tour et les seuils des étoiles.
-4. **Vue libre** masque les cases. **Vie** et **Faune** rapprochent la caméra des habitants et des animaux. Fais glisser l’île pour reprendre la main. Le bouton **⌖** recentre le plateau.
+4. **Vue libre** masque les cases. **Vie** et **Faune** rapprochent la caméra des habitants et des animaux. Fais glisser l’île pour reprendre la main. À deux doigts, pince pour zoomer et tourne pour pivoter. Ouvre **☰ → Recentrer** pour retrouver la vue générale.
 5. Le bilan conserve ton record et le dernier paysage terminé. **Revoir mon île** réouvre ce souvenir, même si tu as entamé une nouvelle tentative.
 
-La flèche en haut à gauche revient à la sélection des îles. Le bouton **?** permet de relire l’objectif et de recommencer l’île en cours. Les réglages de son, lumière et météo restent disponibles. Les saisons suivent les poses. Le bouton **Animer** lance les mouvements si le navigateur a demandé de les réduire.
+La flèche en haut à gauche revient à la sélection des îles. Le menu **☰ → Aide et objectif** permet de relire l’objectif et de recommencer l’île en cours. Les réglages de son, lumière et météo restent disponibles. Les saisons suivent les poses. Le bouton **Animer** lance les mouvements si le navigateur a demandé de les réduire.
 
 ## Eau, nuits et téléphone
 
-Les eaux intérieures se teintent selon la profondeur et la proximité du marais. Les roselières et les chenaux évoluent quand on ajoute une tuile. Les chemins et les sols foncent sous la pluie. Les petites rides apparaissent surtout à la surface de l’eau.
+La cascade partage la palette de la rivière. Son courant accélère dans les pentes et l’écume se forme aux impacts. Les eaux intérieures se teintent selon la profondeur et la proximité du marais. Les roselières et les chenaux évoluent quand on ajoute une tuile. Les chemins et les sols foncent sous la pluie. Les petites rides apparaissent surtout à la surface de l’eau.
+
+Les îles commencent à 8 h. Le cycle jour et nuit est activé par défaut et se règle dans **Son et image**. Un tour de 24 h dure 3 min, 1 min 30 par défaut ou 45 s. L’heure est sauvegardée avec chaque île et le temps s’arrête en arrière-plan.
 
 À la fin du coucher du soleil, touche **Jusqu’à l’aube** sous l’horloge. Une nuit entière passe en huit secondes environ. Si tu es déjà près du lever du soleil, le trajet est plus court. Les heures de lever et de coucher suivent la saison. Seule la lumière avance plus vite, les poses, le score et les animations du village gardent leur rythme.
 

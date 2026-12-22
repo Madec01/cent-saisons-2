@@ -19,16 +19,34 @@ window.check=()=>{
     const x=rect.left+rect.width*(1+pt.x)/2,y=rect.top+rect.height*(1-pt.y)/2
     // Le test sans rendu doit mettre à jour les matrices de la grille avant chaque clic.
     const click=time=>{grid.updateMatrixWorld(true);tap(x,y,time)}
+    check(autoSun&&dayLength===90&&solar===8,'horloge par défaut')
     click(100)
     check(tileList===original&&world.children[0]===mesh&&ghost&&$('info').textContent.includes('Aperçu'),'aperçu sans reconstruction')
-    $('fullPreview').click()
-    check(fullPreview&&tileList.length===original.length+1&&read('preview41',false),'aperçu détaillé')
-    $('fullPreview').click()
-    check(!fullPreview&&tileList.length===original.length,'retour au voile')
-    click(900)
-    check(g.placements===0,'aucune pose tardive')
-    click(1090)
-    check(g.placements===1,'double clic')
+    check(grid.getObjectByName('Miniature')&&!$('islandMenu').open,'pièce en bois')
+    for(const seconds of [180,90,45]){
+     $('dayLength').value=seconds;$('dayLength').dispatchEvent(new Event('change'))
+     const initial=solar
+     for(let i=0;i<600;i++)timeOfDay415(seconds/1200)
+     check(abs((solar-initial+24)%24-12)<.00001,'cycle solaire')
+    }
+    paused=true
+    click(60100)
+    check(g.placements===1,'confirmation après 60 s')
+   }else if(id===1&&g.placements===7){
+    const select=target=>{
+     grid.updateMatrixWorld(true)
+     const rect=cv.getBoundingClientRect(),pt=new T.Vector3(target.x,-.029,target.z).project(camera)
+     tap(rect.left+rect.width*(1+pt.x)/2,rect.top+rect.height*(1-pt.y)/2)
+    }
+    const b=targets[1].userData
+    select(t);select(b)
+    check(g.placements===7&&ghost.q===b.q&&ghost.r===b.r,'changement de case')
+    select(t);check(g.placements===7,'retour à la première case')
+    paused=false;select(t)
+    check(drop?.piece&&g.placements===8,'transition depuis la miniature')
+    clock+=.5;tickPose()
+    check(!drop.piece,'fin de la transition')
+    finishPose();paused=true
    }else{
     ghost=t;ui();$('place').click()
    }

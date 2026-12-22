@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync, readdirSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 process.chdir(fileURLToPath(new URL('../',import.meta.url)))
-const paths=['mise-a-jour.html','index.html','manifest.webmanifest','campaign.css','style.css','vendor/three.module.min.js']
+const paths=['assets/audio/sfx/credits.json','mise-a-jour.html','index.html','manifest.webmanifest','campaign.css','style.css','vendor/three.module.min.js']
 for(const dir of ['assets','src'])for(const name of readdirSync(dir,{recursive:true})){
  if(/\.(js|ogg|mp3|png)$|models\.json$/.test(name))paths.push(dir+'/'+name.replaceAll('\\','/'))
 }
