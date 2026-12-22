@@ -37,3 +37,17 @@ Sur L’Anse aux Lapins, utiliser les coordonnées de [tests/route.mjs](../tests
 ### Vérifications
 
 - Node.js 24 · Les cinq scripts de progression, fusions, sentiers, bras de mer et navigation passent. Cela couvre les 100 poses, les trois souvenirs, l’import V4.4.1, le refus d’un fichier altéré, les doublons, les choix du dernier tour et les trajectoires avec récifs simulés.
+- Chromium et WebGL logiciel · Sur écran simulé de 390 × 740, les trois suivis de Faune sont vérifiés de jour et de nuit, avec glissement pour rendre la main et modification de la côte entre deux observations. Les captures WebGL sont prises de jour.
+- Carnet · À 360 × 740, les trois confirmations tactiles sont vérifiées avec rendu WebGL, puis rechargement, bilan à 151 points et consultation du château dans le souvenir sans possibilité de le reconstruire.
+- Ouverture · Déroulement normal, passage rapide, mouvements réduits et message d’erreur vérifiés.
+- Reprise · Le test de mise à jour a mis en évidence une réécriture du JSON V4.4.1 à l’ouverture. Corrigé pour différer cette écriture au premier changement.
+
+### Captures du jeu
+
+| Carnet | Cidrerie | Observatoire | Château |
+| --- | --- | --- | --- |
+| ![Carnet](carnet.png) | ![Cidrerie](cider.png) | ![Observatoire](observatory.png) | ![Château](castle.png) |
+
+| Baleine | Dauphins | Voilier |
+| --- | --- | --- |
+| ![Souffle de la baleine](Baleine.png) | ![Groupe de dauphins](Dauphins.png) | ![Voilier](Voilier.png) |

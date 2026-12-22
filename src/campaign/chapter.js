@@ -130,7 +130,8 @@ export class Campaign {
   if(!run||restart)run={moves:[],fusions:[],score:0,guide:id===1&&!this.data.plays[1]}
   const {game,turns}=rebuild(id,run)
   Object.assign(this,{id,run,game,turns,memory})
-  if(!memory){this.data.runs[id]=run;this.save()}
+  // Ouvrir une sauvegarde antérieure ne doit pas la réécrire avant le premier changement.
+  if(!memory&&this.data.runs[id]!==run){this.data.runs[id]=run;this.save()}
   return true
  }
  skip(){this.run.guide=false;this.save()}

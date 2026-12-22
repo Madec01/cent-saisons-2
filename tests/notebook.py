@@ -18,9 +18,12 @@ with sync_playwright() as pw:
  p.on('pageerror',lambda e: (errors.append(str(e)),print(e,flush=True)))
  p.on('console',lambda msg:(errors.append(msg.text),print(msg.text,flush=True)) if msg.type=='error' else None)
  p.set_default_timeout(240000)
- # Préparer une partie au dernier choix, sans devoir rejouer toutes les animations.
- script=Path('src/main.js').read_text().replace('ren.render(scene,camera)','if(!onMap)ren.render(scene,camera)')
+ # Les clics conservent le vrai parcours. Réserver les passes WebGL aux captures.
+ script=Path('src/main.js').read_text().replace('ren.render(scene,camera)','if(window.takeShot)ren.render(scene,camera)')+'''
+ window.snapshot=()=>{window.takeShot=true;paint();window.takeShot=false}
+ '''
  p.route('**/src/main.js',lambda route:route.fulfill(content_type='application/javascript',body=script))
+ # Préparer une partie au dernier choix, sans devoir rejouer toutes les animations.
  p.goto(url+'manifest.webmanifest')
  p.evaluate("""async()=>{
   const {moves}=await import('./tests/route.mjs')
@@ -35,6 +38,7 @@ with sync_playwright() as pw:
  def check(name):
   assert not errors,errors[:2]
   assert p.evaluate('''() => [document.documentElement,document.querySelector('#notebook')].every(e=>e.scrollWidth<=e.clientWidth)''')
+  p.evaluate('snapshot()')
   p.screenshot(path='captures/'+name+'.png')
  p.goto(url)
  tap('[data-island="1"]')

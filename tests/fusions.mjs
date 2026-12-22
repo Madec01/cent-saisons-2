@@ -1,16 +1,20 @@
 import {strict as assert} from 'node:assert'
 import {Campaign} from '../src/campaign/chapter.js'
 
+import {moves} from './route.mjs'
+
 let saved
 const storage={getItem:()=>saved,setItem:(_,raw)=>{saved=raw}}
 // Export de référence généré sur 6ac87e2f (V4.4.1).
-import {moves} from './route.mjs'
 const legacy={
  version:1,plays:{1:1},best:{1:136},stars:{1:3},seeds:6,
  runs:{2:{moves:[[0,1]],score:3,guide:false}},
  memories:{1:{moves,score:136,guide:true}}
 }
+saved=JSON.stringify(legacy)
 let c=new Campaign(storage)
+assert.ok(c.open(2))
+assert.equal(saved,JSON.stringify(legacy))
 c.import(JSON.stringify(legacy))
 assert.ok(c.open(2))
 assert.equal(c.game.score,3)

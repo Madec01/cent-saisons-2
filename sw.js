@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='fcc9612d6a149a1f'
+const version='6c12251b808d663b'
 const revisions={
  "assets/audio/sfx/credits.json": "3c7150bb3f0ae4f6cda5fee29f489d94c980f47f18f86c551c64f31d32d351f1",
  "assets/audio/sfx/fauna_arrive.ogg": "54a78a87658ca4088bcb493f2929611945380359f99c7f33930733b9d9cbcada",
@@ -49,7 +49,7 @@ const revisions={
  "index.html": "e60e2b2d54189f3386c7bef74875227c15ba0be0fe34b32b527d8e7531eb3864",
  "manifest.webmanifest": "b20cb00995c7b379deeb0f3b2f566526253c630f6117e70dfbddc8dc632bb824",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
- "src/campaign/chapter.js": "b36b951940f2811d10b089be006741a78c9fc8506bfa6cc8deb200dc7f0dbbda",
+ "src/campaign/chapter.js": "7a2097bd30acc6a78b08edb29e5d7cbf2869c4dfd8c7ba662b377c8c66b427cb",
  "src/campaign/discoveries.js": "47a81fb02b577f229bedc66d951d9698b86c50039a10afe3c9221f963e7a91ad",
  "src/campaign/inlets.js": "373152125fc72241a12680a35bbf0e9b8572a296effb1556dce759b75ccea430",
  "src/campaign/interface.js": "7729acd0ea0f7c4f49cc0826cbeca7d5a30ea44a0be8076797e77913662778b9",
