@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.1.5
+# Cent Saisons 2 · V4.1.6
 
 **Livre I · Chapitre 1 — Prise en main**
 
@@ -54,7 +54,9 @@ Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune co
 
 ## Mettre à jour la version hors connexion
 
-Après toute modification des fichiers servis, lancer `node tools/offline.mjs` depuis la racine et inclure `sw.js` dans le même commit. Le cache est propre à l’adresse du jeu. La mise à jour s’installe en arrière-plan lors de la prochaine visite en ligne et prend le relais quand toutes les fenêtres du jeu sont fermées. Les sauvegardes sont indépendantes du cache.
+Sur la carte des îles, touche **Mettre à jour** sous la liste des îles. Si le bouton n’apparaît pas encore, ouvre [la page de mise à jour](https://madec01.github.io/cent-saisons-2/mise-a-jour.html) dans le navigateur utilisé pour installer le jeu. Si l’application était déjà ouverte, ferme-la et relance-la. Les sauvegardes restent sur l’appareil.
+
+Après toute modification des fichiers servis, lancer `node tools/offline.mjs` depuis la racine et inclure `sw.js` dans le même commit. Le cache est propre à l’adresse du jeu. Le jeu vérifie les fichiers avant activation et réutilise les ressources inchangées. Le bouton permet d’activer la mise à jour immédiatement depuis le menu. Sinon, une version déjà téléchargée prend le relais à la fermeture de toutes les fenêtres du jeu.
 
 ## Reprendre le développement
 
@@ -80,6 +82,7 @@ python3 -m pip install playwright
 python3 -m playwright install chromium
 python3 tests/run.py campaign
 python3 tests/mobile.py
+python3 tests/update.py
 python3 tests/run.py
 ```
 

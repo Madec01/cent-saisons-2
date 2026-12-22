@@ -1,3 +1,4 @@
+import {connect} from './update.js'
 const button=document.getElementById('installGame')
 const panel=document.getElementById('installInfo')
 const statusText=document.getElementById('offlineStatus')
@@ -26,7 +27,7 @@ window.addEventListener('appinstalled',()=>{
 })
 if('serviceWorker' in navigator&&isSecureContext){
  const failed=()=>statusText.textContent='Téléchargement incomplet. Rouvre le jeu en ligne pour réessayer.'
- navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(registration=>{
+ connect().then(registration=>{
   const worker=registration.installing
   worker?.addEventListener('statechange',()=>{
    if(worker.state==='redundant'&&!registration.active)failed()

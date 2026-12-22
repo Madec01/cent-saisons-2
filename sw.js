@@ -1,99 +1,130 @@
 // Liste générée par node tools/offline.mjs
-const version='82771a53a64b06f3'
-const paths=[
- "assets/audio/sfx/fauna_arrive.ogg",
- "assets/audio/sfx/fauna_leave.ogg",
- "assets/audio/sfx/point_1.ogg",
- "assets/audio/sfx/point_2.ogg",
- "assets/audio/sfx/point_3.ogg",
- "assets/audio/sfx/point_4.ogg",
- "assets/audio/sfx/point_5.ogg",
- "assets/audio/sfx/point_bad.ogg",
- "assets/audio/sfx/region_big.ogg",
- "assets/audio/sfx/region_close.ogg",
- "assets/audio/sfx/season_sweep.ogg",
- "assets/audio/sfx/tile_bounce.ogg",
- "assets/audio/sfx/tile_place_1.ogg",
- "assets/audio/sfx/tile_place_2.ogg",
- "assets/audio/sfx/tile_place_3.ogg",
- "assets/audio/sfx/tile_place_4.ogg",
- "assets/audio/soundtrack/autumn.mp3",
- "assets/audio/soundtrack/autumn.ogg",
- "assets/audio/soundtrack/birds.mp3",
- "assets/audio/soundtrack/birds.ogg",
- "assets/audio/soundtrack/crickets.mp3",
- "assets/audio/soundtrack/crickets.ogg",
- "assets/audio/soundtrack/harbour.mp3",
- "assets/audio/soundtrack/harbour.ogg",
- "assets/audio/soundtrack/rain.mp3",
- "assets/audio/soundtrack/rain.ogg",
- "assets/audio/soundtrack/sea.mp3",
- "assets/audio/soundtrack/sea.ogg",
- "assets/audio/soundtrack/spring.mp3",
- "assets/audio/soundtrack/spring.ogg",
- "assets/audio/soundtrack/stream.mp3",
- "assets/audio/soundtrack/stream.ogg",
- "assets/audio/soundtrack/summer.mp3",
- "assets/audio/soundtrack/summer.ogg",
- "assets/audio/soundtrack/wind.mp3",
- "assets/audio/soundtrack/wind.ogg",
- "assets/audio/soundtrack/winter.mp3",
- "assets/audio/soundtrack/winter.ogg",
- "assets/audio/soundtrack/winter_air.mp3",
- "assets/audio/soundtrack/winter_air.ogg",
- "assets/icons/icon-192.png",
- "assets/icons/icon-512.png",
- "assets/models/models.json",
- "campaign.css",
- "index.html",
- "manifest.webmanifest",
- "src/campaign/chapter.js",
- "src/campaign/interface.js",
- "src/core/math.js",
- "src/data/archetypes.js",
- "src/data/archipel.js",
- "src/data/balance.js",
- "src/data/campaign.js",
- "src/data/campaign_stars.js",
- "src/data/campaign_texts.js",
- "src/data/climates.js",
- "src/data/daily.js",
- "src/data/islands.js",
- "src/data/signatures.js",
- "src/data/story.js",
- "src/data/tempo.js",
- "src/data/tiles.js",
- "src/game/avenir.js",
- "src/game/board.js",
- "src/game/brume.js",
- "src/game/fauna.js",
- "src/game/feedback.js",
- "src/game/harmonie.js",
- "src/game/hex.js",
- "src/game/island.js",
- "src/game/paths.js",
- "src/game/queue.js",
- "src/game/routes.js",
- "src/game/rules.js",
- "src/game/seasonrules.js",
- "src/game/seasons.js",
- "src/game/water.js",
- "src/game/wishes.js",
- "src/install.js",
- "src/main.js",
- "src/village/daily.js",
- "style.css",
- "vendor/three.module.min.js"
-]
+const version='59288eddbf2e5ec5'
+const revisions={
+ "assets/audio/sfx/fauna_arrive.ogg": "54a78a87658ca4088bcb493f2929611945380359f99c7f33930733b9d9cbcada",
+ "assets/audio/sfx/fauna_leave.ogg": "9a4021a5881dedfcef553e4aecc642c588170d0d8bad870bc9b35eeec0f01b32",
+ "assets/audio/sfx/point_1.ogg": "4987d12b684b1ec610fa21d36a48e8904938ab69308d090d17b9aa65ba5fbd25",
+ "assets/audio/sfx/point_2.ogg": "f20eb7d042fb7df474250d40a8e9143d91d56b163694b9865146fe5a8be78d44",
+ "assets/audio/sfx/point_3.ogg": "241c8a62759ceabe89e5668d52fd78aa3f57bc38f995ce73221027eae6ea0d14",
+ "assets/audio/sfx/point_4.ogg": "db86eae12551ac4b2ea51f3dcec4038fabd6bc7ec8d01127341dad31ff8ba63b",
+ "assets/audio/sfx/point_5.ogg": "7f5a8cb36983ee57907a229d2a1a64982cdb72c45ce894e4c31469e85f5a4376",
+ "assets/audio/sfx/point_bad.ogg": "b3e387f3d97be548c46d739ecb68267182b1e13a25df694c565d7561e204b1b1",
+ "assets/audio/sfx/region_big.ogg": "e2ab02d48da71ced339fea93bdd546eec97e8dddc364bb687306716c5eaa9085",
+ "assets/audio/sfx/region_close.ogg": "3b2d1a2f7ec5c728cfe01ba7086eb8f64fe8ed482e4a06b3b46249ede270d5b6",
+ "assets/audio/sfx/season_sweep.ogg": "4a460ea3d43909d13b1b8ce5bfcfc62b0e02ca9865f83db82103bb179a64f1ce",
+ "assets/audio/sfx/tile_bounce.ogg": "5980d2bf9bdd2da489d0e90d4ba4fe6383c3ac729997d8c9ec21f19169aa0839",
+ "assets/audio/sfx/tile_place_1.ogg": "0acc81bfa888eb32a1d89920ea46e5b1a864cb53ff8171cfcae9ab18ef29e2b3",
+ "assets/audio/sfx/tile_place_2.ogg": "5f823caccb902bc0017b5d4dc3510811b550a52a4dfd4c64ca9583d91fa794a0",
+ "assets/audio/sfx/tile_place_3.ogg": "fbf3cc9e6d37b659e111b33abcc54aa7be8ea9bcad43e233d8684fe7b76f4eb2",
+ "assets/audio/sfx/tile_place_4.ogg": "3f3da129e838e91ea2583ab9d042eaa42fce7ef4e44945d990e80d8fe53ab168",
+ "assets/audio/soundtrack/autumn.mp3": "0f7f20211acf02cd5957253e26382608e4a131caf73c4011413ce7161e592bd8",
+ "assets/audio/soundtrack/autumn.ogg": "5754e04050e9785f944e1bf04d2ec3b498fe0887614ade184f8a2b063197bf9b",
+ "assets/audio/soundtrack/birds.mp3": "da08c4441da8d72452c9bdc8cc496b983e63d4809ecfd4ec6612f6f0c1364d6f",
+ "assets/audio/soundtrack/birds.ogg": "f391c109e8c4578d0d0204df74b329fe4f7ef41e5d75959ea9d91ff634ff8802",
+ "assets/audio/soundtrack/crickets.mp3": "ed3935c20b66c5367784a716d4d5ec4ffddc1503aa734f473725f7eabddade18",
+ "assets/audio/soundtrack/crickets.ogg": "4d3d0dc76ad29ba801f0b222c1785becec8548617142359295e9dd93d47c24dd",
+ "assets/audio/soundtrack/harbour.mp3": "8278b7455b8ca071dba3efe78c9ba8f6258947eebdbf4402dcef6f627ce73f74",
+ "assets/audio/soundtrack/harbour.ogg": "60172f71cebba83a54b331b3a1d79bb45feca74ee255f47aed64b1cbc037898f",
+ "assets/audio/soundtrack/rain.mp3": "d229895a3887531d4f531cc349e940c422e6efe5816ce58668830cc9985ee30d",
+ "assets/audio/soundtrack/rain.ogg": "1d3f1707416ccd7c91172ddb5f96666ac63362d92df97d4f0774247e575d61ff",
+ "assets/audio/soundtrack/sea.mp3": "29b300d8a7f607d9836c20783583a1fa84488f6bb72a47ebb05841c8cab0cc8f",
+ "assets/audio/soundtrack/sea.ogg": "56e419fda48f41b1523e2dcedd16c7de865dd876c5696decca5efc9452627528",
+ "assets/audio/soundtrack/spring.mp3": "c02839e682dfd024cf697d9dbc8f08b1efbabc05a0e8df10c66e8bd234f1a2ee",
+ "assets/audio/soundtrack/spring.ogg": "ac3379506307d370cbee5de8017466b860a25ab1c356e415e08ff850e7f26fed",
+ "assets/audio/soundtrack/stream.mp3": "4e7f323e4c1176facc9190f54b4b47b7190dbb1a3c19231e5c65d846894f8846",
+ "assets/audio/soundtrack/stream.ogg": "2a700bd4a7bf2eb3510141db34931de8c84b5aa39421c7ed2460fa1dba045ff2",
+ "assets/audio/soundtrack/summer.mp3": "28fc7ebe12f59e1d3c94877adf9e6f72658387844b9f6c13b494497efe4176a6",
+ "assets/audio/soundtrack/summer.ogg": "01da936d111a0cecd63f5d791f7049c42a5d1bdfa9d07eb95b4c3dbb59b74037",
+ "assets/audio/soundtrack/wind.mp3": "69dd88e16a818a28f7938c4a92456761d8d05b6274de967bca8b727db9454299",
+ "assets/audio/soundtrack/wind.ogg": "034512d72ef00298a193e0174e393a173f2dea596c127c44c1fedb7463e0c2f1",
+ "assets/audio/soundtrack/winter.mp3": "5b02d83eff9e2d52bb7cc62b9ee31ce48cf0447768b98694cabbbc2a5b6f1845",
+ "assets/audio/soundtrack/winter.ogg": "d379a2a085f539f9240d2ab6b794aded8eb4f25dbc0f8467140890667a58b77b",
+ "assets/audio/soundtrack/winter_air.mp3": "c407c54bd48af3b89654d173416ed9113238a31ea1d9aa4f54915a5b1bc8b37d",
+ "assets/audio/soundtrack/winter_air.ogg": "584dca2215d20bffb00c17baccdcc97db29a3e363734ef78b2a7b9eb3b0ad28b",
+ "assets/icons/icon-192.png": "3c5b6b18aa76dff3ffe2e6cbf431aa6098e723a9bff45d46ddad7f7e583b8710",
+ "assets/icons/icon-512.png": "904702c60123bd90fcb8013fdd3adf08a08699d61647d63b45474fd92dac8fcf",
+ "assets/models/models.json": "70110757a08702c5a47a0adc28b0151c64247a096b2a5ce0b8a5d5dbb7df25f1",
+ "campaign.css": "3633b4ed5a9336da62592b7631358744f7c1e167fcab56c0f62196d3fa0f6dee",
+ "index.html": "a10611b76a70f4d377543b4ef91d8e9e38cf3a11b36c5dfbb23adcd49e366487",
+ "manifest.webmanifest": "b20cb00995c7b379deeb0f3b2f566526253c630f6117e70dfbddc8dc632bb824",
+ "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
+ "src/campaign/chapter.js": "12f027293721fbe3a0aabe5aa0c83d8f31f9ada77565ca74e6891df0f30fbda1",
+ "src/campaign/interface.js": "4b5cc4c371c54aa51cdba01057d2faf819285d651a1355f119428040af9b3e78",
+ "src/core/math.js": "a41b6622fd1bc48df80eabedc1f605e8dca2419b2f3e9736e97fb4ff8398d29c",
+ "src/data/archetypes.js": "dc82ef9ce930aa6eb2606fd48f4bda28bec9ed43c7d49072696be122c4dd97d5",
+ "src/data/archipel.js": "22668c982dd0e4bfda20357879055ea0ca838763129b1498229bf48a055e9ebf",
+ "src/data/balance.js": "ccef376d1d9a915742deeea2ab190a9134be9189ca3031040f54b20a881af64a",
+ "src/data/campaign.js": "cb70d36d591f988ed4341769bc3998e8e01f9d06b813f3c4ccd49d308d54dbcb",
+ "src/data/campaign_stars.js": "3859e0f12b30498a299d12b4370da626da24151b2d54c85feee7872dd8990bf2",
+ "src/data/campaign_texts.js": "067338c86a1858f267af456070168e2fb4e5eb75746308f14e0c2f61e75853ed",
+ "src/data/climates.js": "279e66b916528f750bf7af725eef98c5423b266e82deff388a8682fefef1320e",
+ "src/data/daily.js": "1f628b06e63139e249026817d4882fee8884513083484b3d425e070bcba51683",
+ "src/data/islands.js": "71ef143b116e7d1db855b56a7d5009d62bb565fa75096df5a442a0b47e1e2276",
+ "src/data/signatures.js": "960623831ce9c140cb354bf7b7ba348f615d2bc8d85c0392e08c8ff463bca9f3",
+ "src/data/story.js": "8c0afe82af6a28ffccf30ebff07f5e168afc679448a0dcee3be97f40e980394c",
+ "src/data/tempo.js": "80484a3c6af9dd7c4656422a42a98f051cd6af7955eb0136e1ea51f978199846",
+ "src/data/tiles.js": "03ce9ed465ca7dd234bb087dfa6f1f1c01551980a84219a7e4c7159122522c26",
+ "src/game/avenir.js": "25d4dee7c0dd9f60be9f41452332ba02bedfdfefab28d3c1d4e277336bed7ac3",
+ "src/game/board.js": "4318e6b0b7f7c21d43b03282bb1521adf37c2b9335d2fff30941fe6f7952363f",
+ "src/game/brume.js": "53113970c701c6a63e7624d3e1d61c0c902bba473ee6e96a79718c934d3913c4",
+ "src/game/fauna.js": "8bda907dccb06924f6177240f3524419f02862427566f970474d5b82a36d0cb2",
+ "src/game/feedback.js": "d774b9a9c7f0fc73a2a8bacb383ec50b0ff4a8c43e2f515a022053a5d302736b",
+ "src/game/harmonie.js": "e34468050f2b6f2574018010b5a8faf879ba2bc12dfe9b66c4520311c9863477",
+ "src/game/hex.js": "4e7901fb63e3a9ff5a189860dc3eb7285ff65f80a92b7cf740e708d5df4ac032",
+ "src/game/island.js": "069eb42620167fa0bb2bae422b0d932149e9b37e6246f053b5f3fc918f97c582",
+ "src/game/paths.js": "eb9e267fa94f482a2bdc0971c56737cf01ee6a28490b099d8fa1c15d6c182cb5",
+ "src/game/queue.js": "34477bbe6a37533be4122513d32c02d7d54506fd97cc3861614dc01db49ee890",
+ "src/game/routes.js": "203c3b0eb7023cf4ef8d12bad7d32d982b097696d46d4919216b2dff2ed90790",
+ "src/game/rules.js": "7252616254b89edfb5a8e293848688b19af4ea901eb6d184c41f6c2ab09daf98",
+ "src/game/seasonrules.js": "98f7313489041800eb02c8ac428ecbabef319fe17d17c8914b5992e1e6cee7c4",
+ "src/game/seasons.js": "a97d549a4ddaf4d9a65c6e33d7badfd434505fb8bc3445b4334c2e8c1281cc6c",
+ "src/game/water.js": "4887548cfbe1f94f95bbf1be319a22cf199c4d498c9cb55f6b70322fe91f8c8d",
+ "src/game/wishes.js": "e90ee65b3dc2f0465725445866cb42bc67eb497c2d96f10e4241d777f494c725",
+ "src/install.js": "584a3d40c597515832f9f41400bc8288a8c7ef541a1734adc37d01f42d240f82",
+ "src/main.js": "c44136742f0f5307d789771becf6561f530503ac2b0bbf9700f7903a1e15c454",
+ "src/update.js": "ea2b2074cfbc27df54a1ce8229790f2c4d0e203a070176f6f8a8a92e39500e51",
+ "src/village/daily.js": "5286be75afd7dbf1d954a3d56aeab16d071ec8f89f9f968e11b1db88abc2fc92",
+ "style.css": "a0860ab27d459f05244b3998ff0a2d3f39d037610b353813b1705fa80ad7a673",
+ "vendor/three.module.min.js": "08fd7545d13d2c7fb65ab691530a802dafefd638596501854f267d0fb13c39e7"
+}
 // Runtime
 const prefix='cent-saisons-2:'+self.registration.scope+':'
 const cacheName=prefix+version
 const root=new URL(self.registration.scope)
-const resources=new Set(paths.map(p=>new URL(p,root).href))
-self.addEventListener('install',event=>{
- // Le navigateur garde la version active si un seul fichier manque.
- event.waitUntil(caches.open(cacheName).then(cache=>
-  cache.addAll([...resources].map(url=>new Request(url,{cache:'reload'})))))
+const resources=new Set(Object.keys(revisions).map(p=>new URL(p,root).href))
+async function matches(response,hash){
+ if(!response?.ok)return false
+ const bytes=await crypto.subtle.digest('SHA-256',await response.clone().arrayBuffer())
+ return Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('')===hash
+}
+async function prepare(){
+ const cache=await caches.open(cacheName)
+ const older=(await caches.keys()).find(name=>name.startsWith(prefix)&&name!==cacheName)
+ const previous=older&&await caches.open(older)
+ const queue=Object.entries(revisions)
+ // Limiter la mémoire sur téléphone et reprendre les fichiers identiques, musiques incluses.
+ async function copy(){
+  while(queue.length){
+   const [path,hash]=queue.shift(),url=new URL(path,root)
+   let response=previous&&await previous.match(url)
+   if(!await matches(response,hash)){
+    const source=new URL(url)
+    source.searchParams.set('v',hash.slice(0,16))
+    response=await fetch(source,{cache:'no-store'})
+    if(!await matches(response,hash))throw Error('Fichier absent ou incomplet '+path)
+   }
+   await cache.put(url,response)
+  }
+ }
+ const results=await Promise.allSettled(Array.from({length:5},copy))
+ if(results.some(result=>result.status==='rejected')){
+  await caches.delete(cacheName)
+  throw Error('Mise à jour incomplète')
+ }
+}
+self.addEventListener('install',event=>event.waitUntil(prepare()))
+self.addEventListener('message',event=>{
+ if(event.data?.type==='ACTIVATE_UPDATE')event.waitUntil(self.skipWaiting())
 })
 self.addEventListener('activate',event=>{
  event.waitUntil((async()=>{

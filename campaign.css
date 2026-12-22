@@ -81,7 +81,12 @@ body.atlas main{position:fixed;inset:0 0 0 var(--shelf);display:block}
 .memory{padding:9px 10px 2px}
 .utility{justify-content:flex-start;gap:13px;margin-top:21px}
 .utility button{padding:6px 0}
-.utility small{margin-left:auto;color:#64776b;letter-spacing:1px}
+.release{display:flex;align-items:center;justify-content:space-between;margin-top:8px;gap:12px}
+.release small{color:#556e63;letter-spacing:1px}
+#updateGame{display:flex;align-items:center;gap:7px;min-height:42px;padding:8px 14px;background:#e6efdf;color:#174d41;border-color:#285c4326}
+#updateGame::before{content:'↻';font:20px/1 system-ui}
+#updateStatus{font-size:12px;line-height:1.45;color:#315b50}
+#updateStatus:not(:empty){margin-top:5px}
 #welcome{font-size:12px}
 @media(max-width:740px) and (orientation:portrait){
  body.atlas main{inset:0 0 auto;height:37dvh}
