@@ -1,4 +1,10 @@
-# Cent Saisons 2 · V4.9.9
+# Cent Saisons 2 · V4.10.0
+
+**L’atlas maritime** s’ouvre sur l’Archipel du Nord. Pince la mer à deux doigts ou touche la boussole **Monde** pour déplier la carte ancienne. Touche **Archipel du Nord** ou écarte les doigts pour revenir aux trois îles. Les autres régions dessinées sur le parchemin annoncent la suite de la campagne.
+
+Touche une île et choisis **Lever l’ancre**. La caméra suit le voilier jusqu’à la côte. Tu peux toucher **Passer** à tout moment. La reprise et les souvenirs lancent directement le voyage. Si ton appareil réduit les animations, tu arrives immédiatement sur l’île. Le menu **☰** de l’atlas regroupe les sauvegardes, le son, le mode développeur et la mise à jour.
+
+## Restaurer une île
 
 Quand tu poses de l’eau devant le village, le phare, le ponton et le chantier naval restent sur leur rive tant que le port communique avec la mer. Le courant suit les courbes de la rivière jusqu’à son embouchure.
 
@@ -125,7 +131,7 @@ Dans **Faune**, suis la baleine, le groupe de dauphins ou le voilier. Glisse sur
 
 ## Mode développeur
 
-Ouvre **Développeur** sur la carte ou **☰ → Mode développeur** en partie. Choisis une île, une scène, une heure et une météo. **Lancer l’essai** crée une partie temporaire. Depuis le menu de l’île, tu peux aussi **Tester une copie de ma partie**.
+Ouvre **☰ → Développeur** sur la carte ou **☰ → Mode développeur** en partie. Choisis une île, une scène, une heure et une météo. **Lancer l’essai** crée une partie temporaire. Depuis le menu de l’île, tu peux aussi **Tester une copie de ma partie**.
 
 - Pour les trois îles, choisis le nombre de poses, la dernière tuile, le survol ou le bilan. Les raccourcis rejouent les poses en suivant les règles de la campagne.
 - **Dernière vague · Île libre** ouvre une partie à une pose de la fin sur chaque île. Essaie une pose au coucher du soleil, puis une autre de très près. Si le carnet propose une dernière construction, termine ton choix pour lancer le survol.
@@ -185,7 +191,7 @@ Dans **Son et image**, règle **Ambiances des lieux** pour la nature, les troupe
 
 ## Installer le jeu
 
-Après publication sur GitHub Pages, ouvre [Cent Saisons](https://madec01.github.io/cent-saisons-2/) en HTTPS. Choisis **Installer** sur la carte des îles et suis les indications du navigateur. Attends que « Prêt hors connexion » apparaisse avant de couper le réseau. La première visite télécharge environ 50 Mo avec les musiques, les ambiances et les bruitages. Si le navigateur libère du stockage, il faudra rouvrir le jeu en ligne.
+Après publication sur GitHub Pages, ouvre [Cent Saisons](https://madec01.github.io/cent-saisons-2/) en HTTPS. Choisis **☰ → Installer** sur la carte des îles et suis les indications du navigateur. Attends que « Prêt hors connexion » apparaisse avant de couper le réseau. La première visite télécharge environ 50 Mo avec les musiques, les ambiances et les bruitages. Si le navigateur libère du stockage, il faudra rouvrir le jeu en ligne.
 
 ## Sauvegarder et transférer
 
@@ -211,7 +217,7 @@ Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune co
 
 À partir de la V4.9.4a, le jeu recherche une mise à jour à l’ouverture et quand tu reviens au premier plan sur la carte des îles. S’il en trouve une, il la vérifie et relance le jeu automatiquement. Tu peux commencer à jouer pendant le téléchargement. Si tu as ouvert une île ou une fenêtre du menu, la mise à jour attendra une prochaine ouverture. Hors connexion, la dernière version complète reste jouable.
 
-Si tu utilises encore la V4.9.4, touche **Mettre à jour** sous la liste des îles. Le bouton reste disponible pour vérifier manuellement les prochaines versions. Si le bouton n’apparaît pas encore, ouvre [la page de mise à jour](https://madec01.github.io/cent-saisons-2/mise-a-jour.html) dans le navigateur utilisé pour installer le jeu. Si l’application était déjà ouverte, ferme-la et relance-la. Les sauvegardes restent sur l’appareil.
+Si tu utilises encore la V4.9.4, touche **Mettre à jour** sous la liste des îles. À partir de la V4.10.0, le bouton reste disponible dans le menu ☰ de l’atlas. Si le bouton n’apparaît pas encore, ouvre [la page de mise à jour](https://madec01.github.io/cent-saisons-2/mise-a-jour.html) dans le navigateur utilisé pour installer le jeu. Si l’application était déjà ouverte, ferme-la et relance-la. Les sauvegardes restent sur l’appareil.
 
 Après toute modification des fichiers servis, lancer `node tools/offline.mjs` depuis la racine et inclure `sw.js` dans le même commit. Le cache est propre à l’adresse du jeu. Le jeu vérifie les fichiers avant activation et réutilise les ressources inchangées.
 

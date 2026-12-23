@@ -51,7 +51,7 @@ with sync_playwright() as pw:
  cdp=p.context.new_cdp_session(p)
  p.goto(url)
  p.wait_for_function('window.snapshot!==undefined')
- tap('#devMap')
+ tap('#mapMenu');tap('#devMap')
  frame('dev')
  tap('#devRun')
  assert state()[:4]==[1,27,0,True],state()

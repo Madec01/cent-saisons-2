@@ -1,3 +1,4 @@
+import {nauticalAtlas} from './nautical-atlas.js'
 import {gardens} from './house.js'
 import {objects} from './brindelune.js'
 import {illustration} from './relic-view.js'
@@ -16,14 +17,15 @@ const advice=[
  'En hiver, les hameaux au bord de la même eau gelée se retrouvent pour une veillée.'
 ]
 
-export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sound,collect,frame,viewSeason,visitHouse}){
+export function campaignUI(c,{renderer,onSail,open,home,skip,icons,index,names,seasons,visit,sound,collect,frame,viewSeason,visitHouse}){
  const wishes=wishPanel(c,visit),tales=storyBook(c,{sound,collect,icons,names})
  const art=(i)=>'<svg viewBox="0 0 46 34" aria-hidden="true">'+icons[i]+'</svg>'
+ const atlas=nauticalAtlas(renderer,c,chapter,(...args)=>present(...args),open,onSail)
  const present=(id,restart=false)=>{
   if(id>c.limit)return
   const story=chapter[id-1],run=c.data.runs[id]
   if(c.developer&&c.free&&id===1){open(id,{restart});return}
-  if((run?.moves.length||run?.house)&&!restart){open(id);return}
+  if((run?.moves.length||run?.house)&&!restart){atlas.sail(id);return}
   const {def,free,poses}=c.setup(id,restart)
   $('startTitle').textContent=label(id)+'  ·  '+poses+' tuiles à poser'
   $('startName').textContent=story.name
@@ -31,30 +33,11 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sou
   $('mission').textContent=story.def.intention+(id===1?' Ouvre le Livre pour suivre Nila.':'')
   const goals=free?def.starFactors.map(x=>Math.round(x*def.cells)):islandThresholds(def)
   $('goals').innerHTML=goals.slice(0,3).map((value,i)=>'<span><b>'+stars(i+1)+'</b>'+value+' pts</span>').join('')
-  $('begin').onclick=()=>{$('opening').close();open(id,{restart})}
+  $('begin').onclick=()=>{$('opening').close();atlas.sail(id,{restart})}
   $('opening').showModal()
  }
  const cards=()=>{
-  const {stars:won,plays,best,runs,memories}=c.data
-  $('total').textContent='★ '+Object.values(won).reduce((a,b)=>a+b,0)+' / 9'
-  $('archipelago').replaceChildren()
-  chapter.forEach(({def,name},k)=>{
-   const id=def.id,locked=id>c.limit,n=runs[id]?.moves.length||0
-   const row=document.createElement('div'),b=document.createElement('button')
-   b.disabled=locked;b.className='island';b.dataset.island=id
-   const state=locked?'Termine l’île 0'+k:n?'Reprendre · '+n+' pose'+(n>1?'s':''):plays[id]?'Rejouer · '+best[id]+' pts':'Commencer · '+c.setup(id).poses+' poses'
-   const lock='<svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-label="Verrouillée"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>'
-   b.innerHTML='<span class="token">'+art([3,0,1][k])+'</span><span class="name"><b>'+name+'</b><span>'+state+'</span></span><span class="mark">'+(locked?lock:plays[id]?stars(won[id]||0):'›')+'</span>'
-   b.onclick=()=>present(id)
-   row.append(b)
-   if(memories[id]){
-    const visit=document.createElement('button');visit.className='memory'
-    visit.textContent='Revoir mon île · '+memories[id].score+' pts'
-    visit.onclick=()=>open(id,{memory:true})
-    row.append(visit)
-   }
-   $('archipelago').append(row)
-  })
+  atlas.refresh()
   tales.cards()
   $('welcome').textContent=c.failed||c.blocked?warn:''
  }
@@ -329,5 +312,5 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sou
   if(choosing)info='Touche une case dorée pour voir la maison.'
   $('info').textContent=c.failed||c.blocked?warn:info
  }
- return {hud,end,reframe,changeSeason,leave,seasonButtons,cards,tales,progress:wishes.announce,clearNews(){wishes.clearNews();tales.clear()}}
+ return {atlas,hud,end,reframe,changeSeason,leave,seasonButtons,cards,tales,progress:wishes.announce,clearNews(){wishes.clearNews();tales.clear()}}
 }

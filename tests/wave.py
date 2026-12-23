@@ -33,7 +33,7 @@ with sync_playwright() as pw:
  p.route('**/src/main.js',lambda route:route.fulfill(content_type='application/javascript',body=script))
  p.goto(url)
  p.wait_for_function('window.runWave!==undefined')
- p.tap('#devMap')
+ p.tap('#mapMenu');p.tap('#devMap')
  p.select_option('#devScene','garden')
  p.tap('#devRun')
  p.wait_for_selector('#final')

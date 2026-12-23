@@ -53,7 +53,7 @@ with sync_playwright() as pw:
  p.goto(url)
  p.wait_for_function('window.original!==undefined')
  saved=p.evaluate('original()')
- p.tap('#devMap')
+ p.tap('#mapMenu');p.tap('#devMap')
  p.select_option('#devScene','free')
  p.tap('#devRun')
  a=capture('hameau')
