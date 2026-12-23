@@ -1,3 +1,4 @@
+import {planHarbour,streamBed,slipway,harbourBed} from './campaign/waterfront.js'
 import {shallows,wakeUniforms,shelfShader,shelfNight,raiseCoast,emergence,rememberCoast,blendDepth} from './campaign/shallows.js'
 import {seasonWave} from './campaign/season-wave.js'
 import {developer} from './campaign/developer.js'
@@ -1970,10 +1971,15 @@ function planSites(map){
  const groups=new Map()
  for(let t of map.values()){
  if(t.f===2||t.f===5){let v=groups.get(t.zone)||[];v.push(t);groups.set(t.zone,v)}
+ }
+ planHarbour(map,waterMap,outline,groups.values())
+ for(let t of map.values()){
  if(t.f!==4||t.inlet||waterMap.get(key(t.q,t.r))?.kind!=='river')continue
  for(let [dq,dr] of DIRS){
  let a=map.get(key(t.q+dq,t.r+dr)),b=map.get(key(t.q-dq,t.r-dr))
  if(a?.f!==2||!b||![2,3,5].includes(b.f))continue
+ // Éviter qu’un chemin vers le pont débouche dans la cale du port.
+ if(t.berths?.some(p=>[a,b].some(v=>v.aprons?.includes(p))))continue
  t.bridge=[a,b];for(let n of [a,b])(n.roads??=[]).push(t);break}
  }
  for(let group of groups.values()){
@@ -1981,13 +1987,7 @@ function planSites(map){
  if(first.f===5){if(['ble','mais'].includes(first.crop36)&&(first.roads.length||group.length>1))first.mill=true;continue}
  if(group.length>=2)first.church=true
  if(group.length>1)group[1].market=true
- let town=group.find(t=>t.edges.length>=2)
- if(town&&group.length>=2){
- let edges=[...town.edges].sort((a,b)=>b.samples[9].nz-a.samples[9].nz)
- let dock=group.find(a=>a!==town&&a.edges.length)
- if(dock)dock.marketDock=[...dock.edges].sort((a,b)=>b.samples[9].nz-a.samples[9].nz)[0].samples[9]
- town.port=edges[0].samples[9];town.beacon=edges[1].samples[9]
- }}
+ }
 }
 
 // Les éléments 3D sont partagés par toutes les îles. L'axe +Z correspond à l'avant.
@@ -2594,8 +2594,9 @@ function terrain(t,map){
  if(f===4&&!river)for(let a of near)if(a.lagoon37===t)ends.push(a)
  if(river&&body.chain[0]===key(q,r)&&(mount.length||hills.length)){
   t.source=mount[0]||hills[0]
-  ends.push({x:X+.39*(t.source.x-X),z:Z+.39*(t.source.z-Z),spring:true})
+  ends.push({x:X+.32*(t.source.x-X),z:Z+.32*(t.source.z-Z),spring:true})
  }
+ if(river)t.stream=streamBed(t,ends,noise)
 
  // Les bras passent par les milieux réels des bords déformés, sans seuil.
  const fjord=t.inlet?.name==='Fjord'
@@ -2628,23 +2629,30 @@ function terrain(t,map){
   return d+.08*noise(4*x,4*z)
  }
  function water(x,z){
+ const d=naturalWater(x,z)
+ return t.berths?harbourBed(t.berths,x,z,d):d
+ }
+ function naturalWater(x,z){
+ if(river){
+  const d=t.stream.distance(x,z)
+  return t.channels415.length?min(d,reeds415(t,x,z)-.15*smooth01(margin(x-X,z-Z)/.94)):d
+ }
  if(t.inlet)return inletBed(x,z)
  if(f===7)return fen37(t,x,z)
  if(f===9&&t.lagoon37)return bay37(t,x,z)
  if(f!==4)return 10
  let u=x+.47*noise(.92*x,.92*z)+.27*sin(z*1.72),v=z+.47*noise(x*.92+5,z*.92)+.29*sin(x*1.6)
- let d=hypot(u-X,v-Z)-(river?.34:1.04)
+ let d=hypot(u-X,v-Z)-1.04
  for(let a of ends){let dx=a.x-X,dz=a.z-Z,m=max(0,min(1,((u-X)*dx+(v-Z)*dz)/(dx*dx+dz*dz)))
- d=min(d,hypot(u-X-m*dx,v-Z-m*dz)-(river?.35:.72))}
- if(!river&&ends.length){
+ d=min(d,hypot(u-X-m*dx,v-Z-m*dz)-.72)}
+ if(ends.length){
  for(let a of ends)for(let b of ends)if(a.x<b.x&&hypot(a.x-b.x,a.z-b.z)<3.5)
  d=min(d,hypot(x-(X+a.x+b.x)/3,z-(Z+a.z+b.z)/3)-.97)}
- if(river)d+=.079*sin(x*2.49-z*2.05)+.055*noise(3*x,3*z)
  if(t.channels415.length){
   const seam=reeds415(t,x,z)
   d=min(d,seam-.15*smooth01(margin(x-X,z-Z)/.94))
  }
- return min(d+.104*noise(4*x,4*z),hypot(x-X,z-Z)-.24,t.outlet?channel35(t,x,z):10)}
+ return min(d+.104*noise(4*x,4*z),hypot(x-X,z-Z)-.24)}
  if(t.inlet){
   for(const a of t.edges)for(const point of a.samples)point.carved43=true
   coast43.overlays.push(()=>{
@@ -2707,6 +2715,7 @@ function terrain(t,map){
    h=max(h,ridge*(.93+.49*noise(x*2,z*2)+.18*noise(x*6,z*6)))
   }
   h=shoreLevel(t,x,z,grade37(t,x,z,h))
+  if(t.aprons||t.berths)for(const a of t.aprons||t.berths)h=min(h,.038+.56*max(0,slipway(a,x,z)))
   // Laisser intact le raccord à la côte et aplanir uniquement le seuil.
   if(t.legend){
    const natural=wet.length?min(h,-.16+max(0,water(x,z)+.23)*.81):h
@@ -2833,7 +2842,7 @@ function terrain(t,map){
  let a=PI/6+k*PI/3,b=a+PI/3,L=[];
  for(let i=0;i<=n;i++){L[i]=[];for(let j=0;j<=n-i;j++){
  let x=X+2*(i*cos(a)+j*cos(b))/n,z=Z+2*(i*sin(a)+j*sin(b))/n;
- if(i*j&&i+j<n){x+=.09*(hash(712*k+51*i+j)-.5);z+=.09*(hash(73*k+90*i+j)-.5)}
+ if(i*j&&i+j<n){const jitter=river?.036:.09;x+=jitter*(hash(712*k+51*i+j)-.5);z+=jitter*(hash(73*k+90*i+j)-.5)}
  let [u,v,e,rock]=tide(t,x,z),height=H(u,v)
  if(i+j===n){
   const id=cid(x,z)
@@ -2887,7 +2896,7 @@ function terrain(t,map){
  if(river){
   for(let i=0;i<164;i++){
    const x=X+(hash(10622+i)-.5)*D,z=Z+(hash(14892+i)-.5)*4
-   if(margin(x-X,z-Z)<.21||water(x,z)>.15||water(x,z)<.018||H(x,z)<.015||H(x,z)>.128||t.bridge)continue
+   if(t.berths?.some(a=>slipway(a,x,z)<.09)||margin(x-X,z-Z)<.21||water(x,z)>.15||water(x,z)<.018||H(x,z)<.015||H(x,z)>.128||t.bridge)continue
    const rush=noise(x*1.35,z*1.35)>.019
    if(rush&&!win)obj('Roseaux',x,H(x,z)-.014,z,.51+.43*hash(256+i),i)
    else if(i%2===1)obj('Roc-0'+(1+i%3),x,H(x,z)-.031,z,.18+.18*hash(340+i),i)
@@ -2943,7 +2952,7 @@ function terrain(t,map){
  if(paths28.length>firstRoute)(t.lanes38??=new Map()).set(a,paths28.at(-1))
  }
  if(campaign?.run?.house)t.lots=lots
- let onPath=(x,z)=>lanes.some(a=>(a.x-x)**2+(a.z-z)**2<.018)||lots.some(a=>(a.x-x)**2+(a.z-z)**2<(a.rad+.09)**2)
+ let onPath=(x,z)=>t.berths?.some(a=>slipway(a,x,z)<.06)||lanes.some(a=>(a.x-x)**2+(a.z-z)**2<.018)||lots.some(a=>(a.x-x)**2+(a.z-z)**2<(a.rad+.09)**2)
  if(t.bridge){
  const [a,b]=t.bridge,dx=(a.x-X)/D,dz=(a.z-Z)/D
  let point=(s)=>({x:X+s*dx,z:Z+s*dz})
@@ -3010,7 +3019,7 @@ function terrain(t,map){
  if(water(u,v)>.05)continue
  let d=0;while(d<1.17&&water(u+nx*d,v+nz*d)<.144)d+=.036
  let x=u+nx*d,z=v+nz*d
- if(margin(x-X,z-Z)<.34||d>=1.17||H(x,z)<.079||lanes.some(a=>hypot(a.x-x,a.z-z)<.39)||lots.some(a=>hypot(a.x-x,a.z-z)<.6))continue
+ if(t.berths?.some(a=>slipway(a,x,z)<.4)||margin(x-X,z-Z)<.34||d>=1.17||H(x,z)<.079||lanes.some(a=>hypot(a.x-x,a.z-z)<.39)||lots.some(a=>hypot(a.x-x,a.z-z)<.6))continue
  let angle=Math.atan2(-nx,-nz)
  if(side===-1){
  mark('Hydro',x,H(x,z)-.036,z,1.23,angle)
@@ -3901,7 +3910,7 @@ presets.push(
 const demos={40:[0,1,9],15:[2,0,4],16:[0,1,1],17:[0,1,3],18:[1,0,2],19:[0,1,5],20:[-1,-1,3]}
 $('sites').onclick=()=>{
  $('visit').disabled=!homes.length;let box=$('indexSites');box.replaceChildren()
- for(let [id,label,rule] of [['Eglise','Église','Deux hameaux reliés'],['Port','Port','Bourg avec deux côtés libres sur la mer'],['Phare','Phare','À proximité du port'],['Moulin','Moulin','Champs reliés ou desservis'],['Pont','Pont','Rivière entre un hameau et une rive accessible'],['Chalets','Chalets','Hameau en montagne'],['Ferme','Grange et enclos','Près des cultures'],['Etal','Marché','Bourg'],['Fontaine','Fontaine','Place du marché'],['Puits','Puits','Petit hameau'],['Auberge','Auberge','À proximité du marché'],['Hydro','Moulin à eau','Sur une rive près des maisons'],['Lavoir','Lavoir','Berge accessible'],['Tour','Tour de guet','Replat en montagne'],['Ruines','Ruines','Bois près du village'],['Chantier','Chantier naval','Seconde rive du bourg portuaire']]){
+ for(let [id,label,rule] of [['Eglise','Église','Deux hameaux reliés'],['Port','Port','Bourg avec deux côtés ouverts sur la mer'],['Phare','Phare','À proximité du port'],['Moulin','Moulin','Champs reliés ou desservis'],['Pont','Pont','Rivière entre un hameau et une rive accessible'],['Chalets','Chalets','Hameau en montagne'],['Ferme','Grange et enclos','Près des cultures'],['Etal','Marché','Bourg'],['Fontaine','Fontaine','Place du marché'],['Puits','Puits','Petit hameau'],['Auberge','Auberge','À proximité du marché'],['Hydro','Moulin à eau','Sur une rive près des maisons'],['Lavoir','Lavoir','Berge accessible'],['Tour','Tour de guet','Replat en montagne'],['Ruines','Ruines','Bois près du village'],['Chantier','Chantier naval','Seconde rive du bourg portuaire']]){
  let row=document.createElement('p');row.innerHTML='<b>'+label+'</b><br>'+rule
  for(let a of monuments.filter(x=>x.id===id)){let b=document.createElement('button');b.textContent='Voir';b.style.float='right';b.onclick=()=>{follow=null;cx=a.x;cz=a.z;span=max(3.1,3.8*cv.clientWidth/cv.clientHeight);$('atlas').close();paint()};row.prepend(b)}
  box.append(row)}
@@ -4117,16 +4126,8 @@ function riverRoute(map){
    const b=path.at(-1)
    path.push({x,y,z,r,fall,len:b?b.len+hypot(x-b.x,y-b.y,z-b.z):0})
   }
-  function invert(x,z){
-   let u=x,v=z
-   for(let j=0;j<7;j++){
-    const a=x-.47*noise(.92*u,.92*v)-.27*sin(v*1.72)
-    v=z-.47*noise(u*.92+5,v*.92)-.29*sin(u*1.6);u=a
-   }
-   return [u,v]
-  }
   const dx=m.x-first.x,dz=m.z-first.z
-  const [tx,tz]=invert(first.x+dx*.32,first.z+dz*.32)
+  const {x:tx,z:tz}=first.stream.arms.find(a=>a.to.spring).points.at(-1)
   let bottom=-.004
   const descent=[]
   for(let i=0;i<=36;i++){
@@ -4153,22 +4154,21 @@ function riverRoute(map){
   }
   for(const a of descent.reverse())append(...a)
   const pool=path.at(-1).len; springs.push(path.at(-1))
-  const exit=body.exit35,nodes=[{x:first.x+dx*.32,z:first.z+dz*.32},...cells.slice(0,exit?exit.index+1:undefined)]
-
-  for(let j=1;j<nodes.length;j++){
-   let a=nodes[j-1],b=nodes[j],n=Math.ceil(hypot(a.x-b.x,a.z-b.z)*12)
-   for(let i=1;i<=n;i++){
-    let [x,z]=invert(a.x+(b.x-a.x)*i/n,a.z+(b.z-a.z)*i/n)
-    append(x,-.004,z,.203+.035*sin(x*3+z),0)
+  const exit=body.exit35
+  for(let i=0;i<=(exit?.index??cells.length-1);i++){
+   const t=cells[i],arms=t.stream.arms
+   const incoming=arms.find(a=>i?a.to===cells[i-1]:a.to.spring)
+   const next=t.outlet||cells[i+1]
+   const outgoing=arms.find(a=>a.to===next)
+   for(let j=incoming.points.length-2;j>=0;j--){
+    const {x,z}=incoming.points[j]
+    append(x,-.004,z,.193+.023*sin(x*3+z),0)
    }
-  }
-  if(exit){
-   const t=cells[exit.index],lastPoint=path.at(-1),n=25
-   for(let k=1;k<=n;k++){
-    const f=k/n,s=sin(f*PI)*exit.bend,a=smooth01(f*3)
-    const x=t.x+(exit.x-t.x)*f-s*exit.dz+(lastPoint.x-t.x)*(1-a)
-    const z=t.z+(exit.z-t.z)*f+s*exit.dx+(lastPoint.z-t.z)*(1-a)
-    append(x,-.004-.027*smooth01((f-.16)/.65),z,(.17+.19*f),0)
+   if(!outgoing)break
+   for(let j=1;j<outgoing.points.length;j++){
+    const {x,z}=outgoing.points[j],f=j/(outgoing.points.length-1)
+    if(t.outlet)append(x,-.004-.027*smooth01((f-.16)/.65),z,.17+.19*f,0)
+    else append(x,-.004,z,.193+.023*sin(x*3+z),0)
    }
   }
   if(season===2)body.drift415=path.filter(v=>!v.fall&&v.y>-.011)
@@ -4239,7 +4239,7 @@ function beginBanks36(previous,action){
    const old=previous.find(v=>v.q===t.q&&v.r===t.r&&v.bed36)
    if(!old)continue
    const a=old.outlet,b=t.outlet
-   if(!t.flood43&&t.inlet?.name===old.inlet?.name&&a?.q===b?.q&&a?.r===b?.r&&!pending.some(x=>x.t===old))continue
+   if(!t.flood43&&t.stream?.signature===old.stream?.signature&&t.inlet?.name===old.inlet?.name&&a?.q===b?.q&&a?.r===b?.r&&!pending.some(x=>x.t===old))continue
    const from=old.bank.geo.attributes,to=t.bank.geo.attributes
    let points=[]
    for(let j=0;j<t.bed36.length;j++){
@@ -5398,7 +5398,7 @@ function launch33(t){
    return {x:ox+x*a.nz+z*a.nx,z:oz+z*a.nz-x*a.nx}
   }
   // En rade étroite, raccourcir la sortie avant de risquer un passage à terre.
-  const safe=p=>tileList.every(g=>margin(p.x-g.x,p.z-g.z)<-.38)&&reefs37.every(g=>hypot(g.x-p.x,g.z-p.z)>g.r+.41)
+  const safe=p=>tileList.every(g=>margin(p.x-g.x,p.z-g.z)<-.38||g.inlet&&g.water(p.x,p.z)<-.39)&&reefs37.every(g=>hypot(g.x-p.x,g.z-p.z)>g.r+.41)
   while(length>.69&&!Array.from({length:72},(_,i)=>route(i/72)).every(safe))length-=.32
   if(length<=.69)continue
   let hull=figure(),boat=figure(hull),sail=cast33(boat,'Voile'+k)
