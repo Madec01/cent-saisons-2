@@ -2,7 +2,7 @@
   "spring": {
     "file": "music/spring.ogg",
     "duration": 80.499,
-    "loop": true,
+    "loop": false,
     "source": "Morning",
     "author": "Kevin MacLeod",
     "license": "CC BY 4.0",
@@ -24,7 +24,7 @@
   "summer": {
     "file": "music/summer.ogg",
     "duration": 111.939,
-    "loop": true,
+    "loop": false,
     "source": "Kalimba Relaxation Music",
     "author": "Kevin MacLeod",
     "license": "CC BY 4.0",
@@ -34,7 +34,7 @@
   "autumn": {
     "file": "music/autumn.ogg",
     "duration": 104.276,
-    "loop": true,
+    "loop": false,
     "source": "Evening",
     "author": "Kevin MacLeod",
     "license": "CC BY 4.0",
@@ -44,7 +44,7 @@
   "winter": {
     "file": "music/winter.ogg",
     "duration": 95.847,
-    "loop": true,
+    "loop": false,
     "source": "Gymnopedie No 1",
     "author": "Kevin MacLeod",
     "license": "CC BY 4.0",
@@ -134,5 +134,121 @@
       "fs_wind"
     ],
     "note": "vent doux passe-bas : hiver, neige et ombres bleues"
+  },
+  "P1": {
+    "file": "P1.mp3",
+    "duration": 129.48,
+    "loop": false,
+    "source": "Le jardin s’éveille",
+    "author": "Cent Saisons 2",
+    "note": "Instrumental généré et prolongé avec Sound (IA). Montage et mixage pour le jeu."
+  },
+  "P2": {
+    "file": "P2.mp3",
+    "duration": 128.85,
+    "loop": false,
+    "source": "Les pousses vagabondes",
+    "author": "Cent Saisons 2",
+    "note": "Instrumental généré et prolongé avec Sound (IA). Montage et mixage pour le jeu."
+  },
+  "P3": {
+    "file": "P3.mp3",
+    "duration": 129.06,
+    "loop": false,
+    "source": "Gouttes sur la mousse",
+    "author": "Cent Saisons 2",
+    "note": "Instrumental généré et prolongé avec Sound (IA). Montage et mixage pour le jeu."
+  },
+  "P4": {
+    "file": "P4.mp3",
+    "duration": 139.0,
+    "loop": false,
+    "source": "peaceful theme",
+    "license": "CC0 1.0",
+    "author": "pebonius",
+    "url": "https://opengameart.org/content/peaceful-theme",
+    "note": "Extrait avec niveau ajusté et fondu final."
+  },
+  "E1": {
+    "file": "E1.mp3",
+    "duration": 124.48,
+    "loop": false,
+    "source": "À l’ombre du figuier",
+    "author": "Cent Saisons 2",
+    "note": "Instrumental généré et prolongé avec Sound (IA). Montage et mixage pour le jeu."
+  },
+  "E2": {
+    "file": "E2.mp3",
+    "duration": 128.55,
+    "loop": false,
+    "source": "La barque bleue",
+    "author": "Cent Saisons 2",
+    "note": "Instrumental généré et prolongé avec Sound (IA). Montage et mixage pour le jeu."
+  },
+  "E3": {
+    "file": "E3.mp3",
+    "duration": 129.48,
+    "loop": false,
+    "source": "Le bal des lucioles",
+    "author": "Cent Saisons 2",
+    "note": "Instrumental généré et prolongé avec Sound (IA). Montage et mixage pour le jeu."
+  },
+  "A1": {
+    "file": "A1.mp3",
+    "duration": 129.48,
+    "loop": false,
+    "source": "La dernière feuille",
+    "author": "Cent Saisons 2",
+    "note": "Instrumental généré et prolongé avec Sound (IA). Montage et mixage pour le jeu."
+  },
+  "A2": {
+    "file": "A2.mp3",
+    "duration": 129.48,
+    "loop": false,
+    "source": "Le chemin des pommes",
+    "author": "Cent Saisons 2",
+    "note": "Instrumental généré et prolongé avec Sound (IA). Montage et mixage pour le jeu."
+  },
+  "A3": {
+    "file": "A3.mp3",
+    "duration": 131.0,
+    "loop": false,
+    "source": "La lampe au grenier",
+    "author": "Cent Saisons 2",
+    "note": "Instrumental généré et prolongé avec Sound (IA). Montage et mixage pour le jeu."
+  },
+  "A4": {
+    "file": "A4.mp3",
+    "duration": 162.0,
+    "loop": false,
+    "source": "Sunset Plains",
+    "license": "CC0 1.0",
+    "author": "Yoiyami",
+    "url": "https://opengameart.org/content/sunset-plains",
+    "note": "Extrait avec niveau ajusté et fondu final."
+  },
+  "H1": {
+    "file": "H1.mp3",
+    "duration": 129.48,
+    "loop": false,
+    "source": "Pas dans la neige",
+    "author": "Cent Saisons 2",
+    "note": "Instrumental généré et prolongé avec Sound (IA). Montage et mixage pour le jeu."
+  },
+  "H2": {
+    "file": "H2.mp3",
+    "duration": 131.0,
+    "loop": false,
+    "source": "Sous la glace",
+    "author": "Cent Saisons 2",
+    "note": "Instrumental généré et prolongé avec Sound (IA). Montage et mixage pour le jeu."
+  },
+  "H3": {
+    "file": "H3.mp3",
+    "duration": 128.9,
+    "loop": false,
+    "source": "La veillée",
+    "author": "Cent Saisons 2",
+    "note": "Instrumental généré et prolongé avec Sound (IA). Montage et mixage pour le jeu."
   }
 }

@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='28ebd2ade68546fd'
+const version='b898e43db60eb6ba'
 const revisions={
  "assets/audio/sfx/credits.json": "3c7150bb3f0ae4f6cda5fee29f489d94c980f47f18f86c551c64f31d32d351f1",
  "assets/audio/sfx/fauna_arrive.ogg": "54a78a87658ca4088bcb493f2929611945380359f99c7f33930733b9d9cbcada",
@@ -18,6 +18,20 @@ const revisions={
  "assets/audio/sfx/tile_place_2.ogg": "5f823caccb902bc0017b5d4dc3510811b550a52a4dfd4c64ca9583d91fa794a0",
  "assets/audio/sfx/tile_place_3.ogg": "fbf3cc9e6d37b659e111b33abcc54aa7be8ea9bcad43e233d8684fe7b76f4eb2",
  "assets/audio/sfx/tile_place_4.ogg": "3f3da129e838e91ea2583ab9d042eaa42fce7ef4e44945d990e80d8fe53ab168",
+ "assets/audio/soundtrack/A1.mp3": "207ca56d095e4251e55398e7bc95e787e0dde2c8816f971d224b069d30815430",
+ "assets/audio/soundtrack/A2.mp3": "69d299430dbaeb4a75ba0ff63bccb06a19f6e458a1b90420a05c40f723fedcd7",
+ "assets/audio/soundtrack/A3.mp3": "a64518fdf7b399d82a3ec04250039bada2af37a4e0e428d2ebb48da4452bf763",
+ "assets/audio/soundtrack/A4.mp3": "981e81ccc4fd999f008697c3c2964c44823660939db2390df09f6176ffd0998f",
+ "assets/audio/soundtrack/E1.mp3": "10cfbd92e83cef60d2d6b174e90f327d1f5b939ed8bca4f54933d7a220a39d52",
+ "assets/audio/soundtrack/E2.mp3": "fc1bb85a0d26843f80153a292c5f8bf135808d0db0f7e72b24114266bc0ed349",
+ "assets/audio/soundtrack/E3.mp3": "76b921c2620964be4118a0f80363e2011ad4cb4621bbdbb2d1af5f4580c2f5b7",
+ "assets/audio/soundtrack/H1.mp3": "e385c18ee3546f9799851a882bfd88cec39c0faa414232e60ad9925090e10d65",
+ "assets/audio/soundtrack/H2.mp3": "1b7af7d498f0e25c45c02cff2e562cc7336d7cd966cb940cbc36b3920d10d6aa",
+ "assets/audio/soundtrack/H3.mp3": "047c017707e6fc17eb0adbca4c1b2a2dadd4f720bbbffbfdacb8d24de289734d",
+ "assets/audio/soundtrack/P1.mp3": "3486994c44f58c6d39221dbbacd48884e75db7fd3c14224cdbe39d356d4c40ef",
+ "assets/audio/soundtrack/P2.mp3": "8771be02b54e19c548469d8e75c02809ce7e383a7a6bdfc3a617506f043e8fa1",
+ "assets/audio/soundtrack/P3.mp3": "7be0c326820b9857f50f68e52bba76323be43e8f2bab989aa1addf74c7c2d4fd",
+ "assets/audio/soundtrack/P4.mp3": "1cc251d100c259e2ff5ddee179cfe86acc2fcd5cdba3b2fd3d599a27e237e5df",
  "assets/audio/soundtrack/autumn.mp3": "0f7f20211acf02cd5957253e26382608e4a131caf73c4011413ce7161e592bd8",
  "assets/audio/soundtrack/autumn.ogg": "5754e04050e9785f944e1bf04d2ec3b498fe0887614ade184f8a2b063197bf9b",
  "assets/audio/soundtrack/birds.mp3": "da08c4441da8d72452c9bdc8cc496b983e63d4809ecfd4ec6612f6f0c1364d6f",
@@ -49,7 +63,7 @@ const revisions={
  "assets/icons/icon-512.png": "904702c60123bd90fcb8013fdd3adf08a08699d61647d63b45474fd92dac8fcf",
  "assets/models/models.json": "70110757a08702c5a47a0adc28b0151c64247a096b2a5ce0b8a5d5dbb7df25f1",
  "campaign.css": "0a29b6aa4a5eb99bfc9f37f04c78ccd378369ef49e058e0574082989141eb6c5",
- "index.html": "df49bf0903f9a9b9427991d28853a111d9da778e1606a4834c8bc8b309b50217",
+ "index.html": "497c13d029ff1d84808ebf1fb23cf755d4e2e3d983c519a0723b979f5aa1362f",
  "manifest.webmanifest": "b20cb00995c7b379deeb0f3b2f566526253c630f6117e70dfbddc8dc632bb824",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
  "src/campaign/chapter.js": "24c6ec51040294a165a8efbb4a19f093b1ea3ab75153b97a64075d2ede1a2f65",
@@ -58,6 +72,7 @@ const revisions={
  "src/campaign/interface.js": "c9a15f4641f16946efb556a729b32f508335207d498294b5977db8dfbf8c37e5",
  "src/campaign/marine-models.js": "c40419b27e74455e00840832760ecb584ccb34e8c079ff75750f9ae373618759",
  "src/campaign/marine.js": "6ed55e4a7c003517ea52a6a2b24b23f3d8130bfaffff78d7d12aed62533b81f7",
+ "src/campaign/music.js": "e21851fe3aba8c1c173dd85016512bae520795ff0175d270ea9b24f799cd01e4",
  "src/campaign/notebook.js": "04d67aac4b41b4538683f584677f02429fb2c0a8500859302f2ee53382e6aeeb",
  "src/campaign/portraits.js": "963c41b9a5d8d6b764695339bb61e2d2afe6d1962eb18b5493d81b673d89433a",
  "src/campaign/prologue.js": "0ba2cecbe6e2ba92136ddd68095a1a39d05e53c65ce2004fbd5473630431dc58",
@@ -99,11 +114,11 @@ const revisions={
  "src/game/wishes.js": "e90ee65b3dc2f0465725445866cb42bc67eb497c2d96f10e4241d777f494c725",
  "src/install.js": "584a3d40c597515832f9f41400bc8288a8c7ef541a1734adc37d01f42d240f82",
  "src/landmarks.js": "697a385b06a493302b0313df1fb4f8dd6b3169536fc141cf638481487a98c80c",
- "src/main.js": "e35da3ff3d544a8234ad625991bd6c61844922ea52ef5cc5b1620f45faf7a8a5",
+ "src/main.js": "b8a2a02a9abb80813efe34c67f77a5f8ef1ce985ad0bb5fa16c72ab073bec014",
  "src/update.js": "ea2b2074cfbc27df54a1ce8229790f2c4d0e203a070176f6f8a8a92e39500e51",
  "src/village/celebrations.js": "a78561a6ac733c5a617da76994dad0bc02d476a77f8c5d9c762fa3bda90065bb",
  "src/village/daily.js": "5286be75afd7dbf1d954a3d56aeab16d071ec8f89f9f968e11b1db88abc2fc92",
- "style.css": "a0860ab27d459f05244b3998ff0a2d3f39d037610b353813b1705fa80ad7a673",
+ "style.css": "90a9f7aad601dcca0e63fc9c82fce342b49df1ef113af568181223cbe9e56c83",
  "vendor/three.module.min.js": "08fd7545d13d2c7fb65ab691530a802dafefd638596501854f267d0fb13c39e7"
 }
 // Runtime

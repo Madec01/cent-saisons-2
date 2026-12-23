@@ -1,3 +1,4 @@
+import {rotation,seasonalMusic} from './campaign/music.js'
 import {closeMix,ambiencePlayer} from './campaign/soundscape.js'
 import {landmarks} from './landmarks.js'
 import {celebrate} from './village/celebrations.js'
@@ -4264,9 +4265,16 @@ function unlockSound(){
   }
  }catch{}
 }
-// MP3 locaux. Seules les pistes entendues sont chargées, en lecture continue.
-const themes=['spring','summer','autumn','winter']
-const air31=new Map()
+const themes=SEASONS
+const musicOrder=rotation(read('music47',[]),state=>save('music47',state))
+let scoreMusic,lastMusicSeason=0
+function showMusic(title,index,available){
+ if(!$('trackTitle'))return
+ $('trackTitle').textContent=title
+ $('trackSeason').textContent=seasonNames[index]
+ $('nextMusic').disabled=!available
+}
+if($('nextMusic'))$('nextMusic').onclick=()=>scoreMusic?.next()
 let mixAt=-1,hasGesture=false
 for(let [id,val] of [['music',37],['ambience',23],['effectsVolume',27]]){
  const slider=$(id)
@@ -4290,7 +4298,7 @@ document.addEventListener('keydown',unlock31)
 document.addEventListener('click',()=>{if(!hasGesture||audioCtx?.state==='suspended')unlock31()})
 document.addEventListener('visibilitychange',()=>{
  stamp=performance.now()
- if(document.hidden){storeHour();ambiences?.pause();for(let {el} of air31.values())el.pause();for(let src of sources)src.stop()}
+ if(document.hidden){storeHour();ambiences?.pause();scoreMusic?.update(lastMusicSeason,0,true);for(let src of sources)src.stop()}
  else{mixAt=-1;mix31()}
 })
 // Courtes fenêtres espacées, légèrement différentes à chaque passage.
@@ -4334,28 +4342,14 @@ function mix31(){
  const levels=mixLevels()
  const output=audioOutput()
  ambiences??=ambiencePlayer(audioCtx,output,id=>asset('audio/soundtrack/'+id+'.mp3'))
- for(const id of themes){
-  const vol=levels[id]||0
-  delete levels[id]
-  let slot=air31.get(id)
-  if(!slot&&vol>.002){
-   const el=new Audio(asset('audio/soundtrack/'+id+'.mp3'))
-   el.loop=true;el.playsInline=true
-   const gain=audioCtx.createGain();gain.gain.value=0
-   audioCtx.createMediaElementSource(el).connect(gain);gain.connect(output)
-   slot={el,gain,last:-1};air31.set(id,slot)
-  }
-  if(!slot)continue
-  const {gain,el}=slot
-  if(vol>.002&&el.paused)el.play().catch(()=>{})
-  if(vol<.002&&gain.gain.value<.001&&!el.paused)el.pause()
-  if(abs(slot.last-vol)>.0005){
-   gain.gain.setTargetAtTime(vol,audioCtx.currentTime,vol&&slot.last>0?.29:.87)
-   slot.last=vol
-   clearTimeout(slot.stop)
-   if(vol<.002)slot.stop=setTimeout(()=>{if(slot.last<.002)el.pause()},5400)
-  }
- }
+ scoreMusic??=seasonalMusic(audioCtx,output,{
+  url:id=>asset('audio/soundtrack/'+id+'.mp3'),order:musicOrder,display:showMusic
+ })
+ // La carte garde la saison quittée. Les quatre tableaux du survol final
+ // durent quelques secondes chacun et partagent une seule musique.
+ if(!onMap&&!tour44)lastMusicSeason=season
+ scoreMusic.update(lastMusicSeason,levels[themes[season]])
+ delete levels[themes[season]]
  ambiences.update(levels)
 }
 

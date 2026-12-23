@@ -1,0 +1,105 @@
+import assert from 'node:assert/strict'
+import {existsSync,readFileSync} from 'node:fs'
+import {albums,rotation,seasonalMusic} from '../src/campaign/music.js'
+
+const ids=albums.flatMap(Object.keys)
+assert.equal(new Set(ids).size,18)
+assert.deepEqual(albums.map(a=>Object.keys(a).length),[5,4,5,4])
+assert.ok(!ids.includes('E4')&&!ids.includes('H4'))
+const sw=readFileSync('sw.js','utf8')
+for(const id of ids){
+ const name='assets/audio/soundtrack/'+id+'.mp3'
+ assert.ok(existsSync(name)&&sw.includes('"'+name+'"'))
+}
+let state=[{last:'P1',left:['P1','P1']},5,null,{}]
+for(let i=0;i<4;i++){
+ let previous
+ for(let round=0;round<12;round++){
+  const heard=new Set()
+  for(const _ of Object.keys(albums[i])){
+   // Recharger les préférences entre chaque piste.
+   const order=rotation(state,v=>state=structuredClone(v))
+   const id=order.pick(i,new Set())
+   assert.ok(id in albums[i]&&!heard.has(id)&&id!==previous)
+   heard.add(id);previous=id;order.played(i,id)
+  }
+ }
+}
+console.log('18 titres disponibles, 48 rotations avec redémarrages OK')
+
+const ctx={currentTime:0,createGain:()=>({connect(){},disconnect(){},gain:{
+ setTargetAtTime(){},setValueAtTime(v){this.value=v},cancelScheduledValues(){},
+ linearRampToValueAtTime(v,time){this.end=time;this.value=v}
+}}),createBufferSource:()=>({
+ connect(gain){this.ramp=gain.gain},disconnect(){},stop(){active.delete(this)},
+ start(_,offset){this.offset=offset;active.add(this);started.push(this);assert.ok(active.size<=2)}
+})}
+const active=new Set(),started=[],timers=new Map()
+let title,latest,failure,blocked,resolveFetch
+const flush=()=>new Promise(resolve=>setImmediate(resolve))
+const advance=async seconds=>{
+ ctx.currentTime+=seconds
+ for(const [fn,time] of timers)if(ctx.currentTime>=time){timers.delete(fn);fn()}
+ await flush()
+}
+globalThis.setTimeout=(fn,ms)=>{timers.set(fn,ctx.currentTime+ms/1000);return fn}
+globalThis.clearTimeout=fn=>timers.delete(fn)
+globalThis.fetch=async id=>{
+ if(blocked)await new Promise(r=>resolveFetch=r)
+ return {ok:id!==failure,arrayBuffer:async()=>id}
+}
+globalThis.OfflineAudioContext=class{async decodeAudioData(id){return {id,duration:130}}}
+const player=seasonalMusic(ctx,{},{
+ url:id=>id,random:()=>.5,order:rotation([],s=>latest=structuredClone(s),()=>0),
+ display:t=>title=t
+})
+player.update(0,.37)
+await flush()
+assert.equal(title,albums[0].P1)
+await advance(12)
+player.update(0,0,true)
+assert.equal(active.size,0)
+await advance(300)
+player.update(0,.37)
+assert.equal(started.at(-1).offset,12)
+player.update(1,.37)
+await flush()
+assert.equal(active.size,2)
+assert.equal(started.at(-1).ramp.end,ctx.currentTime+6.5)
+assert.equal(started.at(-2).ramp.value,0)
+player.update(2,.37)
+player.update(3,.37)
+await advance(6.6)
+assert.equal(title,albums[3].H1)
+assert.equal(active.size,2)
+await advance(7)
+assert.equal(active.size,1)
+started.at(-1).onended()
+assert.equal(title,'Pause musicale')
+await advance(14)
+player.update(2,.37)
+player.update(2,0)
+await advance(80)
+player.update(2,.37)
+await advance(10)
+assert.equal(active.size,0)
+await advance(1.1)
+assert.equal(title,albums[2].A1)
+failure='A2'
+player.next()
+await flush()
+assert.equal(title,albums[2].A3)
+assert.ok(latest[2].left.includes('A2'))
+await advance(9)
+blocked=true
+player.update(0,.37)
+player.update(1,.37)
+blocked=false
+resolveFetch()
+await flush()
+assert.equal(title,albums[1].E2)
+assert.ok(latest[0].left.includes('P2'))
+player.update(1,0)
+assert.equal(active.size,0)
+assert.equal(timers.size,0)
+console.log('Fondu, mise en veille, reprise, respiration, changements rapides et piste absente OK')

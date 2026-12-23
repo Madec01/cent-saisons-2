@@ -16,6 +16,24 @@ Les trois prises de son suivantes sont disponibles sur Freesound sous [CC0 1.0](
 
 Les clochettes du troupeau (`herd.mp3`) sont synthétisées sans échantillons externes par [tools/village-sounds.py](tools/village-sounds.py). L’ancienne piste de village synthétique est conservée uniquement pour comparaison dans les captures du script. Les outils de préparation sonore utilisent Python 3, NumPy, SciPy et FFmpeg.
 
+### Les airs de l’île · V4.7
+
+Les douze nouvelles compositions instrumentales ont été générées et prolongées avec Sound (IA) pour Cent Saisons 2. Les prises ont été assemblées et équilibrées, avec une légère réverbération sur certains instruments. Les titres et durées figurent dans [le catalogue](assets/audio/soundtrack/credits.json).
+
+| Saison | Compositions |
+| --- | --- |
+| Printemps | Le jardin s’éveille · Les pousses vagabondes · Gouttes sur la mousse |
+| Été | À l’ombre du figuier · La barque bleue · Le bal des lucioles |
+| Automne | La dernière feuille · Le chemin des pommes · La lampe au grenier |
+| Hiver | Pas dans la neige · Sous la glace · La veillée |
+
+Deux extraits d’OpenGameArt sont publiés sous [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Le niveau a été ajusté et un fondu ajouté en fin de morceau.
+
+- P4 · [Peaceful Theme](https://opengameart.org/content/peaceful-theme) de pebonius, 2 min 19.
+- A4 · [Sunset Plains](https://opengameart.org/content/sunset-plains) de Yoiyami, 2 min 42.
+
+### Enregistrements historiques
+
 Les autres pistes proviennent du dossier `assets/audio` du jeu initial. Le dépôt conserve les originaux OGG et les conversions MP3 des musiques et ambiances. Le montage vidéo utilise un extrait de *Morning* de [Kevin MacLeod](https://incompetech.com/) avec des extraits d’ambiances, un réglage des niveaux et des fondus. Les effets de points et de région utilisent des notes échantillonnées de FluidR3 de Frank Wen, assemblées et mixées pour le jeu.
 
 Les licences applicables sont [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) et [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Les fichiers de crédits conservent les attributions et les noms des sources.

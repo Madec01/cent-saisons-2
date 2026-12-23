@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.6.5
+# Cent Saisons 2 · V4.7
 
 **Livre I · Chapitre 1 — Prise en main**
 
@@ -84,11 +84,17 @@ En vue d’ensemble, la brise accompagne l’île. Selon la météo, la saison e
 
 Zoome sur une tuile pour distinguer les détails du lieu. Au village, écoute les oiseaux, le clocher et les voix au loin. Les étangs et les lacs ont un clapotis léger. Le courant accompagne les rivières. Le gel coupe les sons d’eau douce. En reculant, les détails s’effacent progressivement dès les premiers gestes de dézoom.
 
+### Les airs de l’île
+
+La bande originale comprend 18 morceaux pour environ 37 minutes de musique. Le printemps et l’automne en proposent cinq chacun, l’été et l’hiver quatre. Les morceaux d’une saison passent dans un ordre aléatoire sans répétition avant la fin de la sélection. Le jeu garde cet ordre sur l’appareil entre les parties.
+
+Dans **Son et image**, la saison et le titre apparaissent sous le volume de la musique. **Suivant** permet de passer à un autre air de cette saison ou d’abréger un moment calme. Le passage entre deux titres dure de 5 à 8 secondes. Lorsqu’un morceau se termine naturellement, les sons de l’île restent seuls pendant 15 à 35 secondes. La carte et le survol final conservent la musique de la dernière saison jouée.
+
 Dans **Son et image**, règle **Ambiances des lieux** pour la nature, les troupeaux et le village. **Bruitages de jeu** règle les effets des poses, du score et des événements. La musique garde son propre réglage. Les niveaux enregistrés sont conservés.
 
 ## Installer le jeu
 
-Après publication sur GitHub Pages, ouvre [Cent Saisons](https://madec01.github.io/cent-saisons-2/) en HTTPS. Choisis **Installer** sur la carte des îles et suis les indications du navigateur. Attends que « Prêt hors connexion » apparaisse avant de couper le réseau. La première visite télécharge environ 23 Mo avec les musiques, les ambiances et les bruitages. Si le navigateur libère du stockage, il faudra rouvrir le jeu en ligne.
+Après publication sur GitHub Pages, ouvre [Cent Saisons](https://madec01.github.io/cent-saisons-2/) en HTTPS. Choisis **Installer** sur la carte des îles et suis les indications du navigateur. Attends que « Prêt hors connexion » apparaisse avant de couper le réseau. La première visite télécharge environ 50 Mo avec les musiques, les ambiances et les bruitages. Si le navigateur libère du stockage, il faudra rouvrir le jeu en ligne.
 
 ## Sauvegarder et transférer
 
@@ -140,6 +146,7 @@ node tests/progression.mjs
 node tests/fusions.mjs
 node tests/residents.mjs
 node tests/sound.mjs
+node tests/music.mjs
 node tests/marine.mjs
 node tests/trails.mjs
 node tests/inlets.mjs
@@ -149,6 +156,7 @@ python3 tests/notebook.py
 WISH_RENDER=1 python3 tests/residents.py
 GRID_RENDER=1 python3 tests/grid.py
 python3 tests/sound.py
+python3 tests/music.py
 python3 tests/marine.py
 python3 tests/run.py campaign
 python3 tests/opening.py
