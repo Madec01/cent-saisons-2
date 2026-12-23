@@ -23,8 +23,10 @@ export function storyBook(c,{sound,icons,names,collect}){
   news.classList.toggle('introPage',first)
   // Réinitialiser le parchemin même entre deux poses rapprochées.
   void news.offsetWidth
-  news.innerHTML=fresh?'<small>Une nouvelle page s’est écrite…</small><span>'+roman[i]+' · '+pages[i].name+'  ›</span>':'<small>Un éclat dans le paysage…</small>'
-  if(found.length)news.insertAdjacentHTML('beforeend','<span>✦ '+(fresh?'Un objet scintille sur l’île':'Toucher pour ramasser')+'</span>')
+  const heading=fresh?'Nouveau chapitre · '+roman[i]:'Objet à découvrir'
+  const title=fresh?pages[i].name:found[0].id==='key'?'Un éclat entre les hameaux':'Un éclat sur l’île'
+  const extra=fresh&&found.length?'<small>✦ Un objet scintille sur l’île</small>':''
+  news.innerHTML='<span><small>'+heading+'</small><strong>'+title+'</strong>'+extra+'</span><b>'+(fresh?'Lire':'Ramasser')+' ›</b>'
   news.onclick=()=>{
    if(fresh)open(true,pages[i])
    else{clear();collect(found[0].id)}

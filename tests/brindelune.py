@@ -37,6 +37,7 @@ with sync_playwright() as pw:
   const {moves}=await import('../tests/route.mjs')
   for(const [q,r] of moves.slice(campaign.game.placements,n))campaign.place(q,r)
   syncCampaign(true)
+  if(n===4||n===6)window.snapshot()
  }
  '''
  p.route('**/src/main.js',lambda route:route.fulfill(content_type='application/javascript',body=script))
@@ -46,7 +47,7 @@ with sync_playwright() as pw:
   const {Campaign}=await import('./src/campaign/chapter.js')
   const c=new Campaign()
   c.open(1)
-  for(const [q,r] of moves.slice(0,5))c.place(q,r)
+  for(const [q,r] of moves.slice(0,3))c.place(q,r)
  }""")
  def shot(name):
   assert not errors,errors
@@ -64,20 +65,17 @@ with sync_playwright() as pw:
  p.tap('#tale summary')
  shot('indice481')
  p.tap('#taleClose')
- p.evaluate('lastScene(6)')
- p.wait_for_selector('#taleNews')
- assert not p.is_visible('#tale')
- shot('bulle481')
- p.tap('#taleNews')
- assert 'quatrième' in p.inner_text('.reading h2')
- assert 'verger' in p.inner_text('.reading mark')
- assert p.evaluate('storyStatus().read')==[1]
- p.tap('#taleClose')
- assert p.locator('#storyButton.hasPage').count()==1
- p.evaluate('lastScene(7)')
+ p.evaluate('lastScene(4)')
  p.wait_for_function('audio481.includes("key")')
  assert p.evaluate('storyStatus().items')==[]
- p.evaluate('snapshot()')
+ assert 'Ramasser' in p.inner_text('#taleNews')
+ assert 'Printemps' in p.inner_text('#seasonTitle')
+ notices=p.evaluate('''() => ['taleNews','wishNews'].map(id=>{
+  const e=document.getElementById(id),r=e.getBoundingClientRect()
+  return [r.top,r.bottom,getComputedStyle(e).top,getComputedStyle(e).bottom]
+ })''')
+ shot('key483')
+ assert 0<notices[0][1]<notices[1][0],notices
  p.touchscreen.tap(*p.evaluate('touchRelic()'))
  assert p.is_visible('#treasure')
  assert p.evaluate('storyStatus().items')==['key']
@@ -88,6 +86,18 @@ with sync_playwright() as pw:
  assert 'shelve' not in p.evaluate('audio481')
  p.evaluate('''() => {const e=document.querySelector('#effectsVolume');e.value=27;e.oninput()}''')
  assert not p.is_visible('#treasure')
+ p.evaluate('lastScene(6)')
+ p.wait_for_selector('#taleNews')
+ assert not p.is_visible('#tale')
+ assert 'Lire' in p.inner_text('#taleNews')
+ assert p.evaluate("e=>e.getBoundingClientRect().top-e.parentNode.getBoundingClientRect().top<20",p.query_selector('#taleNews'))
+ shot('page483')
+ p.tap('#taleNews b')
+ assert 'quatrième' in p.inner_text('.reading h2')
+ assert 'verger' in p.inner_text('.reading mark')
+ assert p.evaluate('storyStatus().read')==[1]
+ p.tap('#taleClose')
+ assert p.locator('#storyButton.hasPage').count()==1
  p.evaluate('lastScene(12)')
  p.wait_for_function('audio481.includes("shutter")')
  p.evaluate('snapshot()')
