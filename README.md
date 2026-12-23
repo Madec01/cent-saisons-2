@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.9
+# Cent Saisons 2 · V4.9.1
 
 **Livre I · Chapitre 1 — Prise en main**
 
@@ -97,6 +97,15 @@ Si une fusion est disponible après la dernière pose, touche **Dernier choix** 
 
 Dans **Faune**, suis la baleine, le groupe de dauphins ou le voilier. Glisse sur la mer pour reprendre la caméra. **Construire** revient au plateau pendant la partie. Si les animations sont en pause, touche **Animer**.
 
+## Mode développeur
+
+Ouvre **Développeur** sur la carte ou **☰ → Mode développeur** en partie. Choisis une île, une scène, une heure et une météo. **Lancer l’essai** crée une partie temporaire. Depuis le menu de l’île, tu peux aussi **Tester une copie de ma partie**.
+
+- Pour les trois îles, choisis le nombre de poses, la dernière tuile, le survol ou le bilan. Les raccourcis rejouent les poses en suivant les règles de la campagne.
+- Sur Brindelune, tu peux aussi retrouver chaque objet, choisir une fin du conte et visiter la maison avant ou après sa pose dans chacun des cinq jardins.
+- Pendant un essai, ouvre **DEV · Scénarios** au bilan ou le menu de l’île. **Garder cet instant** mémorise un repère de partie. **Revenir au repère** restaure le plateau, le Livre, la saison, l’heure et la météo, même après un autre essai.
+- **Quitter et retrouver ma campagne** ou un rechargement efface les essais et le repère. La campagne et les records restent sur l’appareil.
+
 ## Ouverture et survol de fin de partie
 
 L’arbre de MaDeC Games traverse les saisons en 7,5 secondes. Un voilier prend ensuite le relais pendant le chargement du paysage. La barre suit les étapes de préparation du moteur et de la carte. La traversée reste visible au moins 3,2 secondes en lecture normale. **Passer l’introduction** ou la préférence de réduction des animations supprime cette attente. **Entrer** ouvre directement la carte dès qu’elle est prête.
@@ -105,7 +114,9 @@ La dernière pose enregistre ton île avant le survol. La caméra fait un tour c
 
 Le bilan se pose sur la mer autour de l’île. Fais glisser ou pince le paysage pour le regarder de plus près. Touche un portrait pour retrouver le vœu exaucé chez son habitant. À Brindelune, touche un objet trouvé pendant cette partie pour retrouver son lieu et relire son histoire. Nila inclut ceux qu’elle a récupérés à la fin. Pour les anciennes sauvegardes, **Objets de l’île** montre les objets correspondant au paysage conservé.
 
-Le bouton **Printemps ↻** fait défiler les quatre saisons. Tu peux aussi l’utiliser après **Explorer** ou depuis **Revoir mon île**. Le score, les vœux et la sauvegarde restent identiques. La saison choisie reste visible pendant ta visite et sur la carte postale.
+Sur l’île terminée, balaie rapidement le paysage vers la gauche pour avancer d’une saison ou vers la droite pour revenir en arrière. Après un zoom, glisser déplace le paysage. Tu peux toujours balayer le nom de la saison ou toucher ses chevrons, y compris dans **Explorer** ou **Revoir mon île**. Le score, les vœux et la sauvegarde restent identiques. La saison choisie reste visible pendant ta visite et sur la carte postale.
+
+L’icône du ciel, près de la saison au bilan et de l’heure en jeu, ouvre les réglages de météo. Choisis le soleil, les nuages, la pluie, l’orage, la neige, la brume ou **Selon la saison** pour laisser le temps évoluer. Ce réglage agit sur le paysage et les ambiances sonores.
 
 **Détails** montre ton record, les régions de l’île, les fusions et ta meilleure pose. Le bouton de relecture relance le survol et l’icône de paysage enregistre une carte postale au format JPEG. Tu peux retrouver ces commandes depuis **Revoir mon île → Bilan**.
 
@@ -201,6 +212,8 @@ node tests/brindelune.mjs
 python3 tests/brindelune.py
 node tests/house.mjs
 python3 tests/house.py
+node tests/developer.mjs
+python3 tests/developer.py
 python3 tests/voyage.py
 python3 tests/reset.py
 node tests/fusions.mjs

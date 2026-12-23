@@ -1,3 +1,4 @@
+import {gueRoute} from '../src/campaign/scenarios.js'
 import {strict as assert} from 'node:assert'
 import {Campaign} from '../src/campaign/chapter.js'
 import {moves} from './route.mjs'
@@ -112,11 +113,7 @@ finish(136+5+6)
 // Seul le dernier verger vient fêter le second hameau.
 const gue={simple:[1],season:[2,19,29],story:[13,31]}
 assert.ok(c.open(2))
-for(const p of [
- [-1,1],[1,0],[1,-1],[1,1],[2,-1],[2,0],[-1,2],[1,-2],[0,2],[-2,2],
- [0,-2],[-1,-1],[0,-1],[-2,0],[2,-2],[3,-2],[3,-1],[1,-3],[0,1],[2,-3],
- [3,-3],[-3,1],[-1,-2],[0,-3],[-1,3],[-2,3],[0,3],[1,2],[3,0],[-3,2],[-1,0]
-]){
+for(const p of gueRoute){
  play(...p)
  checkWishes(gue)
  if(c.game.placements===30)assert.deepEqual(wish('story').options,['flowers'])

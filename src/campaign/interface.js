@@ -193,11 +193,46 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sou
   leave();home()
   if(c.id<chapter.length)present(c.id+1)
  }
- $('exploreSeason').onclick=$('viewSeason').onclick=()=>{
+ function changeSeason(direction){
+  if(!c.memory)return
   const visiting=!$('houseVisit').hidden
   back()
-  viewSeason()
+  viewSeason(direction)
   if(visiting)house()
+ }
+ for(const id of ['viewSeason','exploreSeason']){
+  const b=$(id)
+  b.onclick=e=>{
+   // Le chevron gauche revient aussi en arrière d’un simple appui.
+   changeSeason(e.detail&&e.clientX-b.getBoundingClientRect().left<26?-1:1)
+  }
+  b.onkeydown=e=>{
+   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+    e.preventDefault()
+    changeSeason(e.key==='ArrowRight'?1:-1)
+   }
+  }
+  let touch
+  b.onpointerdown=e=>{
+   if(e.pointerType!=='touch')return
+   touch=e
+   b.setPointerCapture(e.pointerId)
+  }
+  b.onpointercancel=()=>{touch=null}
+  b.onpointerup=e=>{
+   if(!touch||e.pointerId!==touch.pointerId)return
+   const dx=e.clientX-touch.clientX,dy=e.clientY-touch.clientY
+   touch=null
+   if(Math.abs(dx)<27||Math.abs(dx)<1.4*Math.abs(dy))return
+   // La capture du doigt produit aussi un clic sur certains navigateurs.
+   const suppress=ev=>{
+    if(ev.pointerId!==undefined&&ev.pointerId!==e.pointerId)return
+    ev.preventDefault();ev.stopImmediatePropagation()
+   }
+   b.addEventListener('click',suppress,{once:true,capture:true})
+   setTimeout(()=>b.removeEventListener('click',suppress,true),350)
+   changeSeason(dx<0?1:-1)
+  }
  }
  function reframe(){
   const visiting=!$('houseVisit').hidden
@@ -209,8 +244,8 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sou
   const name=Object.values(seasons)[index].name
   for(const id of ['viewSeason','exploreSeason']){
    const b=$(id)
-   b.textContent=name+' ↻'
-   b.setAttribute('aria-label',name+' · Changer de saison')
+   b.textContent=name
+   b.setAttribute('aria-label',name+' · Glisse à gauche ou à droite pour changer de saison')
   }
  }
  function treasures(){
@@ -250,7 +285,7 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sou
  }
  function hud(ghost,shown){
   const {game:g,story,id}=c,done=g.ended,s=seasons[g.season],t=c.target
-  $('number').textContent='Chapitre 1   /   '+label(id)
+  $('number').textContent=(c.developer?'DEV   /   ':'Chapitre 1   /   ')+label(id)
   $('islandTitle').textContent=$('storyTitle').textContent=story.name
   $('quote').textContent=story.intro.join(' ')
   $('adventure').textContent=story.def.intention+' '+advice[s.index]
@@ -292,5 +327,5 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sou
   }
   $('info').textContent=c.failed||c.blocked?warn:info
  }
- return {hud,end,reframe,seasonButtons,cards,tales,progress:wishes.announce,clearNews(){wishes.clearNews();tales.clear()}}
+ return {hud,end,reframe,changeSeason,leave,seasonButtons,cards,tales,progress:wishes.announce,clearNews(){wishes.clearNews();tales.clear()}}
 }

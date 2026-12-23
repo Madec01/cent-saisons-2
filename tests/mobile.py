@@ -60,7 +60,9 @@ with sync_playwright() as p:
  assert t.is_hidden('#plus') and t.is_visible('#settings')
  assert t.is_checked('#cycle') and t.input_value('#dayLength')=='90'
  button('#dark')
- assert t.is_visible('#dawn415')
+ # Le parchemin d’ouverture masque les raccourcis du ciel pendant cinq secondes.
+ t.wait_for_selector('#dawn415',state='visible',timeout=12000)
+ assert t.is_visible('#playSky')
  checkSize('nuit415')
  button('#dawn415')
  assert 'Arrêter' in t.inner_text('#dawn415')
