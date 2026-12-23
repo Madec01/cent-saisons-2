@@ -1,0 +1,93 @@
+import assert from 'node:assert/strict'
+import {Campaign} from '../src/campaign/chapter.js'
+import {Board} from '../src/game/board.js'
+import {tale,pages,objects,complete,hasSecret,landscape} from '../src/campaign/brindelune.js'
+import {moves} from './route.mjs'
+
+const paths={
+ water:[[1,0],[2,0],[-1,0],[-1,1],[1,-1],[0,1],[1,1],[0,2],[-2,0],[-1,3],[-2,2],[3,-2],[0,-1],[3,-3],[-2,-1],[1,-2],[-1,-2],[-1,2],[-1,-1],[0,-3],[-2,3],[3,-1],[2,-3],[1,-3],[2,-2],[0,-2],[2,1]],
+ wood:[[1,0],[2,0],[-1,0],[-1,1],[1,-1],[0,1],[1,1],[1,-2],[3,-2],[3,-1],[0,2],[-1,-1],[-2,2],[-2,3],[-1,3],[-2,0],[-2,-1],[2,1],[0,-1],[3,-3],[-2,1],[0,-2],[2,-3],[-1,-2],[1,-3],[2,-2],[0,-3]],
+ village:[[1,0],[2,0],[-1,0],[-1,1],[1,-1],[0,1],[1,1],[2,-2],[-1,-1],[3,-3],[0,-2],[-2,-1],[1,-2],[3,-1],[2,-3],[-2,0],[0,2],[-2,1],[2,1],[-1,2],[0,-3],[-2,3],[-1,3],[3,-2],[-2,2],[1,-3],[0,-1]],
+}
+let raw
+const storage={getItem:()=>raw,setItem:(k,v)=>raw=v}
+let c=new Campaign(storage)
+assert.ok(c.open(1))
+assert.deepEqual(c.data.book,{count:1,items:[],ends:[]})
+for(const [i,[q,r]] of moves.entries()){
+ const before=c.export()
+ c.game.preview(q,r)
+ assert.equal(c.export(),before)
+ assert.ok(c.place(q,r))
+ assert.equal(c.data.book.count,pages.filter(p=>p.at<=i+1).length)
+ assert.deepEqual(c.data.book.items,objects.filter(o=>o.at<=i+1).map(o=>o.id))
+ assert.equal(c.data.book.ends.length,0)
+ const saved=JSON.parse(raw).book
+ c=new Campaign(storage)
+ assert.ok(c.open(1))
+ assert.ok(!c.blocked)
+ assert.deepEqual(c.data.book,saved)
+}
+assert.ok(c.pending)
+assert.ok(!hasSecret(c.data.book))
+assert.ok(c.finish())
+assert.ok(hasSecret(c.data.book))
+assert.equal(c.tale.ending.id,'water')
+assert.equal(c.game.score,136)
+assert.deepEqual(c.tale.sizes,[2,1,2])
+const legacy=JSON.parse(c.export())
+delete legacy.book
+c.import(JSON.stringify(legacy))
+assert.ok(hasSecret(c.data.book))
+for(const [end,route] of Object.entries(paths)){
+ assert.ok(c.open(1,{restart:true}))
+ assert.equal(c.tale.count,1)
+ assert.equal(c.tale.items.length,0)
+ assert.equal(c.data.book.items.length,3)
+ for(const [q,r] of route)assert.ok(c.place(q,r))
+ if(c.pending)assert.ok(c.finish())
+ assert.equal(c.tale.ending.id,end)
+ assert.equal(c.tale.items.length,3)
+ assert.equal(c.tale.sizes.filter(n=>n===Math.max(...c.tale.sizes)).length,1)
+ assert.ok(c.open(1,{memory:true}))
+ assert.equal(c.tale.ending.id,end)
+}
+assert.ok(complete(c.data.book))
+assert.equal(c.data.book.ends.length,3)
+const copy=new Campaign(storage)
+copy.import(raw)
+assert.deepEqual(copy.data.book,c.data.book)
+const before=raw
+for(const bad of [{items:['key','key']},{ends:['other']},{count:3},{count:8}, {items:['unknown']}]){
+ const data=JSON.parse(raw)
+ Object.assign(data.book,bad)
+ assert.throws(()=>copy.import(JSON.stringify(data)))
+ assert.equal(raw,before)
+}
+assert.ok(copy.open(2))
+assert.equal(copy.tale,null)
+assert.ok(copy.place(0,1))
+assert.deepEqual(copy.data.book,c.data.book)
+// La montagne touche une flaque isolée. La paire en aval ne doit pas suffire.
+const board=new Board([])
+for(const [q,r,family] of [[0,0,'rock'],[0,1,'water'],[0,3,'water'],[0,4,'water'],[4,0,'forest'],[6,0,'orchard'],[0,7,'hamlet'],[0,9,'hamlet']]){
+ board.place(q,r,{family})
+}
+const found=()=>tale({placements:18,board},false).items.map(o=>o.id)
+assert.deepEqual(found(),[])
+board.place(0,2,{family:'water'})
+assert.deepEqual(found(),['seed'])
+board.place(5,0,{family:'forest'})
+assert.deepEqual(found(),['shutter','seed'])
+board.place(0,8,{family:'hamlet'})
+assert.deepEqual(found(),['key','shutter','seed'])
+board.remove(0,2)
+assert.equal(landscape(board).path,2)
+board.remove(0,9)
+assert.equal(landscape(board).path,0)
+board.remove(0,4)
+assert.equal(landscape(board).path,1)
+board.remove(0,8)
+board.remove(5,0)
+assert.equal(landscape(board).path,2)
+console.log('Brindelune · 5 chapitres, 3 objets, 3 fins, épilogue, 27 reprises, souvenirs, transfert et migration OK')

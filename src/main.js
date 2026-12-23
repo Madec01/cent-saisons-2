@@ -1,3 +1,4 @@
+import {placeRelics} from './campaign/relic-view.js'
 import {rotation,seasonalMusic} from './campaign/music.js'
 import {closeMix,ambiencePlayer} from './campaign/soundscape.js'
 import {landmarks} from './landmarks.js'
@@ -4117,6 +4118,7 @@ function draw(){
  
  flush();riverRoute(map);flush();shadowField.needsUpdate=true;light();buildLife();gather33()
  wishViews=campaign&&!onMap?celebrate({theatre,figure,part,block:block38,stone,tiles:tileList,night,breeze,motion,groundAt,rise:riseAt},campaign.wishes):[]
+ relicViews=campaign?.id===1&&!onMap?placeRelics(campaign.tale.items,{theatre,cell,motion,riseAt,view:()=>({yaw,span})}):[]
  lanterns();poolActors34();moveLife(0);guides()
  beginBanks36(prev36,action)
  if(last){beginPose(action,prev36);moveLife(0)}
@@ -5901,10 +5903,23 @@ $('photo').onclick=()=>{grid.visible=false;paint();let a=document.createElement(
 function zoom(k,queue=false){autoFrame=false;mixAt=-1;span=min(65,max(1.15,span*k));if(queue)cameraDirty34=true;else paint()}
 $('plus').onclick=()=>zoom(.79);$('minus').onclick=()=>zoom(1.26);
 function tap(x,y){
- if(!shown||onMap)return
+ if(onMap||tour44)return
  if(cameraDirty34)paint()
  const r=cv.getBoundingClientRect()
  ray.setFromCamera(new T.Vector2((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2),camera)
+ if(relicViews.length){
+  // Laisser la priorité aux cases à poser. En vue libre, élargir le toucher.
+  const hit=ray.intersectObjects(relicViews,false)[0]
+  const found=hit?.object||relicViews.find(o=>{
+   const p=o.position.clone().project(camera)
+   return o.scale.x>0&&hypot(x-r.left-(p.x+1)*r.width/2,y-r.top-(1-p.y)*r.height/2)<(shown?14:20)
+  })
+  if(found&&(!shown||!ray.intersectObjects(targets,false).length)){
+   chapterUI.tales.showItem(found.userData.item.id)
+   return
+  }
+ }
+ if(!shown)return
  let t=ray.intersectObjects(targets,false)[0]?.object.userData
  // Au centre d’un hexagone, les six triangles partagent un sommet.
  // Si le rayon passe entre eux par arrondi, vérifier la case sur son plan.
@@ -5952,7 +5967,7 @@ cv.onpointercancel=e=>{fingers.delete(e.pointerId);moved=true}
 cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?.89:1.12,true)}
 function resize(){ren.setSize(cv.clientWidth,cv.clientHeight,false);if(tileList){if(tour44){moveTour(0);paint()}else if(onMap)mapView();else fit()}}
 const campaignRoot=$('voyage')
-let wishViews=[]
+let wishViews=[],relicViews=[]
 let campaign,chapterUI,bookUI,onMap=false,showEnd=false,tour44=null
 const visualTile=t=>t.family==='ruins'?3:t.family==='meadow'&&t.variant===3?11:keys.indexOf(t.family)
 function syncCampaign(placed){
@@ -6117,6 +6132,7 @@ function clearIsland(){
 }
 function openIsland(id,options){
  if(!campaign.open(id,options))return
+ chapterUI.tales.reset()
  clearIsland()
  $('hour').value=solar=campaign.run.hour??8
  stamp=performance.now()

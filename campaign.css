@@ -363,3 +363,51 @@ nav{padding:3px 4px;flex-wrap:nowrap}
  #wishVisit .actions{margin-top:3px}
  #wishNews{top:6px}
 }
+
+/* Brindelune. La fenêtre de lecture garde le paysage en arrière-plan. */
+#storyButton{display:flex;align-items:center;gap:6px;min-height:36px;border:1px solid #ffffff38;padding:5px 9px;color:#ffdf98;font-size:12px}
+#storyButton svg{width:20px;height:20px}
+#storyCount{display:block;font:600 10px system-ui;color:#fff4d6}
+#mapBook,#readEnding{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;width:100%;margin-top:12px;background:#efe5cc;border:1px solid #dbcfaa;color:#365847;text-align:left}
+#mapBook span:first-child{font:600 16px Georgia}
+#mapProgress{font-size:11px}
+#readEnding{justify-content:center;min-height:43px;background:#194c48;color:#ffe7aa}
+#taleNews{position:absolute;bottom:57px;left:50%;transform:translateX(-50%);border-radius:22px;border:1px solid #f4cb7d;background:#143f42f5;color:#ffebbb;box-shadow:0 3px 14px #06293142;font:600 14px Georgia;width:max-content;max-width:95%;padding:11px 15px}
+#taleNews span{display:block;color:#ffda8a}
+#taleNews:active{transform:translateX(-50%)}
+#tale{position:relative;padding:0;width:min(456px,94vw);max-width:94vw;background:#fcf6e5;overscroll-behavior:contain}
+#taleClose{position:sticky;z-index:3;top:10px;display:block;margin:0 10px -36px auto;width:36px;height:36px;border-radius:50%;font:24px/1 Georgia;color:#fff6d2;background:#12373e;padding:0;border-color:#ffefb57a}
+#taleBody{padding-bottom:18px}
+.taleCover{isolation:isolate;position:relative;padding:32px 32% 26px 21px;overflow:hidden;background:radial-gradient(ellipse at 86% 96%,#679784 1%,transparent 55%),linear-gradient(155deg,#112c42,#165052);color:#fff7d9}
+.taleCover:before{content:'✦';position:absolute;z-index:-1;right:32%;top:10%;font-size:17px;color:#ffdc94;text-shadow:30px 20px #fff3bd,58px 3px #98c7bc,94px 37px #ffdc94,-16px 76px #faf9d9,-52px -5px #a0d4c3}
+.taleCover h2{font:normal clamp(23px,6.4vw,31px)/1.07 Georgia;letter-spacing:-.7px;margin:6px 0}
+.folio{font:700 10px system-ui;text-transform:uppercase;letter-spacing:2px;color:#f5cf83}
+.taleCover canvas{width:32%;height:auto;position:absolute;right:2%;bottom:1%;filter:drop-shadow(0 6px 8px #08161e49)}
+.taleTabs{display:flex;margin:14px 14px 8px;gap:4px;padding:4px;background:#eae5d1;border-radius:15px}
+.taleTabs button{flex:1;background:none;border:0;padding:8px 0;font:600 13px system-ui;min-width:0}
+.taleTabs b{display:block;font-size:11px;margin-top:3px}
+.taleTabs button[aria-pressed=true]{background:#20554c;color:#fff6d4;box-shadow:0 2px 6px #153a3126}
+#tale .taleNote,.condition{font:13px/1.45 system-ui;color:#486256;margin:12px 21px}
+.taleRow{width:calc(100% - 32px);margin:0 16px;padding:13px 3px;display:flex;align-items:center;gap:11px;text-align:left;border:0;border-bottom:1px solid #ded5bb;border-radius:0;background:transparent;line-height:1.28}
+.taleRow strong{font:600 17px/1.13 Georgia}
+.taleRow span span{display:block;font:12px/1.4 system-ui;margin-top:3px;color:#466457}
+.taleRow i{margin-left:auto;font:25px Georgia;color:#906720}
+.sealed{color:#636853}
+.relicIcon{display:grid;place-items:center;flex:none;width:43px;height:43px;border-radius:50%;background:#16464a;color:#ffde9a;font:19px Georgia}
+.sealed .relicIcon{background:#e8e2ce;color:#65654c}
+.relicIcon canvas{display:block;width:40px;height:40px}
+#tale details{padding:7px 21px;font:13px/1.45 system-ui;color:#70552f}
+#tale summary{cursor:pointer;font-weight:650;padding:4px 0}
+.reading{padding:14px clamp(21px,6vw,34px) 8px}
+.reading .folio{margin-top:22px;color:#875619}
+#contents{background:none;border:none;padding:6px 0;color:#306557}
+.reading h2{font:normal 30px/1.09 Georgia}
+#tale .reading p{font:18px/1.52 Georgia;color:#253f37;margin:15px 0}
+.reading p:first-of-type:first-letter{font-size:1.55em;color:#9e601f}
+.reading button.primary{min-height:44px;width:100%;margin-top:12px}
+.reading small{display:block;color:#546959;text-align:center;letter-spacing:0;font:12px system-ui}
+.objectStage{margin:14px 0 6px;display:grid;place-items:center;border-radius:20px;background:radial-gradient(ellipse at 48% 38%,#407778,#102f41)}
+.objectStage canvas{height:min(220px,29dvh);width:auto;max-width:100%;cursor:grab;filter:drop-shadow(0 9px 10px #091c2f60)}
+.condition{margin:15px 0;border-left:3px solid #c29042;padding-left:12px}
+@media(max-width:390px){#storyButton{padding:4px 6px}#storyButton svg{display:none}header:has(#storyButton:not([hidden])) small{letter-spacing:.3px;font-size:8px}}
+@media(max-height:520px){#storyButton{min-height:28px;padding-block:2px}#storyCount{display:inline}#taleNews{bottom:37px;padding:6px 10px;font-size:12px}}

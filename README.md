@@ -1,32 +1,57 @@
-# Cent Saisons 2 · V4.7
+# Cent Saisons 2 · V4.8
 
 **Livre I · Chapitre 1 — Prise en main**
 
-![Sélection des îles de la campagne](docs/campagne.jpg)
+![Brindelune dans le jeu, le livre et la clé qui éternue](docs/brindelune.jpg)
 
 Ce premier chapitre reprend les trois premières îles de la campagne originale dans le moteur 3D de Cent Saisons 2. Il suffit de terminer une île pour ouvrir la suivante. Les étoiles indiquent la qualité du score. Les modes libres et les chapitres suivants restent de côté pour cette version.
 
 | Île | Cases | Tuiles à poser | Saison | Seuils des étoiles |
 | --- | ---: | ---: | ---: | --- |
-| L’Anse aux Lapins | 30 | 27 | 6 poses | 69 · 99 · 129 |
+| Brindelune | 30 | 27 | 6 poses | 69 · 99 · 129 |
 | Le Gué des Roches | 36 | 31 | 7 poses | 79 · 112 · 148 |
 | Les Trois Prés | 48 | 42 | 9 poses | 120 · 173 · 221 |
 
 ## Jouer
 
-1. Choisis une île. Les sept premières poses de L’Anse aux Lapins sont guidées. Tu peux quitter le guide quand tu veux.
+1. Choisis une île. Les sept premières poses de Brindelune sont guidées. Tu peux quitter le guide quand tu veux.
 2. Les contours fins dessinent les limites de l’île dès le départ. Les cases jouables sont claires avec un point blanc. Pendant le guide, suis la case dorée. Touche une case jouable pour voir une miniature sur bois patiné et les points. Les côtés verts indiquent les bonus et les rouges les pénalités. **Touche à nouveau la même case pour poser, sans limite de temps.** Une autre case déplace la sélection. Touche le vide pour l’annuler. Les boutons **Poser** et **Annuler** restent disponibles.
 3. Observe la ligne de saison et les deux prochaines tuiles. Touche le score pour connaître les points du dernier tour et les seuils des étoiles.
 4. **Vue libre** masque les cases. **Vie** et **Faune** rapprochent la caméra des habitants et des animaux. Fais glisser l’île pour reprendre la main. À deux doigts, pince pour zoomer et tourne pour pivoter. Ouvre **☰ → Recentrer** pour retrouver la vue générale.
 5. Le bilan conserve ton record et le dernier paysage terminé. **Revoir mon île** réouvre ce souvenir, même si tu as entamé une nouvelle tentative.
 
-La file laisse une case vide sur L’Anse aux Lapins et deux sur chacune des autres îles. Tu choisis leur emplacement au fil des poses.
+La file laisse une case vide sur Brindelune et deux sur chacune des autres îles. Tu choisis leur emplacement au fil des poses.
 
 La flèche en haut à gauche revient à la sélection des îles. Le menu **☰ → Aide et objectif** permet de relire l’objectif et de recommencer l’île en cours. Les réglages de son, lumière et météo restent disponibles. Les saisons suivent les poses. Le bouton **Animer** lance les mouvements si le navigateur a demandé de les réduire.
 
 Les chemins de terre relient les bourgs sur les terres praticables et empruntent les ponts existants. Ils évoluent avec les poses. Le tracé visuel ne change pas les règles de points. Lors du changement de saison, la dernière tuile et les rives remodelées changent de couleur avec le reste de l’île.
 
 Près de l’eau, les champs deviennent des jardins irrigués. Les maraîchers y plantent des choux et des bettes au printemps et les récoltent en automne. Des rigoles bordées d’herbe séparent les rangs. Les chemins peuvent traverser ces parcelles.
+
+## Le livre de Brindelune
+
+À Brindelune, les maisons poussent dans les arbres. Cette nuit, l’une d’elles est tombée avant la récolte. Elle a détalé sur ses quatre pattes en bois. Nila n’a eu le temps d’enfiler qu’une botte.
+
+Ouvre **Livre** sur la première île pour lire *La maison qui ne voulait pas dormir*. Les cinq chapitres s’ouvrent au départ puis après 7, 12, 18 et 24 poses. Au bilan, touche **Lire la fin**. À chaque nouvelle tentative, les choix de placement peuvent changer la fin. L’onglet **Fins** donne la tendance en cours.
+
+Les objets scintillent sur le plateau. Ils entrent automatiquement dans l’**Inventaire** avec leur propre petite histoire. Touche un objet sur l’île ou dans le livre et fais-le tourner du doigt. Les indices sont visibles dès le départ. **Voir la condition** dévoile la règle précise.
+
+Le livre reste accessible depuis la sélection des îles. Les chapitres, les objets et les fins s’accumulent au fil des parties, même si tu recommences Brindelune. Le livre fait partie de la sauvegarde exportée.
+
+<details>
+<summary>Conditions des objets et des fins</summary>
+
+| Objet | Dès la pose | Disposition |
+| --- | ---: | --- |
+| La clé qui éternue | 7 | Deux hameaux voisins, celui du départ compris |
+| Le volet bleu miniature | 12 | Une forêt au contact d’un verger |
+| La graine d’étoile | 18 | Au moins deux eaux reliées dont une touche une montagne |
+
+Les tuiles doivent partager un côté. Les groupes déjà formés au passage du seuil comptent. Après 27 poses, le plus grand groupe continu d’eau, de forêt ou de hameaux détermine le dénouement. À égalité, priorité à l’eau, puis à la forêt, puis aux hameaux. Sans paire, la maison revient au village.
+
+Une fin et les trois objets suffisent pour lire l’épilogue. **Conte complet** demande les trois fins et les trois objets.
+
+</details>
 
 ## Vœux des habitants
 
@@ -127,6 +152,7 @@ Voir le [carnet de développement](docs/CARNET.md) pour les décisions, les cont
 | --- | --- |
 | `index.html`, `style.css`, `campaign.css` | Menus, plateau et adaptation tactile |
 | `src/campaign/chapter.js` | Accès au chapitre, guide, sauvegardes et reprise |
+| `src/campaign/brindelune.js`, `book.js`, `relic-view.js` | Conte, déblocages, relecture et affichage des modèles |
 | `src/campaign/residents.js`, `wish-panel.js`, `portraits.js` | Règles des vœux, suivi et portraits |
 | `src/village/celebrations.js` | Décors des habitants et points de vue |
 | `src/campaign/interface.js` | Sélection, file de tuiles, objectifs et bilans |
@@ -139,10 +165,14 @@ La [branche archive/labo-v3.11](https://github.com/Madec01/cent-saisons-2/tree/a
 
 ### Vérifications
 
+Les trois objets et la maison de couverture sont dans [kit/Brindelune.blend](kit/Brindelune.blend). La commande `blender -b --factory-startup --python-exit-code 1 -P kit/brindelune.py` régénère ce fichier et les maillages du jeu dans `src/campaign/relics.js` à partir du script. Sauvegarder les éventuelles retouches manuelles à part avant de relancer la commande.
+
 Le contrôle de progression utilise Node.js 24. Les tests de navigateur utilisent Python 3 et Chromium avec Playwright. La variable facultative `CHROMIUM_PATH` permet d’utiliser un Chromium déjà installé.
 
 ```sh
 node tests/progression.mjs
+node tests/brindelune.mjs
+python3 tests/brindelune.py
 node tests/fusions.mjs
 node tests/residents.mjs
 node tests/sound.mjs

@@ -1,3 +1,4 @@
+import {storyBook} from './book.js'
 import {wishPanel} from './wish-panel.js'
 import { chapter } from './chapter.js'
 import { islandThresholds } from '../data/campaign.js'
@@ -13,7 +14,7 @@ const advice=[
 ]
 
 export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit}){
- const wishes=wishPanel(c,visit)
+ const wishes=wishPanel(c,visit),tales=storyBook(c)
  const art=(i)=>'<svg viewBox="0 0 46 34" aria-hidden="true">'+icons[i]+'</svg>'
  const present=(id,restart=false)=>{
   if(id>c.limit)return
@@ -22,7 +23,7 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit}){
   $('startTitle').textContent=label(id)+'  ·  '+story.def.cells+' cases'
   $('startName').textContent=story.name
   $('intro').textContent=story.intro.join(' ')
-  $('mission').textContent=story.def.intention
+  $('mission').textContent=story.def.intention+(id===1?' Ouvre le Livre pour suivre Nila.':'')
   $('goals').innerHTML=islandThresholds(story.def).slice(0,3).map((value,i)=>'<span><b>'+stars(i+1)+'</b>'+value+' pts</span>').join('')
   $('begin').onclick=()=>{$('opening').close();open(id,{restart})}
   $('opening').showModal()
@@ -48,6 +49,7 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit}){
    }
    $('archipelago').append(row)
   })
+  tales.cards()
   $('welcome').textContent=c.failed||c.blocked?warn:''
  }
  $('home').onclick=home
@@ -90,6 +92,7 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit}){
   $('medals').setAttribute('aria-label',g.result.stars+' étoiles sur 3')
   $('summary').textContent=g.score+' pts  ·  Record '+c.data.best[id]+' pts  ·  '+g.stats.closed+' régions closes'
   $('memory').textContent=story.memory.join(' ')
+  tales.end()
   $('next').textContent=id===chapter.length?'Retour aux îles':'Île suivante'
   if(!$('final').open)$('final').showModal()
  }
@@ -109,6 +112,8 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit}){
   $('advice').hidden=done||!shown
   $('tip').textContent=ghost?'Touche à nouveau la même case pour poser.':t?t[2]:id===1&&g.placements===7&&c.run.guide?'La prairie est close. À toi de choisir les prochaines cases.':g.inSeason===0&&id>1&&!g.placements?story.def.intention:advice[s.index]
   wishes.hud(ghost)
+  tales.hud()
+  if(ghost)tales.clear()
   $('skip').hidden=!t
   $('reset').hidden=done
   $('tray').replaceChildren()
@@ -132,5 +137,5 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit}){
   }
   $('info').textContent=c.failed||c.blocked?warn:info
  }
- return {hud,end,cards,progress:wishes.announce,clearNews:wishes.clearNews}
+ return {hud,end,cards,tales,progress(){wishes.announce();tales.announce()},clearNews(){wishes.clearNews();tales.clear()}}
 }
