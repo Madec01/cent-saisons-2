@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.9.1
+# Cent Saisons 2 · V4.9.2
 
 **Livre I · Chapitre 1 — Prise en main**
 
@@ -114,7 +114,11 @@ La dernière pose enregistre ton île avant le survol. La caméra fait un tour c
 
 Le bilan se pose sur la mer autour de l’île. Fais glisser ou pince le paysage pour le regarder de plus près. Touche un portrait pour retrouver le vœu exaucé chez son habitant. À Brindelune, touche un objet trouvé pendant cette partie pour retrouver son lieu et relire son histoire. Nila inclut ceux qu’elle a récupérés à la fin. Pour les anciennes sauvegardes, **Objets de l’île** montre les objets correspondant au paysage conservé.
 
-Sur l’île terminée, balaie rapidement le paysage vers la gauche pour avancer d’une saison ou vers la droite pour revenir en arrière. Après un zoom, glisser déplace le paysage. Tu peux toujours balayer le nom de la saison ou toucher ses chevrons, y compris dans **Explorer** ou **Revoir mon île**. Le score, les vœux et la sauvegarde restent identiques. La saison choisie reste visible pendant ta visite et sur la carte postale.
+Sur l’île terminée, balaie rapidement le paysage vers la gauche pour avancer d’une saison ou vers la droite pour revenir en arrière. Une vague lumineuse traverse l’île dans le sens du doigt. Les arbres, le sol et les eaux changent à son passage. Les pétales du printemps laissent place aux étincelles d’été, aux feuilles d’automne puis aux flocons. Après un zoom, glisser déplace le paysage. Tu peux toujours balayer le nom de la saison ou toucher ses chevrons, y compris dans **Explorer** ou **Revoir mon île**. Le score, les vœux et la sauvegarde restent identiques. La saison choisie reste visible pendant ta visite et sur la carte postale.
+
+<img src="docs/vague-hiver-v492.png" width="216" alt="La neige avance vers la droite au bilan de Brindelune"> <img src="docs/vague-printemps-v492.png" width="216" alt="Le printemps revient de droite à gauche">
+
+La pause et la préférence de réduction des animations donnent un changement immédiat. Les transitions pendant les poses et le survol conservent leur rythme.
 
 L’icône du ciel, près de la saison au bilan et de l’heure en jeu, ouvre les réglages de météo. Choisis le soleil, les nuages, la pluie, l’orage, la neige, la brume ou **Selon la saison** pour laisser le temps évoluer. Ce réglage agit sur le paysage et les ambiances sonores.
 
@@ -215,6 +219,7 @@ python3 tests/house.py
 node tests/developer.mjs
 python3 tests/developer.py
 python3 tests/voyage.py
+python3 tests/wave.py
 python3 tests/reset.py
 node tests/fusions.mjs
 node tests/residents.mjs

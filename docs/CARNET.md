@@ -4,6 +4,14 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis communiquer le lien à Martin pour ses essais sur téléphone. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.9.2 · La vague des saisons
+
+- Référence vérifiée dans le premier Cent Saisons, dépôt Madec01/claude, révision `24ce559`. Le rendu y superpose deux saisons, découpe le paysage au passage du front et ajoute des particules près des terres. Voir `src/game/render.js` et `src/game/finale.js`.
+- Au bilan et en exploration, une vague traverse l’écran dans le sens du geste après le relâchement. Le balayage vers la gauche avance dans l’année, celui vers la droite recule. Les chevrons et les touches fléchées suivent la même logique. Le vent utilise le son existant `season_sweep` à faible volume.
+- Le GPU conserve la dernière image visible. La saison entrante reste animée. Une ligne ondulée révèle le relief, les toits, l’eau et le feuillage en 1,28 s. Les pétales, lueurs, feuilles ou flocons sont placés à partir des tuiles projetées. La texture est libérée en fin de vague ou au changement de cadrage. La visite de la maison conserve sa caméra.
+- Aucun changement des transitions entre deux poses ni du survol. En pause ou en réduction des animations, le changement de saison est immédiat.
+- Contrôles sur écran tactile simulé dans Chromium avec WebGL, de gauche à droite et de droite à gauche, enchaînement dans la visite de la maison, exploration, rotation et absence de modification du souvenir. Migration depuis la V4.9.1. Cache `c84dca2500ef40fb`, 137 fichiers.
+
 ## V4.9.1 · Balayer les saisons et tester une scène
 
 - *Le retour des hirondelles* garde sa mélodie, ses changements de plan et sa conclusion douce. Cordes pincées, réponses de flûte et de clarinette, remontée de harpe au lever du jour. Niveau intégré mesuré à −20 LUFS, contre −19,8 auparavant.
