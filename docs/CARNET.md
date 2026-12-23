@@ -4,6 +4,13 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis communiquer le lien à Martin pour ses essais sur téléphone. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.8.5 · Le volet dès la pose du verger
+
+- Le guide réunit le verger et la forêt à la 7ᵉ pose. Le volet restait invisible cinq tours de plus. La graine pouvait aussi attendre la 18ᵉ pose alors que les eaux et la montagne se touchaient déjà.
+- La disposition des tuiles suffit désormais pour faire apparaître chacun des trois objets encore absents de la collection. Le parchemin et l’inventaire permettent de le ramasser dès la pose qui complète l’agencement, dans les deux ordres. Les chapitres et leurs indices gardent leur rythme.
+- À la reprise, les objets en attente sont disponibles sans rejouer la pose. Une ancienne partie de la V4.8 conserve uniquement les ramassages automatiques acquis à l’époque.
+- Tests avec deux sauvegardes de la V4.8.4 arrêtées aux poses 7 et 13, reprise après collecte, ordre inversé, tuiles isolées, trois fins et nouvelle tentative. Parcours tactile dans Chromium, migration et reprise hors ligne. Cache `4b2b299f710509ca`, 130 fichiers.
+
 ## V4.8.4 · Les objets restent dans le Livre
 
 - En recommençant Brindelune, les trois objets pouvaient revenir dès que les conditions étaient réunies. Le jeu consultait uniquement les ramassages de la tentative en cours. Le Livre fait désormais foi pour toute la campagne, y compris pour les objets que Nila a rangés au bilan. Les objets conservés restent consultables avec **Revoir**.

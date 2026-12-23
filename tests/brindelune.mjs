@@ -43,7 +43,7 @@ for(const [i,[q,r]] of moves.entries()){
   assert.ok(!c.collect('key'))
  }
  assert.deepEqual(c.data.book.items,i>=3?['key']:[])
- assert.deepEqual(c.waitingItems.map(o=>o.id),objects.filter(o=>o.at<=i+1&&o.id!=='key').map(o=>o.id))
+ assert.deepEqual(c.waitingItems.map(o=>o.id),i<6?[]:i<17?['shutter']:['shutter','seed'])
  if(i===17){
   const old=JSON.parse(raw)
   delete old.book.read
@@ -116,7 +116,35 @@ let save
 const local={getItem:()=>save,setItem:(k,v)=>save=v}
 let run=new Campaign(local)
 run.open(1)
-for(const [q,r] of moves.slice(0,12))assert.ok(run.place(q,r))
+for(const [q,r] of moves.slice(0,7))assert.ok(run.place(q,r))
+assert.equal(run.data.book.count,2)
+assert.deepEqual(run.waitingItems.at(-1),{id:'shutter',q:1,r:1})
+// Avant la V4.8.1, seule la clé était automatiquement acquise à cette pose.
+const early=JSON.parse(save)
+delete early.book.read
+const migrated=new Campaign({getItem:()=>JSON.stringify(early)})
+assert.ok(migrated.open(1))
+assert.deepEqual(migrated.data.book.items,['key'])
+assert.deepEqual(migrated.waitingItems.map(o=>o.id),['shutter'])
+assert.ok(run.collect('shutter'))
+run=new Campaign(local)
+assert.ok(run.open(1))
+assert.deepEqual(run.data.book.items,['shutter'])
+assert.ok(!run.collect('shutter'))
+// Laisser la case (1,-2) à la deuxième eau. La première touche déjà la montagne.
+for(const [q,r] of [[-1,-1],...moves.slice(8,12)])assert.ok(run.place(q,r))
+assert.ok(!run.collect('seed'))
+assert.ok(run.place(1,-2))
+assert.deepEqual(run.waitingItems.at(-1),{id:'seed',q:1,r:-1})
+assert.equal(run.data.book.count,3)
+assert.ok(run.collect('seed'))
+run=new Campaign(local)
+assert.ok(run.open(1))
+assert.deepEqual(run.data.book.items,['shutter','seed'])
+assert.deepEqual(run.waitingItems.map(o=>o.id),['key'])
+run.resetCampaign()
+run.open(1)
+for(const [q,r] of moves.slice(0,7))assert.ok(run.place(q,r))
 assert.ok(run.collect('shutter'))
 assert.ok(run.open(1,{restart:true}))
 for(const [q,r] of moves.slice(0,18))assert.ok(run.place(q,r))
@@ -153,9 +181,12 @@ board.place(5,0,{family:'forest'})
 assert.deepEqual(found(),['shutter','seed'])
 board.place(0,8,{family:'hamlet'})
 assert.deepEqual(found(),['key','shutter','seed'])
-for(const [n,ids] of [[3,[]],[4,['key']],[11,['key']],[12,['key','shutter']],[17,['key','shutter']]]){
- assert.deepEqual(tale({board,placements:n},false).items.map(o=>o.id),ids)
-}
+// Seule la disposition compte, quel que soit le chapitre ou l’ordre de pose.
+assert.deepEqual(tale({board,placements:7},false).items.map(o=>o.id),['key','shutter','seed'])
+const reverse=new Board([])
+reverse.place(0,0,{family:'orchard'})
+reverse.place(1,0,{family:'forest'})
+assert.deepEqual(tale({board:reverse,placements:2},false).items,[{id:'shutter',q:0,r:0}])
 assert.equal(landscape(board).sites[0],board.get(0,8))
 board.place(0,6,{family:'hamlet'})
 assert.equal(landscape(board).sites[0],board.get(0,8))
