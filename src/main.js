@@ -545,7 +545,7 @@ function timeOfDay415(dt){
  const f=min(1,d.age/d.duration)
  // Ralentir aux deux horizons. L'horloge des objets et le score restent indépendants.
  const u=.13*f+.87*(.5-.5*cos(PI*f))
- solar=(d.start+d.hours*u+24)%24
+ solar=(d.start+(d.walk?d.hour(d.age):d.hours*u)+24)%24
  if(f===1){
   cancelDawn415()
   $('hour').value=solar
@@ -5766,7 +5766,7 @@ function tick33(){
   cx=p.x;cy=p.y+.32;cz=p.z
   const moving=!p.stationary
   const k=moving?.73:.51
-  const view=moving?2.34:1.48
+  const view=moving?(p.airborne?3.16:2.34):1.48
   const aspect=cv.clientWidth/cv.clientHeight
   const a=paused?1:trackingHouse?.17:.15
   const goal=view*max(1,(reviewFrame?1.13:.93)*aspect)
@@ -6427,7 +6427,7 @@ function bringHouse(legend,arrival){
  const dawn=rises415[season]
  const journey=roaming({house:campaign.run.house,tiles:tileList,meshes:world.children,
   props:[...posts.map(o=>({...o.position,r:.05})),...fires.map(o=>({...o.glow.position,r:.18}))],groundAt,rise:dawn,set:sets415[season],
-  hour:solar,time:clock,arrival:arrival&&!paused&&!reducedHouse.matches,previous:wanderer,
+  hour:solar,time:clock,arrival:arrival&&!paused&&!reducedHouse.matches,
   settle(record,hour){
    campaign.run.house.rest=record
    campaign.run.hour=hour
@@ -6497,12 +6497,12 @@ function watchNight(){
  cancelDawn415()
  $('houseNight').textContent='Arrêter'
  if(visitingHouse)$('houseLine').textContent='Où la retrouvera-t-on demain matin ?'
- const start=sets415[season],until=rises415[season]+1.85
+ const start=sets415[season]
  solar=start
- wanderer.advance(solar,clock)
+ const walk=wanderer.followNight()
  light()
  // Même horloge que « Jusqu’à l’aube ». Le cycle reprend son rythme au réveil.
- dawn415={start:start-24,hours:until+24-start,duration:17,age:0,season,resumePause:paused,walk:true}
+ dawn415={start:start-24,...walk,age:0,season,resumePause:paused,walk:true}
  paused=false;pause();refreshClock();paint()
 }
 

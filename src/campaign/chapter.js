@@ -128,9 +128,19 @@ function decode(raw){
      const {q:x,r:z,day,side}=stop||{}
      const home=x===q&&z===r
      if(![x,z,day].every(Number.isSafeInteger)||day<1||day>1e9||
-        !home&&!['meadow','hill','forest','heath','sand','orchard'].includes(game.board.get(x,z)?.family)||
+        !home&&!['meadow','hill','forest','heath','sand','orchard','water','field','marsh'].includes(game.board.get(x,z)?.family)||
         side!==undefined&&(!home||![1,-1].includes(side)))throw Error('Halte de la maison invalide')
-     out[k][id].house.rest=side?{q:x,r:z,day,side}:{q:x,r:z,day}
+     const record=out[k][id].house.rest=side?{q:x,r:z,day,side}:{q:x,r:z,day}
+     if(stop.visits!==undefined){
+      const seen=new Set()
+      if(!Array.isArray(stop.visits)||stop.visits.length>game.board.tiles.size+1)throw Error('Haltes invalides')
+      record.visits=stop.visits.map(pair=>{
+       if(!Array.isArray(pair)||pair.length!==2||!pair.every(Number.isSafeInteger)||
+          !(pair[0]===q&&pair[1]===r)&&!game.board.get(...pair)||seen.has(pair.join()))throw Error('Halte invalide')
+       seen.add(pair.join())
+       return pair
+      })
+     }
     }
    }
    if(run.pending)out[k][id].pending=true

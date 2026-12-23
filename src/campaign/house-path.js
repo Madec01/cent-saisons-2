@@ -43,13 +43,13 @@ export function obstacles(tiles,meshes,props=[]){
    cells.get(k).push(box)
   }
  }
- for(const p of props)add(p.x,p.z,p.r,p.r)
+ for(const p of props)add(p.x,p.z,p.r,p.r,-Infinity,(p.y??0)+.38)
  for(const t of tiles){
   if(t.legend){
-   for(const s of [-1,1])add(t.x+s,t.z-.79,.38,.38)
+   for(const s of [-1,1])add(t.x+s,t.z-.79,.38,.38,-Infinity,t.H(t.x+s,t.z-.79)+1.05)
   }else{
-   for(const [x,z] of t.trunks||[])add(x,z,.055,.055)
-   for(const p of t.sites311?.lots||t.lots||[])add(p.x,p.z,p.rad,p.rad)
+   for(const [x,z] of t.trunks||[])add(x,z,.055,.055,-Infinity,(t.H?.(x,z)??0)+.72)
+   for(const p of t.sites311?.lots||t.lots||[])add(p.x,p.z,p.rad,p.rad,-Infinity,(t.H?.(p.x,p.z)??0)+.55)
   }
  }
  // Les matrices des lots du terrain comprennent la taille et la rotation
@@ -86,6 +86,15 @@ export function obstacles(tiles,meshes,props=[]){
  }
  const blocked=(x,z,y)=>floorAt(x,z,y)>y
  blocked.floorAt=floorAt
+ blocked.above=(x,z,y)=>{
+  const candidates=cells.get(key(x,z))
+  if(!candidates)return y
+  for(const p of candidates){
+   const a=max(0,abs(p.x-x)-p.w),b=max(0,abs(p.z-z)-p.d)
+   if(a*a+b*b<.375**2)y=max(y,p.top)
+  }
+  return y
+ }
  return blocked
 }
 
@@ -196,4 +205,48 @@ export function plan(from,to,groundAt,blocked,arrival=false){
   points[i].at=length
  }
  return {points,length}
+}
+
+// Quand une ceinture de bois ferme le passage, les marches d’étoiles
+// passent au-dessus du relief. Le départ et l’arrivée se font à la verticale
+// sur des seuils vérifiés, sans couper les branches voisines.
+export function stars(from,to,via,groundAt,blocked,day){
+ const points=[],targets=via?[via,to]:[to]
+ let start=from,view,length=0
+ for(const end of targets){
+  const dx=end.x-start.x,dz=end.z-start.z,d=hypot(dx,dz)
+  if(d<.1)return null
+  const n=ceil(d/.065),bend=Math.sin(day*2.4)*min(.46,d*.14)
+  for(let i=points.length?1:0;i<=n;i++){
+   const k=i/n,offset=bend*Math.sin(Math.PI*k)
+   const x=start.x+k*dx-offset*dz/d,z=start.z+k*dz+offset*dx/d
+   const level=max(.04,groundAt(x,z)?.H(x,z)??0)
+   let y=blocked.above(x,z,level)
+   for(let j=0;j<6;j++){
+    const u=x+.3*Math.sin(j*Math.PI/3),v=z+.3*Math.cos(j*Math.PI/3)
+    y=max(y,(groundAt(u,v)?.H(u,v)??0)+.07)
+   }
+   const prev=points.at(-1)
+   if(prev)length+=hypot(x-prev.x,z-prev.z)
+   points.push({x,y:y+.13,z,at:length,sky:true,level})
+  }
+  if(end===via)view=points.length-1
+  start=end
+ }
+ // Le toit doit pouvoir monter librement à chaque extrémité.
+ if(blocked.above(from.x,from.z,from.y)>from.y+.02||blocked.above(to.x,to.z,to.y)>to.y+.02)return null
+ for(let i=1;i<points.length;i++){
+  const p=points[i],a=points[i-1]
+  p.y=max(p.y,a.y-.64*(p.at-a.at))
+ }
+ for(let i=points.length-2;i>=0;i--){
+  const p=points[i],b=points[i+1]
+  p.y=max(p.y,b.y-.64*(b.at-p.at))
+ }
+ if(points.some(p=>blocked(p.x,p.z,p.y)))return null
+ const first=points[0],last=points.at(-1)
+ const up=max(2,ceil((first.y-from.y)/.075)),down=max(2,ceil((last.y-to.y)/.075))
+ const lift=Array.from({length:up},(_,i)=>({...first,y:from.y+(first.y-from.y)*i/up}))
+ for(let i=1;i<=down;i++)points.push({...last,y:last.y+(to.y-last.y)*i/down})
+ return {points:lift.concat(points),length,view:view===undefined?undefined:view+up,sky:true}
 }

@@ -1,43 +1,44 @@
 // Le jardin reste sur la case offerte. Les haltes de la maison utilisent le
 // relief déjà construit, sans ajouter ni déplacer une tuile du plateau.
-import {obstacles,plan} from './house-path.js'
+import {pace,schedule,stride} from './house-walk.js'
+import {obstacles,plan,stars} from './house-path.js'
 import {DIRS} from '../game/hex.js'
-const {abs,atan2,cos,sin,hypot,min,max,PI}=Math
+const {abs,cos,sin,hypot,min,max,PI}=Math
 const clamp=x=>max(0,min(1,x))
 const smooth=x=>clamp(x)**2*(3-2*clamp(x))
 const distance=(a,b)=>hypot(a.x-b.x,a.z-b.z)
 const on=(a,b)=>a.q===b.q&&a.r===b.r
-const mix=(a,b,u)=>a+(b-a)*u
 const around=(a,b)=>DIRS.some(([x,z])=>a.q+x===b.q&&a.r+z===b.r)
 const disk=Array.from({length:8},(_,i)=>[.24*sin(PI*i/4),.24*cos(PI*i/4)])
-const names={meadow:'dans la prairie',forest:'dans une clairière',hill:'sur la colline',heath:'dans la lande',sand:'sur la plage',orchard:'au verger'}
+const names={meadow:'dans la prairie',forest:'dans une clairière',hill:'sur la colline',heath:'dans la lande',sand:'sur la plage',orchard:'au verger',water:'sur la berge',field:'au bord du champ',marsh:'au bord du marais'}
 
 // Chercher un seuil sec et plat, de la place pour les marches et pour Nila.
 function clearing(t,blocked){
  if(t.legend)return {tile:t,x:t.x,z:t.z,y:t.H(t.x,t.z)}
  if(!names[t.family]||t.ruin)return null
  const lots=t.sites311?.lots||t.lots||[]
- for(let i=0;i<32;i++){
-  const radius=.19*Math.sqrt(i),a=i*2.4
+ for(let i=0;i<182;i++){
+  const radius=i<32?.19*Math.sqrt(i):.113*Math.sqrt(i-32),a=i*2.4
   const x=t.x+sin(a)*radius,z=t.z+cos(a)*radius
   if(t.trunks?.some(([u,v])=>hypot(u-x,v-z)<.44||hypot(u-x+.09,v-z-.4)<.22))continue
   if(lots.some(p=>hypot(p.x-x,p.z-z)<p.rad+.43))continue
   const y=t.H(x,z)
-  if(y<.075||blocked(x,z,y)||abs(t.H(x-.09,z+.4)-y)>.067)continue
+  if(y<.075||blocked(x,z,y)||blocked.above(x,z,y)>y+.02||abs(t.H(x-.09,z+.4)-y)>.067)continue
   const heights=disk.map(([u,v])=>t.H(x+u,z+v))
   if(heights.every(h=>abs(h-y)<.037&&h>.052))return {tile:t,x,z,y}
  }
  return null
 }
 
-function destinations(stops,from,day){
- const options=stops.filter(s=>!on(s.tile,from.tile))
- const rank=s=>distance(from,s)+(s.tile.legend?2:0)
- options.sort((a,b)=>rank(a)-rank(b)||a.tile.q-b.tile.q||a.tile.r-b.tile.r)
- const pool=options.filter(s=>rank(s)<=rank(options[0])+3.4)
- if(!pool.length)return []
- const first=pool[(day-1)%min(pool.length,4)]
- return [first,...options.filter(s=>s!==first)]
+// Liste ordonnée du lieu le plus ancien au dernier traversé. Chaque case
+// apparaît au plus une fois, même après des centaines de nuits.
+function remember(history,t){
+ const index=history.findIndex(([q,r])=>t.q===q&&t.r===r)
+ if(index>=0)history.splice(index,1)
+ history.push([t.q,t.r])
+}
+function age(history,t){
+ return history.findIndex(([q,r])=>t.q===q&&t.r===r)
 }
 
 function outside(to,groundAt,blocked){
@@ -54,28 +55,16 @@ function outside(to,groundAt,blocked){
  }
  return best
 }
-function walk(pose,route,u){
- const {length,points}=route
- const k=clamp(u),d=length*(k*.55+smooth(k)*.45)
- let i=1
- while(i<points.length-1&&points[i].at<d)i++
- const a=points[i-1],b=points[i],v=(d-a.at)/(b.at-a.at)
- for(const key of ['x','y','z'])pose[key]=mix(a[key],b[key],v)
- const ahead=points[min(points.length-1,i+2)],behind=points[max(0,i-3)]
- const heading=atan2(ahead.x-behind.x,ahead.z-behind.z)
- pose.heading+=atan2(sin(heading-pose.heading),cos(heading-pose.heading))
- pose.steps=d/.255
- pose.walk=smooth(min(d,length-d)/.31)
- pose.stationary=false
-}
-
-export function roaming({house,tiles,meshes=[],props=[],groundAt,rise,set,hour,time,arrival,previous,settle}){
+export function roaming({house,tiles,meshes=[],props=[],groundAt,rise,set,hour,time,arrival,settle}){
  const home=tiles.find(t=>t.legend)
  const blocked=obstacles(tiles,meshes,props)
  const stops=tiles.map(t=>clearing(t,blocked)).filter(Boolean)
  const garden=stops.find(s=>s.tile.legend)
  const rest=house.rest
  let current=rest&&stops.find(s=>on(s.tile,rest))||garden
+ const history=rest?.visits?.slice()||[]
+ if(!history.length)remember(history,home)
+ remember(history,current.tile)
  let day=rest?.day||0
  if(rest&&current===garden&&rest.side&&!blocked(home.x+rest.side*.59,home.z+.39,garden.y))
   current={...garden,x:home.x+rest.side*.59,z:home.z+.39}
@@ -83,7 +72,7 @@ export function roaming({house,tiles,meshes=[],props=[],groundAt,rise,set,hour,t
   ground(x,z){const h=groundAt(x,z)?.H(x,z);return h>.035?h:null}}
  function stand(){
   pose.x=current.x;pose.y=current.y;pose.z=current.z
-  pose.stationary=true;pose.walk=0;pose.arrival=false
+  pose.stationary=true;pose.walk=pose.facing=pose.look=0;pose.arrival=pose.airborne=false
  }
  stand()
  let trip=null,progress=0,entry=null,attempted=false
@@ -92,56 +81,127 @@ export function roaming({house,tiles,meshes=[],props=[],groundAt,rise,set,hour,t
  const coast=arrival&&outside(garden,groundAt,blocked)
  const route=coast&&plan(coast,garden,groundAt,blocked,true)
  if(route){
-  entry={route,start:time,duration:min(6,2.8+route.length*.23)}
+  entry={walk:schedule(route,0,true),start:time}
   pose.arrival=true
  }
- function depart(target){
-  const saved=target&&stops.find(s=>on(s.tile,target)&&!on(s.tile,current.tile))
+ const budget=duration-.62
+ function depart(){
   attempted=true
-  const options=destinations(stops,current,day+1)
-  if(saved)options.unshift(saved)
-  // Si les clairières sont fermées, rester du côté accessible du jardin.
+  const options=stops.filter(s=>!on(current.tile,s.tile)&&distance(current,s)<budget*pace)
+  const previous=history.at(-2)
+  const back=s=>previous&&previous[0]===s.tile.q&&previous[1]===s.tile.r
+  // Après le premier tour, explorer à nouveau les lieux oubliés depuis le plus longtemps.
+  let targets=tiles.filter(t=>age(history,t)<0)
+  if(!targets.length)targets=tiles.filter(t=>age(history,t)<min(3,history.length-2))
+  const range=s=>min(20,...targets.map(t=>distance(s,t)))
+  const rank=s=>age(history,s.tile)*20+distance(current,s)+(back(s)?1000:0)
+  options.sort((a,b)=>rank(a)-rank(b))
   if(current.tile.legend){
    const side=day%2?-1:1
    options.push({...garden,x:home.x+side*.59,z:home.z+.39})
   }
-  let coast
-  for(const to of new Set(options)){
-   if(coast&&(to.tile===current.tile||distance(to,current)>coast.route.length))break
-   const route=plan(current,to,groundAt,blocked)
-   if(!route)continue
-   // Privilégier la terre ferme quand une autre halte est à portée.
-   if(route.points.filter(p=>p.water).length>route.points.length*.45){
-    if(!coast||route.length<coast.route.length)coast={to,route}
-    if(to!==saved)continue
-   }
-   trip={to,route}
-   break
+  function tryPath(to,route){
+   if(!route)return false
+   const walk=schedule(route,day+1)
+   if(walk.hours>budget)return false
+   trip={to,route,walk,start:(duration-walk.hours)*.53}
+   pose.day=day+1
+   return true
   }
-  trip??=coast
-  if(trip)pose.day=day+1
+  // D’abord un chemin au sol vers une halte neuve et proche. Les autres
+  // lieux se découvrent en passant, y compris les massifs sans seuil plat.
+  const tried=new Set()
+  function ground(to){
+   if(tried.has(to))return false
+   tried.add(to)
+   return tryPath(to,plan(current,to,groundAt,blocked))
+  }
+  for(const to of options){
+   if(to.tile===current.tile||!targets.includes(to.tile)||distance(to,current)>5.6)continue
+   if(ground(to))return
+  }
+  const tours=[]
+  for(const t of targets)for(const to of options){
+   if(to.tile===current.tile||to.tile===t)continue
+   // Une vue depuis la lisière suffit, même en bord d'île.
+   const dx=(current.x+to.x)/2-t.x,dz=(current.z+to.z)/2-t.z
+   const k=min(1,1.32/max(.01,hypot(dx,dz)))
+   const via={x:t.x+dx*k,z:t.z+dz*k}
+   const length=distance(current,via)+distance(via,to)
+   if(length<budget*pace-.7)tours.push({to,via,length})
+  }
+  const priority=t=>t.length+(back(t.to)?100:0)+(age(history,t.to)>=0?3:0)
+  tours.sort((a,b)=>priority(a)-priority(b))
+  for(const {to,via} of tours.slice(0,16)){
+   if(back(to)&&options.length>1)continue
+   if(tryPath(to,stars(current,to,via,groundAt,blocked,day+1)))return
+  }
+  if(targets.length&&day>0){
+   const score=s=>(back(s)?500:0)+(age(history,s.tile)<0?0:40+age(history,s.tile)*4)+range(s)*2+distance(current,s)
+   options.sort((a,b)=>score(a)-score(b))
+  }
+  // Une crête isolée peut demander une excursion depuis le même seuil.
+  // Ce circuit n’est proposé que s’il fait découvrir une case visée.
+  if(day>0)for(const t of targets){
+   const d=distance(current,t)
+   if(d<1.6||2*(d-1.54)>budget*pace-1)continue
+   const dx=(current.x-t.x)/d,dz=(current.z-t.z)/d
+   const edge=1.69/max(abs(dx),abs(.5*dx+.866*dz),abs(.5*dx-.866*dz))
+   const via={x:t.x+dx*edge,z:t.z+dz*edge}
+   if(tryPath(current,stars(current,current,via,groundAt,blocked,day+1)))return
+  }
+  for(const to of options){
+   if(ground(to))return
+   if(to.tile!==current.tile&&tryPath(to,stars(current,to,null,groundAt,blocked,day+1)))return
+  }
+ }
+ function position(h){
+  if(trip)progress=clamp((phase(h)*duration-trip.start)/trip.walk.hours)
  }
  // Les reconstructions du décor (pose, météo, saisons) ne simulent pas une nuit.
- if(!arrival&&phase(hour)>.06&&phase(hour)<1){
-  depart(previous?.trip?.to.tile)
-  progress=previous?.trip?previous.progress:clamp((phase(hour)-.06)/.915)
+ if(!entry&&phase(hour)>.02&&phase(hour)<1){
+  depart()
+  position(hour)
  }
- function advance(h,now){
+ function followNight(){
+  // Retirer seulement les temps morts de la visite guidée. Une heure de
+  // marche a la même durée à l’écran, quelle que soit la halte choisie.
+  trip=null;stand();attempted=false;progress=0
+  if(entry)entry=null
+  depart()
+  if(trip)trip.guided=true
+  const hours=trip?.walk.hours??0,start=trip?.start??duration/2
+  const travel=hours*3.1
+  return {duration:6.5+travel,hour(age){
+   if(age<3)return start*smooth(age/3)
+   if(age<3+travel)return start+(age-3)/3.1
+   return start+hours+(duration+1.85-start-hours)*smooth((age-3-travel)/3.5)
+  }}
+ }
+ function advance(h){
   const next=phase(h)
   pose.hour=h
   if(entry)return
   if(next<1){
-   if(next<=.06&&trip){trip=null;pose.day=day;stand()}
-   if(next<=.06)attempted=false
-   if(next>.06&&!trip&&!attempted)depart()
-   if(trip)progress=clamp((next-.06)/.915)
+   if(next<=.02&&trip&&!trip.guided){trip=null;pose.day=day;stand()}
+   if(next<=.02&&!trip)attempted=false
+   if(next>.02&&!trip&&!attempted)depart()
+   position(h)
   }else {
    attempted=false
    if(!trip)return
+   let last
+   for(const point of trip.route.points){
+    const t=groundAt(point.x,point.z)
+    if(t&&t!==last&&t!==current.tile)remember(history,t)
+    last=t
+   }
+   remember(history,current.tile)
    current=trip.to
+   remember(history,current.tile)
    day++
    const {q,r}=current.tile
-   const record={q,r,day}
+   const record={q,r,day,visits:history.slice()}
    if(current.tile.legend&&current.x!==home.x)record.side=Math.sign(current.x-home.x)
    trip=null;progress=0
    stand()
@@ -154,16 +214,16 @@ export function roaming({house,tiles,meshes=[],props=[],groundAt,rise,set,hour,t
   // Les volets se ferment au crépuscule et s’ouvrent pour le départ et l’aube.
   pose.awake=n>=1?1:1-smooth(n/.06)+smooth((n-.07)/.09)-smooth((n-.91)/.065)+smooth((n-.975)/.025)
   if(entry){
-   const u=reduced?1:clamp((now-entry.start)/entry.duration)
-   walk(pose,entry.route,u)
+   const u=reduced?1:clamp((now-entry.start)/entry.walk.hours)
+   stride(pose,entry.walk,u*entry.walk.hours)
    pose.awake=1
    if(u===1){entry=null;stand()}
   }else if(trip){
-   if(!reduced)walk(pose,trip.route,progress)
+   if(!reduced)stride(pose,trip.walk,progress*trip.walk.hours)
    else stand()
   }
  }
- return {pose,advance,update,get trip(){return trip},get progress(){return progress},
+ return {pose,advance,update,followNight,get trip(){return trip},get progress(){return progress},
   get address(){return current.tile},
   get neighbors(){return tiles.filter(t=>!t.legend&&around(current.tile,t))},
   get location(){return current.tile.legend?'dans son jardin':names[current.tile.family]}}

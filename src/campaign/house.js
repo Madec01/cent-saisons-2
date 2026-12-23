@@ -127,7 +127,7 @@ function articulate(){
 // Buffers circulaires bornés, deux appels de rendu même après une longue marche.
 function passage(root,pose,winter){
  const matrix=new T.Object3D()
- const trail=new T.InstancedMesh(glimmerShape,goldLight,38)
+ const trail=new T.InstancedMesh(glimmerShape,goldLight,42)
  trail.frustumCulled=false;root.add(trail)
  let tracks
  if(winter){
@@ -183,6 +183,18 @@ function passage(root,pose,winter){
    if(t>=1)continue
    const k=i*2.4
    sparkle(p.x+.12*sin(k),p.y+.06+t*(.26+.2*cos(k)),p.z+.12*cos(k),(.025+.009*sin(k+time*8))*(1-t),k+t*3)
+  }
+  // Une marche lumineuse pour chaque paire de pattes au-dessus des cimes.
+  if(pose.airborne){
+   const x=pose.x-root.position.x,y=pose.y-root.position.y,z=pose.z-root.position.z
+   for(const side of [-1,1])for(const end of [-1,1]){
+    const u=.113*side,v=.098*end
+    matrix.position.set(x+u*cos(yaw)+v*sin(yaw),y-.006,z-u*sin(yaw)+v*cos(yaw))
+    matrix.rotation.set(-PI/2,yaw,end*side*.2,'YXZ')
+    matrix.scale.setScalar(.063+.021*cos(Math.PI*2*pose.steps)*end*side)
+    matrix.updateMatrix()
+    trail.setMatrixAt(count++,matrix.matrix)
+   }
   }
   if(pose.tap!==lastTap){
    origin.copy(chimney).sub(root.position)
@@ -258,7 +270,7 @@ export function blueHouse({site,tile,night,lamps,glowTex,season,pose}){
  const rest=-.26
  let base=rest,wasWalking=false,wetSince=-100
  function move(time){
-  const {walk,awake,steps,rain,heading}=pose
+  const {walk,awake,steps,rain,heading,facing=walk,look=0}=pose
   if(!preview&&pose.focus){
    const dx=pose.x-tile.x,dz=pose.z-tile.z
    for(const tree of accents.children){
@@ -268,11 +280,11 @@ export function blueHouse({site,tile,night,lamps,glowTex,season,pose}){
   }else if(!preview)for(const tree of accents.children)tree.visible=true
   const dark=night.value*lamps.value
   const phase=tau*steps
-  if(!wasWalking&&walk>0)base=heading+atan2(sin(rest-heading),cos(rest-heading))
+  if(!wasWalking&&facing>0)base=heading+atan2(sin(rest-heading),cos(rest-heading))
   // Garder le cap continu pendant la marche, puis retrouver la façade.
-  if(walk>=.99)base=heading+atan2(sin(rest-heading),cos(rest-heading))
-  wasWalking=walk>0
-  const yaw=base+(heading-base)*walk
+  if(facing>=.99)base=heading+atan2(sin(rest-heading),cos(rest-heading))
+  wasWalking=facing>0
+  const yaw=base+(heading-base)*facing+look
   if(rain>.14&&time-wetSince>10.7)wetSince=time
   const wet=time-wetSince
   const shake=wet<1.17?sin(wet*PI/1.17)*sin(wet*34)*rain:0
@@ -284,7 +296,7 @@ export function blueHouse({site,tile,night,lamps,glowTex,season,pose}){
   const height=1.016-.115*(1-awake)*(1-walk)+.064*stretch+breath-.024*abs(sin(phase))*walk-.097*bend
   const lift=preview?.10+.014*sin(time*2):.102*jump
   mobile.position.set(pose.x-root.position.x,pose.y-root.position.y+scale*height+lift,pose.z-root.position.z)
-  const tilt=.043*sin(phase)*walk+.072*shake+.11*jump
+  const tilt=.043*sin(phase)*walk+.072*shake+.11*jump+.085*look
   mobile.rotation.set(-.047*stretch-.08*jump,yaw+.14*shake,preview?.032*sin(time*2):tilt,'YXZ')
   rig?.animate(height,phase,walk,awake)
   chimney.set(-.63,1.255,-.13).multiplyScalar(scale).applyQuaternion(mobile.quaternion).add(mobile.position).add(root.position)

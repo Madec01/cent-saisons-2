@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import * as T from '../vendor/three.module.min.js'
 import {obstacles,plan} from '../src/campaign/house-path.js'
+import {pace,schedule,stride} from '../src/campaign/house-walk.js'
 import {enchantment} from '../src/campaign/enchantment.js'
 
 const ground={H:()=>.1},land=()=>ground
@@ -94,3 +95,27 @@ glow.move(9)
 assert.equal(halos.count,6)
 glow.dispose()
 console.log('Six feux follets, scintillement décalé des lucioles et extinction diurne OK')
+
+const winding=schedule(route,1)
+assert(winding.points.some(p=>Math.abs(p.turn)>.3&&p.speed<pace))
+function straight(length){
+ const path=plan({x:0,z:0},{x:length,z:0},land,obstacles([],[]))
+ const walk=schedule(path,1)
+ const walker={heading:0}
+ const stop=walk.stops[0]
+ stride(walker,walk,(stop.arrive+stop.leave)/2)
+ assert.equal(walker.walk,0)
+ assert(Math.abs(walker.look)>.3)
+ let peak=0,last=0
+ for(let i=0;i<=Math.ceil(walk.hours*100);i++){
+  stride(walker,walk,i/100)
+  assert(walker.x>=last&&walker.x<=length+1e-8)
+  peak=Math.max(peak,(walker.x-last)*100)
+  last=walker.x
+ }
+ assert(Math.abs(peak-pace)<1e-6)
+ assert(Math.abs(last-length)<1e-6&&walker.stationary)
+ return walk.hours
+}
+assert(straight(6)>straight(2))
+console.log('Même allure sur deux distances, regard à l’arrêt et ralentissement en virage OK')
