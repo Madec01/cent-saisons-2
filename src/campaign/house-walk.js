@@ -6,7 +6,7 @@ export const pace=1.67
 const angle=(a,b)=>atan2(b.x-a.x,b.z-a.z)
 const delta=a=>atan2(sin(a),cos(a))
 
-export function schedule(route,day,entry=false){
+export function schedule(route,day,entry=false,pause=.57){
  const points=route.points
  let distance=0,bend=0,turn=0
  for(let i=0;i<points.length;i++){
@@ -31,7 +31,7 @@ export function schedule(route,day,entry=false){
  if(!entry&&distance>1.55){
   if(!route.sky&&bend>.43)stop(max(0,turn-4),.27,Math.sign(points[turn].turn)*.34)
   const target=route.view??Math.round((points.length-1)*(.46+.13*sin(day*2.4)))
-  stop(target,.57,day%2?.54:-.54)
+  stop(target,pause,day%2?.54:-.54)
  }
  let hours=0
  for(let i=0;i<points.length;i++){
@@ -53,8 +53,12 @@ export function schedule(route,day,entry=false){
 export function stride(pose,walk,hour){
  const {points,distance,hours}=walk
  const t=min(hours,max(0,hour))
- let i=0
- while(i<points.length-2&&points[i+1].arrive<=t)i++
+ let i=0,end=points.length-1
+ while(end-i>1){
+  const mid=(end+i)>>1
+  if(points[mid].arrive<=t)i=mid
+  else end=mid
+ }
  const a=points[i],b=points[i+1],dt=max(0,t-a.leave)
  const f=min(1,dt/max(1e-8,b.arrive-a.leave))
  const speed=a.speed+(b.speed-a.speed)*f

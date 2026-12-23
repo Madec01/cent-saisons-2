@@ -23,6 +23,11 @@ with sync_playwright() as pw:
  window.exploreRoutes=async()=>{
   const {obstacles}=await import('./campaign/house-path.js')
   const props=[...posts.map(o=>({...o.position,r:.05})),...fires.map(o=>({...o.glow.position,r:.18}))]
+  // L'index spatial doit retrouver exactement la même tuile sur les arêtes.
+  for(const t of tileList)for(let k=0;k<60;k++){
+   const x=t.x+2*Math.sin(k*Math.PI/30),z=t.z+2*Math.cos(k*Math.PI/30)
+   if(groundAt(x,z)!==tileList.find(q=>margin(x-q.x,z-q.z)>=-.00001))throw Error("Bord de tuile incorrect")
+  }
   const b=obstacles(tileList,world.children,props)
   const rows=[]
   const {roaming}=await import('./campaign/roaming.js')
@@ -43,6 +48,7 @@ with sync_playwright() as pw:
      if(b(p.x,p.z,p.y))hits.push(p)
     }
     w.advance(9,i*20+18)
+    if(house.rest.visits.length!==seen.size)throw Error("Liste des visites incomplète")
     if(seen.size===tileList.length)break
    }
    rows.push({set,nights:stops.length,ground:ground.length,visits:seen.size,hits:hits.length,missing:tileList.map(t=>t.q+','+t.r).filter(t=>!seen.has(t)),stops:stops.slice(0,8)})
@@ -51,15 +57,17 @@ with sync_playwright() as pw:
  }
  '''
  p.route('**/src/main.js',lambda route:route.fulfill(content_type='application/javascript',body=script))
- for scene in ['nightWalk','garden']:
+ for garden in [None,'wood','water','village','rock','meadow']:
+  scene='garden' if garden else 'nightWalk'
   p.goto(url)
   p.wait_for_function('window.exploreRoutes!==undefined')
   p.tap('#devMap')
   p.select_option('#devScene',scene)
+  if garden:p.select_option('#devGarden',garden)
   p.tap('#devRun')
   p.wait_for_function('document.querySelector("#final[open]")||document.body.classList.contains("trackingHouse")')
   for survey in p.evaluate("exploreRoutes()"):
-   print(scene,survey,flush=True)
+   print(garden or scene,survey,flush=True)
    assert survey['hits']==0 and not survey['missing']
    assert len(set(survey['stops']))>=5
   assert not errors,errors[:2]

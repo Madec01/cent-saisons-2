@@ -1,3 +1,4 @@
+import {letter,letters} from './letters.js'
 import {title,pages,objects,endings,secret,hasSecret,complete} from './brindelune.js'
 import {illustration} from './relic-view.js'
 const $=id=>document.getElementById(id)
@@ -69,6 +70,27 @@ export function storyBook(c,{sound,icons,names,collect}){
    content.animate([{opacity:.42,transform:'perspective(950px) rotateY(-12deg)'},{opacity:1,transform:'none'}],{duration:330,easing:'ease-out'})
   $('taleClose').focus({preventScroll:true})
  }
+ function correspondence(page,mail){
+  const group=document.createElement('div')
+  group.className='correspondence'
+  group.innerHTML='<small>✦ Courrier de Brindelune ✦</small><div><button aria-label="Lettre précédente">‹</button><span></span><button aria-label="Lettre suivante">›</button></div><article aria-live="polite"></article>'
+  const article=group.lastChild,nav=group.querySelector('div')
+  function turn(i){
+   const story=letter(mail[i])
+   article.innerHTML='<h3>'+story.name+'</h3>'
+   for(const line of story.lines){
+    const p=document.createElement('p')
+    p.textContent=line
+    article.append(p)
+   }
+   nav.querySelector('span').textContent=(i+1)+' / '+mail.length
+   nav.firstChild.onclick=()=>turn((i+mail.length-1)%mail.length)
+   nav.lastChild.onclick=()=>turn((i+1)%mail.length)
+  }
+  nav.hidden=mail.length===1
+  turn(mail.length-1)
+  page.append(group)
+ }
  function list(){
   detail=false
   const b=c.data.book,run=local?c.tale:null
@@ -128,7 +150,7 @@ export function storyBook(c,{sound,icons,names,collect}){
     }
    })
    if(b.items.length===objects.length){
-    note(local&&c.run.house?'✦ La nuit, la maison quitte son jardin. Où Nila la retrouvera-t-elle au matin ? Touche « Maison » pour la suivre, puis sa cheminée pour la faire éternuer.':'✦ Pendant une partie sur Brindelune, touche « Poser la maison » pour choisir sa case. Cette pose est offerte.')
+    note(local&&c.run.house?'✦ La nuit, la maison quitte son jardin. Où Nila la retrouvera-t-elle au matin ? Touche « Maison » pour la suivre, puis sa cheminée pour la faire éternuer. Le merle et Nila aussi répondent aux gestes.':'✦ Pendant une partie sur Brindelune, touche « Poser la maison » pour choisir sa case. Cette pose est offerte.')
    }else note('✦ Réunis les trois objets pour poser la tuile légendaire pendant la partie.')
   }else{
    note('La plus grande chaîne de tuiles de même type décide de la fin. Les côtés doivent se toucher. À égalité, l’eau passe avant la forêt puis les hameaux. Sans paire, le village l’emporte.')
@@ -138,7 +160,9 @@ export function storyBook(c,{sound,icons,names,collect}){
     row(e,known?e.name:'Chemin '+num(i),run&&run.path===i?(run.ending?'Fin de cette île':'En tête')+' · '+e.label:e.hint,['≈','♠','⌂'][i],known)
    })
    const known=hasSecret(b)
-   row(secret,known?secret.name:'Épilogue secret',known?'Lire l’épilogue':'Trouve les trois objets et termine Brindelune. Tu peux le faire en plusieurs parties.','✦',known)
+   const mail=b.mail?.length?' · Courrier '+b.mail.length+' / '+letters.length:''
+   row(secret,known?secret.name:'Épilogue secret',known?'Lire l’épilogue'+mail:'Trouve les trois objets et termine Brindelune. Tu peux le faire en plusieurs parties.','✦',known)
+   if(known&&b.mail?.length&&!b.mail.includes('island'))note('« Pour ta dernière lettre, petite sœur, il me faut un drap aussi grand que ton île. As-tu laissé la maison en parcourir chaque recoin ? »')
   }
   top()
  }
@@ -165,6 +189,7 @@ export function storyBook(c,{sound,icons,names,collect}){
    }
    page.append(p)
   }
+  if(entry===secret&&b.mail?.length)correspondence(page,b.mail)
   if(i===0&&!b.ends.length)page.insertAdjacentHTML('beforeend','<div class="condition"><b>✦ Les secrets de l’île</b><br>Les mots dorés suggèrent quelles tuiles rapprocher. Quand un objet scintille, touche-le pour le ramasser. Les indices restent dans l’inventaire.</div>')
   if(item)page.insertAdjacentHTML('beforeend','<div class="condition">'+entry.rule+'</div>')
   if(i>=0&&i===limit()-1){

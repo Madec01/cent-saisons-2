@@ -4,6 +4,17 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis prévenir Martin quand le jeu installé sur son téléphone peut être mis à jour. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.9.5 · Le courrier de Brindelune
+
+- Huit lettres de Nila et de sa sœur prolongent « Le point de reprise ». Une première adresse après une nuit, quatre lettres liées aux paysages traversés, deux réponses aux gestes du joueur et « Chez nous » pour le tour complet de l’île terminée. Les voyages déjà consignés dans les sauvegardes alimentent le courrier à la reprise. La collection suit la campagne, y compris les exports, sans modifier les fins, les points ni le seuil « Conte complet ».
+- Le facteur apporte un pli cacheté et le boulanger présente son pain. Ils empruntent à tour de rôle le chemin de Nila quand il est assez large, y compris sur les berges sèches. Toucher le merle pendant la marche ou Nila au matin lance une petite animation sonore et déclenche une lettre unique. Aucun dialogue ne s’ouvre automatiquement.
+- Dans « Voir la maison », le nombre de lieux visités inclut les cases survolées. En fin de parcours, la maison se rapproche des secteurs oubliés et raccourcit sa pause lors des excursions d’été depuis le même seuil. Les jardins des lanternes et des cristaux restaient à 29/30 après 48 nuits courtes. Ils atteignent désormais 30/30 en 34 et 28 nuits respectivement.
+- Sur les quatre durées de nuit et les cinq jardins terminés, 30/30 en 21 à 34 nuits. En cours de partie, 21/21 en 14 à 15 nuits. Aucun contact avec un obstacle fixe aux points échantillonnés dans ces 24 essais. Les itinéraires d’autres agencements peuvent varier.
+- Les recherches de terrain utilisent un index local qui conserve l’ordre des tuiles. Sur une grille de 14 400 points du jardin des arbres, 19 920 tests d’appartenance à un hexagone contre 269 135 auparavant, pour les mêmes résultats. Les recherches de chemin impossibles restent en mémoire jusqu’à la reconstruction du décor. La marche utilise une recherche dichotomique et les plantes éloignées évitent les calculs de distance inutiles.
+- Tests Node et Chromium tactile simulé, reprise du matin, navigation dans les lettres, mise à jour automatique depuis la V4.9.4d et démarrage hors connexion. Cache de 143 fichiers, version `fa3e1c9563005a08`. Les îles suivantes attendent la validation de Brindelune sur téléphone.
+
+[Le boulanger au matin](brindelune-matin-v495.png) · [Le courrier dans l’épilogue](brindelune-courrier-v495.png)
+
 ## V4.9.4d · Le tour de Brindelune
 
 - La maison privilégie les cases inconnues puis celles qu’elle n’a pas vues depuis longtemps. Elle évite les retours immédiats quand elle a le choix. La sauvegarde enregistre à l’aube la dernière halte et les visites, avec une seule entrée par case. Les parties antérieures reprennent depuis le jardin ou la halte connue.

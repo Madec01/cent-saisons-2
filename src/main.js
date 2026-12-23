@@ -3971,7 +3971,23 @@ function guides(){
 // mesure la distance parcourue depuis la source, y compris dans les coudes.
 const rapids=new T.Group(),thaw={value:1}
 scene.add(rapids)
-function groundAt(x,z){return tileList.find(t=>margin(x-t.x,z-t.z)>=-.00001)}
+// Conserver l’ordre du plateau sur les bords partagés. Une recherche de
+// hauteur pour une patte ou un animal ne parcourt que les hexagones proches.
+const terrainCells=new Map()
+function indexTerrain(){
+ terrainCells.clear()
+ for(const t of tileList){
+  for(let i=floor(t.x-A-.0001);i<=t.x+A+.0001;i++)for(let j=floor(t.z-2.0001);j<=t.z+2.0001;j++){
+   const k=i*1024+j
+   if(!terrainCells.has(k))terrainCells.set(k,[])
+   terrainCells.get(k).push(t)
+  }
+ }
+}
+function groundAt(x,z){
+ const nearby=terrainCells.get(floor(x)*1024+floor(z))
+ if(nearby)for(const t of nearby)if(margin(x-t.x,z-t.z)>=-.00001)return t
+}
 // Couleur humide et mousse sur la face haute des galets au bord des rapides.
 for(const id of ['Roc-01','Roc-02','Roc-03']){
  const g=lib[id].clone(),{color,normal,position}=g.attributes
@@ -4165,6 +4181,7 @@ function draw(arrival=false){
  const legend=!onMap&&campaign?.legend
  if(legend?.placed)tileList.push({...cell(legend.q,legend.r,3),legend:true})
  if(ghost&&!campaign)tileList.push(cell(ghost.q,ghost.r,choice));
+ indexTerrain()
  for(const [q,r,f,v] of presets[mode]||[])if(v&&f===5)tileList.find(t=>t.q===q&&t.r===r).variety36=v
  if(mode===24||mode===19)for(const t of tileList)if(t.f===5)t.variety36='ble'
  reset33();rows33.length=fleet.length=pollinators.length=hands33.length=birds33.length=0;
@@ -6365,6 +6382,7 @@ function sendCard(){
  }
 }
 function clearIsland(){
+ $('mailNotice').hidden=true
  unfollowHouse();wanderer=null;visitingHouse=false
  choosingHouse=false;document.body.classList.remove('choosingHouse')
  clearTimeout(announceTimer);relicBirths.clear();priorRelics=[]
@@ -6429,11 +6447,11 @@ function bringHouse(legend,arrival){
   props:[...posts.map(o=>({...o.position,r:.05})),...fires.map(o=>({...o.glow.position,r:.18}))],groundAt,rise:dawn,set:sets415[season],
   hour:solar,time:clock,arrival:arrival&&!paused&&!reducedHouse.matches,
   settle(record,hour){
-   campaign.run.house.rest=record
-   campaign.run.hour=hour
-   campaign.save()
+   const count=campaign.data.book.mail?.length||0
+   campaign.settleHouse(record,hour)
+   if(!campaign.failed&&(trackingHouse||visitingHouse)&&campaign.data.book.mail?.length>count)showLetter()
    if(campaign.failed)ui()
-   if(visitingHouse)$('houseLine').textContent='Ce matin, Nila l’a retrouvée '+journey.location+'.'
+   if(visitingHouse)morningReport(journey)
    if(!paused&&(visitingHouse||trackingHouse))playSound('brinde_shutter',.12)
   }})
  wanderer=journey
@@ -6444,6 +6462,7 @@ function bringHouse(legend,arrival){
  const neighbors=journey.neighbors
  const visitors=companions({neighbors,night,pose,figure,part,block:block38,stone,lib,groundAt,person:person38,dawn})
  theatre.add(visitors.root)
+ journey.hit=visitors.hit
  const spells=enchantment({tiles:tileList,night,season,glowTex,pose,riseAt})
  theatre.add(spells.root)
  let address=journey.address
@@ -6459,8 +6478,31 @@ function bringHouse(legend,arrival){
   spells.move(time);visitors.move(time)
  })
 }
+function showLetter(){
+ const note=$('mailNotice')
+ note.textContent=campaign.data.book.ends.length?'✦ Du courrier dans l’épilogue':'✦ Du courrier pour l’épilogue'
+ note.getAnimations().forEach(animation=>animation.currentTime=0)
+ note.hidden=false
+ clearTimeout(mailTimer)
+ mailTimer=setTimeout(()=>{note.hidden=true},3100)
+}
+let mailTimer
 function knockHouse(x,y,r){
  const p=wanderer.pose
+ const id=(p.focus||span<4)&&wanderer.hit(camera,x-r.left,y-r.top,r.width,r.height)
+ if(id){
+  if(clock-p[id]>.86||paused){
+   p[id]=clock-(paused?.63:0)
+   unlockSound()
+   playSound(id==='bird'?'brinde_key':'brinde_page',.19)
+   if(campaign.houseSecret(id)){
+    if(campaign.failed)ui()
+    else showLetter()
+   }
+   paint()
+  }
+  return true
+ }
  const center=new T.Vector3(p.x,p.y+.29,p.z).project(camera)
  const radius=max(16,.34*r.width/span)
  if(hypot(x-r.left-(1+center.x)*r.width/2,y-r.top-(1-center.y)*r.height/2)>radius)return false
@@ -6506,6 +6548,11 @@ function watchNight(){
  paused=false;pause();refreshClock();paint()
 }
 
+function morningReport(journey){
+ const count=campaign.run.house.rest?.visits?.length
+ $('houseProgress').textContent=count?'✦ '+count+' / '+tileList.length+' lieux visités ✦':'✦ Tuile légendaire ✦'
+ if(campaign.run.house.rest)$('houseLine').textContent=journey.trip?'Nila suit les étoiles que la maison sème en chemin.':'Ce matin, Nila l’a retrouvée '+journey.location+'.'
+}
 function visitHouse(site){
  finishSeason()
  const tile=cell(site.q,site.r,3)
@@ -6515,9 +6562,7 @@ function visitHouse(site){
   housePreview.move(clock)
  }
  visitingHouse=!!site.placed
- if(visitingHouse&&campaign.run.house.rest&&!$('houseVisit').hidden){
-  $('houseLine').textContent=wanderer.trip?'Nila suit les étoiles que la maison sème en chemin.':'Ce matin, Nila l’a retrouvée '+wanderer.location+'.'
- }
+ if(visitingHouse&&!$('houseVisit').hidden)morningReport(wanderer)
  const view={x:tile.x,y:site.placed?.495:.54,z:tile.z,yaw:.27,pitch:.42,span:site.placed?1.55:1.82,aspectScale:reviewFrame?1.06:.93}
  const restore=focusSite(site,true,view)
  return (repaint=true)=>{
