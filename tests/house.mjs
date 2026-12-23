@@ -1,80 +1,104 @@
 import {strict as assert} from 'node:assert'
-import {Campaign} from '../src/campaign/chapter.js'
-import {moves} from './route.mjs'
+import {prepare,moves,sandbox} from '../src/campaign/scenarios.js'
 
-function play(hole=-1){
- let save
- const c=new Campaign({getItem:()=>save,setItem:(_,raw)=>save=raw})
- assert(c.open(1))
- const route=moves.slice()
- if(hole>=0)route[hole]=[2,1]
- // Éloigner aussi la forêt de la pointe sud pour isoler le jardin fleuri.
- if(hole===20)[route[8],route[13]]=[moves[13],moves[8]]
- for(const m of route)assert(c.place(...m))
- return c
-}
 function reject(c,change){
  const before=c.export(),invalid=JSON.parse(before)
  change(invalid)
  assert.throws(()=>c.import(JSON.stringify(invalid)),/Maison/)
  assert.equal(c.export(),before)
 }
-const c=play()
-assert(c.pending)
-for(const obj of c.waitingItems)assert(c.collect(obj.id))
-assert.equal(c.data.book.items.length,3)
-assert.equal(c.legend,null)
-assert.equal(c.placeHouse(),false)
-reject(c,d=>d.runs[1].house=true)
-assert(c.finish())
-
-// Un souvenir de la version précédente reste jouable. L'ouverture ne le modifie pas.
-const before=c.export()
-const old=new Campaign(c.storage)
-assert(old.open(1,{memory:true}))
-assert.equal(old.legend.placed,false)
-assert.equal(old.legend.q,2)
-assert.equal(old.legend.r,1)
-assert.equal(c.storage.getItem(),before)
-const write=c.storage.setItem
+const c=prepare({id:1,scene:'seed'})
+assert.equal(c.placeHouse(2,1),false)
+assert(c.collect('seed'))
+assert(!c.data.book.ends.length)
+assert(c.canBuildHouse)
+assert(!c.placeHouse(1,0))
+assert(!c.placeHouse(100,100))
+assert(!c.placeHouse())
+assert.equal(c.houseSite(2,1).garden,'wood')
+const before=c.export(),write=c.storage.setItem
 c.storage.setItem=()=>{throw Error('Espace insuffisant')}
-assert.equal(old.placeHouse(),false)
-assert.equal(old.legend.placed,false)
+assert(!c.placeHouse(2,1))
+assert.equal(c.export(),before)
 c.storage.setItem=write
-assert(old.placeHouse())
-assert.equal(old.placeHouse(),false)
-assert.equal(old.game.board.placed,29)
+assert(c.placeHouse(2,1))
+assert.equal(c.placeHouse(3,-1),false)
+assert.equal(c.place(2,1),null)
 const expected=JSON.parse(before)
-expected.memories[1].house=true
-assert.deepEqual(old.data,expected)
-reject(old,d=>d.memories[1].house=false)
-const loaded=new Campaign(c.storage)
-assert(loaded.open(1,{memory:true}))
-assert.equal(loaded.legend.placed,true)
-assert.equal(loaded.placeHouse(),false)
-assert(loaded.open(2))
-assert.equal(loaded.legend,null)
-assert.equal(loaded.placeHouse(),false)
-reject(loaded,d=>d.runs[2].house=true)
-assert(loaded.open(1,{restart:true}))
-assert.equal(loaded.legend,null)
-assert(loaded.open(1,{memory:true}))
+expected.runs[1].house={q:2,r:1,at:18}
+assert.deepEqual(JSON.parse(c.export()),expected)
+reject(c,d=>d.runs[1].house=true)
+reject(c,d=>d.runs[1].house.q=1)
+reject(c,d=>d.runs[1].house.at=19)
+reject(c,d=>d.runs[1].house.at=0)
+reject(c,d=>d.runs[1].house.r='1')
+reject(c,d=>{d.book.items.pop();d.runs[1].picked.pop()})
+const loaded=sandbox(c.export())
+assert(loaded.open(1))
 assert(loaded.legend.placed)
+assert(!loaded.allowed(2,1))
+for(const m of moves.slice(18))assert(loaded.place(...m))
+assert.equal(loaded.game.placements,27)
+assert.equal(loaded.game.score,136)
+assert(loaded.finish())
+assert.equal(loaded.game.board.placed,29)
+assert(loaded.legend.placed)
+assert(!loaded.canBuildHouse)
+assert(!loaded.placeHouse(2,1))
+assert(loaded.open(2))
+assert(!loaded.canBuildHouse)
+assert(!loaded.legend)
+const old=JSON.parse(loaded.export())
+old.memories[1].house=true
+const migrated=sandbox(JSON.stringify(old))
+assert(migrated.open(1,{memory:true}))
+assert.deepEqual(migrated.run.house,{q:2,r:1,at:27})
+assert.equal(migrated.legend.garden,'wood')
+reject(migrated,d=>d.runs[2].house=true)
+reject(migrated,d=>d.memories[1].house=false)
+assert(migrated.open(1,{restart:true}))
+assert(migrated.canBuildHouse)
+assert(!migrated.legend)
+assert(migrated.placeHouse(1,0))
+assert(!migrated.allowed(1,0))
+assert(sandbox(migrated.export()).open(1))
+assert(migrated.open(1,{memory:true}))
+assert.equal(migrated.legend.q,2)
+const pending=prepare({id:1,scene:'turn',turn:27})
+for(const o of pending.waitingItems)pending.collect(o.id)
+assert(pending.pending&&pending.placeHouse(2,1))
+assert(sandbox(pending.export()).open(1))
+assert(pending.finish())
+console.log('Maison pendant la partie, reprise, migration et validation des sauvegardes OK')
 
-for(const [hole,garden] of [[-1,'wood'],[7,'water'],[8,'village'],[22,'rock'],[20,'meadow'],[9,undefined]]){
- const x=play(hole)
- if(x.pending)x.finish()
- assert.equal(x.legend?.garden,garden)
- if(!garden){
-  assert.equal(x.data.book.items.length,2)
-  assert.equal(x.placeHouse(),false)
-  reject(x,d=>d.memories[1].house=true)
- }else{
-  assert(x.placeHouse())
-  x.import(x.export())
-  assert(x.open(1,{memory:true}))
-  assert.equal(x.legend.garden,garden)
-  assert(x.legend.placed)
+// Même lorsqu’une maison est posée dès la reprise, aucune case ne doit isoler
+// une portion du plateau. Vérifier les 28 adresses possibles en partie libre.
+const retry=prepare({id:1,scene:'result'})
+retry.open(1,{restart:true})
+const raw=retry.export()
+let tested=0,changed=false
+for(const key of retry.game.board.mask){
+ const [q,r]=key.split(',').map(Number)
+ if(!retry.game.board.isEmpty(q,r))continue
+ const run=sandbox(raw)
+ run.open(1)
+ let garden
+ while(!run.game.ended){
+  if(!garden&&run.placeHouse(q,r)){
+   garden=run.legend.garden
+   tested++
+  }
+  const next=run.game.board.legalCells(run.game.current).find(p=>
+   (p.q!==q||p.r!==r)&&run.allowed(p.q,p.r))
+  assert(next,'Partie bloquée à '+key)
+  assert(run.place(next.q,next.r))
+  if(garden&&run.legend.garden!==garden)changed=true
  }
+ if(!garden){assert(run.placeHouse(q,r));tested++}
+ assert.equal(run.game.placements,27)
+ assert.equal(run.legend.q,q)
+ assert.equal(run.legend.r,r)
 }
-console.log('Maison · déblocage, voisinage, refus, reprise et records OK')
+assert.equal(tested,28)
+assert(changed)
+console.log('28 emplacements, 27 poses par partie et évolution du jardin OK')

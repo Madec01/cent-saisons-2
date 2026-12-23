@@ -4,6 +4,16 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis communiquer le lien à Martin pour ses essais sur téléphone. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.9.3 · Une adresse pour la maison de Nila
+
+- Brindelune uniquement. Maison remodelée dans Blender avec une façade ronde, quatre pattes en racines, des volets bleus, une lucarne étoilée et un toit courbé en tuiles. Le toit se couvre de neige en hiver. Les fenêtres s’allument le soir. Le Livre montre la même maison.
+- La clé, le volet et la graine dans le Livre débloquent **Poser la maison** pendant la partie, après le guide. Les objets des autres tentatives comptent. La première fin reste nécessaire pour lire l’épilogue.
+- Choix d’une case dorée, aperçu en gros plan, **Autre case** ou **Poser ici**. La pose est définitive pour cette partie. Animation, son et petite histoire du jardin à la confirmation. Le jardin suit les voisins ajoutés ensuite.
+- Les 27 tuiles ordinaires restent disponibles. La maison réserve sa case sans modifier les points, les régions, les vœux ni le dénouement. Dernière occasion avant de terminer l’île. Au bilan, **Voir la maison** sert uniquement à la visiter.
+- La sauvegarde enregistre les coordonnées et le tour. À la lecture des anciens souvenirs, les maisons déjà posées conservent leur emplacement. Une écriture impossible annule la pose.
+- **Développeur → Brindelune → Maison à poser** démarre avec les trois objets et neuf poses restantes. **Maison déjà posée** permet de comparer les cinq jardins. [Vue de jour](maison-v493.png) et [vue de nuit](maison-nuit-v493.png).
+- Vérifications sur les 28 emplacements, les cinq jardins, le parcours de référence à 136 points, les sauvegardes et les fusions. Chromium tactile simulé en portrait et paysage, annulation, animation, son, reprise, balayage des saisons en gros plan et mise à jour depuis la V4.9.2. Cache hors ligne de 137 fichiers, version `50d79fd08d0113bb`.
+
 ## V4.9.2 · La vague des saisons
 
 - Référence vérifiée dans le premier Cent Saisons, dépôt Madec01/claude, révision `24ce559`. Le rendu y superpose deux saisons, découpe le paysage au passage du front et ajoute des particules près des terres. Voir `src/game/render.js` et `src/game/finale.js`.

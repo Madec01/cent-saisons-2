@@ -604,13 +604,11 @@ button.erase{background:#fff5e9;border-color:#b558464d;color:#943e2d}
 .endStory{display:flex;justify-content:center;align-items:center}
 #final .endStory:has(#legend:not([hidden])) #readEnding{font-size:15px;margin:0;padding:5px 10px}
 #final #legend{display:flex;align-items:center;gap:6px;padding:4px 11px 4px 6px;font-size:12px;color:#ffedc5;border-color:#ffd9988a}
-#final #legend.ready{background:#ffdf98;color:#173b39}
 #legend canvas{width:32px;height:32px;transform:scale(1.09)}
 #souvenirs:has(#endDetails:not([hidden])) .endStory{display:none}
 #houseVisit{padding:15px 16px 12px;border:1px solid #ffe2ae55;border-radius:22px;background:#082f33df;text-wrap:balance}
 #houseVisit h3{margin:5px 0;font:22px Georgia;color:#fff4d2}
 #houseVisit p{margin:6px 0 12px;font:italic 16px/1.26 Georgia}
-#final #housePlace{background:#ffdf98;color:#133b38;border-color:#ffedc1}
 #final:has(#houseVisit:not([hidden])) .isleName{visibility:hidden}
 @media(max-width:359px),(max-height:520px){
  #final #legend{font-size:11px;padding-right:8px;gap:3px}
@@ -621,8 +619,6 @@ button.erase{background:#fff5e9;border-color:#b558464d;color:#943e2d}
 }
 @media(prefers-reduced-motion:no-preference){
  #houseVisit:not([hidden]){animation:openFlight .35s both}
- #legend.ready canvas{animation:houseStep 2.7s ease-in-out 2}
- @keyframes houseStep{40%{transform:translateY(-3px) rotate(6deg)}60%{transform:translateY(-3px) rotate(-6deg)}}
 }
 
 /* Le toucher ne dessine aucun rectangle système sur les commandes arrondies. */
@@ -704,3 +700,25 @@ button.erase{background:#fff5e9;border-color:#b558464d;color:#943e2d}
 #final #devEnd{font-size:11px;min-height:34px;padding:6px 12px;color:#ffdf98}
 .testing #endTitle{display:none}
 @media(max-width:359px){.release{gap:4px}#updateGame{padding-inline:9px}.devEntry{font-size:11px}}
+
+/* Maison de Nila · une pose facultative avant le survol. */
+#playHouse,#bookHouse{background:#ffebb5;color:#66451e;border:1px solid #deb265;border-radius:16px;box-shadow:0 2px 6px #66451e12;font-weight:bold}
+#playHouse{display:flex;align-items:center;justify-content:center;gap:12px;min-height:37px;padding:5px 12px}
+#playHouse small{color:#754918;font:600 12px system-ui;letter-spacing:normal;border-left:1px solid #c99553;padding-left:12px}
+#bookHouse{width:100%;margin-bottom:8px}
+.choosingHouse :is(#toolbar,#wishes,#discover,#storyButton,#taleNews,#wishNews){visibility:hidden}
+#housePlay{position:fixed;inset:auto 0 max(7px,env(safe-area-inset-bottom));margin:auto;width:min(94vw,420px);max-width:94vw;border:1px solid #fff4cf66;background:#0b3739;color:#fff4d2;padding:12px 14px;text-align:center;border-radius:22px}
+#housePlay::backdrop{background:transparent}
+#housePlay strong{font:21px Georgia}
+#housePlay p{font:italic 16px/1.26 Georgia;margin:5px 0 10px;text-wrap:balance}
+#housePlay div{display:flex;justify-content:center;gap:12px}
+body:has(#housePlay[open]) :is(#toolbar,footer>*,#dawn415){visibility:hidden}
+#housePlay button{min-height:42px;color:#fff4d2;background:#12484b;border:1px solid #fff4d280}
+#housePlay #housePlace{background:#ffdf98;color:#173b38}
+@media (max-height:520px){
+ #housePlay{padding:5px 9px;width:96vw;max-width:720px;display:grid;grid-template-columns:1fr auto;align-items:center}
+ #housePlay:not([open]){display:none}
+ #housePlay div{grid-column:2;grid-row:1/3}
+ #housePlay p{margin:0;font-size:14px}
+ #housePlay strong{font-size:17px}
+}

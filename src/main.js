@@ -1,7 +1,7 @@
 import {seasonWave} from './campaign/season-wave.js'
 import {developer} from './campaign/developer.js'
 import {skyControls} from './campaign/sky.js'
-import {blueHouse} from './campaign/house.js'
+import {blueHouse,gardens} from './campaign/house.js'
 import {treasure} from './campaign/treasure.js'
 import {objects as relicStories} from './campaign/brindelune.js'
 import {placeRelics} from './campaign/relic-view.js'
@@ -3109,7 +3109,7 @@ function terrain(t,map){
  if(t.legend){
   meadow39(t,hash,(x,z)=>hypot(x-X,z-Z)<.78)
   stain310(X,Z,.61,.48,-.33,false)
-  chimneys.push({x:X-.23,y:.175+1.27,z:Z-.21})
+  chimneys.push({x:X-.414,y:.175+1.636,z:Z-.21})
   for(let i=0;i<15;i++){
    const a=2*PI*i/15,x=X+1.17*cos(a),z=Z+1.17*sin(a),h=H(x,z)
    if(h>.06&&!win)obj(i%2?'Boutons-or':'Fleurs',x,h-.014,z,.86,i)
@@ -3901,14 +3901,14 @@ function gridMarks(name,shape,cells,color,opacity){
 }
 function guides(){
  clear(grid);targets=[];grid.visible=shown;
- if(campaign&&(onMap||campaign.game.ended))return
- const guided=!!campaign?.target
+ if(campaign&&(onMap||campaign.game.ended&&!choosingHouse))return
+ const guided=!!campaign?.target||choosingHouse,h=campaign?.run?.house
  const free=[],later=[]
  for(const k of board.mask){
   const [q,r]=parse(k)
-  if(!board.isEmpty(q,r))continue
+  if(!board.isEmpty(q,r)||h&&h.q===q&&h.r===r)continue
   const t=cell(q,r,0)
-  if(campaign&&!campaign.allowed(q,r)){later.push(t);continue}
+  if(campaign&&!(choosingHouse?campaign.houseSite(q,r):campaign.allowed(q,r))){later.push(t);continue}
   if(!campaign&&!board.canPlace(q,r))continue
   const active=ghost&&ghost.q===q&&ghost.r===r
   const opacity=active?.001:guided?.63:campaign?.16:.19
@@ -4197,7 +4197,7 @@ function ui(){
  if(campaign){
   if(onMap)return
   showScore();$('again').hidden=!lastTurn||!!ghost||paused||campaign.game.ended
-  chapterUI.hud(ghost,shown)
+  chapterUI.hud(ghost,shown,choosingHouse)
   if(campaign.memory)chapterUI.seasonButtons(season)
   return
  }
@@ -5956,7 +5956,7 @@ function tap(x,y){
  if(cameraDirty34)paint()
  const r=cv.getBoundingClientRect()
  ray.setFromCamera(new T.Vector2((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2),camera)
- if(relicViews.length){
+ if(!choosingHouse&&relicViews.length){
   // Laisser la priorité aux cases à poser. En vue libre, élargir le toucher.
   const hit=ray.intersectObjects(relicViews,false)[0]
   const found=hit?.object||relicViews.find(o=>{
@@ -5976,6 +5976,7 @@ function tap(x,y){
   t=targets.find(({userData:a})=>margin(point.x-a.x,point.z-a.z)>=A-1.91*cos(PI/6))?.userData
  }
  if(!t){if(ghost){ghost=null;refreshPreview()}return}
+ if(choosingHouse){inspectHousePlot(t);return}
  const same=ghost&&ghost.q===t.q&&ghost.r===t.r
  if(campaign&&same){submitCampaign();return}
  ghost=same?null:t
@@ -6077,11 +6078,11 @@ function viewSeason(direction=1){
  draw()
  if(wave.active&&bank.season_sweep)playSound('season_sweep',.23)
 }
-function resize(){if(reviewFrame){chapterUI.reframe();return}ren.setSize(cv.clientWidth,cv.clientHeight,false);if(tileList){if(tour44){moveTour(0);paint()}else if(onMap)mapView();else fit()}}
+function resize(){if(reviewFrame){chapterUI.reframe();return}ren.setSize(cv.clientWidth,cv.clientHeight,false);if(tileList){if(tour44){moveTour(0);paint()}else if(onMap)mapView();else if(reframeHouse)reframeHouse();else fit()}}
 const campaignRoot=$('voyage')
 let wishViews=[],relicViews=[]
 const relicBirths=new Map()
-let housePreview=null
+let housePreview=null,choosingHouse=false,reframeHouse=null
 const storyLevels={house:.31,page:.125,key:.30,shutter:.19,seed:.28,reveal:.42,shelve:.18}
 const storySounds=new Map()
 function storySound(id,delay=0){
@@ -6104,7 +6105,7 @@ function collectRelic(id){
  const origin={x:clamp(x,rect.left+10,rect.right-10),y:clamp(y,rect.top+10,rect.bottom-10),size:max(14,2*o.scale.x*rect.width/span)}
  o.parent.visible=false
  relicViews=relicViews.filter(node=>node!==o)
- paint()
+ ui();paint()
  treasure(relicStories.find(v=>v.id===id),origin,campaign.data.book.items.length,storySound)
 }
 let announceTimer,priorRelics=[]
@@ -6310,6 +6311,7 @@ function sendCard(){
  }
 }
 function clearIsland(){
+ choosingHouse=false;document.body.classList.remove('choosingHouse')
  clearTimeout(announceTimer);relicBirths.clear();priorRelics=[]
  chapterUI.clearNews()
  showEnd=false;cancelDawn415()
@@ -6354,7 +6356,7 @@ function focusSite({q,r},built,view){
  span=max(built?3.2:8.4,(built?3:6)*cv.clientWidth/cv.clientHeight)
  if(view){
   cx=view.x;cy=view.y;cz=view.z;yaw=view.yaw;angle=view.pitch
-  span=view.span*max(1,.82*cv.clientWidth/cv.clientHeight)
+  span=view.span*max(1,(view.aspectScale??.82)*cv.clientWidth/cv.clientHeight)
  }
  paint()
  return (repaint=true)=>{
@@ -6369,8 +6371,9 @@ function visitHouse(site){
  if(!site.placed){
   housePreview=blueHouse({site,tile,night,lamps,glowTex,season})
   scene.add(housePreview.root)
+  housePreview.move(clock)
  }
- const view={x:tile.x,y:.79,z:tile.z,yaw:.13,pitch:.49,span:3.98}
+ const view={x:tile.x,y:1.11,z:tile.z,yaw:.27,pitch:.34,span:3.46,aspectScale:reviewFrame?1.06:.93}
  const restore=focusSite(site,true,view)
  return (repaint=true)=>{
   if(housePreview){
@@ -6380,7 +6383,51 @@ function visitHouse(site){
   restore(repaint)
  }
 }
+function chooseHouse(active){
+ finishPose();finishSeason();chapterUI.clearNews()
+ ghost=null;choosingHouse=active;shown=active||!campaign.game.ended
+ document.body.classList.toggle('choosingHouse',active)
+ ui();ren.setSize(cv.clientWidth,cv.clientHeight,false);fit();refreshPreview()
+}
+function inspectHousePlot({q,r}){
+ const site=campaign.houseSite(q,r)
+ if(!site)return
+ const panel=$('housePlay'),cancel=$('houseCancel'),place=$('housePlace')
+ let restore=visitHouse(site)
+ reframeHouse=()=>{
+  restore(false)
+  fit()
+  restore=visitHouse(campaign.legend||site)
+ }
+ $('gardenLine').textContent=gardens[site.garden].name+' · Pose définitive'
+ cancel.textContent='Autre case'
+ place.hidden=false
+ panel.showModal()
+ function back(){
+  reframeHouse=null;panel.close();restore()
+ }
+ cancel.onclick=back
+ panel.oncancel=e=>{e.preventDefault();back()}
+ place.onclick=()=>{
+  if(!campaign.placeHouse(q,r)){
+   $('gardenLine').textContent='Impossible d’enregistrer la pose. Libère de la place puis réessaie.'
+   return
+  }
+  restore(false)
+  choosingHouse=false;shown=!campaign.game.ended
+  document.body.classList.remove('choosingHouse')
+  ui();ren.setSize(cv.clientWidth,cv.clientHeight,false)
+  preparing=true
+  try{draw(true)}finally{preparing=false}
+  storySound('house')
+  restore=visitHouse(campaign.legend)
+  $('gardenLine').textContent=gardens[site.garden].line
+  place.hidden=true;cancel.textContent='Continuer'
+  cancel.focus({preventScroll:true})
+ }
+}
 function submitCampaign(){
+ if(choosingHouse){chooseHouse(false);return}
  if(campaign.pending){showEnd=false;finishPose();finishSeason();bookUI.list();return}
  if(campaign.game.ended){showEnd=false;finishPose();finishSeason();openResult();return}
  if(!shown){shown=grid.visible=true;ui();fit();return}
@@ -6409,12 +6456,6 @@ if(campaignRoot){
  chapterUI=campaignUI(campaign,{
   sound:storySound,collect:collectRelic,
   frame:frameReview,viewSeason,visitHouse,
-  buildHouse(){
-   finishSeason()
-   preparing=true
-   try{draw(true)}finally{preparing=false}
-   storySound('house')
-  },
   visit(w,object=false){
    finishPose();finishSeason()
    if(object)return focusSite(w,false)
@@ -6474,13 +6515,14 @@ if(campaignRoot){
    if(view.scene==='flight')launchTour()
    else if(trial.memory&&view.scene!=='turn'){
     openResult()
-    if(view.scene==='house'||view.scene==='garden')$('legend').click()
+    if(view.scene==='garden')$('legend').click()
    }else if(!trial.game.ended){
     if(trial.game.placements)storyProgress(campaign.waitingItems)
     paint()
    }
   }
  })
+ $('playHouse').onclick=()=>{if(campaign.canBuildHouse)chooseHouse(true)}
  $('place').onclick=submitCampaign
  $('cycle').checked=autoSun=read('cycle42',true)
  $('dayLength').value=dayLength

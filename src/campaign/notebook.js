@@ -74,6 +74,7 @@ export function notebook(c,{focus,build,settle}){
    }
    $('recipes').append(row)
   }
+  $('bookHouse').hidden=!(c.pending&&c.canBuildHouse)
   $('settle').hidden=!c.pending
   if(!book.open)book.showModal()
   else $('closeBook').focus({preventScroll:true})
@@ -83,6 +84,7 @@ export function notebook(c,{focus,build,settle}){
  $('closeBook').onclick=close
  $('backBook').onclick=list
  book.oncancel=e=>{e.preventDefault();if(restore)list();else close()}
+ $('bookHouse').onclick=()=>{close();$('playHouse').click()}
  $('settle').onclick=()=>{if(c.finish()){close();settle()}}
  function refresh(){
   const n=c.memory?0:c.discoveries.filter(r=>!r.built&&r.sites.some(ready)).length

@@ -26,11 +26,17 @@
 <section><canvas></canvas><div id=label>Préparation du paysage…</div><div id=water></div><div class="skyTools"><button id=clock onclick="document.getElementById('settings').showModal()"></button><button id="playSky" class="sky" aria-haspopup="dialog" aria-label="Météo"></button></div><button id="dawn415" hidden>☾ Jusqu’à l’aube</button><div id="wishNews" role="status" hidden></div><button id="taleNews" aria-haspopup="dialog" aria-live="polite" hidden></button><div id=toolbar><button id=grid>Masquer les cases</button><button id=life33>Vie</button><button id=animals>Faune</button><button id=pause>Pause</button><button id=photo>Photo</button><button id=again hidden>Revoir la pose</button></div></section>
 
 <footer>
+ <button id="playHouse" hidden>✦ Poser la maison <small>Hors tour</small></button>
  <div id="advice"><span id="tip"></span><button id="skip">Passer le guide</button></div>
  <div class="row"><div id="tray"></div><button id="undo">Annuler</button>
  <button id="place">Poser</button></div>
  <div id="info" role="status"></div>
 </footer></main>
+<dialog id="housePlay" aria-labelledby="houseTitle">
+ <strong id="houseTitle">La maison aux volets bleus</strong>
+ <p id="gardenLine" aria-live="polite"></p>
+ <div><button id="houseCancel">Autre case</button><button id="housePlace" class="primary">Poser ici</button></div>
+</dialog>
 <canvas id="effects" aria-hidden="true"></canvas>
 <div id="voyage" aria-label="Campagne">
  <div class="shelf">
@@ -40,7 +46,7 @@
  <div id="archipelago"></div>
  <button id="mapBook" hidden><span>✦ Livre de Brindelune</span><span id="mapProgress"></span></button>
  <div class="utility"><button id="backup">Sauvegardes</button><button id="preferences">Son et image</button><button id="installGame">Installer</button></div>
- <div class="release"><button id="updateGame" type="button">Mettre à jour</button><button id="devMap" class="devEntry" aria-haspopup="dialog">Développeur</button><small>V4.9.2</small></div>
+ <div class="release"><button id="updateGame" type="button">Mettre à jour</button><button id="devMap" class="devEntry" aria-haspopup="dialog">Développeur</button><small>V4.9.3</small></div>
  <div id="updateStatus" role="status"></div>
  <span id="welcome" role="status">Préparation des îles…</span>
  </div>
@@ -86,6 +92,7 @@
   <div class="kicker" id="collection"></div>
   <h2 id="bookTitle">Carnet des découvertes</h2>
   <p id="bookIntro"></p>
+  <button id="bookHouse" hidden>✦ Poser la maison avant de terminer</button>
   <div id="recipes"></div>
   <div class="actions"><button id="closeBook">Retour à l’île</button><button id="settle" class="primary" hidden>Terminer l’île</button></div>
  </div>
@@ -148,7 +155,7 @@
    <div class="kicker">✦ Tuile légendaire ✦</div>
    <h3>La maison aux volets bleus</h3>
    <p id="houseLine" aria-live="polite"></p>
-   <div><button id="houseBack">Plus tard</button> <button id="housePlace">Poser la maison</button></div>
+   <div><button id="houseBack">Retour</button></div>
   </div>
   <div id="endVisit" hidden>
    <div id="visitArt"></div>
@@ -198,7 +205,7 @@
  <p id="devError" role="alert" hidden></p>
 </dialog>
 <dialog id="saves">
- <div class="kicker">Cent Saisons · V4.9.2</div><h2>Sauvegardes</h2>
+ <div class="kicker">Cent Saisons · V4.9.3</div><h2>Sauvegardes</h2>
  <p>Chaque pose est sauvegardée dans ce navigateur. La progression reste propre à cet appareil et à cette adresse web.</p>
  <p>Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil. L’import remplace la progression de la campagne après confirmation.</p>
  <input id="loadfile" type="file" accept=".json,application/json" hidden>

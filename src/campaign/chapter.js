@@ -1,4 +1,4 @@
-import {hasSecret,checkedPicks,emptyBook,readBook,remember,tale} from './brindelune.js'
+import {objects,hasSecret,checkedPicks,emptyBook,readBook,remember,tale} from './brindelune.js'
 // Le chapitre est la seule porte d'entrée publique. Les autres définitions
 // sont conservées dans data pour pouvoir étendre la campagne sans la renuméroter.
 import {residents} from './residents.js'
@@ -98,7 +98,8 @@ function decode(raw){
    const {game,fusions}=rebuild(id,run)
    // Un dernier choix en attente n'a encore rapporté aucune récompense.
    if(run.pending!==undefined&&(run.pending!==true||k!=='runs'||
-      !(fusions.some(f=>f.at===game.placements)||available(game,fusions))))throw Error('Dernier tour invalide')
+      !(fusions.some(f=>f.at===game.placements)||available(game,fusions)||
+        id===1&&canCompleteCollection(out.book,game))))throw Error('Dernier tour invalide')
    if(game.score!==run.score||game.ended!==(k==='memories'||!!run.pending))throw Error('Partie incompatible')
    out[k][id]={moves:run.moves.map(([q,r])=>[q,r]),score:game.score,guide:run.guide,fusions}
    if(id===1){
@@ -114,9 +115,14 @@ function decode(raw){
     if(k==='memories'&&run.found!==undefined)out[k][id].found=checkedPicks(run.found,state)
    }
    if(run.house!==undefined){
-    if(id!==1||k!=='memories'||run.house!==true||!hasSecret(out.book)||!lastSite(game.board))
+    // Avant la V4.9.3, seule la dernière case du souvenir était possible.
+    const legacy=run.house===true&&k==='memories'&&hasSecret(out.book)
+    const {q,r,at}=(legacy?{...game.board.legalCells()[0],at:game.placements}:run.house)||{}
+    if(id!==1||out.book.items.length!==objects.length||![q,r,at].every(Number.isInteger)||
+       at<0||at>game.placements||run.guide&&at<steps.length||
+       !game.board.isEmpty(q,r)||!rebuild(1,{moves:run.moves.slice(0,at)}).game.board.canPlace(q,r))
      throw Error('Maison de Brindelune invalide')
-    out[k][id].house=true
+    out[k][id].house={q,r,at}
    }
    if(run.pending)out[k][id].pending=true
    for(const {id} of fusions)if(!out.discovered.includes(id))out.discovered.push(id)
@@ -128,15 +134,16 @@ function decode(raw){
  }
  return out
 }
-// Les 27 poses et les 2 tuiles initiales laissent une seule adresse possible.
-function lastSite(board){
- if(board.cells-board.placed!==1)return null
- const [site]=board.legalCells()
- if(!site)return null
- const families=board.landNeighbors(site.q,site.r).map(p=>board.get(...p)?.family)
+function canCompleteCollection(book,game){
+ return new Set([...book.items,...tale(game,false).items.map(o=>o.id)]).size===objects.length
+}
+// Le jardin évolue si la joueuse ou le joueur construit autour de la maison.
+function siteAt(board,q,r){
+ if(!Number.isInteger(q)||!Number.isInteger(r)||!board.canPlace(q,r))return null
+ const families=board.landNeighbors(q,r).map(p=>board.get(...p)?.family)
  const garden=families.includes('water')?'water':families.includes('hamlet')?'village':
   families.some(f=>f==='forest'||f==='orchard')?'wood':families.includes('rock')?'rock':'meadow'
- return {...site,garden}
+ return {q,r,garden}
 }
 export class Campaign {
  constructor(storage){
@@ -149,15 +156,20 @@ export class Campaign {
  }
  get tale(){return this.id===1?tale(this.game,this.memory):null}
  get legend(){
-  if(this.id!==1||!this.memory||!this.game.ended||this.data.memories[1]!==this.run||!hasSecret(this.data.book))return null
-  const site=lastSite(this.game.board)
-  return site&&{...site,placed:!!this.run.house}
+  const h=this.run?.house
+  return h?{...siteAt(this.game.board,h.q,h.r),placed:true}:null
  }
- placeHouse(){
-  const site=this.legend
-  if(!site||site.placed||this.blocked)return false
-  // Aucun tour supplémentaire. Le décor appartient uniquement à ce souvenir.
-  this.run.house=true
+ get canBuildHouse(){
+  return this.id===1&&!this.memory&&!this.blocked&&this.data.runs[1]===this.run&&
+   !this.run.house&&!this.target&&this.data.book.items.length===objects.length
+ }
+ houseSite(q,r){
+  return this.canBuildHouse?siteAt(this.game.board,q,r):null
+ }
+ placeHouse(q,r){
+  if(!this.houseSite(q,r))return false
+  // Réserver la case sans altérer la file, les points ni les régions du plateau.
+  this.run.house={q,r,at:this.game.placements}
   this.save()
   if(this.failed){delete this.run.house;return false}
   return true
@@ -206,8 +218,8 @@ export class Campaign {
  }
  skip(){this.run.guide=false;this.save()}
  allowed(q,r){
-  const t=this.target
-  return (!t||q===t[0]&&r===t[1])&&this.game.canPlace(q,r)
+  const t=this.target,h=this.run.house
+  return !(h&&h.q===q&&h.r===r)&&(!t||q===t[0]&&r===t[1])&&this.game.canPlace(q,r)
  }
  place(q,r){
   if(!this.allowed(q,r))return null
@@ -216,7 +228,7 @@ export class Campaign {
   if(this.id===1)remember(this.data.book,this.tale)
   if(game.ended){
    run.pending=true
-   if(!available(game,run.fusions)){this.finish();return turn}
+   if(!available(game,run.fusions)&&!(this.id===1&&!run.house&&canCompleteCollection(this.data.book,game))){this.finish();return turn}
   }
   this.save()
   return turn

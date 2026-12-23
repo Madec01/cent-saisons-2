@@ -96,8 +96,8 @@ export function illustration(id,spin=false){
    const shade=new T.Color().fromBufferAttribute(color,i).multiplyScalar(.57+.6*Math.max(0,n.dot(light)))
    faces.push({a,b,c,z:a.z+b.z+c.z,fill:shade.getStyle()})
   }
-  ctx.resetTransform();ctx.clearRect(0,0,420,420);ctx.translate(210,210)
-  const size=id==='house'?159:194
+  ctx.resetTransform();ctx.clearRect(0,0,420,420);ctx.translate(210,id==='house'?245:210)
+  const size=id==='house'?133:194
   ctx.scale(size,-size);ctx.lineWidth=.004
   for(const {a,b,c,fill} of faces.sort((a,b)=>a.z-b.z)){
    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.lineTo(c.x,c.y);ctx.closePath()
