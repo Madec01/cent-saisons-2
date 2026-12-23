@@ -1,3 +1,4 @@
+import {travelMail,deliver} from './letters.js'
 import {objects,hasSecret,checkedPicks,emptyBook,readBook,remember,tale} from './brindelune.js'
 // Le chapitre est la seule porte d'entrée publique. Les autres définitions
 // sont conservées dans data pour pouvoir étendre la campagne sans la renuméroter.
@@ -141,6 +142,7 @@ function decode(raw){
        return pair
       })
      }
+     travelMail(out.book,game.board,out[k][id].house,k==='memories')
     }
    }
    if(run.pending)out[k][id].pending=true
@@ -174,6 +176,17 @@ export class Campaign {
   }catch{this.blocked=true}
  }
  get tale(){return this.id===1?tale(this.game,this.memory):null}
+ settleHouse(record,hour){
+  this.run.house.rest=record
+  this.run.hour=hour
+  travelMail(this.data.book,this.game.board,this.run.house,this.memory)
+  this.save()
+ }
+ houseSecret(id){
+  if(!this.run?.house||!['bird','stitch'].includes(id)||!deliver(this.data.book,id))return false
+  this.save()
+  return true
+ }
  get legend(){
   const h=this.run?.house
   return h?{...siteAt(this.game.board,h.q,h.r),placed:true}:null
@@ -275,6 +288,7 @@ export class Campaign {
    // Conserver les découvertes de cette tentative, y compris les oublis de Nila.
    run.found=[...(run.picked||[]),...this.tale.items.filter(o=>!data.book.items.includes(o.id)).map(o=>o.id)]
    remember(data.book,this.tale)
+   travelMail(data.book,game.board,run.house,true)
    delete run.picked
   }
   this.save()

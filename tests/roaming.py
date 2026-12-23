@@ -20,6 +20,14 @@ with sync_playwright() as pw:
  p.set_default_timeout(240000)
  # Avancer la vraie horloge du jeu avec un pas fixe et rendre les images témoins.
  script=Path('src/main.js').read_text().replace('requestAnimationFrame(animate)','void 0').replace('ren.render(scene,camera)','if(window.takeShot)ren.render(scene,camera)')+'''
+ window.visitor=name=>{
+  const obj=theatre.getObjectByName(name),v=obj.position.clone()
+  v.y+=name.startsWith('Le merle')?.024:.097
+  v.project(camera)
+  const r=cv.getBoundingClientRect()
+  return obj.visible?[r.left+(1+v.x)*r.width/2,r.top+(1-v.y)*r.height/2]:null
+ }
+ window.mail=()=>campaign.data.book.mail
  window.runNight=seconds=>{
   for(let i=0;i<Math.round(seconds*20);i++)animate(stamp+50)
   const p=wanderer.pose
@@ -47,7 +55,7 @@ with sync_playwright() as pw:
   return s
  def frame(name):
   p.evaluate('snapshot()')
-  p.screenshot(path='captures/'+name+'494.png')
+  p.screenshot(path='captures/'+name+'495.png')
   assert not errors,errors[:2]
  s=step()
  assert s['trackingHouse'] and not s['paused']
@@ -55,13 +63,29 @@ with sync_playwright() as pw:
  a=step(6.6)
  assert a['trip'] and a['walk'] and a['bird']
  frame('promenade')
- b1=step(3.2)
+ def touch(name):
+  at=p.evaluate('visitor',name)
+  assert at,name
+  p.touchscreen.tap(*at)
+ touch('Le merle au bouton')
+ assert p.evaluate('mail()')==['bird']
+ assert p.is_visible('#mailNotice')
+ step(.55)
+ frame('courrier')
+ b1=step(2.65)
  assert b1['trip'] and b1['x']!=a['x']
  frame('merle')
  d=step(p.evaluate('walkInfo().remaining')+.2)
  assert d['stationary'] and d['day']==1 and d['child']
  assert d['stop'] and d['score']==s['score'] and (s['x'],s['z'])!=(d['x'],d['z'])
  frame('reveil')
+ assert p.evaluate("visitor('Le facteur')")
+ touch('Nila au matin')
+ assert 'stitch' in p.evaluate('mail()')
+ step(.87)
+ frame('maille')
+ touch('Nila au matin')
+ assert p.evaluate('mail()').count('stitch')==1
  p.tap('section canvas',position={'x':180,'y':260})
  assert step(.31)['tap']>=0
  frame('toucher')
@@ -84,10 +108,35 @@ with sync_playwright() as pw:
  step(p.evaluate('walkInfo().duration*.47'))
  frame('marches')
  e=step(p.evaluate('walkInfo().remaining')+.2)
+ frame('fournil')
+ assert p.evaluate("visitor('Le boulanger')")
  assert e['day']==2 and e['stationary']
  assert (e['x'],e['z']) not in [(s['x'],s['z']),(d['x'],d['z'])]
  assert len(e['stop']['visits'])>len(d['stop']['visits'])
  assert p.evaluate('checkpoint()')==before
- print('Deux nuits, réveil, visite, toucher et repère OK')
+ print('Deux nuits, facteur, boulanger, deux secrets, toucher et repère OK')
+ p.tap('#help');p.tap('#devMenu')
+ p.select_option('#devScene','garden')
+ p.tap('#devRun')
+ p.tap('#houseNight')
+ step(p.evaluate('walkInfo().remaining')+.2)
+ frame('lettre')
+ assert 'post' in p.evaluate('mail()')
+ assert '/ 30 lieux visités' in p.text_content('#houseProgress')
+ p.tap('#houseBack')
+ p.tap('#readEnding')
+ p.tap('.reading .primary')
+ p.wait_for_selector('.correspondence')
+ p.locator('.correspondence').scroll_into_view_if_needed()
+ frame('epilogue')
+ assert p.evaluate('document.querySelector("#tale").scrollWidth<=document.querySelector("#tale").clientWidth')
+ if len(p.evaluate('mail()'))>1:
+  line=p.inner_text('.correspondence h3')
+  p.tap('.correspondence button:first-child')
+  assert p.inner_text('.correspondence h3')!=line
+  p.tap('.correspondence button:last-child')
+  assert p.inner_text('.correspondence h3')==line
+ assert p.evaluate('checkpoint()')==before
+ print('Épilogue et navigation dans le courrier OK')
  b.close()
 server.shutdown()

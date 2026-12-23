@@ -19,7 +19,7 @@ function pathToSteps(pose,neighbors,groundAt){
   const dx=sin(angle),dz=cos(angle),heights=[]
   for(let i=0;i<=15;i++){
    const x=startX+dx*.085*i,z=startZ+dz*.085*i,t=groundAt(x,z)
-   if(!t||t.f===4||hypot(x-pose.x,z-pose.z)<.305)break
+   if(!t||t.f===4&&t.water(x,z)<.035||hypot(x-pose.x,z-pose.z)<.305)break
    if(t.trunks?.some(([u,v])=>hypot(x-u,z-v)<.11)||
       t.sites311?.lots.some(p=>hypot(p.x-x,p.z-z)<p.rad+.045))break
    const h=t.H(x,z)
@@ -45,8 +45,38 @@ export function companions({neighbors,night,pose,figure,part,block,stone,lib,gro
  part(kid.head,0,-.013,-.024,.018,.026,.014,'71432e')
  part(kid.torso,0,.065,.003,.035,.01,.031,'ffce67')
  block(kid.torso,-.018,.04,-.029,.015,.05,.01,'eeb23d').rotation.z=-.23
+ // Les deux voisins empruntent le passage vérifié de Nila. Le facteur
+ // a sa sacoche et son pli cacheté, le boulanger son tablier et son pain.
+ function guest(baker){
+  const coat=baker?'bc653d':'24578a'
+  const g=person('',0,0,0,0,coat,baker?'fff1ce':'193f67')
+  g.root.name=baker?'Le boulanger':'Le facteur'
+  root.add(g.root,g.shadow)
+  if(baker){
+   block(g.torso,0,.03,.029,.056,.075,.014,'f8edcc')
+   part(g.head,0,.055,0,.044,.026,.041,'fff3d4')
+  }else{
+   block(g.torso,0,.038,.032,.011,.094,.008,'6f3a24').rotation.z=.62
+   block(g.torso,.041,.002,0,.037,.04,.055,'984c2c')
+   part(g.head,0,.035,.031,.009,.009,.005,'ffc248',stone)
+  }
+  const gift=figure(g.R,0,-.061,.014)
+  if(baker){
+   part(gift,0,0,0,.039,.017,.022,'db8532')
+   for(let j=-1;j<2;j++)part(gift,j*.016,0,.016,.005,.012,.008,'ffe092').rotation.z=.36
+  }else{
+   block(gift,0,0,0,.056,.009,.043,'fff4c8')
+   part(gift,0,0,.021,.009,.005,.009,'c13729',stone)
+  }
+  return g
+ }
+ const post=guest(false),baker=guest(true)
+ // Une maille se dessine entre les mains de Nila et la lucarne.
+ const thread=Array.from({length:20},(_,i)=>part(root,0,0,0,.01,.01,.01,i%3?'fff6b8':'ffbd48',stone))
  let route,routeX,routeZ
  function visit(time){
+  post.root.visible=post.shadow.visible=baker.root.visible=baker.shadow.visible=false
+  for(const bead of thread)bead.visible=false
   const morning=pose.hour-dawn
   if(!pose.stationary||pose.arrival||morning<=0||morning>=5){
    kid.root.visible=kid.shadow.visible=false
@@ -73,10 +103,46 @@ export function companions({neighbors,night,pose,figure,part,block,stone,lib,gro
   kid.move(x,h,z,yaw,d*42,walking,.86*light)
   kid.head.rotation.x-=.55*greet
   kid.head.rotation.y+=.21*greet*sin(time*1.31)
-  const wave=greet*(.18+.82*smooth(.5+sin(1.37*time)))
+  const reply=smooth((time-pose.stitch)/.28)*smooth((2.3-time+pose.stitch)/.57)
+  if(reply>0){
+   const progress=smooth((time-pose.stitch)/1.53)*1.32
+   for(let j=0;j<thread.length;j++){
+    const u=progress-j*.029
+    if(u<0)break
+    if(u>1)continue
+    const bead=thread[j],curl=.165*sin(PI*u)
+    bead.visible=true
+    bead.position.set(x+(pose.x-x)*u+curl*sin(u*PI*4),h+.145+(pose.y+.29-h)*u+.105*sin(PI*u*2),z+(pose.z+.16-z)*u+.13*sin(PI*u))
+    bead.scale.setScalar(reply*(j?.018-.00065*j:.029))
+   }
+  }
+  kid.L.rotation.x-=2.34*reply
+  kid.L.rotation.z=-.42*reply
+  const wave=reply+(1-reply)*greet*(.18+.82*smooth(.5+sin(1.37*time)))
   kid.R.rotation.x-=2.49*wave
   kid.R.rotation.z=wave*(.62+.29*sin(time*7.9))
   kid.torso.rotation.z=.048*sin(time*3.1)*wave
+  if(!pose.day||heights.length<5||morning<=.63||morning>=4.21)return
+  const visitor=pose.day%2?post:baker
+  const approach=smooth((morning-.63)/1.07),leave=smooth((morning-3.13)/1.08)
+  const reach=approach-leave
+  const offset=min(4,heights.length-1)
+  const at=offset+(heights.length-1-offset)*(1-reach)
+  const j=min(Math.floor(at),heights.length-2)
+  const gx=startX+dx*at*.085,gz=startZ+dz*at*.085
+  const gy=heights[j]+(heights[j+1]-heights[j])*(at-j)
+  const hello=smooth((morning-1.42)/.4)*smooth((3.47-morning)/.41)
+  const direction=atan2(pose.x-gx,pose.z-gz)
+  const rotation=angle+PI*(1-smooth((morning-1.32)/.44))+atan2(sin(direction-angle),cos(direction-angle))*hello
+  const present=smooth(reach*3)*smooth((at-position-1.7)/1.7)
+  const walk=abs(sin(PI*reach))
+  visitor.move(gx,gy,gz,rotation,at*3.7,walk,1.12*light*present)
+  const bow=hello*(.51+.49*sin(time*3))
+  visitor.torso.rotation.x=.22*bow
+  visitor.R.rotation.x=-1.24-hello*.65-.36*bow
+  visitor.L.rotation.x-=hello*(visitor===post?2.45:.9)
+  visitor.L.rotation.z=-hello*(.54+.25*sin(7*time))
+  visitor.head.rotation.x-=.4*hello
  }
 
  // Le merle du volet a gardé son bouton. Ses ailes sont celles des oiseaux
@@ -102,15 +168,27 @@ export function companions({neighbors,night,pose,figure,part,block,stone,lib,gro
   const k=show?smooth((pose.facing??pose.walk)*2)*smooth(night.value*3):0
   bird.visible=k>.01
   if(!bird.visible)return
-  const yaw=pose.heading+.7*sin(.98*time),dx=sin(yaw),dz=cos(yaw)
+  const loop=smooth((time-pose.bird)/1.75)
+  const yaw=pose.heading+.7*sin(.98*time)+2*PI*loop,dx=sin(yaw),dz=cos(yaw)
   const gap=.57+.09*cos(time*2.36),side=.28*sin(time*1.6)
   const beat=sin(time*28)*(.36+.51*smooth(1.5*sin(2.85*time)))
   bird.scale.setScalar(.74*k)
-  bird.position.set(pose.x-dx*gap+dz*side,pose.y+.62+.12*sin(time*3.21)+.018*beat,pose.z-dz*gap-dx*side)
+  bird.position.set(pose.x-dx*gap+dz*side,pose.y+.62+.36*sin(PI*loop)+.12*sin(time*3.21)+.018*beat,pose.z-dz*gap-dx*side)
   bird.rotation.set(-.19*cos(time*3.21),yaw-.33*sin(time*1.6),-.38*cos(.98*time),'YXZ')
   flight[0].rotation.z=-beat
   flight[1].rotation.z=beat
   button.rotation.y=sin(time*6.2)
+  button.scale.set(.017,.017,.007).multiplyScalar(1+2*sin(PI*loop))
  }
- return {root,move(time){visit(time);fly(time)},dispose(){root.removeFromParent()}}
+ // Les cibles suivent la projection de la caméra, y compris au bilan.
+ function hit(camera,x,y,width,height){
+  for(const [object,offset,id] of [[kid.root,.097,'stitch'],[bird,.024,'bird']]){
+   if(!object.visible||object.scale.x<.18)continue
+   const v=object.position.clone()
+   v.y+=offset
+   v.project(camera)
+   if(hypot(x-(1+v.x)*width/2,y-(1-v.y)*height/2)<25)return id
+  }
+ }
+ return {root,hit,move(time){visit(time);fly(time)},dispose(){root.removeFromParent()}}
 }

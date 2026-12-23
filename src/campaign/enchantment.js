@@ -72,7 +72,9 @@ export function enchantment({tiles,night,season,glowTex,pose,riseAt=()=>1}){
   const phase=seed(t)+x*9.5+z*2.4
   let strength=-1
   parts.push((time,n,dt)=>{
-   const d=hypot(x-pose.x,z-pose.z)
+   const dx=x-pose.x,dz=z-pose.z,squared=dx*dx+dz*dz
+   if(squared>=2.97**2&&strength<=0){strength=0;return}
+   const d=Math.sqrt(squared)
    // Les apparitions s’épanouissent vite et se résorbent en deux secondes.
    const target=(1-smooth((d-.55)/2.42))*smooth((d-.37)/.26)
    if(!strength&&!target)return

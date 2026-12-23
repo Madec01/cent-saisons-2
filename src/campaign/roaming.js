@@ -68,7 +68,7 @@ export function roaming({house,tiles,meshes=[],props=[],groundAt,rise,set,hour,t
  let day=rest?.day||0
  if(rest&&current===garden&&rest.side&&!blocked(home.x+rest.side*.59,home.z+.39,garden.y))
   current={...garden,x:home.x+rest.side*.59,z:home.z+.39}
- const pose={hour,day,steps:0,walk:0,awake:1,rain:0,tap:-100,heading:0,stationary:true,arrival:false,
+ const pose={hour,day,steps:0,walk:0,awake:1,rain:0,tap:-100,stitch:-100,bird:-100,heading:0,stationary:true,arrival:false,
   ground(x,z){const h=groundAt(x,z)?.H(x,z);return h>.035?h:null}}
  function stand(){
   pose.x=current.x;pose.y=current.y;pose.z=current.z
@@ -85,6 +85,18 @@ export function roaming({house,tiles,meshes=[],props=[],groundAt,rise,set,hour,t
   pose.arrival=true
  }
  const budget=duration-.62
+ // Un terrain reconstruit possède son propre cache. Ne garder que le
+ // résultat de la recherche au sol, les pauses changent chaque nuit.
+ const blockedPaths=new Map()
+ function pathTo(to){
+  if(current.tile===to.tile||current.tile.legend&&current!==garden)return plan(current,to,groundAt,blocked)
+  let unreachable=blockedPaths.get(current.tile)
+  if(!unreachable)blockedPaths.set(current.tile,unreachable=new Set())
+  if(unreachable.has(to.tile))return null
+  const route=plan(current,to,groundAt,blocked)
+  if(!route)unreachable.add(to.tile)
+  return route
+ }
  function depart(){
   attempted=true
   const options=stops.filter(s=>!on(current.tile,s.tile)&&distance(current,s)<budget*pace)
@@ -92,6 +104,7 @@ export function roaming({house,tiles,meshes=[],props=[],groundAt,rise,set,hour,t
   const back=s=>previous&&previous[0]===s.tile.q&&previous[1]===s.tile.r
   // Après le premier tour, explorer à nouveau les lieux oubliés depuis le plus longtemps.
   let targets=tiles.filter(t=>age(history,t)<0)
+  const lastPlaces=targets.length>0&&targets.length<=3
   if(!targets.length)targets=tiles.filter(t=>age(history,t)<min(3,history.length-2))
   const range=s=>min(20,...targets.map(t=>distance(s,t)))
   const rank=s=>age(history,s.tile)*20+distance(current,s)+(back(s)?1000:0)
@@ -102,7 +115,9 @@ export function roaming({house,tiles,meshes=[],props=[],groundAt,rise,set,hour,t
   }
   function tryPath(to,route){
    if(!route)return false
-   const walk=schedule(route,day+1)
+   // Une excursion depuis le même seuil peut raccourcir la pause,
+   // jamais accélérer les pas pour rattraper le lever du soleil.
+   const walk=schedule(route,day+1,false,to===current&&duration<=8?.27:.57)
    if(walk.hours>budget)return false
    trip={to,route,walk,start:(duration-walk.hours)*.53}
    pose.day=day+1
@@ -114,7 +129,7 @@ export function roaming({house,tiles,meshes=[],props=[],groundAt,rise,set,hour,t
   function ground(to){
    if(tried.has(to))return false
    tried.add(to)
-   return tryPath(to,plan(current,to,groundAt,blocked))
+   return tryPath(to,pathTo(to))
   }
   for(const to of options){
    if(to.tile===current.tile||!targets.includes(to.tile)||distance(to,current)>5.6)continue
@@ -137,7 +152,10 @@ export function roaming({house,tiles,meshes=[],props=[],groundAt,rise,set,hour,t
    if(tryPath(to,stars(current,to,via,groundAt,blocked,day+1)))return
   }
   if(targets.length&&day>0){
-   const score=s=>(back(s)?500:0)+(age(history,s.tile)<0?0:40+age(history,s.tile)*4)+range(s)*2+distance(current,s)
+   // Pour les dernières cases, se rapprocher de la lisière la nuit
+   // précédente au lieu de refaire le tour de toutes les anciennes haltes.
+   const score=s=>(back(s)?500:0)+(age(history,s.tile)<0?0:40+age(history,s.tile)*(lastPlaces?.22:4))
+    +range(s)*(lastPlaces?14:2)+distance(current,s)
    options.sort((a,b)=>score(a)-score(b))
   }
   // Une crête isolée peut demander une excursion depuis le même seuil.

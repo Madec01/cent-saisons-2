@@ -1,3 +1,4 @@
+import {letters} from './letters.js'
 import {neighbors,key} from '../game/hex.js'
 
 // Les pages sont communes aux trois chemins. Les objets apportent des
@@ -134,7 +135,12 @@ export function readBook(book){
  (book.ends.length&&book.count!==pages.length)||objects.some((o,i)=>book.items.includes(o.id)&&book.count<i+1))throw Error('Livre de Brindelune invalide')
  const read=book.read===undefined?[]:book.read
  if(!Array.isArray(read)||new Set(read).size!==read.length||read.some(i=>!Number.isInteger(i)||i<0||i>=book.count))throw Error('Lecture invalide')
- return {count:book.count,items:[...book.items],ends:[...book.ends],read:[...read]}
+ const out={count:book.count,items:[...book.items],ends:[...book.ends],read:[...read]}
+ if(book.mail!==undefined){
+  if(book.items.length!==objects.length||!valid(book.mail,letters))throw Error('Courrier de Brindelune invalide')
+  out.mail=[...book.mail]
+ }
+ return out
 }
 export function remember(book,state,picked=[]){
  book.count=Math.max(book.count,state.count)

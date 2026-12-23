@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.9.4d
+# Cent Saisons 2 · V4.9.5
 
 **Livre I · Chapitre 1 — Prise en main**
 
@@ -58,6 +58,14 @@ Les tuiles doivent partager un côté. Après 27 poses, le plus grand groupe con
 Une fin et les trois objets suffisent pour lire l’épilogue. **Conte complet** demande les trois fins et les trois objets.
 
 </details>
+
+## Le courrier de Brindelune
+
+À mesure que la maison explore l’île, Nila et sa grande sœur s’écrivent. Le facteur glisse leurs lettres à la fin de l’épilogue. Retrouve-les dans **Livre → Fins → Le point de reprise**, même si tu recommences Brindelune. Les flèches permettent de feuilleter les lettres reçues. Le sommaire indique combien tu en as découvert sur les huit. Elles sont facultatives pour obtenir **Conte complet**.
+
+Au réveil, le facteur et le boulanger viennent à tour de rôle saluer la maison si le chemin est dégagé. Certains de ses amis réagissent quand tu les touches. Au bilan, **Voir la maison** indique le nombre de lieux visités dans cette partie. Le jardin et les cases survolées comptent aussi.
+
+<img src="docs/brindelune-matin-v495.png" width="216" alt="Nila et le boulanger au matin"> <img src="docs/brindelune-courrier-v495.png" width="216" alt="Une lettre de Nila dans le Livre">
 
 ## La maison aux volets bleus
 
