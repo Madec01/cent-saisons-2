@@ -57,6 +57,35 @@ with sync_playwright() as pw:
   return {time:emergence.repair496.value.z,points:Array.from(b.geo.attributes.position.array.slice(b.start,b.end))}
  }
  window.frame496=()=>{fit();zoom(.85)}
+ // Les 19 points du bord est du hameau, relevés avant toute pose.
+ window.coast496=()=>{
+  const home=tileList.find(t=>!t.q&&!t.r).bank
+  const p=home.geo.attributes.position.array
+  if(!window.rimIndex){
+   const ref=new Set(shores.values())
+   const east=[...ref].filter(a=>Math.abs(a.x-Math.sqrt(3))<1e-5)
+   const byXZ=new Set(east.map(a=>cid(a.x+a.dx,a.z+a.dz)))
+   window.rimIndex=[]
+   home.faces.forEach((face,k)=>{
+    for(let v=0;v<9;v+=3){
+     const i=face+v
+     if(byXZ.has(cid(p[i],p[i+2])))rimIndex.push([k,v])
+    }
+   })
+  }
+  const points=new Set(),coords=[]
+  for(const [k,v] of rimIndex){
+   const j=home.faces[k]+v
+   const pt=p.slice(j,j+3)
+   points.add(pt.join());coords.push(...pt)
+  }
+  const b=drop?.tile.bank
+  if(b)for(const face of b.faces)for(let v=0;v<9;v+=3){
+   const i=face+v
+   points.delete(b.geo.attributes.position.array.slice(i,i+3).join())
+  }
+  return {coords,unmatched:points.size,center:state496().first}
+ }
  window.original=()=>localStorage.getItem('cent-saisons-2.campaign.v1')
  '''
  p.route('**/src/main.js',lambda route:route.fulfill(content_type='application/javascript',body=script))
@@ -64,7 +93,7 @@ with sync_playwright() as pw:
   state=p.evaluate('state496()')
   print(name,state['placed'],state['banks'],len(state['targets']),state['hud'],flush=True)
   p.evaluate('snapshot()')
-  p.screenshot(path='captures/'+name+'496c.png')
+  p.screenshot(path='captures/'+name+'496d.png')
   assert not errors,errors[:2]
   assert p.evaluate('original()')==saved
   return state
@@ -75,9 +104,22 @@ with sync_playwright() as pw:
  p.select_option('#devScene','free')
  p.tap('#devRun')
  a=capture('debut')
+ original=p.evaluate('coast496()')
+ assert original['unmatched']==19,original['unmatched']
  p.touchscreen.tap(*a['first'])
+ assert p.evaluate('coast496()')==original
  p.tap('#place')
+ def check_seam():
+  state=p.evaluate('coast496()')
+  assert state['unmatched']==0,state['unmatched']
+  return state['coords']
+ assert p.evaluate('coast496().center')==original['center']
+ assert check_seam()==original['coords']
+ p.evaluate('step496(.18)')
+ assert check_seam()==original['coords']
  early=p.evaluate('step496(.37)')
+ intermediate=check_seam()
+ assert intermediate!=original['coords']
  capture('sable')
  mid=p.evaluate('step496(.79)')
  capture('levee')
@@ -85,6 +127,10 @@ with sync_playwright() as pw:
  capture('ascension')
  end=p.evaluate('step496(1.72)')
  capture('prairie')
+ final=check_seam()
+ assert final!=intermediate
+ for old,partial,new in zip(original['coords'],intermediate,final):
+  assert min(old,new)-1e-6<=partial<=max(old,new)+1e-6
  assert early['surge'] and mid['edges']==1 and early['count']<mid['count']<end['count']
  assert not mid['hearth'] and end['hearth']
  for t in [2.03,2.38,2.78,3.37]:
@@ -93,6 +139,9 @@ with sync_playwright() as pw:
  landed=p.evaluate('stop496()')
  assert landed['time']==4
  p.tap('#again')
+ assert check_seam()==original['coords']
+ p.evaluate('step496(.37)')
+ assert check_seam()==intermediate
  replay=p.evaluate('step496(.79)')
  assert replay==mid,(replay,mid)
  assert p.evaluate('stop496()')==landed

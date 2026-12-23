@@ -4,6 +4,17 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis prévenir Martin quand le jeu installé sur son téléphone peut être mis à jour. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.9.6d · Le rivage accompagne la remontée
+
+- En posant la prairie à droite du hameau dans **Brindelune libre**, la côte prenait sa forme finale à la validation. Le bord droit restait à découvert quand la miniature se retirait. Désormais, le relief garde sa forme pendant les 240 premières millisecondes, puis la rive se déplace avec la terre qui émerge. Le sable change de teinte, les rochers qui perdent leur place s’enfoncent et l’écume de l’ancienne côte se mêle à la vague.
+- La pose conserve localement les triangles voisins et un extrait de la carte d’écume pour **Revoir la pose**. Les deux côtés du raccord partagent les mêmes positions à chaque image. À la fin ou en cas d’interruption, les sommets retrouvent leurs valeurs finales. Les règles de la campagne et les sauvegardes restent inchangées.
+- Sur un écran de 360 × 740, le conseil sous l’île gagnait une ligne à la validation et décalait la vue de 8 px vers le haut. Deux lignes lui sont réservées sur les petits écrans dans cet essai. À caméra fixe, le centre projeté de la future prairie reste à la même hauteur avant sélection, pendant l’aperçu et à la validation.
+- Contrôles dans Chromium tactile simulé sur les 19 points du bord est du hameau, la relecture, une pose entre deux côtes, l’interruption et le changement de saison. Les 17 suites Node passent. Mise à jour à l’ouverture, conservation de la partie et démarrage hors connexion vérifiés. Cache de 145 fichiers, version `dfc91e003e072150`.
+
+| Après le retrait de la miniature, à 0,34 s | La terre rejoint le hameau, à 0,56 s |
+| --- | --- |
+| ![Le rivage conserve sa courbe](rive-v496d.png) | ![L’écume avance avec la terre](raccord-v496d.png) |
+
 ## V4.9.6c · Des hauts-fonds stables et une vague qui se dissipe
 
 - Dans **Brindelune libre**, deux poses consécutives vers l’est suffisaient à faire disparaître les deux bancs de la pose précédente. Leur animation partageait encore le départ des suivants. Chaque fond et son point de pose conservent désormais leur progression, y compris si on sélectionne la prochaine tuile pendant la remontée. Les bancs déjà présents au chargement sont immédiatement visibles.

@@ -92,6 +92,8 @@ export function shallows(){
 }
 
 export const wakeUniforms=/*glsl*/`
+ uniform sampler2D previousFoam;
+ uniform vec3 repair496;
  uniform vec4 wakes496[${maxWaves}];
  uniform vec2 shores496[${maxWaves*6}];
  uniform int waveCount496;
@@ -182,7 +184,7 @@ export const shelfNight=/*glsl*/`
    float white=1.-smoothstep(.015,.205+.12*seaward,abs(gap+.12));
    float ripple=1.-smoothstep(0.,.093+.09*seaward,abs(gap-.48-.23*seaward));
    float wash=1.-smoothstep(.09,.74+.29*seaward,abs(gap));
-   foam*=1.-(1.-smoothstep(1.78,2.52,radius))*(1.-smoothstep(.72,1.19,u));
+   foam*=1.-smoothstep(.2,.48,u)*(1.-smoothstep(1.78,2.52,radius))*(1.-smoothstep(.72,1.19,u));
    water=mix(water,vec3(.18,.85,.82),wake*wash*.56*(1.-.73*nightMix));
    float lace=(white+.48*ripple+.23*wash)*(.41+.58*foamy+.22*caustic);
    water=mix(water,vec3(.86,1.,.96),clamp(wake*lace*(1.-.32*seaward),0.,.94)*(1.-.73*nightMix));
@@ -192,10 +194,211 @@ export const shelfNight=/*glsl*/`
   water+=vec3(.035,.21,.23)*nightMix*bankLight496;
  }`
 
-// Les côtés déjà habités restent soudés à leurs voisins. La distance au
-// rivage le plus proche pilote la hauteur du sol, l’écume et la végétation.
-export const emergence={repair496:{value:new T.Vector3(0,0,4)}}
-export function raiseCoast(tile,tiles){
+// Un petit extrait de l’ancienne carte d’écume suffit, même lorsque le
+// cadrage de l’atlas entier change après la pose. Il sert aussi à la relecture.
+let foamPatch
+export const emergence={repair496:{value:new T.Vector3(0,0,4)},previousFoam:{value:null}}
+export const blendDepth=/*glsl*/`
+ if(repair496.z<1.24){
+  vec2 rel=p.xz-repair496.xy;
+  float edge=max(abs(rel.x),abs(rel.y));
+  if(edge<4.){
+   vec3 oldDepth=texture2D(previousFoam,.5+rel*.125).rgb;
+   float t=repair496.z;
+   float d=20.;
+   int offset=6*max(0,waveCount496-1);
+   for(int j=0;j<6;j++)d=min(d,length(p.xz-shores496[offset+j]));
+   float crossTime=.43+min(.58,.2*max(0.,d-1.73));
+   float old=(1.-smoothstep(crossTime-.2,crossTime+.23,t))*(1.-smoothstep(3.,4.,edge));
+   depth35=mix(depth35,oldDepth,old);
+  }
+ }`
+
+const ease=t=>{const u=clamp(t);return u*u*(3-2*u)}
+const key=t=>t.q+','+t.r
+const stone=/^(Roc-|WetRoc-|Bloc39|Ecueil37|Aiguille39)/
+function nearStones(world,x,z){
+ const found=new Map()
+ for(const mesh of world.children){
+  if(!mesh.isInstancedMesh||!stone.test(mesh.name))continue
+  const a=mesh.instanceMatrix.array
+  for(let i=0;i<a.length;i+=16){
+   if((a[i+12]-x)**2+(a[i+14]-z)**2>9)continue
+   const id=mesh.name+'@'+a[i+12]+','+a[i+14]
+   found.set(id,{mesh,i})
+  }
+ }
+ return found
+}
+
+export function rememberCoast({x,z},tiles,world,canvas,uv){
+ if(!foamPatch){
+  foamPatch=new T.CanvasTexture(document.createElement('canvas'))
+  foamPatch.image.width=foamPatch.image.height=384
+  foamPatch.flipY=false
+  emergence.previousFoam.value=foamPatch
+ }
+ const ctx=foamPatch.image.getContext('2d'),size=canvas.width*uv.x
+ ctx.fillStyle='black';ctx.fillRect(0,0,384,384)
+ ctx.drawImage(canvas,canvas.width*uv.y+size*(x-4),canvas.height*uv.z+size*(z-4),8*size,8*size,0,0,384,384)
+ foamPatch.needsUpdate=true
+ const stones=new Map()
+ for(const [id,{mesh,i}] of nearStones(world,x,z)){
+  stones.set(id,{geometry:mesh.geometry,material:mesh.material,name:mesh.name,matrix:mesh.instanceMatrix.array.slice(i,i+16)})
+ }
+ const coast=new Map()
+ for(const t of tiles){
+  if(Math.hypot(t.x-x,t.z-z)>3.5||!t.bank.faces)continue
+  const {faces,geo}=t.bank
+  const indices=[],data=[]
+  const {position,color,normal}=geo.attributes
+  for(let f=0;f<faces.length;f++){
+   const j=faces[f],a=position.array
+   if((a[j]-x)**2+(a[j+2]-z)**2>3.65**2)continue
+   indices.push(f)
+   for(const attr of [position,color,normal])for(let i=j;i<j+9;i++)data.push(attr.array[i])
+  }
+  coast.set(key(t),{indices,data:new Float32Array(data)})
+ }
+ return {coast,stones}
+}
+
+// Seuls les rochers qui perdent leur place rentrent dans le sol. Les blocs
+// conservés ne sont jamais doublés, même en rejouant la dernière pose.
+function retreatStones(before,world,x,z){
+ const next=nearStones(world,x,z),groups=new Map()
+ for(const [id,rock] of before){
+  if(next.has(id))continue
+  const {name}=rock
+  if(!groups.has(name))groups.set(name,[])
+  groups.get(name).push(rock)
+ }
+ const views=[]
+ for(const list of groups.values()){
+  const mesh=new T.InstancedMesh(list[0].geometry,list[0].material,list.length)
+  mesh.receiveShadow=true;mesh.frustumCulled=false
+  world.add(mesh)
+  views.push({mesh,list})
+ }
+ return t=>{
+  if(t>=.74){
+   for(const {mesh} of views){world.remove(mesh);mesh.dispose()}
+   views.length=0
+   return
+  }
+  for(const {mesh,list} of views){
+   const arr=mesh.instanceMatrix.array
+   for(let j=0;j<list.length;j++){
+    const m=list[j].matrix,i=16*j,u=ease((t-.23)/.51)
+    arr.set(m,i)
+    for(let k=0;k<12;k++)arr[i+k]*=1-u
+    arr[i+13]-=.13*u
+   }
+   mesh.instanceMatrix.needsUpdate=true
+  }
+ }
+}
+
+// Déplacer les triangles de l’ancienne côte et leurs doubles sur la nouvelle
+// tuile en un seul geste. Les indices du maillage sont stables par face, les
+// coordonnées restent communes aux trois tuiles qui se rejoignent à un cap.
+function joinCoast(before,adjacent,bank,along,season){
+ const groups=[],edge=new Map(),vertices=new Map()
+ const dest=bank.geo.attributes.position.array
+ const id=(x,z)=>x+','+z
+ for(const j of bank.faces){
+  for(let i=j;i<j+9;i+=3){
+   const k=id(dest[i],dest[i+2])
+   if(!vertices.has(k))vertices.set(k,[])
+   vertices.get(k).push(i)
+  }
+ }
+ for(const tile of adjacent){
+  const was=before.coast.get(key(tile))
+  if(!was)continue
+  const {geo,faces}=tile.bank
+  const {position,color,normal}=geo.attributes,attrs=season?[position,normal]:[position,normal,color]
+  const points=[],start=[],at=position.array
+  const contour=new Map()
+  for(let f=0;f<was.indices.length;f++){
+   const j=faces[was.indices[f]]
+   for(let v=0;v<9;v+=3){
+    const i=j+v,k=27*f+v,px=at[i],pz=at[i+2]
+    const joint=vertices.get(id(px,pz))
+    const dx=was.data[k]-px,dz=was.data[k+2]-pz
+    if(!joint&&!dx&&!dz&&at[i+1]===was.data[k+1])continue
+    const delay=.24+.69*along(px,pz)
+    if(joint)edge.set(joint,{at,i,px,pz,dx,dz,delay})
+    if(dx||dz)contour.set(id(px,pz),{dx,dz,delay})
+    points.push(i,delay)
+    for(const off of [0,18,9])for(let n=0;n<3;n++)start.push(was.data[k+off+n])
+   }
+  }
+  if(points.length)groups.push({attrs,points,start:new Float32Array(start),end:new Float32Array(start.length)})
+  // Rattacher également les parois verticales et les surfaces d’eau.
+  const sides=[],origin=[]
+  let face=0
+  for(let i=tile.bank.start;i<tile.bank.end;i+=3){
+   if(i===faces[face]){face++;i+=6;continue}
+   const d=contour.get(id(at[i],at[i+2]))
+   if(!d)continue
+   sides.push(i,d.delay)
+   origin.push(at[i]+d.dx,at[i+1],at[i+2]+d.dz,0,0,0,0,0,0)
+  }
+  if(sides.length)groups.push({attrs:[position],points:sides,start:origin,end:new Float32Array(origin.length)})
+ }
+ // Étaler le déplacement horizontal sur le premier mètre de terrain
+ // immergé. Sans ce prolongement les premières rangées se replient.
+ const skirt=[]
+ for(let i=0;i<dest.length;i+=3){
+  let nearest,dist=1
+  for(const node of edge.values()){
+   const d=(node.px-dest[i])**2+(node.pz-dest[i+2])**2
+   if(d<dist){dist=d;nearest=node}
+  }
+  if(!nearest)continue
+  const weight=1-ease(Math.sqrt(dist))
+  skirt.push(i,weight*nearest.dx,weight*nearest.dz,nearest.delay)
+ }
+ function apply(time){
+  for(const {attrs,points,start,end} of groups){
+   for(let p=0;p<points.length;p+=2){
+    const i=points[p],u=ease((time-points[p+1])/.49)
+    for(let n=0;n<attrs.length;n++){
+     const a=attrs[n].array,k=9*p/2+3*n
+     for(let j=0;j<3;j++){
+      end[k+j]=a[i+j]
+      a[i+j]=start[k+j]+(end[k+j]-start[k+j])*u
+     }
+    }
+   }
+   for(const a of attrs)a.needsUpdate=true
+  }
+  for(let k=0;k<skirt.length;k+=4){
+   const j=skirt[k],weight=1-ease((time-skirt[k+3])/.49)
+   dest[j]+=skirt[k+1]*weight;dest[j+2]+=skirt[k+2]*weight
+  }
+  for(const [copies,{at,i}] of edge){
+   for(const j of copies){
+    dest[j]=at[i];dest[j+1]=at[i+1];dest[j+2]=at[i+2]
+   }
+  }
+ }
+ function restore(){
+  for(const {attrs,points,end} of groups){
+   for(let p=0;p<points.length;p+=2){
+    for(let n=0;n<attrs.length;n++){
+     const a=attrs[n].array,k=9*p/2+3*n,i=points[p]
+     for(let j=0;j<3;j++)a[i+j]=end[k+j]
+    }
+   }
+   for(const a of attrs)a.needsUpdate=true
+  }
+ }
+ return {apply,restore}
+}
+
+export function raiseCoast(tile,tiles,before,world,season){
  const {x,z,bank}=tile
  const adjacent=tiles.filter(t=>t!==tile&&Math.hypot(t.x-x,t.z-z)<3.5)
  if(!adjacent.length)return
@@ -208,39 +411,39 @@ export function raiseCoast(tile,tiles){
  let reach=1.74
  for(const v of tile.rim)reach=Math.max(reach,distance(v[0],v[2]))
  const depth=new Float32Array(attr.count),delay=new Float32Array(attr.count)
- const source=new Float32Array(attr.count)
+ const source=new Float32Array(xyz.length)
  const along=(x,z)=>Math.min(1,distance(x,z)/reach)
+ const join=joinCoast(before,adjacent,bank,along,season)
+ const stones=retreatStones(before.stones,world,x,z)
  // Ce lot contient exactement la nouvelle tuile, y compris les routes.
  for(let i=0;i<attr.count;i++){
   const px=xyz[3*i],pz=xyz[3*i+2]
-  const d=distance(px,pz)
-  // Aux deux bouts d’un côté commun, le rayon est plus grand qu’au
-  // milieu. Immobiliser toute la jonction, même aux sommets du polygone.
-  let seam=1
-  for(const v of adjacent){
-   const projection=((px-x)*(v.x-x)+(pz-z)*(v.z-z))/3.46410162
-   seam=Math.min(seam,Math.max(0,(1.731-projection)/.21))
-  }
-  depth[i]=seam*Math.min(1,d/.34)*(.44+Math.max(0,xyz[3*i+1]-.18))
+  // Tout le sol hors raccord commence sous l’eau, y compris les
+  // extrémités des caps qui débordent de l’hexagone théorique.
+  depth[i]=.44+Math.max(0,xyz[3*i+1]-.18)
   delay[i]=.11+.69*along(px,pz)
  }
  let moving=false
  function restore(){
   if(!moving)return
-  for(let i=0;i<attr.count;i++)xyz[3*i+1]=source[i]
+  xyz.set(source)
+  join.restore()
   attr.needsUpdate=true
   moving=false
  }
  function lift(t){
-  if(t>=1.32)return
+  if(t>=1.42){stones(t);return}
   moving=true
+  source.set(xyz)
   for(let i=0;i<attr.count;i++){
    const j=3*i+1
-   source[i]=xyz[j]
    const u=Math.max(0,Math.min(1,(t-delay[i])/.52))
-   xyz[j]=source[i]-depth[i]*(1-u*u*(3-2*u))
+   xyz[j]=source[j]-depth[i]*(1-u*u*(3-2*u))
   }
+  join.apply(t)
+  stones(t)
   attr.needsUpdate=true
  }
- return {along,restore,lift,adjacent,reach}
+ function finish(){restore();stones(2)}
+ return {along,restore,finish,lift,adjacent,reach}
 }

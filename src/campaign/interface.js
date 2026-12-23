@@ -290,6 +290,7 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sou
   }
   const offer=c.canBuildHouse&&!choosing&&!ghost
   $('playHouse').hidden=!offer
+  $('advice').classList.toggle('freeCoast',!!g.board.free)
   $('advice').hidden=done||!shown||choosing||offer
   $('tip').textContent=ghost?'Touche à nouveau la même case pour poser.':t?t[2]:id===1&&g.placements===7&&c.run.guide?'La prairie est close. À toi de choisir les prochaines cases.':g.inSeason===0&&id>1&&!g.placements?story.def.intention:advice[s.index]
   if(g.board.free&&!ghost&&!g.placements)$('tip').textContent='Touche un point blanc pour faire émerger la terre.'
