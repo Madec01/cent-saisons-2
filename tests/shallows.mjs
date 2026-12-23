@@ -6,9 +6,9 @@ const cell=({q,r})=>({q,r,x:Math.sqrt(12)*(q+r/2),z:3*r})
 const trial=prepare({scene:'free'}),board=trial.game.board,banks=shallows()
 const {banks496,waveCount496,wakes496}=banks.uniforms
 const level=(q,r)=>banks496.value.image.data[((r+32)*64+q+32)*4]
-function update(time,origin,selected){
+function update(time,origin){
  const free=board.legalCells().map(cell)
- banks.refresh(free,selected,time,true,[...board.tiles.values()].map(cell),origin)
+ banks.refresh(free,time,true,[...board.tiles.values()].map(cell),origin)
  const markers=new Map()
  banks.markers(free,group=>{
   const batch={material:{opacity:1}}
@@ -41,7 +41,7 @@ assert.equal(dots.get('3,0').opacity,0)
 banks.tick(6.4,true,false)
 const mid=level(3,-1),opacity=dots.get('3,-1').opacity
 assert.ok(mid>1&&mid<255&&opacity>0&&opacity<1)
-update(6.4,undefined,at(3))
+update(6.4)
 const next=place(3,6.4)
 assert.equal(level(3,-1),mid)
 assert.equal(next.get('3,-1').opacity,opacity)

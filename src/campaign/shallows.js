@@ -20,7 +20,7 @@ export function shallows(){
   rising.clear();known.clear();dots.length=0;waves.length=0
   uniforms.waveCount496.value=0
  }
- function refresh(cells,selected,clock,animate,land,origin){
+ function refresh(cells,clock,animate,land,origin){
   dots.length=0
   bytes.fill(0)
   for(const cell of cells){
@@ -32,7 +32,6 @@ export function shallows(){
    known.add(id)
    const rise=rising.get(id)
    bytes[i]=rise?progress(rise,clock):255
-   bytes[i+1]=Number(selected?.q===cell.q&&selected?.r===cell.r)*255
    bytes[i+2]=rise?.x??128;bytes[i+3]=rise?.z??128
   }
   for(const t of land){
@@ -92,6 +91,8 @@ export function shallows(){
 }
 
 export const wakeUniforms=/*glsl*/`
+ uniform vec4 visions496[3];
+ uniform int visionCount496;
  uniform sampler2D previousFoam;
  uniform vec3 repair496;
  uniform vec4 wakes496[${maxWaves}];
@@ -102,14 +103,27 @@ export const wakeUniforms=/*glsl*/`
 // Le sable se voit par transparence sous les reflets. Le léger décalage
 // du fond suit la direction du regard et les rides à la surface de l’eau.
 export const shelfShader=/*glsl*/`
- if(tide496.x>.5){
+ float focus=0.,ripple496=0.,shade496=0.;
+ for(int i=0;i<3;i++){
+  if(i>=visionCount496)break;
+  vec4 v=visions496[i];
+  float r=length(p.xz-v.xy);
+  float d=r+.18*(surf.r-.5)+.043*wave;
+  focus=max(focus,v.z*(1.-smoothstep(.74,1.93,d)));
+  shade496=max(shade496,v.z*(1.-smoothstep(.23,.89,r)));
+  float crest=d-.16-2.94*v.w;
+  float ring=1.-smoothstep(.012,.108,abs(crest));
+  ring+=.46*(1.-smoothstep(.0,.061,abs(crest+.27)));
+  ripple496+=ring*(1.-smoothstep(.45,.94,v.w))*min(1.,v.z*3.);
+ }
+ if(tide496.x>.5||focus>.001){
   // Les trois sommets du triangle qui contient le fragment. Les contributions
   // s’éteignent à 3 unités (hauteur du triangle), avant le triangle suivant.
   vec2 st=p.xz-.065*shoreDir+.039*(surf.rg-.5)+.013*vec2(wave,w);
   vec2 axial=vec2(st.x*.288675135-st.y/6.,st.y/3.);
   vec2 base=floor(axial),f=fract(axial);
   vec2 third=vec2(step(1.,f.x+f.y));
-  float cover=0.,focus=0.;
+  float cover=0.;
   float sinking=0.;
   for(int j=0;j<3;j++){
    vec2 offset=j==0?vec2(1.,0.):(j==1?vec2(0.,1.):third);
@@ -128,16 +142,19 @@ export const shelfShader=/*glsl*/`
     sinking+=influence*rise*(1.-rise)*4.;
    }
    cover+=rise*influence;
-   focus+=state.g*(1.-smoothstep(.65,1.82,dist));
   }
+  // Le sable se rapproche du regard puis redescend si la case est libérée.
+  // Une case encore profonde reste lisible dès le premier toucher.
+  cover=max(cover*tide496.x,focus);
   if(cover>.04){
    float deep=min(1.,sinking);
+   st+=focus*(.19*shoreDir+.036*(surf.rg-.5));
    st-=deep*(.41*shoreDir+.073*(surf.rg-.5));
    vec4 sand=texture2D(detail39,st*.179);
    vec4 stone=texture2D(detail39,st*.078+vec2(.31,.53));
    float depth496=cover+.39*(sand.r-.5)+.24*(stone.r-.5)+.085*(sand.g-.5);
    float shelf=smoothstep(.19,.87,depth496)*smoothstep(.04,.31,cover);
-   float height=.11+.36*min(1.,cover)+.62*(stone.r-.5)+.41*(sand.g-.5)+.19*(sand.r-.5);
+   float height=.11+.22*focus+.36*min(1.,cover)+.62*(stone.r-.5)+.41*(sand.g-.5)+.19*(sand.r-.5);
    float alpha=shelf*(.62+.23*focus);
    vec3 floorColor=mix(vec3(.07,.55,.55),vec3(.83,.86,.61),smoothstep(.31,.71,height));
    // Dalles de schiste et petits herbiers dans le sable.
@@ -154,6 +171,8 @@ export const shelfShader=/*glsl*/`
    floorColor+=.055*(sand.b-.5)+vec3(.085,.123,.09)*caustic;
    floorColor+=.048*sin(22.*height+wave*.54)*smoothstep(.4,.8,sand.r);
    floorColor=mix(floorColor,vec3(.055,.48,.54),.48*deep);
+   floorColor=mix(floorColor,vec3(.87,.97,.74),focus*(.18+.26*caustic));
+   floorColor*=1.-.33*shade496;
    bankLight496=alpha;
    water=mix(water,floorColor,alpha*(1.-.55*dusk));
   }
@@ -189,6 +208,10 @@ export const shelfNight=/*glsl*/`
    float lace=(white+.48*ripple+.23*wash)*(.41+.58*foamy+.22*caustic);
    water=mix(water,vec3(.86,1.,.96),clamp(wake*lace*(1.-.32*seaward),0.,.94)*(1.-.73*nightMix));
   }
+ }
+ if(visionCount496>0){
+  water=mix(water,vec3(.64,1.,.92),min(.68,ripple496*(.38+.38*foamy)));
+  water+=focus*(vec3(.065,.092,.057)+nightMix*vec3(.086,.29,.26));
  }
  if(tide496.x>.5&&nightMix>.0){
   water+=vec3(.035,.21,.23)*nightMix*bankLight496;

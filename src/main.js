@@ -19,7 +19,7 @@ import {marineModels} from './campaign/marine-models.js'
 import {seaLane} from './campaign/marine.js'
 import {inlets} from './campaign/inlets.js'
 import {linkVillages,trailNodes,countryBend} from './campaign/trails.js'
-import {makeToken} from './campaign/token.js'
+import {makeToken,waterPreview} from './campaign/token.js'
 import { Campaign } from './campaign/chapter.js'
 import { campaignUI } from './campaign/interface.js'
 import * as T from '../vendor/three.module.min.js';
@@ -3397,6 +3397,7 @@ function animate(now){
  paint()
 }
 function pause(){ if(paused&&wave.active){wave.stop();paint()}if(paused)relicBirths.clear();if(paused&&banks36.length){moveBanks36(true);paint()}mixAt=-1;mix31();if(paused&&front){light();mixAt=-1;mix31();paint()}if(paused&&seasonFade){finishSeason();paint()} $('pause').textContent=paused?'Animer':'Pause';if(paused&&drop){finishPose();paint();if(showEnd)finishChapter()}
+ if(paused&&board?.free)paint()
  $('again').hidden=paused||!lastTurn||!!ghost||!!campaign?.game?.ended
 }
 // La réduction des animations au démarrage ne coupe pas le son du lieu.
@@ -3655,7 +3656,7 @@ solid.onBeforeCompile=shader=>{
 }
 Object.assign(sea.material.uniforms,{nightMix:night,lampMix:lamps,sunPower:direct,cloudMix:cloud,mistMix:haze,lightField:{value:lanternMap}})
 sea.material.uniforms.beacons={value:beaconRays};sea.material.uniforms.dusk=blush;sea.material.uniforms.warmTint=tint;sea.material.uniforms.sideSun=sunSide
-const banks=shallows()
+const banks=shallows(),reflections=waterPreview(scene,lib,detail39,night)
 let showBanks=true
 const seaCode35=(shelf=false)=>`
  uniform vec4 beacons[4];uniform float sideSun;uniform sampler2D depthMap;
@@ -3724,7 +3725,7 @@ const seaCode35=(shelf=false)=>`
  water=mix(water,mix(vec3(.76,.82,.86),vec3(.18,.24,.34),nightMix),veil29(p.xz,time));
  return mix(water,vec3(.92,.99,.90),foam*(1.-nightMix*.81))+(.064-.047*nightMix)*smoothstep(.88,1.,w);
  }`
-Object.assign(sea.material.uniforms,banks.uniforms,emergence,{mapUV})
+Object.assign(sea.material.uniforms,banks.uniforms,reflections.uniforms,emergence,{mapUV})
 sea.material.fragmentShader=cloudCode+wakeUniforms+`uniform sampler2D banks496;uniform vec2 tide496;uniform sampler2D contactMap;uniform float time;uniform sampler2D lightField;uniform float dusk;uniform vec3 warmTint;varying vec3 p;
  `+seaCode35(true)+`void main(){gl_FragColor=vec4(seaSurface35(p,time),1.);}`
 // Au premier plan, dégager la vue juste autour du perron en suivi rapproché.
@@ -3911,6 +3912,7 @@ const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),.029),point=n
 let preparing=false
 function paint(){
  if(preparing)return
+ reflections.tick(clock,!!board?.free&&grid.visible&&!choosingHouse,paused||reducedHouse.matches)
  banks.tick(clock,board?.free&&grid.visible&&showBanks&&!choosingHouse&&!campaign.game.ended,paused)
  cameraDirty34=false
  tick33()
@@ -3959,11 +3961,20 @@ function fit(glide=false){
 }
 // Une seule miniature figure dans la grille, sans reconstruire le paysage.
 function preview42(t){
- const mesh=makeToken(choice===11?'pasture':keys[choice],lib)
+ const family=choice===11?'pasture':keys[choice]
+ const edges=campaign.game.preview(t.q,t.r).edges
+ if(board.free){
+  reflections.select(t,family,edges.map(edge=>{
+   const other=atCell(edge)
+   return {angle:Math.atan2(other.z-t.z,other.x-t.x),pts:edge.pts}
+  }),clock)
+  return
+ }
+ const mesh=makeToken(family,lib)
  mesh.position.set(t.x,0,t.z)
  mesh.userData=t
  grid.add(mesh);targets.push(mesh)
- for(const edge of campaign.game.preview(t.q,t.r).edges){
+ for(const edge of edges){
   const other=atCell(edge),angle=Math.atan2(other.z-t.z,other.x-t.x)
   const mark=new T.Mesh(new T.BoxGeometry(.083,.048,1.51),new T.MeshBasicMaterial({color:edge.pts>0?0x75ffb2:0xff7666}))
   mark.position.set(t.x+1.485*cos(angle),.184,t.z+1.485*sin(angle))
@@ -3994,6 +4005,7 @@ function gridMarks(name,shape,cells,color,opacity){
 }
 function guides(origin){
  clear(grid);targets=[];grid.visible=shown;
+ if(!ghost)reflections.release(clock,!!origin)
  if(campaign&&(onMap||campaign.game.ended&&!choosingHouse))return
  const guided=!!campaign?.target||choosingHouse,h=campaign?.run?.house
  const free=[],later=[]
@@ -4024,7 +4036,7 @@ function guides(origin){
  }
  gridMarks('Cases futures',futureFill,later,0x166071,.06)
  gridMarks('Contours futurs',futureRim,later,0xe2ffff,.28)
- if(board.free&&!guided)banks.refresh(ghost?[...free,ghost]:free,ghost,clock,!paused&&!reducedHouse.matches,tileList,origin)
+ if(board.free&&!guided)banks.refresh(ghost?[...free,ghost]:free,clock,!paused&&!reducedHouse.matches,tileList,origin)
  if(!board.free||!showBanks){
   gridMarks('Contours jouables',availableRim,free,0xf6fff9,.64)
   gridMarks('Points de pose',availableDot,free,0xfffdf1,.82)
@@ -4526,13 +4538,17 @@ function mix31(){
  ambiences.update(levels)
 }
 
-let lastChime=-1
+let lastChime=-1,lastRipple=-1
 function playSound(name,volume,delay=0){
  if(!audioCtx||!soundEnabled||document.hidden||audioCtx.state==='closed')return
  const effects=+$('effectsVolume').value/100
  volume*=2*effects/(1+effects)
  const story=name.startsWith('brinde_')
  if(volume<.001||(!story&&sources.size>=3)||story&&!bank[name])return
+ if(name==='shoal'){
+  if(audioCtx.currentTime-lastRipple<.19)return
+  lastRipple=audioCtx.currentTime
+ }
  if(name.startsWith('point')){
   if(audioCtx.currentTime-lastChime<.24)return
   lastChime=audioCtx.currentTime
@@ -4543,9 +4559,20 @@ function playSound(name,volume,delay=0){
  if(buf){
   node.buffer=buf;node.playbackRate.value=story?1:.98+.04*Math.random();g.gain.value=volume
  }else{
-  node.frequency.value=name.startsWith('point')?392*1.12**(Number(name.at(-1))||0):158
-  g.gain.setValueAtTime(.15*volume,now);g.gain.exponentialRampToValueAtTime(.0001,now+.22)
-  node.stopTime=now+.23
+  if(name==='shoal'){
+   // Une goutte monte vers le la, puis sa résonance s’éteint.
+   node.frequency.setValueAtTime(532,now)
+   node.frequency.exponentialRampToValueAtTime(880,now+.071)
+   node.frequency.exponentialRampToValueAtTime(873,now+.34)
+   g.gain.setValueAtTime(0,now)
+   g.gain.linearRampToValueAtTime(.32*volume,now+.014)
+   g.gain.exponentialRampToValueAtTime(.0001,now+.37)
+   node.stopTime=now+.38
+  }else{
+   node.frequency.value=name.startsWith('point')?392*1.12**(Number(name.at(-1))||0):158
+   g.gain.setValueAtTime(.15*volume,now);g.gain.exponentialRampToValueAtTime(.0001,now+.22)
+   node.stopTime=now+.23
+  }
  }
  if(story)storySounds.set(node,g)
  sources.add(node);node.onended=()=>{sources.delete(node);storySounds.delete(node);node.disconnect();g.disconnect()}
@@ -6155,6 +6182,7 @@ function tap(x,y){
  const same=ghost&&ghost.q===t.q&&ghost.r===t.r
  if(campaign&&same){submitCampaign();return}
  ghost=same?null:t
+ if(board.free&&ghost)playSound('shoal',.13)
  refreshPreview()
 }
 let fingers=new Map(),moved=false,origin,swipe=false
@@ -6490,7 +6518,7 @@ function sendCard(){
  }
 }
 function clearIsland(){
- banks.reset()
+ banks.reset();reflections.reset()
  $('mailNotice').hidden=true
  unfollowHouse();wanderer=null;visitingHouse=false
  choosingHouse=false;document.body.classList.remove('choosingHouse')

@@ -33,6 +33,7 @@ with sync_playwright() as pw:
    first:at(cell(1,0,0)),last:at(cell(campaign.game.placements+1,0,0))}
  }
  window.step496=t=>{
+  window.waveStart=drop.start
   clock=drop.start+t
   tickPose();moveLife(0);paint()
   const b=drop.tile.bank,v=b.geo.attributes.position.array
@@ -42,7 +43,7 @@ with sync_playwright() as pw:
     hearth:fires.some(f=>f.hearth.visible),surge:!!drop.surge}
  }
  window.swell496=t=>{
-  clock=t
+  clock=window.waveStart+t
   if(drop)tickPose();moveLife(0);paint()
   return banks.uniforms.waveCount496.value
  }
@@ -55,6 +56,15 @@ with sync_playwright() as pw:
   finishPose();finishSeason()
   const b=tileList.at(-1).bank
   return {time:emergence.repair496.value.z,points:Array.from(b.geo.attributes.position.array.slice(b.start,b.end))}
+ }
+ window.reflect496=(elapsed=0)=>{
+  clock+=elapsed;grainTime.value=clock;paint()
+  const {visions496,visionCount496}=reflections.uniforms
+  const views=scene.getObjectByName('Reflets des hauts-fonds').children
+  return {count:visionCount496.value,wood:!!grid.getObjectByName('Miniature'),
+   levels:visions496.value.slice(0,visionCount496.value).map(v=>v.z),
+   marks:views.at(-1)?.children.length,drop:!!drop?.piece,sound:lastRipple>=0,
+   turn:campaign.game.placements,choices:targets.length}
  }
  window.frame496=()=>{fit();zoom(.85)}
  // Les 19 points du bord est du hameau, relevés avant toute pose.
@@ -93,7 +103,7 @@ with sync_playwright() as pw:
   state=p.evaluate('state496()')
   print(name,state['placed'],state['banks'],len(state['targets']),state['hud'],flush=True)
   p.evaluate('snapshot()')
-  p.screenshot(path='captures/'+name+'496d.png')
+  p.screenshot(path='captures/'+name+'496e.png')
   assert not errors,errors[:2]
   assert p.evaluate('original()')==saved
   return state
@@ -108,7 +118,23 @@ with sync_playwright() as pw:
  assert original['unmatched']==19,original['unmatched']
  p.touchscreen.tap(*a['first'])
  assert p.evaluate('coast496()')==original
+ view=p.evaluate('reflect496(.26)')
+ assert not view['wood'] and view['count']==1 and view['turn']==0 and view['choices']==6
+ assert view['sound'] and 0<view['levels'][0]<1
+ capture('onde')
+ target=next(t for t in a['targets'] if abs(t[0]-a['first'][0])>25)
+ p.touchscreen.tap(*target)
+ moved=p.evaluate('reflect496(.18)')
+ assert moved['count']==2 and moved['levels'][1]<view['levels'][0]
+ p.tap('#undo')
+ assert p.evaluate('reflect496(.5).count')==0
+ assert p.evaluate('coast496()')==original
+ p.touchscreen.tap(*a['first'])
+ assert p.evaluate('reflect496(.65).levels')==[1]
+ capture('reflet')
  p.tap('#place')
+ placed=p.evaluate('reflect496()')
+ assert placed['turn']==1 and placed['levels']==[1] and not placed['drop']
  def check_seam():
   state=p.evaluate('coast496()')
   assert state['unmatched']==0,state['unmatched']
@@ -118,10 +144,12 @@ with sync_playwright() as pw:
  p.evaluate('step496(.18)')
  assert check_seam()==original['coords']
  early=p.evaluate('step496(.37)')
+ assert 0<p.evaluate('reflect496().levels[0]')<1
  intermediate=check_seam()
  assert intermediate!=original['coords']
  capture('sable')
  mid=p.evaluate('step496(.79)')
+ assert p.evaluate('reflect496().count')==0
  capture('levee')
  p.evaluate('step496(1.33)')
  capture('ascension')
@@ -158,6 +186,6 @@ with sync_playwright() as pw:
   assert p.evaluate('step496(.78).surge')
   p.evaluate('step496(1.76);stop496()')
  assert not errors,errors
- print('Émersion progressive, jonction, interruption, relecture et passage de saison OK')
+ print('Aperçu aquatique, changement de case, annulation, son, émersion progressive, jonction, interruption, relecture et passage de saison OK')
  b.close()
 server.shutdown()

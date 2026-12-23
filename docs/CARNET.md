@@ -4,6 +4,17 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis prévenir Martin quand le jeu installé sur son téléphone peut être mis à jour. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.9.6e · Les reflets des hauts-fonds
+
+- Dans **Brindelune libre**, toucher un point blanc fait frémir l’eau. Le sable s’éclaircit, une petite goutte se fait entendre et les silhouettes du terrain apparaissent dans les reflets. Une ombre sous les fleurs les détache du sable. Les arcs vert menthe et corail indiquent les côtés qui rapportent ou coûtent des points. La campagne classique garde la miniature en bois.
+- Changer de case ou annuler fait replonger le reflet depuis la hauteur atteinte, même après un toucher très bref. À la confirmation, l’aperçu se dissipe pendant la remontée de la terre. La côte continue sa transformation au rythme de la vague.
+- Les douze aperçus réutilisent les modèles du jeu. Le moteur conserve au plus deux reflets en train de s’effacer en plus du choix actif. Un délai de 190 ms entre deux gouttes évite de superposer les sons quand on change vite de case. Avec les animations réduites, le choix et l’annulation sont immédiats.
+- Contrôles sur écran tactile simulé de 360 × 740 dans Chromium. Sélection, changement rapide, annulation, son, confirmation, suivi des 19 points de raccord et relecture de la pose. Les 18 suites Node passent. La mise à jour à l’ouverture conserve la partie de la V4.9.6d. Démarrage hors connexion vérifié. Cache de 145 fichiers, version `659bdc2474a978f5`.
+
+| Au toucher | Aperçu de prairie | Aperçu de forêt |
+| --- | --- | --- |
+| ![Onde à la surface](onde-v496e.png) | ![Fleurs dans les reflets](prairie-v496e.png) | ![Sapins dans les reflets](foret-v496e.png) |
+
 ## V4.9.6d · Le rivage accompagne la remontée
 
 - En posant la prairie à droite du hameau dans **Brindelune libre**, la côte prenait sa forme finale à la validation. Le bord droit restait à découvert quand la miniature se retirait. Désormais, le relief garde sa forme pendant les 240 premières millisecondes, puis la rive se déplace avec la terre qui émerge. Le sable change de teinte, les rochers qui perdent leur place s’enfoncent et l’écume de l’ancienne côte se mêle à la vague.
