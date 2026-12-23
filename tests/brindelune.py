@@ -47,7 +47,7 @@ with sync_playwright() as pw:
  p.evaluate("""async()=>{
   const {moves}=await import('./tests/route.mjs')
   const {Campaign}=await import('./src/campaign/chapter.js')
-  const c=new Campaign()
+  const c=new Campaign(undefined,false) // Ancienne partie avec une montagne au départ.
   c.open(1)
   for(const [q,r] of moves.slice(0,3))c.place(q,r)
  }""")

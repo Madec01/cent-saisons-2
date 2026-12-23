@@ -1,3 +1,4 @@
+// Parcours historiques à forme fixe, conservés pour vérifier les sauvegardes antérieures.
 import {gueRoute} from '../src/campaign/scenarios.js'
 import {strict as assert} from 'node:assert'
 import {Campaign} from '../src/campaign/chapter.js'
@@ -6,7 +7,7 @@ import {moves} from './route.mjs'
 let saved,writes=0
 const storage={getItem:()=>saved,setItem:(_,raw)=>{saved=raw;writes++}}
 const ids=['simple','season','story']
-let c=new Campaign(storage)
+let c=new Campaign(storage,false)
 const wish=id=>c.wishes.find(w=>w.id===id)
 
 // L'aperçu ne doit consommer ni tuile ni hasard, modifier le plateau, inscrire
@@ -90,7 +91,7 @@ for(const [i,p] of moves.entries()){
   assert.equal(wish('story').offer,'flowers')
   assert.deepEqual(c.wishPreview(0,-1),['story']) // autre issue possible
   const previous=structuredClone(c.wishes)
-  c=new Campaign(storage)
+  c=new Campaign(storage,false)
   assert.ok(c.open(1))
   assert.deepEqual(c.wishes,previous)
  }
@@ -122,7 +123,7 @@ checkStory('flowers')
 assert.ok(c.pending)
 const flowers=structuredClone(c.wishes)
 const backup=c.export()
-c=new Campaign(storage)
+c=new Campaign(storage,false)
 c.import(backup)
 assert.ok(c.open(2))
 assert.deepEqual(c.wishes,flowers)

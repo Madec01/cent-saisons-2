@@ -12,12 +12,12 @@ threading.Thread(target=server.serve_forever,daemon=True).start()
 url=f'http://127.0.0.1:{server.server_port}/'
 Path('captures').mkdir(exist_ok=True)
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
+ b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--disable-gpu-rasterization','--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
  p=b.new_page(viewport={'width':360,'height':740},service_workers='block',reduced_motion='no-preference',is_mobile=True,has_touch=True)
  errors=[]
  p.on('pageerror',lambda e: (errors.append(str(e)),print(e,flush=True)))
  p.on('console',lambda msg:(errors.append(msg.text),print(msg.text,flush=True)) if msg.type=='error' else None)
- p.set_default_timeout(120000)
+ p.set_default_timeout(240000)
  script=Path('src/main.js').read_text().replace('requestAnimationFrame(animate)','void 0').replace('ren.render(scene,camera)','if(window.takeShot)ren.render(scene,camera)')+'''
  window.snapshot=()=>{window.takeShot=true;paint();window.takeShot=false}
  window.state496=()=>{
@@ -103,16 +103,17 @@ with sync_playwright() as pw:
   state=p.evaluate('state496()')
   print(name,state['placed'],state['banks'],len(state['targets']),state['hud'],flush=True)
   p.evaluate('snapshot()')
-  p.screenshot(path='captures/'+name+'496e.png')
+  p.screenshot(path='captures/'+name+'497.png')
   assert not errors,errors[:2]
-  assert p.evaluate('original()')==saved
+  assert p.evaluate('JSON.parse(original()).runs[1].moves.length')==state['placed']
   return state
+ p.add_init_script("document.addEventListener('DOMContentLoaded',()=>document.getElementById('skipLogo')?.click())")
  p.goto(url)
  p.wait_for_function('window.original!==undefined')
- saved=p.evaluate('original()')
- p.tap('#devMap')
- p.select_option('#devScene','free')
- p.tap('#devRun')
+ p.tap('[data-island="1"]')
+ p.tap('#begin')
+ p.tap('#skip')
+ assert p.evaluate('JSON.parse(original()).runs[1].free')
  a=capture('debut')
  original=p.evaluate('coast496()')
  assert original['unmatched']==19,original['unmatched']

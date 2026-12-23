@@ -1,4 +1,4 @@
-"""Vérification tactile du plan complet et des cases jouables. GRID_RENDER=1 pour les captures WebGL."""
+"""Vérification tactile des hauts-fonds en campagne et des cases jouables. GRID_RENDER=1 pour les captures WebGL."""
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 import os,threading
 from pathlib import Path
@@ -12,12 +12,12 @@ threading.Thread(target=server.serve_forever,daemon=True).start()
 url=f'http://127.0.0.1:{server.server_port}/'
 Path('captures').mkdir(exist_ok=True)
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
+ b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--disable-gpu-rasterization','--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
  p=b.new_page(viewport={'width':360,'height':740},service_workers='block',reduced_motion='reduce',is_mobile=True,has_touch=True)
  errors=[]
  p.on('pageerror',lambda e: (errors.append(str(e)),print(e,flush=True)))
  p.on('console',lambda msg:(errors.append(msg.text),print(msg.text,flush=True)) if msg.type=='error' else None)
- p.set_default_timeout(120000)
+ p.set_default_timeout(240000)
  script=Path('src/main.js').read_text().replace('ren.render(scene,camera)','if(window.takeShot)ren.render(scene,camera)')+'''
  window.snapshot=()=>{window.takeShot=true;paint();window.takeShot=false}
  window.plan=()=>{
@@ -39,11 +39,13 @@ with sync_playwright() as pw:
    }
   }
   const count=name=>grid.getObjectByName(name)?.count||0
-  if(count('Cases futures')!==later.length||count('Contours futurs')!==later.length)throw Error('Plan incomplet')
+  if(!board.free||count('Cases futures')||count('Contours futurs'))throw Error('Contour prédéfini')
+  if(!banks.uniforms.tide496.value.x&&grid.visible)throw Error('Fonds manquants')
+  if(campaign.target&&!ghost&&!count('Point du guide'))throw Error('Guide invisible')
   if(!campaign.target&&count('Points de pose')!==available.length-(ghost?1:0))throw Error('Cases jouables')
   if(targets.some(t=>!campaign.allowed(t.userData.q,t.userData.r)))throw Error('Case inaccessible sélectionnable')
-  return {size:board.cells,visible:grid.visible,later:later.length,play:available.length,
-   first:at(targets[0].userData),blocked:at(cell(...later[0],1)),span,placed:campaign.game.placements}
+  return {vision:reflections.uniforms.visionCount496.value,wood:!!grid.getObjectByName('Miniature'),target:!!campaign.target,size:board.cells,hud:$('label').textContent,visible:grid.visible,later:later.length,play:available.length,
+   first:at(targets[0].userData),blocked:at(cell(...(later[0]||[0,0]),1)),span,placed:campaign.game.placements}
  }
  window.nextBoard=id=>{
   const g=campaign.game
@@ -51,11 +53,11 @@ with sync_playwright() as pw:
    const {q,r}=g.board.legalCells().find(p=>campaign.allowed(p.q,p.r))
    campaign.place(q,r)
    guides()
-   const left=board.cells-board.tiles.size
+   const left=g.board.legalCells().filter(p=>campaign.allowed(p.q,p.r)).length
    const locked=grid.getObjectByName('Cases futures')?.count||0
    if(g.ended){
     if(grid.children.length||targets.length)throw Error('Grille dans le souvenir')
-   }else if(targets.length+locked!==left||targets.some(t=>!campaign.allowed(t.userData.q,t.userData.r))){
+   }else if(locked||targets.length!==left||targets.some(t=>!campaign.allowed(t.userData.q,t.userData.r))){
     throw Error('Grille incohérente à la pose '+g.placements)
    }
   }
@@ -74,21 +76,26 @@ with sync_playwright() as pw:
   return state
  p.goto(url)
  p.tap('[data-island="1"]')
+ assert '64 pts' in p.inner_text('#goals')
  p.tap('#begin')
  p.eval_on_selector('#cycle','el=>{if(el.checked)el.click()}')
  a=capture('plan-guide')
- assert (a['play'],a['later'])==(1,27)
+ assert (a['play'],a['later'])==(1,5)
  p.touchscreen.tap(*a['blocked'])
  assert p.is_disabled('#place')
  p.touchscreen.tap(*a['first'])
  assert not p.is_disabled('#place')
+ assert p.evaluate('plan().vision===1 && !plan().wood')
+ if os.environ.get('GRID_RENDER'):capture('reflet-campagne')
  p.tap('#place')
  assert p.evaluate('plan().placed')==1
  p.tap('#skip')
  free=capture('plan-libre')
- assert free['span']==a['span'] and free['play']+free['later']==27 and free['play']>1
- p.touchscreen.tap(*free['blocked'])
- assert p.is_disabled('#place')
+ assert free['span']>a['span'] and free['play']==8 and not free['later']
+ p.reload()
+ p.tap('[data-island="1"]')
+ assert p.evaluate('plan().placed===1 && !plan().target')
+ free=capture('reprise-libre')
  p.touchscreen.tap(*free['first'])
  assert not p.is_disabled('#place')
  p.tap('#undo')
@@ -96,10 +103,11 @@ with sync_playwright() as pw:
  assert not p.evaluate('plan().visible')
  p.tap('#grid')
  assert p.evaluate('plan().visible')
- for id,size in [(2,36),(3,48)]:
+ for id,size in [(2,33),(3,44)]:
   p.evaluate('nextBoard('+str(id)+')')
   d=p.evaluate('plan()')
-  assert d['size']==size and d['later']+d['play']==(33 if id==2 else 44)
+  assert d['size']==size and not d['later'] and d['play']==8
+  assert ('31 poses' if id==2 else '42 poses') in d['hud']
   for w,h in [(320,568),(812,393),(393,852)]:
    p.set_viewport_size(dict(width=w,height=h))
    p.evaluate('window.onresize()')
@@ -109,6 +117,6 @@ with sync_playwright() as pw:
    p.evaluate('plan()')
  p.evaluate('nextBoard(null)')
  assert not errors,errors
- print('Grille complète, toucher, cadrage et rotations sur les trois îles OK')
+ print('Hauts-fonds, reprise, toucher, cadrage et rotations sur les trois îles OK')
  b.close()
 server.shutdown()

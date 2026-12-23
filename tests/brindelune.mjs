@@ -1,3 +1,4 @@
+// Parcours historiques à forme fixe, conservés pour vérifier les sauvegardes antérieures.
 import assert from 'node:assert/strict'
 import {Campaign} from '../src/campaign/chapter.js'
 import {Board} from '../src/game/board.js'
@@ -15,7 +16,7 @@ assert.deepEqual(separate.waitingItems,[])
 assert.ok(!separate.collect('key'))
 let raw
 const storage={getItem:()=>raw,setItem:(k,v)=>raw=v}
-let c=new Campaign(storage)
+let c=new Campaign(storage,false)
 assert.ok(c.open(1))
 assert.deepEqual(c.data.book,{count:1,items:[],ends:[],read:[]})
 assert.ok(!c.collect('key'))
@@ -57,7 +58,7 @@ for(const [i,[q,r]] of moves.entries()){
  }
  assert.equal(c.data.book.ends.length,0)
  const saved=JSON.parse(raw).book
- c=new Campaign(storage)
+ c=new Campaign(storage,false)
  assert.ok(c.open(1))
  assert.ok(!c.blocked)
  assert.deepEqual(c.data.book,saved)
@@ -69,7 +70,7 @@ assert.ok(hasSecret(c.data.book))
 assert.deepEqual(c.waitingItems,[])
 assert.equal(c.tale.ending.id,'water')
 assert.deepEqual(c.run.found,['key','shutter','seed'])
-const remembered=new Campaign(storage)
+const remembered=new Campaign(storage,false)
 assert.ok(remembered.open(1,{memory:true}))
 assert.deepEqual(remembered.run.found,c.run.found)
 assert.equal(c.game.score,136)
@@ -99,7 +100,7 @@ for(const [end,route] of Object.entries(paths)){
 }
 assert.ok(complete(c.data.book))
 assert.equal(c.data.book.ends.length,3)
-const copy=new Campaign(storage)
+const copy=new Campaign(storage,false)
 copy.import(raw)
 assert.deepEqual(copy.data.book,c.data.book)
 const before=raw
@@ -116,7 +117,7 @@ assert.deepEqual(copy.data.book,c.data.book)
 // Recommencer au milieu d’une partie conserve seulement les objets ramassés.
 let save
 const local={getItem:()=>save,setItem:(k,v)=>save=v}
-let run=new Campaign(local)
+let run=new Campaign(local,false)
 run.open(1)
 for(const [q,r] of moves.slice(0,7))assert.ok(run.place(q,r))
 assert.equal(run.data.book.count,2)
@@ -129,7 +130,7 @@ assert.ok(migrated.open(1))
 assert.deepEqual(migrated.data.book.items,['key'])
 assert.deepEqual(migrated.waitingItems.map(o=>o.id),['shutter'])
 assert.ok(run.collect('shutter'))
-run=new Campaign(local)
+run=new Campaign(local,false)
 assert.ok(run.open(1))
 assert.deepEqual(run.data.book.items,['shutter'])
 assert.ok(!run.collect('shutter'))
@@ -140,7 +141,7 @@ assert.ok(run.place(1,-2))
 assert.deepEqual(run.waitingItems.at(-1),{id:'seed',q:1,r:-1})
 assert.equal(run.data.book.count,3)
 assert.ok(run.collect('seed'))
-run=new Campaign(local)
+run=new Campaign(local,false)
 assert.ok(run.open(1))
 assert.deepEqual(run.data.book.items,['shutter','seed'])
 assert.deepEqual(run.waitingItems.map(o=>o.id),['key'])
@@ -153,7 +154,7 @@ for(const [q,r] of moves.slice(0,18))assert.ok(run.place(q,r))
 assert.ok(!run.collect('shutter'))
 assert.deepEqual(run.waitingItems.map(o=>o.id),['key','seed'])
 const exported=run.export()
-run=new Campaign(local)
+run=new Campaign(local,false)
 assert.ok(run.open(1))
 assert.deepEqual(run.waitingItems.map(o=>o.id),['key','seed'])
 run.import(exported)

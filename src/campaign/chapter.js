@@ -19,7 +19,7 @@ export const chapter = Array.from({length:CHAPTER_LEN},(_,i)=>{
 })
 const blank=()=>({version:1,plays:{},best:{},stars:{},runs:{},memories:{},discovered:[],seeds:0,book:emptyBook()})
 const steps=[
- [1,0,'Touche la case dorée pour voir la miniature, puis la même case pour poser, à ton rythme.'],
+ [1,0,'Touche le point doré pour voir le reflet, puis à nouveau pour poser.'],
  [2,0,'Place la forêt entre la roche et la prairie pour profiter des deux voisinages.'],
  [-1,0,'Un champ près du hameau rapporte deux points.'],
  [-1,1,'Le nouveau hameau touche à la fois le champ et le village.'],
@@ -27,14 +27,28 @@ const steps=[
  [0,1,'Ce champ termine le printemps. Les saisons changent toutes les six poses ici.'],
  [1,1,'En été, l’eau protège ta prairie. Le verger va fermer sa région et te donner une prime.']
 ]
-function createRun(id,free){
+const freeTips={
+ 1:'La forêt protège la prairie pendant les étés secs.',
+ 4:'Place l’eau près du hameau. Une montagne pourra alimenter la source.',
+ 6:'Le verger touche la forêt. Regarde entre les branches pour y trouver un objet.'
+}
+const freeSteps=steps.map(([q,r,tip],i)=>[q,r,freeTips[i]||tip])
+// Chaque partie porte sa règle de côte. Les anciennes sauvegardes n’ont pas
+// ce champ et se rejouent avec leur masque, leurs terrains et leurs points.
+function definition(id,free){
  const def=chapter[id-1].def
- if(free&&id===1){
-  const board=new FreeBoard()
-  const trial={...def,cells:board.cells,tilesRatio:1,ensure:[],guided:false,start:def.start.slice(0,1)}
-  return new Island(trial,{...islandOptions(def),board})
- }
- return new Island(def,islandOptions(def))
+ if(!free)return def
+ const poses=Math.round(def.cells*def.tilesRatio)-def.start.length
+ const start=def.start.slice(0,1)
+ // Le Gué doit offrir une source dès la première tuile d’eau.
+ if(id===2)start.push({q:-1,r:0,family:'rock'})
+ if(id===3)start.push({q:1,r:-1,family:'ruins'})
+ return {...def,cells:poses+start.length,tilesRatio:1,ensure:[],start}
+}
+function createRun(id,free){
+ const def=definition(id,free)
+ const options=islandOptions(def)
+ return new Island(def,free?{...options,board:new FreeBoard(def.cells)}:options)
 }
 // La file est déterministe. Les coordonnées reconstituent la pose, puis les
 // décisions volontaires du même tour sont rejouées dans l'ordre du carnet.
@@ -59,7 +73,7 @@ function play(game,q,r){
  }
  return {q,r,s,tile,previous,result,extra,seasonEvents,to:change?SEASONS.indexOf(game.season):null}
 }
-function rebuild(id,{moves,fusions:choices=[],house},free){
+function rebuild(id,{moves,fusions:choices=[],house,free}){
  if(!Array.isArray(choices)||choices.length>recipes.length)throw Error('Carnet invalide')
  const game=createRun(id,free),turns=[],fusions=[]
  function anchor(){
@@ -82,7 +96,7 @@ function rebuild(id,{moves,fusions:choices=[],house},free){
 function available(game,fusions){
  return discoveries(game.board,fusions).some(d=>d.sites.some(s=>!s.missing.length))
 }
-function decode(raw,free=false){
+function decode(raw){
  const value=JSON.parse(raw),out=blank()
  if(value?.version!==1||!Number.isSafeInteger(value.seeds)||value.seeds<0)throw Error('Sauvegarde incompatible')
  for(const k of ['plays','best','stars','runs','memories']){
@@ -107,15 +121,17 @@ function decode(raw,free=false){
   for(const k of ['runs','memories']){
    const run=value[k][id]
    if(!run)continue
+   if(run.free!==undefined&&run.free!==true)throw Error('Forme d’île invalide')
    if(!unlocked||!Array.isArray(run.moves)||run.moves.length>48||typeof run.guide!=='boolean')throw Error('Île invalide')
    if(run.guide&&(id!==1||run.moves.slice(0,steps.length).some(([q,r],i)=>steps[i][0]!==q||steps[i][1]!==r)))throw Error('Parcours invalide')
-   const {game,fusions}=rebuild(id,run,free)
+   const {game,fusions}=rebuild(id,run)
    // Un dernier choix en attente n'a encore rapporté aucune récompense.
    if(run.pending!==undefined&&(run.pending!==true||k!=='runs'||
       !(fusions.some(f=>f.at===game.placements)||available(game,fusions)||
         id===1&&canCompleteCollection(out.book,game))))throw Error('Dernier tour invalide')
    if(game.score!==run.score||game.ended!==(k==='memories'||!!run.pending))throw Error('Partie incompatible')
    out[k][id]={moves:run.moves.map(([q,r])=>[q,r]),score:game.score,guide:run.guide,fusions}
+   if(run.free)out[k][id].free=true
    if(id===1){
     const state=tale(game,k==='memories')
     const picked=checkedPicks(run.picked,state)
@@ -134,7 +150,7 @@ function decode(raw,free=false){
     const {q,r,at}=(legacy?{...game.board.legalCells()[0],at:game.placements}:run.house)||{}
     if(id!==1||out.book.items.length!==objects.length||![q,r,at].every(Number.isInteger)||
        at<0||at>game.placements||run.guide&&at<steps.length||
-       !game.board.isEmpty(q,r)||!rebuild(1,{moves:run.moves.slice(0,at)},free).game.board.canPlace(q,r))
+       !game.board.isEmpty(q,r)||!rebuild(1,{moves:run.moves.slice(0,at),free:run.free}).game.board.canPlace(q,r))
      throw Error('Maison de Brindelune invalide')
     out[k][id].house={q,r,at}
     const stop=run.house.rest
@@ -180,13 +196,13 @@ function siteAt(board,q,r,placed=false){
  return {q,r,garden}
 }
 export class Campaign {
- constructor(storage,free=false){
+ constructor(storage,free=true){
   this.free=free
   this.data=blank()
   try{
    this.storage=storage||window.localStorage
    const raw=this.storage.getItem(SAVE_KEY)
-   if(raw)this.data=decode(raw,free)
+   if(raw)this.data=decode(raw)
   }catch{this.blocked=true}
  }
  get tale(){return this.id===1?tale(this.game,this.memory):null}
@@ -240,7 +256,7 @@ export class Campaign {
   b.read.push(i);this.save()
  }
  get limit(){return Math.min(chapter.length,unlockedUpTo(this.data))}
- get target(){return this.run?.guide&&steps[this.game.placements]||null}
+ get target(){return this.run?.guide&&(this.run.free?freeSteps:steps)[this.game.placements]||null}
  get pending(){return !!this.run?.pending}
  get wishes(){return this.game?residents(this):[]}
  previewResidents(q,r){
@@ -251,15 +267,30 @@ export class Campaign {
  get discoveries(){return discoveries(this.game.board,this.run.fusions)}
  get story(){
   const story=chapter[this.id-1]
-  return this.free&&this.id===1?{...story,def:this.game.def,name:'Brindelune libre'}:story
+  return {...story,def:this.game.def}
+ }
+ resumable(id,restart){
+  const run=this.data.runs[id]
+  // Une introduction déjà ouverte sans pose ni jardin ne fixe pas la côte.
+  if(restart||this.free&&run&&!run.free&&!run.moves.length&&!run.house)return
+  return run
+ }
+ setup(id,restart=false){
+  const run=this.resumable(id,restart)
+  const free=run?!!run.free:this.free
+  const def=definition(id,free)
+  return {def,free,poses:Math.round(def.cells*def.tilesRatio)-def.start.length}
  }
  get earned(){return this.game.thresholds.filter(n=>n<=this.game.score).length}
  open(id,{restart=false,memory=false}={}){
   if(!Number.isInteger(id)||id<1||id>this.limit)return false
-  let run=this.data[memory?'memories':'runs'][id]
+  let run=memory?this.data.memories[id]:this.resumable(id,restart)
   if(memory&&(!run||restart))return false
-  if(!run||restart)run={moves:[],fusions:[],score:0,guide:id===1&&!this.free&&!this.data.plays[1]}
-  const {game,turns}=rebuild(id,run,this.free)
+  if(!run||restart){
+   run={moves:[],fusions:[],score:0,guide:id===1&&!this.data.plays[1]}
+   if(this.free)run.free=true
+  }
+  const {game,turns}=rebuild(id,run)
   Object.assign(this,{id,run,game,turns,memory})
   if(id===1)remember(this.data.book,this.tale,run.picked)
   // Ouvrir une sauvegarde antérieure ne doit pas la réécrire avant le premier changement.

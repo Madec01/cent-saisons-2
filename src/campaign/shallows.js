@@ -4,11 +4,13 @@ import * as T from '../../vendor/three.module.min.js'
 // banc stabilisé. Chaque case conserve son départ, même après une autre pose.
 const riseDelay=.61,riseTime=1.67
 const clamp=x=>Math.max(0,Math.min(1,x))
-const idOf=({q,r})=>(r+32)*64+q+32
+// Les Trois Prés autorisent 42 poses en ligne droite, plus le banc suivant.
+const width=128
+const idOf=({q,r})=>(r+width/2)*width+q+width/2
 const maxWaves=4,waveLife=3.35
 export function shallows(){
- const bytes=new Uint8Array(64*64*4)
- const texture=new T.DataTexture(bytes,64,64)
+ const bytes=new Uint8Array(width*width*4)
+ const texture=new T.DataTexture(bytes,width,width)
  const uniforms={
   banks496:{value:texture},tide496:{value:new T.Vector2()},
   wakes496:{value:Array.from({length:maxWaves},()=>new T.Vector4())},
@@ -127,7 +129,7 @@ export const shelfShader=/*glsl*/`
   float sinking=0.;
   for(int j=0;j<3;j++){
    vec2 offset=j==0?vec2(1.,0.):(j==1?vec2(0.,1.):third);
-   vec4 state=texture2D(banks496,(base+offset+32.5)/64.);
+   vec4 state=texture2D(banks496,(base+offset+${width/2}.5)/${width}.);
    vec2 v=f-offset;
    vec2 local=vec2(3.46410162*v.x+1.73205081*v.y,3.*v.y);
    float dist=length(local);

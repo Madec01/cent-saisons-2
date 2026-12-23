@@ -22,13 +22,15 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sou
  const present=(id,restart=false)=>{
   if(id>c.limit)return
   const story=chapter[id-1],run=c.data.runs[id]
-  if(c.free&&id===1){open(id,{restart});return}
-  if(run?.moves.length&&!restart){open(id);return}
-  $('startTitle').textContent=label(id)+'  ·  '+story.def.cells+' cases'
+  if(c.developer&&c.free&&id===1){open(id,{restart});return}
+  if((run?.moves.length||run?.house)&&!restart){open(id);return}
+  const {def,free,poses}=c.setup(id,restart)
+  $('startTitle').textContent=label(id)+'  ·  '+poses+' tuiles à poser'
   $('startName').textContent=story.name
   $('intro').textContent=story.intro.join(' ')
   $('mission').textContent=story.def.intention+(id===1?' Ouvre le Livre pour suivre Nila.':'')
-  $('goals').innerHTML=islandThresholds(story.def).slice(0,3).map((value,i)=>'<span><b>'+stars(i+1)+'</b>'+value+' pts</span>').join('')
+  const goals=free?def.starFactors.map(x=>Math.round(x*def.cells)):islandThresholds(def)
+  $('goals').innerHTML=goals.slice(0,3).map((value,i)=>'<span><b>'+stars(i+1)+'</b>'+value+' pts</span>').join('')
   $('begin').onclick=()=>{$('opening').close();open(id,{restart})}
   $('opening').showModal()
  }
@@ -40,7 +42,7 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sou
    const id=def.id,locked=id>c.limit,n=runs[id]?.moves.length||0
    const row=document.createElement('div'),b=document.createElement('button')
    b.disabled=locked;b.className='island';b.dataset.island=id
-   const state=locked?'Termine l’île 0'+k:n?'Reprendre · '+n+' pose'+(n>1?'s':''):plays[id]?'Rejouer · '+best[id]+' pts':'Commencer · '+def.cells+' cases'
+   const state=locked?'Termine l’île 0'+k:n?'Reprendre · '+n+' pose'+(n>1?'s':''):plays[id]?'Rejouer · '+best[id]+' pts':'Commencer · '+c.setup(id).poses+' poses'
    const lock='<svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-label="Verrouillée"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>'
    b.innerHTML='<span class="token">'+art([3,0,1][k])+'</span><span class="name"><b>'+name+'</b><span>'+state+'</span></span><span class="mark">'+(locked?lock:plays[id]?stars(won[id]||0):'›')+'</span>'
    b.onclick=()=>present(id)
@@ -275,6 +277,10 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sou
   $('number').textContent=(c.developer?'DEV   /   ':'Chapitre 1   /   ')+label(id)
   $('islandTitle').textContent=$('storyTitle').textContent=story.name
   $('quote').textContent=story.intro.join(' ')
+  const wet=g.board.free||!c.developer
+  $('howToPlace').textContent=(g.board.free?'Chaque pose ouvre les cases voisines. ':'Les contours fins dessinent toute l’île. ')+
+   (wet?'Touche un point blanc, ou le point doré pendant le guide, pour voir le terrain en reflet et les points. ':'Touche une case claire, ou la case dorée pendant le guide, pour voir la miniature et les points. ')+
+   'Les côtés verts indiquent un bonus, les rouges une pénalité. Touche à nouveau la même case pour poser. Une autre case déplace l’aperçu. Touche le vide pour annuler. Une pose validée est définitive.'
   $('adventure').textContent=story.def.intention+' '+advice[s.index]
   $('exploreSeason').hidden=!c.memory
   $('seasonTitle').parentElement.hidden=c.memory
@@ -286,14 +292,14 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sou
   $('grid').hidden=done||choosing
   $('label').textContent=(g.board.tiles.size+Number(!!c.legend?.placed))+' / '+g.board.cells+' cases'
   if(g.board.free){
-   $('label').textContent=done?(g.board.placed+Number(!!c.legend))+' cases':g.placements+' / 27 poses'
+   $('label').textContent=done?(g.board.placed+Number(!!c.legend))+' cases':g.placements+' / '+(g.placements+g.queue.remaining)+' poses'
   }
   const offer=c.canBuildHouse&&!choosing&&!ghost
   $('playHouse').hidden=!offer
-  $('advice').classList.toggle('freeCoast',!!g.board.free)
+  $('advice').classList.toggle('freeCoast',wet)
   $('advice').hidden=done||!shown||choosing||offer
-  $('tip').textContent=ghost?'Touche à nouveau la même case pour poser.':t?t[2]:id===1&&g.placements===7&&c.run.guide?'La prairie est close. À toi de choisir les prochaines cases.':g.inSeason===0&&id>1&&!g.placements?story.def.intention:advice[s.index]
-  if(g.board.free&&!ghost&&!g.placements)$('tip').textContent='Touche un point blanc pour faire émerger la terre.'
+  $('tip').textContent=ghost?'Touche à nouveau la même case pour poser.':t?t[2]:id===1&&g.placements===7&&c.run.guide?'À toi de jouer. Chaque point blanc ouvre de nouvelles rives.':g.inSeason===0&&id>1&&!g.placements?story.def.intention:advice[s.index]
+  if(g.board.free&&!t&&!ghost&&!g.placements&&id===1)$('tip').textContent='Touche un point blanc pour faire émerger la terre.'
   wishes.hud(ghost)
   tales.hud()
   if(ghost)tales.clear()

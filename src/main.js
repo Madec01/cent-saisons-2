@@ -2735,7 +2735,7 @@ function terrain(t,map){
  const n=18
  // L’eau, les parois et les routes intercalées changent la numérotation
  // des sommets. Les triangles du sol gardent le même ordre de pose en pose.
- if(board.free)geoInfo.faces=f===4?t.bed36:[]
+ if(hasShoals())geoInfo.faces=f===4?t.bed36:[]
  // La tuile posée n'existait pas lors du cliché de la saison précédente.
  // Calculer les deux palettes sur les mêmes sommets, sans reconstruire le plateau.
  const affected=seasonSource?.placed
@@ -3397,7 +3397,7 @@ function animate(now){
  paint()
 }
 function pause(){ if(paused&&wave.active){wave.stop();paint()}if(paused)relicBirths.clear();if(paused&&banks36.length){moveBanks36(true);paint()}mixAt=-1;mix31();if(paused&&front){light();mixAt=-1;mix31();paint()}if(paused&&seasonFade){finishSeason();paint()} $('pause').textContent=paused?'Animer':'Pause';if(paused&&drop){finishPose();paint();if(showEnd)finishChapter()}
- if(paused&&board?.free)paint()
+ if(paused&&hasShoals())paint()
  $('again').hidden=paused||!lastTurn||!!ghost||!!campaign?.game?.ended
 }
 // La réduction des animations au démarrage ne coupe pas le son du lieu.
@@ -3912,8 +3912,8 @@ const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),.029),point=n
 let preparing=false
 function paint(){
  if(preparing)return
- reflections.tick(clock,!!board?.free&&grid.visible&&!choosingHouse,paused||reducedHouse.matches)
- banks.tick(clock,board?.free&&grid.visible&&showBanks&&!choosingHouse&&!campaign.game.ended,paused)
+ reflections.tick(clock,hasShoals()&&grid.visible&&!choosingHouse,paused||reducedHouse.matches)
+ banks.tick(clock,hasShoals()&&grid.visible&&showBanks&&!choosingHouse&&!campaign.game.ended,paused)
  cameraDirty34=false
  tick33()
  if(paused&&stillStart)mixAt=-1
@@ -3959,11 +3959,15 @@ function fit(glide=false){
  }
  paint()
 }
-// Une seule miniature figure dans la grille, sans reconstruire le paysage.
+// Les scénarios de référence du laboratoire gardent le rendu sur bois.
+// Une partie classique reprise dans la campagne profite aussi des reflets.
+function hasShoals(){
+ return !!campaign&&!onMap&&(board?.free||!campaign.developer)
+}
 function preview42(t){
  const family=choice===11?'pasture':keys[choice]
  const edges=campaign.game.preview(t.q,t.r).edges
- if(board.free){
+ if(hasShoals()){
   reflections.select(t,family,edges.map(edge=>{
    const other=atCell(edge)
    return {angle:Math.atan2(other.z-t.z,other.x-t.x),pts:edge.pts}
@@ -4008,15 +4012,20 @@ function guides(origin){
  if(!ghost)reflections.release(clock,!!origin)
  if(campaign&&(onMap||campaign.game.ended&&!choosingHouse))return
  const guided=!!campaign?.target||choosingHouse,h=campaign?.run?.house
- const free=[],later=[]
+ const free=[],later=[],shoals=[],wet=hasShoals()
  for(const k of board.mask){
   const [q,r]=parse(k)
   if(!board.isEmpty(q,r)||h&&h.q===q&&h.r===r)continue
   const t=cell(q,r,0)
-  if(campaign&&!(choosingHouse?campaign.houseSite(q,r):campaign.allowed(q,r))){later.push(t);continue}
+  const playable=!campaign||campaign.allowed(q,r)
+  if(wet&&!choosingHouse&&(playable||campaign.target&&board.canPlace(q,r)))shoals.push(t)
+  if(choosingHouse?!campaign.houseSite(q,r):!playable){
+   if(!board.free)later.push(t)
+   continue
+  }
   if(!campaign&&!board.canPlace(q,r))continue
   const active=ghost&&ghost.q===q&&ghost.r===r
-  const opacity=active||board.free&&showBanks&&!guided?0:guided?.63:campaign?.16:.19
+  const opacity=active||wet&&showBanks&&!choosingHouse?0:guided?.63:campaign?.16:.19
   const face=new T.Mesh(new T.CircleGeometry(1.91,6,PI/6),new T.MeshBasicMaterial({
    transparent:true,opacity,color:guided?0xffcf54:0xffffff,side:T.DoubleSide
   }))
@@ -4025,8 +4034,11 @@ function guides(origin){
   if(active&&campaign){preview42(t);continue}
   if(campaign&&!guided){free.push(t);continue}
   if(guided){
-   const ring=new T.Mesh(new T.RingGeometry(.39,.46,32),new T.MeshBasicMaterial({color:0xfff9d1,transparent:true,opacity:.80}))
+   const gold=wet&&!choosingHouse
+   if(gold)gridMarks('Point du guide',availableDot,[t],0xffc539,1)
+   const ring=new T.Mesh(new T.RingGeometry(.39,.46,32),new T.MeshBasicMaterial({color:gold?0xffd351:0xfff9d1,transparent:true,opacity:gold?1:.80}))
    ring.rotation.x=-PI/2;ring.position.set(t.x,.015,t.z);grid.add(ring)
+   if(gold&&showBanks)continue
   }
   const pts=[]
   for(let i=0;i<6;i++)pts.push(new T.Vector3(t.x+1.91*cos(PI/6+i*PI/3),active?.18:-.023,t.z+1.91*sin(PI/6+i*PI/3)))
@@ -4036,8 +4048,8 @@ function guides(origin){
  }
  gridMarks('Cases futures',futureFill,later,0x166071,.06)
  gridMarks('Contours futurs',futureRim,later,0xe2ffff,.28)
- if(board.free&&!guided)banks.refresh(ghost?[...free,ghost]:free,clock,!paused&&!reducedHouse.matches,tileList,origin)
- if(!board.free||!showBanks){
+ if(wet&&!choosingHouse)banks.refresh(shoals,clock,!paused&&!reducedHouse.matches,tileList,origin)
+ if(!wet||!showBanks){
   gridMarks('Contours jouables',availableRim,free,0xf6fff9,.64)
   gridMarks('Points de pose',availableDot,free,0xfffdf1,.82)
  }else{
@@ -4255,7 +4267,7 @@ function draw(arrival=false){
  if(drop)finishPose()
  if(seasonFade)finishSeason()
  let action=queued;queued=null
- if(action&&board.free&&!paused&&!reducedHouse.matches&&!action.coast){
+ if(action&&hasShoals()&&!paused&&!reducedHouse.matches&&!action.coast){
   action.coast=rememberCoast(atCell(action),prev36,world,coastCanvas,mapUV.value)
  }
  clear(world);season=$('season').selectedIndex;
@@ -4331,7 +4343,7 @@ function ui(){
  if(campaign){
   if(onMap)return
   showScore();$('again').hidden=!lastTurn||!!ghost||paused||campaign.game.ended
-  $('shoals').hidden=!board.free||campaign.game.ended
+  $('shoals').hidden=!hasShoals()||campaign.game.ended
   $('shoals').textContent=showBanks?'Masquer les fonds immergés':'Afficher les fonds immergés'
   $('shoals').setAttribute('aria-pressed',String(showBanks))
   chapterUI.hud(ghost,shown,choosingHouse)
@@ -4727,7 +4739,7 @@ function startSeason(){
 }
 function frontAt(x,z){
  const delay=.046*x+.054*z
- return .91+(board.free?max(-.66,min(.66,delay)):delay)+.19*sin(.85*x-.78*z)+.045*cos(6*x+z)
+ return .91+(hasShoals()?max(-.66,min(.66,delay)):delay)+.19*sin(.85*x-.78*z)+.045*cos(6*x+z)
 }
 function blendSky(a,b,f) {
   sunSide.value=a.side+(b.side-a.side)*f
@@ -4863,7 +4875,7 @@ function beginPose(action,prior){
   a.piece=action.piece;delete action.piece
   scene.add(a.piece)
  }
- if(board.free&&!reducedHouse.matches){
+ if(hasShoals()&&!reducedHouse.matches){
   a.surge=raiseCoast(tile,tileList,action.coast,world,!!seasonSource)
   if(a.surge)banks.launch(clock,tile,a.surge)
  }
@@ -6182,7 +6194,7 @@ function tap(x,y){
  const same=ghost&&ghost.q===t.q&&ghost.r===t.r
  if(campaign&&same){submitCampaign();return}
  ghost=same?null:t
- if(board.free&&ghost)playSound('shoal',.13)
+ if(hasShoals()&&ghost)playSound('shoal',.13)
  refreshPreview()
 }
 let fingers=new Map(),moved=false,origin,swipe=false
@@ -6537,7 +6549,7 @@ function openIsland(id,options){
  $('voyage').hidden=true
  unlockSound();preparing=true;mode=-1;angle=.84;yaw=0
  syncCampaign(false);preparing=false;resize()
- if(!campaign.game.placements&&!board.free)storyProgress([],true)
+ if(!campaign.game.placements&&!(campaign.developer&&board.free))storyProgress([],true)
 }
 function mapView(){
  const square=monuments.find(v=>v.id==='Fontaine')
