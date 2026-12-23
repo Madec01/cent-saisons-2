@@ -2,7 +2,21 @@
 
 ## Publication des versions
 
-À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis communiquer le lien à Martin pour ses essais sur téléphone. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
+À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis prévenir Martin quand le jeu installé sur son téléphone peut être mis à jour. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
+
+## V4.9.4 · La maison vagabonde
+
+Sur Brindelune, la maison marche pendant que les habitants dorment. Ils découvrent son nouveau seuil le matin. Le conte et le Livre reprennent ce rythme. Les deux autres îles attendent la validation de Brindelune.
+
+- Le modèle Blender garde son toit courbe et ses volets bleus. Il est désormais un peu plus grand qu’un chalet. Les quatre pattes se replient au repos, les volets se ferment au crépuscule et la neige suit le toit quand la maison bondit.
+- La maison arrive du large pour rejoindre le jardin offert par le joueur. Celui-ci garde sa place. La nuit, elle cherche un terrain dégagé sur une tuile existante. Sans halte possible, elle change de coin dans le jardin. La pose des tuiles, le score, les vœux et la fin du conte restent indépendants de ses voyages.
+- Certaines nuits, un merle suit la maison avec un bouton bleu. Nila vient la saluer à l’aube. Empreintes dans la neige, frisson sous la pluie, bond et étoiles au toucher, bruitages de pas et de volets accompagnent les rencontres.
+- Autour de sa halte, la maison fait apparaître des fleurs étoilées dans la prairie, des champignons et des lucioles en forêt, des reflets sur l’eau et des poissons hors gel, des lanternes bleues au hameau, des cristaux sur les rochers, des épis et des papillons au champ et des pommes dorées au verger.
+- En partie, **Maison** suit le trajet et **Toute l’île** rend la main. Au bilan, **Voir la maison** permet aussi de **Suivre une nuit**. Le cadrage reste fixe pendant la vague saisonnière. Avec la réduction des animations, on découvre directement la nouvelle halte à l’aube.
+- La sauvegarde enregistre la halte au matin, y compris sur une île terminée. Les anciennes maisons démarrent dans leur jardin. Le mode **Développeur → Brindelune → Maison vagabonde · une nuit → Lancer l’essai** montre le voyage en 17 secondes, avec neuf poses restantes.
+- Contrôles automatisés sur les quatre saisons, les sept influences, le jardin isolé, le modèle articulé et la reprise de partie. Essais Chromium en portrait et paysage, pose, toucher, suivi, retour de l’essai, bilan, mise à jour depuis la V4.9.3 et redémarrage hors ligne. Cache de 140 fichiers, version `b6b27fa982bda1ab`. Le rendu et le confort sur téléphone physique restent à valider.
+
+[Le trajet de nuit](maison-nuit-v494.png) · [Le réveil](maison-matin-v494.png)
 
 ## V4.9.3 · Une adresse pour la maison de Nila
 

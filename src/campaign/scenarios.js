@@ -41,10 +41,10 @@ export function prepare({id,scene,turn=0,path='standard',garden='wood'}){
   if(!c.open(n))throw Error('Île indisponible.')
   const last=n===id
   const sceneHere=last?scene:'result'
-  const house=sceneHere==='house'||sceneHere==='garden'
+  const house=['house','garden','nightWalk'].includes(sceneHere)
   const route=routeFor(n,last&&!house?path:'standard',sceneHere==='garden'?garden:'wood')
   const count=c.game.queue.remaining
-  const limit=({turn,final:count-1,key:4,shutter:7,seed:18,house:18})[sceneHere]??count
+  const limit=({turn,final:count-1,key:4,shutter:7,seed:18,house:18,nightWalk:18})[sceneHere]??count
   for(let i=0;i<limit;i++){
    const [q,r]=route[i]||firstCell(c.game)
    if(!c.place(q,r))throw Error('Pose de test impossible.')
@@ -53,6 +53,7 @@ export function prepare({id,scene,turn=0,path='standard',garden='wood'}){
   }
   if(house){
    for(const o of c.waitingItems)c.collect(o.id)
+   if(sceneHere==='nightWalk'&&!c.placeHouse(2,1))throw Error('Maison indisponible.')
    if(sceneHere==='garden'&&!c.placeHouse(...(moves[holes[garden]]||[2,1])))throw Error('Jardin indisponible.')
   }
   if(c.pending&&sceneHere!=='turn')c.finish()

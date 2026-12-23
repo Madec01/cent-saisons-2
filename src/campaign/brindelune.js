@@ -6,6 +6,7 @@ export const title='La maison qui ne voulait pas dormir'
 export const pages=[
  {at:0,name:'Une maison trop tôt',text:[
   'À Brindelune, les maisons poussaient dans les arbres. On savait qu’elles étaient mûres quand la sonnette tintait toute seule. Il fallait alors tenir un grand drap sous la branche et se méfier de la cave, qui tombait toujours un peu après.',
+  'Les nuits où une maison se dégourdissait les pattes, le facteur se levait une heure plus tôt. Il fallait retrouver la fugueuse avant que le pain refroidisse dans sa boîte aux lettres.',
   'Nila, onze ans, faisait les ourlets des draps de récolte. Elle était la seule à coudre une poche à chaque coin. Pour les clés, disait-elle. En vérité, c’était pour les miettes de gâteau.',
   'Cette année-là, bien avant la récolte, un bruit de vaisselle cassée la tira du lit. Une maison aux volets bleus venait de choir dans son jardin.',
   'Elle se dressa sur quatre petites pattes en bois, secoua ses rideaux et partit au galop. Nila enfila une botte. Le temps de trouver l’autre, la maison aurait été loin.',

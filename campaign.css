@@ -712,7 +712,7 @@ button.erase{background:#fff5e9;border-color:#b558464d;color:#943e2d}
 #housePlay strong{font:21px Georgia}
 #housePlay p{font:italic 16px/1.26 Georgia;margin:5px 0 10px;text-wrap:balance}
 #housePlay div{display:flex;justify-content:center;gap:12px}
-body:has(#housePlay[open]) :is(#toolbar,footer>*,#dawn415){visibility:hidden}
+body:has(#housePlay[open]) :is(#toolbar,footer>*,#dawn415,#rover){visibility:hidden}
 #housePlay button{min-height:42px;color:#fff4d2;background:#12484b;border:1px solid #fff4d280}
 #housePlay #housePlace{background:#ffdf98;color:#173b38}
 @media (max-height:520px){
@@ -722,3 +722,13 @@ body:has(#housePlay[open]) :is(#toolbar,footer>*,#dawn415){visibility:hidden}
  #housePlay p{margin:0;font-size:14px}
  #housePlay strong{font-size:17px}
 }
+
+/* Le jardin occupe toujours une seule case. Le bouton suit sa voyageuse. */
+#rover{position:absolute;top:80px;left:12px;background:#113d3beb;color:#ffe7ad;min-height:36px;border-radius:20px;border:1px solid #fff3c580;padding:6px 12px;font-size:12px;box-shadow:0 2px 6px #16344838}
+#rover[aria-pressed=true]{color:#173b39;background:#ffedc5}
+#rover,#houseNight{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+#rover:active,#houseNight:active{transform:none;opacity:.8}
+#final #houseNight{color:#ffe7ad}
+body.trackingHouse :is(#label,#water),section:has(#taleNews:not([hidden])) #rover{visibility:hidden}
+body.trackingHouse #rover{top:9px}
+@media(max-height:520px){#rover{top:46px}section:has(#rover:not([hidden])) #water{display:none}}

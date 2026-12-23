@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.9.3
+# Cent Saisons 2 · V4.9.4
 
 **Livre I · Chapitre 1 — Prise en main**
 
@@ -64,14 +64,18 @@ Une fin et les trois objets suffisent pour lire l’épilogue. **Conte complet**
 Dès que la clé, le volet et la graine sont dans le Livre, **Poser la maison** apparaît en partie sur Brindelune. Tu peux réunir les objets sur plusieurs parties. Si le guide est actif, termine ses sept poses ou touche **Passer le guide**.
 
 1. Touche **Poser la maison** puis une case dorée pour voir la maison et le nom de son jardin.
-2. Essaie **Autre case** ou confirme avec **Poser ici**. Cette adresse est définitive pour cette partie.
+2. Essaie **Autre case** ou confirme avec **Poser ici**. Ce jardin reste le sien pendant toute la partie.
 3. Touche **Continuer**. Ta prochaine tuile t’attend. Tu gardes tes 27 poses, tes points et tes vœux.
 
-<img src="docs/maison-v493.png" width="216" alt="La maison au printemps, entre deux arbres"> <img src="docs/maison-nuit-v493.png" width="216" alt="Les fenêtres éclairées et le jardin étoilé à la nuit tombée">
+Au crépuscule, touche **Maison** pour la suivre. Quand l’île dort, la maison se lève sur ses quatre pattes. Un merle l’accompagne certaines nuits. Au matin, Nila découvre son nouveau perron. Sans clairière libre, la maison se déplace dans son jardin. Touche son toit pour lui faire semer des étoiles.
+
+<img src="docs/maison-nuit-v494.png" width="216" alt="La maison en chemin avec le merle"> <img src="docs/maison-matin-v494.png" width="216" alt="Nila retrouve la maison dans la neige au matin">
+
+Observe les six cases autour de sa nouvelle adresse. Des fleurs étoilées poussent dans la prairie, les lanternes du hameau deviennent bleues et les pommes du verger prennent une couleur d’or. Ces effets suivent la maison et laissent les tuiles intactes.
 
 Le jardin évolue au fil des poses voisines. Après la dernière tuile, tu peux encore poser la maison avant de toucher **Terminer l’île**. Si tu laisses passer cette occasion, les trois objets restent dans le Livre pour une autre partie. La maison n’intervient pas dans le choix du dénouement.
 
-Le bilan permet de **Voir la maison** et de la retrouver au fil des saisons. Les maisons déjà installées gardent leur adresse. La sauvegarde exportée inclut aussi celle d’une partie en cours.
+Au bilan, touche **Voir la maison**, puis **Suivre une nuit** pour découvrir le voyage en 17 secondes. La dernière adresse découverte à l’aube est sauvegardée, même sur une île terminée. Les maisons installées avant la V4.9.4 commencent leur voyage dans leur jardin d’origine.
 
 ## Vœux des habitants
 
@@ -106,7 +110,7 @@ Dans **Faune**, suis la baleine, le groupe de dauphins ou le voilier. Glisse sur
 Ouvre **Développeur** sur la carte ou **☰ → Mode développeur** en partie. Choisis une île, une scène, une heure et une météo. **Lancer l’essai** crée une partie temporaire. Depuis le menu de l’île, tu peux aussi **Tester une copie de ma partie**.
 
 - Pour les trois îles, choisis le nombre de poses, la dernière tuile, le survol ou le bilan. Les raccourcis rejouent les poses en suivant les règles de la campagne.
-- Sur Brindelune, **Maison à poser** ouvre une partie avec les trois objets et neuf poses restantes. **Maison déjà posée** permet de comparer les cinq jardins. Tu peux aussi retrouver chaque objet et choisir une fin du conte.
+- Sur Brindelune, **Maison à poser** ouvre une partie avec les trois objets et neuf poses restantes. **Maison déjà posée** permet de comparer les cinq jardins. **Maison vagabonde · une nuit** lance le trajet du soir au matin. Tu peux aussi retrouver chaque objet et choisir une fin du conte.
 - Pendant un essai, ouvre **DEV · Scénarios** au bilan ou le menu de l’île. **Garder cet instant** mémorise un repère de partie. **Revenir au repère** restaure le plateau, le Livre, la saison, l’heure et la météo, même après un autre essai.
 - **Quitter et retrouver ma campagne** ou un rechargement efface les essais et le repère. La campagne et les records restent sur l’appareil.
 

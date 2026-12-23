@@ -123,6 +123,15 @@ function decode(raw){
        !game.board.isEmpty(q,r)||!rebuild(1,{moves:run.moves.slice(0,at)}).game.board.canPlace(q,r))
      throw Error('Maison de Brindelune invalide')
     out[k][id].house={q,r,at}
+    const stop=run.house.rest
+    if(stop!==undefined){
+     const {q:x,r:z,day,side}=stop||{}
+     const home=x===q&&z===r
+     if(![x,z,day].every(Number.isSafeInteger)||day<1||day>1e9||
+        !home&&!['meadow','hill','forest','heath','sand','orchard'].includes(game.board.get(x,z)?.family)||
+        side!==undefined&&(!home||![1,-1].includes(side)))throw Error('Halte de la maison invalide')
+     out[k][id].house.rest=side?{q:x,r:z,day,side}:{q:x,r:z,day}
+    }
    }
    if(run.pending)out[k][id].pending=true
    for(const {id} of fusions)if(!out.discovered.includes(id))out.discovered.push(id)

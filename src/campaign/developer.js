@@ -5,7 +5,7 @@ const $=id=>document.getElementById(id)
 const scenes=[
  ['turn','Tour au choix'],['final','Dernière tuile à poser'],['flight','Survol de fin'],['result','Bilan de l’île'],
  ['key','Découverte de la clé'],['shutter','Découverte du volet'],['seed','Découverte de la graine'],
- ['house','Maison à poser'],['garden','Maison déjà posée']
+ ['house','Maison à poser'],['garden','Maison déjà posée'],['nightWalk','Maison vagabonde · une nuit']
 ]
 
 export function developer(c,{launch,location,leave}){
@@ -17,6 +17,7 @@ export function developer(c,{launch,location,leave}){
   $('devTurnRow').hidden=scene.value!=='turn'
   const garden=scene.value==='garden'
   $('devGardenRow').hidden=!garden
+  $('devHour').disabled=scene.value==='nightWalk'
   $('devEndRow').hidden=island.value!=='1'||!['flight','result','final'].includes(scene.value)
   $('devCount').textContent=turn.value+' / '+turn.max
  }

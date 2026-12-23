@@ -128,7 +128,7 @@ export function storyBook(c,{sound,icons,names,collect}){
     }
    })
    if(b.items.length===objects.length){
-    note(local&&c.run.house?'✦ La maison aux volets bleus est sur l’île. Son jardin change selon les tuiles voisines.':'✦ Pendant une partie sur Brindelune, touche « Poser la maison » pour choisir sa case. Cette pose est offerte.')
+    note(local&&c.run.house?'✦ La nuit, la maison quitte son jardin. Où Nila la retrouvera-t-elle au matin ? Touche « Maison » pour la suivre, puis sa cheminée pour la faire éternuer.':'✦ Pendant une partie sur Brindelune, touche « Poser la maison » pour choisir sa case. Cette pose est offerte.')
    }else note('✦ Réunis les trois objets pour poser la tuile légendaire pendant la partie.')
   }else{
    note('La plus grande chaîne de tuiles de même type décide de la fin. Les côtés doivent se toucher. À égalité, l’eau passe avant la forêt puis les hameaux. Sans paire, le village l’emporte.')
