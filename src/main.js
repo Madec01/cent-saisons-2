@@ -1,4 +1,4 @@
-import {shallows,shelfShader,shelfNight} from './campaign/shallows.js'
+import {shallows,shelfShader,shelfNight,raiseCoast,emergence} from './campaign/shallows.js'
 import {seasonWave} from './campaign/season-wave.js'
 import {developer} from './campaign/developer.js'
 import {skyControls} from './campaign/sky.js'
@@ -293,6 +293,7 @@ function buildLife(){
 }
 function riseAt(x,z,when){
  if(!drop||margin(x-drop.center.x,z-drop.center.z)<0)return 1
+ if(drop.surge)when=max(when,.67+.62*drop.surge.along(x,z))
  return smooth01((clock-drop.start-when)/.28)
 }
 function moveLife(dt){
@@ -406,12 +407,13 @@ function lanterns(){
  if(t.legend||t.f!==3||fires.length>=3)continue
  let x=t.x+.81,z=t.z+.49,y=t.H(x,z)
  if(y<.08||t.trunks.some(([u,v])=>hypot(x-u,z-v)<.36))continue
- for(let j=0;j<9;j++)part(live,x+.13*cos(j*.698),y+.012,z+.13*sin(j*.698),.046,.04,.04,'766758')
- for(let j of [-1,1])part(live,x,y+.035,z,.117,.028,.026,'693d20').rotation.y=j*.67
+ const hearth=new T.Group();live.add(hearth)
+ for(let j=0;j<9;j++)part(hearth,x+.13*cos(j*.698),y+.012,z+.13*sin(j*.698),.046,.04,.04,'766758')
+ for(let j of [-1,1])part(hearth,x,y+.035,z,.117,.028,.026,'693d20').rotation.y=j*.67
  let flames=[]
- for(let j=0;j<3;j++){let o=part(live,x+(j-1)*.032,y+.089,z,.047,.095,.044,j===1?'ffda65':'ff7826',stone)
+ for(let j=0;j<3;j++){let o=part(hearth,x+(j-1)*.032,y+.089,z,.047,.095,.044,j===1?'ffda65':'ff7826',stone)
  o.material.emissive.set(j===1?0xffbe38:0xfd4112);flames.push(o)}
- fires.push({flames,glow:glow(x,y+.13,z,.78,2,.81)})}
+ fires.push({hearth,flames,glow:glow(x,y+.13,z,.78,2,.81)})}
  lanternMap.needsUpdate=true
 }
 const rainGeo=new T.BufferGeometry(),snowGeo=new T.BufferGeometry(),N=1050
@@ -427,7 +429,10 @@ function atmosphere(){
  for(let [i,m] of glowMaterials.entries())m.opacity=lampPower.value*(i===0?.65:i===1?.8:1)
  turnLight()
  for(let [i,a] of fires.entries()){
- let power=(.84+.16*sin(clock*13+i))*((1-weatherNow.rain)*night.value)
+ const dry=drop?.surge?riseAt(a.glow.position.x,a.glow.position.z,1.08):1
+ a.hearth.visible=dry>.01
+ a.hearth.position.y=-.31*(1-dry)
+ let power=dry*(.84+.16*sin(clock*13+i))*((1-weatherNow.rain)*night.value)
  a.glow.scale.setScalar(.78*power)
  a.flames.forEach((f,j)=>{f.scale.y=(.095+.035*sin(11*clock+j*2))*power;f.visible=power>.02;f.rotation.z=-.22*breeze.value+.14*sin(clock*9+j)})}
  if(lampPower.value>.003)for(let [i,a] of flies.entries()){
@@ -3405,13 +3410,14 @@ const houseLight={value:new T.Vector4()}
 const travelTint={value:new T.Vector3()}
 solid.onBeforeCompile=shader=>{
  shader.uniforms.mapUV=mapUV
+ shader.uniforms.repair496=emergence.repair496
  shader.uniforms.houseLight=houseLight
  shader.uniforms.travelTint=travelTint
  Object.assign(shader.uniforms,{nightMix:night,lampMix:lamps,sunPower:direct,cloudMix:cloud,mistMix:haze,lightField:{value:lanternMap}})
  shader.uniforms.ice415=thaw;shader.uniforms.deposits=deposits;shader.uniforms.arrival=construction;shader.uniforms.streamPulse=streamPulse;shader.uniforms.seconds=grainTime;shader.uniforms.dusk=blush;shader.uniforms.warmTint=tint
  shader.uniforms.town310={value:town310};shader.uniforms.vista39=vista39;shader.uniforms.detail39=detail39;shader.uniforms.contactMap={value:shadowField};shader.uniforms.occlusion=contactPower;shader.uniforms.matter=texturePower
  shader.vertexShader='varying vec2 id39;varying float groundFace;varying vec3 world29;varying float houseSeed;uniform float seconds;varying vec3 site;\n'+shader.vertexShader.replace('#include <project_vertex>', 'site=transformed;id39=uv;\n#ifdef USE_INSTANCING\ngroundFace=0.;world29=(instanceMatrix*vec4(transformed,1.)).xyz;houseSeed=(distance(color.rgb,vec3(.930,.445,.084))<.009||distance(color.rgb,vec3(.888,.451,.125))<.009||distance(color.rgb,vec3(.847,.402,.098))<.009)?fract(sin(dot(instanceMatrix[3].xz,vec2(23.,17.)))*1983.):-1.;\n#else\ngroundFace=1.;world29=transformed;houseSeed=-1.;\n#endif\n#include <project_vertex>')
- shader.fragmentShader=cloudCode+freshWater42+'uniform vec4 houseLight;uniform vec3 travelTint;uniform float ice415;uniform vec4 deposits;varying vec2 id39;varying float groundFace;uniform sampler2D lightField;varying vec3 world29;varying float houseSeed;uniform vec3 streamPulse,arrival;uniform float dusk;uniform vec3 warmTint;uniform sampler2D contactMap;uniform sampler2D town310;uniform float matter;uniform float occlusion;uniform float seconds;varying vec3 site;\n'+shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+ shader.fragmentShader=cloudCode+freshWater42+'uniform vec3 repair496;uniform vec4 houseLight;uniform vec3 travelTint;uniform float ice415;uniform vec4 deposits;varying vec2 id39;varying float groundFace;uniform sampler2D lightField;varying vec3 world29;varying float houseSeed;uniform vec3 streamPulse,arrival;uniform float dusk;uniform vec3 warmTint;uniform sampler2D contactMap;uniform sampler2D town310;uniform float matter;uniform float occlusion;uniform float seconds;varying vec3 site;\n'+shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
  if(groundFace>.5&&id39.x<-.5){
    vec2 q=site.xz;
    float silt=id39.x< -2.5?0.:clamp(-1.-id39.x,0.,1.);
@@ -3597,6 +3603,16 @@ solid.onBeforeCompile=shader=>{
      outgoingLight=mix(outgoingLight,magic,power*(1.-.6*nightMix))+magic*power*(.35+.59*nightMix);
    }
  }
+ // Un film d’eau reste au ras de la terre le temps que l’écume se retire.
+ if(groundFace>.5&&repair496.z<1.56&&id39.x>-.5){
+   vec2 r=abs(site.xz-repair496.xy);
+   float near496=1.-smoothstep(1.72,1.98,max(r.x,r.x*.5+r.y*.866));
+   float film496=near496*(1.-smoothstep(1.04,1.56,repair496.z));
+   float fringe=1.-smoothstep(-.032,.044,site.y);
+   float gleam=texture2D(detail39,site.xz*.78+seconds*.045).g;
+   outgoingLight=mix(outgoingLight,vec3(.08,.47,.42),film496*(.12+.26*fringe)*(1.-.72*nightMix));
+   outgoingLight+=vec3(.59,.71,.67)*film496*fringe*(.29+gleam)*(1.-.75*nightMix);
+ }
  float lit=texture2D(lightField,world29.xz*mapUV.x+mapUV.yz).r;
  outgoingLight*=shade29(world29.xz,seconds);
  if(groundFace<.5&&id39.x>.8&&id39.x<1.2)outgoingLight+=diffuseColor.rgb*vec3(.102,.103,.096)*(1.-nightMix);
@@ -3703,8 +3719,8 @@ const seaCode35=(shelf=false)=>`
  water=mix(water,mix(vec3(.76,.82,.86),vec3(.18,.24,.34),nightMix),veil29(p.xz,time));
  return mix(water,vec3(.92,.99,.90),foam*(1.-nightMix*.81))+(.064-.047*nightMix)*smoothstep(.88,1.,w);
  }`
-Object.assign(sea.material.uniforms,banks.uniforms,{mapUV})
-sea.material.fragmentShader=cloudCode+`uniform vec3 repair496;uniform sampler2D banks496;uniform vec2 tide496;uniform sampler2D contactMap;uniform float time;uniform sampler2D lightField;uniform float dusk;uniform vec3 warmTint;varying vec3 p;
+Object.assign(sea.material.uniforms,banks.uniforms,emergence,{mapUV})
+sea.material.fragmentShader=cloudCode+`uniform vec3 repair496;uniform vec2 coast496[6];uniform int sides496;uniform float reach496;uniform sampler2D banks496;uniform vec2 tide496;uniform sampler2D contactMap;uniform float time;uniform sampler2D lightField;uniform float dusk;uniform vec3 warmTint;varying vec3 p;
  `+seaCode35(true)+`void main(){gl_FragColor=vec4(seaSurface35(p,time),1.);}`
 // Au premier plan, dégager la vue juste autour du perron en suivi rapproché.
 const houseSight={value:new T.Vector4()}
@@ -3958,6 +3974,7 @@ function refreshPreview(){
 const futureRim=new T.RingGeometry(1.85,1.91,6,1,PI/6).rotateX(-PI/2)
 const futureFill=new T.CircleGeometry(1.85,6,PI/6).rotateX(-PI/2)
 const availableRim=new T.RingGeometry(1.82,1.91,6,1,PI/6).rotateX(-PI/2)
+const dotShadow=new T.RingGeometry(.117,.165,16).rotateX(-PI/2)
 const availableDot=new T.CircleGeometry(.125,16).rotateX(-PI/2)
 function gridMarks(name,shape,cells,color,opacity){
  if(!cells.length)return
@@ -3968,6 +3985,7 @@ function gridMarks(name,shape,cells,color,opacity){
  cells.forEach(({x,z},i)=>batch.setMatrixAt(i,matrix.makeTranslation(x,-.018,z)))
  batch.renderOrder=1
  grid.add(batch)
+ return batch
 }
 function guides(){
  clear(grid);targets=[];grid.visible=shown;
@@ -3981,7 +3999,7 @@ function guides(){
   if(campaign&&!(choosingHouse?campaign.houseSite(q,r):campaign.allowed(q,r))){later.push(t);continue}
   if(!campaign&&!board.canPlace(q,r))continue
   const active=ghost&&ghost.q===q&&ghost.r===r
-  const opacity=active||board.free&&showBanks&&!guided?.001:guided?.63:campaign?.16:.19
+  const opacity=active||board.free&&showBanks&&!guided?0:guided?.63:campaign?.16:.19
   const face=new T.Mesh(new T.CircleGeometry(1.91,6,PI/6),new T.MeshBasicMaterial({
    transparent:true,opacity,color:guided?0xffcf54:0xffffff,side:T.DoubleSide
   }))
@@ -4001,10 +4019,19 @@ function guides(){
  }
  gridMarks('Cases futures',futureFill,later,0x166071,.06)
  gridMarks('Contours futurs',futureRim,later,0xe2ffff,.28)
- if(board.free)banks.refresh(ghost?[...free,ghost]:free,ghost,clock,!paused&&!reducedHouse.matches&&!!campaign.game.placements)
- if(!board.free||!showBanks)gridMarks('Contours jouables',availableRim,free,0xf6fff9,.64)
- else gridMarks('Liserés immergés',availableRim,free,0xc0f9f0,.055)
- gridMarks('Points de pose',availableDot,free,0xfffdf1,.82)
+ if(board.free)banks.refresh(ghost?[...free,ghost]:free,ghost,clock,!paused&&!reducedHouse.matches&&!!campaign.game.placements,tileList)
+ if(!board.free||!showBanks){
+  gridMarks('Contours jouables',availableRim,free,0xf6fff9,.64)
+  gridMarks('Points de pose',availableDot,free,0xfffdf1,.82)
+ }else{
+  // Les nouveaux points suivent le sable. Leur surface tactile reste active.
+  const born=free.filter(banks.isNew),fixed=free.filter(t=>!banks.isNew(t))
+  for(const cells of [fixed,born]){
+   const shadow=gridMarks('Ombre des points de pose',dotShadow,cells,0x125257,.37)
+   const points=gridMarks('Points de pose',availableDot,cells,0xfffdf1,.82)
+   if(cells===born){banks.reveal(shadow,.37);banks.reveal(points,.82)}
+  }
+ }
 }
 // Le ruban suit la chaîne hydrologique du jeu. Sa coordonnée longitudinale
 // mesure la distance parcourue depuis la source, y compris dans les coudes.
@@ -4530,7 +4557,6 @@ if(!navigator.vibrate)$('vibrate').parentNode.hidden=true
 
 const overlay=$('effects'),paintFX=overlay.getContext('2d')
 const streamPulse={value:new T.Vector3(0,0,0)},construction={value:new T.Vector3(0,0,4)}
-sea.material.uniforms.repair496=construction
 // Les géométries restent partagées. Seules les couleurs des facettes changent.
 const canopies=new Map()
 const bark=['583f30','654632','cabda1','6b4832','70442b'].map(rgb)
@@ -4804,6 +4830,7 @@ function beginPose(action,prior){
   a.piece=action.piece;delete action.piece
   scene.add(a.piece)
  }
+ if(board.free&&!reducedHouse.matches)a.surge=raiseCoast(tile,tileList)
  planGrowth(a,prior)
  function item(kind,position,start,life,props={}){
   a.items.push({kind,...position,start,life,...props});a.duration=max(a.duration,start+life)
@@ -4831,6 +4858,7 @@ function beginPose(action,prior){
    // Garder les fleurs sous la neige jusqu'au passage du dégel local.
    if(seasonSource?.season===3&&seasonalName.test(m.name))
     wait=max(wait,min(1.48,.46+frontAt(x,z)))
+   if(a.surge)wait=max(wait,.64+.63*a.surge.along(x,z)+.06*rnd(i,17))
    delays.push(wait)
   }
   m.frustumCulled=false;a.growing.push({m,original,delays,crop,tree,flower})
@@ -4846,14 +4874,21 @@ function beginPose(action,prior){
  }
  a.rim=new T.Mesh(geometry(verts,colors),solid);world.add(a.rim)
  for(let m of a.extras)m.visible=false
- item('dust',center,.22,.85,{color:wet?ice:season===3?'#effbff':'#f6deb1'})
- item('ring',center,.22,.75,{color:wet?ice:'#fff1c7',radius:1.75})
+ if(!a.surge){
+  item('dust',center,.22,.85,{color:wet?ice:season===3?'#effbff':'#f6deb1'})
+  item('ring',center,.22,.75,{color:wet?ice:'#fff1c7',radius:1.75})
+ }
  const timbre=[4,2,3,1,1,2,4,1,2,1,2,3][f]||1
- sound('tile_place_'+timbre,.205,wet?.29:.40);sound(wet?'season_sweep':'tile_bounce',.305,wet?.105:.16)
- if(result.total>0)item('stars',center,.26,.9,{count:7,color:gold})
+ if(a.surge){
+  sound('season_sweep',.23,.145)
+  sound('tile_place_'+timbre,.74,wet?.23:.31)
+ }else{
+  sound('tile_place_'+timbre,.205,wet?.29:.40);sound(wet?'season_sweep':'tile_bounce',.305,wet?.105:.16)
+ }
+ if(result.total>0)item('stars',center,a.surge?1.08:.26,.9,{count:7,color:gold})
  if(result.total<0)sound('point_bad',.39,.4)
  if(result.total>=3)sound('point_'+min(4,Math.ceil(result.total/3)),.43,.30)
- let delay=1.02
+ let delay=a.surge?1.32:1.02
  for(let e of result.edges){
   let other=atCell(e),p={x:(center.x+other.x)/2,z:(center.z+other.z)/2}
   label(p,signed(e.pts),e.pts<0?bad:good,delay,-4,false,.79)
@@ -4921,6 +4956,8 @@ function beginPose(action,prior){
  tickPose()
 }
 function restorePose(a){
+ a.surge?.restore()
+ emergence.repair496.value.z=4
  moveGround(a,9)
  for(let m of a.objects)m.position.y=0
  for(let {m,original} of a.growing){
@@ -4955,15 +4992,20 @@ function tickPose(){
  construction.value.set(a.center.x,a.center.z,t)
  if(t>=a.duration){finishPose();if(showEnd)finishChapter();return}
  if(t<1.98){
+  a.surge?.restore()
   moveGround(a,t)
+  if(a.surge){
+   emergence.repair496.value.set(a.center.x,a.center.z,t)
+   a.surge.lift(t)
+  }
   const fall=min(1,t/.225),u=max(0,t-.225)
   if(a.piece){
-   a.piece.sink.value=t
+   a.piece.sink.value=a.surge?1.38*t:t
    a.piece.position.y=-.19*smooth01((t-.09)/.34)
    a.piece.scale.y=1-.36*smooth01((t-.18)/.23)
    if(t>=.42)removePiece(a)
   }
-  const lift=campaign?-.48*(1-smooth01((t-.12)/.38))+.024*sin(u*13)*Math.exp(-u*6):.86*(1-fall*fall)+.088*abs(sin(u*20))*Math.exp(-u*9)
+  const lift=a.surge?0:campaign?-.48*(1-smooth01((t-.12)/.38))+.024*sin(u*13)*Math.exp(-u*6):.86*(1-fall*fall)+.088*abs(sin(u*20))*Math.exp(-u*9)
   a.rim.visible=lift>.002;a.rim.position.y=lift
   for(let m of a.objects)m.position.y=lift
   for(let {m,original,delays,crop,tree,flower} of a.growing){
@@ -4974,7 +5016,7 @@ function tickPose(){
    }
    m.instanceMatrix.needsUpdate=true
   }
-  for(let m of a.extras)m.visible=t>1.05
+  for(let m of a.extras)m.visible=t>(a.surge?1.35:1.05)
   ren.shadowMap.needsUpdate=true
  }else if(!a.settled){
   a.settled=true;a.rim.visible=false
@@ -4991,7 +5033,7 @@ function tickPose(){
   let g=smooth01((t-start)/.34)
   animal.body.scale.setScalar(animal.k*g);animal.footprint.visible=g>.55
  }
- if(!a.impact&&t>=.21){
+ if(!a.impact&&t>=(a.surge?.74:.21)){
   a.impact=true
   if($('vibrate').checked&&navigator.vibrate)navigator.vibrate(12)
  }
