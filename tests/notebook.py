@@ -60,7 +60,7 @@ with sync_playwright() as pw:
  assert not p.is_visible("#notebook")
  tap("#place")
  tap('#settle')
- assert '151 pts' in p.inner_text('#summary')
+ assert '122 pts' in p.inner_text('#summary')
  tap('#inspectIsland')
  tap('#home')
  tap('.memory')

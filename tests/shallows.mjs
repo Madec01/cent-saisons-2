@@ -5,7 +5,8 @@ import {prepare} from '../src/campaign/scenarios.js'
 const cell=({q,r})=>({q,r,x:Math.sqrt(12)*(q+r/2),z:3*r})
 const trial=prepare({scene:'free'}),board=trial.game.board,banks=shallows()
 const {banks496,waveCount496,wakes496}=banks.uniforms
-const level=(q,r)=>banks496.value.image.data[((r+32)*64+q+32)*4]
+const {width,data}=banks496.value.image
+const level=(q,r)=>data[((r+width/2)*width+q+width/2)*4]
 function update(time,origin){
  const free=board.legalCells().map(cell)
  banks.refresh(free,time,true,[...board.tiles.values()].map(cell),origin)
@@ -63,3 +64,8 @@ banks.reset()
 update(9)
 assert.equal(level(4,-1),255)
 console.log('Hauts-fonds stables, poses rapprochées, points, vagues superposées, pause et reprise OK')
+
+const far=[{q:43,r:0},{q:0,r:-43},{q:-43,r:43}].map(cell)
+banks.refresh(far,10,false,[])
+for(const {q,r} of far)assert.equal(level(q,r),255)
+assert.equal(level(-21,1),0)

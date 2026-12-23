@@ -4,8 +4,8 @@ import {key,neighbors,parse} from '../game/hex.js'
 // Le masque est la réunion des terres et de leur première couronne.
 // Une case immergée reste de la mer jusqu’à ce qu’on la relève.
 export class FreeBoard extends Board {
- constructor(){super([]);this.free=true}
- get cells(){return 28} // Une tuile initiale et 27 poses, seuils fixes.
+ constructor(cells){super([]);this.free=true;this.total=cells}
+ get cells(){return this.total} // La couronne jouable ne compte pas pour les étoiles.
  isSea(q,r){return !this.get(q,r)&&this.garden!==key(q,r)}
  extend(q,r){
   this.mask.add(key(q,r))

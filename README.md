@@ -1,10 +1,10 @@
-# Cent Saisons 2 · V4.9.6f
+# Cent Saisons 2 · V4.9.7
 
-**Essai sur téléphone · Brindelune libre**
+**Les trois îles de la campagne prennent forme au fil des poses.** Chaque nouvelle terre ouvre les hauts-fonds voisins. Touche un point pour voir le terrain en reflet dans l’eau. La côte s’étire et le sable se fond dans la nouvelle terre au passage de la vague. Les nouveaux fonds remontent sous la surface tandis que la vague poursuit sa course et s’atténue au large.
 
-Dans **Développeur**, choisir **Brindelune**, puis la scène **Île libre · Terres immergées** et **Lancer l’essai**. Un haut-fond continu entoure le hameau. Les six points blancs indiquent les premiers emplacements. Touche un point pour voir le terrain en reflet dans l’eau. Touche un autre point pour déplacer l’aperçu ou annule pour le laisser se dissiper. À la pose, le rivage conserve son relief. La côte s’étire et le sable se fond dans la nouvelle terre au passage de la vague. Les nouveaux fonds remontent sous la surface tandis que la vague poursuit sa course et s’atténue au large. Chaque pose ouvre les cases voisines au fil des 27 tuiles. La silhouette dépend entièrement du joueur.
+Les parties déjà entamées gardent leurs cases, leur score et leurs seuils, avec les nouveaux effets. Pour dessiner une nouvelle côte, commence une île ou utilise **☰ → Recommencer l’île**. Recommencer remplace la tentative en cours sur cette île. Les souvenirs, les records et le Livre restent disponibles.
 
-Dans le menu de l’île, **Masquer les fonds immergés** conserve les contours de pose. **Vue libre** masque aussi les repères. L’essai et son repère sont temporaires. Quitter le mode développeur ou recharger l’application restitue la campagne.
+Dans le menu de l’île, **Masquer les fonds immergés** conserve les contours de pose. **Vue libre** masque aussi les repères.
 
 **Livre I · Chapitre 1 — Prise en main**
 
@@ -12,21 +12,21 @@ Dans le menu de l’île, **Masquer les fonds immergés** conserve les contours 
 
 Ce premier chapitre reprend les trois premières îles de la campagne originale dans le moteur 3D de Cent Saisons 2. Il suffit de terminer une île pour ouvrir la suivante. Les étoiles indiquent la qualité du score. Les chapitres suivants restent de côté pour cette version.
 
-| Île | Cases | Tuiles à poser | Saison | Seuils des étoiles |
-| --- | ---: | ---: | ---: | --- |
-| Brindelune | 30 | 27 | 6 poses | 69 · 99 · 129 |
-| Le Gué des Roches | 36 | 31 | 7 poses | 79 · 112 · 148 |
-| Les Trois Prés | 48 | 42 | 9 poses | 120 · 173 · 221 |
+| Île | Terrains au départ | Tuiles à poser | Saison | Seuils des étoiles |
+| --- | --- | ---: | ---: | --- |
+| Brindelune | Hameau | 27 | 6 poses | 64 · 92 · 120 |
+| Le Gué des Roches | Hameau et montagne | 31 | 7 poses | 73 · 102 · 135 |
+| Les Trois Prés | Hameau et ruines | 42 | 9 poses | 110 · 158 · 202 |
 
 ## Jouer
 
 1. Choisis une île. Les sept premières poses de Brindelune sont guidées. Tu peux quitter le guide quand tu veux.
-2. Les contours fins dessinent les limites de l’île dès le départ. Les cases jouables sont claires avec un point blanc. Pendant le guide, suis la case dorée. Touche une case jouable pour voir une miniature sur bois patiné et les points. Les côtés verts indiquent les bonus et les rouges les pénalités. **Touche à nouveau la même case pour poser, sans limite de temps.** Une autre case déplace la sélection. Touche le vide pour l’annuler. Les boutons **Poser** et **Annuler** restent disponibles.
+2. Les points blancs marquent les hauts-fonds accessibles. Pendant le guide, suis le point doré. Touche une case pour voir le reflet du terrain et les points. Les côtés verts indiquent les bonus et les rouges les pénalités. **Touche à nouveau la même case pour poser, sans limite de temps.** Une autre case déplace la sélection. Touche le vide pour l’annuler. Les boutons **Poser** et **Annuler** restent disponibles.
 3. Observe la ligne de saison et les deux prochaines tuiles. Touche le score pour connaître les points du dernier tour et les seuils des étoiles.
 4. **Vue libre** masque les cases. **Vie** et **Faune** rapprochent la caméra des habitants et des animaux. Fais glisser l’île pour reprendre la main. À deux doigts, pince pour zoomer et tourne pour pivoter. Ouvre **☰ → Recentrer** pour retrouver la vue générale.
 5. Le bilan conserve ton record et le dernier paysage terminé. **Revoir mon île** réouvre ce souvenir, même si tu as entamé une nouvelle tentative.
 
-Sur Brindelune, deux cases sont occupées au départ. Tu as 27 poses et une case pour la maison légendaire. Sur les deux autres îles, deux cases restent libres.
+Sur Brindelune, la Maison vagabonde peut prendre place sur un haut-fond et ouvrir de nouveaux rivages sans consommer de tuile.
 
 La flèche en haut à gauche revient à la sélection des îles. Utilise **☰ → Aide et objectif** pour relire les règles et **☰ → Recommencer l’île** pour repartir de la première tuile. Après confirmation, seule la tentative de cette île est remplacée. Les records, les souvenirs et les découvertes restent disponibles. Les réglages de son, lumière et météo restent disponibles. Les saisons suivent les poses. Le bouton **Animer** lance les mouvements si le navigateur a demandé de les réduire.
 
@@ -152,7 +152,7 @@ L’icône du ciel, près de la saison au bilan et de l’heure en jeu, ouvre le
 
 ## Eau, nuits et téléphone
 
-Sur le bord définitif de l’île, une tuile d’eau ouvre une crique. Selon les tuiles suivantes, elle peut devenir une baie, un bras de mer, un fjord entre deux parois ou un chenal. Quand une pose relie un lac à la mer, l’eau marine progresse vers l’intérieur et reste libre en hiver. Une case jouable encore vide ne suffit pas à ouvrir un lac. Ces formes sont visuelles et conservent les règles de score de la campagne.
+Au bord de l’île, une tuile d’eau ouvre une crique. Selon les tuiles suivantes, elle peut devenir une baie, un bras de mer, un fjord entre deux parois ou un chenal. Quand une pose relie un lac à la mer, l’eau marine progresse vers l’intérieur et reste libre en hiver. Une case jouable encore vide ne suffit pas à ouvrir un lac. Ces formes sont visuelles et conservent les règles de score de la campagne.
 
 La cascade partage la palette de la rivière. Son courant accélère dans les pentes et l’écume se forme aux impacts. Les eaux intérieures se teintent selon la profondeur et la proximité du marais. Les roselières et les chenaux évoluent quand on ajoute une tuile. Les chemins et les sols foncent sous la pluie. Les petites rides apparaissent surtout à la surface de l’eau.
 

@@ -4,6 +4,23 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis prévenir Martin quand le jeu installé sur son téléphone peut être mis à jour. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.9.7 · Les trois îles prennent forme au fil des poses
+
+- **Campagne**. Chaque nouvelle partie et chaque île recommencée adoptent la forme libre. Les terres immergées dessinent les emplacements voisins. Toucher un point révèle le terrain avec un reflet coloré, un son de goutte et des arcs de bonus ou de malus. À la confirmation, la côte rejoint la nouvelle terre, l’écume se propage et les fonds voisins remontent.
+- **Départs**. Brindelune commence avec le seul hameau. Les sept premières poses conservent leur guide facultatif, avec un point doré. Le Gué des Roches conserve une montagne contre le village pour le premier vœu. Les Trois Prés gardent les ruines à côté du hameau. Les seuils suivent le nombre de terres à la fin de la file, sans compter la maison légendaire. La carte et l’introduction indiquent les poses disponibles.
+- **Sauvegardes**. Chaque tentative et chaque souvenir enregistrent leur propre forme. Une ancienne partie avec au moins une pose ou une maison conserve sa géographie, sa file et ses points. Elle bénéficie des effets de la nouvelle campagne. Commencer ou recommencer une île crée une côte libre. Les scénarios historiques du laboratoire restent disponibles pour comparer les rendus.
+- **Contrôles**. Les 19 suites Node couvrent les 100 poses, les anciennes sauvegardes, les trois fins, les objets, les vœux, les fusions, la maison et les péninsules de 31 et 42 tuiles. Les fonds couvrent désormais les coordonnées extrêmes des Trois Prés. Chromium tactile simulé a servi à vérifier le guide, les reflets, la reprise après rechargement, les rotations et le cadrage sur les trois îles. La mise à jour à l’ouverture depuis la V4.9.6f garde la partie et fonctionne hors connexion après installation. Cache de 145 fichiers, version `e02eb5b6853d2f57`.
+
+| Île | Poses | Saison | Étoiles |
+| --- | ---: | ---: | --- |
+| Brindelune | 27 | 6 | 64 · 92 · 120 |
+| Le Gué des Roches | 31 | 7 | 73 · 102 · 135 |
+| Les Trois Prés | 42 | 9 | 110 · 158 · 202 |
+
+| Point doré du guide | Après la première pose, guide passé |
+| --- | --- |
+| ![Le guide et le premier chapitre](guide-v497.png) | ![Huit points autour du hameau et de la prairie](libre-v497.png) |
+
 ## V4.9.6f · Les rives du lac
 
 - Dans **Brindelune libre**, deux galets aplatis donnaient six côtés à l’aperçu de la tuile Eau. Une surface unique dessine maintenant de petites anses. Sa couleur passe du bleu au turquoise et les bords se fondent progressivement dans le sable.

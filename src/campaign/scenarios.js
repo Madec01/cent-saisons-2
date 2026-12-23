@@ -38,7 +38,7 @@ function routeFor(id,path,garden){
 export function prepare({id,scene,turn=0,path='standard',garden='wood'}){
  if(scene==='free'){
   const c=sandbox(null,true)
-  c.open(1)
+  c.open(1);c.skip()
   return c
  }
  const c=sandbox()

@@ -1,3 +1,4 @@
+// Parcours historiques à forme fixe, conservés pour vérifier les sauvegardes antérieures.
 import {strict as assert} from 'node:assert'
 import {Campaign} from '../src/campaign/chapter.js'
 
@@ -12,7 +13,7 @@ const legacy={
  memories:{1:{moves,score:136,guide:true}}
 }
 saved=JSON.stringify(legacy)
-let c=new Campaign(storage)
+let c=new Campaign(storage,false)
 assert.ok(c.open(2))
 assert.equal(saved,JSON.stringify(legacy))
 c.import(JSON.stringify(legacy))
@@ -36,7 +37,7 @@ for(const [q,r] of moves){
    assert.ok(c.fuse('observatory',0,0))
    assert.equal(c.fuse('observatory',0,0),false)
    assert.equal(c.game.placements,10)
-   c=new Campaign(storage)
+   c=new Campaign(storage,false)
    assert.ok(c.open(1))
    assert.equal(c.game.board.get(0,0).discovery,'observatory')
    break
@@ -62,7 +63,7 @@ assert.ok(c.open(1,{restart:true}))
 assert.deepEqual(c.data.discovered,collection)
 assert.ok(c.place(1,0))
 const exported=c.export()
-c=new Campaign({getItem(){},setItem:storage.setItem})
+c=new Campaign({getItem(){},setItem:storage.setItem},false)
 c.import(exported)
 assert.ok(c.open(1,{memory:true}))
 assert.equal(c.game.score,151)
@@ -95,7 +96,7 @@ assert.equal(c.pending,true)
 assert.equal(c.limit,2)
 assert.equal(c.data.plays[2],undefined)
 const pending=saved,seeds=c.data.seeds
-c=new Campaign(storage)
+c=new Campaign(storage,false)
 assert.ok(c.open(2))
 assert.equal(c.pending,true)
 assert.ok(c.fuse('cider',0,0))
@@ -103,7 +104,7 @@ assert.equal(c.game.result.score,154)
 assert.equal(c.game.result.stats.fusions,1)
 assert.equal(c.fuse('cider',0,0),false)
 assert.equal(c.data.seeds,seeds)
-c=new Campaign(storage)
+c=new Campaign(storage,false)
 assert.ok(c.open(2))
 assert.ok(c.pending)
 assert.ok(c.finish())
