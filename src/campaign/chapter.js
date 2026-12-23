@@ -217,6 +217,15 @@ export class Campaign {
   if(this.blocked)return
   try{this.storage.setItem(SAVE_KEY,this.export());this.failed=false}catch{this.failed=true}
  }
+ resetCampaign(){
+  // Ne modifier l’état en mémoire qu’après l’écriture. Les préférences ont leurs propres clés.
+  const data=blank()
+  this.storage.setItem(SAVE_KEY,JSON.stringify(data))
+  this.data=data
+  this.blocked=this.failed=this.memory=false
+  this.id=this.run=this.game=undefined
+  this.turns=[]
+ }
  export(){return JSON.stringify(this.data)}
  import(raw){
   const data=decode(raw)

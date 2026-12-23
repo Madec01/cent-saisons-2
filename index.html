@@ -40,7 +40,7 @@
  <div id="archipelago"></div>
  <button id="mapBook" hidden><span>✦ Livre de Brindelune</span><span id="mapProgress"></span></button>
  <div class="utility"><button id="backup">Sauvegardes</button><button id="preferences">Son et image</button><button id="installGame">Installer</button></div>
- <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.8.1</small></div>
+ <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.8.2</small></div>
  <div id="updateStatus" role="status"></div>
  <span id="welcome" role="status">Préparation des îles…</span>
  </div>
@@ -62,6 +62,10 @@
   <button id="rotate">↻ Pivoter</button><button id="fit">⌖ Recentrer</button>
   <button id="sites">Bâtiments</button><button id="lighting">Son et image</button>
   <button id="howTo">Aide et objectif</button><button class="primary">Fermer</button>
+ </div>
+ <div class="restartTools">
+  <button id="restartIsland" aria-haspopup="dialog">Recommencer l’île</button>
+  <button id="resetFromMenu" class="erase" aria-haspopup="dialog">Réinitialiser le jeu</button>
  </div>
 </dialog>
 <dialog id="residents" aria-label="Vœux des habitants">
@@ -139,12 +143,25 @@
  <div id="taleBody"></div>
 </dialog>
 <dialog id="saves">
- <div class="kicker">Cent Saisons · V4.8.1</div><h2>Sauvegardes</h2>
+ <div class="kicker">Cent Saisons · V4.8.2</div><h2>Sauvegardes</h2>
  <p>Chaque pose est sauvegardée dans ce navigateur. La progression reste propre à cet appareil et à cette adresse web.</p>
  <p>Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil. L’import remplace la progression de la campagne après confirmation.</p>
  <input id="loadfile" type="file" accept=".json,application/json" hidden>
  <div class="actions"><button id="readfile">Importer</button><button class="primary" id="writefile">Exporter</button></div>
- <p id="saveResult" role="status"></p><form method="dialog"><button>Fermer</button></form>
+ <p id="saveResult" role="status"></p>
+ <form method="dialog" class="actions"><button type="button" class="erase" id="resetGame" aria-haspopup="dialog">Réinitialiser le jeu</button><button>Fermer</button></form>
+</dialog>
+<dialog id="confirmReset" aria-labelledby="resetTitle" aria-describedby="resetDetail resetKeep">
+ <div class="kicker" id="resetScope"></div>
+ <h2 id="resetTitle"></h2>
+ <p id="resetDetail"></p>
+ <p id="resetKeep"></p>
+ <button id="exportBeforeReset">Exporter ma progression</button>
+ <p id="resetError" role="alert" hidden></p>
+ <div class="actions">
+  <button id="cancelReset" autofocus>Annuler</button>
+  <button id="applyReset"></button>
+ </div>
 </dialog>
 <dialog id=journal33><h2>La vie de l’île</h2><p>Choisis un sujet à suivre. Glisse sur le paysage pour reprendre la main, ou touche ☰ puis ⌖ pour voir toute l’île.</p><div id=metiers38><button id=activity38>Activités</button><button id=land38>Décors et vues</button></div><p id=rest38 hidden></p><div id=discover33></div><form method=dialog><button>Fermer</button></form></dialog><dialog id=account><h2>Les points de l’île</h2><div id=balance></div><form method=dialog><button>Retour au plateau</button></form></dialog><dialog id=book><h2>Carnet de terrain</h2><p>« Suivre » accompagne les visiteurs du large. Glisse pour reprendre la main. « Voir » cadre un animal de l’île. Utilise ☰ puis ⌖ pour retrouver l’île entière.</p><div id=list></div><p>En hiver, les lacs et les rivières gèlent. Les animaux apparaissent selon les habitats créés.</p><form method=dialog><button>Fermer</button></form></dialog><dialog id=settings><h2>Lumière, matières et son</h2><p>Le soleil suit les saisons. La vitesse du cycle ne change ni les poses ni le rythme des habitants.</p><button type=button id=dark>Voir la nuit</button> <select id=weather aria-label="Météo"><option value=clear>Dégagé</option><option value=auto>Selon la saison</option><option value=clouds>Nuages</option><option value=rain>Pluie</option><option value=storm>Orage</option><option value=snow>Neige</option><option value=fog>Brume</option></select><label>Heure solaire<output id="hourText"></output><input type=range id=hour min=0 max=23.983333333333334 step=0.016666666666666666 value=8></label><label><input id=cycle checked type=checkbox style="display:inline;width:auto"> Défilement du jour</label>
 <label>Cycle jour et nuit<select id="dayLength">

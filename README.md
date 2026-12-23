@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.8.1
+# Cent Saisons 2 · V4.8.2
 
 **Livre I · Chapitre 1 — Prise en main**
 
@@ -22,7 +22,7 @@ Ce premier chapitre reprend les trois premières îles de la campagne originale 
 
 La file laisse une case vide sur Brindelune et deux sur chacune des autres îles. Tu choisis leur emplacement au fil des poses.
 
-La flèche en haut à gauche revient à la sélection des îles. Le menu **☰ → Aide et objectif** permet de relire l’objectif et de recommencer l’île en cours. Les réglages de son, lumière et météo restent disponibles. Les saisons suivent les poses. Le bouton **Animer** lance les mouvements si le navigateur a demandé de les réduire.
+La flèche en haut à gauche revient à la sélection des îles. Utilise **☰ → Aide et objectif** pour relire les règles et **☰ → Recommencer l’île** pour repartir de la première tuile. Après confirmation, seule la tentative de cette île est remplacée. Les records, les souvenirs et les découvertes restent disponibles. Les réglages de son, lumière et météo restent disponibles. Les saisons suivent les poses. Le bouton **Animer** lance les mouvements si le navigateur a demandé de les réduire.
 
 Les chemins de terre relient les bourgs sur les terres praticables et empruntent les ponts existants. Ils évoluent avec les poses. Le tracé visuel ne change pas les règles de points. Lors du changement de saison, la dernière tuile et les rives remodelées changent de couleur avec le reste de l’île.
 
@@ -129,6 +129,10 @@ Chaque pose confirmée est enregistrée dans le stockage local du navigateur sou
 
 Utilise **Sauvegardes → Exporter** avant de changer d’appareil, de navigateur ou d’adresse du jeu. Depuis la nouvelle adresse, choisis **Sauvegardes → Importer** et sélectionne le fichier JSON. L’import validé remplace la progression de la campagne sur cet appareil. Il n’y a pas de synchronisation en ligne.
 
+### Repartir de zéro
+
+Choisis **☰ → Réinitialiser le jeu** en partie ou **Sauvegardes → Réinitialiser le jeu** depuis la carte. Tu peux exporter ta progression avant de confirmer avec **Tout effacer**. La campagne de cet appareil repart de Brindelune avec son guide. Les parties, les records, les étoiles, les souvenirs, les lectures et les collections sont effacés. Les réglages, les fichiers hors connexion et les sauvegardes déjà exportées sont conservés.
+
 ## Lancer depuis le dépôt
 
 Il faut un navigateur compatible WebGL 2 et un serveur statique. Depuis la racine du dépôt, lance par exemple la commande suivante avec Python 3.
@@ -175,6 +179,7 @@ Le contrôle de progression utilise Node.js 24. Les tests de navigateur utilisen
 node tests/progression.mjs
 node tests/brindelune.mjs
 python3 tests/brindelune.py
+python3 tests/reset.py
 node tests/fusions.mjs
 node tests/residents.mjs
 node tests/sound.mjs

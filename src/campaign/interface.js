@@ -57,7 +57,7 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sou
  $('skip').onclick=skip
  $('preferences').onclick=()=>$('settings').showModal()
  $('backup').onclick=()=>{$('saveResult').textContent=c.failed||c.blocked?warn:'Progression enregistrée sur cet appareil.';$('saves').showModal()}
- $('writefile').onclick=()=>{
+ $('writefile').onclick=$('exportBeforeReset').onclick=()=>{
   const a=document.createElement('a')
   a.href=URL.createObjectURL(new Blob([c.export()],{type:'application/json'}))
   a.download='Cent-Saisons-campagne.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
@@ -73,11 +73,42 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sou
   }catch{$('saveResult').textContent='Import impossible. La progression actuelle est conservée.'}
  }
  $('back').onclick=()=>$('guide').close()
- $('reset').onclick=()=>{
-  if(confirm('Recommencer cette île ? Les poses en cours seront perdues. Les records sont conservés.')){
-   $('guide').close();open(c.id,{restart:true})
+ const confirmation=$('confirmReset')
+ $('cancelReset').onclick=()=>confirmation.close()
+ function askReset(all){
+  const island=c.id,poses=c.data.runs[island]?.moves.length||0
+  $('resetScope').textContent=all?'Toute la campagne · Cet appareil':label(island)+' · '+c.story.name
+  $('resetTitle').textContent=all?'Réinitialiser le jeu ?':'Recommencer l’île ?'
+  $('resetDetail').textContent=all
+   ?'Tu repartiras de Brindelune. Tu perdras toutes tes parties, tes records, tes étoiles, tes souvenirs et tes collections sur cet appareil. Les autres îles seront à débloquer de nouveau.'
+   :poses?'Tu perdras ta partie en cours sur cette île ('+poses+(poses===1?' pose).':' poses).'):'Tu repartiras de la première tuile de cette île.'
+  $('resetKeep').textContent=all
+   ?'Tes réglages et le jeu hors connexion resteront disponibles. Seule une sauvegarde exportée permettra de retrouver ta progression.'
+   :'Tu garderas tes autres parties, tes records, tes souvenirs et toutes tes découvertes.'
+  $('exportBeforeReset').hidden=!all
+  $('applyReset').textContent=all?'Tout effacer':'Recommencer'
+  $('applyReset').classList.toggle('danger',all)
+  $('resetError').hidden=true
+  $('applyReset').onclick=()=>{
+   if(all){
+    try{c.resetCampaign()}catch{
+     $('resetError').textContent='Impossible de réinitialiser la sauvegarde. Ta progression est conservée.'
+     $('resetError').hidden=false
+     return
+    }
+   }
+   confirmation.close()
+   for(const id of ['saves','guide','islandMenu'])if($(id).open)$(id).close()
+   if(all){
+    home()
+    $('welcome').textContent='Jeu réinitialisé. Brindelune t’attend.'
+   }else open(island,{restart:true})
   }
+  confirmation.showModal()
+  confirmation.scrollTop=0
  }
+ $('reset').onclick=$('restartIsland').onclick=()=>askReset(false)
+ $('resetGame').onclick=$('resetFromMenu').onclick=()=>askReset(true)
  $('inspectIsland').onclick=()=>$('final').close()
  $('next').onclick=()=>{
   $('final').close();home()

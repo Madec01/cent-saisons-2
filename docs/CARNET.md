@@ -4,6 +4,13 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis communiquer le lien à Martin pour ses essais sur téléphone. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.8.2 · Recommencer une île ou toute la campagne
+
+- **Recommencer l’île** est accessible directement dans le menu ☰. La confirmation indique le nom de l’île et le nombre de poses de la tentative à remplacer. Les autres parties, les records, les souvenirs et les découvertes du Livre et du carnet sont conservés.
+- **Réinitialiser le jeu** est disponible dans ce même menu et dans **Sauvegardes** sur la carte. La fenêtre propose d’exporter la campagne avant de confirmer avec **Tout effacer**. La remise à zéro concerne uniquement la progression locale de la campagne. Les réglages et le cache hors connexion restent intacts. En cas d’échec d’écriture, le jeu conserve aussi la partie en mémoire.
+- **Annuler** reçoit le focus par défaut. Les essais utilisent un profil temporaire. `node tests/progression.mjs` vérifie la remise à zéro, la restauration et le refus d’écriture. `python3 tests/reset.py` vérifie les deux confirmations, l’annulation, le maintien d’une deuxième partie, l’export puis l’import après effacement, la conservation du volume et le retour du guide. Contrôles complémentaires avec `tests/run.py campaign` et `tests/update.py` depuis la V4.8.1.
+- Cache hors connexion `ff3409d023f2c55a`, 130 fichiers. La suite prévue reste la tuile légendaire de Brindelune.
+
 ## V4.8.1 · Les secrets de Brindelune
 
 Martin souhaite laisser le joueur choisir quand lire et faire de la découverte d’un objet un moment reconnaissable à l’œil et à l’oreille. Cette version concerne le conte de la première île. Les scores et les conditions des trois fins restent identiques.
