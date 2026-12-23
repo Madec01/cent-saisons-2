@@ -4,6 +4,30 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis communiquer le lien à Martin pour ses essais sur téléphone. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.7 · Les airs de l’île
+
+La sélection validée par Martin réunit les quatre musiques du premier jeu, les douze maquettes originales prolongées avec Sound et deux extraits CC0, P4 et A4. E4 et H4 restent écartées. Le printemps et l’automne ont cinq titres chacun, l’été et l’hiver quatre. Le répertoire dure 37 min 23 s hors respirations.
+
+- Les douze pièces originales durent de 2 min 04 à 2 min 11. Raccords adoucis, fins en fondu et réverbération courte sur les prises les plus sèches. Les nouvelles pistes mesurent environ −19,5 LUFS. Les quatre anciennes baissent de 3 dB à la lecture. Les réglages de volume, le recul et les ambiances de la V4.6.5 sont conservés.
+- Chaque saison a sa propre réserve de titres. La rotation reprend sur cet appareil après fermeture du jeu. Elle évite aussi de répéter le dernier titre en début de cycle. Seules les pistes démarrées sont comptées. Un fichier inaccessible laisse la place au suivant.
+- La fin naturelle laisse 15 à 35 secondes aux sons du paysage. Un changement de saison en cours de morceau ou le bouton **Suivant** déclenche un fondu de 5 à 8 secondes. Le survol de fin de partie ne relance pas quatre morceaux en 23 secondes. La carte conserve la dernière saison jouée.
+- **Son et image** affiche le titre, la saison et **Suivant** sous le curseur de musique. Le bouton permet aussi d’écourter un silence. La lecture se suspend quand on quitte l’application ou quand on coupe le volume. Elle reprend au même endroit à la réouverture de la fenêtre.
+- Deux pistes musicales simultanées au maximum pendant un fondu, décodées à 32 kHz. Cache hors connexion `b898e43db60eb6ba`, 119 fichiers et environ 50 Mo au total, dont 26 Mo de nouvelles musiques. Les crédits et les sources sont dans [CREDITS.md](../CREDITS.md).
+
+### Contrôles effectués
+
+- Lecture et mesure des fichiers, contrôle des raccords et des fins. `node tests/music.mjs` couvre les 18 titres, 48 rotations avec redémarrages, le fondu, les changements rapides, le silence, la veille, une piste absente et l’annulation du chargement. `python3 tests/music.py` vérifie la lecture sur écran tactile simulé, le passage au titre suivant, la reprise et le délai réel après une fin de lecture provoquée.
+- `node tests/sound.mjs`, `python3 tests/sound.py` et `python3 tests/run.py ambiance campaign paysage vie` vérifient les ambiances, le zoom et les trois îles.
+- `python3 tests/mobile.py` vérifie le démarrage hors connexion, la lecture d’une musique, la pose, le retour au menu et la reprise. `python3 tests/update.py` avec une copie de la V4.6.5 vérifie le téléchargement des seuls fichiers audio modifiés, la conservation de la sauvegarde et le rejet d’une mise à jour incomplète. Il reste à apprécier le mixage sur les haut-parleurs du téléphone de Martin.
+
+### Prochaine étape convenue · Brindelune seulement
+
+Prototyper le premier conte avant toute généralisation. La petite maison aux volets bleus cherche à rejoindre les étoiles. Nila la suit. Dévoiler l’histoire en fragments au fil des poses et des découvertes. Proposer plusieurs dénouements selon la disposition du paysage, car la file de tuiles est déterministe. Donner des indices pour essayer d’autres configurations.
+
+Modéliser dans Blender la clé qui éternue, le petit volet bleu et la graine d’étoile. Les objets apparaîtront sous conditions sur l’île. Conserver les découvertes entre les parties dans l’inventaire et permettre d’y revoir les objets et de relire les histoires. Distinguer visiblement les fragments trouvés, les variantes débloquées et l’achèvement complet du conte, sans révéler les fins manquantes.
+
+Garder en réserve Les Brisants d’Argor (épopée) et Les Grandes Mitaines (comédie tendre). Chaque île aura son propre ressort narratif. Cette version musicale laisse les îles, leurs textes et leurs règles inchangés.
+
 ## V4.6.5 · De l’île au biome
 
 Martin entendait encore le dernier biome longtemps après avoir dézoomé. En gros plan, les bruitages couvraient le reste du jeu.

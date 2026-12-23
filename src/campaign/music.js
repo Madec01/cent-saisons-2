@@ -1,0 +1,171 @@
+// Les identifiants sont aussi les noms de fichier dans audio/soundtrack.
+export const albums=[
+ {P1:'Le jardin s’éveille',P2:'Les pousses vagabondes',P3:'Gouttes sur la mousse',P4:'Peaceful Theme',spring:'Morning'},
+ {E1:'À l’ombre du figuier',E2:'La barque bleue',E3:'Le bal des lucioles',summer:'Kalimba Relaxation Music'},
+ {A1:'La dernière feuille',A2:'Le chemin des pommes',A3:'La lampe au grenier',A4:'Sunset Plains',autumn:'Evening'},
+ {H1:'Pas dans la neige',H2:'Sous la glace',H3:'La veillée',winter:'Gymnopédie n° 1'}
+]
+
+// On ne retire un titre de la réserve qu’au démarrage réel de la lecture.
+export function rotation(saved,save,random=Math.random){
+ const bags=albums.map((album,i)=>{
+  const old=saved?.[i],ids=Object.keys(album)
+  if(!ids.includes(old?.last)||!Array.isArray(old.left)||old.left.includes(old.last)||
+   new Set(old.left).size!==old.left.length||old.left.some(id=>!ids.includes(id)))return {last:null,left:[]}
+  return {last:old.last,left:[...old.left]}
+ })
+ function pick(i,unavailable){
+  const bag=bags[i],ids=Object.keys(albums[i])
+  if(!bag.left.length)bag.left=ids
+  let choices=bag.left.filter(id=>!unavailable.has(id))
+  if(!choices.length)choices=ids.filter(id=>!unavailable.has(id)&&id!==bag.last)
+  if(choices.length>1)choices=choices.filter(id=>id!==bag.last)
+  return choices[Math.floor(random()*choices.length)]
+ }
+ function played(i,id){
+  const bag=bags[i]
+  bag.last=id
+  bag.left=bag.left.filter(key=>key!==id)
+  save(bags)
+ }
+ return {pick,played}
+}
+
+// Les rampes suivent le temps audio, même si le rendu est en pause.
+// Un seul décodeur, sans conserver les pistes de toutes les saisons en RAM.
+export function seasonalMusic(ctx,output,{url,order,display,random=Math.random}){
+ const bus=ctx.createGain(),failed=new Set()
+ bus.gain.value=0
+ bus.connect(output)
+ let target=-1,decoder,current,outgoing,pending,season=0,volume=-1,hidden=false
+ let wake,restUntil=0,fadeUntil=0,pausedAt=0,skip=false
+ const now=()=>ctx.currentTime
+ const enabled=()=>!hidden&&volume>0
+ function label(){
+  display(!volume?'Musique coupée':restUntil?'Pause musicale':current?albums[current.season][current.id]:
+   failed.size&&!pending?'Reprise dans un instant…':'Chargement…',current?.season??season,!!volume&&!pending&&!outgoing)
+ }
+ function release(track){
+  if(!track?.node)return
+  track.node.onended=null
+  track.node.stop()
+  track.node.disconnect()
+  track.gain.disconnect()
+  track.node=null
+ }
+ function play(track,duration){
+  const node=ctx.createBufferSource(),gain=ctx.createGain(),t=now()
+  node.buffer=track.buffer
+  // Les quatre enregistrements historiques sont environ 3 dB plus forts.
+  const level=track.id.length===2?1:.71
+  gain.gain.setValueAtTime(0,t)
+  gain.gain.linearRampToValueAtTime(level,t+duration)
+  node.connect(gain);gain.connect(bus)
+  Object.assign(track,{node,gain,started:t})
+  node.onended=()=>{
+   if(track!==current)return
+   release(track)
+   current=null
+   restUntil=now()+15+20*random()
+   label();tick()
+  }
+  node.start(t,track.offset)
+ }
+ function switchTo(track){
+  const t=now(),duration=5+3*random()
+  if(current){
+   outgoing=current
+   const gain=current.gain.gain,value=gain.value
+   gain.cancelScheduledValues(t)
+   gain.setValueAtTime(value,t)
+   gain.linearRampToValueAtTime(0,t+duration)
+   fadeUntil=t+duration
+  }
+  current=track
+  play(track,outgoing?duration:1.6)
+  order.played(track.season,track.id)
+  skip=false
+  label()
+ }
+ async function load(job){
+  try{
+   const r=await fetch(url(job.id),{signal:job.controller.signal})
+   if(!r.ok)throw Error(r.status)
+   const bytes=await r.arrayBuffer()
+   if(job.cancelled)return
+   decoder??=new OfflineAudioContext(2,1,32000)
+   const buffer=await decoder.decodeAudioData(bytes)
+   if(!job.cancelled&&enabled()&&season===job.season)switchTo({id:job.id,season,buffer,offset:0})
+  }catch{
+   if(!job.cancelled){
+    failed.add(job.id)
+    console.warn('Musique indisponible',job.id)
+   }
+  }finally{
+   pending=null
+   label();tick()
+  }
+ }
+ function cancel(){
+  if(!pending)return
+  pending.cancelled=true
+  pending.controller.abort()
+ }
+ function tick(){
+  clearTimeout(wake)
+  if(!enabled())return
+  const t=now()
+  if(outgoing&&t>=fadeUntil){
+   release(outgoing);outgoing=null;label()
+  }
+  if(restUntil&&t>=restUntil){restUntil=0;failed.clear();label()}
+  if(pending&&pending.season!==season)cancel()
+  if(!pending&&!outgoing&&!restUntil&&(!current||current.season!==season||skip)){
+   const id=order.pick(season,failed)
+   if(id){
+    pending={id,season,controller:new AbortController()}
+    load(pending)
+   }else{
+    failed.clear()
+    restUntil=t+12
+   }
+   label()
+  }
+  if(outgoing||restUntil){
+   const next=outgoing?fadeUntil:restUntil
+   wake=setTimeout(tick,Math.max(50,(next-now())*1000))
+  }
+ }
+ function update(nextSeason,level,away=false){
+  if(nextSeason===season&&level===volume&&away===hidden)return
+  const was=enabled(),t=now(),changed=nextSeason!==season
+  season=nextSeason;hidden=away
+  if(Math.abs(target-level)>.0005||!level||!target){
+   target=level
+   bus.gain.setTargetAtTime(level,t,.29)
+  }
+  volume=level
+  if(was===enabled()&&!changed)return
+  if(was&&!enabled()){
+   pausedAt=t
+   cancel()
+   release(outgoing);outgoing=null
+   if(current){
+    current.offset+=t-current.started
+    release(current)
+    if(current.offset>=current.buffer.duration)current=null
+   }
+  }else if(!was&&enabled()){
+   if(restUntil)restUntil+=t-pausedAt
+   if(current)play(current,.65)
+  }
+  label();tick()
+ }
+ function next(){
+  if(!enabled()||pending||outgoing)return
+  restUntil=0
+  skip=true
+  tick()
+ }
+ return {update,next}
+}

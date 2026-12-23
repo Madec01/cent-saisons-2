@@ -21,7 +21,7 @@ with sync_playwright() as p:
  t.on('pageerror',lambda e: errors.append(str(e)))
  t.on('console',lambda m:errors.append(m.text[:550]) if m.type=='error' else None)
  t.set_default_timeout(120000)
- t.add_init_script('''window.els=[];const create=AudioContext.prototype.createMediaElementSource;AudioContext.prototype.createMediaElementSource=function(el){els.push(el);return create.call(this,el)}
+ t.add_init_script('''window.tracks=[];const start=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(...args){if(this.buffer?.duration>75)tracks.push(this.buffer.duration);return start.apply(this,args)}
  window.requestAnimationFrame=fn=>{window.frame=fn;return 1}
  window.e=id=>document.getElementById(id)''')
  Path("captures").mkdir(exist_ok=True)
@@ -114,7 +114,8 @@ with sync_playwright() as p:
  checkSize('pose')
  assert '26 tuiles' in t.inner_text('#reserve')
  t.wait_for_timeout(900)
- print('pistes',t.evaluate('els.map(el=>[el.currentTime,el.duration,el.error?.message])'))
+ t.wait_for_function('tracks.length>0',polling=100)
+ print('Musique hors ligne',t.inner_text('#trackTitle'),t.evaluate('tracks'))
  for w,h in [(1280,790),(360,740),(812,393),(393,852)]:
   t.set_viewport_size({'width':w,'height':h})
   t.evaluate("window.dispatchEvent(new Event('resize'))")
