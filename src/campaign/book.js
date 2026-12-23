@@ -3,47 +3,53 @@ import {illustration} from './relic-view.js'
 const $=id=>document.getElementById(id)
 const num=i=>String(i+1).padStart(2,'0')
 const progress=b=>complete(b)?'Conte complet ✓':b.count+'/5 chapitres · '+b.items.length+'/3 objets · '+b.ends.length+'/3 fins'
-const labels=['Au départ','7 poses','12 poses','18 poses','24 poses']
-export function storyBook(c){
+const labels=pages.map(p=>p.at?p.at+' poses':'Au départ')
+const clues=pages.slice(0,3).map(p=>p.text.at(-1).split('**')[1])
+const layouts=[[2,2],[1,10],[0,4,4]]
+const roman=['I','II','III','IV','V']
+export function storyBook(c,{sound,icons,names,collect}){
  const dialog=$('tale'),content=$('taleBody'),button=$('storyButton'),news=$('taleNews')
  const art=new Map()
  let timer,tab=0,local=false,detail=false
+ const limit=()=>local?c.tale.count:c.data.book.count
+ const unread=count=>pages.some((p,i)=>i<count&&!c.data.book.read.includes(i))
  function clear(){clearTimeout(timer);news.hidden=true}
- function announce(){
+ function announce(found=[],first=false){
   clear()
-  if(c.id!==1)return
+  if(c.id!==1||c.game.ended||document.querySelector('dialog[open]'))return
   const i=pages.findIndex(p=>p.at===c.game.placements)
-  const found=c.tale.items.filter(o=>!prior.includes(o.id))
-  prior=c.tale.items.map(o=>o.id)
-  if(i<0&&!found.length)return
-  const loot=found.map(o=>objects.find(obj=>obj.id===o.id))
-  news.textContent=i>=0?'Chapitre '+(i+1)+' · '+pages[i].name:''
-  for(const item of loot){
-   const line=document.createElement('span')
-   line.textContent='✦ '+item.name
-   news.append(line)
+  const fresh=i>=0&&!c.data.book.read.includes(i)
+  if(!fresh&&!found.length)return
+  news.classList.toggle('introPage',first)
+  // Réinitialiser le parchemin même entre deux poses rapprochées.
+  void news.offsetWidth
+  news.innerHTML=fresh?'<small>Une nouvelle page s’est écrite…</small><span>'+roman[i]+' · '+pages[i].name+'  ›</span>':'<small>Un éclat dans le paysage…</small>'
+  if(found.length)news.insertAdjacentHTML('beforeend','<span>✦ '+(fresh?'Un objet scintille sur l’île':'Toucher pour ramasser')+'</span>')
+  news.onclick=()=>{
+   if(fresh)open(true,pages[i])
+   else{clear();collect(found[0].id)}
   }
-  news.onclick=()=>open(true,i>=0?pages[i]:loot[0])
-  news.hidden=false;timer=setTimeout(clear,6500)
+  news.hidden=false
+  if(fresh)sound('page',found.length ? .62 : 0)
+  timer=setTimeout(clear,first?5100:4200)
  }
- let prior=[]
- function reset(){clear();prior=c.tale?.items.map(o=>o.id)||[]}
  function hud(){
   button.hidden=c.id!==1
   if(button.hidden)return
-  const state=c.tale
-  $('storyCount').textContent=state.count+'/5'
-  button.setAttribute('aria-label','Livre de Brindelune · '+progress(c.data.book))
+  const count=c.tale.count,pending=unread(count)
+  $('storyCount').textContent=count+'/5'
+  button.classList.toggle('hasPage',pending)
+  button.setAttribute('aria-label','Livre de Brindelune · '+count+' chapitres'+(pending?' · Nouvelle page':''))
  }
  function cards(){
   $('mapBook').hidden=!c.data.book.count
+  $('mapBook').classList.toggle('hasPage',unread(c.data.book.count))
   $('mapProgress').textContent=progress(c.data.book)
  }
  function end(){
   $('readEnding').hidden=c.id!==1
   if(c.id!==1)return
-  const e=c.tale.ending
-  $('memory').textContent=e.name+' · '+e.text[0]+(hasSecret(c.data.book)?' ✦ Un épilogue t’attend après la fin.':'')
+  $('memory').textContent='Une fin t’attend dans le Livre.'+(hasSecret(c.data.book)?' ✦ Épilogue disponible.':'')
   $('readEnding').textContent='Lire la fin · '+c.data.book.ends.length+'/3'
  }
  function open(active,entry=null){
@@ -55,12 +61,14 @@ export function storyBook(c){
  }
  function top(){
   dialog.scrollTop=0
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+   content.animate([{opacity:.42,transform:'perspective(950px) rotateY(-12deg)'},{opacity:1,transform:'none'}],{duration:330,easing:'ease-out'})
   $('taleClose').focus({preventScroll:true})
  }
  function list(){
   detail=false
   const b=c.data.book,run=local?c.tale:null
-  const categories=['Chapitres','Inventaire','Fins'],counts=[b.count,b.items.length,b.ends.length]
+  const categories=['Chapitres','Inventaire','Fins'],counts=[limit(),b.items.length,b.ends.length]
   content.innerHTML='<div class="taleCover"><div><div class="folio">Brindelune</div><h2>'+title+'</h2></div></div>'+
    '<div class="taleTabs">'+categories.map((s,i)=>'<button aria-pressed="'+(i===tab)+'">'+s+'<b>'+counts[i]+' / '+(i===0?5:3)+'</b></button>').join('')+'</div>'
   if(!art.has('house'))art.set('house',illustration('house'))
@@ -79,21 +87,39 @@ export function storyBook(c){
    }else el.firstChild.textContent=icon
    if(unlocked)el.onclick=()=>read(entry)
    content.append(el)
+   return el
   }
-  if(complete(b))note('✦ Conte complet · Toutes les pages, les trois fins et le secret sont à toi.')
+  if(complete(b)&&limit()===pages.length)note('✦ Conte complet · Toutes les pages, les trois fins et le secret sont à toi.')
   if(tab===0){
-   if(run)note((c.memory?'Souvenir':'Cette partie')+' · '+c.game.placements+' / 27 poses. Les chapitres restent lisibles entre les parties.')
-   pages.forEach((p,i)=>row(p,i<b.count?p.name:'Chapitre '+(i+1),labels[i],num(i),i<b.count))
+   if(run)note((c.memory?'Souvenir':'Cette partie')+' · '+c.game.placements+' / 27 poses. Retrouve toutes tes lectures depuis la carte des îles.')
+   pages.forEach((p,i)=>{
+    const unlocked=i<limit(),fresh=unlocked&&!b.read.includes(i)
+    row(p,unlocked?p.name:'Chapitre '+(i+1),labels[i]+(fresh?' · À lire':''),num(i),unlocked).classList.toggle('unread',fresh)
+   })
    if(run?.ending)row(run.ending,run.ending.name,'Fin de cette île','✦',true)
   }else if(tab===1){
-   note('Les objets rejoignent ta collection dès leur apparition. Touche-les sur l’île ou ouvre leur fiche ici.')
+   note('Touche un éclat sur l’île pour ramasser l’objet. À la fin de la partie, Nila range ceux que tu as laissés.')
+   const waiting=run?c.waitingItems:[]
    objects.forEach((o,i)=>{
-    const known=b.items.includes(o.id),here=run?.items.some(t=>t.id===o.id)
-    row(o,known?o.name:'Objet '+num(i),here?'Sur cette île · Voir l’objet':known?'Dans ta collection':o.hint,'?',known,o.id)
-    if(!known||run&&!here){
+    const known=b.items.includes(o.id),here=waiting.some(t=>t.id===o.id)
+    const unlocked=i<limit()
+    const caption=here?'Scintille sur l’île · Ramasser':known?'Dans ta collection':unlocked?'« '+clues[i]+' »':'Indice au chapitre '+roman[i]
+    const entry=row(o,known?o.name:'Objet '+num(i),caption,'?',known||here,known?o.id:null)
+    if(here)entry.onclick=()=>{dialog.close();collect(o.id)}
+    if(!known&&!here){
+     if(!art.has(o.id))art.set(o.id,illustration(o.id))
+     entry.firstChild.replaceChildren(art.get(o.id))
+     entry.firstChild.classList.add('shadowItem')
+    }
+    if(unlocked&&!here&&(!known||run&&!run.items.some(t=>t.id===o.id))){
      const d=document.createElement('details')
-     d.innerHTML='<summary>Voir la condition</summary>À partir de '+o.at+' poses · '+o.rule
+     d.innerHTML='<summary>Voir les tuiles de l’indice</summary><div class="tileClue">'+[...new Set(layouts[i])].map(t=>'<span><svg viewBox="0 0 46 34" aria-hidden="true">'+icons[t]+'</svg>'+names[t]+'</span>').join('')+'</div>Dès la pose '+o.at+' · '+clues[i]+'.'
      content.append(d)
+     if(b.ends.length){
+      const exact=document.createElement('details')
+      exact.innerHTML='<summary>Voir un agencement possible</summary><div class="tilePlan" aria-hidden="true">'+layouts[i].map(t=>'<svg viewBox="0 0 54 62"><path d="M27 1L53 16V46L27 61L1 46V16Z" fill="#efe2bc" stroke="#ba985f"/><g transform="translate(4 13)">'+icons[t]+'</g></svg>').join('')+'</div>'+o.rule
+      content.append(exact)
+     }
     }
    })
   }else{
@@ -111,6 +137,7 @@ export function storyBook(c){
  function read(entry){
   detail=true
   const b=c.data.book,i=pages.indexOf(entry),item=objects.includes(entry)
+  if(i>=0){c.markRead(i);if(local)hud();else cards()}
   const heading=i>=0?'Chapitre '+num(i):item?'Inventaire':entry===secret?'Épilogue secret':'Dénouement'
   content.innerHTML='<div class="reading"><button id="contents">‹ Sommaire</button><div class="folio">'+heading+'</div><h2>'+entry.name+'</h2></div>'
   const page=content.firstChild
@@ -123,17 +150,23 @@ export function storyBook(c){
    page.insertAdjacentHTML('beforeend','<small>Fais glisser l’objet pour le tourner</small>')
   }
   for(const line of entry.text){
-   const p=document.createElement('p');p.textContent=line;page.append(p)
+   const p=document.createElement('p')
+   for(const [j,part] of line.split('**').entries()){
+    const text=j%2?document.createElement('mark'):document.createTextNode('')
+    text.textContent=part;p.append(text)
+   }
+   page.append(p)
   }
+  if(i===0&&!b.ends.length)page.insertAdjacentHTML('beforeend','<div class="condition"><b>✦ Les secrets de l’île</b><br>Les mots dorés suggèrent quelles tuiles rapprocher. Quand un objet scintille, touche-le pour le ramasser. Les indices restent dans l’inventaire.</div>')
   if(item)page.insertAdjacentHTML('beforeend','<div class="condition">Dès la pose '+entry.at+' · '+entry.rule+'</div>')
-  if(i>=0&&i===b.count-1){
+  if(i>=0&&i===limit()-1){
    const hint=pages[i+1]?'La suite se dévoile après '+pages[i+1].at+' poses.':'Termine les 27 poses de Brindelune pour découvrir la fin de cette île.'
-   if(i<4||!b.ends.length)page.insertAdjacentHTML('beforeend','<div class="condition">'+hint+'</div>')
+   if(i<4||local&&!c.memory||!b.ends.length)page.insertAdjacentHTML('beforeend','<div class="condition">'+hint+'</div>')
   }
   const next=document.createElement('button')
   next.className='primary'
   const ending=local&&c.tale.ending
-  const after=i>=0&&i<b.count-1?pages[i+1]:i===4&&ending?ending:endings.includes(entry)&&hasSecret(b)?secret:null
+  const after=i>=0&&i<limit()-1?pages[i+1]:i===4&&ending?ending:endings.includes(entry)&&hasSecret(b)?secret:null
   next.textContent=after?(after===secret?'Lire l’épilogue':after===ending?'Lire la fin':'Chapitre suivant')+' ›':i===4?'Explorer les fins':'Retour au sommaire'
   next.onclick=()=>{
    if(after){tab=pages.includes(after)?0:2;read(after)}
@@ -146,5 +179,5 @@ export function storyBook(c){
  $('readEnding').onclick=()=>open(true,c.tale.ending)
  $('taleClose').onclick=()=>dialog.close()
  dialog.oncancel=e=>{if(detail){e.preventDefault();list()}}
- return {cards,end,hud,announce,clear,reset,showItem:id=>open(true,objects.find(o=>o.id===id))}
+ return {cards,end,hud,announce,clear}
 }

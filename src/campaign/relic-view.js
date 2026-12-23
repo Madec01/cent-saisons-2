@@ -22,9 +22,12 @@ function shape(id){
  return geometries.get(id)
 }
 const material=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.65,emissive:0x976726})
-const glow=new T.MeshBasicMaterial({color:0xffe98a,side:T.DoubleSide})
+const lightsByItem={key:[0xffe28a,0xffbb39],shutter:[0x91e1b5,0xe5f6ff],seed:[0xc3ebff,0xffffee]}
+const glows=Object.fromEntries(Object.entries(lightsByItem).map(([id,colors])=>[id,colors.map(color=>new T.MeshBasicMaterial({color,side:T.DoubleSide}))]))
+const leaf=new T.SphereGeometry(.062,5,4)
+const ripple=new T.RingGeometry(.24,.27,24)
 const diamond=new T.OctahedronGeometry(.066)
-export function placeRelics(items,{theatre,cell,motion,riseAt,view}){
+export function placeRelics(items,{theatre,cell,motion,riseAt,view,born}){
  const nodes=[]
  for(const item of items){
   const pos=cell(item.q,item.r,0)
@@ -36,22 +39,38 @@ export function placeRelics(items,{theatre,cell,motion,riseAt,view}){
   const group=new T.Group()
   group.add(o)
   const lights=[]
-  for(let i=0;i<4;i++){
-   const star=new T.Mesh(diamond,glow)
+  for(let i=0;i<9;i++){
+   const star=new T.Mesh(item.id==='shutter'?leaf:diamond,glows[item.id][i%2])
    group.add(star);lights.push(star)
+  }
+  if(item.id==='seed'){
+   const ring=new T.Mesh(ripple,glows.seed[0])
+   ring.rotation.x=-Math.PI/2
+   ring.position.set(pos.x,.052,pos.z)
+   group.add(ring)
+   motion.push(time=>ring.scale.setScalar((1+.21*Math.sin(time*2.7))*o.scale.x*2))
   }
   theatre.add(group);nodes.push(o)
   const phase=items.indexOf(item)*2
   motion.push(time=>{
    const t=time+phase,{yaw,span}=view()
-   o.position.y=base+.072*Math.sin(t*1.6)
-   o.rotation.set(-.56,yaw+.33*Math.sin(t*.8),item.id==='key'?-.46:.14,'YXZ')
-   o.scale.setScalar(Math.min(.72,.39+span*.016)*riseAt(pos.x,pos.z,.35))
+   const since=born.get(item.id)
+   const age=since===undefined?4:Math.max(0,time-since)
+   const u=Math.min(1,age/1.36),up=1-(1-u)**3
+   const growth=riseAt(pos.x,pos.z,.35)
+   o.position.y=base*up+.072*Math.sin(t*1.6)+.19*Math.sin(Math.PI*u)
+   const shake=item.id==='key'?Math.sin(age*39)*Math.exp(-((age-.67)**2)/.022)*.25:0
+   o.rotation.set(-.56,yaw+.33*Math.sin(t*.8)+up*Math.PI*2,(item.id==='key'?-.46:.14)+shake,'YXZ')
+   o.scale.setScalar(Math.min(.72,.39+span*.016)*growth*up)
    lights.forEach((s,i)=>{
-    const a=1.57*i+t*.7,radius=o.scale.x*1.1
-    s.position.set(pos.x+Math.cos(a)*radius,o.position.y+Math.sin(a*2.5)*radius*.76,pos.z+Math.sin(a)*radius*.8)
-    const k=(.54+.43*Math.cos(t*2.8+3*i))*o.scale.x*2
-    s.scale.set(k,1.9*k,k)
+    const a=2.4*i+t*.7,radius=o.scale.x*1.1+.44*(1-u)
+    let y=o.position.y+Math.sin(a*2.5)*radius*.76
+    if(item.id==='seed'&&i%3===0)y=.075
+    if(item.id==='shutter')y+=.27*Math.cos(2*t+i)
+    s.position.set(pos.x+Math.cos(a)*radius,y,pos.z+Math.sin(a)*radius*.8)
+    const k=(.54+.43*Math.cos(t*2.8+3*i))*growth*(i<4?1.27:1.55*(1-u))
+    s.rotation.z=item.id==='shutter'?Math.sin(t+i)*1.3:0
+    s.scale.set(k,item.id==='shutter'?2.4*k:1.9*k,k*.66)
    })
   })
  }
@@ -72,7 +91,7 @@ export function illustration(id,spin=false){
   const faces=[],light=new T.Vector3(-.5,.85,.7).normalize()
   for(let i=0;i<position.count;i+=3){
    const [a,b,c]=[0,1,2].map(j=>new T.Vector3().fromBufferAttribute(position,i+j).applyMatrix4(m))
-   const n=new T.Triangle(a,b,c).getNormal(new T.Vector3())
+   const n=T.Triangle.getNormal(a,b,c,new T.Vector3())
    if(n.z<0)n.negate()
    const shade=new T.Color().fromBufferAttribute(color,i).multiplyScalar(.57+.6*Math.max(0,n.dot(light)))
    faces.push({a,b,c,z:a.z+b.z+c.z,fill:shade.getStyle()})
@@ -87,6 +106,7 @@ export function illustration(id,spin=false){
  }
  draw()
  if(spin){
+  canvas.rotateBy=delta=>{yaw+=delta;draw()}
   let x
   canvas.style.touchAction='pan-y'
   canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);x=e.clientX}

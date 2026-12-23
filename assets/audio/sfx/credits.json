@@ -193,5 +193,77 @@
       "rd_100sfx"
     ],
     "note": "animal qui part : trois pops descendants"
+  },
+  "brinde_page": {
+    "file": "sfx/brinde_page.mp3",
+    "duration": 1.38,
+    "loop": false,
+    "source": "tools/brindelune-sounds.py",
+    "author": "Cent Saisons 2",
+    "license": "MIT",
+    "packs": [
+      "brindelune"
+    ],
+    "note": "page tournée et deux notes de piano feutré"
+  },
+  "brinde_key": {
+    "file": "sfx/brinde_key.mp3",
+    "duration": 1.47,
+    "loop": false,
+    "source": "tools/brindelune-sounds.py",
+    "author": "Cent Saisons 2",
+    "license": "MIT",
+    "packs": [
+      "brindelune"
+    ],
+    "note": "cliquetis de la clé et petit éternuement"
+  },
+  "brinde_shutter": {
+    "file": "sfx/brinde_shutter.mp3",
+    "duration": 1.63,
+    "loop": false,
+    "source": "tools/brindelune-sounds.py",
+    "author": "Cent Saisons 2",
+    "license": "MIT",
+    "packs": [
+      "brindelune"
+    ],
+    "note": "charnière de bois et phrase du merle"
+  },
+  "brinde_seed": {
+    "file": "sfx/brinde_seed.mp3",
+    "duration": 1.9,
+    "loop": false,
+    "source": "tools/brindelune-sounds.py",
+    "author": "Cent Saisons 2",
+    "license": "MIT",
+    "packs": [
+      "brindelune"
+    ],
+    "note": "goutte ascendante et cascade de cristal"
+  },
+  "brinde_reveal": {
+    "file": "sfx/brinde_reveal.mp3",
+    "duration": 2.94,
+    "loop": false,
+    "source": "tools/brindelune-sounds.py",
+    "author": "Cent Saisons 2",
+    "license": "MIT",
+    "packs": [
+      "brindelune"
+    ],
+    "note": "envol et accord de découverte"
+  },
+  "brinde_shelve": {
+    "file": "sfx/brinde_shelve.mp3",
+    "duration": 0.72,
+    "loop": false,
+    "source": "tools/brindelune-sounds.py",
+    "author": "Cent Saisons 2",
+    "license": "MIT",
+    "packs": [
+      "brindelune"
+    ],
+    "note": "retour de l’objet entre les pages"
   }
 }

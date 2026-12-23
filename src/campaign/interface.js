@@ -13,8 +13,8 @@ const advice=[
  'En hiver, les hameaux au bord de la même eau gelée se retrouvent pour une veillée.'
 ]
 
-export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit}){
- const wishes=wishPanel(c,visit),tales=storyBook(c)
+export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sound,collect}){
+ const wishes=wishPanel(c,visit),tales=storyBook(c,{sound,collect,icons,names})
  const art=(i)=>'<svg viewBox="0 0 46 34" aria-hidden="true">'+icons[i]+'</svg>'
  const present=(id,restart=false)=>{
   if(id>c.limit)return
@@ -125,10 +125,11 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit}){
    $('tray').append(el)
   }
   $('undo').hidden=done||!ghost
+  $('place').classList.toggle('lastChoice',c.pending)
   $('place').disabled=!done&&!ghost&&shown
-  $('place').textContent=c.pending?'Carnet':done?'Bilan':!shown?'Construire':'Poser'
+  $('place').textContent=c.pending?'Dernier choix ›':done?'Bilan':!shown?'Construire':'Poser'
   const next=g.thresholds.find(n=>n>g.score)
-  let info=c.pending?'Ouvre le carnet pour terminer l’île.':done?'Île terminée · '+stars(g.result.stars):!shown?'Explore ton île':next?'Prochaine étoile à '+next+' pts':'Trois étoiles obtenues'
+  let info=c.pending?'Choisis une fusion ou termine l’île.':done?'Île terminée · '+stars(g.result.stars):!shown?'Explore ton île':next?'Prochaine étoile à '+next+' pts':'Trois étoiles obtenues'
   if(ghost){
    const p=g.preview(ghost.q,ghost.r)
    const explain=[...p.edges,...p.base].filter(b=>b.pts).filter(b=>b.label).map(b=>(b.pts>0?'+':'')+b.pts+' '+b.label)
@@ -137,5 +138,5 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit}){
   }
   $('info').textContent=c.failed||c.blocked?warn:info
  }
- return {hud,end,cards,tales,progress(){wishes.announce();tales.announce()},clearNews(){wishes.clearNews();tales.clear()}}
+ return {hud,end,cards,tales,progress:wishes.announce,clearNews(){wishes.clearNews();tales.clear()}}
 }

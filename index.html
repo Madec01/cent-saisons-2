@@ -23,7 +23,7 @@
  <button id="discover" aria-haspopup="dialog" aria-controls="notebook"><svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5Q8 2 2 3v13q6-1 10 2 4-3 10-2V3q-6-1-10 2v13"/></svg>Carnet<b hidden></b></button>
 </nav>
 <div hidden><select id="preset" disabled></select><select id="season" disabled><option>Printemps</option><option>Été</option><option>Automne</option><option>Hiver</option></select></div>
-<section><canvas></canvas><div id=label>Préparation du paysage…</div><div id=water></div><button id=clock onclick="document.getElementById('settings').showModal()"></button><button id="dawn415" hidden>☾ Jusqu’à l’aube</button><div id="wishNews" role="status" hidden></div><button id="taleNews" hidden></button><div id=toolbar><button id=grid>Masquer les cases</button><button id=life33>Vie</button><button id=animals>Faune</button><button id=pause>Pause</button><button id=photo>Photo</button><button id=again hidden>Revoir la pose</button></div></section>
+<section><canvas></canvas><div id=label>Préparation du paysage…</div><div id=water></div><button id=clock onclick="document.getElementById('settings').showModal()"></button><button id="dawn415" hidden>☾ Jusqu’à l’aube</button><div id="wishNews" role="status" hidden></div><button id="taleNews" aria-live="polite" hidden></button><div id=toolbar><button id=grid>Masquer les cases</button><button id=life33>Vie</button><button id=animals>Faune</button><button id=pause>Pause</button><button id=photo>Photo</button><button id=again hidden>Revoir la pose</button></div></section>
 
 <footer>
  <div id="advice"><span id="tip"></span><button id="skip">Passer le guide</button></div>
@@ -40,7 +40,7 @@
  <div id="archipelago"></div>
  <button id="mapBook" hidden><span>✦ Livre de Brindelune</span><span id="mapProgress"></span></button>
  <div class="utility"><button id="backup">Sauvegardes</button><button id="preferences">Son et image</button><button id="installGame">Installer</button></div>
- <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.8</small></div>
+ <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.8.1</small></div>
  <div id="updateStatus" role="status"></div>
  <span id="welcome" role="status">Préparation des îles…</span>
  </div>
@@ -122,12 +122,24 @@
  <div class="keepsakes"><button id="replayFlight">Revoir le survol</button><button id="saveCard">Carte postale ↓</button></div>
  <div class="actions"><button id="inspectIsland">Voir l’île</button><button id="next" class="primary"></button></div>
 </dialog>
+<dialog id="treasure" aria-labelledby="treasureTitle">
+ <div class="reward">
+  <div class="rewardArt"></div>
+  <div class="rewardStory">
+   <div class="folio" id="rewardCount"></div>
+   <h2 id="treasureTitle"></h2>
+   <p id="treasureText"></p>
+   <small>Fais tourner l’objet du doigt</small>
+   <button id="shelve">Ranger dans le Livre</button>
+  </div>
+ </div>
+</dialog>
 <dialog id="tale" aria-label="Le livre de Brindelune">
  <button id="taleClose" aria-label="Fermer le livre" autofocus>×</button>
  <div id="taleBody"></div>
 </dialog>
 <dialog id="saves">
- <div class="kicker">Cent Saisons · V4.8</div><h2>Sauvegardes</h2>
+ <div class="kicker">Cent Saisons · V4.8.1</div><h2>Sauvegardes</h2>
  <p>Chaque pose est sauvegardée dans ce navigateur. La progression reste propre à cet appareil et à cette adresse web.</p>
  <p>Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil. L’import remplace la progression de la campagne après confirmation.</p>
  <input id="loadfile" type="file" accept=".json,application/json" hidden>

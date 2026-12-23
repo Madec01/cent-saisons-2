@@ -76,7 +76,9 @@ window.check=()=>{
    if(g.placements>45)throw Error('trop de poses')
   }
   if(campaign.pending){
-   check($('notebook').open&&!$('final').open,'dernier choix avant bilan')
+   check(!$('notebook').open&&!$('final').open,'aucune ouverture imposée')
+   $('place').click()
+   check($('notebook').open,'dernier choix accessible')
    $('closeBook').click()
    check(!$('final').open&&campaign.pending,'aucune décision implicite')
    $('place').click()

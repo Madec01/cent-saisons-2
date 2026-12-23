@@ -6,6 +6,8 @@ Le dépôt contient [Three.js](https://threejs.org/) r170 sous [licence MIT](ven
 
 ## Son
 
+Les six effets de Brindelune (`brinde_*.mp3`) sont des créations originales synthétisées sans échantillons externes avec [tools/brindelune-sounds.py](tools/brindelune-sounds.py), sous la licence du dépôt. Le script utilise NumPy, SciPy et FFmpeg. Il recrée le bruit de page, les trois signatures des objets, la phrase musicale de collecte et le retour dans le Livre.
+
 Les trois prises de son suivantes sont disponibles sur Freesound sous [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Les extraits ont été filtrés, ajustés en volume et montés en boucle avec [tools/field-recordings.py](tools/field-recordings.py), à partir des aperçus MP3 haute qualité.
 
 | Ambiance | Enregistrement | Auteur |

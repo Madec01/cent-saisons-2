@@ -1,4 +1,4 @@
-import {emptyBook,readBook,remember,tale} from './brindelune.js'
+import {checkedPicks,emptyBook,readBook,remember,tale} from './brindelune.js'
 // Le chapitre est la seule porte d'entrée publique. Les autres définitions
 // sont conservées dans data pour pouvoir étendre la campagne sans la renuméroter.
 import {residents} from './residents.js'
@@ -100,8 +100,15 @@ function decode(raw){
    if(run.pending!==undefined&&(run.pending!==true||k!=='runs'||
       !(fusions.some(f=>f.at===game.placements)||available(game,fusions))))throw Error('Dernier tour invalide')
    if(game.score!==run.score||game.ended!==(k==='memories'||!!run.pending))throw Error('Partie incompatible')
-   if(id===1)remember(out.book,tale(game,k==='memories'))
    out[k][id]={moves:run.moves.map(([q,r])=>[q,r]),score:game.score,guide:run.guide,fusions}
+   if(id===1){
+    const state=tale(game,k==='memories')
+    const picked=checkedPicks(run.picked,state)
+    // En V4.8, les objets apparus entraient immédiatement dans l’inventaire.
+    const legacy=value.book?.read===undefined
+    remember(out.book,state,legacy?state.items.map(o=>o.id):picked)
+    if(k==='runs'&&picked.length)out[k][id].picked=picked
+   }
    if(run.pending)out[k][id].pending=true
    for(const {id} of fusions)if(!out.discovered.includes(id))out.discovered.push(id)
    if(Number.isFinite(run.hour)&&run.hour>=0&&run.hour<24)out[k][id].hour=run.hour
@@ -122,6 +129,22 @@ export class Campaign {
   }catch{this.blocked=true}
  }
  get tale(){return this.id===1?tale(this.game,this.memory):null}
+ get waitingItems(){
+  return this.id===1&&!this.memory?this.tale.items.filter(o=>!this.run.picked?.includes(o.id)):[]
+ }
+ collect(id){
+  if(!this.waitingItems.some(o=>o.id===id))return false
+  this.run.picked??=[]
+  this.run.picked.push(id)
+  remember(this.data.book,this.tale,this.run.picked)
+  this.save()
+  return true
+ }
+ markRead(i){
+  const b=this.data.book
+  if(!Number.isInteger(i)||i<0||i>=b.count||b.read.includes(i))return
+  b.read.push(i);this.save()
+ }
  get limit(){return Math.min(chapter.length,unlockedUpTo(this.data))}
  get target(){return this.run?.guide&&steps[this.game.placements]||null}
  get pending(){return !!this.run?.pending}
@@ -141,7 +164,7 @@ export class Campaign {
   if(!run||restart)run={moves:[],fusions:[],score:0,guide:id===1&&!this.data.plays[1]}
   const {game,turns}=rebuild(id,run)
   Object.assign(this,{id,run,game,turns,memory})
-  if(id===1)remember(this.data.book,this.tale)
+  if(id===1)remember(this.data.book,this.tale,run.picked)
   // Ouvrir une sauvegarde antérieure ne doit pas la réécrire avant le premier changement.
   if(!memory&&this.data.runs[id]!==run){this.data.runs[id]=run;this.save()}
   return true
@@ -182,7 +205,11 @@ export class Campaign {
   data.memories[id]=run
   delete data.runs[id]
   this.memory=true
-  if(id===1)remember(data.book,this.tale)
+  if(id===1){
+   remember(data.book,this.tale)
+   // Dans un souvenir, la collection est déjà complète pour ce paysage.
+   delete run.picked
+  }
   this.save()
   return true
  }
