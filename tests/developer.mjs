@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict'
+import {prepare,sandbox} from '../src/campaign/scenarios.js'
+import {Campaign} from '../src/campaign/chapter.js'
+
+for(const id of [1,2,3]){
+ const c=prepare({id,scene:'final'})
+ assert.equal(c.game.queue.remaining,1)
+ assert.equal(c.memory,false)
+ const ready=prepare({id,scene:'result'})
+ assert(ready.memory)
+ assert(ready.wishes.every(w=>w.done))
+ assert.equal(ready.game.placements,[27,31,42][id-1])
+ assert.equal(ready.data.plays[id],1)
+ assert(sandbox(ready.export()).open(id,{memory:true}))
+}
+for(const scene of ['key','shutter','seed']){
+ const c=prepare({id:1,scene})
+ assert.deepEqual(c.waitingItems.map(o=>o.id),[scene])
+ assert(c.collect(scene))
+}
+for(const path of ['water','wood','village']){
+ const c=prepare({id:1,path,scene:'result'})
+ assert.equal(c.tale.ending.id,path)
+ assert.equal(c.data.book.items.length,3)
+}
+for(const garden of ['wood','water','village','rock','meadow']){
+ for(const scene of ['house','garden']){
+  const c=prepare({id:1,garden,scene})
+  assert.equal(c.legend.garden,garden)
+  assert.equal(c.legend.placed,scene==='garden')
+ }
+}
+const ref=prepare({id:1,scene:'turn',turn:10})
+let raw=ref.export()
+const original=new Campaign({getItem:()=>raw,setItem:(_,s)=>raw=s})
+original.open(1)
+const copy=sandbox(raw)
+copy.open(1)
+assert(copy.fuse('observatory',0,0))
+assert(copy.open(1,{restart:true}))
+assert.equal(original.game.placements,10)
+assert.equal(raw,ref.export())
+console.log('Scénarios, repères, trois îles, trois fins et cinq jardins OK')

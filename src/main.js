@@ -1,3 +1,5 @@
+import {developer} from './campaign/developer.js'
+import {skyControls} from './campaign/sky.js'
 import {blueHouse} from './campaign/house.js'
 import {treasure} from './campaign/treasure.js'
 import {objects as relicStories} from './campaign/brindelune.js'
@@ -477,10 +479,10 @@ function climate(dt){
 const weatherNow={cloud:0,haze:0,rain:0,snow:0,storm:0}
 let front=null
 function smooth01(t){t=min(1,max(0,t));return t*t*(3-2*t)}
-function updateWeather(dt,dawn){
+function updateWeather(dt,dawn,instant=false){
  const choice=$('weather').value,auto=choice==='auto'
  const next=auto?(abs(solar-dawn)<1?'fog':forecast[season][floor(solar/6)]):choice
- if(next!==weatherType){
+ if(instant||next!==weatherType){
   weatherType=next
   // Always start from the displayed mix, including during an interrupted shower.
   front={start:{...weatherNow},elapsed:0,duration:auto?9:5}
@@ -488,7 +490,7 @@ function updateWeather(dt,dawn){
  if(!front)return
  const target=profiles[weatherType]
  front.elapsed+=dt
- const t=paused?1:min(1,front.elapsed/front.duration)
+ const t=paused||instant?1:min(1,front.elapsed/front.duration)
  for(let key of ['cloud','haze','rain','snow','storm']){
   let a=front.start[key],b=target[key]??0,precip=key==='rain'||key==='snow'
   // Clouds gather first and disperse last.
@@ -602,7 +604,7 @@ function controls(){
  }
 }
 controls()
-$('weather').onchange=()=>{light();mixAt=-1;mix31();paint()}
+$('weather').onchange=()=>{light();if(paused)moveLife(0);mixAt=-1;mix31();paint()}
 $('dark').onclick=()=>{cancelDawn415();$('hour').value=solar=23;light();paint();$('settings').close()}
 $('lighting').onclick=()=>$('settings').showModal()
 $('hour').oninput=()=>{cancelDawn415();solar=+$('hour').value;light();paint()}
@@ -3823,7 +3825,7 @@ $('visit').onclick=()=>{
  follow=null;let a=homes[homeNo++%homes.length];cx=a.x;cz=a.z;cy=.19;yaw=a.angle+.51;span=max(1.38,1.18*cv.clientWidth/cv.clientHeight);$('atlas').close();paint()
 }
 let mode=2,board,history=[],score,choice=0,ghost=null,shown=true,hand,selected=0,best=0;
-let yaw=0,angle=.756,span=10,cx=0,cz=0,cy=.46;
+let overviewSpan=0,yaw=0,angle=.756,span=10,cx=0,cz=0,cy=.46;
 const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),.029),point=new T.Vector3();
 let preparing=false
 function paint(){
@@ -3857,6 +3859,7 @@ function fit(){
   const gap=min(h*.24,$('toolbar').offsetHeight+10)
   span=max(x1-x0+5.3,(max(...Y)-min(...Y)+.6)*cv.clientWidth/max(1,h-2*gap))
  }
+ overviewSpan=span
  paint()
 }
 // Une seule miniature figure dans la grille, sans reconstruire le paysage.
@@ -4162,7 +4165,7 @@ function draw(arrival=false){
  ui();paint()
 }
 function read(k,d){try{return JSON.parse(localStorage.getItem('cent-saisons-2.lab.'+k))??d}catch{return d}}
-function save(k,d){try{localStorage.setItem('cent-saisons-2.lab.'+k,JSON.stringify(d))}catch{}}
+function save(k,d){if(document.body.classList.contains('testing'))return;try{localStorage.setItem('cent-saisons-2.lab.'+k,JSON.stringify(d))}catch{}}
 const spec=f=>({family:keys[f],variant:f===11?3:1});
 function replay(){
  board=new Board(mask);score=0;lastTurn=null;ledger=[];hand=[1,4,2];
@@ -5974,16 +5977,18 @@ function tap(x,y){
  ghost=same?null:t
  refreshPreview()
 }
-let fingers=new Map(),moved=false,origin
+let fingers=new Map(),moved=false,origin,swipe=false
 cv.onpointerdown=e=>{
  finishLanding()
  follow=null;cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,e)
  moved=fingers.size>1;origin=e
+ swipe=!moved&&e.pointerType==='touch'&&campaign?.memory&&!onMap&&!tour44&&
+  (span>=overviewSpan*.94||$('final').open&&!$('houseVisit').hidden)
 }
 const distance=([a,b])=>hypot(a.clientX-b.clientX,a.clientY-b.clientY)
 const bearing=([a,b])=>Math.atan2(b.clientY-a.clientY,b.clientX-a.clientX)
 cv.onpointermove=e=>{
- const old=fingers.get(e.pointerId)
+ let old=fingers.get(e.pointerId)
  if(!old)return
  const prev=[...fingers.values()]
  fingers.set(e.pointerId,e)
@@ -5995,6 +6000,13 @@ cv.onpointermove=e=>{
   }
   return
  }
+ if(swipe){
+  const x=abs(e.clientX-origin.clientX),y=abs(e.clientY-origin.clientY)
+  if(e.timeStamp-origin.timeStamp<650&&(y<12||x>1.55*y))return
+  swipe=false
+  // Rattraper le déplacement lorsque le doigt s’écarte de l’horizontale.
+  old=origin
+ }
  if(hypot(e.clientX-origin.clientX,e.clientY-origin.clientY)>7)moved=true
  if(!moved)return
  autoFrame=false
@@ -6003,10 +6015,18 @@ cv.onpointermove=e=>{
 }
 cv.onpointerup=e=>{
  if(!fingers.delete(e.pointerId))return
+ if(swipe){
+  swipe=false
+  const dx=e.clientX-origin.clientX,dy=e.clientY-origin.clientY
+  if(abs(dx)>=min(80,cv.clientWidth*.17)&&abs(dx)>1.55*abs(dy)&&e.timeStamp-origin.timeStamp<650){
+   chapterUI.changeSeason(dx<0?1:-1)
+   return
+  }
+ }
  if(!moved&&!fingers.size&&e.button===0&&distance([origin,e])<=7)
   tap(e.clientX,e.clientY)
 }
-cv.onpointercancel=e=>{fingers.delete(e.pointerId);moved=true}
+cv.onpointercancel=e=>{fingers.delete(e.pointerId);moved=true;swipe=false}
 cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?.89:1.12,true)}
 // Réserver les deux lisières du bilan sans rogner l’île ni bloquer les gestes.
 let reviewFrame=null,landing=null
@@ -6038,12 +6058,12 @@ function frameReview(){
  }
  fit()
 }
-function viewSeason(){
+function viewSeason(direction=1){
  finishLanding()
  if(!campaign.memory||tour44||onMap)return
  finishSeason();cancelDawn415()
  if(!paused&&!matchMedia('(prefers-reduced-motion: reduce)').matches)takeSeasonSnapshot()
- $('season').selectedIndex=(season+1)%4
+ $('season').selectedIndex=(season+direction+4)%4
  draw()
 }
 function resize(){if(reviewFrame){chapterUI.reframe();return}ren.setSize(cv.clientWidth,cv.clientHeight,false);if(tileList){if(tour44){moveTour(0);paint()}else if(onMap)mapView();else fit()}}
@@ -6369,6 +6389,7 @@ function submitCampaign(){
 let autoFrame=true
 if(campaignRoot){
  campaign=new Campaign()
+ const updateSky=skyControls()
  $('leaveFlight').onclick=()=>endTour()
  $('replayFlight').onclick=launchTour
  $('saveCard').onclick=sendCard
@@ -6405,6 +6426,47 @@ if(campaignRoot){
    showEnd=false;finishPose();finishSeason()
    for(const node of relicViews)node.parent.visible=false
    relicViews=[];bookUI.refresh();ui();paint();finishChapter()
+  }
+ })
+ developer(campaign,{
+  leave:()=>window.location.reload(),
+  location:()=>({
+   id:onMap?null:campaign.id,turn:campaign.game?.placements,memory:campaign.memory,
+   scene:$('final').open?'result':'turn',weather:$('weather').value,hour:solar,season
+  }),
+  launch(trial,view){
+   if($('final').open)chapterUI.leave()
+   // Les modules du Livre et des vœux partagent cet objet. Remplacer aussi
+   // le stockage avant le moindre appel à open, save ou storeHour.
+   Object.assign(campaign,{failed:false,blocked:false},trial)
+   document.body.classList.add('testing')
+   $('devEnd').hidden=false
+   $('devMap').textContent='DEV · Scénarios'
+   $('devMenu').textContent='DEV · Scénarios et repère'
+   $('backup').hidden=true
+   $('resetFromMenu').hidden=true
+   $('weather').value=view.weather
+   updateSky()
+   // Garder le moment choisi tant que le testeur ne réactive pas le cycle.
+   autoSun=$('cycle').checked=false
+   deposits.value.set(0,0,0,0)
+   autoFrame=true
+   campaign.run.hour=view.hour
+   openIsland(trial.id,{memory:trial.memory})
+   if(trial.memory&&view.season!==undefined&&view.season!==season){
+    $('season').selectedIndex=view.season
+    draw()
+   }
+   updateWeather(0,rises415[season],true)
+   light();moveLife(0);paint()
+   if(view.scene==='flight')launchTour()
+   else if(trial.memory&&view.scene!=='turn'){
+    openResult()
+    if(view.scene==='house'||view.scene==='garden')$('legend').click()
+   }else if(!trial.game.ended){
+    if(trial.game.placements)storyProgress(campaign.waitingItems)
+    paint()
+   }
   }
  })
  $('place').onclick=submitCampaign

@@ -4,6 +4,15 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis communiquer le lien à Martin pour ses essais sur téléphone. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.9.1 · Balayer les saisons et tester une scène
+
+- *Le retour des hirondelles* garde sa mélodie, ses changements de plan et sa conclusion douce. Cordes pincées, réponses de flûte et de clarinette, remontée de harpe au lever du jour. Niveau intégré mesuré à −20 LUFS, contre −19,8 auparavant.
+- Bilan et exploration des îles terminées. Balayage horizontal rapide vers la gauche pour avancer, vers la droite pour revenir. La vue rapprochée reste déplaçable. Les chevrons et le balayage sur le nom de la saison fonctionnent à tout zoom. Suppression du cadre tactile et du déplacement à l’appui, conservation du repère clavier.
+- Météo accessible près de l’heure en partie et de la saison au bilan. Les sept choix pilotent le même moteur de lumière, de particules et de son que les réglages.
+- Mode développeur depuis la carte ou le menu de l’île. Copie de la partie, tour précis, dernière pose, survol, bilan, découvertes de Nila, trois fins et cinq jardins. Le lancement fixe l’heure et la météo choisies. Un repère peut être restauré pendant la session. Le mode utilise une campagne en mémoire et protège les préférences enregistrées. Quitter ou recharger détruit les essais.
+- Contrôles dans `tests/developer.mjs` et `tests/developer.py`. Gestes, météo, reprise, intégrité des sauvegardes et mise à jour depuis la V4.9 vérifiés. Cache `1ac470d78b0053ee`, 136 fichiers.
+- La création des histoires et des objets des îles suivantes attend la validation de Brindelune.
+
 ## V4.9 · La maison aux volets bleus
 
 - Brindelune uniquement. Le Livre doit contenir les trois objets et au moins un dénouement. Sur une île déjà terminée, **Revoir mon île → Bilan → Tuile légendaire** suffit. Un rappel dans l’inventaire indique le chemin.

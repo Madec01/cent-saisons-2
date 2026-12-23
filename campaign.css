@@ -460,7 +460,7 @@ nav{padding:3px 4px;flex-wrap:nowrap}
 #taleNews{position:absolute;top:10px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left;width:max-content;max-width:calc(100% - 28px);min-height:50px}
 section:has(#taleNews:not([hidden])) #wishNews{top:auto;bottom:55px}
 @media(max-width:680px){
- section:has(#taleNews:not([hidden])) :is(#label,#water,#clock,#dawn415){visibility:hidden}
+ section:has(#taleNews:not([hidden])) :is(#label,#water,.skyTools,#dawn415){visibility:hidden}
 }
 #taleNews:active{transform:translateX(-50%)}
 #tale{position:relative;padding:0;width:min(456px,94vw);max-width:94vw;background:#fcf6e5;overscroll-behavior:contain}
@@ -624,3 +624,83 @@ button.erase{background:#fff5e9;border-color:#b558464d;color:#943e2d}
  #legend.ready canvas{animation:houseStep 2.7s ease-in-out 2}
  @keyframes houseStep{40%{transform:translateY(-3px) rotate(6deg)}60%{transform:translateY(-3px) rotate(-6deg)}}
 }
+
+/* Le toucher ne dessine aucun rectangle système sur les commandes arrondies. */
+#final button,#exploreSeason,.sky,.skyTools button,#skies button{
+ -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;
+ appearance:none;transition:opacity .16s ease
+}
+#final button:focus:not(:focus-visible),#exploreSeason:focus:not(:focus-visible),.sky:focus:not(:focus-visible){outline:none}
+#final button:not(:disabled):active,#exploreSeason:not(:disabled):active,.skyTools button:not(:disabled):active{
+ transform:none;opacity:.76
+}
+#final .seasonTools{display:flex;align-items:center;gap:6px;justify-self:end}
+#final #viewSeason,#exploreSeason{
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ touch-action:none;white-space:nowrap;min-width:122px;padding-inline:9px
+}
+#final #viewSeason::before,#exploreSeason::before{content:'‹'}
+#final #viewSeason::after,#exploreSeason::after{content:'›'}
+:is(#viewSeason,#exploreSeason):is(button)::before,:is(#viewSeason,#exploreSeason):is(button)::after{
+ font:21px/.7 Georgia;opacity:.8;color:inherit
+}
+#exploreSeason{min-width:106px;gap:5px;font-size:12px}
+#final .sky,.skyTools .sky{
+ display:grid;place-items:center;width:44px;height:44px;padding:0;flex-shrink:0;border-radius:50%
+}
+.sky svg,#skies svg{width:21px;height:21px;margin:0}
+.skyTools{position:absolute;top:8px;right:9px;display:flex;align-items:center;gap:4px;transition:opacity .3s}
+.skyTools #clock{position:static;min-height:36px;border-radius:18px;padding:7px 10px}
+.skyTools .sky{color:#fff7d9;background:#102e40de;border:0;width:36px;height:36px}
+.skyTools .sky svg{width:18px}
+.quiet .skyTools{opacity:.52}
+.quiet .skyTools #clock{opacity:1}
+#skyMenu{width:min(310px,91vw);padding:16px 18px 20px;color:#fff4d8;background:#0a383df2;border:1px solid #ffe6ad55;border-radius:24px}
+#skyMenu::backdrop{background:#031c243b}
+#skyMenu form,#devPanel form{justify-content:space-between}
+#skyMenu h2{color:inherit;margin:0;font:24px Georgia}
+#skyMenu form button,#devPanel form button{font:23px Georgia;padding:0;width:40px;height:40px;border-radius:50%;background:none;color:inherit;border:0}
+#skies{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}
+#skies button{display:flex;align-items:center;flex-direction:column;gap:6px;font-size:12px;padding:11px 3px;color:inherit;background:#ffffff0b;border:1px solid #ffffff20}
+#skies button[value=auto]{grid-column:1/-1;grid-row:1;flex-direction:row;justify-content:center}
+#skies button[aria-pressed=true]{background:#ffdf98;color:#173b39}
+@media(min-aspect-ratio:6/5) and (min-width:600px) and (max-height:520px){
+ #final .seasonTools{grid-row:2;grid-column:2}
+}
+@media(max-width:359px),(max-height:540px){
+ #final #viewSeason{min-width:108px;gap:6px;padding-inline:7px}
+ #final .seasonTools{gap:4px}
+ #exploreSeason{min-width:auto;padding-inline:6px;gap:4px;font-size:11px}
+}
+@media(max-height:540px) and (max-width:599px){
+ #final .horizon{grid-template-columns:1fr 1fr}
+ #final .isleName{grid-area:1/1/2/3}
+}
+@media(max-width:440px){.skyTools #clock{padding-inline:7px}}
+@media(prefers-reduced-motion:no-preference){
+ #final[open] #viewSeason::before{animation:swipeHint 1.1s .75s 2}
+ #final[open] #viewSeason::after{animation:swipeHint 1.1s .75s 2;--cue:3px}
+ @keyframes swipeHint{50%{translate:var(--cue,-3px);opacity:1}}
+}
+@media(prefers-reduced-motion:reduce){.quiet .skyTools{opacity:1}}
+
+/* Mode développeur */
+.devEntry{font-size:12px;padding:7px 6px;background:none;border:0;color:#3c6358;min-height:40px}
+#devMenu{display:block;width:100%;margin-top:7px}
+#devPanel{width:min(400px,94vw);max-height:92dvh;padding:14px 20px 20px}
+#devPanel h2{margin:0;font:27px Georgia}
+#devPanel p{font-size:13px;line-height:1.45;margin:8px 0 12px}
+#devPanel label{display:block;font-size:13px;font-weight:650;margin-top:9px;min-width:0}
+#devPanel select,#devPanel input{display:block;margin-top:4px;width:100%;max-width:none;min-height:42px}
+#devPanel output{float:right;font-weight:500}
+#devPanel button{min-height:42px}
+#devPanel>button{width:100%;margin-top:9px}
+.devPair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#devState{border-bottom:1px solid #174d413d;padding-bottom:8px}
+#devState button{padding-inline:4px;font-size:12px}
+#devMarkName{display:block;color:#356456;letter-spacing:0;font-size:12px;margin-top:5px}
+#devError{color:#912e1e}
+.testing :is(#devMap,#devMenu){border-radius:16px;background:#ffe4a6;color:#493b28}
+#final #devEnd{font-size:11px;min-height:34px;padding:6px 12px;color:#ffdf98}
+.testing #endTitle{display:none}
+@media(max-width:359px){.release{gap:4px}#updateGame{padding-inline:9px}.devEntry{font-size:11px}}

@@ -18,9 +18,9 @@ Les trois prises de son suivantes sont disponibles sur Freesound sous [CC0 1.0](
 
 Les clochettes du troupeau (`herd.mp3`) sont synthétisées sans échantillons externes par [tools/village-sounds.py](tools/village-sounds.py). L’ancienne piste de village synthétique est conservée uniquement pour comparaison dans les captures du script. Les outils de préparation sonore utilisent Python 3, NumPy, SciPy et FFmpeg.
 
-### Le retour des hirondelles · V4.8.6
+### Le retour des hirondelles · V4.8.6 et V4.9.1
 
-[Le retour des hirondelles](assets/audio/soundtrack/survol.mp3) est une composition instrumentale originale pour le survol final. Harpe, piano droit, clarinette, flûte, cordes et glockenspiel proviennent des échantillons de [Versilian Studios Chamber Orchestra 2 Community Edition](https://github.com/sgossner/VSCO-2-CE), sous [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Arrangement, spatialisation et réverbération réalisés avec Python, NumPy et SciPy. Encodage MP3 avec FFmpeg.
+[Le retour des hirondelles](assets/audio/soundtrack/survol.mp3) est une composition instrumentale originale pour le survol final. Harpe, piano droit, clarinette, flûte, cordes et glockenspiel proviennent des échantillons de [Versilian Studios Chamber Orchestra 2 Community Edition](https://github.com/sgossner/VSCO-2-CE), sous [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). La V4.9.1 ajoute une pulsation de cordes pincées, des réponses entre les bois et une remontée de harpe à l’aube. Arrangement, spatialisation et réverbération réalisés avec Python, NumPy et SciPy. Encodage MP3 avec FFmpeg.
 
 ### Les airs de l’île · V4.7
 

@@ -23,7 +23,7 @@
  <button id="discover" aria-haspopup="dialog" aria-controls="notebook"><svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5Q8 2 2 3v13q6-1 10 2 4-3 10-2V3q-6-1-10 2v13"/></svg>Carnet<b hidden></b></button>
 </nav>
 <div hidden><select id="preset" disabled></select><select id="season" disabled><option>Printemps</option><option>Été</option><option>Automne</option><option>Hiver</option></select></div>
-<section><canvas></canvas><div id=label>Préparation du paysage…</div><div id=water></div><button id=clock onclick="document.getElementById('settings').showModal()"></button><button id="dawn415" hidden>☾ Jusqu’à l’aube</button><div id="wishNews" role="status" hidden></div><button id="taleNews" aria-haspopup="dialog" aria-live="polite" hidden></button><div id=toolbar><button id=grid>Masquer les cases</button><button id=life33>Vie</button><button id=animals>Faune</button><button id=pause>Pause</button><button id=photo>Photo</button><button id=again hidden>Revoir la pose</button></div></section>
+<section><canvas></canvas><div id=label>Préparation du paysage…</div><div id=water></div><div class="skyTools"><button id=clock onclick="document.getElementById('settings').showModal()"></button><button id="playSky" class="sky" aria-haspopup="dialog" aria-label="Météo"></button></div><button id="dawn415" hidden>☾ Jusqu’à l’aube</button><div id="wishNews" role="status" hidden></div><button id="taleNews" aria-haspopup="dialog" aria-live="polite" hidden></button><div id=toolbar><button id=grid>Masquer les cases</button><button id=life33>Vie</button><button id=animals>Faune</button><button id=pause>Pause</button><button id=photo>Photo</button><button id=again hidden>Revoir la pose</button></div></section>
 
 <footer>
  <div id="advice"><span id="tip"></span><button id="skip">Passer le guide</button></div>
@@ -40,7 +40,7 @@
  <div id="archipelago"></div>
  <button id="mapBook" hidden><span>✦ Livre de Brindelune</span><span id="mapProgress"></span></button>
  <div class="utility"><button id="backup">Sauvegardes</button><button id="preferences">Son et image</button><button id="installGame">Installer</button></div>
- <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.9</small></div>
+ <div class="release"><button id="updateGame" type="button">Mettre à jour</button><button id="devMap" class="devEntry" aria-haspopup="dialog">Développeur</button><small>V4.9.1</small></div>
  <div id="updateStatus" role="status"></div>
  <span id="welcome" role="status">Préparation des îles…</span>
  </div>
@@ -63,6 +63,7 @@
   <button id="sites">Bâtiments</button><button id="lighting">Son et image</button>
   <button id="howTo">Aide et objectif</button><button class="primary">Fermer</button>
  </div>
+ <button id="devMenu" class="devEntry" aria-haspopup="dialog">Mode développeur</button>
  <div class="restartTools">
   <button id="restartIsland" aria-haspopup="dialog">Recommencer l’île</button>
   <button id="resetFromMenu" class="erase" aria-haspopup="dialog">Réinitialiser le jeu</button>
@@ -119,8 +120,8 @@
 <dialog id="final" aria-labelledby="endName">
  <div class="horizon">
   <button id="inspectIsland" aria-label="Explorer l’île">‹ Explorer</button>
-  <div class="isleName"><div class="kicker" id="endTitle"></div><h2 id="endName"></h2></div>
-  <button id="viewSeason"></button>
+  <div class="isleName"><button id="devEnd" hidden>DEV · Scénarios</button><div class="kicker" id="endTitle"></div><h2 id="endName"></h2></div>
+  <div class="seasonTools"><button id="viewSeason"></button><button id="reviewSky" class="sky" aria-haspopup="dialog" aria-label="Météo"></button></div>
  </div>
  <div id="shore">
   <div id="souvenirs">
@@ -172,8 +173,32 @@
  <button id="taleClose" aria-label="Fermer le livre" autofocus>×</button>
  <div id="taleBody"></div>
 </dialog>
+<dialog id="skyMenu" aria-labelledby="skyTitle">
+ <form method="dialog" class="row"><h2 id="skyTitle">Météo</h2><button aria-label="Fermer">×</button></form>
+ <div id="skies"></div>
+</dialog>
+<dialog id="devPanel" aria-labelledby="devTitle">
+ <form method="dialog" class="row"><div class="kicker">Partie temporaire</div><button aria-label="Fermer">×</button></form>
+ <h2 id="devTitle">Mode développeur</h2>
+ <p>Les essais restent séparés de ta campagne. Quitter ou recharger efface les essais et le point de reprise.</p>
+ <div id="devState" hidden>
+  <div class="devPair"><button id="devMark">Garder cet instant</button><button id="devRestore">Revenir au repère</button></div>
+  <small id="devMarkName" role="status"></small>
+ </div>
+ <label>Île<select id="devIsland"></select></label>
+ <label>Scène<select id="devScene"></select></label>
+ <label id="devTurnRow">Tuiles déjà posées <output id="devCount"></output><input id="devTurn" type="range" min="0" value="0"></label>
+ <label id="devEndRow">Fin du conte<select id="devPath"><option value="standard">Trois vœux et trois objets</option><option value="water">Eau · Le train de dessous</option><option value="wood">Forêt · L’escalier des branches</option><option value="village">Hameaux · Le treizième coup</option></select></label>
+ <label id="devGardenRow">Jardin<select id="devGarden"><option value="wood">Arbres</option><option value="water">Bulles</option><option value="village">Lanternes</option><option value="rock">Cristaux</option><option value="meadow">Fleurs</option></select></label>
+ <div class="devPair"><label>Heure<select id="devHour"><option value="9">Matin</option><option value="14">Après-midi</option><option value="18">Soir</option><option value="23">Nuit</option></select></label>
+ <label>Météo<select id="devWeather"></select></label></div>
+ <button class="primary" id="devRun">Lancer l’essai</button>
+ <button id="devClone">Tester une copie de ma partie</button>
+ <button id="devExit" class="erase" hidden>Quitter et retrouver ma campagne</button>
+ <p id="devError" role="alert" hidden></p>
+</dialog>
 <dialog id="saves">
- <div class="kicker">Cent Saisons · V4.9</div><h2>Sauvegardes</h2>
+ <div class="kicker">Cent Saisons · V4.9.1</div><h2>Sauvegardes</h2>
  <p>Chaque pose est sauvegardée dans ce navigateur. La progression reste propre à cet appareil et à cette adresse web.</p>
  <p>Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil. L’import remplace la progression de la campagne après confirmation.</p>
  <input id="loadfile" type="file" accept=".json,application/json" hidden>
