@@ -1,3 +1,4 @@
+import {seasonWave} from './campaign/season-wave.js'
 import {developer} from './campaign/developer.js'
 import {skyControls} from './campaign/sky.js'
 import {blueHouse} from './campaign/house.js'
@@ -65,6 +66,7 @@ icons.push(
 await reportLoad('Préparation de la lumière')
 let ren;
 try{ren=new T.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true})}catch(e){$('label').textContent='WebGL 2 requis · ouvrir dans Chrome avec accélération graphique.';throw e}
+const wave=seasonWave(ren)
 ren.setPixelRatio(min(devicePixelRatio,2));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
 let scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,140),sun=new T.DirectionalLight(0xffedcb,2.1);
 scene.add(new T.HemisphereLight(0xfffaff,0xbac6ce,1.79),sun);sun.position.set(-11,18,8);sun.castShadow=true;const shadowSize=matchMedia("(pointer:coarse)").matches?1024:1536;sun.shadow.mapSize.set(shadowSize,shadowSize);Object.assign(sun.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:.1,far:65});sun.shadow.normalBias=.018;sun.shadow.bias=-.0002;
@@ -3358,7 +3360,7 @@ function animate(now){
  moveBanks36();if(seasonFade)moveSeason();nextSeason36()
  paint()
 }
-function pause(){ if(paused)relicBirths.clear();if(paused&&banks36.length){moveBanks36(true);paint()}mixAt=-1;mix31();if(paused&&front){light();mixAt=-1;mix31();paint()}if(paused&&seasonFade){finishSeason();paint()} $('pause').textContent=paused?'Animer':'Pause';if(paused&&drop){finishPose();paint();if(showEnd)finishChapter()}
+function pause(){ if(paused&&wave.active){wave.stop();paint()}if(paused)relicBirths.clear();if(paused&&banks36.length){moveBanks36(true);paint()}mixAt=-1;mix31();if(paused&&front){light();mixAt=-1;mix31();paint()}if(paused&&seasonFade){finishSeason();paint()} $('pause').textContent=paused?'Animer':'Pause';if(paused&&drop){finishPose();paint();if(showEnd)finishChapter()}
  $('again').hidden=paused||!lastTurn||!!ghost||!!campaign?.game?.ended
 }
 // La réduction des animations au démarrage ne coupe pas le son du lieu.
@@ -3842,7 +3844,9 @@ function paint(){
   camera.top+=reviewFrame.y*shift;camera.bottom+=reviewFrame.y*shift
  }
  const pitch=follow?.pitch??(follow?.title==='Grappes de raisin'?.358:angle);camera.position.set(cx+sin(yaw)*cos(pitch)*55,cy+55*sin(pitch),cz+cos(yaw)*cos(pitch)*55);
- camera.lookAt(cx,cy,cz);camera.updateProjectionMatrix();camera.updateMatrixWorld();atmosphere();prepare34();vista39.value=smooth01((span/max(1,cv.width)-.021)/.021);ren.render(scene,camera);if(drop)drawEffects()
+ camera.lookAt(cx,cy,cz);camera.updateProjectionMatrix();camera.updateMatrixWorld();atmosphere();prepare34();vista39.value=smooth01((span/max(1,cv.width)-.021)/.021);ren.render(scene,camera)
+ wave.render(camera,clock)
+ if(drop)drawEffects()
 }
 function fit(){
  follow=null
@@ -4339,7 +4343,7 @@ document.addEventListener('keydown',unlock31)
 document.addEventListener('click',()=>{if(!hasGesture||audioCtx?.state==='suspended')unlock31()})
 document.addEventListener('visibilitychange',()=>{
  stamp=performance.now()
- if(document.hidden){storeHour();ambiences?.pause();flightScore?.update(tour44,0);scoreMusic?.update(lastMusicSeason,0,true);for(let src of sources)src.stop()}
+ if(document.hidden){wave.stop();storeHour();ambiences?.pause();flightScore?.update(tour44,0);scoreMusic?.update(lastMusicSeason,0,true);for(let src of sources)src.stop()}
  else{mixAt=-1;mix31()}
 })
 // Courtes fenêtres espacées, légèrement différentes à chaque passage.
@@ -4614,7 +4618,7 @@ function moveSeason(done=false){
   seasonFade=null;shadowTime=-1;light()
  }
 }
-function finishSeason(){if(seasonFade)moveSeason(true)}
+function finishSeason(){wave.stop();if(seasonFade)moveSeason(true)}
 function planGrowth(a,previous){
  let {tile:t,center}=a
  function record(b,i,delay,duration,y0,color=null){
@@ -5814,7 +5818,7 @@ function configure34(){
 }
 function adapt34(now){
  let ms=now-lastRaf34;lastRaf34=now
- if(requested34!=='auto'||ms<=0||ms>550||paused||document.hidden||now-lastChange34<3000)return
+ if(wave.active||requested34!=='auto'||ms<=0||ms>550||paused||document.hidden||now-lastChange34<3000)return
  sum34+=ms;frames34++
  if(sum34<2900)return
  const mean=sum34/frames34
@@ -6044,6 +6048,7 @@ function moveLanding(){
  if(t>=1)finishLanding()
 }
 function frameReview(){
+ wave.stop()
  finishLanding()
  const panel=$('final')
  reviewFrame=null
@@ -6061,10 +6066,16 @@ function frameReview(){
 function viewSeason(direction=1){
  finishLanding()
  if(!campaign.memory||tour44||onMap)return
- finishSeason();cancelDawn415()
- if(!paused&&!matchMedia('(prefers-reduced-motion: reduce)').matches)takeSeasonSnapshot()
- $('season').selectedIndex=(season+direction+4)%4
+ cancelDawn415()
+ const next=(season+direction+4)%4
+ if(!paused&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  // Conserver exactement ce qui est visible, même au milieu d’une autre vague.
+  // Une saison en avant correspond à un doigt allant de droite à gauche.
+  wave.begin(-direction,next,camera,tileList,profile34.particles)
+ }else wave.stop()
+ $('season').selectedIndex=next
  draw()
+ if(wave.active&&bank.season_sweep)playSound('season_sweep',.23)
 }
 function resize(){if(reviewFrame){chapterUI.reframe();return}ren.setSize(cv.clientWidth,cv.clientHeight,false);if(tileList){if(tour44){moveTour(0);paint()}else if(onMap)mapView();else fit()}}
 const campaignRoot=$('voyage')
@@ -6281,6 +6292,7 @@ function endTour(complete=false){
  stamp=performance.now()
 }
 function sendCard(){
+ wave.stop()
  finishLanding()
  if(!campaign.game.ended||onMap||tour44)return
  const old={cx,cy,cz,angle,span,follow,solar,reviewFrame}

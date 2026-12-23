@@ -195,10 +195,9 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sou
  }
  function changeSeason(direction){
   if(!c.memory)return
-  const visiting=!$('houseVisit').hidden
-  back()
+  // La maison conserve son cadrage et sa prévisualisation pendant la vague.
+  if(!$('endVisit').hidden)back()
   viewSeason(direction)
-  if(visiting)house()
  }
  for(const id of ['viewSeason','exploreSeason']){
   const b=$(id)

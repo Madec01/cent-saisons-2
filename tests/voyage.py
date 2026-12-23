@@ -21,7 +21,7 @@ with sync_playwright() as pw:
  # Les clics conservent le vrai parcours. Réserver les passes WebGL aux captures.
  script=Path('src/main.js').read_text().replace('ren.render(scene,camera)','if(window.takeShot)ren.render(scene,camera)')+'''
  window.state49=()=>campaign.export()
- window.flightState=()=>[!!tour44,!!landing,season,!!seasonFade]
+ window.flightState=()=>[!!tour44,!!landing,season,wave.active]
  window.started49=[]
  const start49=AudioBufferSourceNode.prototype.start
  AudioBufferSourceNode.prototype.start=function(...args){
