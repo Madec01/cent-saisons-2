@@ -106,8 +106,10 @@ export function landscape(board){
  const best=Math.max(...sizes)
  // À égalité, les eaux passent avant les bois, puis les toits.
  const path=best<2?2:sizes.indexOf(best)
- const orchard=[...board.tiles.values()].find(t=>t.family==='orchard'&&adjacent(board,t,'forest'))
- const spring=groups[0].filter(r=>r.size>=2).flatMap(r=>r.cells).find(t=>adjacent(board,t,'rock'))
+ const tiles=[...board.tiles.values()]
+ const orchard=tiles.find(t=>t.family==='orchard'&&adjacent(board,t,'forest'))
+ // La même tuile d’eau doit toucher une deuxième eau et une montagne.
+ const spring=tiles.find(t=>t.family==='water'&&adjacent(board,t,'water')&&adjacent(board,t,'rock'))
  return {sizes,path,sites:[firstPair(board),orchard,spring]}
 }
 export function tale(game,finished){

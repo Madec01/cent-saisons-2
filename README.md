@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.8.3
+# Cent Saisons 2 · V4.8.4
 
 **Livre I · Chapitre 1 — Prise en main**
 
@@ -36,7 +36,11 @@ Ouvre **Livre** sur la première île pour lire *La maison qui ne voulait pas do
 
 Les mots dorés du récit indiquent quelles tuiles rapprocher. Dans l’**Inventaire**, touche **Voir les tuiles de l’indice** pour reconnaître les terrains. Après une première fin, tu peux aussi ouvrir un schéma.
 
-La clé apparaît sur le hameau qui forme la première paire, dès la quatrième pose du guide. Touche l’objet ou **Ramasser** sur le parchemin. Le même bouton reste disponible dans l’inventaire. Il s’élève, tourne puis se rapproche. Tu peux le faire pivoter du doigt et le ranger dans le Livre. À la fin de la partie, Nila ramasse les objets apparus que tu as laissés. Leurs histoires restent accessibles dans l’inventaire.
+La clé apparaît sur le hameau qui forme la première paire, dès la quatrième pose du guide. Si tu as déjà réuni les tuiles d’un objet avant sa pose de déblocage, l’inventaire t’indique à quelle pose il apparaîtra une fois son indice disponible.
+
+Touche l’objet sur l’île ou **Ramasser** sur le parchemin ou dans l’inventaire. L’objet s’élève, tourne puis se rapproche. Tu peux le faire pivoter du doigt et le ranger dans le Livre. À la fin de la partie, Nila ramasse les objets apparus que tu as laissés.
+
+Chaque objet se trouve une seule fois par campagne. Même si tu recommences Brindelune, tu peux toucher **Revoir** dans l’inventaire pour relire son histoire. **Réinitialiser le jeu** efface aussi cette collection.
 
 Les chapitres de la partie suivent les poses. Depuis la sélection des îles, le Livre de Brindelune rassemble toutes tes lectures, tes découvertes et tes fins, même si tu recommences Brindelune. La sauvegarde exportée contient cette collection.
 

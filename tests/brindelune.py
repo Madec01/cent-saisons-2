@@ -32,12 +32,11 @@ with sync_playwright() as pw:
   if(name?.startsWith('brinde_'))audio481.push(name.slice(7))
   return original.apply(this,args)
  }
- window.storyStatus=()=>({items:campaign.data.book.items,read:campaign.data.book.read,waiting:campaign.waitingItems.length})
+ window.storyStatus=()=>({models:relicViews.map(o=>o.userData.item.id),items:campaign.data.book.items,read:campaign.data.book.read,waiting:campaign.waitingItems.length})
  window.lastScene=async(n=27)=>{
   const {moves}=await import('../tests/route.mjs')
   for(const [q,r] of moves.slice(campaign.game.placements,n))campaign.place(q,r)
   syncCampaign(true)
-  if(n===4||n===6)window.snapshot()
  }
  '''
  p.route('**/src/main.js',lambda route:route.fulfill(content_type='application/javascript',body=script))
@@ -98,6 +97,13 @@ with sync_playwright() as pw:
  assert p.evaluate('storyStatus().read')==[1]
  p.tap('#taleClose')
  assert p.locator('#storyButton.hasPage').count()==1
+ p.evaluate('lastScene(7)')
+ assert p.evaluate('storyStatus().models')==[]
+ p.tap('#storyButton')
+ p.tap('.taleTabs button:nth-child(2)')
+ assert 'Tuiles réunies' in p.inner_text('#taleBody')
+ shot('indice484')
+ p.tap('#taleClose')
  p.evaluate('lastScene(12)')
  p.wait_for_function('audio481.includes("shutter")')
  p.evaluate('snapshot()')
@@ -154,6 +160,27 @@ with sync_playwright() as pw:
  for w,h in [(320,640),(393,852),(740,360)]:
   p.set_viewport_size({'width':w,'height':h})
   shot('chapitre48-'+str(w))
+ p.tap('#taleClose')
+ p.set_viewport_size({'width':360,'height':740})
+ p.tap('[data-island="1"]')
+ p.tap('#begin')
+ p.evaluate('audio481.length=0')
+ for n in (4,12,18):
+  p.evaluate('lastScene('+str(n)+')')
+  p.wait_for_timeout(900)
+  assert p.evaluate('storyStatus().models')==[]
+  assert p.evaluate('storyStatus().waiting')==0
+  if p.is_visible('#taleNews'):
+   notice=p.inner_text('#taleNews')
+   assert 'Lire' in notice and 'scintille' not in notice and 'Ramasser' not in notice,notice
+ assert set(p.evaluate('audio481'))<={'page'}
+ p.tap('#storyButton')
+ p.tap('.taleTabs button:nth-child(2)')
+ assert 'Collection complète' in p.inner_text('#taleBody')
+ assert not p.locator('#tale details').count()
+ p.locator('.taleRow').first.tap()
+ assert p.is_visible('.reading') and not p.is_visible('#treasure')
+ print('Rejouer sans doublon, sans bruitage de collecte et avec relecture OK',flush=True)
  assert not errors,errors
  b.close()
 server.shutdown()

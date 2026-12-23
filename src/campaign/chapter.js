@@ -130,7 +130,9 @@ export class Campaign {
  }
  get tale(){return this.id===1?tale(this.game,this.memory):null}
  get waitingItems(){
-  return this.id===1&&!this.memory?this.tale.items.filter(o=>!this.run.picked?.includes(o.id)):[]
+  // Le Livre couvre toutes les tentatives, y compris les objets rangés au bilan.
+  if(this.id!==1||this.memory)return []
+  return this.tale.items.filter(o=>!this.data.book.items.includes(o.id))
  }
  collect(id){
   if(!this.waitingItems.some(o=>o.id===id))return false

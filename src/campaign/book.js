@@ -6,6 +6,7 @@ const progress=b=>complete(b)?'Conte complet ✓':b.count+'/5 chapitres · '+b.i
 const labels=pages.map(p=>p.at?p.at+' poses':'Au départ')
 const clues=pages.slice(0,3).map(p=>p.text.at(-1).split('**')[1])
 const layouts=[[2,2],[1,10],[0,4,4]]
+const places={key:'Entre deux hameaux',shutter:'Entre forêt et verger',seed:'Dans l’eau au pied du mont'}
 const roman=['I','II','III','IV','V']
 export function storyBook(c,{sound,icons,names,collect}){
  const dialog=$('tale'),content=$('taleBody'),button=$('storyButton'),news=$('taleNews')
@@ -24,8 +25,9 @@ export function storyBook(c,{sound,icons,names,collect}){
   // Réinitialiser le parchemin même entre deux poses rapprochées.
   void news.offsetWidth
   const heading=fresh?'Nouveau chapitre · '+roman[i]:'Objet à découvrir'
-  const title=fresh?pages[i].name:found[0].id==='key'?'Un éclat entre les hameaux':'Un éclat sur l’île'
-  const extra=fresh&&found.length?'<small>✦ Un objet scintille sur l’île</small>':''
+  const place=found.length?places[found[0].id]:''
+  const title=fresh?pages[i].name:place
+  const extra=fresh&&place?'<small>✦ '+place+' · Un objet scintille</small>':''
   news.innerHTML='<span><small>'+heading+'</small><strong>'+title+'</strong>'+extra+'</span><b>'+(fresh?'Lire':'Ramasser')+' ›</b>'
   news.onclick=()=>{
    if(fresh)open(true,pages[i])
@@ -100,12 +102,14 @@ export function storyBook(c,{sound,icons,names,collect}){
    })
    if(run?.ending)row(run.ending,run.ending.name,'Fin de cette île','✦',true)
   }else if(tab===1){
-   note('Touche un éclat sur l’île pour ramasser l’objet. À la fin de la partie, Nila range ceux que tu as laissés.')
+   note(b.items.length===objects.length?'Collection complète. Touche un objet pour le revoir et relire son histoire.':'Chaque objet se trouve une seule fois. À la fin de la partie, Nila range ceux qui scintillent encore sur l’île.')
    const waiting=run?c.waitingItems:[]
    objects.forEach((o,i)=>{
     const known=b.items.includes(o.id),here=waiting.some(t=>t.id===o.id)
     const unlocked=i<limit()
-    const caption=here?'Scintille sur l’île · Ramasser':known?'Dans ta collection':unlocked?'« '+clues[i]+' »':'Indice au chapitre '+roman[i]
+    const ready=run?.sites[i]&&c.game.placements<o.at
+    const caption=known?'Dans ta collection · Revoir':here?places[o.id]+' · Ramasser':
+     !unlocked?'Indice au chapitre '+roman[i]:ready?'Tuiles réunies · Apparaîtra à la pose '+o.at:'« '+clues[i]+' »'
     const entry=row(o,known?o.name:'Objet '+num(i),caption,'?',known||here,known?o.id:null)
     if(here)entry.onclick=()=>{dialog.close();collect(o.id)}
     if(!known&&!here){
@@ -113,7 +117,7 @@ export function storyBook(c,{sound,icons,names,collect}){
      entry.firstChild.replaceChildren(art.get(o.id))
      entry.firstChild.classList.add('shadowItem')
     }
-    if(unlocked&&!here&&(!known||run&&!run.items.some(t=>t.id===o.id))){
+    if(unlocked&&!here&&!known){
      const d=document.createElement('details')
      d.innerHTML='<summary>Voir les tuiles de l’indice</summary><div class="tileClue">'+[...new Set(layouts[i])].map(t=>'<span><svg viewBox="0 0 46 34" aria-hidden="true">'+icons[t]+'</svg>'+names[t]+'</span>').join('')+'</div>Dès la pose '+o.at+' · '+clues[i]+'.'
      content.append(d)
