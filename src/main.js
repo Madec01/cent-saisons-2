@@ -1,3 +1,4 @@
+import {blueHouse} from './campaign/house.js'
 import {treasure} from './campaign/treasure.js'
 import {objects as relicStories} from './campaign/brindelune.js'
 import {placeRelics} from './campaign/relic-view.js'
@@ -391,7 +392,7 @@ function lanterns(){
  if(season===1)for(let j=0;j<7;j++){
  let x=t.x+2.3*(rnd(j+15,t.q+48)-.5),z=t.z+2.3*(rnd(j+27,t.r+43)-.5)
  flies.push({o:glow(x,.29,z,.092,3),x,z})}}
- if(t.f!==3||fires.length>=3)continue
+ if(t.legend||t.f!==3||fires.length>=3)continue
  let x=t.x+.81,z=t.z+.49,y=t.H(x,z)
  if(y<.08||t.trunks.some(([u,v])=>hypot(x-u,z-v)<.36))continue
  for(let j=0;j<9;j++)part(live,x+.13*cos(j*.698),y+.012,z+.13*sin(j*.698),.046,.04,.04,'766758')
@@ -2667,6 +2668,11 @@ function terrain(t,map){
    h=max(h,ridge*(.93+.49*noise(x*2,z*2)+.18*noise(x*6,z*6)))
   }
   h=shoreLevel(t,x,z,grade37(t,x,z,h))
+  // Laisser intact le raccord à la côte et aplanir uniquement le seuil.
+  if(t.legend){
+   const natural=wet.length?min(h,-.16+max(0,water(x,z)+.23)*.81):h
+   return natural+(.175-natural)*smooth01((1.48-hypot(x-X,z-Z))/.53)
+  }
   if(fjord)return min(h,-.16+max(0,water(x,z)+.075)*2.65)
   return wet.length?min(h,-.16+max(0,water(x,z)+.23)*.81):h
  }
@@ -3096,6 +3102,16 @@ function terrain(t,map){
   obj('Passerelle422',x,H(x,z)-.003,z,1,-rot)
  }
  let trees=[];t.trunks=trees;t.water=water
+ if(t.legend){
+  meadow39(t,hash,(x,z)=>hypot(x-X,z-Z)<.78)
+  stain310(X,Z,.61,.48,-.33,false)
+  chimneys.push({x:X-.23,y:.175+1.27,z:Z-.21})
+  for(let i=0;i<15;i++){
+   const a=2*PI*i/15,x=X+1.17*cos(a),z=Z+1.17*sin(a),h=H(x,z)
+   if(h>.06&&!win)obj(i%2?'Boutons-or':'Fleurs',x,h-.014,z,.86,i)
+  }
+  return
+ }
  habitat37(t,map,hash,onPath,trees,win)
  meadow39(t,hash,(x,z)=>onPath(x,z)||f===2&&hypot(x-center.x,z-center.z)<(t.market||t.church?.505:.325))
  if(f>=7)return
@@ -3289,7 +3305,8 @@ function populate(){
   b.get(t.q,t.r).frozen=false
  }
  for(let a of evaluate(b,SEASONS[season]).values()){
- let t=tileList.find(t=>t.q===a.q&&t.r===a.r);(t.animals??=[]).push(a)
+ const t=tileList.find(t=>t.q===a.q&&t.r===a.r)
+ if(!t.legend)(t.animals??=[]).push(a)
  }
 }
 $('animals').onclick=()=>{
@@ -4096,7 +4113,7 @@ function moveBanks36(finish=false){
  if(dt>1.71)banks36=[]
 }
 
-function draw(){
+function draw(arrival=false){
  const prev36=tileList||[]
  if(drop)finishPose()
  if(seasonFade)finishSeason()
@@ -4104,6 +4121,9 @@ function draw(){
  resetPlan310();ink.fillStyle='#fff';ink.fillRect(0,0,1536,1536);clear(world);season=$('season').selectedIndex;
 
  tileList=[...board.tiles.values()].map(t=>({...cell(t.q,t.r,visualTile(t)),ruin:t.family==='ruins',discovery:t.discovery}));
+ // Étendre le terrain rendu, sans modifier le plateau qui certifie la partie.
+ const legend=!onMap&&campaign?.legend
+ if(legend?.placed)tileList.push({...cell(legend.q,legend.r,3),legend:true})
  if(ghost&&!campaign)tileList.push(cell(ghost.q,ghost.r,choice));
  for(const [q,r,f,v] of presets[mode]||[])if(v&&f===5)tileList.find(t=>t.q===q&&t.r===r).variety36=v
  if(mode===24||mode===19)for(const t of tileList)if(t.f===5)t.variety36='ble'
@@ -4129,6 +4149,11 @@ function draw(){
  flush();riverRoute(map);flush();shadowField.needsUpdate=true;light();buildLife();gather33()
  wishViews=campaign&&!onMap?celebrate({theatre,figure,part,block:block38,stone,tiles:tileList,night,breeze,motion,groundAt,rise:riseAt},campaign.wishes):[]
  relicViews=campaign?.id===1&&!onMap?placeRelics(campaign.waitingItems,{theatre,cell,motion,riseAt,born:relicBirths,view:()=>({yaw,span})}):[]
+ if(legend?.placed){
+  const tile=tileList.find(t=>t.legend)
+  const model=blueHouse({site:legend,tile,night,lamps,glowTex,season,arrival:arrival===true&&!paused&&!matchMedia('(prefers-reduced-motion: reduce)').matches})
+  theatre.add(model.root);motion.push(model.move)
+ }
  lanterns();poolActors34();moveLife(0);guides()
  beginBanks36(prev36,action)
  if(last){beginPose(action,prev36);moveLife(0)}
@@ -5694,6 +5719,7 @@ function tick33(){
  froth.color.set(0xe9ffff).lerp(rgb('203654'),night.value)
  mist33.uniforms.dusk.value=night.value
  for(let fn of motion)fn(clock)
+ housePreview?.move(clock)
  if(follow?.role38&&(!follow.target.visible||follow.target.scale.x<.01))follow=null
  if(follow){
   let p=follow.target.position
@@ -6020,11 +6046,12 @@ function viewSeason(){
  $('season').selectedIndex=(season+1)%4
  draw()
 }
-function resize(){if(reviewFrame){chapterUI.back();frameReview();return}ren.setSize(cv.clientWidth,cv.clientHeight,false);if(tileList){if(tour44){moveTour(0);paint()}else if(onMap)mapView();else fit()}}
+function resize(){if(reviewFrame){chapterUI.reframe();return}ren.setSize(cv.clientWidth,cv.clientHeight,false);if(tileList){if(tour44){moveTour(0);paint()}else if(onMap)mapView();else fit()}}
 const campaignRoot=$('voyage')
 let wishViews=[],relicViews=[]
 const relicBirths=new Map()
-const storyLevels={page:.125,key:.30,shutter:.19,seed:.28,reveal:.42,shelve:.18}
+let housePreview=null
+const storyLevels={house:.31,page:.125,key:.30,shutter:.19,seed:.28,reveal:.42,shelve:.18}
 const storySounds=new Map()
 function storySound(id,delay=0){
  if(!soundEnabled||document.hidden||!audioCtx)return
@@ -6304,6 +6331,23 @@ function focusSite({q,r},built,view){
   if(repaint)paint()
  }
 }
+function visitHouse(site){
+ finishSeason()
+ const tile=cell(site.q,site.r,3)
+ if(!site.placed){
+  housePreview=blueHouse({site,tile,night,lamps,glowTex,season})
+  scene.add(housePreview.root)
+ }
+ const view={x:tile.x,y:.79,z:tile.z,yaw:.13,pitch:.49,span:3.98}
+ const restore=focusSite(site,true,view)
+ return (repaint=true)=>{
+  if(housePreview){
+   scene.remove(housePreview.root);housePreview.dispose()
+   housePreview=null
+  }
+  restore(repaint)
+ }
+}
 function submitCampaign(){
  if(campaign.pending){showEnd=false;finishPose();finishSeason();bookUI.list();return}
  if(campaign.game.ended){showEnd=false;finishPose();finishSeason();openResult();return}
@@ -6331,7 +6375,13 @@ if(campaignRoot){
  document.addEventListener('keydown',e=>{if(tour44&&e.key==='Escape'){e.preventDefault();endTour()}})
  chapterUI=campaignUI(campaign,{
   sound:storySound,collect:collectRelic,
-  frame:frameReview,viewSeason,
+  frame:frameReview,viewSeason,visitHouse,
+  buildHouse(){
+   finishSeason()
+   preparing=true
+   try{draw(true)}finally{preparing=false}
+   storySound('house')
+  },
   visit(w,object=false){
    finishPose();finishSeason()
    if(object)return focusSite(w,false)

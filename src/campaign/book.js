@@ -127,6 +127,9 @@ export function storyBook(c,{sound,icons,names,collect}){
      }
     }
    })
+   if(hasSecret(b)){
+    note(local&&c.memory&&c.run.house?'✦ La maison aux volets bleus habite la dernière case. Retrouve-la dans le bilan.':'✦ Tuile légendaire disponible dans le bilan de Brindelune. Ouvre « Revoir mon île » sur la carte pour la retrouver.')
+   }else note('✦ Réunis les trois objets et termine Brindelune pour découvrir sa tuile légendaire.')
   }else{
    note('La plus grande chaîne de tuiles de même type décide de la fin. Les côtés doivent se toucher. À égalité, l’eau passe avant la forêt puis les hameaux. Sans paire, le village l’emporte.')
    if(run)note((run.ending?'Sur cette île':'Pour le moment')+' · '+endings.map((e,i)=>e.label+' '+run.sizes[i]).join(' · '))

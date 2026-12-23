@@ -95,4 +95,14 @@ slide(.01,.38,[950,730,420,360],.12)
 page(.28,.65)
 tone(.397,880,.19,.093,True)
 render('shelve','retour de l’objet entre les pages')
+# Quatre petits pas de bois, puis la réponse des étoiles.
+start(3.12)
+air(.02,.84,390,1700,.015)
+for j,f in enumerate([176,213,167,220]):
+ at=.28+j*.15
+ tone(at,f,.32,.052)
+ air(at,.064,160,770,.062)
+for at,f,v in [(.05,440,.17),(.45,660,.14),(.76,293.66,.25),(.92,587.33,.25),(1.17,880,.16),(1.41,1174.66,.13),(1.71,1479.98,.09)]:
+ tone(at,f,v,.42,f>800)
+render('house','quatre pas sur le bois et réponse des étoiles')
 (root/'credits.json').write_text(json.dumps(credits,indent=2,ensure_ascii=False)+'\n')
