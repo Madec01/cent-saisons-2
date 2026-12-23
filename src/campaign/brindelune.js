@@ -8,21 +8,24 @@ export const pages=[
   'À Brindelune, les maisons poussaient dans les arbres. On savait qu’elles étaient mûres quand la sonnette tintait toute seule. Il fallait alors tenir un grand drap sous la branche et se méfier de la cave, qui tombait toujours un peu après.',
   'Nila, onze ans, faisait les ourlets des draps de récolte. Elle était la seule à coudre une poche à chaque coin. Pour les clés, disait-elle. En vérité, c’était pour les miettes de gâteau.',
   'Cette année-là, bien avant la récolte, un bruit de vaisselle cassée la tira du lit. Une maison aux volets bleus venait de choir dans son jardin.',
-  'Elle se dressa sur quatre petites pattes en bois, secoua ses rideaux et partit au galop. Nila enfila une botte. Le temps de trouver l’autre, la maison aurait été loin.'
+  'Elle se dressa sur quatre petites pattes en bois, secoua ses rideaux et partit au galop. Nila enfila une botte. Le temps de trouver l’autre, la maison aurait été loin.',
+  'Au détour du chemin, elle entendit un « atchoum » minuscule. Le bruit venait de la placette **entre deux hameaux voisins**. Quelque chose avait dû tomber de la poche de la maison. Car les maisons, elles aussi, ont des poches.'
  ]},
- {at:7,name:'Le quatrième pas',text:[
+ {at:6,name:'Le quatrième pas',text:[
   'Au matin, Nila et les voisins la retrouvèrent sur le toit du fournil. Le boulanger, qui dormait juste dessous, avait passé la nuit à rêver qu’on lui marchait sur la tête.',
   'On offrit à la maison un terrain, une famille et même un numéro en émail. La maison recracha le numéro par la boîte aux lettres.',
   '« Tu pourrais au moins dire merci », souffla Nila.',
   'Toc, toc, toc… Puis un grand silence. En redescendant du toit, la maison boitait. À sa patte arrière, une écharde brillait. Nila la retira avec ses dents. C’était un minuscule croissant de lune.',
-  'La maison fit quatre pas bien nets. Au quatrième, sa porte s’ouvrit.'
+  'La maison fit quatre pas bien nets. Au quatrième, sa porte s’ouvrit.',
+  'Une plume noire tomba sur le paillasson. Un merle venait de filer, un petit carré bleu dans le bec. Nila savait où chercher son nid. Toujours à la lisière, **là où la forêt touche le verger**.'
  ]},
  {at:12,name:'La pièce de trop',text:[
   'Au rez-de-chaussée, il y avait une table pour deux. À l’étage, une chambre pour une. Au-dessus du grenier, là où le toit aurait dû s’arrêter, il y avait une gare.',
   'Un quai de bois long comme un dimanche. Une pendule à treize heures. Sur le banc, une écharpe tricotée à moitié dont les aiguilles, de temps en temps, faisaient toutes seules une maille.',
   'Nila tira sur la corde de la cloche. Très loin au-dessus de l’île, un petit point de lumière cligna deux fois.',
   '« Quelqu’un t’attend là-haut ? »',
-  'Le parquet se mit à trembler. Nila crut d’abord que la maison allait repartir. Puis elle sentit sous sa chaussette le long sanglot d’une poutre.'
+  'Le parquet se mit à trembler. Nila crut d’abord que la maison allait repartir. Puis elle sentit sous sa chaussette le long sanglot d’une poutre.',
+  'Du quai, elle aperçut un reflet doré. Sa grand-mère disait que le ciel semait parfois des étoiles **là où deux étendues d’eau se rejoignent au pied d’une montagne**. « Si tu en trouves une, garde-la au chaud. »'
  ]},
  {at:18,name:'Le billet du retour',text:[
   'À l’automne, le vent chassa une feuille de cuivre de la gouttière. Nila lut, à l’envers, en la tenant contre le jour.',
@@ -105,17 +108,24 @@ export function tale(game,finished){
  })
  return {...view,items,count:pages.filter(p=>n>=p.at).length,ending:finished?endings[view.path]:null}
 }
-export const emptyBook=()=>({count:0,items:[],ends:[]})
+export const emptyBook=()=>({count:0,items:[],ends:[],read:[]})
+export function checkedPicks(picked,state){
+ if(picked===undefined)return []
+ if(!Array.isArray(picked)||new Set(picked).size!==picked.length||picked.some(id=>!state.items.some(o=>o.id===id)))throw Error('Collecte invalide')
+ return [...picked]
+}
 export function readBook(book){
  if(book===undefined)return emptyBook()
  const valid=(ids,list)=>Array.isArray(ids)&&ids.length<=list.length&&new Set(ids).size===ids.length&&ids.every(id=>list.some(o=>o.id===id))
  if(!Number.isInteger(book?.count)||book.count<0||book.count>pages.length||!valid(book.items,objects)||!valid(book.ends,endings)||
  (book.ends.length&&book.count!==pages.length)||objects.some((o,i)=>book.items.includes(o.id)&&book.count<i+2))throw Error('Livre de Brindelune invalide')
- return {count:book.count,items:[...book.items],ends:[...book.ends]}
+ const read=book.read===undefined?[]:book.read
+ if(!Array.isArray(read)||new Set(read).size!==read.length||read.some(i=>!Number.isInteger(i)||i<0||i>=book.count))throw Error('Lecture invalide')
+ return {count:book.count,items:[...book.items],ends:[...book.ends],read:[...read]}
 }
-export function remember(book,state){
+export function remember(book,state,picked=[]){
  book.count=Math.max(book.count,state.count)
- for(const o of state.items)if(!book.items.includes(o.id))book.items.push(o.id)
+ for(const o of state.items)if((state.ending||picked.includes(o.id))&&!book.items.includes(o.id))book.items.push(o.id)
  if(state.ending&&!book.ends.includes(state.ending.id))book.ends.push(state.ending.id)
 }
 export const hasSecret=b=>b.items.length===objects.length&&b.ends.length>0

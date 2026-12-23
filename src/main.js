@@ -1,3 +1,5 @@
+import {treasure} from './campaign/treasure.js'
+import {objects as relicStories} from './campaign/brindelune.js'
 import {placeRelics} from './campaign/relic-view.js'
 import {rotation,seasonalMusic} from './campaign/music.js'
 import {closeMix,ambiencePlayer} from './campaign/soundscape.js'
@@ -3315,6 +3317,7 @@ $('animals').onclick=()=>{
 let stamp=0,cameraDirty34=false
 function animate(now){
  requestAnimationFrame(animate)
+ if($('treasure')?.open){stamp=now;return}
  if(paused||document.hidden){stamp=now;if(cameraDirty34&&!document.hidden)paint();return}
  adapt34(now)
  if(now-stamp<profile34.interval){if(cameraDirty34)paint();return}
@@ -3335,7 +3338,7 @@ function animate(now){
  moveBanks36();if(seasonFade)moveSeason();nextSeason36()
  paint()
 }
-function pause(){ if(paused&&banks36.length){moveBanks36(true);paint()}mixAt=-1;mix31();if(paused&&front){light();mixAt=-1;mix31();paint()}if(paused&&seasonFade){finishSeason();paint()} $('pause').textContent=paused?'Animer':'Pause';if(paused&&drop){finishPose();paint();if(showEnd)finishChapter()}
+function pause(){ if(paused)relicBirths.clear();if(paused&&banks36.length){moveBanks36(true);paint()}mixAt=-1;mix31();if(paused&&front){light();mixAt=-1;mix31();paint()}if(paused&&seasonFade){finishSeason();paint()} $('pause').textContent=paused?'Animer':'Pause';if(paused&&drop){finishPose();paint();if(showEnd)finishChapter()}
  $('again').hidden=paused||!lastTurn||!!ghost||!!campaign?.game?.ended
 }
 // La réduction des animations au démarrage ne coupe pas le son du lieu.
@@ -4118,7 +4121,7 @@ function draw(){
  
  flush();riverRoute(map);flush();shadowField.needsUpdate=true;light();buildLife();gather33()
  wishViews=campaign&&!onMap?celebrate({theatre,figure,part,block:block38,stone,tiles:tileList,night,breeze,motion,groundAt,rise:riseAt},campaign.wishes):[]
- relicViews=campaign?.id===1&&!onMap?placeRelics(campaign.tale.items,{theatre,cell,motion,riseAt,view:()=>({yaw,span})}):[]
+ relicViews=campaign?.id===1&&!onMap?placeRelics(campaign.waitingItems,{theatre,cell,motion,riseAt,born:relicBirths,view:()=>({yaw,span})}):[]
  lanterns();poolActors34();moveLife(0);guides()
  beginBanks36(prev36,action)
  if(last){beginPose(action,prev36);moveLife(0)}
@@ -4356,11 +4359,12 @@ function mix31(){
 }
 
 let lastChime=-1
-function playSound(name,volume){
+function playSound(name,volume,delay=0){
  if(!audioCtx||!soundEnabled||document.hidden||audioCtx.state==='closed')return
  const effects=+$('effectsVolume').value/100
  volume*=2*effects/(1+effects)
- if(volume<.001||sources.size>=3)return
+ const story=name.startsWith('brinde_')
+ if(volume<.001||(!story&&sources.size>=3)||story&&!bank[name])return
  if(name.startsWith('point')){
   if(audioCtx.currentTime-lastChime<.24)return
   lastChime=audioCtx.currentTime
@@ -4369,14 +4373,15 @@ function playSound(name,volume){
  const node=buf?paintFX.createBufferSource():paintFX.createOscillator()
  g.connect(audioOutput());node.connect(g)
  if(buf){
-  node.buffer=buf;node.playbackRate.value=.98+.04*Math.random();g.gain.value=volume
+  node.buffer=buf;node.playbackRate.value=story?1:.98+.04*Math.random();g.gain.value=volume
  }else{
   node.frequency.value=name.startsWith('point')?392*1.12**(Number(name.at(-1))||0):158
   g.gain.setValueAtTime(.15*volume,now);g.gain.exponentialRampToValueAtTime(.0001,now+.22)
   node.stopTime=now+.23
  }
- sources.add(node);node.onended=()=>{sources.delete(node);node.disconnect();g.disconnect()}
- node.start();if(!buf)node.stop(node.stopTime)
+ if(story)storySounds.set(node,g)
+ sources.add(node);node.onended=()=>{sources.delete(node);storySounds.delete(node);node.disconnect();g.disconnect()}
+ node.start(now+delay);if(!buf)node.stop(node.stopTime)
 }
 $('sound').checked=soundEnabled
 $('sound').onchange=()=>{
@@ -5915,7 +5920,7 @@ function tap(x,y){
    return o.scale.x>0&&hypot(x-r.left-(p.x+1)*r.width/2,y-r.top-(1-p.y)*r.height/2)<(shown?14:20)
   })
   if(found&&(!shown||!ray.intersectObjects(targets,false).length)){
-   chapterUI.tales.showItem(found.userData.item.id)
+   collectRelic(found.userData.item.id)
    return
   }
  }
@@ -5968,6 +5973,44 @@ cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?.89:1.12,true)}
 function resize(){ren.setSize(cv.clientWidth,cv.clientHeight,false);if(tileList){if(tour44){moveTour(0);paint()}else if(onMap)mapView();else fit()}}
 const campaignRoot=$('voyage')
 let wishViews=[],relicViews=[]
+const relicBirths=new Map()
+const storyLevels={page:.125,key:.30,shutter:.19,seed:.28,reveal:.42,shelve:.18}
+const storySounds=new Map()
+function storySound(id,delay=0){
+ if(!soundEnabled||document.hidden||!audioCtx)return
+ const name='brinde_'+id
+ // Une collecte interrompt le son d’apparition. Le retour peut écourter la fanfare.
+ if(id==='reveal'||id==='shelve')for(const [node,gain] of storySounds){
+  gain.gain.setTargetAtTime(0,audioCtx.currentTime,.032)
+  node.stop(audioCtx.currentTime+.14)
+ }
+ playSound(name,storyLevels[id],delay)
+}
+function collectRelic(id){
+ const o=relicViews.find(node=>node.userData.item.id===id)
+ if(!o||!campaign.collect(id))return
+ chapterUI.tales.clear()
+ const p=o.position.clone().project(camera),rect=cv.getBoundingClientRect()
+ const x=rect.left+rect.width*(1+p.x)/2,y=rect.top+rect.height*(1-p.y)/2
+ const clamp=(n,lo,hi)=>max(lo,min(hi,n))
+ const origin={x:clamp(x,rect.left+10,rect.right-10),y:clamp(y,rect.top+10,rect.bottom-10),size:max(14,2*o.scale.x*rect.width/span)}
+ o.parent.visible=false
+ relicViews=relicViews.filter(node=>node!==o)
+ paint()
+ treasure(relicStories.find(v=>v.id===id),origin,campaign.data.book.items.length,storySound)
+}
+let announceTimer,priorRelics=[]
+function storyProgress(found,first=false){
+ clearTimeout(announceTimer)
+ if(campaign.id!==1||campaign.game.ended)return
+ const game=campaign.game
+ announceTimer=setTimeout(()=>{
+  if(onMap||game!==campaign.game||document.hidden)return
+  const active=found.filter(o=>campaign.waitingItems.some(item=>item.id===o.id))
+  if(!ghost)chapterUI.tales.announce(active,first)
+  if(active.length&&!document.querySelector('dialog[open]'))storySound(active[0].id)
+ },first?390:paused?120:760)
+}
 let campaign,chapterUI,bookUI,onMap=false,showEnd=false,tour44=null
 const visualTile=t=>t.family==='ruins'?3:t.family==='meadow'&&t.variant===3?11:keys.indexOf(t.family)
 function syncCampaign(placed){
@@ -5986,9 +6029,16 @@ function syncCampaign(placed){
   if(piece){grid.remove(piece);queued.piece=piece}
  }
  bookUI.refresh()
+ const items=campaign.waitingItems
+ const found=placed?items.filter(o=>!priorRelics.includes(o.id)):[]
+ priorRelics=items.map(o=>o.id)
+ for(const o of found)if(!paused)relicBirths.set(o.id,clock+.48)
  showEnd=placed&&g.ended
  draw()
- if(placed&&!g.ended)chapterUI.progress()
+ if(placed&&!g.ended){
+  chapterUI.progress()
+  storyProgress(found)
+ }
  if(showEnd&&!drop)finishChapter()
 }
 function recapPlan(){
@@ -6005,7 +6055,7 @@ function finishChapter(){
   },{once:true})
   return
  }
- if(campaign.pending){bookUI.list();return}
+ if(campaign.pending)return
  if(paused||matchMedia('(prefers-reduced-motion: reduce)').matches)openResult()
  else launchTour()
 }
@@ -6125,6 +6175,7 @@ function sendCard(){
  }
 }
 function clearIsland(){
+ clearTimeout(announceTimer);relicBirths.clear();priorRelics=[]
  chapterUI.clearNews()
  cancelDawn415()
  showEnd=false;finishPose();finishSeason();seasonSource=null;follow=null;ghost=null
@@ -6132,7 +6183,6 @@ function clearIsland(){
 }
 function openIsland(id,options){
  if(!campaign.open(id,options))return
- chapterUI.tales.reset()
  clearIsland()
  $('hour').value=solar=campaign.run.hour??8
  stamp=performance.now()
@@ -6140,7 +6190,7 @@ function openIsland(id,options){
  $('voyage').hidden=true
  unlockSound();preparing=true;mode=-1;angle=.84;yaw=0
  syncCampaign(false);preparing=false;resize()
- if(campaign.pending)bookUI.list()
+ if(!campaign.game.placements)storyProgress([],true)
 }
 function mapView(){
  const square=monuments.find(v=>v.id==='Fontaine')
@@ -6203,6 +6253,7 @@ if(campaignRoot){
  $('saveCard').onclick=sendCard
  document.addEventListener('keydown',e=>{if(tour44&&e.key==='Escape'){e.preventDefault();endTour()}})
  chapterUI=campaignUI(campaign,{
+  sound:storySound,collect:collectRelic,
   visit(w){
    finishPose();finishSeason()
    return focusSite(w.site,true,wishViews.find(v=>v.id===w.id))
@@ -6221,7 +6272,11 @@ if(campaignRoot){
    try{draw()}finally{preparing=false}
    bookUI.refresh();playSound('tile_place_1',.44)
   },
-  settle(){showEnd=false;finishPose();finishSeason();bookUI.refresh();ui();finishChapter()}
+  settle(){
+   showEnd=false;finishPose();finishSeason()
+   for(const node of relicViews)node.parent.visible=false
+   relicViews=[];bookUI.refresh();ui();paint();finishChapter()
+  }
  })
  $('place').onclick=submitCampaign
  $('cycle').checked=autoSun=read('cycle42',true)

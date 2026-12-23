@@ -4,6 +4,23 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis communiquer le lien à Martin pour ses essais sur téléphone. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.8.1 · Les secrets de Brindelune
+
+Martin souhaite laisser le joueur choisir quand lire et faire de la découverte d’un objet un moment reconnaissable à l’œil et à l’oreille. Cette version concerne le conte de la première île. Les scores et les conditions des trois fins restent identiques.
+
+- Un parchemin apparaît à l’arrivée puis après 6, 12, 18 et 24 poses pour les chapitres à lire. Il s’efface si on continue à construire. Une étoile dorée reste sur le Livre tant qu’il y a un chapitre disponible à lire. Le jeu conserve les pages ouvertes dans la sauvegarde. La partie suit son propre rythme et les archives de la carte gardent toutes les pages déjà gagnées. Les anciennes sauvegardes ne précisaient pas quelles pages avaient été lues.
+- Les trois premiers chapitres glissent un indice à l’encre dorée avant les seuils de collecte de 7, 12 et 18 poses. L’inventaire reprend l’extrait, propose des illustrations de tuiles à la demande puis un schéma après une première fin. Le premier chapitre explique la recherche. Les indices ne bloquent aucune pose.
+- La clé frémit au milieu des étincelles, le volet émerge parmi les feuilles et la graine fait scintiller l’eau. Touche un objet ou choisis **Ramasser** depuis le Livre. Sa position sur l’écran sert de départ à l’envol. Le même maillage Blender tourne, grandit, se prête à la rotation au doigt, puis revient en arc vers le Livre. Le paysage se fige pendant cette séquence pour ménager le téléphone. Les appareils qui demandent de réduire les animations accèdent directement à la fiche.
+- La collecte est enregistrée dès le toucher. Les objets apparus et oubliés rejoignent l’inventaire au bilan. Une nouvelle tentative permet de les ramasser à nouveau sans doublons. Les découvertes V4.8 sont conservées. Au dernier tour, le bouton **Dernier choix** permet d’ouvrir le carnet de fusions quand on le souhaite, y compris à la reprise.
+- Six sons originaux, environ 143 Ko au total. Papier et deux notes feutrées pour les chapitres, métal et éternuement pour la clé, bois et merle pour le volet, goutte et cristal pour la graine. Les trois objets partagent un motif d’envol et un son de rangement. Si deux annonces coïncident, la page se fait entendre 620 ms après la signature de l’objet. Les six effets suivent le volume des bruitages. Sources dans [tools/brindelune-sounds.py](../tools/brindelune-sounds.py).
+- Cache hors connexion `bf172b42125cba40`, 130 fichiers.
+
+### Contrôles et suite
+
+Les suites Node couvrent les conditions, la reprise, la collecte manuelle et automatique, la migration, les trois fins et les autres règles de campagne. Les tests Chromium avec écran tactile simulé couvrent les chapitres, les indices, le vol et le rangement, la rotation du modèle, la lecture des sons et leur coupure, le carnet final, la reprise, le mode hors connexion et la mise à jour depuis la V4.8. Reste à juger le niveau des sons et la fluidité sur le téléphone de Martin.
+
+**V4.9 envisagée** · Une seule tuile légendaire, la maison aux volets bleus, pour les trois objets réunis et Brindelune terminée. Étudier sa pose sur la dernière case, les réactions aux voisins et le cycle jour et nuit. Préserver les records. Réserver la collection permanente et l’adaptation de l’épilogue à la suite des essais.
+
 ## V4.8 · Le livre de Brindelune
 
 *La maison qui ne voulait pas dormir* suit Nila et une maison tombée trop tôt de son arbre. Premier essai sur la seule île 1, renommée Brindelune. Les scores, les vœux, le guide, les fusions et les conditions d’accès aux deux autres îles restent identiques.

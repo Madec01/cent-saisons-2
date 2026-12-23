@@ -13,14 +13,39 @@ let raw
 const storage={getItem:()=>raw,setItem:(k,v)=>raw=v}
 let c=new Campaign(storage)
 assert.ok(c.open(1))
-assert.deepEqual(c.data.book,{count:1,items:[],ends:[]})
+assert.deepEqual(c.data.book,{count:1,items:[],ends:[],read:[]})
+assert.ok(!c.collect('key'))
+c.markRead(4)
+c.markRead(0)
+c.markRead(0)
+assert.deepEqual(c.data.book.read,[0])
 for(const [i,[q,r]] of moves.entries()){
  const before=c.export()
  c.game.preview(q,r)
  assert.equal(c.export(),before)
  assert.ok(c.place(q,r))
  assert.equal(c.data.book.count,pages.filter(p=>p.at<=i+1).length)
- assert.deepEqual(c.data.book.items,objects.filter(o=>o.at<=i+1).map(o=>o.id))
+ if(i===6){
+  assert.deepEqual(c.data.book.items,[])
+  assert.ok(c.collect('key'))
+  assert.ok(!c.collect('key'))
+ }
+ assert.deepEqual(c.data.book.items,i>=6?['key']:[])
+ assert.deepEqual(c.waitingItems.map(o=>o.id),objects.filter(o=>o.at<=i+1&&o.id!=='key').map(o=>o.id))
+ if(i===17){
+  const old=JSON.parse(raw)
+  delete old.book.read
+  delete old.runs[1].picked
+  old.book.items=['key','shutter','seed']
+  const restored=new Campaign({getItem:()=>JSON.stringify(old)})
+  assert.ok(restored.open(1))
+  assert.equal(restored.data.book.items.length,3)
+  assert.equal(restored.waitingItems.length,3)
+  for(const picked of [['unknown'],['key','key'],null]){
+   old.runs[1].picked=picked
+   assert.ok(new Campaign({getItem:()=>JSON.stringify(old)}).blocked)
+  }
+ }
  assert.equal(c.data.book.ends.length,0)
  const saved=JSON.parse(raw).book
  c=new Campaign(storage)
@@ -32,6 +57,7 @@ assert.ok(c.pending)
 assert.ok(!hasSecret(c.data.book))
 assert.ok(c.finish())
 assert.ok(hasSecret(c.data.book))
+assert.deepEqual(c.waitingItems,[])
 assert.equal(c.tale.ending.id,'water')
 assert.equal(c.game.score,136)
 assert.deepEqual(c.tale.sizes,[2,1,2])
@@ -58,7 +84,7 @@ const copy=new Campaign(storage)
 copy.import(raw)
 assert.deepEqual(copy.data.book,c.data.book)
 const before=raw
-for(const bad of [{items:['key','key']},{ends:['other']},{count:3},{count:8}, {items:['unknown']}]){
+for(const bad of [{read:[0,0]},{read:[6]},{items:['key','key']},{ends:['other']},{count:3},{count:8}, {items:['unknown']}]){
  const data=JSON.parse(raw)
  Object.assign(data.book,bad)
  assert.throws(()=>copy.import(JSON.stringify(data)))

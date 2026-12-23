@@ -1,8 +1,8 @@
-# Cent Saisons 2 · V4.8
+# Cent Saisons 2 · V4.8.1
 
 **Livre I · Chapitre 1 — Prise en main**
 
-![Brindelune dans le jeu, le livre et la clé qui éternue](docs/brindelune.jpg)
+![Brindelune, un chapitre, un indice et la découverte de la clé](docs/brindelune.jpg)
 
 Ce premier chapitre reprend les trois premières îles de la campagne originale dans le moteur 3D de Cent Saisons 2. Il suffit de terminer une île pour ouvrir la suivante. Les étoiles indiquent la qualité du score. Les modes libres et les chapitres suivants restent de côté pour cette version.
 
@@ -32,11 +32,13 @@ Près de l’eau, les champs deviennent des jardins irrigués. Les maraîchers y
 
 À Brindelune, les maisons poussent dans les arbres. Cette nuit, l’une d’elles est tombée avant la récolte. Elle a détalé sur ses quatre pattes en bois. Nila n’a eu le temps d’enfiler qu’une botte.
 
-Ouvre **Livre** sur la première île pour lire *La maison qui ne voulait pas dormir*. Les cinq chapitres s’ouvrent au départ puis après 7, 12, 18 et 24 poses. Au bilan, touche **Lire la fin**. À chaque nouvelle tentative, les choix de placement peuvent changer la fin. L’onglet **Fins** donne la tendance en cours.
+Ouvre **Livre** sur la première île pour lire *La maison qui ne voulait pas dormir*. Les cinq chapitres deviennent disponibles au départ puis après 6, 12, 18 et 24 poses. Touche le parchemin pour lire la page ou continue à jouer. Une étoile sur **Livre** signale les chapitres à lire. Au bilan, touche **Lire la fin**. À chaque nouvelle tentative, les choix de placement peuvent changer la fin. L’onglet **Fins** donne la tendance en cours.
 
-Les objets scintillent sur le plateau. Ils entrent automatiquement dans l’**Inventaire** avec leur propre petite histoire. Touche un objet sur l’île ou dans le livre et fais-le tourner du doigt. Les indices sont visibles dès le départ. **Voir la condition** dévoile la règle précise.
+Les mots dorés du récit indiquent quelles tuiles rapprocher. Dans l’**Inventaire**, touche **Voir les tuiles de l’indice** pour reconnaître les terrains. Après une première fin, tu peux aussi ouvrir un schéma.
 
-Le livre reste accessible depuis la sélection des îles. Les chapitres, les objets et les fins s’accumulent au fil des parties, même si tu recommences Brindelune. Le livre fait partie de la sauvegarde exportée.
+Quand un objet scintille, touche-le sur l’île ou utilise **Ramasser** dans l’inventaire. Il s’élève, tourne puis se rapproche. Tu peux le faire pivoter du doigt et le ranger dans le Livre. À la fin de la partie, Nila ramasse les objets apparus que tu as laissés. Leurs histoires restent accessibles dans l’inventaire.
+
+Les chapitres de la partie suivent les poses. Depuis la sélection des îles, le Livre de Brindelune rassemble toutes tes lectures, tes découvertes et tes fins, même si tu recommences Brindelune. La sauvegarde exportée contient cette collection.
 
 <details>
 <summary>Conditions des objets et des fins</summary>
@@ -75,7 +77,7 @@ Le bouton **Carnet** indique le nombre de recettes disponibles. Pour transformer
 
 **Choisir** rapproche la caméra de la place. Si plusieurs hameaux conviennent, les flèches permettent de les comparer. Seul **Fusionner** valide la transformation. Tu conserves tes tuiles et leurs voisinages. Un hameau ne peut recevoir qu’un bâtiment et chaque recette ne sert qu’une fois par île. Les découvertes restent cochées dans ta collection, même si tu recommences.
 
-Si une fusion est disponible après la dernière pose, choisis tes bâtiments ou renonce aux possibilités restantes avec **Terminer l’île**. **Retour à l’île** laisse ce choix en attente, même après avoir quitté le jeu. Le souvenir est consultable sans modifier les records.
+Si une fusion est disponible après la dernière pose, touche **Dernier choix** pour ouvrir le carnet. Choisis tes bâtiments ou renonce aux possibilités restantes avec **Terminer l’île**. **Retour à l’île** laisse ce choix en attente, même après avoir quitté le jeu. Le souvenir est consultable sans modifier les records.
 
 ## Au large
 
@@ -152,7 +154,7 @@ Voir le [carnet de développement](docs/CARNET.md) pour les décisions, les cont
 | --- | --- |
 | `index.html`, `style.css`, `campaign.css` | Menus, plateau et adaptation tactile |
 | `src/campaign/chapter.js` | Accès au chapitre, guide, sauvegardes et reprise |
-| `src/campaign/brindelune.js`, `book.js`, `relic-view.js` | Conte, déblocages, relecture et affichage des modèles |
+| `src/campaign/brindelune.js`, `book.js`, `relic-view.js`, `treasure.js` | Conte, déblocages, relecture et affichage des modèles |
 | `src/campaign/residents.js`, `wish-panel.js`, `portraits.js` | Règles des vœux, suivi et portraits |
 | `src/village/celebrations.js` | Décors des habitants et points de vue |
 | `src/campaign/interface.js` | Sélection, file de tuiles, objectifs et bilans |
