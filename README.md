@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.8.5
+# Cent Saisons 2 · V4.8.6
 
 **Livre I · Chapitre 1 — Prise en main**
 
@@ -93,7 +93,13 @@ L’arbre de MaDeC Games traverse les saisons en 7,5 secondes. Un voilier prend 
 
 La dernière pose enregistre ton île avant le survol. La caméra fait un tour complet en 23 secondes, du printemps à l’hiver. Les étapes dépendent des régions de ta partie. Après la nuit, les points et les étoiles apparaissent à l’aube. **Passer le survol** mène directement au bilan. Si les animations sont en pause ou si ton appareil demande de réduire les mouvements, le bilan s’ouvre directement.
 
-Depuis **Revoir mon île → Bilan**, choisis **Revoir le survol** ou **Carte postale** pour enregistrer une image JPEG de ton île avec son nom, son score et ses étoiles. Le survol conserve la sauvegarde, l’heure et le point de vue de départ.
+Le bilan se pose sur la mer autour de l’île. Fais glisser ou pince le paysage pour le regarder de plus près. Touche un portrait pour retrouver le vœu exaucé chez son habitant. À Brindelune, touche un objet trouvé pendant cette partie pour retrouver son lieu et relire son histoire. Nila inclut ceux qu’elle a récupérés à la fin. Pour les anciennes sauvegardes, **Objets de l’île** montre les objets correspondant au paysage conservé.
+
+Le bouton **Printemps ↻** fait défiler les quatre saisons. Tu peux aussi l’utiliser après **Explorer** ou depuis **Revoir mon île**. Le score, les vœux et la sauvegarde restent identiques. La saison choisie reste visible pendant ta visite et sur la carte postale.
+
+**Détails** montre ton record, les régions de l’île, les fusions et ta meilleure pose. Le bouton de relecture relance le survol et l’icône de paysage enregistre une carte postale au format JPEG. Tu peux retrouver ces commandes depuis **Revoir mon île → Bilan**.
+
+<img src="docs/bilan-v486.png" width="216" alt="Bilan tactile de Brindelune au printemps"> <img src="docs/hiver-v486.png" width="444" alt="Le même souvenir en hiver, en paysage">
 
 ## Eau, nuits et téléphone
 
@@ -117,9 +123,9 @@ Zoome sur une tuile pour distinguer les détails du lieu. Au village, écoute le
 
 ### Les airs de l’île
 
-La bande originale comprend 18 morceaux pour environ 37 minutes de musique. Le printemps et l’automne en proposent cinq chacun, l’été et l’hiver quatre. Les morceaux d’une saison passent dans un ordre aléatoire sans répétition avant la fin de la sélection. Le jeu garde cet ordre sur l’appareil entre les parties.
+Les quatre saisons proposent 18 morceaux pour environ 37 minutes de musique. Le printemps et l’automne en proposent cinq chacun, l’été et l’hiver quatre. Les morceaux d’une saison passent dans un ordre aléatoire sans répétition avant la fin de la sélection. Le jeu garde cet ordre sur l’appareil entre les parties.
 
-Dans **Son et image**, la saison et le titre apparaissent sous le volume de la musique. **Suivant** permet de passer à un autre air de cette saison ou d’abréger un moment calme. Le passage entre deux titres dure de 5 à 8 secondes. Lorsqu’un morceau se termine naturellement, les sons de l’île restent seuls pendant 15 à 35 secondes. La carte et le survol final conservent la musique de la dernière saison jouée.
+Dans **Son et image**, la saison et le titre apparaissent sous le volume de la musique. **Suivant** permet de passer à un autre air de cette saison ou d’abréger un moment calme. Le passage entre deux titres dure de 5 à 8 secondes. Lorsqu’un morceau se termine naturellement, les sons de l’île restent seuls pendant 15 à 35 secondes. La carte conserve la musique de la dernière saison jouée. Le survol a son propre thème, *Le retour des hirondelles*. Il accompagne le passage des saisons et le retour du matin. Le fondu laisse ensuite revenir la musique de saison. Le curseur **Musique** règle aussi le survol.
 
 Dans **Son et image**, règle **Ambiances des lieux** pour la nature, les troupeaux et le village. **Bruitages de jeu** règle les effets des poses, du score et des événements. La musique garde son propre réglage. Les niveaux enregistrés sont conservés.
 

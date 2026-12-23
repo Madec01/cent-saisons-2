@@ -1,7 +1,7 @@
 import {treasure} from './campaign/treasure.js'
 import {objects as relicStories} from './campaign/brindelune.js'
 import {placeRelics} from './campaign/relic-view.js'
-import {rotation,seasonalMusic} from './campaign/music.js'
+import {rotation,seasonalMusic,flightMusic} from './campaign/music.js'
 import {closeMix,ambiencePlayer} from './campaign/soundscape.js'
 import {landmarks} from './landmarks.js'
 import {celebrate} from './village/celebrations.js'
@@ -3323,7 +3323,7 @@ function animate(now){
  if(now-stamp<profile34.interval){if(cameraDirty34)paint();return}
  let dt=min(.085,(now-stamp)*.001);clock+=dt;
  if(tour44){
-  moveTour(dt)
+  moveTour((now-stamp)*.001)
   if(!tour44)return
   light(dt)
  }else if(autoSun||dawn415||front){
@@ -3335,6 +3335,7 @@ function animate(now){
  moveLife(dt);stamp=now;grainTime.value=clock
  for(let m of wheels)m.rotation.z=-clock*.63;for(let m of rotors)m.rotation.z=clock*.83;for(let a of fauna)a.update(clock,dt)
  if(drop)tickPose()
+ if(landing)moveLanding()
  moveBanks36();if(seasonFade)moveSeason();nextSeason36()
  paint()
 }
@@ -3816,6 +3817,11 @@ function paint(){
  mix31()
  let a=cv.clientWidth/cv.clientHeight;
  camera.left=-span/2;camera.right=span/2;camera.top=span/(2*a);camera.bottom=-camera.top;
+ if(reviewFrame){
+  const shift=span/cv.clientWidth
+  camera.left+=reviewFrame.x*shift;camera.right+=reviewFrame.x*shift
+  camera.top+=reviewFrame.y*shift;camera.bottom+=reviewFrame.y*shift
+ }
  const pitch=follow?.pitch??(follow?.title==='Grappes de raisin'?.358:angle);camera.position.set(cx+sin(yaw)*cos(pitch)*55,cy+55*sin(pitch),cz+cos(yaw)*cos(pitch)*55);
  camera.lookAt(cx,cy,cz);camera.updateProjectionMatrix();camera.updateMatrixWorld();atmosphere();prepare34();vista39.value=smooth01((span/max(1,cv.width)-.021)/.021);ren.render(scene,camera);if(drop)drawEffects()
 }
@@ -3828,6 +3834,7 @@ function fit(){
  let x0=min(...X),x1=max(...X),a=(x0+x1)/2,b=-(min(...Y)+max(...Y))/2/sin(angle);
  cx=a*cos(yaw)+b*sin(yaw);cz=-a*sin(yaw)+b*cos(yaw);cy=0;
  span=max(8,x1-x0+6.6,(max(...Y)-min(...Y)+3)*cv.clientWidth/cv.clientHeight)
+ if(reviewFrame)span=max((x1-x0+5.7)*cv.clientWidth/reviewFrame.w,(max(...Y)-min(...Y)+2)*cv.clientWidth/reviewFrame.h)
  if(plan){
   const h=cv.clientHeight
   const gap=min(h*.24,$('toolbar').offsetHeight+10)
@@ -4159,6 +4166,7 @@ function ui(){
   if(onMap)return
   showScore();$('again').hidden=!lastTurn||!!ghost||paused||campaign.game.ended
   chapterUI.hud(ghost,shown)
+  if(campaign.memory)chapterUI.seasonButtons(season)
   return
  }
  const done=board.tiles.size===37,challenge=mode===4;
@@ -4272,7 +4280,7 @@ function unlockSound(){
 }
 const themes=SEASONS
 const musicOrder=rotation(read('music47',[]),state=>save('music47',state))
-let scoreMusic,lastMusicSeason=0
+let scoreMusic,flightScore,lastMusicSeason=0
 function showMusic(title,index,available){
  if(!$('trackTitle'))return
  $('trackTitle').textContent=title
@@ -4303,7 +4311,7 @@ document.addEventListener('keydown',unlock31)
 document.addEventListener('click',()=>{if(!hasGesture||audioCtx?.state==='suspended')unlock31()})
 document.addEventListener('visibilitychange',()=>{
  stamp=performance.now()
- if(document.hidden){storeHour();ambiences?.pause();scoreMusic?.update(lastMusicSeason,0,true);for(let src of sources)src.stop()}
+ if(document.hidden){storeHour();ambiences?.pause();flightScore?.update(tour44,0);scoreMusic?.update(lastMusicSeason,0,true);for(let src of sources)src.stop()}
  else{mixAt=-1;mix31()}
 })
 // Courtes fenêtres espacées, légèrement différentes à chaque passage.
@@ -4347,11 +4355,14 @@ function mix31(){
  const levels=mixLevels()
  const output=audioOutput()
  ambiences??=ambiencePlayer(audioCtx,output,id=>asset('audio/soundtrack/'+id+'.mp3'))
- scoreMusic??=seasonalMusic(audioCtx,output,{
+ flightScore??=flightMusic(audioCtx,output,asset('audio/soundtrack/survol.mp3'))
+ scoreMusic??=seasonalMusic(audioCtx,flightScore.seasons,{
   url:id=>asset('audio/soundtrack/'+id+'.mp3'),order:musicOrder,display:showMusic
  })
- // La carte garde la saison quittée. Les quatre tableaux du survol final
- // durent quelques secondes chacun et partagent une seule musique.
+ const volume=+$('music').value/100
+ if(volume&&!onMap&&campaign?.game?.queue.remaining<=1)flightScore.prepare()
+ flightScore.update(tour44,volume)
+ // La rotation des titres ne suit pas les changements de plan du survol.
  if(!onMap&&!tour44)lastMusicSeason=season
  scoreMusic.update(lastMusicSeason,levels[themes[season]])
  delete levels[themes[season]]
@@ -5905,7 +5916,7 @@ $('preset').onchange=()=>{const i=$('preset').selectedIndex;if([31,41,42,43].inc
 $('rotate').onclick=()=>{follow=null;yaw+=PI/3;fit()};$('fit').onclick=fit;
 $('grid').onclick=()=>{if(!campaign&&!shown&&span<6)fit();shown=!shown;grid.visible=shown;if(campaign&&shown)fit();if(ghost){ghost=null;draw()}else{ui();paint()}};
 $('photo').onclick=()=>{grid.visible=false;paint();let a=document.createElement('a');a.download='Cent-Saisons-'+SEASONS[season]+'.png';a.href=cv.toDataURL();a.click();grid.visible=shown;paint()};
-function zoom(k,queue=false){autoFrame=false;mixAt=-1;span=min(65,max(1.15,span*k));if(queue)cameraDirty34=true;else paint()}
+function zoom(k,queue=false){finishLanding();autoFrame=false;mixAt=-1;span=min(65,max(1.15,span*k));if(queue)cameraDirty34=true;else paint()}
 $('plus').onclick=()=>zoom(.79);$('minus').onclick=()=>zoom(1.26);
 function tap(x,y){
  if(onMap||tour44)return
@@ -5939,6 +5950,7 @@ function tap(x,y){
 }
 let fingers=new Map(),moved=false,origin
 cv.onpointerdown=e=>{
+ finishLanding()
  follow=null;cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,e)
  moved=fingers.size>1;origin=e
 }
@@ -5970,7 +5982,45 @@ cv.onpointerup=e=>{
 }
 cv.onpointercancel=e=>{fingers.delete(e.pointerId);moved=true}
 cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?.89:1.12,true)}
-function resize(){ren.setSize(cv.clientWidth,cv.clientHeight,false);if(tileList){if(tour44){moveTour(0);paint()}else if(onMap)mapView();else fit()}}
+// Réserver les deux lisières du bilan sans rogner l’île ni bloquer les gestes.
+let reviewFrame=null,landing=null
+function finishLanding(){
+ if(!landing)return
+ const target=landing.to
+ ;({cx,cy,cz,span,angle,reviewFrame}=target)
+ landing=null
+}
+function moveLanding(){
+ const {from,to,started}=landing,t=smooth01((clock-started)/1.2)
+ const ease=k=>from[k]+(to[k]-from[k])*t
+ cx=ease('cx');cy=ease('cy');cz=ease('cz');angle=ease('angle');span=ease('span')
+ reviewFrame={...to.reviewFrame,x:to.reviewFrame.x*t,y:to.reviewFrame.y*t}
+ if(t>=1)finishLanding()
+}
+function frameReview(){
+ finishLanding()
+ const panel=$('final')
+ reviewFrame=null
+ ren.setSize(cv.clientWidth,cv.clientHeight,false)
+ if(panel.open){
+  const head=panel.querySelector('.horizon').getBoundingClientRect()
+  const foot=$('shore').getBoundingClientRect()
+  const w=cv.clientWidth,h=cv.clientHeight
+  const side=matchMedia('(min-aspect-ratio:6/5) and (min-width:600px)').matches
+  const right=side?foot.left:w,bottom=side?h:foot.top
+  reviewFrame={x:(w-right)/2,y:(bottom+head.bottom-h)/2,w:right,h:max(100,bottom-head.bottom)}
+ }
+ fit()
+}
+function viewSeason(){
+ finishLanding()
+ if(!campaign.memory||tour44||onMap)return
+ finishSeason();cancelDawn415()
+ if(!paused&&!matchMedia('(prefers-reduced-motion: reduce)').matches)takeSeasonSnapshot()
+ $('season').selectedIndex=(season+1)%4
+ draw()
+}
+function resize(){if(reviewFrame){chapterUI.back();frameReview();return}ren.setSize(cv.clientWidth,cv.clientHeight,false);if(tileList){if(tour44){moveTour(0);paint()}else if(onMap)mapView();else fit()}}
 const campaignRoot=$('voyage')
 let wishViews=[],relicViews=[]
 const relicBirths=new Map()
@@ -6076,12 +6126,22 @@ function openResult(){
 function tileCount(n){return n+' tuile'+(n>1?'s':'')}
 function launchTour(){
  if(tour44||!campaign.game.ended||onMap)return
- if($('final').open)$('final').close()
+ finishLanding()
+ const replay=$('final').open
+ if(replay)$('final').close()
+ reviewFrame=null
+ document.body.classList.remove('review')
  finishPose();finishSeason();cancelDawn415();moveBanks36(true)
  follow=null;fingers.clear()
- tour44={plan:recapPlan(),elapsed:0,focus:null,marks:0,
+ tour44={plan:recapPlan(),replay,elapsed:0,focus:null,marks:0,
   saved:{yaw,angle,cx,cy,cz,span,solar,season,paused,weather:$('weather').value,
    weatherNow:{...weatherNow},weatherType,front,deposit:deposits.value.clone()}}
+ // Le survol part toujours du printemps, même après une visite hivernale.
+ if(season!==0){
+  $('season').selectedIndex=0
+  preparing=true
+  try{draw()}finally{preparing=false}
+ }
  paused=false
  $('weather').value='clear'
  $('flyName').textContent=campaign.story.name
@@ -6098,15 +6158,16 @@ function moveTour(dt){
  const trip=tour44
  trip.elapsed+=dt
  const shot=trip.plan.frame(trip.elapsed,cv.clientWidth/cv.clientHeight)
- if(shot.done){endTour();return}
+ if(shot.done){endTour(true);return}
  solar=shot.solar
- if(shot.season!==season){
+ const palette=trip.saved.season===0&&trip.elapsed>=19.75?0:shot.season
+ if(palette!==season){
   // Les trois îles se terminent au printemps. On conserve leur géométrie
   // et on interpole les palettes en mémoire, sans régénérer le terrain.
   const leaves=new Map([...canopies].map(([id,m])=>[id,m.tones[season]]))
   leaves.needles=larch35[0].size
-  trip.fade={leaves,crops:cropShapes36.map(({stages})=>stages[season]),start:shot.start,light:lightSnapshot()}
-  season=shot.season
+  trip.fade={leaves,crops:cropShapes36.map(({stages})=>stages[season]),start:palette===0&&shot.season===3?19.75:shot.start,light:lightSnapshot()}
+  season=palette
  }
  if(trip.fade){
   const age=trip.elapsed-trip.fade.start
@@ -6114,12 +6175,14 @@ function moveTour(dt){
   if(age>=3.5)trip.fade=null
  }
  const {summer,fall,frost}=shot
- travelTint.value.set(summer-fall,fall-frost,frost)
- thaw.value=1-frost
- deposits.value.y=trip.saved.deposit.y*(1-summer)+.36*frost
+ // La neige fond au dernier lever du jour avant la visite du printemps.
+ const morning=trip.saved.season===0?smooth01((trip.elapsed-19.75)/3.2):0
+ travelTint.value.set(summer-fall,fall-frost,frost*(1-morning))
+ thaw.value=1-frost*(1-morning)
+ deposits.value.y=trip.saved.deposit.y*(1-summer+morning)+.36*frost*(1-morning)
  yaw=shot.yaw;angle=shot.pitch;span=shot.width;cx=shot.x;cz=shot.z;cy=.27
- if(trip.focus!==shot.stop||trip.index!==shot.season){
-  trip.focus=shot.stop;trip.index=shot.season
+ if(trip.focus!==shot.stop||trip.index!==palette){
+  trip.focus=shot.stop;trip.index=palette
   $('flySeason').textContent=seasonNames[season]
   $('flySpot').textContent=shot.stop.title
   $('flySize').textContent=tileCount(shot.stop.count)
@@ -6133,44 +6196,57 @@ function moveTour(dt){
   $('flyScore').textContent=current+' pts'
   const n=campaign.game.thresholds.filter(s=>s<=current).length
   $('flyStars').textContent='★'.repeat(n)+'☆'.repeat(3-n)
-  if(n>trip.marks){playSound('point_'+n,.24);trip.marks=n}
+  if(n>trip.marks){playSound('point_'+n,.14);trip.marks=n}
  }
 }
-function endTour(){
+function endTour(complete=false){
  if(!tour44)return
  const old=tour44.saved
+ const dawn=complete&&!tour44.replay
+ const from=dawn?{cx,cy,cz,span,angle}:null
  tour44=null
  finishSeason()
  $('flight').hidden=true
  document.body.classList.remove('flying')
  document.querySelector('main').inert=false
- paused=old.paused;solar=old.solar
+ paused=old.paused;solar=dawn?9.85:old.solar
  $('weather').value=old.weather
  Object.assign(weatherNow,old.weatherNow)
  weatherType=old.weatherType;front=old.front
  cloud.value=weatherNow.cloud;deposits.value.copy(old.deposit)
  season=old.season
+ $('season').selectedIndex=season
  travelTint.value.set(0,0,0);thaw.value=season===3?0:1
- tintLeaves();tintCrop36()
+ if(season!==0){
+  preparing=true
+  try{draw()}finally{preparing=false}
+ }else{tintLeaves();tintCrop36()}
  yaw=old.yaw;angle=old.angle;span=old.span;cx=old.cx;cy=old.cy;cz=old.cz
  ren.setSize(cv.clientWidth,cv.clientHeight,false)
- shadowTime=-1;light();paint();pause()
+ shadowTime=-1;light();pause()
+ preparing=true
+ try{openResult()}finally{preparing=false}
+ if(from&&!paused&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  landing={from,to:{cx,cy,cz,span,angle,reviewFrame},started:clock}
+  moveLanding()
+ }
+ paint()
  stamp=performance.now()
- openResult()
 }
 function sendCard(){
+ finishLanding()
  if(!campaign.game.ended||onMap||tour44)return
- const old={cx,cy,cz,angle,span,follow,solar}
+ const old={cx,cy,cz,angle,span,follow,solar,reviewFrame}
  const {all}=recapPlan()
  // Réserver la hauteur de la légende même en orientation paysage.
  try{
-  follow=null;cx=all.x;cz=all.z;cy=.42;angle=.84
+  reviewFrame=null;follow=null;cx=all.x;cz=all.z;cy=.42;angle=.84
   span=(2*all.radius+2)*max(1.13,cv.clientWidth/cv.clientHeight*.87)
   solar=rises415[season]+3.3
   light();paint()
   postcard(cv,campaign.story.name,score,campaign.game.result.stars)
  }finally{
-  ;({cx,cy,cz,angle,span,follow,solar}=old)
+  ;({cx,cy,cz,angle,span,follow,solar,reviewFrame}=old)
   light();paint()
  }
 }
@@ -6211,6 +6287,7 @@ function showMap(){
 }
 // L’inspection est réversible. Même une miniature en attente reste sélectionnée.
 function focusSite({q,r},built,view){
+ finishLanding()
  const saved={yaw,angle,cx,cy,cz,span}
  const t=cell(q,r,2)
  follow=null;grid.visible=false
@@ -6248,14 +6325,16 @@ function submitCampaign(){
 let autoFrame=true
 if(campaignRoot){
  campaign=new Campaign()
- $('leaveFlight').onclick=endTour
+ $('leaveFlight').onclick=()=>endTour()
  $('replayFlight').onclick=launchTour
  $('saveCard').onclick=sendCard
  document.addEventListener('keydown',e=>{if(tour44&&e.key==='Escape'){e.preventDefault();endTour()}})
  chapterUI=campaignUI(campaign,{
   sound:storySound,collect:collectRelic,
-  visit(w){
+  frame:frameReview,viewSeason,
+  visit(w,object=false){
    finishPose();finishSeason()
+   if(object)return focusSite(w,false)
    return focusSite(w.site,true,wishViews.find(v=>v.id===w.id))
   },
   open:(...args)=>{autoFrame=true;openIsland(...args)},home:showMap,

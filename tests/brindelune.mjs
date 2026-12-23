@@ -72,10 +72,15 @@ assert.ok(c.finish())
 assert.ok(hasSecret(c.data.book))
 assert.deepEqual(c.waitingItems,[])
 assert.equal(c.tale.ending.id,'water')
+assert.deepEqual(c.run.found,['key','shutter','seed'])
+const remembered=new Campaign(storage)
+assert.ok(remembered.open(1,{memory:true}))
+assert.deepEqual(remembered.run.found,c.run.found)
 assert.equal(c.game.score,136)
 assert.deepEqual(c.tale.sizes,[2,1,2])
 const legacy=JSON.parse(c.export())
 delete legacy.book
+delete legacy.memories[1].found
 c.import(JSON.stringify(legacy))
 assert.ok(hasSecret(c.data.book))
 for(const [end,route] of Object.entries(paths)){
@@ -91,6 +96,7 @@ for(const [end,route] of Object.entries(paths)){
  if(c.pending)assert.ok(c.finish())
  assert.equal(c.tale.ending.id,end)
  assert.equal(c.tale.items.length,3)
+ assert.deepEqual(c.run.found,[])
  assert.equal(c.tale.sizes.filter(n=>n===Math.max(...c.tale.sizes)).length,1)
  assert.ok(c.open(1,{memory:true}))
  assert.equal(c.tale.ending.id,end)

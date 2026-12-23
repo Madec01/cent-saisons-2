@@ -169,3 +169,52 @@ export function seasonalMusic(ctx,output,{url,order,display,random=Math.random})
  }
  return {update,next}
 }
+
+// Un seul mouvement pour les quatre plans. L’horloge de la caméra permet de
+// reprendre au bon endroit, même en cas de chargement tardif ou de veille.
+export function flightMusic(ctx,output,url){
+ const seasons=ctx.createGain()
+ seasons.connect(output)
+ let buffer,loading,node,flight,level,cue
+ function prepare(){
+  if(!loading)loading=fetch(url).then(r=>{
+   if(!r.ok)throw Error(r.status)
+   return r.arrayBuffer()
+  }).then(bytes=>ctx.decodeAudioData(bytes)).then(decoded=>{buffer=decoded})
+   .catch(()=>{console.warn('Musique du survol indisponible')})
+ }
+ function stop(immediate){
+  if(!node)return
+  const t=ctx.currentTime
+  cue.gain.setTargetAtTime(0,t,.14)
+  node.stop(immediate?t:t+.76)
+  node=null
+  seasons.gain.setTargetAtTime(1,t,immediate ? .06 : 1.04)
+ }
+ function update(trip,volume){
+  if(trip!==flight||!volume)stop(!volume)
+  flight=trip
+  if(!trip||!volume)return
+  prepare()
+  if(!buffer||trip.elapsed>=buffer.duration)return
+  if(!node){
+   const t=ctx.currentTime
+   cue=ctx.createGain()
+   cue.connect(output)
+   node=ctx.createBufferSource()
+   const gain=cue
+   node.onended=()=>gain.disconnect()
+   node.buffer=buffer
+   node.connect(cue)
+   seasons.gain.setTargetAtTime(0,t,.39)
+   cue.gain.setValueAtTime(0,t)
+   level=-1
+   node.start(t,trip.elapsed)
+  }
+  if(level!==volume){
+   level=volume
+   cue.gain.setTargetAtTime(level,ctx.currentTime,.32)
+  }
+ }
+ return {seasons,prepare,update}
+}

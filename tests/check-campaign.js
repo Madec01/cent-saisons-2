@@ -88,7 +88,7 @@ window.check=()=>{
   const saved=campaign.export(),initialYaw=yaw,hour=solar,terrain=tileList,originalSeason=season
   $('replayFlight').click()
   check(tour44&&!$('flight').hidden&&!$('final').open,'début du survol')
-  for(const [t,s] of [[3.7,0],[4.5,1],[8,1],[9.1,2],[13,2],[13.5,3],[17.4,3],[22.6,3]]){
+  for(const [t,s] of [[3.7,0],[4.5,1],[8,1],[9.1,2],[13,2],[13.5,3],[17.4,3],[22.6,0]]){
    moveTour(t-tour44.elapsed);light(.03)
    check(season===s&&terrain===tileList,'saison sans reconstruction '+t)
    if(t===17.4)check(night.value>.8&&thaw.value===0,'nuit hivernale')
@@ -98,6 +98,12 @@ window.check=()=>{
   check($('final').open&&!tour44&&paused&&yaw===initialYaw&&solar===hour&&season===originalSeason,'retour au bilan')
   $('replayFlight').click();moveTour(10);$('leaveFlight').click()
   check($('final').open&&campaign.export()===saved&&travelTint.value.length()===0,'survol interrompu sans effet sur la sauvegarde')
+  check($('objectSummary').hidden===(id!==1),'objets sur Brindelune uniquement')
+  check($('wishSummary').querySelectorAll('button').length===campaign.wishes.filter(w=>w.done).length,'portraits des vœux')
+  for(const s of [1,2,3,0]){
+   $('viewSeason').click()
+   check(season===s&&campaign.export()===saved&&!targets.length,'saison de visite '+s)
+  }
   results.push([id,g.placements,g.score,g.result.stars])
   $('inspectIsland').click();$('home').click()
   check(campaign.limit===min(id+1,3),'déblocage')

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {existsSync,readFileSync} from 'node:fs'
-import {albums,rotation,seasonalMusic} from '../src/campaign/music.js'
+import {albums,rotation,seasonalMusic,flightMusic} from '../src/campaign/music.js'
 
 const ids=albums.flatMap(Object.keys)
 assert.equal(new Set(ids).size,18)
@@ -103,3 +103,31 @@ player.update(1,0)
 assert.equal(active.size,0)
 assert.equal(timers.size,0)
 console.log('Fondu, mise en veille, reprise, respiration, changements rapides et piste absente OK')
+
+const cue='assets/audio/soundtrack/survol.mp3'
+assert.ok(existsSync(cue)&&sw.includes('"'+cue+'"'))
+ctx.decodeAudioData=async id=>({id,duration:23.8})
+const flight=flightMusic(ctx,{},cue)
+const trip={elapsed:0}
+flight.update(trip,0)
+assert.equal(active.size,0)
+flight.prepare()
+await flush()
+for(const time of [0,4.5,9,13.45]){
+ trip.elapsed=time
+ flight.update(trip,.37)
+ assert.equal(active.size,1)
+ assert.equal(started.at(-1).offset,0)
+ assert.equal(started.at(-1).buffer.id,cue)
+}
+flight.update(trip,0)
+assert.equal(active.size,0)
+flight.update(trip,.37)
+assert.equal(started.at(-1).offset,13.45)
+flight.update(null,.37)
+assert.equal(active.size,0)
+flight.update({elapsed:0},.37)
+assert.equal(started.at(-1).offset,0)
+flight.update(null,.37)
+assert.equal(active.size,0)
+console.log('Thème du survol, veille, interruption et relecture OK')

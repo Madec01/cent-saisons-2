@@ -250,5 +250,13 @@
     "source": "La veillée",
     "author": "Cent Saisons 2",
     "note": "Instrumental généré et prolongé avec Sound (IA). Montage et mixage pour le jeu."
+  },
+  "survol": {
+    "file": "survol.mp3",
+    "duration": 23.8,
+    "loop": false,
+    "source": "Le retour des hirondelles",
+    "author": "Cent Saisons 2",
+    "note": "Thème original du survol. Instruments VSCO 2 Community Edition (CC0)."
   }
 }

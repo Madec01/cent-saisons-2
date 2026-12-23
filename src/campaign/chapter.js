@@ -111,6 +111,7 @@ function decode(raw){
      ?state.items.filter(o=>game.placements>=legacyAt[o.id]).map(o=>o.id):picked
     remember(out.book,state,collected)
     if(k==='runs'&&picked.length)out[k][id].picked=picked
+    if(k==='memories'&&run.found!==undefined)out[k][id].found=checkedPicks(run.found,state)
    }
    if(run.pending)out[k][id].pending=true
    for(const {id} of fusions)if(!out.discovered.includes(id))out.discovered.push(id)
@@ -211,8 +212,9 @@ export class Campaign {
   delete data.runs[id]
   this.memory=true
   if(id===1){
+   // Conserver les découvertes de cette tentative, y compris les oublis de Nila.
+   run.found=[...(run.picked||[]),...this.tale.items.filter(o=>!data.book.items.includes(o.id)).map(o=>o.id)]
    remember(data.book,this.tale)
-   // Dans un souvenir, la collection est déjà complète pour ce paysage.
    delete run.picked
   }
   this.save()
