@@ -4,6 +4,17 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis prévenir Martin quand le jeu installé sur son téléphone peut être mis à jour. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.9.6b · Le rivage se soulève
+
+- Dans **Brindelune libre**, les hauts-fonds se rejoignent sous les reflets. Le sable, les galets et les herbiers continuent d’une case à l’autre. La profondeur varie sur le pourtour du banc. Les points blancs restent les repères de pose et apparaissent progressivement avec le fond. Le réglage pour masquer les fonds reste disponible.
+- La miniature s’efface puis le relief sort de la mer sur environ 1,3 seconde. L’animation part des voisins déjà émergés, y compris dans une anse. L’écume suit le sol et deux rides se dissipent au large. Le décor apparaît à mesure que le sol se découvre. Le feu de camp attend la prairie. Les sons de pose et la vibration accompagnent la remontée.
+- Les règles, le nombre de poses et la sauvegarde de campagne restent inchangés. Le mode pause et la préférence de réduction des animations conservent une pose simplifiée. Sur téléphone, tester la lisibilité des points, la durée de l’émergence et la sensation de continuité du banc.
+- Vérification en Chromium tactile 360 × 740 avec et sans animation. Le test d’émergence suit les sommets au-dessus de la mer, interrompt une pose, rejoue la prairie, puis vérifie les raccords et le changement de saison. Les 16 suites Node et la grille des trois îles passent. Mise à jour automatique depuis la V4.9.6, reprise et démarrage hors ligne vérifiés. Cache hors connexion de 145 fichiers, version `ba7c228605012531`.
+
+| Pendant la levée de terre | Le banc continu après trois poses |
+| --- | --- |
+| ![L’écume avance avec le sol](levee-v496b.png) | ![Une bande de sable immergée borde l’île](rivage-v496b.png) |
+
 ## V4.9.6 · Brindelune libre et ses hauts-fonds
 
 - Variante C à essayer dans **Développeur → Brindelune → Scène → Île libre · Terres immergées → Lancer l’essai**. Un hameau, six voisins accessibles, puis 27 poses pour dessiner sa propre côte. Aucune silhouette prédéfinie. Le jardin de la Maison vagabonde ouvre lui aussi les cases voisines. Les seuils de 64, 92 et 120 points sont provisoires.
