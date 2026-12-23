@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict'
+import {Campaign} from '../src/campaign/chapter.js'
+import {takeoffTime,voyage} from '../src/campaign/voyage.js'
+import {prepare,sandbox} from '../src/campaign/scenarios.js'
+import {shallows} from '../src/campaign/shallows.js'
+
+const c=new Campaign({getItem:()=>null,setItem:()=>{}})
+for(let id=1;id<=3;id++){
+ const test=prepare({id,scene:'takeoff'})
+ assert.equal(test.game.queue.remaining,1)
+ assert.ok(test.game.board.free)
+ assert.ok(sandbox(test.export(),true).open(id))
+ const {q,r}=test.game.board.legalCells()[3]
+ assert.ok(test.place(q,r))
+ assert.equal(test.pending,id!==1)
+ assert.ok(c.open(id))
+ while(!c.game.ended){
+  const cell=c.game.board.legalCells().find(p=>c.allowed(p.q,p.r))
+  assert.ok(c.place(cell.q,cell.r))
+ }
+ if(c.pending)assert.ok(c.finish())
+ const plan=voyage(c.game.board,{bodies:[]},c.story.name,1.3)
+ for(const aspect of [.49,1.86]){
+  const shot=t=>plan.frame(t,aspect,true)
+  const origin=shot(0)
+  assert.equal(shot(takeoffTime).width,origin.width)
+  assert.equal(shot(1).opacity,0)
+  for(const time of [takeoffTime,4.05,4.3]){
+   const left=shot(time-.00001),right=shot(time+.00001)
+   for(const k of ['x','z','pitch','width','yaw','solar'])assert.ok(Math.abs(left[k]-right[k])<.001,k)
+  }
+  for(const t of [4.5,9,13.45,19.85,23])assert.deepEqual(shot(t),plan.frame(t,aspect))
+  assert.ok(shot(23).done)
+ }
+}
+const banks=shallows()
+banks.uniforms.farewell.value.set(5,2,30,.4)
+banks.reset()
+assert.equal(banks.uniforms.farewell.value.w,-1)
+console.log('Les trois envols rejoignent le survol au même rythme, en portrait et en paysage.')

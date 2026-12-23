@@ -1,3 +1,4 @@
+export const takeoffTime=1.72
 // Plan de caméra déterministe, indépendant du score et de la simulation.
 const duration=23
 const clamp=x=>Math.min(1,Math.max(0,x))
@@ -30,16 +31,19 @@ export function voyage(board,water,title,startYaw){
   [7.6,stops[1],.78,13.4],[8.8,stops[1],.76,14.4],[12,stops[2],.62,16.3],
   [13.3,stops[2],.65,16.95],[16.4,stops[3],.56,18.55],[17.9,stops[3],.55,22.4],
   [19.9,all,.77,30.5],[21.5,all,.89,33.85],[duration,all,.89,33.85]]
- function frame(time,ratio){
+ function frame(time,ratio,takeoff=false){
   const t=clamp(time/duration)*duration
-  const i=plan.findIndex((p,j)=>j>0&&p[0]>=t)
-  const [a,from,pitch,hour]=plan[i-1],[b,to,nextPitch,nextHour]=plan[i]
+  const at=j=>takeoff&&j===1?4.05:plan[j][0]
+  const i=plan.findIndex((p,j)=>j>0&&at(j)>=t)
+  const [,from,pitch,hour]=plan[i-1],[,to,nextPitch,nextHour]=plan[i]
+  // Le premier plan accompagne la montée, puis rejoint la forêt avant l’été.
+  const a=takeoff&&i===1?takeoffTime:at(i-1),b=at(i)
   const u=smooth((t-a)/(b-a)),arc=smooth(t/21.5)
   const season=t<4.5?0:t<9?1:t<13.45?2:3
   const stop=stops[season]
   const width=p=>p===all?(all.radius*2+2)*Math.max(1.06,ratio*1.24):
    Math.min(all.radius*2,Math.max(7.7,p.radius*1.86))*Math.max(1,ratio*1.05)
-  const start=[0,4.5,9,13.45][season],end=[4.5,9,13.45,18.4][season]
+  const start=[takeoff?1.65:0,4.5,9,13.45][season],end=[4.5,9,13.45,18.4][season]
   return {x:mix(from.x,to.x,u),z:mix(from.z,to.z,u),pitch:mix(pitch,nextPitch,u),
    width:mix(width(from),width(to),u),yaw:startYaw+2*Math.PI*arc,
    solar:mix(hour,nextHour,u)%24,season,stop,start,

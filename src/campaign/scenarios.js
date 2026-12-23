@@ -36,6 +36,18 @@ function routeFor(id,path,garden){
 }
 
 export function prepare({id,scene,turn=0,path='standard',garden='wood'}){
+ if(scene==='takeoff'){
+  const c=sandbox(null,true)
+  for(let n=1;n<=id;n++){
+   c.open(n);c.skip()
+   while(c.game.queue.remaining>(n===id?1:0)){
+    const {q,r}=c.game.board.legalCells()[3]
+    if(!c.place(q,r))throw Error('Dernière vague indisponible.')
+   }
+   if(c.pending)c.finish()
+  }
+  return c
+ }
  if(scene==='free'){
   const c=sandbox(null,true)
   c.open(1);c.skip()
