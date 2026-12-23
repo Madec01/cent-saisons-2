@@ -1,8 +1,8 @@
-# Cent Saisons 2 · V4.9.6d
+# Cent Saisons 2 · V4.9.6e
 
 **Essai sur téléphone · Brindelune libre**
 
-Dans **Développeur**, choisir **Brindelune**, puis la scène **Île libre · Terres immergées** et **Lancer l’essai**. Un haut-fond continu entoure le hameau. Les six points blancs indiquent les premiers emplacements. À la pose, le rivage conserve son relief. La côte s’étire et le sable se fond dans la nouvelle terre au passage de la vague. Les nouveaux fonds remontent sous la surface tandis que la vague poursuit sa course et s’atténue au large. Chaque pose ouvre les cases voisines au fil des 27 tuiles. La silhouette dépend entièrement du joueur.
+Dans **Développeur**, choisir **Brindelune**, puis la scène **Île libre · Terres immergées** et **Lancer l’essai**. Un haut-fond continu entoure le hameau. Les six points blancs indiquent les premiers emplacements. Touche un point pour voir le terrain en reflet dans l’eau. Touche un autre point pour déplacer l’aperçu ou annule pour le laisser se dissiper. À la pose, le rivage conserve son relief. La côte s’étire et le sable se fond dans la nouvelle terre au passage de la vague. Les nouveaux fonds remontent sous la surface tandis que la vague poursuit sa course et s’atténue au large. Chaque pose ouvre les cases voisines au fil des 27 tuiles. La silhouette dépend entièrement du joueur.
 
 Dans le menu de l’île, **Masquer les fonds immergés** conserve les contours de pose. **Vue libre** masque aussi les repères. L’essai et son repère sont temporaires. Quitter le mode développeur ou recharger l’application restitue la campagne.
 

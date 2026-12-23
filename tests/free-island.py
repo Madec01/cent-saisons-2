@@ -28,6 +28,7 @@ with sync_playwright() as pw:
    return [rect.left+rect.width*(1+v.x)/2,rect.top+rect.height*(1-v.y)/2]
   }
   return {shown:grid.visible,banks:banks.uniforms.tide496.value.x,placed:campaign.game.placements,
+   vision:reflections.uniforms.visionCount496.value,wood:!!grid.getObjectByName('Miniature'),
    size:board.mask.size,free:!!board.free,hud:$('label').textContent,
    later:!!grid.getObjectByName('Cases futures'),targets:targets.map(t=>at(t.userData)),
    first:at(cell(1,0,0)),last:at(cell(campaign.game.placements+1,0,0))}
@@ -59,8 +60,9 @@ with sync_playwright() as pw:
  assert a['free'] and not a['later'] and a['size']==7 and a['banks']==1 and len(a['targets'])==6
  p.touchscreen.tap(*a['first'])
  assert not p.is_disabled('#place')
+ assert p.evaluate('state496().vision===1 && !state496().wood')
  p.tap('#undo')
- assert p.evaluate('state496().size')==7
+ assert p.evaluate('state496().size===7 && !state496().vision')
  p.touchscreen.tap(*a['first'])
  p.tap('#place')
  b1=capture('prairie')
