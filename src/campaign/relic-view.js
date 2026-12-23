@@ -3,7 +3,7 @@ import {relics} from './relics.js'
 
 // Un même maillage sert pour le paysage et les planches du livre.
 const geometries=new Map()
-function shape(id){
+export function shape(id){
  if(!geometries.has(id)){
   const [points,groups]=relics[id],verts=[],colors=[]
   for(const [hex,indices] of groups){

@@ -265,5 +265,17 @@
       "brindelune"
     ],
     "note": "retour de l’objet entre les pages"
+  },
+  "brinde_house": {
+    "file": "sfx/brinde_house.mp3",
+    "duration": 3.12,
+    "loop": false,
+    "source": "tools/brindelune-sounds.py",
+    "author": "Cent Saisons 2",
+    "license": "MIT",
+    "packs": [
+      "brindelune"
+    ],
+    "note": "quatre pas sur le bois et réponse des étoiles"
   }
 }

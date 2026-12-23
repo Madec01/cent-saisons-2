@@ -1,3 +1,4 @@
+import {gardens} from './house.js'
 import {objects} from './brindelune.js'
 import {illustration} from './relic-view.js'
 import {storyBook} from './book.js'
@@ -15,7 +16,7 @@ const advice=[
  'En hiver, les hameaux au bord de la même eau gelée se retrouvent pour une veillée.'
 ]
 
-export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sound,collect,frame,viewSeason}){
+export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sound,collect,frame,viewSeason,visitHouse,buildHouse}){
  const wishes=wishPanel(c,visit),tales=storyBook(c,{sound,collect,icons,names})
  const art=(i)=>'<svg viewBox="0 0 46 34" aria-hidden="true">'+icons[i]+'</svg>'
  const present=(id,restart=false)=>{
@@ -122,6 +123,7 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sou
  $('moreEnd').onclick=()=>details($('endDetails').hidden)
  function back(){
   if(!restore)return
+  $('houseVisit').hidden=true
   $('endVisit').hidden=true
   $('souvenirs').hidden=false
   restore();restore=null
@@ -140,6 +142,38 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sou
   $('visitBack').focus({preventScroll:true})
   restore=visit(item,object)
  }
+ function legendButton(){
+  const site=c.legend,b=$('legend')
+  b.hidden=!site
+  if(!site)return
+  b.replaceChildren(illustration('house'),site.placed?'Voir la maison':'Tuile légendaire')
+  b.classList.toggle('ready',!site.placed)
+ }
+ function house(){
+  const site=c.legend
+  if(!site)return
+  origin=$('legend')
+  details(false)
+  $('souvenirs').hidden=true
+  $('houseVisit').hidden=false
+  $('houseLine').textContent=site.placed?gardens[site.garden].line:'La clé tourne, le volet s’ouvre et la graine éclot. La dernière case attend la maison de Nila.'
+  $('housePlace').hidden=site.placed
+  $('houseBack').textContent=site.placed?'Retour':'Plus tard'
+  $(site.placed?'houseBack':'housePlace').focus({preventScroll:true})
+  restore=visitHouse(site)
+ }
+ $('legend').onclick=house
+ $('housePlace').onclick=()=>{
+  if(!c.placeHouse()){
+   if(c.failed)$('houseLine').textContent='Impossible d’enregistrer la pose. Libère de la place puis réessaie.'
+   return
+  }
+  restore(false)
+  buildHouse()
+  legendButton()
+  house()
+ }
+ $('houseBack').onclick=back
  $('visitBack').onclick=back
  function leave(){
   back()
@@ -160,8 +194,16 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sou
   if(c.id<chapter.length)present(c.id+1)
  }
  $('exploreSeason').onclick=$('viewSeason').onclick=()=>{
+  const visiting=!$('houseVisit').hidden
   back()
   viewSeason()
+  if(visiting)house()
+ }
+ function reframe(){
+  const visiting=!$('houseVisit').hidden
+  back()
+  frame()
+  if(visiting)house()
  }
  function seasonButtons(index){
   const name=Object.values(seasons)[index].name
@@ -191,7 +233,7 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sou
  }
  function end(){
   details(false)
-  wishes.summary(show);treasures()
+  wishes.summary(show);treasures();legendButton()
   const {game:g,id,story}=c
   $('endTitle').textContent=id===chapter.length?'Chapitre 1 terminé':label(id)+' terminée'
   $('endName').textContent=story.name
@@ -220,7 +262,7 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sou
   $('reserve').textContent=c.pending?'Dernier choix':done?'Île terminée':g.queue.remaining+' tuile'+(g.queue.remaining>1?'s':'')+' à poser'
   $('grid').textContent=shown?'Vue libre':'Cases'
   $('grid').hidden=done
-  $('label').textContent=g.board.tiles.size+' / '+g.board.cells+' cases'
+  $('label').textContent=(g.board.tiles.size+Number(!!c.legend?.placed))+' / '+g.board.cells+' cases'
   $('advice').hidden=done||!shown
   $('tip').textContent=ghost?'Touche à nouveau la même case pour poser.':t?t[2]:id===1&&g.placements===7&&c.run.guide?'La prairie est close. À toi de choisir les prochaines cases.':g.inSeason===0&&id>1&&!g.placements?story.def.intention:advice[s.index]
   wishes.hud(ghost)
@@ -229,7 +271,7 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sou
   $('skip').hidden=!t
   $('reset').hidden=done
   $('tray').replaceChildren()
-  if(done)$('tray').textContent=story.name
+  if(done)$('tray').textContent=c.legend&&!c.legend.placed?'✦ Tuile légendaire':story.name
   else for(const [i,tile] of g.queue.list.entries()){
    const el=document.createElement('div'),f=index(tile)
    el.className=i?'waiting':'current'
@@ -250,5 +292,5 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sou
   }
   $('info').textContent=c.failed||c.blocked?warn:info
  }
- return {hud,end,back,seasonButtons,cards,tales,progress:wishes.announce,clearNews(){wishes.clearNews();tales.clear()}}
+ return {hud,end,reframe,seasonButtons,cards,tales,progress:wishes.announce,clearNews(){wishes.clearNews();tales.clear()}}
 }

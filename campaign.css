@@ -599,3 +599,28 @@ button.erase{background:#fff5e9;border-color:#b558464d;color:#943e2d}
  #confirmReset p,#confirmReset h2{margin:6px 0}
  #confirmReset .actions{margin-top:8px;padding-top:8px}
 }
+
+/* La dernière case de Brindelune. */
+.endStory{display:flex;justify-content:center;align-items:center}
+#final .endStory:has(#legend:not([hidden])) #readEnding{font-size:15px;margin:0;padding:5px 10px}
+#final #legend{display:flex;align-items:center;gap:6px;padding:4px 11px 4px 6px;font-size:12px;color:#ffedc5;border-color:#ffd9988a}
+#final #legend.ready{background:#ffdf98;color:#173b39}
+#legend canvas{width:32px;height:32px;transform:scale(1.09)}
+#souvenirs:has(#endDetails:not([hidden])) .endStory{display:none}
+#houseVisit{padding:15px 16px 12px;border:1px solid #ffe2ae55;border-radius:22px;background:#082f33df;text-wrap:balance}
+#houseVisit h3{margin:5px 0;font:22px Georgia;color:#fff4d2}
+#houseVisit p{margin:6px 0 12px;font:italic 16px/1.26 Georgia}
+#final #housePlace{background:#ffdf98;color:#133b38;border-color:#ffedc1}
+#final:has(#houseVisit:not([hidden])) .isleName{visibility:hidden}
+@media(max-width:359px),(max-height:520px){
+ #final #legend{font-size:11px;padding-right:8px;gap:3px}
+ #final .endStory:has(#legend:not([hidden])) #readEnding{font-size:14px;padding-inline:5px}
+ #houseVisit{padding:9px}
+ #houseVisit p{font-size:14px;margin:4px 0 8px}
+ #houseVisit h3{font-size:19px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #houseVisit:not([hidden]){animation:openFlight .35s both}
+ #legend.ready canvas{animation:houseStep 2.7s ease-in-out 2}
+ @keyframes houseStep{40%{transform:translateY(-3px) rotate(6deg)}60%{transform:translateY(-3px) rotate(-6deg)}}
+}

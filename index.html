@@ -40,7 +40,7 @@
  <div id="archipelago"></div>
  <button id="mapBook" hidden><span>✦ Livre de Brindelune</span><span id="mapProgress"></span></button>
  <div class="utility"><button id="backup">Sauvegardes</button><button id="preferences">Son et image</button><button id="installGame">Installer</button></div>
- <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.8.6</small></div>
+ <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.9</small></div>
  <div id="updateStatus" role="status"></div>
  <span id="welcome" role="status">Préparation des îles…</span>
  </div>
@@ -129,7 +129,10 @@
     <div id="objectSummary"></div>
     <div id="wishSummary"></div>
    </div>
-   <button id="readEnding" hidden></button>
+   <div class="endStory">
+    <button id="readEnding" hidden></button>
+    <button id="legend" hidden></button>
+   </div>
    <div id="endDetails" hidden>
     <p id="records"></p><div id="highlights"></div><p class="story" id="memory"></p>
    </div>
@@ -139,6 +142,12 @@
     <button id="moreEnd" aria-controls="endDetails" aria-expanded="false">Détails</button>
     <button id="next"></button>
    </div>
+  </div>
+  <div id="houseVisit" hidden>
+   <div class="kicker">✦ Tuile légendaire ✦</div>
+   <h3>La maison aux volets bleus</h3>
+   <p id="houseLine" aria-live="polite"></p>
+   <div><button id="houseBack">Plus tard</button> <button id="housePlace">Poser la maison</button></div>
   </div>
   <div id="endVisit" hidden>
    <div id="visitArt"></div>
@@ -164,7 +173,7 @@
  <div id="taleBody"></div>
 </dialog>
 <dialog id="saves">
- <div class="kicker">Cent Saisons · V4.8.6</div><h2>Sauvegardes</h2>
+ <div class="kicker">Cent Saisons · V4.9</div><h2>Sauvegardes</h2>
  <p>Chaque pose est sauvegardée dans ce navigateur. La progression reste propre à cet appareil et à cette adresse web.</p>
  <p>Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil. L’import remplace la progression de la campagne après confirmation.</p>
  <input id="loadfile" type="file" accept=".json,application/json" hidden>

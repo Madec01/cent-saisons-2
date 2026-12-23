@@ -1,4 +1,4 @@
-import {checkedPicks,emptyBook,readBook,remember,tale} from './brindelune.js'
+import {hasSecret,checkedPicks,emptyBook,readBook,remember,tale} from './brindelune.js'
 // Le chapitre est la seule porte d'entrée publique. Les autres définitions
 // sont conservées dans data pour pouvoir étendre la campagne sans la renuméroter.
 import {residents} from './residents.js'
@@ -113,6 +113,11 @@ function decode(raw){
     if(k==='runs'&&picked.length)out[k][id].picked=picked
     if(k==='memories'&&run.found!==undefined)out[k][id].found=checkedPicks(run.found,state)
    }
+   if(run.house!==undefined){
+    if(id!==1||k!=='memories'||run.house!==true||!hasSecret(out.book)||!lastSite(game.board))
+     throw Error('Maison de Brindelune invalide')
+    out[k][id].house=true
+   }
    if(run.pending)out[k][id].pending=true
    for(const {id} of fusions)if(!out.discovered.includes(id))out.discovered.push(id)
    if(Number.isFinite(run.hour)&&run.hour>=0&&run.hour<24)out[k][id].hour=run.hour
@@ -122,6 +127,16 @@ function decode(raw){
   if(out.memories[id]&&out.memories[id].score>(out.best[id]||0))throw Error('Record invalide')
  }
  return out
+}
+// Les 27 poses et les 2 tuiles initiales laissent une seule adresse possible.
+function lastSite(board){
+ if(board.cells-board.placed!==1)return null
+ const [site]=board.legalCells()
+ if(!site)return null
+ const families=board.landNeighbors(site.q,site.r).map(p=>board.get(...p)?.family)
+ const garden=families.includes('water')?'water':families.includes('hamlet')?'village':
+  families.some(f=>f==='forest'||f==='orchard')?'wood':families.includes('rock')?'rock':'meadow'
+ return {...site,garden}
 }
 export class Campaign {
  constructor(storage){
@@ -133,6 +148,20 @@ export class Campaign {
   }catch{this.blocked=true}
  }
  get tale(){return this.id===1?tale(this.game,this.memory):null}
+ get legend(){
+  if(this.id!==1||!this.memory||!this.game.ended||this.data.memories[1]!==this.run||!hasSecret(this.data.book))return null
+  const site=lastSite(this.game.board)
+  return site&&{...site,placed:!!this.run.house}
+ }
+ placeHouse(){
+  const site=this.legend
+  if(!site||site.placed||this.blocked)return false
+  // Aucun tour supplémentaire. Le décor appartient uniquement à ce souvenir.
+  this.run.house=true
+  this.save()
+  if(this.failed){delete this.run.house;return false}
+  return true
+ }
  get waitingItems(){
   // Le Livre couvre toutes les tentatives, y compris les objets rangés au bilan.
   if(this.id!==1||this.memory)return []

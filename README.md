@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.8.6
+# Cent Saisons 2 · V4.9
 
 **Livre I · Chapitre 1 — Prise en main**
 
@@ -58,6 +58,16 @@ Les tuiles doivent partager un côté. Après 27 poses, le plus grand groupe con
 Une fin et les trois objets suffisent pour lire l’épilogue. **Conte complet** demande les trois fins et les trois objets.
 
 </details>
+
+## La maison aux volets bleus
+
+Quand le Livre réunit les trois objets et une fin de Brindelune, le bilan propose **Tuile légendaire**. Si tu as déjà terminé l’île, touche **Revoir mon île** sur la carte, puis **Bilan**. Les objets peuvent venir de plusieurs parties.
+
+La maison flotte au-dessus de la dernière case. **Plus tard** la laisse libre. **Poser la maison** l’installe dans ce souvenir. Le jardin et la petite histoire dépendent des voisins. Essaie **Voir la maison** puis le bouton de saison pour découvrir son toit sous la neige.
+
+<img src="docs/maison-v49.png" width="216" alt="La maison au printemps, entre deux arbres"> <img src="docs/maison-nuit-v49.png" width="216" alt="Les volets éclairés et le jardin étoilé à la nuit tombée">
+
+La pose laisse intacts le score, les vœux et le dénouement. La sauvegarde exportée inclut la maison. Si tu termines une nouvelle partie de Brindelune, elle remplace le souvenir et tu peux choisir une nouvelle adresse.
 
 ## Vœux des habitants
 
@@ -189,6 +199,9 @@ Le contrôle de progression utilise Node.js 24. Les tests de navigateur utilisen
 node tests/progression.mjs
 node tests/brindelune.mjs
 python3 tests/brindelune.py
+node tests/house.mjs
+python3 tests/house.py
+python3 tests/voyage.py
 python3 tests/reset.py
 node tests/fusions.mjs
 node tests/residents.mjs

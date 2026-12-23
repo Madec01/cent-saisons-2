@@ -113,5 +113,35 @@ box(-.48,.21,.76,.207,.19,.68,wood)
 box(-.48,.21,1.08,.263,.26,.11,'cd7344')
 star(0,-.514,.516,.164,honey)
 finish('house',6)
+# Habillage de la tuile. Le livre conserve la silhouette légère du frontispice.
+for s in [-1,1]:
+ for j in range(5):
+  x=.115+.16*j
+  for k in range(6):
+   y=(k-2.5)*.198
+   box(s*x,y,1.135-x,.257,.197,.044,['bb5533','c76038','d2703d','ac4535'][(j*7+k*3+s)%4],s*pi/4,.01)
+ box(s*.58,0,-.55,.105,1.03,.095,wood)
+ for z in [-.48,.37]:box(s*.633,0,z,.05,.96,.045,'b5693f')
+ for t in [-1,1]:box(s*.59,t*.47,-.065,.08,.08,.96,'935037')
+ for z in [-.16,.045]:box(s*.422,-.579,z,.205,.023,.025,'6ab7e1',s*.085)
+ box(s*.699,0,-.08,.031,.335,.04,wood)
+ box(s*.699,0,-.08,.031,.04,.371,wood)
+ box(s*.688,0,-.33,.16,.51,.099,'bb5139')
+ for j in range(7):
+  y=(j-3)*.07
+  gem(s*.71,y,-.254,.088,.07,.07,'48864e')
+  gem(s*.75,y,-.19+.03*sin(j*4),.049,.045,.045,['fff0ad','ef7075','eee2f2'][j%3])
+for k in range(8):box(0,k*.155-.54,1.088,.143,.161,.14,'b74c35',pi/4,.018)
+box(0,0,-.588,1.32,1,.082,wood)
+box(0,.485,-.114,.43,.045,.845,'794338')
+box(0,.519,-.121,.35,.035,.767,blue)
+gem(.089,.557,-.174,.038,.03,.037,gold)
+# Petite boîte aux lettres sur le flanc droit.
+box(.86,.03,-.698,.049,.05,.648,wood)
+box(.86,.03,-.445,.282,.31,.215,'c65538')
+box(.86,.03,-.32,.314,.345,.051,'863c32')
+box(.86,-.133,-.411,.195,.018,.035,ink)
+box(.86,-.145,-.399,.143,.012,.07,cream,.08)
+finish('trim',9)
 bpy.ops.wm.save_as_mainfile(filepath=str(root/'kit/Brindelune.blend'),compress=True)
 (root/'src/campaign/relics.js').write_text('// Généré dans Blender par kit/brindelune.py. Coordonnées en millièmes.\nexport const relics='+json.dumps(out,separators=(',',':'))+'\n')

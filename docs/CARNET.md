@@ -4,6 +4,15 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis communiquer le lien à Martin pour ses essais sur téléphone. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.9 · La maison aux volets bleus
+
+- Brindelune uniquement. Le Livre doit contenir les trois objets et au moins un dénouement. Sur une île déjà terminée, **Revoir mon île → Bilan → Tuile légendaire** suffit. Un rappel dans l’inventaire indique le chemin.
+- Après les deux tuiles initiales et les 27 poses, la maison survole la case libre. **Plus tard** quitte l’aperçu. **Poser la maison** fait descendre la maison sur ses pattes, avec un rebond, une gerbe d’étoiles et quatre pas de bois. Animation réduite si le système le demande. Le son suit le volume des effets.
+- Modèle du Livre enrichi dans Blender. La nuit illumine les vitres, l’hiver couvre le toit de neige. **Voir la maison** permet de revoir le jardin au fil des saisons. Dans l’ordre de priorité, l’eau apporte des bulles, le hameau des lanternes, la forêt ou le verger des arbres, la roche des cristaux. Ailleurs, le jardin fleurit.
+- La maison appartient au souvenir exportable. Le paysage passe à 30 cases sur 30. Les coups, les points, les records, les vœux et la fin restent ceux des 27 poses. Une nouvelle victoire sur Brindelune remplace le souvenir. Les objets restent dans le Livre.
+- Contrôles de la maison dans `tests/house.mjs` et `tests/house.py`. Les tests couvrent les anciens souvenirs, les cinq jardins, la pose unique, le refus si le stockage est plein, l’animation, le son, les saisons et la reprise sur écran tactile simulé. Campagne, survol et migration depuis la V4.8.6 vérifiés. Cache hors connexion `65ac0cade367567e`, 133 fichiers.
+- Attendre le retour de Martin sur Brindelune avant de développer les îles 2 et 3. La collection permanente et les variantes de l’épilogue restent à discuter après l’essai.
+
 ## V4.8.6 · Le retour des hirondelles
 
 - À l’aube, la neige fond et la caméra rejoint doucement le cadrage du bilan. L’île reste vivante et tactile. Les commandes apparaissent au bord de l’eau, en bas en portrait et à droite en paysage. **Détails** remplace les médaillons à la demande.
