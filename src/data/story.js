@@ -11,7 +11,7 @@ export const STORY = {
     'Toi, tu es la Saison. Pas une des quatre : celle qui passe de l’une à l’autre. Tu n’as ni corps ni nom. Tu as des tuiles.',
     'Poser une tuile, c’est nous rendre un morceau. Une prairie, une forêt, un hameau. Chaque bord qui touche un autre bord est une chose que nous nous rappelons.',
     'Nous ne te demanderons pas d’aller vite. Nous te demanderons de regarder où tu poses.',
-    'Commence par la plus petite d’entre nous. Elle a gardé des lapins dans un coin de sa mémoire.',
+    'Commence par la plus petite d’entre nous. Elle a perdu une maison. Elle ne doit pas être bien loin.',
   ],
 
   archipelagos: {
@@ -22,16 +22,12 @@ export const STORY = {
 
   islands: {
     1: {
-      name: 'L’Anse aux Lapins',
+      name: 'Brindelune',
       intro: [
-        'Nous sommes la plus petite. Trente cases, une anse, et quelque part sous le sable, une trace de lapin.',
-        'Nous nous rappelons l’herbe. Commence par là.',
+        'À Brindelune, les maisons poussent dans les arbres. Cette nuit, l’une d’elles est tombée avant la récolte.',
+        'À la vue de Nila, la petite maison a détalé sur ses quatre pattes en bois.'
       ],
-      memory: [
-        'Ça y est, ça revient. Il y avait des lapins dans l’herbe haute, et une petite fille qui les comptait le soir. Elle n’arrivait jamais au même nombre.',
-        'Le premier verger tenait sur trois arbres. Le premier hameau, sur deux toits. On appelait ça un village, avec une pointe d’orgueil.',
-        'Merci. Nous savons de nouveau ce que c’est, une prairie.',
-      ],
+      memory: ['Nila a gardé une trace de ce voyage dans son livre.'],
       tutorial: [
         { id: 'place', text: 'Pose la tuile sur une case vide qui touche une tuile déjà posée. Survole une case : les points de chaque bord s’affichent avant de cliquer.' },
         { id: 'affinity', text: 'Même famille : +1. Bonnes paires : +2 (un champ près d’un hameau, un verger près d’une prairie). Mauvaises paires : −1.' },

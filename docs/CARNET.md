@@ -4,6 +4,23 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis communiquer le lien à Martin pour ses essais sur téléphone. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.8 · Le livre de Brindelune
+
+*La maison qui ne voulait pas dormir* suit Nila et une maison tombée trop tôt de son arbre. Premier essai sur la seule île 1, renommée Brindelune. Les scores, les vœux, le guide, les fusions et les conditions d’accès aux deux autres îles restent identiques.
+
+- Les cinq chapitres s’ouvrent au départ puis après 7, 12, 18 et 24 poses confirmées. Un bandeau permet de lire la suite sans interrompre automatiquement la partie.
+- Trois scènes facultatives accompagnent les objets. Deux hameaux voisins donnent la clé qui éternue dès la pose 7, une forêt contre un verger donne le volet bleu miniature dès la pose 12, deux eaux reliées dont l’une touche une montagne donnent la graine d’étoile dès la pose 18. Le jeu vérifie ces conditions après chaque pose, même si le groupe existait avant le seuil.
+- La file est fixe. Pour que le joueur puisse choisir sa voie, le plus grand groupe continu à la fin de la partie décide du dénouement. L’eau ouvre *Le train de dessous*, la forêt *L’escalier des branches* et les hameaux *Le treizième coup*. Cet ordre tranche les égalités. Sans paire, le village l’emporte. Le livre indique les tailles en cours et masque les titres encore inconnus.
+- Une première fin et les trois objets débloquent *Le point de reprise*, même sur plusieurs parties. Le livre indique séparément le nombre de chapitres, d’objets et de fins. Le repère **Conte complet** demande les trois fins et tous les objets.
+- Les objets rejoignent automatiquement l’inventaire. Les toucher ouvre leur histoire et leur modèle à tourner du doigt. Les trois objets et la maison de couverture ont été créés dans Blender 4.3.2. Le fichier [Brindelune.blend](../kit/Brindelune.blend) et [son script](../kit/brindelune.py) restent dans le dépôt. Le jeu charge uniquement les maillages exportés. Cache hors connexion `d6680f7a22ea3640`, 123 fichiers.
+- La sauvegarde inclut le livre. Les anciennes parties récupèrent ce que permettent de reconstituer la tentative en cours et le dernier paysage terminé. Impossible de déduire les variantes des anciens paysages déjà remplacés.
+
+### Vérifications et suite
+
+- `node tests/brindelune.mjs` vérifie les seuils, les voisinages nécessaires, les égalités, la reprise après chacune des 27 poses, le dernier choix de fusion, le souvenir, les trois fins sans égalité avec le guide et tous les objets, le transfert et la migration. Les autres suites Node et la campagne des trois îles ont également été rejouées.
+- `python3 tests/brindelune.py` teste la lecture, les fiches des objets, le toucher dans le paysage, la fin et l’épilogue dans Chromium tactile simulé. `tests/mobile.py` et `tests/update.py` contrôlent la navigation et la reprise hors connexion depuis la V4.7.
+- À essayer sur téléphone réel avant de passer à une autre île. Observer quand on remarque le livre, si les indices suffisent et si les trois dénouements donnent envie de rejouer.
+
 ## V4.7 · Les airs de l’île
 
 La sélection validée par Martin réunit les quatre musiques du premier jeu, les douze maquettes originales prolongées avec Sound et deux extraits CC0, P4 et A4. E4 et H4 restent écartées. Le printemps et l’automne ont cinq titres chacun, l’été et l’hiver quatre. Le répertoire dure 37 min 23 s hors respirations.
