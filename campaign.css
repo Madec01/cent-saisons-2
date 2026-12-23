@@ -36,6 +36,10 @@ footer>*{width:min(100%,760px)}
 #place{min-height:44px;min-width:106px}
 #place:disabled{background:#57746a;color:white;opacity:.85}
 #advice{display:flex;align-items:center;gap:8px;justify-content:space-between;font-size:13px;line-height:1.34;padding-bottom:7px;border-bottom:1px solid #153f3820}
+/* Éviter de recentrer la caméra quand le conseil tient sur une ou deux lignes. */
+@media(max-width:600px){
+ #advice.freeCoast #tip{min-height:2lh;display:grid;align-items:center}
+}
 #skip,.utility button,.memory{border:none;background:none;text-decoration:underline;text-underline-offset:3px;color:#346358;padding:5px;font-size:12px;white-space:nowrap}
 #skip{font-size:11px}
 dialog{box-shadow:0 20px 70px #042c3861;padding:24px;width:min(440px,92vw);max-width:92vw}

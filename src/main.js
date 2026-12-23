@@ -1,4 +1,4 @@
-import {shallows,wakeUniforms,shelfShader,shelfNight,raiseCoast,emergence} from './campaign/shallows.js'
+import {shallows,wakeUniforms,shelfShader,shelfNight,raiseCoast,emergence,rememberCoast,blendDepth} from './campaign/shallows.js'
 import {seasonWave} from './campaign/season-wave.js'
 import {developer} from './campaign/developer.js'
 import {skyControls} from './campaign/sky.js'
@@ -2733,6 +2733,9 @@ function terrain(t,map){
  }
  submeshes.push(geoInfo)
  const n=18
+ // L’eau, les parois et les routes intercalées changent la numérotation
+ // des sommets. Les triangles du sol gardent le même ordre de pose en pose.
+ if(board.free)geoInfo.faces=f===4?t.bed36:[]
  // La tuile posée n'existait pas lors du cliché de la saison précédente.
  // Calculer les deux palettes sur les mêmes sommets, sans reconstruire le plateau.
  const affected=seasonSource?.placed
@@ -2808,7 +2811,8 @@ function terrain(t,map){
  return (f===4||f===7||t.lagoon37)&&min(a[1],b[1],d[1])<-.007?water(x,z):10
  }
  function land(a,b,d){
- if(f===4)t.bed36.push(p.length)
+ if(geoInfo.faces)geoInfo.faces.push(p.length)
+ else if(f===4)t.bed36.push(p.length)
  if(t.inlet)contour43(a,b,d)
  p.push(a[0],a[1],a[2],d[0],d[1],d[2],b[0],b[1],b[2])
  if(outgoing){
@@ -3607,7 +3611,7 @@ solid.onBeforeCompile=shader=>{
  if(groundFace>.5&&repair496.z<1.56&&id39.x>-.5){
    vec2 r=abs(site.xz-repair496.xy);
    float near496=1.-smoothstep(1.72,1.98,max(r.x,r.x*.5+r.y*.866));
-   float film496=near496*(1.-smoothstep(1.04,1.56,repair496.z));
+   float film496=near496*smoothstep(.22,.49,repair496.z)*(1.-smoothstep(1.04,1.56,repair496.z));
    float fringe=1.-smoothstep(-.032,.044,site.y);
    float gleam=texture2D(detail39,site.xz*.78+seconds*.045).g;
    outgoingLight=mix(outgoingLight,vec3(.08,.47,.42),film496*(.12+.26*fringe)*(1.-.72*nightMix));
@@ -3663,6 +3667,7 @@ const seaCode35=(shelf=false)=>`
  w=mix(w,(distant.g-.5)*.8+(wakes39.r-.5)*.42,vista39);
  float t=clamp(.54+.073*sin(v.x*1.1+sin(v.y*1.8))+.045*sin(v.y*2.+v.x)+.024*v.y-.012*v.x+.02*w,0.,1.);
  vec3 depth35=texture2D(depthMap,p.xz*mapUV.x+mapUV.yz).rgb;
+ ${shelf?blendDepth:''}
  float d=depth35.r;
  float shelter=smoothstep(.04,.7,depth35.g);
  w*=1.-.52*shelter;
@@ -3719,7 +3724,7 @@ const seaCode35=(shelf=false)=>`
  water=mix(water,mix(vec3(.76,.82,.86),vec3(.18,.24,.34),nightMix),veil29(p.xz,time));
  return mix(water,vec3(.92,.99,.90),foam*(1.-nightMix*.81))+(.064-.047*nightMix)*smoothstep(.88,1.,w);
  }`
-Object.assign(sea.material.uniforms,banks.uniforms,{mapUV})
+Object.assign(sea.material.uniforms,banks.uniforms,emergence,{mapUV})
 sea.material.fragmentShader=cloudCode+wakeUniforms+`uniform sampler2D banks496;uniform vec2 tide496;uniform sampler2D contactMap;uniform float time;uniform sampler2D lightField;uniform float dusk;uniform vec3 warmTint;varying vec3 p;
  `+seaCode35(true)+`void main(){gl_FragColor=vec4(seaSurface35(p,time),1.);}`
 // Au premier plan, dégager la vue juste autour du perron en suivi rapproché.
@@ -4238,6 +4243,9 @@ function draw(arrival=false){
  if(drop)finishPose()
  if(seasonFade)finishSeason()
  let action=queued;queued=null
+ if(action&&board.free&&!paused&&!reducedHouse.matches&&!action.coast){
+  action.coast=rememberCoast(atCell(action),prev36,world,coastCanvas,mapUV.value)
+ }
  clear(world);season=$('season').selectedIndex;
 
  tileList=[...board.tiles.values()].map(t=>({...cell(t.q,t.r,visualTile(t)),family:t.family,ruin:t.family==='ruins',discovery:t.discovery}));
@@ -4829,7 +4837,7 @@ function beginPose(action,prior){
   scene.add(a.piece)
  }
  if(board.free&&!reducedHouse.matches){
-  a.surge=raiseCoast(tile,tileList)
+  a.surge=raiseCoast(tile,tileList,action.coast,world,!!seasonSource)
   if(a.surge)banks.launch(clock,tile,a.surge)
  }
  planGrowth(a,prior)
@@ -4957,7 +4965,7 @@ function beginPose(action,prior){
  tickPose()
 }
 function restorePose(a){
- a.surge?.restore()
+ a.surge?.finish()
  emergence.repair496.value.z=4
  moveGround(a,9)
  for(let m of a.objects)m.position.y=0
@@ -5020,6 +5028,7 @@ function tickPose(){
   for(let m of a.extras)m.visible=t>(a.surge?1.35:1.05)
   ren.shadowMap.needsUpdate=true
  }else if(!a.settled){
+  a.surge?.finish()
   a.settled=true;a.rim.visible=false
   for(let m of a.objects)m.position.y=0
   for(let {m,original} of a.growing){m.instanceMatrix.array.set(original);m.instanceMatrix.needsUpdate=true;m.frustumCulled=true}
