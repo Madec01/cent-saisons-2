@@ -1,4 +1,6 @@
-# Cent Saisons 2 · V4.9.8
+# Cent Saisons 2 · V4.9.9
+
+Quand tu poses de l’eau devant le village, le phare, le ponton et le chantier naval restent sur leur rive tant que le port communique avec la mer. Le courant suit les courbes de la rivière jusqu’à son embouchure.
 
 **Les trois îles de la campagne prennent forme au fil des poses.** Chaque nouvelle terre ouvre les hauts-fonds voisins. Touche un point pour voir le terrain en reflet dans l’eau. La côte s’étire et le sable se fond dans la nouvelle terre au passage de la vague. Les nouveaux fonds remontent sous la surface tandis que la vague poursuit sa course et s’atténue au large.
 

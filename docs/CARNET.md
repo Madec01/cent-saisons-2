@@ -4,6 +4,13 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis prévenir Martin quand le jeu installé sur son téléphone peut être mis à jour. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.9.9 · Le port et les méandres
+
+- Le village choisit ses emplacements d’après le contour des terres. Une pose d’eau ouverte sur la mer conserve le côté du phare, du ponton et du chantier naval. La berge se creuse sous les quais et laisse une avancée sèche au pied du phare. Les barques peuvent entrer dans les anses assez profondes. Un pont éventuel évite les accès aux cales.
+- Le courant et le relief de la rivière suivent les mêmes courbes, avec une tangente commune entre cases. Le lit s’élargit vers l’embouchure. Les variations de largeur sont plus douces. Les points et les règles de classement de l’eau restent identiques.
+- Trois extraits CC0 proposés pour le survol, en attente du choix de Martin. [Creed of Course](https://opengameart.org/content/creed-of-course-0) d’Eldritch Grim, [Fantasy – Grasslands](https://opengameart.org/content/fantasy-grasslands) de Doge et [Medieval – Victory Theme](https://opengameart.org/content/medieval-victory-theme) de RandomMind. Le thème actuel reste en place. L’atlas attend aussi son choix.
+- Contrôles sur une même île en V4.9.8 et V4.9.9. Le village conserve ses trois constructions après une, deux et trois poses d’eau et aux quatre saisons. Vérification du courant à travers quatre cases, des raccords de rive, des embouchures, des bateaux et du retour à une crique. 20 suites Node. Mise à jour depuis la V4.9.8 avec reprise de la partie et mode hors connexion. Cache de 146 fichiers, version `fb23d4bb0c597ecf`.
+
 ## V4.9.8 · De la dernière vague à l’envol
 
 - La dernière tuile garde la position et le zoom choisis. Le paysage passe en plein écran sous les commandes. Une crête lumineuse parcourt la mer depuis la dernière pose. Les hauts-fonds se retirent progressivement, puis les derniers points et le haut de l’écran s’effacent.
