@@ -24,7 +24,7 @@ with sync_playwright() as pw:
   for(let i=0;i<Math.round(seconds*20);i++)animate(stamp+50)
   const p=wanderer.pose
   return {x:p.x,y:p.y,z:p.z,walk:p.walk,steps:p.steps,day:p.day,h:solar,stationary:p.stationary,
-   trip:!!wanderer.trip,trackingHouse,magic:p.magic,paused,stop:campaign.run.house.rest,
+   trip:!!wanderer.trip,trackingHouse,paused,stop:campaign.run.house.rest,
    tap:p.tap,child:theatre.getObjectByName('Nila au matin').visible,
    bird:theatre.getObjectByName('Le merle au bouton').visible,score:campaign.game.score}
  }

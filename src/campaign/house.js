@@ -22,6 +22,8 @@ const pane=new T.BoxGeometry(1,1,1)
 const glass=new T.MeshStandardMaterial({color:0xffcc67,emissive:0xff9918})
 const aura=new T.SpriteMaterial({depthWrite:false,transparent:true,blending:T.AdditiveBlending,color:0xffbf55})
 const glints=new T.MeshBasicMaterial()
+const quartz=new T.MeshStandardMaterial({color:0xb8a2cd})
+const brass=new T.MeshStandardMaterial({color:0xe9a954})
 const snow=new T.MeshStandardMaterial({color:0xf5f8ff})
 const leaf=new T.IcosahedronGeometry(1,0)
 const bark=new T.MeshStandardMaterial({color:0x714338})
@@ -153,7 +155,7 @@ function passage(root,pose,winter){
   if(tracks){
    let count=0
    for(const p of footprints){
-    const t=(time-p.time)/9
+    const t=(time-p.time)/2.3
     if(t>=1)continue
     matrix.position.set(p.x,p.y,p.z)
     matrix.rotation.set(0,p.yaw,0)
@@ -237,20 +239,20 @@ export function blueHouse({site,tile,night,lamps,glowTex,season,pose}){
    }
   }else if(site.garden==='village'){
    mesh(accents,pane,bark,x,y+.23,z).scale.set(.04,.51,.04)
-   mesh(accents,pane,glass,x,y+.48,z).scale.set(.14,.16,.14)
+   mesh(accents,pane,brass,x,y+.48,z).scale.set(.14,.16,.14)
    mesh(accents,leaf,bark,x,y+.58,z).scale.set(.14,.07,.14)
   }else if(site.garden==='rock'){
-   for(let j=0;j<3;j++)mesh(accents,star,glints,x+.12*j,y+.06,z+.1*j).scale.set(.1,.18+j*.09,.1)
+   for(let j=0;j<3;j++)mesh(accents,star,quartz,x+.12*j,y+.06,z+.1*j).scale.set(.1,.18+j*.09,.1)
   }else if(site.garden==='meadow'){
    for(let j=0;j<5;j++){
     const a=1.26*j
-    mesh(accents,leaf,honey,x+.11*Math.cos(a),y+.13,z+.11*Math.sin(a)).scale.set(.085,.04,.085)
+    mesh(accents,leaf,brass,x+.11*Math.cos(a),y+.13,z+.11*Math.sin(a)).scale.set(.085,.04,.085)
    }
   }
  }
  const water=site.garden==='water'
- const sparks=new T.InstancedMesh(water?bubble:star,glints,11)
- sparks.frustumCulled=false;root.add(sparks)
+ const sparks=preview?new T.InstancedMesh(water?bubble:star,glints,9):null
+ if(sparks){sparks.frustumCulled=false;root.add(sparks)}
  const stamp=new T.Object3D()
  const trace=preview?null:passage(root,pose,season===3)
  const rest=-.26
@@ -301,9 +303,8 @@ export function blueHouse({site,tile,night,lamps,glowTex,season,pose}){
   }
   glass.emissiveIntensity=.1+dark*2.3
   aura.opacity=dark*(.86+.08*sin(time*3))*(.2+.8*awake)
-  const count=preview?9:water?11:dark>.1?10:4
-  sparks.count=count
-  for(let i=0;i<count;i++){
+  if(!sparks)return
+  for(let i=0;i<sparks.count;i++){
    const k=i*2.4+time*.34,h=(i*.382+.31*time)%1
    const size=(.009+dark*.019+Number(preview)*.011)*(.64+.36*sin(4*time+i))
    const r=.63+.28*sin(k*3)
@@ -316,6 +317,6 @@ export function blueHouse({site,tile,night,lamps,glowTex,season,pose}){
   sparks.instanceMatrix.needsUpdate=true
  }
  return {root,mobile,chimney,move,dispose(){
-  sparks.dispose();trace?.dispose();rig?.skin.skeleton.dispose()
+  sparks?.dispose();trace?.dispose();rig?.skin.skeleton.dispose()
  }}
 }
