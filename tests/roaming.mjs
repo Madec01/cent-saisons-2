@@ -13,9 +13,9 @@ const tiles=[...c.game.board.tiles.values(),{...c.legend,legend:true}].map(t=>({
 }))
 const home=tiles.at(-1),night={value:1},lamps={value:.6}
 let commits=0
-function create(rise,set,time,hour,arrival=false,previous=null,land=tiles){
+function create(rise,set,time,hour,arrival=false,land=tiles){
  const groundAt=(x,z)=>land.find(t=>Math.hypot(t.x-x,t.z-z)<1.76)
- return roaming({house:c.run.house,tiles:land,groundAt,rise,set,hour,time,arrival,previous,
+ return roaming({house:c.run.house,tiles:land,groundAt,rise,set,hour,time,arrival,
   settle(record,h){commits++;c.run.house.rest=record;c.run.hour=h;c.save()}})
 }
 for(const [season,[rise,set]] of [[6.5,20],[5.5,21.5],[7,18.5],[8,17]].entries()){
@@ -37,18 +37,20 @@ for(const [season,[rise,set]] of [[6.5,20],[5.5,21.5],[7,18.5],[8,17]].entries()
  assert.equal(house.pose.stationary,true)
  assert.equal(house.pose.x,start.x)
  step(set,11)
+ let resumed=false
  for(let i=1;i<96;i++){
   const h=(set+i*(24-set+rise)/96)%24
   step(h,11+i*.25)
-  if(i===41){
-   assert(house.pose.walk>.5)
-   const resume=create(rise,set,40,h,false,house)
+  if(!resumed&&house.pose.walk>.5){
+   resumed=true
+   const resume=create(rise,set,40,h)
    resume.update(40,h,0)
    assert.equal(house.pose.x,resume.pose.x)
    assert.equal(house.pose.z,resume.pose.z)
   }
   assert.equal(commits,season)
  }
+ assert(resumed)
  step(rise,35)
  assert.equal(house.pose.stationary,true)
  assert.notEqual(house.address,start)
@@ -61,13 +63,14 @@ for(const [season,[rise,set]] of [[6.5,20],[5.5,21.5],[7,18.5],[8,17]].entries()
  const loaded=sandbox(c.storage.getItem())
  assert(loaded.open(1))
  assert.deepEqual(loaded.run.house,c.run.house)
+ assert(c.run.house.rest.visits.length>=2)
  assert.equal(loaded.game.score,score)
  assert.equal(JSON.stringify(loaded.run.moves),history)
  assert.equal(loaded.allowed(home.q,home.r),false)
  model.dispose()
 }
 const saved=c.export()
-for(const rest of [true,{q:0,r:0,day:1},{q:90,r:2,day:3},{q:2,r:1,day:-1},{q:2,r:1,day:2,side:4}]){
+for(const rest of [{...c.run.house.rest,visits:[[90,1]]},{...c.run.house.rest,visits:[[0,0],[0,0]]},true,{q:0,r:0,day:1},{q:90,r:2,day:3},{q:2,r:1,day:-1},{q:2,r:1,day:2,side:4}]){
  const bad=JSON.parse(saved)
  bad.runs[1].house.rest=rest
  assert.throws(()=>c.import(JSON.stringify(bad)),/Halte/)
@@ -75,7 +78,7 @@ for(const rest of [true,{q:0,r:0,day:1},{q:90,r:2,day:3},{q:2,r:1,day:-1},{q:2,r
 }
 // Si seule la tuile du jardin est habitable, deux haltes alternent.
 delete c.run.house.rest
-const single=create(8,17,1,16,false,null,[home])
+const single=create(8,17,1,16,false,[home])
 for(let n=0;n<3;n++){
  single.advance(23,40*n);single.update(40*n,23,0,true)
  assert(single.pose.stationary)

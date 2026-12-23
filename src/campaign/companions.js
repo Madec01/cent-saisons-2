@@ -99,7 +99,7 @@ export function companions({neighbors,night,pose,figure,part,block,stone,lib,gro
  })
  function fly(time){
   const show=pose.day%3!==2&&!pose.arrival&&!pose.stationary
-  const k=show?smooth(pose.walk*2)*smooth(night.value*3):0
+  const k=show?smooth((pose.facing??pose.walk)*2)*smooth(night.value*3):0
   bird.visible=k>.01
   if(!bird.visible)return
   const yaw=pose.heading+.7*sin(.98*time),dx=sin(yaw),dz=cos(yaw)

@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.9.4c
+# Cent Saisons 2 · V4.9.4d
 
 **Livre I · Chapitre 1 — Prise en main**
 
@@ -67,7 +67,9 @@ Dès que la clé, le volet et la graine sont dans le Livre, **Poser la maison** 
 2. Essaie **Autre case** ou confirme avec **Poser ici**. Ce jardin reste le sien pendant toute la partie.
 3. Touche **Continuer**. Ta prochaine tuile t’attend. Tu gardes tes 27 poses, tes points et tes vœux.
 
-Au crépuscule, touche **Maison** pour la suivre. Quand l’île dort, la maison se lève sur ses quatre pattes. Un merle l’accompagne certaines nuits. Au matin, Nila découvre son nouveau perron. Elle contourne les troncs et les constructions, se glisse sous les branches assez hautes et lève les pattes pour enjamber les petites pierres. Si le chemin est barré, elle cherche une autre halte. Touche son toit pour lui faire semer des étoiles.
+Au crépuscule, touche **Maison** pour la suivre. Quand l’île dort, la maison se lève sur ses quatre pattes. Un merle l’accompagne certaines nuits. Au matin, Nila découvre son nouveau perron. Elle contourne les troncs et les constructions, se glisse sous les branches assez hautes et lève les pattes pour enjamber les petites pierres. Elle ralentit dans les virages et s’arrête parfois pour regarder autour d’elle. Touche son toit pour lui faire semer des étoiles.
+
+Chaque nuit, la maison cherche à découvrir un autre coin de Brindelune. Elle peut passer au-dessus des cimes sur des marches d’étoiles, puis se poser sur un terrain dégagé avant l’aube. Une fois le tour de l’île terminé, elle retourne vers les lieux qu’elle n’a pas vus depuis longtemps.
 
 <img src="docs/maison-nuit-v494c.png" width="216" alt="La maison en chemin avec le merle"> <img src="docs/maison-matin-v494c.png" width="216" alt="Nila retrouve la maison dans la neige au matin">
 
@@ -75,7 +77,7 @@ Six feux follets accompagnent la maison. Des clochettes roses et mauves se balan
 
 Le jardin évolue au fil des poses voisines. Après la dernière tuile, tu peux encore poser la maison avant de toucher **Terminer l’île**. Si tu laisses passer cette occasion, les trois objets restent dans le Livre pour une autre partie. La maison n’intervient pas dans le choix du dénouement.
 
-Au bilan, touche **Voir la maison**, puis **Suivre une nuit** pour découvrir le voyage en 17 secondes. La dernière adresse découverte à l’aube est sauvegardée, même sur une île terminée. Les maisons installées avant la V4.9.4 commencent leur voyage dans leur jardin d’origine.
+Au bilan, touche **Voir la maison**, puis **Suivre une nuit** pour découvrir le voyage. Sa durée dépend du chemin parcouru. Une fois le jour levé, touche à nouveau **Suivre une nuit** pour poursuivre le voyage. La maison garde en mémoire sa dernière halte et les cases traversées, même sur une île terminée. Les maisons installées avant la V4.9.4 commencent leur voyage dans leur jardin d’origine.
 
 ## Vœux des habitants
 

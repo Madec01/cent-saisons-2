@@ -28,6 +28,7 @@ with sync_playwright() as pw:
    tap:p.tap,child:theatre.getObjectByName('Nila au matin').visible,
    bird:theatre.getObjectByName('Le merle au bouton').visible,score:campaign.game.score}
  }
+ window.walkInfo=()=>({remaining:dawn415?.duration-dawn415?.age,sky:wanderer.trip?.route.sky,watch:!!dawn415?.walk,duration:dawn415?.duration})
  window.snapshot=()=>{window.takeShot=true;paint();window.takeShot=false}
  window.checkpoint=()=>localStorage.getItem('cent-saisons-2.campaign.v1')
  '''
@@ -57,7 +58,7 @@ with sync_playwright() as pw:
  b1=step(3.2)
  assert b1['trip'] and b1['x']!=a['x']
  frame('merle')
- d=step(7.5)
+ d=step(p.evaluate('walkInfo().remaining')+.2)
  assert d['stationary'] and d['day']==1 and d['child']
  assert d['stop'] and d['score']==s['score'] and (s['x'],s['z'])!=(d['x'],d['z'])
  frame('reveil')
@@ -75,6 +76,18 @@ with sync_playwright() as pw:
  r=step()
  assert r['stop']==d['stop'] and r['x']==d['x'] and r['z']==d['z']
  assert p.evaluate('checkpoint()')==before
- print('Nuit, réveil, visite, toucher et repère OK')
+ # Enchaîner la nuit suivante depuis la sauvegarde, sans rejouer la partie.
+ p.tap('#rover')
+ p.tap('#dawn415')
+ assert p.evaluate('walkInfo().watch')
+ assert p.evaluate('walkInfo().sky')
+ step(p.evaluate('walkInfo().duration*.47'))
+ frame('marches')
+ e=step(p.evaluate('walkInfo().remaining')+.2)
+ assert e['day']==2 and e['stationary']
+ assert (e['x'],e['z']) not in [(s['x'],s['z']),(d['x'],d['z'])]
+ assert len(e['stop']['visits'])>len(d['stop']['visits'])
+ assert p.evaluate('checkpoint()')==before
+ print('Deux nuits, réveil, visite, toucher et repère OK')
  b.close()
 server.shutdown()

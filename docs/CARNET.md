@@ -4,6 +4,16 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis prévenir Martin quand le jeu installé sur son téléphone peut être mis à jour. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.9.4d · Le tour de Brindelune
+
+- La maison privilégie les cases inconnues puis celles qu’elle n’a pas vues depuis longtemps. Elle évite les retours immédiats quand elle a le choix. La sauvegarde enregistre à l’aube la dernière halte et les visites, avec une seule entrée par case. Les parties antérieures reprennent depuis le jardin ou la halte connue.
+- Elle cherche un chemin à pied vers les haltes proches. Les berges, les champs et les marais peuvent l’accueillir sur un replat sec. Des marches d’étoiles lui permettent de visiter aussi les secteurs sans place pour son perron et de franchir les cimes. Une case traversée ou survolée compte comme une visite.
+- La longueur du chemin en trois dimensions règle la durée de la marche. La maison ralentit dans les virages, hésite et prend le temps de regarder autour d’elle. « Suivre une nuit » accélère les temps d’attente et adapte le cadrage en hauteur.
+- Sur les quatre durées de nuit, le test sur le relief de Brindelune couvre 21 cases sur 21 en 14 à 16 nuits en cours de partie et 30 sur 30 en 21 à 23 nuits sur l’île terminée. Aucun obstacle fixe détecté aux points échantillonnés. Ces mesures concernent les deux agencements du mode développeur. Sur l’île terminée, cinq trajets se font entièrement au sol.
+- Contrôles de l’allure, de la reprise au matin sur écran mobile simulé, de la migration depuis la V4.9.4c et de l’ouverture hors connexion. Cache de 142 fichiers, version `b0fd9bea0716a5cb`.
+
+[La maison sur les marches d’étoiles](maison-marches-v494d.png)
+
 ## V4.9.4c · Clochettes et lucioles
 
 - Sur Brindelune, six feux follets plus petits accompagnent la maison. La V4.9.4b en affichait vingt-huit. Au crépuscule, de petites lucioles dorées et vert pâle s’allument à des rythmes différents. Elles s’éteignent au lever du jour.
