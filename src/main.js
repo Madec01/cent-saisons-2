@@ -1,6 +1,9 @@
 import {seasonWave} from './campaign/season-wave.js'
 import {developer} from './campaign/developer.js'
 import {skyControls} from './campaign/sky.js'
+import {roaming} from './campaign/roaming.js'
+import {companions} from './campaign/companions.js'
+import {enchantment} from './campaign/enchantment.js'
 import {blueHouse,gardens} from './campaign/house.js'
 import {treasure} from './campaign/treasure.js'
 import {objects as relicStories} from './campaign/brindelune.js'
@@ -526,6 +529,7 @@ function startDawn415(){
 }
 function cancelDawn415(){
  const restore=dawn415?.resumePause
+ if(dawn415?.walk)$('houseNight').textContent='☾ Suivre une nuit'
  dawn415=null
  if(restore){paused=true;pause()}
 }
@@ -551,9 +555,9 @@ function refreshClock(){
  const minutes=floor(solar*60+1e-7)%1440
  const btn=$('dawn415')
  if(btn){
-  const hide=!dawn415&&(nightMode415!=='manual'||!canDawn415())
+  const hide=!dawn415&&!trackingHouse&&(nightMode415!=='manual'||!canDawn415())
   if(btn.hidden!==hide)btn.hidden=hide
-  const label=dawn415?'Arrêter le défilement':'☾ Jusqu’à l’aube'
+  const label=dawn415?'Arrêter le défilement':trackingHouse&&!canDawn415()?'☾ Suivre une nuit':'☾ Jusqu’à l’aube'
   if(btn.textContent!==label)btn.textContent=label
  }
  if(minutes!==lastMinute){
@@ -607,9 +611,9 @@ function controls(){
 }
 controls()
 $('weather').onchange=()=>{light();if(paused)moveLife(0);mixAt=-1;mix31();paint()}
-$('dark').onclick=()=>{cancelDawn415();$('hour').value=solar=23;light();paint();$('settings').close()}
+$('dark').onclick=()=>{cancelDawn415();$('hour').value=solar=23;wanderer?.advance(solar,clock);light();paint();$('settings').close()}
 $('lighting').onclick=()=>$('settings').showModal()
-$('hour').oninput=()=>{cancelDawn415();solar=+$('hour').value;light();paint()}
+$('hour').oninput=()=>{cancelDawn415();solar=+$('hour').value;wanderer?.advance(solar,clock);light();paint()}
 for(let id of ['shade','surface','wind','direct','lamps'])$(id).oninput=()=>{controls();light();moveLife(0);paint()}
 $('cycle').onchange=()=>{cancelDawn415();autoSun=$('cycle').checked;save('cycle42',autoSun);if(autoSun){paused=false;pause()}}
 $('natural').onclick=()=>{
@@ -618,7 +622,7 @@ $('natural').onclick=()=>{
  if(campaign){$('dayLength').value=dayLength=90;save('dayLength',90)}
  if($('nightMode415')){nightMode415='manual';$('nightMode415').value=nightMode415;save('nightMode415',nightMode415)}
  for(const id of ['wind','hour','shade','surface','direct','lamps'])$(id).value=$(id).defaultValue
- controls();light();moveLife(0);paint()
+ wanderer?.advance(solar,clock);controls();light();moveLife(0);paint()
 }
 function obj(id,x,y,z,k,angle=0){
  if(/^(Bois35|Sakura|Pommier|Peuplier|Saule|Sapin-|Birch|Oak)/.test(id)&&k>.54){
@@ -2903,6 +2907,7 @@ function terrain(t,map){
  }else lane(a.f===4?{x:(a.x+X)/2,z:(a.z+Z)/2}:end,20+i,true)
  if(paths28.length>firstRoute)(t.lanes38??=new Map()).set(a,paths28.at(-1))
  }
+ if(campaign?.run?.house)t.lots=lots
  let onPath=(x,z)=>lanes.some(a=>(a.x-x)**2+(a.z-z)**2<.018)||lots.some(a=>(a.x-x)**2+(a.z-z)**2<(a.rad+.09)**2)
  if(t.bridge){
  const [a,b]=t.bridge,dx=(a.x-X)/D,dz=(a.z-Z)/D
@@ -3109,7 +3114,7 @@ function terrain(t,map){
  if(t.legend){
   meadow39(t,hash,(x,z)=>hypot(x-X,z-Z)<.78)
   stain310(X,Z,.61,.48,-.33,false)
-  chimneys.push({x:X-.414,y:.175+1.636,z:Z-.21})
+  t.chimney=new T.Vector3(X,.66,Z);chimneys.push(t.chimney)
   for(let i=0;i<15;i++){
    const a=2*PI*i/15,x=X+1.17*cos(a),z=Z+1.17*sin(a),h=H(x,z)
    if(h>.06&&!win)obj(i%2?'Boutons-or':'Fleurs',x,h-.014,z,.86,i)
@@ -3348,7 +3353,9 @@ function animate(now){
   if(!tour44)return
   light(dt)
  }else if(autoSun||dawn415||front){
+  const before=solar
   if(!onMap)timeOfDay415(min(.25,(now-stamp)*.001))
+  if(wanderer&&solar!==before)wanderer.advance(solar,clock)
   if(!onMap||front)light(dt)
  }
  climate(dt)
@@ -3658,15 +3665,17 @@ const seaCode35=`
  }`
 sea.material.fragmentShader=cloudCode+`uniform sampler2D contactMap;uniform float time;uniform sampler2D lightField;uniform float dusk;uniform vec3 warmTint;varying vec3 p;
  `+seaCode35+`void main(){gl_FragColor=vec4(seaSurface35(p,time),1.);}`
+// Au premier plan, dégager la vue juste autour du perron en suivi rapproché.
+const houseSight={value:new T.Vector4()}
 const aisle38={value:new T.Vector4(0,0,0,0)}
 const straw=solid.clone(),foliage=solid.clone()
 for(let mat of [straw,foliage]){
  mat.customProgramCacheKey=()=>mat===straw?'crops':'trees'
  mat.onBeforeCompile=shader=>{
- solid.onBeforeCompile(shader);shader.uniforms.gust=breeze;shader.uniforms.aisle38=aisle38
+ solid.onBeforeCompile(shader);shader.uniforms.gust=breeze;shader.uniforms.aisle38=aisle38;shader.uniforms.houseSight=houseSight
  shader.fragmentShader=shader.fragmentShader.replace('if(groundFace<.5&&vColor.r>','if(false&&vColor.r>')
  if(mat===straw)shader.vertexShader=shader.vertexShader.replace('#include <color_vertex>','vColor.xyz=color.xyz;')
- shader.vertexShader='uniform vec4 aisle38;\n'+windCode+shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+ shader.vertexShader='uniform vec4 aisle38,houseSight;\n'+windCode+shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
  #ifdef USE_INSTANCING_COLOR
  if(instanceColor.g<.5){
    float a36=atan(1.67*sideSun);
@@ -3682,6 +3691,14 @@ for(let mat of [straw,foliage]){
  }
  else if(color.b>color.g&&color.b>color.r)transformed=vec3(.07,.135,0.)+(transformed-vec3(.07,.135,0.))*smoothstep(.2,.8,instanceColor.r);
  #endif
+ if(houseSight.w>.0){
+   vec3 rel=instanceMatrix[3].xyz-houseSight.xyz;
+   vec2 axis=normalize(cameraPosition.xz-houseSight.xz);
+   float depth=dot(axis,rel.xz);
+   float lateral=abs(dot(vec2(axis.y,-axis.x),rel.xz));
+   float nearHouse=(1.-smoothstep(.38,.76,lateral))*smoothstep(-.19,.18,depth)*(1.-smoothstep(1.65,2.4,depth));
+   transformed*=1.-nearHouse*.96;
+ }
  float gustNow=windAt(instanceMatrix[3].xz,seconds);
  float sway=pow(max(position.y,0.),1.65)*gustNow*${mat===straw?'1.05':'.206'};
  transformed.x+=sway;transformed.z+=.24*sway;`)
@@ -3849,6 +3866,7 @@ function paint(){
  if(drop)drawEffects()
 }
 function fit(){
+ if(trackingHouse)unfollowHouse()
  follow=null
  // Le cadrage reste stable quand la frontière des poses avance.
  const plan=campaign&&!onMap&&shown
@@ -4127,7 +4145,7 @@ function draw(arrival=false){
  let action=queued;queued=null
  resetPlan310();ink.fillStyle='#fff';ink.fillRect(0,0,1536,1536);clear(world);season=$('season').selectedIndex;
 
- tileList=[...board.tiles.values()].map(t=>({...cell(t.q,t.r,visualTile(t)),ruin:t.family==='ruins',discovery:t.discovery}));
+ tileList=[...board.tiles.values()].map(t=>({...cell(t.q,t.r,visualTile(t)),family:t.family,ruin:t.family==='ruins',discovery:t.discovery}));
  // Étendre le terrain rendu, sans modifier le plateau qui certifie la partie.
  const legend=!onMap&&campaign?.legend
  if(legend?.placed)tileList.push({...cell(legend.q,legend.r,3),legend:true})
@@ -4156,11 +4174,9 @@ function draw(arrival=false){
  flush();riverRoute(map);flush();shadowField.needsUpdate=true;light();buildLife();gather33()
  wishViews=campaign&&!onMap?celebrate({theatre,figure,part,block:block38,stone,tiles:tileList,night,breeze,motion,groundAt,rise:riseAt},campaign.wishes):[]
  relicViews=campaign?.id===1&&!onMap?placeRelics(campaign.waitingItems,{theatre,cell,motion,riseAt,born:relicBirths,view:()=>({yaw,span})}):[]
- if(legend?.placed){
-  const tile=tileList.find(t=>t.legend)
-  const model=blueHouse({site:legend,tile,night,lamps,glowTex,season,arrival:arrival===true&&!paused&&!matchMedia('(prefers-reduced-motion: reduce)').matches})
-  theatre.add(model.root);motion.push(model.move)
- }
+ if(legend?.placed)bringHouse(legend,arrival===true)
+ else wanderer=null
+ if(campaign)$('rover').hidden=!wanderer
  lanterns();poolActors34();moveLife(0);guides()
  beginBanks36(prev36,action)
  if(last){beginPose(action,prev36);moveLife(0)}
@@ -5017,7 +5033,7 @@ function batch33(geo,mat,n){
  m.frustumCulled=false;m.instanceMatrix.setUsage(T.DynamicDrawUsage);theatre.add(m);return m
 }
 function reset33(){
- theatre.traverse(m=>{if(m.isInstancedMesh)m.dispose();if(m.userData.fabric311)m.geometry.dispose()})
+ theatre.traverse(m=>{if(m.isSkinnedMesh)m.skeleton.dispose();if(m.isInstancedMesh)m.dispose();if(m.userData.fabric311)m.geometry.dispose()})
  workers38.length=0;theatre.clear();motion.length=views.length=springs.length=trees33.length=nectar.length=0
  follow=null
 }
@@ -5727,6 +5743,19 @@ function tick33(){
  mist33.uniforms.dusk.value=night.value
  for(let fn of motion)fn(clock)
  housePreview?.move(clock)
+ if(trackingHouse&&follow)unfollowHouse()
+ // Garder la même projection des deux côtés de la vague saisonnière.
+ if(wanderer&&!tour44&&!wave.active&&(trackingHouse||visitingHouse)){
+  const p=wanderer.pose
+  cx=p.x;cy=p.y+.32;cz=p.z
+  const moving=!p.stationary
+  const k=moving?.73:.51
+  const view=moving?2.34:1.48
+  const aspect=cv.clientWidth/cv.clientHeight
+  const a=paused?1:trackingHouse?.17:.15
+  const goal=view*max(1,(reviewFrame?1.13:.93)*aspect)
+  span+=a*(goal-span);angle+=a*(k-angle)
+ }
  if(follow?.role38&&(!follow.target.visible||follow.target.scale.x<.01))follow=null
  if(follow){
   let p=follow.target.position
@@ -5910,6 +5939,7 @@ function subset34(m){
  m.layers.disable(0);view.visible=view.count>0
 }
 function prepare34(){
+ houseSight.value.set(cx,cy,cz,(trackingHouse||visitingHouse)&&wanderer&&!tour44?1:0)
  if(follow?.role38===2)aisle38.value.set(cx,cz,sin(yaw),cos(yaw));else aisle38.value.set(0,0,0,0)
  cam34=camera.matrixWorldInverse.elements
  const refresh=ren.shadowMap.needsUpdate
@@ -5949,13 +5979,14 @@ $('preset').onchange=()=>{const i=$('preset').selectedIndex;if([31,41,42,43].inc
 $('rotate').onclick=()=>{follow=null;yaw+=PI/3;fit()};$('fit').onclick=fit;
 $('grid').onclick=()=>{if(!campaign&&!shown&&span<6)fit();shown=!shown;grid.visible=shown;if(campaign&&shown)fit();if(ghost){ghost=null;draw()}else{ui();paint()}};
 $('photo').onclick=()=>{grid.visible=false;paint();let a=document.createElement('a');a.download='Cent-Saisons-'+SEASONS[season]+'.png';a.href=cv.toDataURL();a.click();grid.visible=shown;paint()};
-function zoom(k,queue=false){finishLanding();autoFrame=false;mixAt=-1;span=min(65,max(1.15,span*k));if(queue)cameraDirty34=true;else paint()}
+function zoom(k,queue=false){finishLanding();if(trackingHouse)unfollowHouse();autoFrame=false;mixAt=-1;span=min(65,max(1.15,span*k));if(queue)cameraDirty34=true;else paint()}
 $('plus').onclick=()=>zoom(.79);$('minus').onclick=()=>zoom(1.26);
 function tap(x,y){
  if(onMap||tour44)return
  if(cameraDirty34)paint()
  const r=cv.getBoundingClientRect()
  ray.setFromCamera(new T.Vector2((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2),camera)
+ if(wanderer&&!choosingHouse&&(!shown||!ray.intersectObjects(targets,false).length)&&knockHouse(x,y,r))return
  if(!choosingHouse&&relicViews.length){
   // Laisser la priorité aux cases à poser. En vue libre, élargir le toucher.
   const hit=ray.intersectObjects(relicViews,false)[0]
@@ -5998,6 +6029,7 @@ cv.onpointermove=e=>{
  const prev=[...fingers.values()]
  fingers.set(e.pointerId,e)
  if(fingers.size>1){
+  if(trackingHouse)unfollowHouse()
   const next=[...fingers.values()],l=distance(next)
   if(l>12&&distance(prev)>12){
    yaw+=bearing(next)-bearing(prev)
@@ -6014,6 +6046,7 @@ cv.onpointermove=e=>{
  }
  if(hypot(e.clientX-origin.clientX,e.clientY-origin.clientY)>7)moved=true
  if(!moved)return
+ if(trackingHouse)unfollowHouse()
  autoFrame=false
  const k=span/cv.clientWidth,x=(old.clientX-e.clientX)*k,z=(old.clientY-e.clientY)*k/sin(angle)
  cx+=x*cos(yaw)+z*sin(yaw);cz+=-x*sin(yaw)+z*cos(yaw);cameraDirty34=true
@@ -6169,6 +6202,7 @@ function finishChapter(){
  else launchTour()
 }
 function openResult(){
+ unfollowHouse()
  chapterUI.end()
  const box=$('highlights')
  box.replaceChildren()
@@ -6184,6 +6218,7 @@ function openResult(){
 }
 function tileCount(n){return n+' tuile'+(n>1?'s':'')}
 function launchTour(){
+ unfollowHouse()
  if(tour44||!campaign.game.ended||onMap)return
  finishLanding()
  const replay=$('final').open
@@ -6311,6 +6346,7 @@ function sendCard(){
  }
 }
 function clearIsland(){
+ unfollowHouse();wanderer=null;visitingHouse=false
  choosingHouse=false;document.body.classList.remove('choosingHouse')
  clearTimeout(announceTimer);relicBirths.clear();priorRelics=[]
  chapterUI.clearNews()
@@ -6365,6 +6401,92 @@ function focusSite({q,r},built,view){
   if(repaint)paint()
  }
 }
+let wanderer=null,trackingHouse=false,visitingHouse=false
+const reducedHouse=matchMedia('(prefers-reduced-motion: reduce)')
+function bringHouse(legend,arrival){
+ const tile=tileList.find(t=>t.legend)
+ const dawn=rises415[season]
+ const journey=roaming({house:campaign.run.house,tiles:tileList,groundAt,rise:dawn,set:sets415[season],
+  hour:solar,time:clock,arrival:arrival&&!paused&&!reducedHouse.matches,previous:wanderer,
+  settle(record,hour){
+   campaign.run.house.rest=record
+   campaign.run.hour=hour
+   campaign.save()
+   if(campaign.failed)ui()
+   if(visitingHouse)$('houseLine').textContent='Ce matin, Nila l’a retrouvée '+journey.location+'.'
+   if(!paused&&(visitingHouse||trackingHouse))playSound('brinde_shutter',.12)
+  }})
+ wanderer=journey
+ const {pose}=journey
+ const model=blueHouse({site:legend,tile,night,lamps,glowTex,season,pose})
+ theatre.add(model.root)
+ // Les pièces de Nila rejoignent les lots d’habitants avant poolActors34.
+ const neighbors=journey.neighbors
+ const visitors=companions({neighbors,night,pose,figure,part,block:block38,stone,lib,groundAt,person:person38,dawn})
+ theatre.add(visitors.root)
+ let address,spells
+ motion.push(time=>{
+  journey.update(time,solar,weatherNow.rain,reducedHouse.matches)
+  if(address!==journey.address){
+   address=journey.address
+   if(spells){spells.root.removeFromParent();spells.dispose()}
+   neighbors.splice(0,neighbors.length,...journey.neighbors)
+   spells=enchantment({neighbors,night,season,glowTex,pose,riseAt})
+   theatre.add(spells.root)
+  }
+  pose.focus=trackingHouse||visitingHouse
+  model.move(time)
+  tile.chimney.copy(model.chimney)
+  spells.move(time);visitors.move(time)
+ })
+}
+function knockHouse(x,y,r){
+ const p=wanderer.pose
+ const center=new T.Vector3(p.x,p.y+.29,p.z).project(camera)
+ const radius=max(16,.34*r.width/span)
+ if(hypot(x-r.left-(1+center.x)*r.width/2,y-r.top-(1-center.y)*r.height/2)>radius)return false
+ if(clock-p.tap>.65||paused){
+  p.tap=clock-(paused?.29:0)
+  unlockSound();playSound('brinde_seed',.16)
+  paint()
+ }
+ return true
+}
+function unfollowHouse(){
+ if(!trackingHouse)return
+ trackingHouse=false
+ $('rover').textContent='✦ Maison'
+ $('rover').setAttribute('aria-pressed','false')
+ document.body.classList.remove('trackingHouse')
+ refreshClock()
+}
+function trackHouse(){
+ if(!wanderer)return
+ finishPose();finishSeason();chapterUI.clearNews()
+ follow=null;ghost=null;shown=grid.visible=false
+ trackingHouse=true
+ document.body.classList.add('trackingHouse')
+ refreshClock()
+ $('rover').textContent='‹ Toute l’île'
+ $('rover').setAttribute('aria-pressed','true')
+ yaw=.27;angle=.44;span=1.55*max(1,cv.clientWidth/cv.clientHeight)
+ refreshPreview()
+}
+function watchNight(){
+ if(!wanderer)return
+ if(dawn415?.walk){cancelDawn415();refreshClock();return}
+ cancelDawn415()
+ $('houseNight').textContent='Arrêter'
+ if(visitingHouse)$('houseLine').textContent='Où la retrouvera-t-on demain matin ?'
+ const start=sets415[season],until=rises415[season]+1.85
+ solar=start
+ wanderer.advance(solar,clock)
+ light()
+ // Même horloge que « Jusqu’à l’aube ». Le cycle reprend son rythme au réveil.
+ dawn415={start:start-24,hours:until+24-start,duration:17,age:0,season,resumePause:paused,walk:true}
+ paused=false;pause();refreshClock();paint()
+}
+
 function visitHouse(site){
  finishSeason()
  const tile=cell(site.q,site.r,3)
@@ -6373,9 +6495,14 @@ function visitHouse(site){
   scene.add(housePreview.root)
   housePreview.move(clock)
  }
- const view={x:tile.x,y:1.11,z:tile.z,yaw:.27,pitch:.34,span:3.46,aspectScale:reviewFrame?1.06:.93}
+ visitingHouse=!!site.placed
+ if(visitingHouse&&campaign.run.house.rest&&!$('houseVisit').hidden){
+  $('houseLine').textContent=wanderer.trip?'Nila suit les étoiles que la maison sème en chemin.':'Ce matin, Nila l’a retrouvée '+wanderer.location+'.'
+ }
+ const view={x:tile.x,y:site.placed?.495:.54,z:tile.z,yaw:.27,pitch:.42,span:site.placed?1.55:1.82,aspectScale:reviewFrame?1.06:.93}
  const restore=focusSite(site,true,view)
  return (repaint=true)=>{
+  visitingHouse=false
   if(housePreview){
    scene.remove(housePreview.root);housePreview.dispose()
    housePreview=null
@@ -6409,6 +6536,7 @@ function inspectHousePlot({q,r}){
  cancel.onclick=back
  panel.oncancel=e=>{e.preventDefault();back()}
  place.onclick=()=>{
+  campaign.run.hour=solar
   if(!campaign.placeHouse(q,r)){
    $('gardenLine').textContent='Impossible d’enregistrer la pose. Libère de la place puis réessaie.'
    return
@@ -6421,7 +6549,7 @@ function inspectHousePlot({q,r}){
   try{draw(true)}finally{preparing=false}
   storySound('house')
   restore=visitHouse(campaign.legend)
-  $('gardenLine').textContent=gardens[site.garden].line
+  $('gardenLine').textContent='La nuit, elle quitte son jardin sur ses quatre pattes. Touche « Maison » pour la suivre.'
   place.hidden=true;cancel.textContent='Continuer'
   cancel.focus({preventScroll:true})
  }
@@ -6512,7 +6640,8 @@ if(campaignRoot){
    }
    updateWeather(0,rises415[season],true)
    light();moveLife(0);paint()
-   if(view.scene==='flight')launchTour()
+   if(view.scene==='nightWalk'){trackHouse();watchNight()}
+   else if(view.scene==='flight')launchTour()
    else if(trial.memory&&view.scene!=='turn'){
     openResult()
     if(view.scene==='garden')$('legend').click()
@@ -6521,6 +6650,17 @@ if(campaignRoot){
     paint()
    }
   }
+ })
+ $('rover').onclick=()=>{
+  if(trackingHouse){
+   unfollowHouse();angle=.84;yaw=0
+   shown=grid.visible=!campaign.game.ended
+   ui();fit()
+  }else trackHouse()
+ }
+ $('houseNight').onclick=watchNight
+ $('housePlay').addEventListener('click',e=>{
+  if(visitingHouse&&e.target===$('housePlay'))knockHouse(e.clientX,e.clientY,cv.getBoundingClientRect())
  })
  $('playHouse').onclick=()=>{if(campaign.canBuildHouse)chooseHouse(true)}
  $('place').onclick=submitCampaign
@@ -6544,9 +6684,10 @@ if(campaignRoot){
  }
  $('dawn415').onclick=()=>{
   if(dawn415){
-   if(nightMode415==='auto'){autoSun=false;$('cycle').checked=false;save('cycle42',false)}
+   if(nightMode415==='auto'&&!dawn415.walk){autoSun=false;$('cycle').checked=false;save('cycle42',false)}
    cancelDawn415();refreshClock()
   }
+  else if(trackingHouse&&!canDawn415())watchNight()
   else startDawn415()
  }
  $('undo').onclick=()=>{ghost=null;refreshPreview()}
@@ -6614,7 +6755,7 @@ function person38(title,x,y,z,yaw,coat,hat='ce8d39',size=1.36,look=.68,pitch=.46
   L.rotation.x=-legs[0].rotation.x;R.rotation.x=legs[0].rotation.x
   head.rotation.y=.19*sin(clock*1.41+x)+.13*sin(clock*.81+z);head.rotation.x=.055*sin(clock*2.1+x)-.03*walk
  }
- return {root,head,torso,L,R,legs,move}
+ return {root,head,torso,L,R,legs,move,shadow}
 }
 function workLight38(){
  return (1-smooth01(night.value*1.51))*(1-smooth01((weatherNow.rain-.39)/.38))

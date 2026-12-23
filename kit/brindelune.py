@@ -8,6 +8,7 @@ from mathutils import Vector
 root=Path(__file__).resolve().parents[1]
 bpy.ops.wm.read_factory_settings(use_empty=True)
 mats={}
+joint=None
 out={}
 gold,honey,cream,ink,blue,turq,wood='ffc04a','c87928','fff2bd','183452','327bc9','73def0','713d39'
 def piece(c,bevel=0):
@@ -22,6 +23,9 @@ def piece(c,bevel=0):
   m=mats[c]=bpy.data.materials.new(c)
   m.diffuse_color=[(int(c[i:i+2],16)/255)**2.2 for i in (0,2,4)]+[1]
  o.data.materials.append(mats[c])
+ if joint:
+  # Conserver les groupes après la réunion des pièces et dans le .blend.
+  o.vertex_groups.new(name=joint).add(list(range(len(o.data.vertices))),1,'REPLACE')
 def box(x,y,z,w,d,h,c,a=0,b=.015):
  bpy.ops.mesh.primitive_cube_add(size=1,location=(x,y,z),rotation=(0,a,0))
  bpy.context.object.scale=(w,d,h)
@@ -57,6 +61,11 @@ def finish(name,offset):
  for tri in mesh.loop_triangles:
   groups.setdefault(mesh.materials[tri.material_index].name,[]).extend(tri.vertices)
  out[name]=[verts,list(groups.items())]
+ if o.vertex_groups:
+  groups={g.name:[] for g in o.vertex_groups}
+  for v in mesh.vertices:
+   for link in v.groups:groups[o.vertex_groups[link.group].name].append(v.index)
+  out[name].append(groups)
  o.location.x=offset
 # Clé de la gare, anneau, deux ailettes et cristal facetté.
 box(0,0,-.27,.14,.15,1.18,gold,b=.028)
@@ -135,11 +144,15 @@ for side in [-1,1]:
  for t in [-1,1]:
   x,y=side*.45,t*.37
   leg=[(x,y,-.52),(x*1.17,y*1.12,-.694),(x*1.07,y*1.35,-.84),(x*1.25,y*1.38-.12,-.95)]
-  for i in range(3):beam(leg[i],leg[i+1],.091-i*.01,'86452b')
-  gem(*leg[1],.114,.105,.105,'9b512e')
-  gem(*leg[2],.109,.115,.067,'b77a3b')
-  gem(*leg[3],.15,.22,.088,wood)
-  gem(x*1.27,y*1.38-.266,-.899,.115,.112,.088,wood)
+  for i in range(3):
+   joint=f'leg.{side}.{-t}.{i}'
+   beam(leg[i],leg[i+1],.091-i*.01,'86452b')
+   if i==0:gem(*leg[1],.114,.105,.105,'9b512e')
+   elif i==1:gem(*leg[2],.109,.115,.067,'b77a3b')
+   else:
+    gem(*leg[3],.15,.22,.088,wood)
+    gem(x*1.27,y*1.38-.266,-.899,.115,.112,.088,wood)
+joint=None
 # Porte cintrée, planches bleues et heurtoir de laiton.
 arch(0,-.741,-.552,.557,.881,.166,wood)
 arch(0,-.836,-.536,.46,.79,.073,'164771')
@@ -148,10 +161,12 @@ for i in range(-2,3):
 ring(0,-.897,.038,.115,.024,'f0b251')
 gem(0,-.91,.039,.096,.014,.096,'ffcf64')
 gem(.132,-.921,-.321,.041,.039,.042,gold)
+joint='steps'
 for side in [-1,1]:
  beam((side*.223,-.721,-.565),(side*.223,-1.167,-.981),.049,wood)
 for i in range(3):
  box(0,-.846-.138*i,-.609-.154*i,.594+.08*i,.212,.077,'ab653b',b=.03)
+joint=None
 for side in [-1,1]:
  a=side*.93
  for r,depth,c in [(.238,.75,wood),(.191,.786,gold)]:
@@ -160,10 +175,12 @@ for side in [-1,1]:
  for u,v in [(.026,.38),(.38,.026)]:
   box(0,-.866,-.082,u,.032,v,wood,b=0);turn(a)
  for sign in [-1,1]:
+  joint=f'shutter.{side}.{sign}'
   for j in range(3):
-   box(sign*(.26+j*.046),-.78,-.083,.044,.064,.439-.016*j,['318aca','489fda','2276b6'][j],b=.006);turn(a)
+   box(sign*(.258+j*.060),-.78,-.083,.057,.064,.439-.016*j,['318aca','489fda','2276b6'][j],b=.006);turn(a)
   for z in [-.22,.058]:
-   box(sign*.301,-.82,z,.142,.017,.024,ink,b=0);turn(a)
+   box(sign*.318,-.82,z,.172,.017,.024,ink,b=0);turn(a)
+ joint=None
  box(0,-.805,-.342,.487,.187,.106,'bc5634');turn(a)
  for j in range(8):
   x=(j-3.5)*.064

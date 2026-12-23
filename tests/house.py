@@ -22,7 +22,7 @@ with sync_playwright() as pw:
  script=Path('src/main.js').read_text().replace('ren.render(scene,camera)','if(window.takeShot)ren.render(scene,camera)')+'''
  window.state49=()=>campaign.export()
  window.houseState=()=>[!!housePreview,tileList.length,campaign.game.board.placed,!!theatre.getObjectByName('Maison aux volets bleus'),campaign.game.score]
- window.height49=()=>theatre.getObjectByName('Maison aux volets bleus').children[0].position.y
+ window.arrival49=()=>wanderer.pose.arrival
  window.hour49=h=>{solar=h;light();paint()}
  window.started49=[]
  const start49=AudioBufferSourceNode.prototype.start
@@ -80,9 +80,8 @@ with sync_playwright() as pw:
  tap('#playHouse')
  p.touchscreen.tap(*p.evaluate('housePoint(2,1)'))
  tap('#housePlace')
- assert p.evaluate('height49()')>1
- p.wait_for_function('height49()<.7344',timeout=12000)
- p.wait_for_function('Math.abs(height49()-.7344)<.00001',timeout=12000)
+ assert p.evaluate('arrival49()')
+ p.wait_for_function('!arrival49()',timeout=30000)
  p.emulate_media(reduced_motion='reduce')
  assert p.evaluate('houseState()')[:4]==[False,21,20,True]
  assert p.evaluate('started49.length')==1
