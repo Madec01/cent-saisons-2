@@ -14,7 +14,7 @@ aura.onBeforeCompile=shader=>{
   gl_Position=projectionMatrix*mvPosition;`)
 }
 
-// Trois lots pour l'ensemble des six voisins. Chaque pièce garde sa couleur
+// Trois lots pour toute l’île. Chaque pièce garde sa couleur
 // et son indice entre deux images. Aucun maillage individuel dans la scène.
 function batch(geometry,material){
  const colors=[],matrix=new T.Matrix4(),rotation=new T.Euler(),scale=new T.Vector3()
@@ -57,20 +57,51 @@ function clearings(t,count){
  return sites
 }
 
-export function enchantment({neighbors,night,season,glowTex,pose,riseAt=()=>1}){
+export function enchantment({tiles,night,season,glowTex,pose,riseAt=()=>1}){
  const root=new T.Group(),parts=[],batches=[batch(stone,earth),batch(facet,gem),batch(veil,aura)]
  const [solid,light,halo]=batches.map(b=>b.piece)
- root.name='Les voisins de la maison'
+ root.name='La lumière de la maison'
  aura.map=glowTex
 
  function add(t,x,z,animate){
   const phase=seed(t)+x*9.5+z*2.4
-  const delay=min(.72,max(0,(hypot(x-pose.x,z-pose.z)-1.5)*.17))
-  parts.push((time,n,magic)=>{
-   // La floraison gagne d'abord la lisière la plus proche de la maison.
-   const size=smooth((magic-delay)/.28)*riseAt(t.x,t.z,1.42)
-   animate(size,time,n,phase)
+  let strength=-1
+  parts.push((time,n,dt)=>{
+   const d=hypot(x-pose.x,z-pose.z)
+   // Les apparitions s’épanouissent vite et se résorbent en deux secondes.
+   const target=(1-smooth((d-.55)/2.42))*smooth((d-.37)/.26)
+   if(!strength&&!target)return
+   if(strength<0||d<.37)strength=target
+   else strength+=max(-dt/2,min(dt*3.4,target-strength))
+   animate(1.29*strength*riseAt(t.x,t.z,1.42),time,n,phase)
   })
+ }
+
+ // Feux follets bicolores, avec un cœur et quatre rayons. Les plus
+ // proches frôlent le perron, ceux de la périphérie sont plus petits.
+ const colors=[0xffba39,0x33f3da,0xff6694,0xb478ff,0x56bfff]
+ const lights=Array.from({length:28},(_,i)=>{
+  const color=colors[i%colors.length]
+  return {glow:halo(color),ray:light(color),cross:light(color),heart:light(0xfff9d4)}
+ })
+ function shimmer(time,n){
+  for(let i=0;i<lights.length;i++){
+   const {glow,ray,cross,heart}=lights[i]
+   const phase=i*2.4,drift=time*(.34+.1*cos(i))
+   const a=phase+time*.27+.24*sin(time*.8+i)
+   const f=.09+.82*((i*.382)%1)+.09*sin(drift+i)
+   const r=.43+f*1.25
+   const x=pose.x+r*cos(a),z=pose.z+r*sin(a)
+   const h=pose.ground?.(x,z)??pose.y
+   const y=max(h,pose.y-.12)+.19+.13*sin(time*1.3+phase)+.12*sin(phase*3)**2
+   const pulse=.72+.28*cos(i+time*(1.9+.38*sin(i)))
+   const s=(1-.81*smooth(f))*pulse
+   const angle=.27*sin(i+time)
+   glow(x,y,z,s*(.36+.24*n))
+   ray(x,y,z,.021*s,.085*s,.021*s,.27,angle)
+   cross(x,y,z,.064*s,.019*s,.019*s,.27,angle)
+   heart(x,y+.005*s,z+.008*s,.021*s)
+  }
  }
 
  function forest(t,{x,y,z}){
@@ -91,9 +122,9 @@ export function enchantment({neighbors,night,season,glowTex,pose,riseAt=()=>1}){
 
  function meadow(t,{x,y,z}){
   const stalk=solid(0x60904d),heart=light(0xffbc41),shine=halo(0xffcd5a)
-  const petals=Array.from({length:5},()=>light(season===3?0xffd164:0xfff4bf))
+  const petals=Array.from({length:5},()=>light(colors[Math.floor(Math.abs(9*x+7*z))%colors.length]))
   add(t,x,z,(s,time,n,p)=>{
-   const h=y+s*(.11+.026*sin(p)),u=x+.014*s*cos(time*1.6+p)
+   const h=y+s*(.087+.021*sin(p)),u=x+.014*s*cos(time*1.6+p)
    stalk((x+u)/2,(y+h)/2,z,.007*s,(h-y)*.57,.007*s)
    heart(u,h,z,.026*s)
    for(let j=0;j<5;j++){
@@ -188,19 +219,22 @@ export function enchantment({neighbors,night,season,glowTex,pose,riseAt=()=>1}){
   }
  }
 
- const gardens={forest,meadow,field,hamlet,rock},counts={forest:5,meadow:6,field:3,hamlet:3,rock:3}
- for(const t of neighbors){
-  if(t.family==='water'&&t.water)water(t)
+ const gardens={forest,meadow,field,hamlet,rock},counts={forest:9,meadow:13,field:5,hamlet:5,rock:5}
+ for(const t of tiles){
+  if(t.legend)for(const point of clearings(t,14))meadow(t,point)
+  else if(t.family==='water'&&t.water)water(t)
   else if(t.family==='orchard')orchard(t)
   else if(gardens[t.family])for(const point of clearings(t,counts[t.family]))gardens[t.family](t,point)
  }
  for(const b of batches)b.mount(root)
+ let previous
  function move(time){
-  root.visible=pose.magic>0
-  if(!root.visible)return
+  const dt=previous===undefined?0:max(0,time-previous)
+  previous=time
   const n=smooth(night.value)
-  aura.opacity=.62*n
-  for(const part of parts)part(time,n,pose.magic)
+  aura.opacity=.57+.26*n
+  shimmer(time,n)
+  for(const part of parts)part(time,.45+.55*n,dt)
   for(const mesh of root.children)mesh.instanceMatrix.needsUpdate=true
  }
  function dispose(){

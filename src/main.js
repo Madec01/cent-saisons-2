@@ -3381,14 +3381,16 @@ const freshWater42=`
    vec3 abyss=mix(vec3(.012,.188,.207),vec3(.031,.135,.098),silt);
    return mix(shallow,abyss,depth);
  }`
+const houseLight={value:new T.Vector4()}
 const travelTint={value:new T.Vector3()}
 solid.onBeforeCompile=shader=>{
+ shader.uniforms.houseLight=houseLight
  shader.uniforms.travelTint=travelTint
  Object.assign(shader.uniforms,{nightMix:night,lampMix:lamps,sunPower:direct,cloudMix:cloud,mistMix:haze,lightField:{value:lanternMap}})
  shader.uniforms.ice415=thaw;shader.uniforms.deposits=deposits;shader.uniforms.arrival=construction;shader.uniforms.streamPulse=streamPulse;shader.uniforms.seconds=grainTime;shader.uniforms.dusk=blush;shader.uniforms.warmTint=tint
  shader.uniforms.town310={value:town310};shader.uniforms.vista39=vista39;shader.uniforms.detail39=detail39;shader.uniforms.contactMap={value:shadowField};shader.uniforms.occlusion=contactPower;shader.uniforms.matter=texturePower
  shader.vertexShader='varying vec2 id39;varying float groundFace;varying vec3 world29;varying float houseSeed;uniform float seconds;varying vec3 site;\n'+shader.vertexShader.replace('#include <project_vertex>', 'site=transformed;id39=uv;\n#ifdef USE_INSTANCING\ngroundFace=0.;world29=(instanceMatrix*vec4(transformed,1.)).xyz;houseSeed=(distance(color.rgb,vec3(.930,.445,.084))<.009||distance(color.rgb,vec3(.888,.451,.125))<.009||distance(color.rgb,vec3(.847,.402,.098))<.009)?fract(sin(dot(instanceMatrix[3].xz,vec2(23.,17.)))*1983.):-1.;\n#else\ngroundFace=1.;world29=transformed;houseSeed=-1.;\n#endif\n#include <project_vertex>')
- shader.fragmentShader=cloudCode+freshWater42+'uniform vec3 travelTint;uniform float ice415;uniform vec4 deposits;varying vec2 id39;varying float groundFace;uniform sampler2D lightField;varying vec3 world29;varying float houseSeed;uniform vec3 streamPulse,arrival;uniform float dusk;uniform vec3 warmTint;uniform sampler2D contactMap;uniform sampler2D town310;uniform float matter;uniform float occlusion;uniform float seconds;varying vec3 site;\n'+shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+ shader.fragmentShader=cloudCode+freshWater42+'uniform vec4 houseLight;uniform vec3 travelTint;uniform float ice415;uniform vec4 deposits;varying vec2 id39;varying float groundFace;uniform sampler2D lightField;varying vec3 world29;varying float houseSeed;uniform vec3 streamPulse,arrival;uniform float dusk;uniform vec3 warmTint;uniform sampler2D contactMap;uniform sampler2D town310;uniform float matter;uniform float occlusion;uniform float seconds;varying vec3 site;\n'+shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
  if(groundFace>.5&&id39.x<-.5){
    vec2 q=site.xz;
    float silt=id39.x< -2.5?0.:clamp(-1.-id39.x,0.,1.);
@@ -3560,6 +3562,19 @@ solid.onBeforeCompile=shader=>{
  }
  if(groundFace>.5&&id39.x<-.5){
    outgoingLight=mix(outgoingLight,outgoingLight*vec3(.19,.28,.39),nightMix);
+ }
+ // Reflets sur le sol et les feuillages proches, sans peindre la tuile.
+ if(houseLight.w>.0){
+   vec3 rel=world29-houseLight.xyz;
+   float d2=dot(rel,rel);
+   if(d2<4.){
+     float d=sqrt(d2);
+     float tide=.5+.5*sin(5.*rel.x+3.*rel.z+seconds*1.42+sin(7.*rel.z-seconds));
+     vec3 dawn=mix(vec3(.02,.84,.74),vec3(.95,.12,.52),tide);
+     vec3 magic=mix(vec3(1.,.51,.075),dawn,smoothstep(.22,.91,d));
+     float power=(1.-smoothstep(.21,1.92,d))*(.21+.055*tide);
+     outgoingLight=mix(outgoingLight,magic,power*(1.-.6*nightMix))+magic*power*(.35+.59*nightMix);
+   }
  }
  float lit=texture2D(lightField,world29.xz/32.+.5).r;
  outgoingLight*=shade29(world29.xz,seconds);
@@ -4174,10 +4189,11 @@ function draw(arrival=false){
  flush();riverRoute(map);flush();shadowField.needsUpdate=true;light();buildLife();gather33()
  wishViews=campaign&&!onMap?celebrate({theatre,figure,part,block:block38,stone,tiles:tileList,night,breeze,motion,groundAt,rise:riseAt},campaign.wishes):[]
  relicViews=campaign?.id===1&&!onMap?placeRelics(campaign.waitingItems,{theatre,cell,motion,riseAt,born:relicBirths,view:()=>({yaw,span})}):[]
+ lanterns()
  if(legend?.placed)bringHouse(legend,arrival===true)
  else wanderer=null
  if(campaign)$('rover').hidden=!wanderer
- lanterns();poolActors34();moveLife(0);guides()
+ poolActors34();moveLife(0);guides()
  beginBanks36(prev36,action)
  if(last){beginPose(action,prev36);moveLife(0)}
  if(seasonSource)startSeason();else {tintCrop36();tintLeaves();thaw.value=season===3?0:1}
@@ -5939,6 +5955,9 @@ function subset34(m){
  m.layers.disable(0);view.visible=view.count>0
 }
 function prepare34(){
+ const glow=wanderer?.pose
+ if(glow&&!onMap)houseLight.value.set(glow.x,glow.y,glow.z,1)
+ else houseLight.value.w=0
  houseSight.value.set(cx,cy,cz,(trackingHouse||visitingHouse)&&wanderer&&!tour44?1:0)
  if(follow?.role38===2)aisle38.value.set(cx,cz,sin(yaw),cos(yaw));else aisle38.value.set(0,0,0,0)
  cam34=camera.matrixWorldInverse.elements
@@ -6406,7 +6425,8 @@ const reducedHouse=matchMedia('(prefers-reduced-motion: reduce)')
 function bringHouse(legend,arrival){
  const tile=tileList.find(t=>t.legend)
  const dawn=rises415[season]
- const journey=roaming({house:campaign.run.house,tiles:tileList,groundAt,rise:dawn,set:sets415[season],
+ const journey=roaming({house:campaign.run.house,tiles:tileList,meshes:world.children,
+  props:[...posts.map(o=>({...o.position,r:.05})),...fires.map(o=>({...o.glow.position,r:.18}))],groundAt,rise:dawn,set:sets415[season],
   hour:solar,time:clock,arrival:arrival&&!paused&&!reducedHouse.matches,previous:wanderer,
   settle(record,hour){
    campaign.run.house.rest=record
@@ -6424,15 +6444,14 @@ function bringHouse(legend,arrival){
  const neighbors=journey.neighbors
  const visitors=companions({neighbors,night,pose,figure,part,block:block38,stone,lib,groundAt,person:person38,dawn})
  theatre.add(visitors.root)
- let address,spells
+ const spells=enchantment({tiles:tileList,night,season,glowTex,pose,riseAt})
+ theatre.add(spells.root)
+ let address=journey.address
  motion.push(time=>{
   journey.update(time,solar,weatherNow.rain,reducedHouse.matches)
   if(address!==journey.address){
    address=journey.address
-   if(spells){spells.root.removeFromParent();spells.dispose()}
    neighbors.splice(0,neighbors.length,...journey.neighbors)
-   spells=enchantment({neighbors,night,season,glowTex,pose,riseAt})
-   theatre.add(spells.root)
   }
   pose.focus=trackingHouse||visitingHouse
   model.move(time)

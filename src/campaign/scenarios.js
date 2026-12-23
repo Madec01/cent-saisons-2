@@ -53,7 +53,7 @@ export function prepare({id,scene,turn=0,path='standard',garden='wood'}){
   }
   if(house){
    for(const o of c.waitingItems)c.collect(o.id)
-   if(sceneHere==='nightWalk'&&!c.placeHouse(2,1))throw Error('Maison indisponible.')
+   if(sceneHere==='nightWalk'&&!c.placeHouse(2,-3))throw Error('Maison indisponible.')
    if(sceneHere==='garden'&&!c.placeHouse(...(moves[holes[garden]]||[2,1])))throw Error('Jardin indisponible.')
   }
   if(c.pending&&sceneHere!=='turn')c.finish()

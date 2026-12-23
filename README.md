@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.9.4a
+# Cent Saisons 2 · V4.9.4b
 
 **Livre I · Chapitre 1 — Prise en main**
 
@@ -67,11 +67,11 @@ Dès que la clé, le volet et la graine sont dans le Livre, **Poser la maison** 
 2. Essaie **Autre case** ou confirme avec **Poser ici**. Ce jardin reste le sien pendant toute la partie.
 3. Touche **Continuer**. Ta prochaine tuile t’attend. Tu gardes tes 27 poses, tes points et tes vœux.
 
-Au crépuscule, touche **Maison** pour la suivre. Quand l’île dort, la maison se lève sur ses quatre pattes. Un merle l’accompagne certaines nuits. Au matin, Nila découvre son nouveau perron. Sans clairière libre, la maison se déplace dans son jardin. Touche son toit pour lui faire semer des étoiles.
+Au crépuscule, touche **Maison** pour la suivre. Quand l’île dort, la maison se lève sur ses quatre pattes. Un merle l’accompagne certaines nuits. Au matin, Nila découvre son nouveau perron. Elle contourne les troncs et les constructions, se glisse sous les branches assez hautes et lève les pattes pour enjamber les petites pierres. Si le chemin est barré, elle cherche une autre halte. Touche son toit pour lui faire semer des étoiles.
 
-<img src="docs/maison-nuit-v494.png" width="216" alt="La maison en chemin avec le merle"> <img src="docs/maison-matin-v494.png" width="216" alt="Nila retrouve la maison dans la neige au matin">
+<img src="docs/maison-nuit-v494b.png" width="216" alt="La maison en chemin avec le merle"> <img src="docs/maison-matin-v494b.png" width="216" alt="Nila retrouve la maison dans la neige au matin">
 
-Observe les six cases autour de sa nouvelle adresse. Des fleurs étoilées poussent dans la prairie, les lanternes du hameau deviennent bleues et les pommes du verger prennent une couleur d’or. Ces effets suivent la maison et laissent les tuiles intactes.
+Des feux follets dansent autour de son toit. Le sol et les feuillages proches se teintent de rose, de turquoise et d’or. Des fleurs étoilées poussent dans la prairie, les lanternes du hameau deviennent bleues et les pommes du verger prennent une couleur d’or. Ces couleurs perdent en intensité avec la distance. Quand la maison s’éloigne, les apparitions se dissipent en deux secondes. Les tuiles restent intactes.
 
 Le jardin évolue au fil des poses voisines. Après la dernière tuile, tu peux encore poser la maison avant de toucher **Terminer l’île**. Si tu laisses passer cette occasion, les trois objets restent dans le Livre pour une autre partie. La maison n’intervient pas dans le choix du dénouement.
 
@@ -190,7 +190,7 @@ Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune co
 
 À partir de la V4.9.4a, le jeu recherche une mise à jour à l’ouverture et quand tu reviens au premier plan sur la carte des îles. S’il en trouve une, il la vérifie et relance le jeu automatiquement. Tu peux commencer à jouer pendant le téléchargement. Si tu as ouvert une île ou une fenêtre du menu, la mise à jour attendra une prochaine ouverture. Hors connexion, la dernière version complète reste jouable.
 
-Pour passer de la V4.9.4 à la V4.9.4a, touche **Mettre à jour** sous la liste des îles. Le bouton reste disponible pour vérifier manuellement les prochaines versions. Si le bouton n’apparaît pas encore, ouvre [la page de mise à jour](https://madec01.github.io/cent-saisons-2/mise-a-jour.html) dans le navigateur utilisé pour installer le jeu. Si l’application était déjà ouverte, ferme-la et relance-la. Les sauvegardes restent sur l’appareil.
+Si tu utilises encore la V4.9.4, touche **Mettre à jour** sous la liste des îles. Le bouton reste disponible pour vérifier manuellement les prochaines versions. Si le bouton n’apparaît pas encore, ouvre [la page de mise à jour](https://madec01.github.io/cent-saisons-2/mise-a-jour.html) dans le navigateur utilisé pour installer le jeu. Si l’application était déjà ouverte, ferme-la et relance-la. Les sauvegardes restent sur l’appareil.
 
 Après toute modification des fichiers servis, lancer `node tools/offline.mjs` depuis la racine et inclure `sw.js` dans le même commit. Le cache est propre à l’adresse du jeu. Le jeu vérifie les fichiers avant activation et réutilise les ressources inchangées.
 

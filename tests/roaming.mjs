@@ -24,7 +24,7 @@ for(const [season,[rise,set]] of [[6.5,20],[5.5,21.5],[7,18.5],[8,17]].entries()
  const start=house.address
  const step=(h,t)=>{
   house.advance(h,t);house.update(t,h,.7);model.move(t);model.root.updateMatrixWorld(true)
-  for(const key of ['x','y','z','walk','steps','awake','heading','magic'])assert(Number.isFinite(house.pose[key]))
+  for(const key of ['x','y','z','walk','steps','awake','heading'])assert(Number.isFinite(house.pose[key]))
   const skin=model.mobile.children[0]
   skin.skeleton.update()
   assert(skin.skeleton.boneMatrices.every(Number.isFinite))
@@ -84,7 +84,7 @@ for(let n=0;n<3;n++){
 }
 for(const family of ['forest','meadow','water','orchard','rock','field','hamlet']){
  const neighbor={...tiles[0],family,orchard38:[{x:0,z:0,k:.91,r:.3,id:'Pommier'}]}
- const effect=enchantment({neighbors:[neighbor],night,season:0,pose:single.pose})
+ const effect=enchantment({tiles:[neighbor],night,season:0,pose:single.pose})
  effect.move(1)
  assert(effect.root.children.length>0&&effect.root.children.length<=3,family)
  for(const m of effect.root.children)assert(m.instanceMatrix.array.every(Number.isFinite),family)

@@ -4,6 +4,16 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis prévenir Martin quand le jeu installé sur son téléphone peut être mis à jour. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.9.4b · Le chemin et les couleurs de la maison
+
+- Sur Brindelune, la maison cherche un chemin entre les décors avec l’algorithme A*. Le calcul tient compte de la largeur du toit, des troncs, des branches, des bâtiments et des accessoires, y compris les feux de camp. Elle peut enjamber les petites pierres et passer sous une branche assez haute.
+- Une halte inaccessible laisse la priorité à une autre. Le trajet privilégie la terre ferme. Un détour par le rivage reste possible. Si tous les passages sont bloqués, la maison reste en sécurité sur place. Les positions des habitants et animaux en mouvement ne font pas partie des obstacles fixes.
+- Les reflets colorés suivent la maison sur le terrain et les feuillages. Les feux follets ont un cœur lumineux. Les sept effets de voisinage réagissent à la distance réelle et s’effacent en deux secondes après le départ. Les traces dans la neige durent 2,3 secondes. Les ornements permanents du jardin ne brillent plus quand la maison est loin.
+- **Développeur → Brindelune → Maison vagabonde · une nuit** commence désormais sur la prairie du nord pour voir les couleurs et la marche près des rochers. Les parties existantes conservent leur jardin et leurs tuiles.
+- Tests de détours et de hauteur libre, passage fermé, diminution puis extinction des effets, quatre saisons et reprise. Contrôle du rendu Chromium mobile et de la mise à jour depuis la V4.9.4a. Cache de 141 fichiers, version `13e4f701809d221a`.
+
+[Promenade nocturne](maison-nuit-v494b.png) · [Au réveil](maison-matin-v494b.png)
+
 ## V4.9.4a · Mise à jour à l’ouverture
 
 - À l’ouverture du jeu et au retour au premier plan sur la carte, le jeu recherche une nouvelle version. Il réutilise les musiques et fichiers identiques et vérifie chaque fichier avant l’activation. Le premier lancement reste consacré à la préparation du jeu hors connexion.
