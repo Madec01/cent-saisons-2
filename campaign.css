@@ -477,3 +477,29 @@ nav{padding:3px 4px;flex-wrap:nowrap}
 @media(prefers-reduced-motion:reduce){
  #tale[open],#taleNews,#taleNews::before,#taleNews::after,#place.lastChoice,#treasure::backdrop,.rewardArt:before,.rewardArt i:not(.flightGlow),.rewardStory{animation:none}
 }
+
+/* Actions de partie et de campagne */
+.restartTools{display:grid;grid-template-columns:1fr 1fr;gap:9px;border-top:1px solid #19483b26;padding-top:14px;margin-top:14px}
+.restartTools button,#confirmReset button,#saves button{min-height:44px}
+.restartTools button{padding:9px 5px}
+#restartIsland,#applyReset{background:#194e45;color:#fff8e6}
+button.erase{background:#fff5e9;border-color:#b558464d;color:#943e2d}
+#applyReset.danger{background:#973e2f;color:white}
+#confirmReset{width:min(410px,92vw)}
+#confirmReset h2{font-size:clamp(24px,6.8vw,30px)}
+#confirmReset #resetKeep{color:#48635b;font-size:13px}
+#exportBeforeReset{width:100%;background:#e7efe4;color:#154e45}
+#resetError{color:#932f23}
+#confirmReset .actions,#saves form.actions{border-top:1px solid #19483b26;padding-top:14px;flex-wrap:wrap}
+#confirmReset .actions button{flex:1}
+@media(max-height:520px){
+ #islandMenu{width:min(500px,94vw);padding:12px 18px;max-height:96dvh}
+ #islandMenu .kicker{display:none}
+ #islandMenu h2{font-size:21px;margin:0}
+ .tools42{margin-top:8px;gap:5px}
+ .tools42 button,.restartTools button{min-height:36px;padding:5px}
+ .restartTools{margin-top:7px;padding-top:7px;gap:5px}
+ #confirmReset{width:min(540px,94vw);max-height:95dvh;padding:14px 18px}
+ #confirmReset p,#confirmReset h2{margin:6px 0}
+ #confirmReset .actions{margin-top:8px;padding-top:8px}
+}

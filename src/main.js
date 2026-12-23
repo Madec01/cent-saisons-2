@@ -6177,8 +6177,8 @@ function sendCard(){
 function clearIsland(){
  clearTimeout(announceTimer);relicBirths.clear();priorRelics=[]
  chapterUI.clearNews()
- cancelDawn415()
- showEnd=false;finishPose();finishSeason();seasonSource=null;follow=null;ghost=null
+ showEnd=false;cancelDawn415()
+ finishPose();finishSeason();seasonSource=null;follow=null;ghost=null
  fauna=[];tracks=[];queued=null;farmAges36.clear();bankMode36=-1
 }
 function openIsland(id,options){
@@ -6200,7 +6200,7 @@ function mapView(){
 }
 function showMap(){
  storeHour()
- clearIsland();onMap=true;solar=9;mode=42
+ onMap=true;clearIsland();solar=9;mode=42
  $('voyage').hidden=false;document.body.classList.add('atlas')
  $('season').selectedIndex=1
  chapterUI.cards()
@@ -6307,7 +6307,7 @@ if(campaignRoot){
  $('undo').onclick=()=>{ghost=null;refreshPreview()}
  const menu=$('islandMenu')
  $('help').onclick=()=>menu.showModal()
- menu.addEventListener('click',e=>{if(e.target.closest('button'))menu.close()},true)
+ menu.addEventListener('click',e=>{if(e.target.closest('.tools42 button'))menu.close()},true)
  $('howTo').onclick=()=>$('guide').showModal()
  let dimTimer
  function wake(){
