@@ -4,6 +4,13 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis prévenir Martin quand le jeu installé sur son téléphone peut être mis à jour. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.9.4a · Mise à jour à l’ouverture
+
+- À l’ouverture du jeu et au retour au premier plan sur la carte, le jeu recherche une nouvelle version. Il réutilise les musiques et fichiers identiques et vérifie chaque fichier avant l’activation. Le premier lancement reste consacré à la préparation du jeu hors connexion.
+- L’activation automatique et le rechargement attendent si une partie ou un dialogue est ouvert. L’introduction ne se joue pas une seconde fois après une mise à jour automatique. Le bouton **Mettre à jour** reste disponible pour les anciennes installations et les vérifications manuelles.
+- Une coupure de réseau laisse la version complète jouable. Une mise à jour déjà téléchargée et vérifiée peut s’activer hors connexion.
+- Tests Chromium avec profil mobile et sauvegarde existante, depuis la V4.9.4. Ouverture automatique, retour au premier plan simulé, île ouverte en cours de téléchargement, dialogue affiché, installation incomplète, mode hors ligne et bouton manuel. Cache de 140 fichiers, version `3c8fcd7f7d29daeb`.
+
 ## V4.9.4 · La maison vagabonde
 
 Sur Brindelune, la maison marche pendant que les habitants dorment. Ils découvrent son nouveau seuil le matin. Le conte et le Livre reprennent ce rythme. Les deux autres îles attendent la validation de Brindelune.
