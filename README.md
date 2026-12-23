@@ -1,8 +1,8 @@
-# Cent Saisons 2 · V4.8.2
+# Cent Saisons 2 · V4.8.3
 
 **Livre I · Chapitre 1 — Prise en main**
 
-![Brindelune, un chapitre, un indice et la découverte de la clé](docs/brindelune.jpg)
+![Brindelune, un chapitre et la découverte de la clé](docs/brindelune.jpg)
 
 Ce premier chapitre reprend les trois premières îles de la campagne originale dans le moteur 3D de Cent Saisons 2. Il suffit de terminer une île pour ouvrir la suivante. Les étoiles indiquent la qualité du score. Les modes libres et les chapitres suivants restent de côté pour cette version.
 
@@ -32,11 +32,11 @@ Près de l’eau, les champs deviennent des jardins irrigués. Les maraîchers y
 
 À Brindelune, les maisons poussent dans les arbres. Cette nuit, l’une d’elles est tombée avant la récolte. Elle a détalé sur ses quatre pattes en bois. Nila n’a eu le temps d’enfiler qu’une botte.
 
-Ouvre **Livre** sur la première île pour lire *La maison qui ne voulait pas dormir*. Les cinq chapitres deviennent disponibles au départ puis après 6, 12, 18 et 24 poses. Touche le parchemin pour lire la page ou continue à jouer. Une étoile sur **Livre** signale les chapitres à lire. Au bilan, touche **Lire la fin**. À chaque nouvelle tentative, les choix de placement peuvent changer la fin. L’onglet **Fins** donne la tendance en cours.
+Ouvre **Livre** sur la première île pour lire *La maison qui ne voulait pas dormir*. Les cinq chapitres deviennent disponibles au départ puis après 6, 12, 18 et 24 poses. Le parchemin s’affiche en haut du paysage. Touche **Lire** pour ouvrir le chapitre ou continue à jouer. Une étoile sur **Livre** signale les chapitres à lire. Au bilan, touche **Lire la fin**. À chaque nouvelle tentative, les choix de placement peuvent changer la fin. L’onglet **Fins** donne la tendance en cours.
 
 Les mots dorés du récit indiquent quelles tuiles rapprocher. Dans l’**Inventaire**, touche **Voir les tuiles de l’indice** pour reconnaître les terrains. Après une première fin, tu peux aussi ouvrir un schéma.
 
-Quand un objet scintille, touche-le sur l’île ou utilise **Ramasser** dans l’inventaire. Il s’élève, tourne puis se rapproche. Tu peux le faire pivoter du doigt et le ranger dans le Livre. À la fin de la partie, Nila ramasse les objets apparus que tu as laissés. Leurs histoires restent accessibles dans l’inventaire.
+La clé apparaît sur le hameau qui forme la première paire, dès la quatrième pose du guide. Touche l’objet ou **Ramasser** sur le parchemin. Le même bouton reste disponible dans l’inventaire. Il s’élève, tourne puis se rapproche. Tu peux le faire pivoter du doigt et le ranger dans le Livre. À la fin de la partie, Nila ramasse les objets apparus que tu as laissés. Leurs histoires restent accessibles dans l’inventaire.
 
 Les chapitres de la partie suivent les poses. Depuis la sélection des îles, le Livre de Brindelune rassemble toutes tes lectures, tes découvertes et tes fins, même si tu recommences Brindelune. La sauvegarde exportée contient cette collection.
 
@@ -45,7 +45,7 @@ Les chapitres de la partie suivent les poses. Depuis la sélection des îles, le
 
 | Objet | Dès la pose | Disposition |
 | --- | ---: | --- |
-| La clé qui éternue | 7 | Deux hameaux voisins, celui du départ compris |
+| La clé qui éternue | 4 | Deux hameaux voisins, celui du départ compris |
 | Le volet bleu miniature | 12 | Une forêt au contact d’un verger |
 | La graine d’étoile | 18 | Au moins deux eaux reliées dont une touche une montagne |
 

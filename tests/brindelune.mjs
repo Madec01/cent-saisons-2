@@ -9,6 +9,14 @@ const paths={
  wood:[[1,0],[2,0],[-1,0],[-1,1],[1,-1],[0,1],[1,1],[1,-2],[3,-2],[3,-1],[0,2],[-1,-1],[-2,2],[-2,3],[-1,3],[-2,0],[-2,-1],[2,1],[0,-1],[3,-3],[-2,1],[0,-2],[2,-3],[-1,-2],[1,-3],[2,-2],[0,-3]],
  village:[[1,0],[2,0],[-1,0],[-1,1],[1,-1],[0,1],[1,1],[2,-2],[-1,-1],[3,-3],[0,-2],[-2,-1],[1,-2],[3,-1],[2,-3],[-2,0],[0,2],[-2,1],[2,1],[-1,2],[0,-3],[-2,3],[-1,3],[3,-2],[-2,2],[1,-3],[0,-1]],
 }
+// Sans le guide, un hameau éloigné à la quatrième pose ne donne pas la clé.
+const separate=new Campaign({getItem(){},setItem(){}})
+separate.open(1)
+separate.skip()
+for(const [q,r] of moves.slice(0,3))assert.ok(separate.place(q,r))
+assert.ok(separate.place(3,-1))
+assert.deepEqual(separate.waitingItems,[])
+assert.ok(!separate.collect('key'))
 let raw
 const storage={getItem:()=>raw,setItem:(k,v)=>raw=v}
 let c=new Campaign(storage)
@@ -25,12 +33,16 @@ for(const [i,[q,r]] of moves.entries()){
  assert.equal(c.export(),before)
  assert.ok(c.place(q,r))
  assert.equal(c.data.book.count,pages.filter(p=>p.at<=i+1).length)
- if(i===6){
+ if(i<3)assert.deepEqual(c.waitingItems,[])
+ if(i===3){
+  assert.equal(c.game.season,'spring')
+  assert.deepEqual(c.waitingItems,[{id:'key',q,r}])
+  assert.equal(c.data.book.count,1)
   assert.deepEqual(c.data.book.items,[])
   assert.ok(c.collect('key'))
   assert.ok(!c.collect('key'))
  }
- assert.deepEqual(c.data.book.items,i>=6?['key']:[])
+ assert.deepEqual(c.data.book.items,i>=3?['key']:[])
  assert.deepEqual(c.waitingItems.map(o=>o.id),objects.filter(o=>o.at<=i+1&&o.id!=='key').map(o=>o.id))
  if(i===17){
   const old=JSON.parse(raw)
@@ -107,6 +119,10 @@ board.place(5,0,{family:'forest'})
 assert.deepEqual(found(),['shutter','seed'])
 board.place(0,8,{family:'hamlet'})
 assert.deepEqual(found(),['key','shutter','seed'])
+assert.equal(landscape(board).sites[0],board.get(0,8))
+board.place(0,6,{family:'hamlet'})
+assert.equal(landscape(board).sites[0],board.get(0,8))
+board.remove(0,6)
 board.remove(0,2)
 assert.equal(landscape(board).path,2)
 board.remove(0,9)

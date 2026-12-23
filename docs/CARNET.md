@@ -4,6 +4,13 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis communiquer le lien à Martin pour ses essais sur téléphone. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.8.3 · La clé au printemps
+
+- Le guide forme une paire de hameaux à la quatrième pose. Le seuil de sept poses retardait la clé jusqu’en été. Elle apparaît désormais sur le hameau qui complète la paire dès sa pose. Le volet et la graine gardent leurs conditions.
+- La sauvegarde accepte la collecte dès le chapitre I. La clé reste au même endroit à la reprise si elle attend encore sur le plateau. Deux hameaux éloignés ne suffisent pas.
+- Le parchemin arrive en haut du paysage avec **Lire** ou **Ramasser**. Toute sa surface est tactile. Les messages des habitants passent en bas pendant l’annonce. Sur les petits écrans, les informations de paysage et l’horloge cèdent temporairement la place au parchemin.
+- Contrôles sur le parcours guidé et sans guide, sauvegarde après la quatrième pose, toucher de la clé, actions du parchemin, trois fins et migration depuis la V4.8.2. Cache hors connexion `2c4fea64444a18fc`, 130 fichiers.
+
 ## V4.8.2 · Recommencer une île ou toute la campagne
 
 - **Recommencer l’île** est accessible directement dans le menu ☰. La confirmation indique le nom de l’île et le nombre de poses de la tentative à remplacer. Les autres parties, les records, les souvenirs et les découvertes du Livre et du carnet sont conservés.

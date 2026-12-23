@@ -1,4 +1,4 @@
-import {neighbors} from '../game/hex.js'
+import {neighbors,key} from '../game/hex.js'
 
 // Les pages sont communes aux trois chemins. Les objets apportent des
 // scènes facultatives, y compris si on les trouve dans un ordre différent.
@@ -44,7 +44,7 @@ export const pages=[
  ]}
 ]
 export const objects=[
- {id:'key',at:7,name:'La clé qui éternue',rule:'Relie deux hameaux par un côté. Celui du départ compte.',hint:'Deux portes assez proches pour se dire bonjour.',text:[
+ {id:'key',at:4,name:'La clé qui éternue',rule:'Relie deux hameaux par un côté. Celui du départ compte.',hint:'Deux portes assez proches pour se dire bonjour.',text:[
   'Entre deux hameaux, Nila entendit un « atchoum » sortir d’une serrure. La petite clé avait le rhume des foins. Une vraie misère, pour une clé de campagne.',
   'Elle éternuait aussi à proximité des portes invisibles. En faisant le tour de sa chambre, Nila en compta six. Par prudence, elle laissa fermée celle qui sentait le requin.'
  ]},
@@ -90,6 +90,16 @@ export const secret={id:'secret',name:'Le point de reprise',text:[
 ]}
 
 const adjacent=(board,t,f)=>neighbors(t.q,t.r).some(([q,r])=>board.get(q,r)?.family===f)
+// L’ordre de pose est conservé dans la Map, y compris à la reprise.
+// La clé reste sur le hameau qui a formé la première paire.
+function firstPair(board){
+ const seen=new Set()
+ for(const t of board.tiles.values()){
+  if(t.family!=='hamlet')continue
+  if(neighbors(t.q,t.r).some(([q,r])=>seen.has(key(q,r))))return t
+  seen.add(key(t.q,t.r))
+ }
+}
 export function landscape(board){
  const groups=endings.map(e=>board.regions(e.family))
  const sizes=groups.map(list=>Math.max(0,...list.map(r=>r.size)))
@@ -98,7 +108,7 @@ export function landscape(board){
  const path=best<2?2:sizes.indexOf(best)
  const orchard=[...board.tiles.values()].find(t=>t.family==='orchard'&&adjacent(board,t,'forest'))
  const spring=groups[0].filter(r=>r.size>=2).flatMap(r=>r.cells).find(t=>adjacent(board,t,'rock'))
- return {sizes,path,sites:[groups[2].find(r=>r.size>=2)?.cells[0],orchard,spring]}
+ return {sizes,path,sites:[firstPair(board),orchard,spring]}
 }
 export function tale(game,finished){
  const n=game.placements,view=landscape(game.board)
@@ -118,7 +128,7 @@ export function readBook(book){
  if(book===undefined)return emptyBook()
  const valid=(ids,list)=>Array.isArray(ids)&&ids.length<=list.length&&new Set(ids).size===ids.length&&ids.every(id=>list.some(o=>o.id===id))
  if(!Number.isInteger(book?.count)||book.count<0||book.count>pages.length||!valid(book.items,objects)||!valid(book.ends,endings)||
- (book.ends.length&&book.count!==pages.length)||objects.some((o,i)=>book.items.includes(o.id)&&book.count<i+2))throw Error('Livre de Brindelune invalide')
+ (book.ends.length&&book.count!==pages.length)||objects.some(o=>book.items.includes(o.id)&&book.count<pages.filter(p=>p.at<=o.at).length))throw Error('Livre de Brindelune invalide')
  const read=book.read===undefined?[]:book.read
  if(!Array.isArray(read)||new Set(read).size!==read.length||read.some(i=>!Number.isInteger(i)||i<0||i>=book.count))throw Error('Lecture invalide')
  return {count:book.count,items:[...book.items],ends:[...book.ends],read:[...read]}
