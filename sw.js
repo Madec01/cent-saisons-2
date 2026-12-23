@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='eb03d528075854fb'
+const version='4b2b299f710509ca'
 const revisions={
  "assets/audio/sfx/brinde_key.mp3": "d52c5b3505f237a28895066deb4956646da6d7296b8badac4c140009e37f8c68",
  "assets/audio/sfx/brinde_page.mp3": "25741f5acefe9be44d7f334fe77068f7bd42b14060888887c31352e2aa4e9c3f",
@@ -69,12 +69,12 @@ const revisions={
  "assets/icons/icon-512.png": "904702c60123bd90fcb8013fdd3adf08a08699d61647d63b45474fd92dac8fcf",
  "assets/models/models.json": "70110757a08702c5a47a0adc28b0151c64247a096b2a5ce0b8a5d5dbb7df25f1",
  "campaign.css": "d875432d91614bf3cc9a34ffac258ff5b3adb3ab63af1f85a78636ca3c2f538b",
- "index.html": "2d2543588c76942bf6cb9563a7773f1eb5a28c8a15d60ca5b36cafeb7e977129",
+ "index.html": "b8cb455a29a5bf4177648e04de251cba5d62f15c97487cc492dd662365251591",
  "manifest.webmanifest": "b20cb00995c7b379deeb0f3b2f566526253c630f6117e70dfbddc8dc632bb824",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
- "src/campaign/book.js": "dc370c4f4396f30742174dc745fa93ab059a54b23d9174d6c2200a14bf9017e5",
- "src/campaign/brindelune.js": "699298dd664058e6ae0a98d3e21875ee11bef7d781bc7154099a45cca7a8b0b0",
- "src/campaign/chapter.js": "89bac5b70b3fc41de605abec7a59be940570266bff1e76ef56541fa8462f6dd7",
+ "src/campaign/book.js": "0bb63e33917b004186027ae961fc20723552523d067478bd0205734a763df1d5",
+ "src/campaign/brindelune.js": "fde4113fd6ca6ed1b40915d134cd77df0f26cb43fa82a9addbf13f866d78af53",
+ "src/campaign/chapter.js": "0695f0153b802f656fd05173e782a6b8fcb136eb2016b85a07f1fcabfbb12446",
  "src/campaign/discoveries.js": "47a81fb02b577f229bedc66d951d9698b86c50039a10afe3c9221f963e7a91ad",
  "src/campaign/inlets.js": "373152125fc72241a12680a35bbf0e9b8572a296effb1556dce759b75ccea430",
  "src/campaign/interface.js": "c978e4acdbbdd2ccf806a3405276a77ba6bb0befe65e305f3c69e8ad4ff5adca",

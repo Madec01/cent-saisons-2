@@ -44,15 +44,15 @@ export const pages=[
  ]}
 ]
 export const objects=[
- {id:'key',at:4,name:'La clé qui éternue',rule:'Relie deux hameaux par un côté. Celui du départ compte.',hint:'Deux portes assez proches pour se dire bonjour.',text:[
+ {id:'key',name:'La clé qui éternue',rule:'Relie deux hameaux par un côté. Celui du départ compte.',hint:'Deux portes assez proches pour se dire bonjour.',text:[
   'Entre deux hameaux, Nila entendit un « atchoum » sortir d’une serrure. La petite clé avait le rhume des foins. Une vraie misère, pour une clé de campagne.',
   'Elle éternuait aussi à proximité des portes invisibles. En faisant le tour de sa chambre, Nila en compta six. Par prudence, elle laissa fermée celle qui sentait le requin.'
  ]},
- {id:'shutter',at:12,name:'Le volet bleu miniature',rule:'Place une forêt contre le verger.',hint:'Le bois bleu se cache là où les pommes tombent sur la mousse.',text:[
+ {id:'shutter',name:'Le volet bleu miniature',rule:'Place une forêt contre le verger.',hint:'Le bois bleu se cache là où les pommes tombent sur la mousse.',text:[
   'Un merle avait fait de ce volet la porte de son nid. Nila lui proposa en échange le couvercle de sa boîte à boutons. Le merle exigea deux boutons de plus.',
   'À travers la petite découpe en étoile, on voyait la dernière chose que le cœur avait eu du mal à quitter. Nila y vit sa sœur sur le ponton, juste avant qu’elle ne lâche sa main.'
  ]},
- {id:'seed',at:18,name:'La graine d’étoile',rule:'Relie au moins deux tuiles d’eau. L’une d’elles doit toucher une montagne.',hint:'Une montagne se mire dans une eau assez longue pour deux reflets.',text:[
+ {id:'seed',name:'La graine d’étoile',rule:'Relie au moins deux tuiles d’eau. L’une d’elles doit toucher une montagne.',hint:'Une montagne se mire dans une eau assez longue pour deux reflets.',text:[
   'Au pied de la roche, un grain d’or remontait le courant. Nila le recueillit au creux de son dé. Il y faisait si chaud qu’elle put y réchauffer ses doigts un à un.',
   'Sur la coque, en lettres minuscules, elle lut une consigne de jardinage assez singulière. « Planter à deux. Ne jamais arroser de larmes. Les pépins de ciel détestent le sel. »'
  ]}
@@ -116,7 +116,7 @@ export function tale(game,finished){
  const n=game.placements,view=landscape(game.board)
  const items=objects.flatMap((o,i)=>{
   const t=view.sites[i]
-  return n>=o.at&&t?[{id:o.id,q:t.q,r:t.r}]:[]
+  return t?[{id:o.id,q:t.q,r:t.r}]:[]
  })
  return {...view,items,count:pages.filter(p=>n>=p.at).length,ending:finished?endings[view.path]:null}
 }
@@ -130,7 +130,7 @@ export function readBook(book){
  if(book===undefined)return emptyBook()
  const valid=(ids,list)=>Array.isArray(ids)&&ids.length<=list.length&&new Set(ids).size===ids.length&&ids.every(id=>list.some(o=>o.id===id))
  if(!Number.isInteger(book?.count)||book.count<0||book.count>pages.length||!valid(book.items,objects)||!valid(book.ends,endings)||
- (book.ends.length&&book.count!==pages.length)||objects.some(o=>book.items.includes(o.id)&&book.count<pages.filter(p=>p.at<=o.at).length))throw Error('Livre de Brindelune invalide')
+ (book.ends.length&&book.count!==pages.length)||objects.some((o,i)=>book.items.includes(o.id)&&book.count<i+1))throw Error('Livre de Brindelune invalide')
  const read=book.read===undefined?[]:book.read
  if(!Array.isArray(read)||new Set(read).size!==read.length||read.some(i=>!Number.isInteger(i)||i<0||i>=book.count))throw Error('Lecture invalide')
  return {count:book.count,items:[...book.items],ends:[...book.ends],read:[...read]}

@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.8.4
+# Cent Saisons 2 · V4.8.5
 
 **Livre I · Chapitre 1 — Prise en main**
 
@@ -36,7 +36,7 @@ Ouvre **Livre** sur la première île pour lire *La maison qui ne voulait pas do
 
 Les mots dorés du récit indiquent quelles tuiles rapprocher. Dans l’**Inventaire**, touche **Voir les tuiles de l’indice** pour reconnaître les terrains. Après une première fin, tu peux aussi ouvrir un schéma.
 
-La clé apparaît sur le hameau qui forme la première paire, dès la quatrième pose du guide. Si tu as déjà réuni les tuiles d’un objet avant sa pose de déblocage, l’inventaire t’indique à quelle pose il apparaîtra une fois son indice disponible.
+Un objet apparaît dès que tu poses la tuile qui complète son agencement. Par exemple, le volet bleu apparaît sur le verger dès qu’il partage un côté avec la forêt. Les chapitres donnent des indices à leur propre rythme. Si ton agencement est déjà en place à la reprise, regarde sur l’île ou dans **Livre → Inventaire**.
 
 Touche l’objet sur l’île ou **Ramasser** sur le parchemin ou dans l’inventaire. L’objet s’élève, tourne puis se rapproche. Tu peux le faire pivoter du doigt et le ranger dans le Livre. À la fin de la partie, Nila ramasse les objets apparus que tu as laissés.
 
@@ -47,13 +47,13 @@ Les chapitres de la partie suivent les poses. Depuis la sélection des îles, le
 <details>
 <summary>Conditions des objets et des fins</summary>
 
-| Objet | Dès la pose | Disposition |
-| --- | ---: | --- |
-| La clé qui éternue | 4 | Deux hameaux voisins, celui du départ compris |
-| Le volet bleu miniature | 12 | Une forêt au contact d’un verger |
-| La graine d’étoile | 18 | Au moins deux eaux reliées dont une touche une montagne |
+| Objet | Disposition |
+| --- | --- |
+| La clé qui éternue | Deux hameaux voisins, celui du départ compris |
+| Le volet bleu miniature | Une forêt au contact d’un verger |
+| La graine d’étoile | Au moins deux eaux reliées dont une touche une montagne |
 
-Les tuiles doivent partager un côté. Les groupes déjà formés au passage du seuil comptent. Après 27 poses, le plus grand groupe continu d’eau, de forêt ou de hameaux détermine le dénouement. À égalité, priorité à l’eau, puis à la forêt, puis aux hameaux. Sans paire, la maison revient au village.
+Les tuiles doivent partager un côté. Après 27 poses, le plus grand groupe continu d’eau, de forêt ou de hameaux détermine le dénouement. À égalité, priorité à l’eau, puis à la forêt, puis aux hameaux. Sans paire, la maison revient au village.
 
 Une fin et les trois objets suffisent pour lire l’épilogue. **Conte complet** demande les trois fins et les trois objets.
 

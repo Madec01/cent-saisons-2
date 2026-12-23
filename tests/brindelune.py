@@ -35,7 +35,10 @@ with sync_playwright() as pw:
  window.storyStatus=()=>({models:relicViews.map(o=>o.userData.item.id),items:campaign.data.book.items,read:campaign.data.book.read,waiting:campaign.waitingItems.length})
  window.lastScene=async(n=27)=>{
   const {moves}=await import('../tests/route.mjs')
-  for(const [q,r] of moves.slice(campaign.game.placements,n))campaign.place(q,r)
+  // Réserver la case voisine de la première eau pour la seconde eau à la pose 13.
+  const path=moves.slice()
+  ;[path[7],path[12]]=[path[12],path[7]]
+  for(const [q,r] of path.slice(campaign.game.placements,n))campaign.place(q,r)
   syncCampaign(true)
  }
  '''
@@ -98,14 +101,14 @@ with sync_playwright() as pw:
  p.tap('#taleClose')
  assert p.locator('#storyButton.hasPage').count()==1
  p.evaluate('lastScene(7)')
- assert p.evaluate('storyStatus().models')==[]
+ p.wait_for_function('audio481.includes("shutter")')
+ assert p.evaluate('storyStatus().models')==['shutter']
+ assert 'Entre forêt et verger' in p.inner_text('#taleNews') and 'Ramasser' in p.inner_text('#taleNews')
  p.tap('#storyButton')
  p.tap('.taleTabs button:nth-child(2)')
- assert 'Tuiles réunies' in p.inner_text('#taleBody')
- shot('indice484')
+ assert 'Entre forêt et verger · Ramasser' in p.inner_text('#taleBody')
+ shot('verger485')
  p.tap('#taleClose')
- p.evaluate('lastScene(12)')
- p.wait_for_function('audio481.includes("shutter")')
  p.evaluate('snapshot()')
  p.emulate_media(reduced_motion='no-preference')
  p.tap('#grid')
@@ -126,9 +129,15 @@ with sync_playwright() as pw:
  p.wait_for_selector('#treasure',state='hidden')
  p.set_viewport_size({'width':360,'height':740})
  p.emulate_media(reduced_motion='reduce')
- p.evaluate('lastScene(18)')
+ p.evaluate('lastScene(12)')
+ assert p.evaluate('storyStatus().models')==[]
+ p.evaluate('lastScene(13)')
  p.wait_for_function('audio481.includes("seed")')
- p.wait_for_timeout(750)
+ assert p.evaluate('storyStatus().models')==['seed']
+ assert 'Ramasser' in p.inner_text('#taleNews')
+ p.evaluate('lastScene(18)')
+ p.wait_for_timeout(900)
+ assert p.evaluate('audio481.filter(id=>id==="seed").length')==1
  p.evaluate('snapshot()')
  p.tap('#storyButton')
  shot('livre481')
@@ -165,7 +174,7 @@ with sync_playwright() as pw:
  p.tap('[data-island="1"]')
  p.tap('#begin')
  p.evaluate('audio481.length=0')
- for n in (4,12,18):
+ for n in (4,7,12,13,18):
   p.evaluate('lastScene('+str(n)+')')
   p.wait_for_timeout(900)
   assert p.evaluate('storyStatus().models')==[]

@@ -104,9 +104,12 @@ function decode(raw){
    if(id===1){
     const state=tale(game,k==='memories')
     const picked=checkedPicks(run.picked,state)
-    // En V4.8, les objets apparus entraient immédiatement dans l’inventaire.
-    const legacy=value.book?.read===undefined
-    remember(out.book,state,legacy?state.items.map(o=>o.id):picked)
+    // Seule la V4.8 rangeait automatiquement les objets en cours de partie.
+    // Ne pas ramasser à la migration ceux que cette version n’avait pas encore révélés.
+    const legacyAt={key:7,shutter:12,seed:18}
+    const collected=value.book?.read===undefined
+     ?state.items.filter(o=>game.placements>=legacyAt[o.id]).map(o=>o.id):picked
+    remember(out.book,state,collected)
     if(k==='runs'&&picked.length)out[k][id].picked=picked
    }
    if(run.pending)out[k][id].pending=true

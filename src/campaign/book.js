@@ -107,9 +107,8 @@ export function storyBook(c,{sound,icons,names,collect}){
    objects.forEach((o,i)=>{
     const known=b.items.includes(o.id),here=waiting.some(t=>t.id===o.id)
     const unlocked=i<limit()
-    const ready=run?.sites[i]&&c.game.placements<o.at
     const caption=known?'Dans ta collection · Revoir':here?places[o.id]+' · Ramasser':
-     !unlocked?'Indice au chapitre '+roman[i]:ready?'Tuiles réunies · Apparaîtra à la pose '+o.at:'« '+clues[i]+' »'
+     !unlocked?'Indice au chapitre '+roman[i]:'« '+clues[i]+' »'
     const entry=row(o,known?o.name:'Objet '+num(i),caption,'?',known||here,known?o.id:null)
     if(here)entry.onclick=()=>{dialog.close();collect(o.id)}
     if(!known&&!here){
@@ -119,7 +118,7 @@ export function storyBook(c,{sound,icons,names,collect}){
     }
     if(unlocked&&!here&&!known){
      const d=document.createElement('details')
-     d.innerHTML='<summary>Voir les tuiles de l’indice</summary><div class="tileClue">'+[...new Set(layouts[i])].map(t=>'<span><svg viewBox="0 0 46 34" aria-hidden="true">'+icons[t]+'</svg>'+names[t]+'</span>').join('')+'</div>Dès la pose '+o.at+' · '+clues[i]+'.'
+     d.innerHTML='<summary>Voir les tuiles de l’indice</summary><div class="tileClue">'+[...new Set(layouts[i])].map(t=>'<span><svg viewBox="0 0 46 34" aria-hidden="true">'+icons[t]+'</svg>'+names[t]+'</span>').join('')+'</div>'+clues[i]+'.'
      content.append(d)
      if(b.ends.length){
       const exact=document.createElement('details')
@@ -164,7 +163,7 @@ export function storyBook(c,{sound,icons,names,collect}){
    page.append(p)
   }
   if(i===0&&!b.ends.length)page.insertAdjacentHTML('beforeend','<div class="condition"><b>✦ Les secrets de l’île</b><br>Les mots dorés suggèrent quelles tuiles rapprocher. Quand un objet scintille, touche-le pour le ramasser. Les indices restent dans l’inventaire.</div>')
-  if(item)page.insertAdjacentHTML('beforeend','<div class="condition">Dès la pose '+entry.at+' · '+entry.rule+'</div>')
+  if(item)page.insertAdjacentHTML('beforeend','<div class="condition">'+entry.rule+'</div>')
   if(i>=0&&i===limit()-1){
    const hint=pages[i+1]?'La suite se dévoile après '+pages[i+1].at+' poses.':'Termine les 27 poses de Brindelune pour découvrir la fin de cette île.'
    if(i<4||local&&!c.memory||!b.ends.length)page.insertAdjacentHTML('beforeend','<div class="condition">'+hint+'</div>')
