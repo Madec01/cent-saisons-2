@@ -37,7 +37,7 @@ with sync_playwright() as p:
   t.eval_on_selector(sel,"el=>el.click()")
  boot()
  checkSize('carte')
- button('#installGame')
+ button('#mapMenu');button('#installGame')
  t.wait_for_function("e('offlineStatus').textContent.includes('Prêt')",polling=100)
  print(t.inner_text('#offlineStatus'))
  button('#installInfo form button')

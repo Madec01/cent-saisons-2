@@ -112,6 +112,8 @@ with sync_playwright() as pw:
  p.wait_for_function('window.original!==undefined')
  p.tap('[data-island="1"]')
  p.tap('#begin')
+ p.tap('#skipPassage')
+ p.wait_for_selector('#seaMist',state='hidden')
  p.tap('#skip')
  assert p.evaluate('JSON.parse(original()).runs[1].free')
  a=capture('debut')

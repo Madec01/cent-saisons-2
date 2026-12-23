@@ -6,7 +6,7 @@ window.check=()=>{
  for(let id=1;id<=3;id++){
   document.querySelector('[data-island="'+id+'"]').click();$('begin').click()
   const g=campaign.game
-  check(!onMap&&g.def.id===id&&g.board.cells===[30,36,48][id-1],'carte '+id)
+  check(!onMap&&g.def.id===id&&g.board.cells===[28,33,44][id-1],'carte '+id)
   check(id!==3||monuments.some(a=>a.id==='Ruines'),'ruines')
   while(!g.ended){
    const t=targets[0]?.userData
@@ -22,7 +22,7 @@ window.check=()=>{
     check(autoSun&&dayLength===90&&solar===8,'horloge par défaut')
     click(100)
     check(tileList===original&&world.children[0]===mesh&&ghost&&$('info').textContent.includes('Aperçu'),'aperçu sans reconstruction')
-    check(grid.getObjectByName('Miniature')&&!$('islandMenu').open,'pièce en bois')
+    check(reflections.uniforms.visionCount496.value===1&&!$('islandMenu').open,'reflet sur l’eau')
     for(const seconds of [180,90,45]){
      $('dayLength').value=seconds;$('dayLength').dispatchEvent(new Event('change'))
      const initial=solar
@@ -42,12 +42,12 @@ window.check=()=>{
     select(t);select(b)
     check(g.placements===7&&ghost.q===b.q&&ghost.r===b.r,'changement de case')
     select(t);check(g.placements===7&&ghost?.q===t.q&&ghost?.r===t.r,'retour à la première case '+JSON.stringify({t,b,ghost}))
-    check(grid.getObjectByName('Miniature'),'miniature avant confirmation')
+    check(reflections.uniforms.visionCount496.value===1,'reflet avant confirmation')
     paused=false;select(t)
     check(g.placements===8,'confirmation de la pose '+JSON.stringify({t,b,ghost}))
-    check(drop?.piece,'transition depuis la miniature '+JSON.stringify({drop:!!drop,paused}))
+    check(drop&&!drop.piece&&drop.tile.q===t.q&&drop.tile.r===t.r,'pose depuis le reflet')
     clock+=.5;tickPose()
-    check(!drop.piece,'fin de la transition')
+    check(!reflections.uniforms.visionCount496.value,'fin du reflet en animation réduite')
     finishPose();paused=true
    }else if(season===3&&g.inSeason+1===g.seasonLength){
     paused=false

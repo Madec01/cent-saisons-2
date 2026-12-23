@@ -77,7 +77,7 @@ with sync_playwright() as pw:
  cleared=saved()
  assert cleared['book']['count']==0 and not any(cleared[k] for k in ['runs','best','memories','stars','plays','seeds','discovered'])
  p.set_viewport_size({'width':320,'height':640})
- tap('#backup')
+ tap('#mapMenu');tap('#backup')
  shot('saves482')
  p.once('dialog',lambda dialog:dialog.accept())
  p.set_input_files('#loadfile',{'name':'avant.json','mimeType':'application/json','buffer':json.dumps(copy).encode()})

@@ -3387,6 +3387,10 @@ $('animals').onclick=()=>{
 let stamp=0,cameraDirty34=false
 function animate(now){
  requestAnimationFrame(animate)
+ if(onMap){
+  if(!document.hidden){chapterUI.atlas.tick(now);mix31()}
+  stamp=now;return
+ }
  if($('treasure')?.open){stamp=now;return}
  if(paused||document.hidden){stamp=now;if(cameraDirty34&&!document.hidden)paint();return}
  adapt34(now)
@@ -3927,6 +3931,7 @@ const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),.029),point=n
 let preparing=false
 function paint(){
  if(preparing)return
+ if(onMap){mapView();return}
  const shoresVisible=hasShoals()&&!choosingHouse&&(campaign.pending||departure?.sweeping||grid.visible&&!campaign.game.ended)
  reflections.tick(clock,shoresVisible,paused||reducedHouse.matches)
  banks.tick(clock,shoresVisible&&showBanks,paused)
@@ -4527,6 +4532,7 @@ function mixLevels(seconds=clock){
  const volume=paused&&!(stillStart&&campaign)?0:+$('ambience').value/100
  // La vue d’ensemble appartient à toute l’île. Déplacer la caméra ne
  // change ni la brise ni les passages des oiseaux et des grillons.
+ if(onMap)return {sea:volume*(chapterUI.atlas.travelling?.26:.13),wind:volume*.045,[themes[season]]:+$('music').value/100*.65}
  const gate=(period,duration,offset,k)=>interval33(seconds,period,duration,offset,k)
  const rest=1-smooth01(((seconds%51)-37)/2)*smooth01((51-seconds%51)/2)
  const bed=volume*rest
@@ -4551,7 +4557,7 @@ function mixLevels(seconds=clock){
  return targets
 }
 function mix31(){
- if(!hasGesture||!audioCtx||document.hidden||!waterMap||audioCtx.currentTime-mixAt<.09)return
+ if(!hasGesture||!audioCtx||document.hidden||(!waterMap&&!onMap)||audioCtx.currentTime-mixAt<.09)return
  mixAt=audioCtx.currentTime
  const levels=mixLevels()
  const output=audioOutput()
@@ -6649,28 +6655,22 @@ function openIsland(id,options){
  clearIsland()
  $('hour').value=solar=campaign.run.hour??8
  stamp=performance.now()
- onMap=false;document.body.classList.remove('atlas')
+ onMap=false;chapterUI.atlas.hide();document.body.classList.remove('atlas')
  $('voyage').hidden=true
  unlockSound();preparing=true;mode=-1;angle=.84;yaw=0
  syncCampaign(false);preparing=false;resize()
  if(!campaign.game.placements&&!(campaign.developer&&board.free))storyProgress([],true)
 }
-function mapView(){
- const square=monuments.find(v=>v.id==='Fontaine')
- cx=square.x-.12;cy=.18;cz=square.z+.05
- span=max(3.75,3.8*cv.clientWidth/cv.clientHeight);yaw=-.94;angle=.68
- paint()
-}
+function mapView(){chapterUI.atlas.resize()}
 function showMap(){
  storeHour()
  onMap=true;clearIsland();solar=9;mode=42
  $('voyage').hidden=false;document.body.classList.add('atlas')
- $('season').selectedIndex=1
- chapterUI.cards()
- board=new Board(mask)
- for(const [q,r,f] of presets[42])board.place(q,r,spec(f))
+ season=$('season').selectedIndex=1
  lastTurn=null;ledger=[];history=[];score=0;shown=false
- preparing=true;draw();preparing=false;resize()
+ tileList=[];board=new Board(mask)
+ chapterUI.cards()
+ resize()
 }
 // L’inspection est réversible. Même une miniature en attente reste sélectionnée.
 function focusSite({q,r},built,view){
@@ -6899,6 +6899,7 @@ if(campaignRoot){
  $('saveCard').onclick=sendCard
  document.addEventListener('keydown',e=>{if(tour44&&e.key==='Escape'){e.preventDefault();endTour()}})
  chapterUI=campaignUI(campaign,{
+  renderer:ren,onSail:()=>playSound('shoal',.18),
   sound:storySound,collect:collectRelic,
   frame:frameReview,viewSeason,visitHouse,
   visit(w,object=false){

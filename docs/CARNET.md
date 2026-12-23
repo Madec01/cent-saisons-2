@@ -4,6 +4,13 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis prévenir Martin quand le jeu installé sur son téléphone peut être mis à jour. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.10.0 · L’atlas et la traversée
+
+- L’accueil ouvre l’Archipel du Nord. Au dézoom, une carte marine ancienne situe l’archipel parmi les futures régions. Seul le Nord est jouable. Le pincement, la boussole et la molette changent d’échelle.
+- La mer est animée dans le moteur du jeu. Les trois vignettes illustrées identifient les destinations. La prochaine île montre sa condition d’accès, la suivante reste dans la brume. La carte affiche les poses en cours, les étoiles et les souvenirs. Le Livre reste accessible au bas de l’archipel. Le journal de bord regroupe les commandes dans ☰.
+- Après « Lever l’ancre », le voilier à voile dorée part automatiquement. La caméra descend dans son sillage vers la destination au lever du soleil. Durée prévue de 4,9 secondes, avec un bouton pour passer et une entrée directe en animation réduite. Les voyages utilisent le même modèle de coque que les bateaux du jeu. La musique du survol de fin reste inchangée.
+- Contrôles sur Chromium en émulation mobile et sur grand écran, en portrait et paysage. Campagne complète sur les trois îles et relecture d’un souvenir, 20 suites Node, mise à jour automatique et manuelle depuis la V4.9.9, reprise des sauvegardes et fonctionnement hors connexion. Le cache inclut les trois illustrations WebP, soit 151 fichiers au total, version `49fe8d94fd6889e1`.
+
 ## V4.9.9 · Le port et les méandres
 
 - Le village choisit ses emplacements d’après le contour des terres. Une pose d’eau ouverte sur la mer conserve le côté du phare, du ponton et du chantier naval. La berge se creuse sous les quais et laisse une avancée sèche au pied du phare. Les barques peuvent entrer dans les anses assez profondes. Un pont éventuel évite les accès aux cales.

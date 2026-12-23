@@ -45,7 +45,7 @@ with sync_playwright() as pw:
  p.wait_for_function('window.runNight!==undefined')
  before=p.evaluate('checkpoint()')
  p.emulate_media(reduced_motion='no-preference')
- p.tap('#devMap')
+ p.tap('#mapMenu');p.tap('#devMap')
  p.select_option('#devScene','nightWalk')
  p.tap('#devRun')
  def step(t=0):

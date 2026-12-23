@@ -70,6 +70,7 @@ with tempfile.TemporaryDirectory() as work,sync_playwright() as pw:
  fetched={path.split('?')[0].removeprefix('/cent-saisons-2/') for path in requests if path.split('?')[0].endswith(('.ogg','.mp3'))}
  assert changed==fetched,(changed,fetched)
  print('Migration depuis le lien, réutilisation audio et reprise OK')
+ t.evaluate("document.querySelector('#atlasMenu').showModal()")
  t.click('#updateGame')
  t.wait_for_function("document.querySelector('#updateStatus').textContent.includes('est à jour')&&!document.querySelector('#updateGame').disabled")
  ctx.set_offline(True)
@@ -91,6 +92,7 @@ with tempfile.TemporaryDirectory() as work,sync_playwright() as pw:
  print('Première installation depuis le lien OK')
  build('C')
  (site/'index.html').write_text('contenu incomplet')
+ t.evaluate("document.querySelector('#atlasMenu').showModal()")
  t.click('#updateGame')
  t.wait_for_function("document.querySelector('#updateStatus').textContent.includes('impossible')")
  ctx.set_offline(True)

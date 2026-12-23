@@ -35,8 +35,8 @@ function openGame(automatic){
  if(launcher)location.replace('./')
  else location.reload()
 }
-function canRestart(){
- return launcher||(document.body.classList.contains('atlas')&&!document.querySelector('dialog[open]'))
+function canRestart(automatic=false){
+ return launcher||(document.body.classList.contains('atlas')&&!document.querySelector('#voyage[data-view=sailing],dialog[open]:not(#atlasMenu)')&&(!automatic||!document.querySelector('#atlasMenu[open]')))
 }
 function activate(worker,automatic){
  return new Promise((resolve,reject)=>{
@@ -62,7 +62,7 @@ function activate(worker,automatic){
  })
 }
 function canAutoRestart(){
- return !launcher&&!document.hidden&&canRestart()
+ return !launcher&&!document.hidden&&canRestart(true)
 }
 function onOpen(){
  // Le premier chargement vient directement du réseau. Laisser le cache
