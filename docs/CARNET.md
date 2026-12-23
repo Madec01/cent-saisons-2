@@ -4,6 +4,18 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis prévenir Martin quand le jeu installé sur son téléphone peut être mis à jour. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.9.6 · Brindelune libre et ses hauts-fonds
+
+- Variante C à essayer dans **Développeur → Brindelune → Scène → Île libre · Terres immergées → Lancer l’essai**. Un hameau, six voisins accessibles, puis 27 poses pour dessiner sa propre côte. Aucune silhouette prédéfinie. Le jardin de la Maison vagabonde ouvre lui aussi les cases voisines. Les seuils de 64, 92 et 120 points sont provisoires.
+- Les cases accessibles restent sous la surface. Le sable, les herbiers et les galets se voient sous les reflets. Un point blanc indique où toucher. Une vaguelette accompagne la levée de terre et les nouveaux fonds apparaissent progressivement. Le cadrage automatique suit l’extension de l’île et laisse la main au joueur dès le zoom.
+- **Menu de l’île → Masquer les fonds immergés** permet de comparer les deux rendus sur la même partie. **Vue libre** masque aussi les contours. En fin de partie, les repères disparaissent. La campagne et sa sauvegarde restent séparées de l’essai. Un repère de développeur conserve la forme et l’affichage jusqu’à la fermeture du test ou au rechargement.
+- À décider après essai sur téléphone avec Martin, garder les fonds, les atténuer ou conserver seulement les repères. Vérifier la lisibilité en fin de partie et l’équilibre des vœux avant d’envisager une extension aux autres îles.
+- Contrôles sur les six directions, les aperçus, les cases déjà occupées, la reprise avec le jardin, les trois plateaux classiques et le toucher dans Chromium en 360 × 740. Les 16 suites Node passent. Mise à jour depuis la V4.9.5, reprise et démarrage hors ligne vérifiés. Cache hors connexion de 145 fichiers, version `8782e14cf6e00127`.
+
+| Avec les fonds | Avec les contours seuls |
+| --- | --- |
+| ![Prairie et hauts-fonds](hauts-fonds-v496.png) | ![Même prairie et contours](contours-v496.png) |
+
 ## V4.9.5 · Le courrier de Brindelune
 
 - Huit lettres de Nila et de sa sœur prolongent « Le point de reprise ». Une première adresse après une nuit, quatre lettres liées aux paysages traversés, deux réponses aux gestes du joueur et « Chez nous » pour le tour complet de l’île terminée. Les voyages déjà consignés dans les sauvegardes alimentent le courrier à la reprise. La collection suit la campagne, y compris les exports, sans modifier les fins, les points ni le seuil « Conte complet ».

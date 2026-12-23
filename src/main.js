@@ -1,3 +1,4 @@
+import {shallows,shelfShader,shelfNight} from './campaign/shallows.js'
 import {seasonWave} from './campaign/season-wave.js'
 import {developer} from './campaign/developer.js'
 import {skyControls} from './campaign/sky.js'
@@ -95,8 +96,10 @@ const brush310=plan310.getContext('2d'),town310=new T.CanvasTexture(plan310)
 town310.flipY=false
 function resetPlan310(){
  const b=brush310
- b.setTransform(48,0,0,48,768,768)
- b.globalCompositeOperation='source-over';b.fillStyle='black';b.fillRect(-16,-16,32,32)
+ b.resetTransform()
+ b.globalCompositeOperation='source-over';b.fillStyle='black';b.fillRect(0,0,1536,1536)
+ const {x,y,z}=mapUV.value
+ b.setTransform(x*1536,0,0,x*1536,y*1536,z*1536)
  b.globalCompositeOperation='lighter';b.lineCap=b.lineJoin='round'
  town310.needsUpdate=true
 }
@@ -309,7 +312,8 @@ function moveLife(dt){
 }
 const direct={value:.78},lamps={value:.52},lampPower={value:0}
 const night={value:0},cloud={value:0},haze={value:0}
-const cloudCode=`uniform sampler2D detail39;uniform float vista39;uniform float nightMix,cloudMix,mistMix,lampMix,sunPower;
+const mapUV={value:new T.Vector3(1/32,.5,.5)}
+const cloudCode=`uniform vec3 mapUV;uniform sampler2D detail39;uniform float vista39;uniform float nightMix,cloudMix,mistMix,lampMix,sunPower;
 float shade29(vec2 q,float sec){
  vec2 a=q*.58-vec2(.18,.045)*sec;
  return 1.-cloudMix*.36*smoothstep(-.4,.85,sin(a.x+cos(a.y))+cos(a.y*1.35+.6*sin(a.x))*.8+.17*sin(a.x*3.+a.y*2.));}
@@ -361,7 +365,7 @@ function turnLight(){
 let posts=[],lights=[],beams=[],fires=[],flies=[],beaconSites=[],weatherType='clear'
 function lanterns(){
  posts=[];lights=[];beams=[];fires=[];flies=[];for(let ray of beaconRays)ray.set(0,0,0,0)
- lc.fillStyle='#000';lc.fillRect(0,0,768,768)
+ atlasLayer(lc,768,'#000')
  function glow(x,y,z,r,kind=0,pool=0){
  let o=new T.Sprite(glowMaterials[kind]);o.position.set(x,y,z);o.scale.setScalar(r);live.add(o);lights.push(o)
  if(pool){
@@ -714,8 +718,24 @@ function contour43(a,b,c){
  }
  cross(a,b);cross(b,c);cross(c,a)
 }
+// Garder les cartes d’écume, de lumière et de contact centrées même
+// si le joueur prolonge une péninsule très loin du hameau initial.
+function islandMaps(){
+ let size=32,x=0,z=0
+ if(board.free){
+  const xs=tileList.map(t=>t.x),zs=tileList.map(t=>t.z)
+  x=(min(...xs)+max(...xs))/2;z=(min(...zs)+max(...zs))/2
+  size=max(size,max(...xs)-min(...xs)+12,max(...zs)-min(...zs)+12)
+ }
+ mapUV.value.set(1/size,.5-x/size,.5-z/size)
+}
+function atlasLayer(b,res,color){
+ b.resetTransform();b.fillStyle=color;b.fillRect(0,0,res,res)
+ const {x,y,z}=mapUV.value
+ b.setTransform(x*32,0,0,x*32,(y-x*16)*res,(z-x*16)*res)
+}
 function drawDepth(all){
- ctx.fillStyle='#000';ctx.fillRect(0,0,1536,1536)
+ atlasLayer(ctx,1536,'#000')
  ctx.lineCap='round';ctx.lineJoin='round'
  ctx.beginPath()
  for(let p of all){
@@ -3301,7 +3321,7 @@ function spawn(a,t){
 function populate(){
  petals31.length=0
  previousFauna=fauna.map(v=>v.snapshot());previousSteps=tracks.map(f=>f());tracks=[]
- paths28=[];chimneys=[];walkers=[];live.clear();fauna=[];let b=new Board(board.mask)
+ paths28=[];chimneys=[];walkers=[];live.clear();fauna=[];let b=new Board(board.free?tileList.map(t=>key(t.q,t.r)):board.mask)
  for(let t of tileList){b.place(t.q,t.r,board.get(t.q,t.r)||spec(t.f)).dry=!!board.get(t.q,t.r)?.dry;if(t.f===4&&season===3)b.get(t.q,t.r).frozen=true}
  waterMap=classifyWater(b)
  const coastal=inlets(b,waterMap)
@@ -3384,6 +3404,7 @@ const freshWater42=`
 const houseLight={value:new T.Vector4()}
 const travelTint={value:new T.Vector3()}
 solid.onBeforeCompile=shader=>{
+ shader.uniforms.mapUV=mapUV
  shader.uniforms.houseLight=houseLight
  shader.uniforms.travelTint=travelTint
  Object.assign(shader.uniforms,{nightMix:night,lampMix:lamps,sunPower:direct,cloudMix:cloud,mistMix:haze,lightField:{value:lanternMap}})
@@ -3402,7 +3423,7 @@ solid.onBeforeCompile=shader=>{
    float depth=smoothstep(.03,1.09,deep+.08*sin(q.x*1.7+q.y*2.6)+patch415);
    vec3 pool=freshWater(depth,silt);
    vec2 dir=normalize(cameraPosition.xz-q+.0001);
-   vec2 uv=(q+.074*(surf.rg-.5)+.11*(drift.rg-.5)-dir*.29)/32.+.5;
+   vec2 uv=(q+.074*(surf.rg-.5)+.11*(drift.rg-.5)-dir*.29)*mapUV.x+mapUV.yz;
    float occlusion415=texture2D(contactMap,uv).r;
    float wave=sin(q.y*32.+q.x*6.+4.*surf.r+seconds*1.69);
    float glint=smoothstep(.671,.96,surf.b+.147*wave)*smoothstep(.34,.71,drift.g);
@@ -3422,7 +3443,7 @@ solid.onBeforeCompile=shader=>{
    pool+=vec3(.19,.42,.49)*surge;
    diffuseColor.rgb=mix(vec3(.42,.71,.83)*(.97+.24*patch415),pool,ice415);
  }else if(groundFace>.5){
- float ao=texture2D(contactMap,site.xz/32.+.5).r;
+ float ao=texture2D(contactMap,site.xz*mapUV.x+mapUV.yz).r;
  vec2 dist31=abs(site.xz-arrival.xy);
  float cover31=1.-smoothstep(1.69,1.81,max(dist31.x,dist31.y*.866+dist31.x*.5));
  float ready31=smoothstep(.35,1.03,arrival.z-.15*length(dist31));
@@ -3453,7 +3474,7 @@ solid.onBeforeCompile=shader=>{
    base39+=vec3(.07,.094,.1)*wet*mottled.g;
  }else base39*=1.+flecks*.67+.1*patch39;
  // Les rangs de pierres suivent les mêmes coordonnées à travers les raccords.
- vec3 wear=texture2D(town310,q/32.+.5).rgb;
+ vec3 wear=texture2D(town310,q*mapUV.x+mapUV.yz).rgb;
  float road=step(.5,id39.x);
  float edge310=max(wear.r,wear.g)*(1.-cover31*(1.-ready31));
  if((edge310>.012||road>.5)&&site.y>.032&&site.y<.56){
@@ -3576,7 +3597,7 @@ solid.onBeforeCompile=shader=>{
      outgoingLight=mix(outgoingLight,magic,power*(1.-.6*nightMix))+magic*power*(.35+.59*nightMix);
    }
  }
- float lit=texture2D(lightField,world29.xz/32.+.5).r;
+ float lit=texture2D(lightField,world29.xz*mapUV.x+mapUV.yz).r;
  outgoingLight*=shade29(world29.xz,seconds);
  if(groundFace<.5&&id39.x>.8&&id39.x<1.2)outgoingLight+=diffuseColor.rgb*vec3(.102,.103,.096)*(1.-nightMix);
  outgoingLight+=nightMix*lampMix*lit*vec3(.32,.132,.034)*max(0.,1.-world29.y*1.8);
@@ -3587,19 +3608,19 @@ solid.onBeforeCompile=shader=>{
  outgoingLight=mix(outgoingLight,mix(vec3(.69,.76,.82),vec3(.127,.175,.273),nightMix),veil29(world29.xz,seconds)*clamp(1.-world29.y*.6,0.,1.));
  #include <opaque_fragment>`)
  Object.assign(shader.uniforms,{depthMap:{value:depthMap},beacons:{value:beaconRays},sideSun:sunSide})
- shader.vertexShader='uniform float sideSun;uniform sampler2D depthMap;\n'+shader.vertexShader.replace('#include <project_vertex>',`
+ shader.vertexShader='uniform vec3 mapUV;uniform float sideSun;uniform sampler2D depthMap;\n'+shader.vertexShader.replace('#include <project_vertex>',`
  #ifndef USE_INSTANCING
  if(id39.x<-.5){
-   float sea35=texture2D(depthMap,site.xz/32.+.5).g;
+   float sea35=texture2D(depthMap,site.xz*mapUV.x+mapUV.yz).g;
    transformed.y-=.026*smoothstep(.04,.96,sea35);
  }
  #endif
  #include <project_vertex>`)
- shader.fragmentShader=shader.fragmentShader.replace('void main() {',seaCode35+'\nvoid main() {').replace('#include <colorspace_fragment>',`
+ shader.fragmentShader=shader.fragmentShader.replace('void main() {',seaCode35()+'\nvoid main() {').replace('#include <colorspace_fragment>',`
  #include <colorspace_fragment>
  #ifndef USE_INSTANCING
  if(id39.x<-.5){
-   float current=texture2D(depthMap,site.xz/32.+.5).g;
+   float current=texture2D(depthMap,site.xz*mapUV.x+mapUV.yz).g;
    if(id39.x< -2.5){
     float delay=.31+min(.88,length(site.xz-arrival.xy)*.093);
     current=smoothstep(delay,delay+.78,arrival.z);
@@ -3614,7 +3635,9 @@ solid.onBeforeCompile=shader=>{
 }
 Object.assign(sea.material.uniforms,{nightMix:night,lampMix:lamps,sunPower:direct,cloudMix:cloud,mistMix:haze,lightField:{value:lanternMap}})
 sea.material.uniforms.beacons={value:beaconRays};sea.material.uniforms.dusk=blush;sea.material.uniforms.warmTint=tint;sea.material.uniforms.sideSun=sunSide
-const seaCode35=`
+const banks=shallows()
+let showBanks=true
+const seaCode35=(shelf=false)=>`
  uniform vec4 beacons[4];uniform float sideSun;uniform sampler2D depthMap;
  vec3 seaSurface35(vec3 p,float time){
  vec2 v=p.xz+vec2(time*.061,time*.019);
@@ -3623,7 +3646,7 @@ const seaCode35=`
  vec4 distant=texture2D(detail39,v*.109+vec2(.033*wakes39.r,.015*wakes39.b));
  w=mix(w,(distant.g-.5)*.8+(wakes39.r-.5)*.42,vista39);
  float t=clamp(.54+.073*sin(v.x*1.1+sin(v.y*1.8))+.045*sin(v.y*2.+v.x)+.024*v.y-.012*v.x+.02*w,0.,1.);
- vec3 depth35=texture2D(depthMap,p.xz/32.+.5).rgb;
+ vec3 depth35=texture2D(depthMap,p.xz*mapUV.x+mapUV.yz).rgb;
  float d=depth35.r;
  float shelter=smoothstep(.04,.7,depth35.g);
  w*=1.-.52*shelter;
@@ -3651,17 +3674,19 @@ const seaCode35=`
  foam=clamp(foam,0.,.92)*(1.-smoothstep(.05,.81,depth35.g));
  vec2 shoreDir=normalize(cameraPosition.xz-p.xz+.0001);
  vec2 warped=p.xz+.065*vec2(wave,roll)+.106*(surf.rg-.5);
- float reflection=1.-(.56*texture2D(contactMap,(warped-shoreDir*.26)/32.+.5).r+.29*texture2D(contactMap,(warped-shoreDir*.51)/32.+.5).r+.15*texture2D(contactMap,(warped-shoreDir*.84)/32.+.5).r);
+ float reflection=1.-(.56*texture2D(contactMap,(warped-shoreDir*.26)*mapUV.x+mapUV.yz).r+.29*texture2D(contactMap,(warped-shoreDir*.51)*mapUV.x+mapUV.yz).r+.15*texture2D(contactMap,(warped-shoreDir*.84)*mapUV.x+mapUV.yz).r);
  float caustic=1.-smoothstep(.005,.062,abs(.44*surf.g+.56*drift.g-.5));
  vec3 bay=mix(vec3(.045,.296,.414),vec3(.118,.579,.615),t+.56*chop*(1.-.52*vista39));
  bay=mix(bay,vec3(.233,.761,.683),shallows*.86);
  bay=mix(bay,vec3(.65,.781,.637),smoothstep(.78,.97,shoal)*.72);
  bay+=vec3(.033,.087,.07)*(caustic*shallows+chop+.3*roll*tide39+.26*wave);
  water+=((bay-mix(mix(vec3(.085,.325,.45),vec3(.27,.63,.69),t),vec3(.34,.77,.73),depth*.60))*(1.-dusk*.82));
+ ${shelf?'float bankLight496=0.;'+shelfShader:''}
  water*=1.-.51*reflection;
  water+=vec3(.36,.51,.51)*sunPower*smoothstep(.75,.99,w+.19*chop)*(.05+.76*smoothstep(.41,.78,wakes39.r))*(1.-cloudMix)*(.75-.71*dusk);
  water+=vec3(.014,.047,.034)*depth35.g*(.70+.14*wave);
  water=mix(water,vec3(.025,.079,.173)+vec3(.05,.184,.21)*depth+vec3(.18,.26,.39)*band*(.19+.51*smoothstep(.5,1.,w))*(1.-cloudMix*.59),nightMix);
+ ${shelf?shelfNight:''}
  water*=shade29(p.xz,time);
  for(int j=0;j<4;j++){
   vec4 b=beacons[j];
@@ -3674,12 +3699,13 @@ const seaCode35=`
    water+=vec3(.98,.77,.42)*nightMix*lampMix*path*(.16+.065*wave+.39*smoothstep(.40,1.,w));
   }
  }
- water+=texture2D(lightField,p.xz/32.+.5).r*nightMix*lampMix*vec3(.43,.20,.044);
+ water+=texture2D(lightField,p.xz*mapUV.x+mapUV.yz).r*nightMix*lampMix*vec3(.43,.20,.044);
  water=mix(water,mix(vec3(.76,.82,.86),vec3(.18,.24,.34),nightMix),veil29(p.xz,time));
  return mix(water,vec3(.92,.99,.90),foam*(1.-nightMix*.81))+(.064-.047*nightMix)*smoothstep(.88,1.,w);
  }`
-sea.material.fragmentShader=cloudCode+`uniform sampler2D contactMap;uniform float time;uniform sampler2D lightField;uniform float dusk;uniform vec3 warmTint;varying vec3 p;
- `+seaCode35+`void main(){gl_FragColor=vec4(seaSurface35(p,time),1.);}`
+Object.assign(sea.material.uniforms,banks.uniforms,{mapUV})
+sea.material.fragmentShader=cloudCode+`uniform vec3 repair496;uniform sampler2D banks496;uniform vec2 tide496;uniform sampler2D contactMap;uniform float time;uniform sampler2D lightField;uniform float dusk;uniform vec3 warmTint;varying vec3 p;
+ `+seaCode35(true)+`void main(){gl_FragColor=vec4(seaSurface35(p,time),1.);}`
 // Au premier plan, dégager la vue juste autour du perron en suivi rapproché.
 const houseSight={value:new T.Vector4()}
 const aisle38={value:new T.Vector4(0,0,0,0)}
@@ -3864,6 +3890,7 @@ const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),.029),point=n
 let preparing=false
 function paint(){
  if(preparing)return
+ banks.tick(clock,board?.free&&grid.visible&&showBanks&&!choosingHouse&&!campaign.game.ended,paused)
  cameraDirty34=false
  tick33()
  if(paused&&stillStart)mixAt=-1
@@ -3875,12 +3902,18 @@ function paint(){
   camera.left+=reviewFrame.x*shift;camera.right+=reviewFrame.x*shift
   camera.top+=reviewFrame.y*shift;camera.bottom+=reviewFrame.y*shift
  }
- const pitch=follow?.pitch??(follow?.title==='Grappes de raisin'?.358:angle);camera.position.set(cx+sin(yaw)*cos(pitch)*55,cy+55*sin(pitch),cz+cos(yaw)*cos(pitch)*55);
+ const pitch=follow?.pitch??(follow?.title==='Grappes de raisin'?.358:angle);
+ const distance=board?.free?max(55,span*1.6*max(1,1/a)):55
+ camera.far=max(140,distance*2.5)
+ sea.scale.setScalar(board?.free?max(2,distance/30):1)
+ camera.position.set(cx+sin(yaw)*cos(pitch)*distance,cy+distance*sin(pitch),cz+cos(yaw)*cos(pitch)*distance);
  camera.lookAt(cx,cy,cz);camera.updateProjectionMatrix();camera.updateMatrixWorld();atmosphere();prepare34();vista39.value=smooth01((span/max(1,cv.width)-.021)/.021);ren.render(scene,camera)
  wave.render(camera,clock)
  if(drop)drawEffects()
 }
-function fit(){
+function fit(glide=false){
+ const from=glide?[cx,cy,cz,span]:null
+ if(drop)drop.frame=null
  if(trackingHouse)unfollowHouse()
  follow=null
  // Le cadrage reste stable quand la frontière des poses avance.
@@ -3897,6 +3930,10 @@ function fit(){
   span=max(x1-x0+5.3,(max(...Y)-min(...Y)+.6)*cv.clientWidth/max(1,h-2*gap))
  }
  overviewSpan=span
+ if(glide&&drop){
+  drop.frame={from,to:[cx,cy,cz,span]}
+  framePose(drop,0)
+ }
  paint()
 }
 // Une seule miniature figure dans la grille, sans reconstruire le paysage.
@@ -3944,7 +3981,7 @@ function guides(){
   if(campaign&&!(choosingHouse?campaign.houseSite(q,r):campaign.allowed(q,r))){later.push(t);continue}
   if(!campaign&&!board.canPlace(q,r))continue
   const active=ghost&&ghost.q===q&&ghost.r===r
-  const opacity=active?.001:guided?.63:campaign?.16:.19
+  const opacity=active||board.free&&showBanks&&!guided?.001:guided?.63:campaign?.16:.19
   const face=new T.Mesh(new T.CircleGeometry(1.91,6,PI/6),new T.MeshBasicMaterial({
    transparent:true,opacity,color:guided?0xffcf54:0xffffff,side:T.DoubleSide
   }))
@@ -3964,7 +4001,9 @@ function guides(){
  }
  gridMarks('Cases futures',futureFill,later,0x166071,.06)
  gridMarks('Contours futurs',futureRim,later,0xe2ffff,.28)
- gridMarks('Contours jouables',availableRim,free,0xf6fff9,.64)
+ if(board.free)banks.refresh(ghost?[...free,ghost]:free,ghost,clock,!paused&&!reducedHouse.matches&&!!campaign.game.placements)
+ if(!board.free||!showBanks)gridMarks('Contours jouables',availableRim,free,0xf6fff9,.64)
+ else gridMarks('Liserés immergés',availableRim,free,0xc0f9f0,.055)
  gridMarks('Points de pose',availableDot,free,0xfffdf1,.82)
 }
 // Le ruban suit la chaîne hydrologique du jeu. Sa coordonnée longitudinale
@@ -4174,13 +4213,14 @@ function draw(arrival=false){
  if(drop)finishPose()
  if(seasonFade)finishSeason()
  let action=queued;queued=null
- resetPlan310();ink.fillStyle='#fff';ink.fillRect(0,0,1536,1536);clear(world);season=$('season').selectedIndex;
+ clear(world);season=$('season').selectedIndex;
 
  tileList=[...board.tiles.values()].map(t=>({...cell(t.q,t.r,visualTile(t)),family:t.family,ruin:t.family==='ruins',discovery:t.discovery}));
  // Étendre le terrain rendu, sans modifier le plateau qui certifie la partie.
  const legend=!onMap&&campaign?.legend
  if(legend?.placed)tileList.push({...cell(legend.q,legend.r,3),legend:true})
  if(ghost&&!campaign)tileList.push(cell(ghost.q,ghost.r,choice));
+ islandMaps();resetPlan310();atlasLayer(ink,1536,'#fff')
  indexTerrain()
  for(const [q,r,f,v] of presets[mode]||[])if(v&&f===5)tileList.find(t=>t.q===q&&t.r===r).variety36=v
  if(mode===24||mode===19)for(const t of tileList)if(t.f===5)t.variety36='ble'
@@ -4246,6 +4286,9 @@ function ui(){
  if(campaign){
   if(onMap)return
   showScore();$('again').hidden=!lastTurn||!!ghost||paused||campaign.game.ended
+  $('shoals').hidden=!board.free||campaign.game.ended
+  $('shoals').textContent=showBanks?'Masquer les fonds immergés':'Afficher les fonds immergés'
+  $('shoals').setAttribute('aria-pressed',String(showBanks))
   chapterUI.hud(ghost,shown,choosingHouse)
   if(campaign.memory)chapterUI.seasonButtons(season)
   return
@@ -4487,6 +4530,7 @@ if(!navigator.vibrate)$('vibrate').parentNode.hidden=true
 
 const overlay=$('effects'),paintFX=overlay.getContext('2d')
 const streamPulse={value:new T.Vector3(0,0,0)},construction={value:new T.Vector3(0,0,4)}
+sea.material.uniforms.repair496=construction
 // Les géométries restent partagées. Seules les couleurs des facettes changent.
 const canopies=new Map()
 const bark=['583f30','654632','cabda1','6b4832','70442b'].map(rgb)
@@ -4622,7 +4666,10 @@ function startSeason(){
  fade.goal=lightSnapshot()
  moveSeason()
 }
-function frontAt(x,z){return .91+.046*x+.054*z+.19*sin(.85*x-.78*z)+.045*cos(6*x+z)}
+function frontAt(x,z){
+ const delay=.046*x+.054*z
+ return .91+(board.free?max(-.66,min(.66,delay)):delay)+.19*sin(.85*x-.78*z)+.045*cos(6*x+z)
+}
 function blendSky(a,b,f) {
   sunSide.value=a.side+(b.side-a.side)*f
   blush.value=a.blush+(b.blush-a.blush)*f
@@ -4887,8 +4934,16 @@ function removePiece(a){
  if(!a.piece)return
  scene.remove(a.piece);a.piece.geometry.dispose();a.piece.material.dispose();a.piece=null
 }
+function framePose(a,t){
+ if(!a.frame)return
+ if(!autoFrame||follow||trackingHouse){a.frame=null;return}
+ const {from,to}=a.frame,u=smooth01((t-.05)/.75)
+ ;[cx,cy,cz,span]=from.map((v,i)=>v+(to[i]-v)*u)
+ if(u>=1)a.frame=null
+}
 function finishPose(){
  if(!drop)return
+ framePose(drop,1)
  removePiece(drop)
  world.remove(drop.rim);drop.rim.geometry.dispose();restorePose(drop);drop=null;moveLife(0);showScore()
  overlay.hidden=true
@@ -4896,6 +4951,7 @@ function finishPose(){
 }
 function tickPose(){
  const a=drop,t=clock-a.start
+ framePose(a,t)
  construction.value.set(a.center.x,a.center.z,t)
  if(t>=a.duration){finishPose();if(showEnd)finishChapter();return}
  if(t<1.98){
@@ -6015,7 +6071,7 @@ $('preset').onchange=()=>{const i=$('preset').selectedIndex;if([31,41,42,43].inc
 $('rotate').onclick=()=>{follow=null;yaw+=PI/3;fit()};$('fit').onclick=fit;
 $('grid').onclick=()=>{if(!campaign&&!shown&&span<6)fit();shown=!shown;grid.visible=shown;if(campaign&&shown)fit();if(ghost){ghost=null;draw()}else{ui();paint()}};
 $('photo').onclick=()=>{grid.visible=false;paint();let a=document.createElement('a');a.download='Cent-Saisons-'+SEASONS[season]+'.png';a.href=cv.toDataURL();a.click();grid.visible=shown;paint()};
-function zoom(k,queue=false){finishLanding();if(trackingHouse)unfollowHouse();autoFrame=false;mixAt=-1;span=min(65,max(1.15,span*k));if(queue)cameraDirty34=true;else paint()}
+function zoom(k,queue=false){finishLanding();if(trackingHouse)unfollowHouse();autoFrame=false;mixAt=-1;span=min(board.free?max(65,overviewSpan*1.4):65,max(1.15,span*k));if(queue)cameraDirty34=true;else paint()}
 $('plus').onclick=()=>zoom(.79);$('minus').onclick=()=>zoom(1.26);
 function tap(x,y){
  if(onMap||tour44)return
@@ -6394,13 +6450,14 @@ function clearIsland(){
 function openIsland(id,options){
  if(!campaign.open(id,options))return
  clearIsland()
+ banks.reset()
  $('hour').value=solar=campaign.run.hour??8
  stamp=performance.now()
  onMap=false;document.body.classList.remove('atlas')
  $('voyage').hidden=true
  unlockSound();preparing=true;mode=-1;angle=.84;yaw=0
  syncCampaign(false);preparing=false;resize()
- if(!campaign.game.placements)storyProgress([],true)
+ if(!campaign.game.placements&&!board.free)storyProgress([],true)
 }
 function mapView(){
  const square=monuments.find(v=>v.id==='Fontaine')
@@ -6635,7 +6692,7 @@ function submitCampaign(){
  syncCampaign(true)
  if(paused)playSound('tile_place_1',.44)
  // Ne pas perdre la prochaine case du guide si le joueur a changé le zoom.
- if(campaign.target||g.ended||autoFrame)fit()
+ if(campaign.target||g.ended||autoFrame)fit(board.free&&!g.ended&&!reducedHouse.matches)
 }
 let autoFrame=true
 if(campaignRoot){
@@ -6676,7 +6733,7 @@ if(campaignRoot){
  developer(campaign,{
   leave:()=>window.location.reload(),
   location:()=>({
-   id:onMap?null:campaign.id,turn:campaign.game?.placements,memory:campaign.memory,
+   free:campaign.free,showBanks,id:onMap?null:campaign.id,turn:campaign.game?.placements,memory:campaign.memory,
    scene:$('final').open?'result':'turn',weather:$('weather').value,hour:solar,season
   }),
   launch(trial,view){
@@ -6696,6 +6753,7 @@ if(campaignRoot){
    autoSun=$('cycle').checked=false
    deposits.value.set(0,0,0,0)
    autoFrame=true
+   showBanks=view.showBanks??true
    campaign.run.hour=view.hour
    openIsland(trial.id,{memory:trial.memory})
    if(trial.memory&&view.season!==undefined&&view.season!==season){
@@ -6715,6 +6773,11 @@ if(campaignRoot){
    }
   }
  })
+ $('shoals').onclick=()=>{
+  showBanks=!showBanks
+  refreshPreview()
+  $('islandMenu').close()
+ }
  $('rover').onclick=()=>{
   if(trackingHouse){
    unfollowHouse();angle=.84;yaw=0

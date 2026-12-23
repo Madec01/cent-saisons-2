@@ -5,7 +5,8 @@ const $=id=>document.getElementById(id)
 const scenes=[
  ['turn','Tour au choix'],['final','Dernière tuile à poser'],['flight','Survol de fin'],['result','Bilan de l’île'],
  ['key','Découverte de la clé'],['shutter','Découverte du volet'],['seed','Découverte de la graine'],
- ['house','Maison à poser'],['garden','Maison déjà posée'],['nightWalk','Maison vagabonde · une nuit']
+ ['house','Maison à poser'],['garden','Maison déjà posée'],['nightWalk','Maison vagabonde · une nuit'],
+ ['free','Île libre · Terres immergées']
 ]
 
 export function developer(c,{launch,location,leave}){
@@ -14,6 +15,7 @@ export function developer(c,{launch,location,leave}){
  chapter.forEach(({name},i)=>island.add(new Option(name,i+1)))
  for(const opt of $('weather').options)$('devWeather').add(opt.cloneNode(true))
  function options(){
+  $('devFreeNote').hidden=scene.value!=='free'
   $('devTurnRow').hidden=scene.value!=='turn'
   const garden=scene.value==='garden'
   $('devGardenRow').hidden=!garden
@@ -73,7 +75,7 @@ export function developer(c,{launch,location,leave}){
   launch(trial.campaign,trial.view)
  }
  function recall(point){
-  const copy=sandbox(point.raw)
+  const copy=sandbox(point.raw,point.free)
   if(!copy.open(point.id,{memory:point.memory}))throw Error('Reprise impossible.')
   return {campaign:copy,view:point}
  }
