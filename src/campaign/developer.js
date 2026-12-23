@@ -3,7 +3,7 @@ import {sandbox,prepare} from './scenarios.js'
 
 const $=id=>document.getElementById(id)
 const scenes=[
- ['turn','Tour au choix'],['final','Dernière tuile à poser'],['flight','Survol de fin'],['result','Bilan de l’île'],
+ ['turn','Tour au choix'],['takeoff','Dernière vague · Île libre'],['final','Dernière tuile à poser'],['flight','Survol de fin'],['result','Bilan de l’île'],
  ['key','Découverte de la clé'],['shutter','Découverte du volet'],['seed','Découverte de la graine'],
  ['house','Maison à poser'],['garden','Maison déjà posée'],['nightWalk','Maison vagabonde · une nuit'],
  ['free','Île libre · Terres immergées']
@@ -26,7 +26,7 @@ export function developer(c,{launch,location,leave}){
  function refresh(){
   const id=+island.value,previous=scene.value
   scene.replaceChildren()
-  for(const [key,name] of scenes.slice(0,id===1?scenes.length:4))scene.add(new Option(name,key))
+  for(const [key,name] of scenes.slice(0,id===1?scenes.length:5))scene.add(new Option(name,key))
   if([...scene.options].some(o=>o.value===previous))scene.value=previous
   const test=sandbox()
   for(let n=1;n<id;n++)test.data.plays[n]=1

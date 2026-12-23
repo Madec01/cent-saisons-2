@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.9.7
+# Cent Saisons 2 · V4.9.8
 
 **Les trois îles de la campagne prennent forme au fil des poses.** Chaque nouvelle terre ouvre les hauts-fonds voisins. Touche un point pour voir le terrain en reflet dans l’eau. La côte s’étire et le sable se fond dans la nouvelle terre au passage de la vague. Les nouveaux fonds remontent sous la surface tandis que la vague poursuit sa course et s’atténue au large.
 
@@ -126,6 +126,7 @@ Dans **Faune**, suis la baleine, le groupe de dauphins ou le voilier. Glisse sur
 Ouvre **Développeur** sur la carte ou **☰ → Mode développeur** en partie. Choisis une île, une scène, une heure et une météo. **Lancer l’essai** crée une partie temporaire. Depuis le menu de l’île, tu peux aussi **Tester une copie de ma partie**.
 
 - Pour les trois îles, choisis le nombre de poses, la dernière tuile, le survol ou le bilan. Les raccourcis rejouent les poses en suivant les règles de la campagne.
+- **Dernière vague · Île libre** ouvre une partie à une pose de la fin sur chaque île. Essaie une pose au coucher du soleil, puis une autre de très près. Si le carnet propose une dernière construction, termine ton choix pour lancer le survol.
 - Sur Brindelune, **Maison à poser** ouvre une partie avec les trois objets et neuf poses restantes. **Maison déjà posée** permet de comparer les cinq jardins. **Maison vagabonde · une nuit** lance le trajet du soir au matin. Tu peux aussi retrouver chaque objet et choisir une fin du conte.
 - Pendant un essai, ouvre **DEV · Scénarios** au bilan ou le menu de l’île. **Garder cet instant** mémorise un repère de partie. **Revenir au repère** restaure le plateau, le Livre, la saison, l’heure et la météo, même après un autre essai.
 - **Quitter et retrouver ma campagne** ou un rechargement efface les essais et le repère. La campagne et les records restent sur l’appareil.
@@ -134,7 +135,9 @@ Ouvre **Développeur** sur la carte ou **☰ → Mode développeur** en partie. 
 
 L’arbre de MaDeC Games traverse les saisons en 7,5 secondes. Un voilier prend ensuite le relais pendant le chargement du paysage. La barre suit les étapes de préparation du moteur et de la carte. La traversée reste visible au moins 3,2 secondes en lecture normale. **Passer l’introduction** ou la préférence de réduction des animations supprime cette attente. **Entrer** ouvre directement la carte dès qu’elle est prête.
 
-La dernière pose enregistre ton île avant le survol. La caméra fait un tour complet en 23 secondes, du printemps à l’hiver. Les étapes dépendent des régions de ta partie. Après la nuit, les points et les étoiles apparaissent à l’aube. **Passer le survol** mène directement au bilan. Si les animations sont en pause ou si ton appareil demande de réduire les mouvements, le bilan s’ouvre directement.
+La dernière terre émerge à l’endroit où tu regardes. Si tu as encore une fusion ou la maison à choisir, le survol attend ta décision. Une vague de lumière parcourt les hauts-fonds, qui s’enfoncent sous la mer. Les commandes s’effacent et la caméra s’élève avec les hirondelles.
+
+Ton île est enregistrée avant le survol. La caméra fait un tour complet en 23 secondes, du printemps à l’hiver. Les étapes dépendent des régions de ta partie. Après la nuit, les points et les étoiles apparaissent à l’aube. **Passer le survol** mène directement au bilan. Si les animations sont en pause ou si ton appareil demande de réduire les mouvements, le bilan s’ouvre directement.
 
 Le bilan se pose sur la mer autour de l’île. Fais glisser ou pince le paysage pour le regarder de plus près. Touche un portrait pour retrouver le vœu exaucé chez son habitant. À Brindelune, touche un objet trouvé pendant cette partie pour retrouver son lieu et relire son histoire. Nila inclut ceux qu’elle a récupérés à la fin. Pour les anciennes sauvegardes, **Objets de l’île** montre les objets correspondant au paysage conservé.
 

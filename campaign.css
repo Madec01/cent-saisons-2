@@ -230,6 +230,16 @@ nav>*{padding:0}
 @media(prefers-reduced-motion:reduce){#prologue *,#prologue{animation:none!important;transition:none!important}}
 
 
+/* Le canevas s’étend sous les barres encore en place. Elles se dissipent
+   sans que la mise en page recalcule la position de l’île à chaque image. */
+body.departing main :is(header,nav,footer){position:relative;z-index:3;opacity:var(--hud,1)}
+body.departing main footer{background:var(--paper);opacity:var(--controls,1)}
+body.departing main section>*:not(canvas){transition:none;opacity:var(--controls,1)!important}
+body.departing main section>canvas{position:fixed;inset:0;width:100%;height:100dvh}
+body.departing #flight{animation:none;opacity:var(--titles,0)}
+body.departing #effects{opacity:var(--points,1)}
+body.airborne #flight{animation:none}
+body.departing #devEnd,body.flying #devEnd{visibility:hidden}
 /* Survol de l’île terminée. */
 body.flying main{display:block;position:fixed;inset:0;height:100dvh}
 body.flying main section{width:100%;height:100%;pointer-events:none}

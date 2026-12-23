@@ -4,6 +4,16 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis prévenir Martin quand le jeu installé sur son téléphone peut être mis à jour. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.9.8 · De la dernière vague à l’envol
+
+- La dernière tuile garde la position et le zoom choisis. Le paysage passe en plein écran sous les commandes. Une crête lumineuse parcourt la mer depuis la dernière pose. Les hauts-fonds se retirent progressivement, puis les derniers points et le haut de l’écran s’effacent.
+- Quatre hirondelles prennent leur envol. La caméra part du cadrage du joueur et la lumière rejoint celle du matin en 1,72 seconde. La musique *Le retour des hirondelles* et les 23 secondes du tour restent en place. La relecture conserve son entrée directe et les quatre changements de plan.
+- Si une fusion ou la maison reste possible, la dernière vague attend la validation du carnet. La pause et la réduction des animations donnent accès au bilan directement.
+- **Développeur → Dernière vague · Île libre** prépare les trois îles à une pose de la fin. Les anciens scénarios restent disponibles. Les repères et les essais utilisent une copie indépendante.
+- **Contrôles**. Les 20 suites Node couvrent notamment les trois cadrages en portrait et paysage, la reprise des repères et la synchronisation du survol. Sur Chromium tactile simulé à 360 × 740, la position projetée de la dernière tuile, le zoom et la lumière restent identiques entre l’aperçu à 17 h 30 et la première image du survol. Contrôle du dernier choix, de la musique, du retour au printemps, de l’interruption et de l’exploration. Vérification du passage depuis la V4.9.7, de l’ouverture automatique et du mode hors ligne. Cache de 145 fichiers, version `2264aeacbad97b82`.
+
+[Passage de la vague](vague-v498.png) · [Envol des hirondelles](envol-v498.png)
+
 ## V4.9.7 · Les trois îles prennent forme au fil des poses
 
 - **Campagne**. Chaque nouvelle partie et chaque île recommencée adoptent la forme libre. Les terres immergées dessinent les emplacements voisins. Toucher un point révèle le terrain avec un reflet coloré, un son de goutte et des arcs de bonus ou de malus. À la confirmation, la côte rejoint la nouvelle terre, l’écume se propage et les fonds voisins remontent.

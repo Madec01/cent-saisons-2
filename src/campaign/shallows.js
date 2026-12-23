@@ -12,6 +12,7 @@ export function shallows(){
  const bytes=new Uint8Array(width*width*4)
  const texture=new T.DataTexture(bytes,width,width)
  const uniforms={
+  farewell:{value:new T.Vector4(0,0,0,-1)},
   banks496:{value:texture},tide496:{value:new T.Vector2()},
   wakes496:{value:Array.from({length:maxWaves},()=>new T.Vector4())},
   shores496:{value:Array.from({length:maxWaves*6},()=>new T.Vector2())},
@@ -21,6 +22,7 @@ export function shallows(){
  function reset(){
   rising.clear();known.clear();dots.length=0;waves.length=0
   uniforms.waveCount496.value=0
+  uniforms.farewell.value.w=-1
  }
  function refresh(cells,clock,animate,land,origin){
   dots.length=0
@@ -93,6 +95,7 @@ export function shallows(){
 }
 
 export const wakeUniforms=/*glsl*/`
+ uniform vec4 farewell;
  uniform vec4 visions496[3];
  uniform int visionCount496;
  uniform sampler2D previousFoam;
@@ -105,6 +108,17 @@ export const wakeUniforms=/*glsl*/`
 // Le sable se voit par transparence sous les reflets. Le léger décalage
 // du fond suit la direction du regard et les rides à la surface de l’eau.
 export const shelfShader=/*glsl*/`
+ // Dernière pose. La crête part de la tuile et laisse la mer derrière elle.
+ float retreat=0.,lastFoam=0.;
+ if(farewell.w>=0.){
+  float t= farewell.w;
+  float radius=length(p.xz-farewell.xy)+.37*(drift.r-.5)+.15*wave;
+  float delta=radius-mix(-1.,farewell.z,t);
+  retreat=1.-smoothstep(-2.2,.0,delta);
+  float foamEdge=1.-smoothstep(.04,.51,abs(delta));
+  float trail=1.-smoothstep(.01,.18,abs(delta+.78));
+  lastFoam=(foamEdge+.38*trail)*smoothstep(.0,.13,t)*(1.-smoothstep(.75,1.,t));
+ }
  float focus=0.,ripple496=0.,shade496=0.;
  for(int i=0;i<3;i++){
   if(i>=visionCount496)break;
@@ -147,7 +161,8 @@ export const shelfShader=/*glsl*/`
   }
   // Le sable se rapproche du regard puis redescend si la case est libérée.
   // Une case encore profonde reste lisible dès le premier toucher.
-  cover=max(cover*tide496.x,focus);
+  cover=max(cover*tide496.x*(1.-retreat),focus);
+  sinking+=4.*retreat*(1.-retreat);
   if(cover>.04){
    float deep=min(1.,sinking);
    st+=focus*(.19*shoreDir+.036*(surf.rg-.5));
@@ -210,6 +225,9 @@ export const shelfNight=/*glsl*/`
    float lace=(white+.48*ripple+.23*wash)*(.41+.58*foamy+.22*caustic);
    water=mix(water,vec3(.86,1.,.96),clamp(wake*lace*(1.-.32*seaward),0.,.94)*(1.-.73*nightMix));
   }
+ }
+ if(lastFoam>0.){
+  water=mix(water,vec3(.86,1.,.92),lastFoam*(.12+.32*foamy+.16*caustic)*(1.-.45*nightMix));
  }
  if(visionCount496>0){
   water=mix(water,vec3(.64,1.,.92),min(.68,ripple496*(.38+.38*foamy)));
