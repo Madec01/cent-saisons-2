@@ -1,4 +1,4 @@
-import {shallows,shelfShader,shelfNight,raiseCoast,emergence} from './campaign/shallows.js'
+import {shallows,wakeUniforms,shelfShader,shelfNight,raiseCoast,emergence} from './campaign/shallows.js'
 import {seasonWave} from './campaign/season-wave.js'
 import {developer} from './campaign/developer.js'
 import {skyControls} from './campaign/sky.js'
@@ -3719,8 +3719,8 @@ const seaCode35=(shelf=false)=>`
  water=mix(water,mix(vec3(.76,.82,.86),vec3(.18,.24,.34),nightMix),veil29(p.xz,time));
  return mix(water,vec3(.92,.99,.90),foam*(1.-nightMix*.81))+(.064-.047*nightMix)*smoothstep(.88,1.,w);
  }`
-Object.assign(sea.material.uniforms,banks.uniforms,emergence,{mapUV})
-sea.material.fragmentShader=cloudCode+`uniform vec3 repair496;uniform vec2 coast496[6];uniform int sides496;uniform float reach496;uniform sampler2D banks496;uniform vec2 tide496;uniform sampler2D contactMap;uniform float time;uniform sampler2D lightField;uniform float dusk;uniform vec3 warmTint;varying vec3 p;
+Object.assign(sea.material.uniforms,banks.uniforms,{mapUV})
+sea.material.fragmentShader=cloudCode+wakeUniforms+`uniform sampler2D banks496;uniform vec2 tide496;uniform sampler2D contactMap;uniform float time;uniform sampler2D lightField;uniform float dusk;uniform vec3 warmTint;varying vec3 p;
  `+seaCode35(true)+`void main(){gl_FragColor=vec4(seaSurface35(p,time),1.);}`
 // Au premier plan, dégager la vue juste autour du perron en suivi rapproché.
 const houseSight={value:new T.Vector4()}
@@ -3987,7 +3987,7 @@ function gridMarks(name,shape,cells,color,opacity){
  grid.add(batch)
  return batch
 }
-function guides(){
+function guides(origin){
  clear(grid);targets=[];grid.visible=shown;
  if(campaign&&(onMap||campaign.game.ended&&!choosingHouse))return
  const guided=!!campaign?.target||choosingHouse,h=campaign?.run?.house
@@ -4019,18 +4019,16 @@ function guides(){
  }
  gridMarks('Cases futures',futureFill,later,0x166071,.06)
  gridMarks('Contours futurs',futureRim,later,0xe2ffff,.28)
- if(board.free)banks.refresh(ghost?[...free,ghost]:free,ghost,clock,!paused&&!reducedHouse.matches&&!!campaign.game.placements,tileList)
+ if(board.free&&!guided)banks.refresh(ghost?[...free,ghost]:free,ghost,clock,!paused&&!reducedHouse.matches,tileList,origin)
  if(!board.free||!showBanks){
   gridMarks('Contours jouables',availableRim,free,0xf6fff9,.64)
   gridMarks('Points de pose',availableDot,free,0xfffdf1,.82)
  }else{
   // Les nouveaux points suivent le sable. Leur surface tactile reste active.
-  const born=free.filter(banks.isNew),fixed=free.filter(t=>!banks.isNew(t))
-  for(const cells of [fixed,born]){
-   const shadow=gridMarks('Ombre des points de pose',dotShadow,cells,0x125257,.37)
-   const points=gridMarks('Points de pose',availableDot,cells,0xfffdf1,.82)
-   if(cells===born){banks.reveal(shadow,.37);banks.reveal(points,.82)}
-  }
+  banks.markers(free,cells=>[
+   gridMarks('Ombre des points de pose',dotShadow,cells,0x125257,.37),
+   gridMarks('Points de pose',availableDot,cells,0xfffdf1,.82)
+  ])
  }
 }
 // Le ruban suit la chaîne hydrologique du jeu. Sa coordonnée longitudinale
@@ -4277,7 +4275,7 @@ function draw(arrival=false){
  if(legend?.placed)bringHouse(legend,arrival===true)
  else wanderer=null
  if(campaign)$('rover').hidden=!wanderer
- poolActors34();moveLife(0);guides()
+ poolActors34();moveLife(0);guides(action?.tile)
  beginBanks36(prev36,action)
  if(last){beginPose(action,prev36);moveLife(0)}
  if(seasonSource)startSeason();else {tintCrop36();tintLeaves();thaw.value=season===3?0:1}
@@ -4830,7 +4828,10 @@ function beginPose(action,prior){
   a.piece=action.piece;delete action.piece
   scene.add(a.piece)
  }
- if(board.free&&!reducedHouse.matches)a.surge=raiseCoast(tile,tileList)
+ if(board.free&&!reducedHouse.matches){
+  a.surge=raiseCoast(tile,tileList)
+  if(a.surge)banks.launch(clock,tile,a.surge)
+ }
  planGrowth(a,prior)
  function item(kind,position,start,life,props={}){
   a.items.push({kind,...position,start,life,...props});a.duration=max(a.duration,start+life)
@@ -6480,6 +6481,7 @@ function sendCard(){
  }
 }
 function clearIsland(){
+ banks.reset()
  $('mailNotice').hidden=true
  unfollowHouse();wanderer=null;visitingHouse=false
  choosingHouse=false;document.body.classList.remove('choosingHouse')
@@ -6492,7 +6494,6 @@ function clearIsland(){
 function openIsland(id,options){
  if(!campaign.open(id,options))return
  clearIsland()
- banks.reset()
  $('hour').value=solar=campaign.run.hour??8
  stamp=performance.now()
  onMap=false;document.body.classList.remove('atlas')

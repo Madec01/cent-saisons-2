@@ -38,8 +38,13 @@ with sync_playwright() as pw:
   const b=drop.tile.bank,v=b.geo.attributes.position.array
   let count=0
   for(let i=b.start+1;i<b.end;i+=3)if(v[i]>sea.position.y)count++
-  return {count,edges:emergence.sides496.value,time:emergence.repair496.value.z.toFixed(3),
+  return {count,edges:drop.surge.adjacent.length,time:emergence.repair496.value.z.toFixed(3),
     hearth:fires.some(f=>f.hearth.visible),surge:!!drop.surge}
+ }
+ window.swell496=t=>{
+  clock=t
+  if(drop)tickPose();moveLife(0);paint()
+  return banks.uniforms.waveCount496.value
  }
  window.next496=(q,r)=>{
   finishPose();finishSeason()
@@ -59,7 +64,7 @@ with sync_playwright() as pw:
   state=p.evaluate('state496()')
   print(name,state['placed'],state['banks'],len(state['targets']),state['hud'],flush=True)
   p.evaluate('snapshot()')
-  p.screenshot(path='captures/'+name+'496b.png')
+  p.screenshot(path='captures/'+name+'496c.png')
   assert not errors,errors[:2]
   assert p.evaluate('original()')==saved
   return state
@@ -76,10 +81,15 @@ with sync_playwright() as pw:
  capture('sable')
  mid=p.evaluate('step496(.79)')
  capture('levee')
+ p.evaluate('step496(1.33)')
+ capture('ascension')
  end=p.evaluate('step496(1.72)')
  capture('prairie')
  assert early['surge'] and mid['edges']==1 and early['count']<mid['count']<end['count']
  assert not mid['hearth'] and end['hearth']
+ for t in [2.03,2.38,2.78,3.37]:
+  assert p.evaluate('swell496('+str(t)+')')==int(t<3.35)
+  capture('houle'+str(round(t*100)))
  landed=p.evaluate('stop496()')
  assert landed['time']==4
  p.tap('#again')

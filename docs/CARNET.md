@@ -4,6 +4,17 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis prévenir Martin quand le jeu installé sur son téléphone peut être mis à jour. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.9.6c · Des hauts-fonds stables et une vague qui se dissipe
+
+- Dans **Brindelune libre**, deux poses consécutives vers l’est suffisaient à faire disparaître les deux bancs de la pose précédente. Leur animation partageait encore le départ des suivants. Chaque fond et son point de pose conservent désormais leur progression, y compris si on sélectionne la prochaine tuile pendant la remontée. Les bancs déjà présents au chargement sont immédiatement visibles.
+- Les nouveaux bancs remontent en partant du bord proche de la nouvelle terre. Le décalage apparent du sable sous les reflets et sa teinte bleu-vert varient avec la profondeur. Les points blancs suivent la remontée, sans bloquer le toucher.
+- La vague franchit les nouveaux fonds et se dissipe au large sur un peu plus de trois secondes. Elle peut continuer après la fin de l’animation du terrain. Jusqu’à quatre vagues peuvent se croiser. La pause et le changement d’île les effacent. La campagne et les règles de pose sont inchangées.
+- Contrôles de deux poses dans la même direction, d’une pose avant la fin de la remontée, de la relecture et de la fin de vague. Les 17 suites Node passent. Dans Chromium tactile simulé, vérification des 27 poses, de la grille classique, de la mise à jour automatique depuis la V4.9.6b et de la reprise hors ligne. Le cache hors connexion contient 145 fichiers, version `d7c279bca148c6cc`.
+
+| Le sable remonte après la pose | La vague s’éloigne et perd de son intensité |
+| --- | --- |
+| ![Remontée des bancs proches de la prairie](remontee-v496c.png) | ![L’écume s’atténue au large](houle-v496c.png) |
+
 ## V4.9.6b · Le rivage se soulève
 
 - Dans **Brindelune libre**, les hauts-fonds se rejoignent sous les reflets. Le sable, les galets et les herbiers continuent d’une case à l’autre. La profondeur varie sur le pourtour du banc. Les points blancs restent les repères de pose et apparaissent progressivement avec le fond. Le réglage pour masquer les fonds reste disponible.
