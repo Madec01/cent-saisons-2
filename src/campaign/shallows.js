@@ -1,49 +1,101 @@
 import * as T from '../../vendor/three.module.min.js'
 
-// Un échantillon de profondeur par centre de case sur un réseau triangulaire,
-// sans ajouter de géométrie émergée ni de passe de rendu sur le téléphone.
+// Le rouge code la progression du relief. Zéro est la pleine mer, 255 un
+// banc stabilisé. Chaque case conserve son départ, même après une autre pose.
+const riseDelay=.61,riseTime=1.67
+const clamp=x=>Math.max(0,Math.min(1,x))
+const idOf=({q,r})=>(r+32)*64+q+32
+const maxWaves=4,waveLife=3.35
 export function shallows(){
- const size=64,bytes=new Uint8Array(size*size*4)
- const texture=new T.DataTexture(bytes,size,size)
- const uniforms={banks496:{value:texture},tide496:{value:new T.Vector2()}}
- const idOf=({q,r})=>(r+32)*size+q+32
- let born=new Set(),previous=new Set(),start=-100
- let dots=[]
- function reveal(batch,opacity){
-  if(batch)dots.push({batch,opacity})
+ const bytes=new Uint8Array(64*64*4)
+ const texture=new T.DataTexture(bytes,64,64)
+ const uniforms={
+  banks496:{value:texture},tide496:{value:new T.Vector2()},
+  wakes496:{value:Array.from({length:maxWaves},()=>new T.Vector4())},
+  shores496:{value:Array.from({length:maxWaves*6},()=>new T.Vector2())},
+  waveCount496:{value:0}
  }
- function reset(){previous.clear();born.clear();start=-100;dots=[]}
- function refresh(cells,selected,clock,animate,land){
-  const next=new Set()
-  dots=[]
-  if(!animate)born.clear()
+ const rising=new Map(),known=new Set(),waves=[],dots=[]
+ function reset(){
+  rising.clear();known.clear();dots.length=0;waves.length=0
+  uniforms.waveCount496.value=0
+ }
+ function refresh(cells,selected,clock,animate,land,origin){
+  dots.length=0
   bytes.fill(0)
-  for(const {q,r} of cells){
-   const id=idOf({q,r})
-   next.add(id)
-   if(!previous.has(id)&&animate){
-    if(start!==clock)born.clear()
-    born.add(id);start=clock
+  for(const cell of cells){
+   const id=idOf(cell),i=id*4
+   if(animate&&origin&&!known.has(id)){
+    const dx=cell.x-origin.x,dz=cell.z-origin.z,len=Math.hypot(dx,dz)||1
+    rising.set(id,{start:clock,x:Math.round(127*dx/len)+128,z:Math.round(127*dz/len)+128})
    }
-   bytes[id*4]=born.has(id)?128:255
-   bytes[id*4+1]=Number(selected?.q===q&&selected?.r===r)*255
+   known.add(id)
+   const rise=rising.get(id)
+   bytes[i]=rise?progress(rise,clock):255
+   bytes[i+1]=Number(selected?.q===cell.q&&selected?.r===cell.r)*255
+   bytes[i+2]=rise?.x??128;bytes[i+3]=rise?.z??128
   }
-  // Le banc se prolonge sous la côte et la tuile qui va émerger.
-  for(const t of land)bytes[4*idOf(t)]=255
-  previous=next
+  for(const t of land){
+   const id=idOf(t)
+   known.add(id);rising.delete(id)
+   bytes[4*id]=255
+  }
   texture.needsUpdate=true
  }
- function tick(clock,visible,paused){
-  const age=paused?2:clock-start
-  uniforms.tide496.value.set(Number(!!visible),age)
-  if(dots.length){
-   const u=Math.max(0,Math.min(1,(age-.73)/.54))
-   for(const {batch,opacity} of dots)batch.material.opacity=opacity*u*u*(3-2*u)
-   if(u===1)dots=[]
+ function progress(rise,clock){
+  return 1+Math.round(254*clamp((clock-rise.start-riseDelay)/riseTime))
+ }
+ function markers(cells,draw){
+  const groups=new Map()
+  for(const cell of cells){
+   const start=rising.get(idOf(cell))?.start
+   if(!groups.has(start))groups.set(start,[])
+   groups.get(start).push(cell)
+  }
+  for(const [start,group] of groups){
+   const meshes=draw(group)
+   if(start!==undefined)for(const batch of meshes)dots.push({batch,start,opacity:batch.material.opacity})
   }
  }
- return {uniforms,refresh,tick,reset,reveal,isNew:t=>born.has(idOf(t))}
+ // Les rides ont leur propre durée de vie, indépendante de la miniature,
+ // du compteur de points et du moment où commence la prochaine pose.
+ function launch(clock,tile,{adjacent,reach}){
+  if(waves.length===maxWaves)waves.shift()
+  waves.push({start:clock,x:tile.x,z:tile.z,reach,shore:adjacent.map(t=>[t.x,t.z])})
+ }
+ function tick(clock,visible,paused){
+  uniforms.tide496.value.x=Number(!!visible)
+  for(const [id,rise] of rising){
+   const level=paused?255:progress(rise,clock)
+   if(bytes[id*4]!==level){
+    bytes[id*4]=level
+    texture.needsUpdate=true
+   }
+   if(level===255)rising.delete(id)
+  }
+  for(let i=dots.length-1;i>=0;i--){
+   const {batch,start,opacity}=dots[i]
+   const u=paused?1:clamp((clock-start-1.03)/.73)
+   batch.material.opacity=opacity*u*u*(3-2*u)
+   if(u===1)dots.splice(i,1)
+  }
+  if(paused)waves.length=0
+  while(waves.length&&clock-waves[0].start>=waveLife)waves.shift()
+  uniforms.waveCount496.value=waves.length
+  for(let i=0;i<waves.length;i++){
+   const w=waves[i]
+   uniforms.wakes496.value[i].set(w.x,w.z,clock-w.start,w.reach)
+   for(let j=0;j<6;j++)uniforms.shores496.value[6*i+j].set(...(w.shore[j]||w.shore[0]))
+  }
+ }
+ return {uniforms,refresh,tick,reset,markers,launch}
 }
+
+export const wakeUniforms=/*glsl*/`
+ uniform vec4 wakes496[${maxWaves}];
+ uniform vec2 shores496[${maxWaves*6}];
+ uniform int waveCount496;
+`
 
 // Le sable se voit par transparence sous les reflets. Le léger décalage
 // du fond suit la direction du regard et les rides à la surface de l’eau.
@@ -56,18 +108,29 @@ export const shelfShader=/*glsl*/`
   vec2 base=floor(axial),f=fract(axial);
   vec2 third=vec2(step(1.,f.x+f.y));
   float cover=0.,focus=0.;
-  float growth=smoothstep(.68,1.58,tide496.y);
+  float sinking=0.;
   for(int j=0;j<3;j++){
    vec2 offset=j==0?vec2(1.,0.):(j==1?vec2(0.,1.):third);
-   vec2 state=texture2D(banks496,(base+offset+32.5)/64.).rg;
+   vec4 state=texture2D(banks496,(base+offset+32.5)/64.);
    vec2 v=f-offset;
-   float dist=length(vec2(3.46410162*v.x+1.73205081*v.y,3.*v.y));
+   vec2 local=vec2(3.46410162*v.x+1.73205081*v.y,3.*v.y);
+   float dist=length(local);
    float influence=1.-smoothstep(.72,2.99,dist);
-   float age=state.x>.75?1.:growth;
-   cover+=step(.1,state.x)*age*influence;
+   // La lèvre proche du rivage monte en premier. La réfraction se
+   // réduit à mesure que le sable se rapproche de la surface.
+   float rise=state.r;
+   if(rise>0.&&rise<1.){
+    vec2 dir=(state.ba*255.-128.)/127.;
+    float along=clamp(.5+.235*dot(local,dir),0.,1.);
+    rise=smoothstep(.32*along,.68+.32*along,(rise*255.-1.)/254.);
+    sinking+=influence*rise*(1.-rise)*4.;
+   }
+   cover+=rise*influence;
    focus+=state.g*(1.-smoothstep(.65,1.82,dist));
   }
   if(cover>.04){
+   float deep=min(1.,sinking);
+   st-=deep*(.41*shoreDir+.073*(surf.rg-.5));
    vec4 sand=texture2D(detail39,st*.179);
    vec4 stone=texture2D(detail39,st*.078+vec2(.31,.53));
    float depth496=cover+.39*(sand.r-.5)+.24*(stone.r-.5)+.085*(sand.g-.5);
@@ -88,35 +151,41 @@ export const shelfShader=/*glsl*/`
    floorColor=mix(floorColor,vec3(.26,.56,.52)+.13*sign(-rock.x-rock.y),pebble);
    floorColor+=.055*(sand.b-.5)+vec3(.085,.123,.09)*caustic;
    floorColor+=.048*sin(22.*height+wave*.54)*smoothstep(.4,.8,sand.r);
+   floorColor=mix(floorColor,vec3(.055,.48,.54),.48*deep);
    bankLight496=alpha;
    water=mix(water,floorColor,alpha*(1.-.55*dusk));
   }
  }`
 
 export const shelfNight=/*glsl*/`
- // La vague suit le même front que les sommets du terrain. La mousse
- // s’effiloche en deux rides au large, même si les repères sont masqués.
- if(repair496.z<1.9){
-  float u=repair496.z;
-  vec2 rel=p.xz-repair496.xy;
-  float edge=max(abs(rel.x),.8660254*abs(rel.y)+.5*abs(rel.x));
-  if(edge<3.45){
-   float dist=10.;
-   for(int j=0;j<6;j++){
-    if(j>=sides496)break;
-    dist=min(dist,length(p.xz-coast496[j]));
-   }
-   float t0=.41+.69*max(0.,dist-1.73205)/reach496;
-   float gap=(u-t0)*3.9+.37*(surf.g-.5)+.19*wave+.15*(drift.r-.5);
-   float ease=smoothstep(.22,.49,u)*(1.-smoothstep(1.13,1.88,u));
-   float wake=ease*(1.-smoothstep(2.04,3.38,edge));
-   float white=1.-smoothstep(.015,.205,abs(gap+.12));
-   float ripple=1.-smoothstep(0.,.093,abs(gap+.43));
-   float wash=1.-smoothstep(.09,.74,abs(gap));
-   foam*=1.-(1.-smoothstep(1.78,2.52,edge))*(1.-smoothstep(.72,1.19,u));
+ // L’écume suit le terrain puis la houle se propage en eau libre.
+ for(int i=0;i<${maxWaves};i++){
+  if(i>=waveCount496)break;
+  vec4 pulse=wakes496[i];
+  float u=pulse.z;
+  vec2 rel=p.xz-pulse.xy;
+  float radius=length(rel);
+  if(radius<10.){
+   float dist=20.;
+   for(int j=0;j<6;j++)dist=min(dist,length(p.xz-shores496[6*i+j]));
+   float away=max(0.,radius-1.85);
+   float seaward=smoothstep(.55,3.8,away);
+   // La vitesse initiale est celle du sol. Une fois au large, les
+   // crêtes s’espacent et les petites rides rattrapent la première.
+   float crossing=.41+.69*max(0.,dist-1.73205)/pulse.w;
+   float travel=crossing+away*(.30-.69/pulse.w)+.012*away*away;
+   float gap=(u-travel)*3.9+.37*(surf.g-.5)+.19*wave+.15*(drift.r-.5);
+   float ease=smoothstep(.22,.49,u)*(1.-smoothstep(1.16,${waveLife},u));
+   float wake=ease*(1.-smoothstep(2.15,9.95,radius));
+   // Le côté abrité de l’île ne reçoit pas de vague de retour.
+   wake*=mix(1.,smoothstep(-.8,1.35,dist-radius),seaward);
+   float white=1.-smoothstep(.015,.205+.12*seaward,abs(gap+.12));
+   float ripple=1.-smoothstep(0.,.093+.09*seaward,abs(gap-.48-.23*seaward));
+   float wash=1.-smoothstep(.09,.74+.29*seaward,abs(gap));
+   foam*=1.-(1.-smoothstep(1.78,2.52,radius))*(1.-smoothstep(.72,1.19,u));
    water=mix(water,vec3(.18,.85,.82),wake*wash*.56*(1.-.73*nightMix));
    float lace=(white+.48*ripple+.23*wash)*(.41+.58*foamy+.22*caustic);
-   water=mix(water,vec3(.86,1.,.96),clamp(wake*lace,0.,.94)*(1.-.73*nightMix));
+   water=mix(water,vec3(.86,1.,.96),clamp(wake*lace*(1.-.32*seaward),0.,.94)*(1.-.73*nightMix));
   }
  }
  if(tide496.x>.5&&nightMix>.0){
@@ -125,20 +194,12 @@ export const shelfNight=/*glsl*/`
 
 // Les côtés déjà habités restent soudés à leurs voisins. La distance au
 // rivage le plus proche pilote la hauteur du sol, l’écume et la végétation.
-export const emergence={
- repair496:{value:new T.Vector3(0,0,4)},
- coast496:{value:Array.from({length:6},()=>new T.Vector2())},
- sides496:{value:0},
- reach496:{value:1}
-}
+export const emergence={repair496:{value:new T.Vector3(0,0,4)}}
 export function raiseCoast(tile,tiles){
  const {x,z,bank}=tile
  const adjacent=tiles.filter(t=>t!==tile&&Math.hypot(t.x-x,t.z-z)<3.5)
  if(!adjacent.length)return
  const attr=bank.geo.attributes.position,xyz=attr.array
- const coast=emergence.coast496.value
- emergence.sides496.value=adjacent.length
- adjacent.forEach((v,i)=>coast[i].set(v.x,v.z))
  function distance(x,z){
   let d=Infinity
   for(const v of adjacent)d=Math.min(d,(x-v.x)**2+(z-v.z)**2)
@@ -146,7 +207,6 @@ export function raiseCoast(tile,tiles){
  }
  let reach=1.74
  for(const v of tile.rim)reach=Math.max(reach,distance(v[0],v[2]))
- emergence.reach496.value=reach
  const depth=new Float32Array(attr.count),delay=new Float32Array(attr.count)
  const source=new Float32Array(attr.count)
  const along=(x,z)=>Math.min(1,distance(x,z)/reach)
@@ -182,5 +242,5 @@ export function raiseCoast(tile,tiles){
   }
   attr.needsUpdate=true
  }
- return {along,restore,lift}
+ return {along,restore,lift,adjacent,reach}
 }
