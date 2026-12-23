@@ -4,6 +4,16 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis prévenir Martin quand le jeu installé sur son téléphone peut être mis à jour. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.9.6f · Les rives du lac
+
+- Dans **Brindelune libre**, deux galets aplatis donnaient six côtés à l’aperçu de la tuile Eau. Une surface unique dessine maintenant de petites anses. Sa couleur passe du bleu au turquoise et les bords se fondent progressivement dans le sable.
+- Le Marais utilisait les mêmes galets. Il reçoit des rives souples et une teinte plus verte sous les roseaux. La forme du terrain après la pose et les miniatures en bois de la campagne restent inchangées.
+- Contrôles dans Chromium tactile simulé à 360 × 740 sur les aperçus Eau, Marais et Prairie ainsi que sur l’annulation. Les 18 suites Node passent, dont un contrôle du contour et de la transparence des berges. Mise à jour depuis la V4.9.6e et démarrage hors connexion vérifiés. Cache de 145 fichiers, version `371061e7a99ca248`.
+
+| Eau | Marais |
+| --- | --- |
+| ![Lac et roseaux](eau-v496f.png) | ![Eau verte du marais](marais-v496f.png) |
+
 ## V4.9.6e · Les reflets des hauts-fonds
 
 - Dans **Brindelune libre**, toucher un point blanc fait frémir l’eau. Le sable s’éclaircit, une petite goutte se fait entendre et les silhouettes du terrain apparaissent dans les reflets. Une ombre sous les fleurs les détache du sable. Les arcs vert menthe et corail indiquent les côtés qui rapportent ou coûtent des points. La campagne classique garde la miniature en bois.
