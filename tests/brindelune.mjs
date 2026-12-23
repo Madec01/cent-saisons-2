@@ -52,7 +52,8 @@ for(const [i,[q,r]] of moves.entries()){
   const restored=new Campaign({getItem:()=>JSON.stringify(old)})
   assert.ok(restored.open(1))
   assert.equal(restored.data.book.items.length,3)
-  assert.equal(restored.waitingItems.length,3)
+  assert.deepEqual(restored.waitingItems,[])
+  assert.ok(!restored.collect('seed'))
   for(const picked of [['unknown'],['key','key'],null]){
    old.runs[1].picked=picked
    assert.ok(new Campaign({getItem:()=>JSON.stringify(old)}).blocked)
@@ -82,7 +83,11 @@ for(const [end,route] of Object.entries(paths)){
  assert.equal(c.tale.count,1)
  assert.equal(c.tale.items.length,0)
  assert.equal(c.data.book.items.length,3)
- for(const [q,r] of route)assert.ok(c.place(q,r))
+ for(const [q,r] of route){
+  assert.ok(c.place(q,r))
+  assert.deepEqual(c.waitingItems,[])
+ }
+ for(const o of objects)assert.ok(!c.collect(o.id))
  if(c.pending)assert.ok(c.finish())
  assert.equal(c.tale.ending.id,end)
  assert.equal(c.tale.items.length,3)
@@ -106,6 +111,31 @@ assert.ok(copy.open(2))
 assert.equal(copy.tale,null)
 assert.ok(copy.place(0,1))
 assert.deepEqual(copy.data.book,c.data.book)
+// Recommencer au milieu d’une partie conserve seulement les objets ramassés.
+let save
+const local={getItem:()=>save,setItem:(k,v)=>save=v}
+let run=new Campaign(local)
+run.open(1)
+for(const [q,r] of moves.slice(0,12))assert.ok(run.place(q,r))
+assert.ok(run.collect('shutter'))
+assert.ok(run.open(1,{restart:true}))
+for(const [q,r] of moves.slice(0,18))assert.ok(run.place(q,r))
+assert.ok(!run.collect('shutter'))
+assert.deepEqual(run.waitingItems.map(o=>o.id),['key','seed'])
+const exported=run.export()
+run=new Campaign(local)
+assert.ok(run.open(1))
+assert.deepEqual(run.waitingItems.map(o=>o.id),['key','seed'])
+run.import(exported)
+assert.ok(run.open(1))
+assert.ok(!run.collect('shutter'))
+assert.ok(run.collect('key'))
+assert.ok(run.collect('seed'))
+assert.deepEqual(run.waitingItems,[])
+run.resetCampaign()
+run.open(1)
+for(const [q,r] of moves.slice(0,4))assert.ok(run.place(q,r))
+assert.ok(run.collect('key'))
 // La montagne touche une flaque isolée. La paire en aval ne doit pas suffire.
 const board=new Board([])
 for(const [q,r,family] of [[0,0,'rock'],[0,1,'water'],[0,3,'water'],[0,4,'water'],[4,0,'forest'],[6,0,'orchard'],[0,7,'hamlet'],[0,9,'hamlet']]){
@@ -113,12 +143,19 @@ for(const [q,r,family] of [[0,0,'rock'],[0,1,'water'],[0,3,'water'],[0,4,'water'
 }
 const found=()=>tale({placements:18,board},false).items.map(o=>o.id)
 assert.deepEqual(found(),[])
+// Un bonus de niveau sur une flaque ne remplace jamais une seconde tuile.
+board.get(0,1).level=2
+assert.deepEqual(found(),[])
+delete board.get(0,1).level
 board.place(0,2,{family:'water'})
 assert.deepEqual(found(),['seed'])
 board.place(5,0,{family:'forest'})
 assert.deepEqual(found(),['shutter','seed'])
 board.place(0,8,{family:'hamlet'})
 assert.deepEqual(found(),['key','shutter','seed'])
+for(const [n,ids] of [[3,[]],[4,['key']],[11,['key']],[12,['key','shutter']],[17,['key','shutter']]]){
+ assert.deepEqual(tale({board,placements:n},false).items.map(o=>o.id),ids)
+}
 assert.equal(landscape(board).sites[0],board.get(0,8))
 board.place(0,6,{family:'hamlet'})
 assert.equal(landscape(board).sites[0],board.get(0,8))
