@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.9.2
+# Cent Saisons 2 · V4.9.3
 
 **Livre I · Chapitre 1 — Prise en main**
 
@@ -20,7 +20,7 @@ Ce premier chapitre reprend les trois premières îles de la campagne originale 
 4. **Vue libre** masque les cases. **Vie** et **Faune** rapprochent la caméra des habitants et des animaux. Fais glisser l’île pour reprendre la main. À deux doigts, pince pour zoomer et tourne pour pivoter. Ouvre **☰ → Recentrer** pour retrouver la vue générale.
 5. Le bilan conserve ton record et le dernier paysage terminé. **Revoir mon île** réouvre ce souvenir, même si tu as entamé une nouvelle tentative.
 
-La file laisse une case vide sur Brindelune et deux sur chacune des autres îles. Tu choisis leur emplacement au fil des poses.
+Sur Brindelune, deux cases sont occupées au départ. Tu as 27 poses et une case pour la maison légendaire. Sur les deux autres îles, deux cases restent libres.
 
 La flèche en haut à gauche revient à la sélection des îles. Utilise **☰ → Aide et objectif** pour relire les règles et **☰ → Recommencer l’île** pour repartir de la première tuile. Après confirmation, seule la tentative de cette île est remplacée. Les records, les souvenirs et les découvertes restent disponibles. Les réglages de son, lumière et météo restent disponibles. Les saisons suivent les poses. Le bouton **Animer** lance les mouvements si le navigateur a demandé de les réduire.
 
@@ -61,13 +61,17 @@ Une fin et les trois objets suffisent pour lire l’épilogue. **Conte complet**
 
 ## La maison aux volets bleus
 
-Quand le Livre réunit les trois objets et une fin de Brindelune, le bilan propose **Tuile légendaire**. Si tu as déjà terminé l’île, touche **Revoir mon île** sur la carte, puis **Bilan**. Les objets peuvent venir de plusieurs parties.
+Dès que la clé, le volet et la graine sont dans le Livre, **Poser la maison** apparaît en partie sur Brindelune. Tu peux réunir les objets sur plusieurs parties. Si le guide est actif, termine ses sept poses ou touche **Passer le guide**.
 
-La maison flotte au-dessus de la dernière case. **Plus tard** la laisse libre. **Poser la maison** l’installe dans ce souvenir. Le jardin et la petite histoire dépendent des voisins. Essaie **Voir la maison** puis le bouton de saison pour découvrir son toit sous la neige.
+1. Touche **Poser la maison** puis une case dorée pour voir la maison et le nom de son jardin.
+2. Essaie **Autre case** ou confirme avec **Poser ici**. Cette adresse est définitive pour cette partie.
+3. Touche **Continuer**. Ta prochaine tuile t’attend. Tu gardes tes 27 poses, tes points et tes vœux.
 
-<img src="docs/maison-v49.png" width="216" alt="La maison au printemps, entre deux arbres"> <img src="docs/maison-nuit-v49.png" width="216" alt="Les volets éclairés et le jardin étoilé à la nuit tombée">
+<img src="docs/maison-v493.png" width="216" alt="La maison au printemps, entre deux arbres"> <img src="docs/maison-nuit-v493.png" width="216" alt="Les fenêtres éclairées et le jardin étoilé à la nuit tombée">
 
-La pose laisse intacts le score, les vœux et le dénouement. La sauvegarde exportée inclut la maison. Si tu termines une nouvelle partie de Brindelune, elle remplace le souvenir et tu peux choisir une nouvelle adresse.
+Le jardin évolue au fil des poses voisines. Après la dernière tuile, tu peux encore poser la maison avant de toucher **Terminer l’île**. Si tu laisses passer cette occasion, les trois objets restent dans le Livre pour une autre partie. La maison n’intervient pas dans le choix du dénouement.
+
+Le bilan permet de **Voir la maison** et de la retrouver au fil des saisons. Les maisons déjà installées gardent leur adresse. La sauvegarde exportée inclut aussi celle d’une partie en cours.
 
 ## Vœux des habitants
 
@@ -102,7 +106,7 @@ Dans **Faune**, suis la baleine, le groupe de dauphins ou le voilier. Glisse sur
 Ouvre **Développeur** sur la carte ou **☰ → Mode développeur** en partie. Choisis une île, une scène, une heure et une météo. **Lancer l’essai** crée une partie temporaire. Depuis le menu de l’île, tu peux aussi **Tester une copie de ma partie**.
 
 - Pour les trois îles, choisis le nombre de poses, la dernière tuile, le survol ou le bilan. Les raccourcis rejouent les poses en suivant les règles de la campagne.
-- Sur Brindelune, tu peux aussi retrouver chaque objet, choisir une fin du conte et visiter la maison avant ou après sa pose dans chacun des cinq jardins.
+- Sur Brindelune, **Maison à poser** ouvre une partie avec les trois objets et neuf poses restantes. **Maison déjà posée** permet de comparer les cinq jardins. Tu peux aussi retrouver chaque objet et choisir une fin du conte.
 - Pendant un essai, ouvre **DEV · Scénarios** au bilan ou le menu de l’île. **Garder cet instant** mémorise un repère de partie. **Revenir au repère** restaure le plateau, le Livre, la saison, l’heure et la météo, même après un autre essai.
 - **Quitter et retrouver ma campagne** ou un rechargement efface les essais et le repère. La campagne et les records restent sur l’appareil.
 

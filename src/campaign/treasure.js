@@ -13,7 +13,7 @@ export function treasure(entry,origin,total,sound){
  panel.dataset.object=entry.id
  $('rewardCount').textContent='Objet découvert  ·  '+total+' / 3'
  $('treasureTitle').textContent=entry.name
- $('treasureText').textContent=entry.text.join(' ')
+ $('treasureText').textContent=entry.text.join(' ')+(total===3?' Les trois objets sont réunis ! Tu peux poser la maison sur Brindelune, sans dépenser de tour.':'')
  stage.replaceChildren(canvas)
  for(let i=0;i<14;i++){
   const spark=document.createElement('i')

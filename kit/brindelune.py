@@ -91,57 +91,124 @@ box(0,0,.41,.068,.07,.45,'285e52')
 star(0,-.463,-.075,.288,cream)
 for x,z in [(-.22,.16),(.23,.2),(0,-.44)]:gem(x,-.37,z,.046,.039,.046,cream)
 finish('seed',3)
-# La petite maison du frontispice.
-box(0,0,-.08,1.27,.95,1.03,'ffd699',b=.03)
-box(0,0,.275,.84,.91,.84,'ffe8b8',pi/4)
-for s in [-1,1]:
- box(s*.4,0,.605,1.14,1.22,.15,'bb5139',s*pi/4)
- box(s*.4,-.608,.587,1.2,.09,.10,wood,s*pi/4)
+# La maison prend la forme de la graine. Les bords de toit remontent
+# au-dessus de la porte et la pointe se penche vers le levant.
+def surface(name,points,faces,color):
+ m=bpy.data.meshes.new(name)
+ m.from_pydata(points,[],faces)
+ o=bpy.data.objects.new(name,m)
+ bpy.context.collection.objects.link(o)
+ bpy.context.view_layer.objects.active=o
+ piece(color)
+def beam(a,b,w,c):
+ a,b=Vector(a),Vector(b)
+ bpy.ops.mesh.primitive_cylinder_add(vertices=8,radius=w,depth=(b-a).length,location=(a+b)/2)
+ bpy.context.object.rotation_euler=(b-a).to_track_quat('Z','Y').to_euler()
+ piece(c)
+def shell(name,rows,c):
+ n=len(rows[0])
+ faces=[(i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j) for i in range(len(rows)-1) for j in range(n)]
+ faces.extend([tuple(reversed(range(n))),tuple(range((len(rows)-1)*n,len(rows)*n))])
+ surface(name,sum(rows,[]),faces,c)
+def loop(x,y,z,r,depth=1,n=20):
+ return [(x+sin(2*pi*i/n)*r,y-cos(2*pi*i/n)*r*depth,z) for i in range(n)]
+def turn(a):
+ o=bpy.context.object
+ x,y,z=o.location
+ o.location=(x*cos(a)-y*sin(a),x*sin(a)+y*cos(a),z)
+ o.rotation_euler.rotate_axis('Z',a)
+def arch(x,y,z,w,h,depth,c):
+ r=w/2
+ face=[(x-r,z),(x+r,z)]+[(x+r*cos(i*pi/12),z+h-r+r*sin(i*pi/12)) for i in range(13)]
+ n=len(face)
+ surface("Porte",[(u,v,t) for v in [y-depth/2,y+depth/2] for u,t in face],
+  [tuple(range(n)),tuple(reversed(range(n,2*n)))]+[(i,i+n,(i+1)%n+n,(i+1)%n) for i in range(n)],c)
+shell('Enduit', [loop(0,0,z,r,.95) for z,r in [(-.59,.61),(-.49,.72),(-.16,.81),(.31,.76),(.50,.66)]],'ffe6b4')
+for z,r in [(-.56,.69),(-.45,.748),(.36,.761)]:
+ shell('Ceinture',[loop(0,0,z-.032,r,.95),loop(0,0,z+.032,r,.95)],'83402d')
+for i in [-2,-1,1,2]:
+ a=i*.56 if abs(i)==1 else i*.73
+ beam((sin(a)*.69,-cos(a)*.66,-.49),(sin(a)*.81,-cos(a)*.77,-.08),.038,wood)
+ beam((sin(a)*.81,-cos(a)*.77,-.08),(sin(a)*.75,-cos(a)*.72,.29),.038,wood)
+# Les quatre pattes en racines et les bottines recourbées.
+for side in [-1,1]:
  for t in [-1,1]:
-  box(s*.466,t*.3,-.745,.13,.14,.45,wood,-s*t*.24)
-  box(s*.462,t*.31-.05,-.96,.204,.31,.12,wood)
- box(s*.422,-.52,-.054,.256,.1,.56,blue,s*.085)
- for z in [-.24,.13]:box(s*.422,-.58,z,.225,.03,.046,ink)
- box(s*.641,0,-.08,.046,.42,.45,wood)
- box(s*.665,0,-.08,.04,.31,.34,gold)
-box(0,-.51,-.08,.55,.07,.63,wood)
-box(0,-.55,-.08,.455,.047,.535,gold)
-box(0,-.585,-.08,.042,.04,.544,wood)
-box(0,-.588,-.08,.46,.045,.042,wood)
-box(0,-.59,-.399,.67,.22,.081,wood)
-box(-.48,.21,.76,.207,.19,.68,wood)
-box(-.48,.21,1.08,.263,.26,.11,'cd7344')
-star(0,-.514,.516,.164,honey)
-finish('house',6)
-# Habillage de la tuile. Le livre conserve la silhouette légère du frontispice.
+  x,y=side*.45,t*.37
+  leg=[(x,y,-.52),(x*1.17,y*1.12,-.694),(x*1.07,y*1.35,-.84),(x*1.25,y*1.38-.12,-.95)]
+  for i in range(3):beam(leg[i],leg[i+1],.091-i*.01,'86452b')
+  gem(*leg[1],.114,.105,.105,'9b512e')
+  gem(*leg[2],.109,.115,.067,'b77a3b')
+  gem(*leg[3],.15,.22,.088,wood)
+  gem(x*1.27,y*1.38-.266,-.899,.115,.112,.088,wood)
+# Porte cintrée, planches bleues et heurtoir de laiton.
+arch(0,-.741,-.552,.557,.881,.166,wood)
+arch(0,-.836,-.536,.46,.79,.073,'164771')
+for i in range(-2,3):
+ box(i*.086,-.878,-.213,.081,.013,.59-.047*abs(i),['3486b6','286d9b'][i%2],b=0)
+ring(0,-.897,.038,.115,.024,'f0b251')
+gem(0,-.91,.039,.096,.014,.096,'ffcf64')
+gem(.132,-.921,-.321,.041,.039,.042,gold)
+for side in [-1,1]:
+ beam((side*.223,-.721,-.565),(side*.223,-1.167,-.981),.049,wood)
+for i in range(3):
+ box(0,-.846-.138*i,-.609-.154*i,.594+.08*i,.212,.077,'ab653b',b=.03)
+for side in [-1,1]:
+ a=side*.93
+ for r,depth,c in [(.238,.75,wood),(.191,.786,gold)]:
+  gem(0,-depth,-.082,r,.06,r,c);turn(a)
+ ring(0,-.825,-.082,.204,.027,'a65d2e');turn(a)
+ for u,v in [(.026,.38),(.38,.026)]:
+  box(0,-.866,-.082,u,.032,v,wood,b=0);turn(a)
+ for sign in [-1,1]:
+  for j in range(3):
+   box(sign*(.26+j*.046),-.78,-.083,.044,.064,.439-.016*j,['318aca','489fda','2276b6'][j],b=.006);turn(a)
+  for z in [-.22,.058]:
+   box(sign*.301,-.82,z,.142,.017,.024,ink,b=0);turn(a)
+ box(0,-.805,-.342,.487,.187,.106,'bc5634');turn(a)
+ for j in range(8):
+  x=(j-3.5)*.064
+  gem(x,-.865,-.266,.072,.062,.059,'478440');turn(a)
+  gem(x,-.906,-.224+.032*sin(4*j),.043,.044,.044,['fff3a0','ef7793','fff5cf'][j%3]);turn(a)
+# Profil évasé, tuiles en écailles, flèche inclinée et lucarne.
+profile=[(1.075,.193,0),(.897,.374,.006),(.68,.535,.026),(.49,.715,.062),(.347,.918,.132),(.206,1.098,.214),(.104,1.269,.302),(.045,1.36,.388)]
+def roof(i,a,d=0):
+ r,z,x=profile[i]
+ return (x+(r+d)*sin(a),-(r+d)*cos(a)*.94,z+.109+(.127*cos(a*3)+.043*sin(5*a))*(r/1.075)**3)
+shell('Corniche', [[(x,y,z-.067) for x,y,z in [roof(0,j*pi/16) for j in range(32)]],
+ [roof(0,j*pi/16) for j in range(32)]],wood)
+shell('Toiture',[[roof(i,j*pi/16) for j in range(32)] for i in range(len(profile))],'98392b')
+clays=['cc5438','c94732','e27642','ae3932','d46037','de6432']
+for i,n in enumerate([26,23,20,16,13,10,8]):
+ for j in range(n):
+  a=2*pi*(j+i*.49)/n
+  lo=[roof(i,a+u*pi/n,.022 if u else .066) for u in [-1,0,1]]
+  hi=[roof(i+1,a+u*pi/n,.01) for u in [-1,0,1]]
+  surface('Écaille',lo+hi+[(x,y,z-.043) for x,y,z in lo],[(0,1,4,3),(1,2,5,4),(0,6,7,1),(1,7,8,2)],clays[(i*3+j*5+j//4)%6])
+beam((.385,0,1.37),(.42,0,1.68),.028,honey)
+star(.42,-.01,1.692,.171,gold)
+gem(.409,0,1.49,.08,.08,.077,'ffc05e')
+# Lucarne ronde au-dessus de la porte, deux sourcils en cuivre.
+gem(0,-.696,.657,.241,.232,.251,'87432a')
+gem(0,-.921,.678,.174,.039,.174,'254574')
+ring(0,-.95,.678,.178,.028,'ffce72')
+star(0,-.977,.678,.133,cream)
 for s in [-1,1]:
- for j in range(5):
-  x=.115+.16*j
-  for k in range(6):
-   y=(k-2.5)*.198
-   box(s*x,y,1.135-x,.257,.197,.044,['bb5533','c76038','d2703d','ac4535'][(j*7+k*3+s)%4],s*pi/4,.01)
- box(s*.58,0,-.55,.105,1.03,.095,wood)
- for z in [-.48,.37]:box(s*.633,0,z,.05,.96,.045,'b5693f')
- for t in [-1,1]:box(s*.59,t*.47,-.065,.08,.08,.96,'935037')
- for z in [-.16,.045]:box(s*.422,-.579,z,.205,.023,.025,'6ab7e1',s*.085)
- box(s*.699,0,-.08,.031,.335,.04,wood)
- box(s*.699,0,-.08,.031,.04,.371,wood)
- box(s*.688,0,-.33,.16,.51,.099,'bb5139')
- for j in range(7):
-  y=(j-3)*.07
-  gem(s*.71,y,-.254,.088,.07,.07,'48864e')
-  gem(s*.75,y,-.19+.03*sin(j*4),.049,.045,.045,['fff0ad','ef7075','eee2f2'][j%3])
-for k in range(8):box(0,k*.155-.54,1.088,.143,.161,.14,'b74c35',pi/4,.018)
-box(0,0,-.588,1.32,1,.082,wood)
-box(0,.485,-.114,.43,.045,.845,'794338')
-box(0,.519,-.121,.35,.035,.767,blue)
-gem(.089,.557,-.174,.038,.03,.037,gold)
-# Petite boîte aux lettres sur le flanc droit.
-box(.86,.03,-.698,.049,.05,.648,wood)
-box(.86,.03,-.445,.282,.31,.215,'c65538')
-box(.86,.03,-.32,.314,.345,.051,'863c32')
-box(.86,-.133,-.411,.195,.018,.035,ink)
-box(.86,-.145,-.399,.143,.012,.07,cream,.08)
-finish('trim',9)
+ beam((0,-.941,.932),(s*.261,-.897,.71),.05,'9e3828')
+# Cheminée inclinée, couronne en briques.
+shell('Cheminée',[loop(x,.13,z,r,1,9) for x,z,r in [(-.43,.46,.154),(-.65,.91,.128),(-.63,1.213,.15)]],'a55037')
+for z in [1.01,1.205]:
+ shell('Briques',[loop(-.63,.13,z-.042,.177,1,9),loop(-.63,.13,z+.043,.17,1,9)],'d08451')
+gem(-.63,.13,1.245,.121,.121,.016,'482834')
+finish('house',6)
+# Vitrages pour les lumières nocturnes et manteau de neige détachables.
+for a in [-.93,.93]:
+ gem(0,-.815,-.082,.189,.04,.189,gold);turn(a)
+gem(0,-.916,.039,.095,.01,.095,gold)
+finish('panes',9)
+shell('Neige',[[(x,y,z+.065) for x,y,z in [roof(i,j*pi/16,.054) for j in range(32)]] for i in range(len(profile))],'fffaff')
+for j in range(22):
+ x,y,z=roof(0,j*pi/11)
+ gem(x,y,z+.046,.146,.125,.048+.036*sin(j*2.7),'fffaff')
+finish('snowcap',12)
 bpy.ops.wm.save_as_mainfile(filepath=str(root/'kit/Brindelune.blend'),compress=True)
 (root/'src/campaign/relics.js').write_text('// Généré dans Blender par kit/brindelune.py. Coordonnées en millièmes.\nexport const relics='+json.dumps(out,separators=(',',':'))+'\n')

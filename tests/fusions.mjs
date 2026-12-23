@@ -51,6 +51,9 @@ for(const [q,r] of moves){
 assert.deepEqual(c.run.moves,moves)
 assert.equal(c.game.score,136+15)
 assert.equal(c.game.result.tally.fusions,15)
+// Même sans fusion restante, la maison peut être posée avant le survol.
+assert(c.pending&&c.canBuildHouse)
+assert(c.finish())
 assert.equal(c.data.plays[1],2)
 assert.equal(c.pending,false)
 const collection=['observatory','castle','cider']

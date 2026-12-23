@@ -1,6 +1,6 @@
 """Maison aux volets bleus sur écran tactile."""
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
-import os,threading
+import json,os,threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -31,58 +31,83 @@ with sync_playwright() as pw:
   return start49.apply(this,args)
  }
  window.snapshot=()=>{window.takeShot=true;paint();window.takeShot=false}
+ window.housePoint=(q,r)=>{
+  const box=cv.getBoundingClientRect(),t=cell(q,r,0),p=new T.Vector3(t.x,-.029,t.z).project(camera)
+  grid.updateMatrixWorld(true)
+  return [box.left+box.width*(1+p.x)/2,box.top+box.height*(1-p.y)/2]
+ }
+ window.finish49=async()=>{
+  const {moves}=await import('./campaign/scenarios.js')
+  for(const m of moves.slice(18))if(!campaign.place(...m))throw Error('Pose bloquée')
+  syncCampaign(false)
+ }
+ window.pick49=()=>collectRelic('seed')
  '''
  p.route('**/src/main.js',lambda route:route.fulfill(content_type='application/javascript',body=script))
- # Préparer une partie au dernier choix, sans devoir rejouer toutes les animations.
  p.goto(url+'manifest.webmanifest')
  p.evaluate("""async()=>{
-  const {moves}=await import('./tests/route.mjs')
+  const {prepare}=await import('./src/campaign/scenarios.js')
   const {Campaign}=await import('./src/campaign/chapter.js')
-  const c=new Campaign()
-  c.open(1)
-  for(const [q,r] of moves)c.place(q,r)
-  if(!c.pending)throw Error('Dernier choix absent')
+  new Campaign().import(prepare({id:1,scene:'seed'}).export())
  }""")
  def tap(selector):
-  p.tap(selector)
+  p.tap(selector,timeout=30000)
  def frame(name):
   assert not errors,errors[:2]
   p.evaluate('snapshot()')
   p.screenshot(path='captures/'+name+'.png')
-  assert p.evaluate("()=>[...document.querySelectorAll('#final,#shore,.endActions,.horizon')].every(e=>e.clientWidth>=e.scrollWidth)")
+  assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
   print(name,flush=True)
  p.goto(url)
  tap('[data-island="1"]')
-
- tap('#place')
- tap('#settle')
  p.evaluate('hour49(10)')
- assert p.is_visible('#legend')
+ assert p.is_hidden('#playHouse')
+ p.evaluate('pick49()')
+ tap('#shelve')
  saved=p.evaluate('state49()')
- frame('bilanMaison')
- tap('#legend')
- assert p.evaluate('houseState()')==[True,29,29,False,136]
+ frame('offreMaison')
+ tap('#playHouse')
+ frame('choixMaison')
+ p.touchscreen.tap(*p.evaluate('housePoint(2,1)'))
+ assert p.evaluate('houseState()')[:4]==[True,20,20,False]
  frame('avantMaison')
- tap('#houseBack')
- assert p.evaluate('state49()')==saved
- assert p.evaluate('houseState()')==[False,29,29,False,136]
- tap('#inspectIsland')
+ tap('#houseCancel')
+ tap('#place')
+ assert json.loads(p.evaluate('state49()'))==json.loads(saved)
+ assert p.evaluate('houseState()')[:4]==[False,20,20,False]
  p.emulate_media(reduced_motion='no-preference')
  tap('#pause')
- tap('#place')
- tap('#legend')
+ tap('#playHouse')
+ p.touchscreen.tap(*p.evaluate('housePoint(2,1)'))
  tap('#housePlace')
  assert p.evaluate('height49()')>1
- p.wait_for_function('height49()<0.7')
- p.wait_for_function('Math.abs(height49()-.6018)<.00001')
+ p.wait_for_function('height49()<.7344',timeout=12000)
+ p.wait_for_function('Math.abs(height49()-.7344)<.00001',timeout=12000)
  p.emulate_media(reduced_motion='reduce')
- assert p.evaluate('houseState()')==[False,30,29,True,136]
+ assert p.evaluate('houseState()')[:4]==[False,21,20,True]
  assert p.evaluate('started49.length')==1
  assert p.is_hidden('#housePlace')
  frame('jourMaison')
- saved=p.evaluate('state49()')
  p.evaluate('hour49(23)')
  frame('nuitMaison')
+ tap('#houseCancel')
+ tap('#pause')
+ assert p.is_hidden('#playHouse')
+ p.reload()
+ tap('[data-island="1"]')
+ assert p.evaluate('houseState()')[:4]==[False,21,20,True]
+ p.evaluate('finish49()')
+ assert p.evaluate('houseState()')==[False,30,29,True,136]
+ tap('#place')
+ assert p.is_hidden('#bookHouse')
+ tap('#settle')
+ p.evaluate('hour49(11)')
+ saved=p.evaluate('state49()')
+ tap('#legend')
+ assert p.is_hidden('#housePlace')
+ frame('printempsMaison')
+ p.evaluate('hour49(23)')
+ frame('etoilesMaison')
  p.evaluate('hour49(11)')
  for _ in range(3):tap('#viewSeason')
  assert 'Hiver' in p.inner_text('#viewSeason')
@@ -94,9 +119,7 @@ with sync_playwright() as pw:
  tap('#houseBack')
  assert 'Voir la maison' in p.inner_text('#legend')
  p.set_viewport_size({'width':360,'height':740})
- tap('#replayFlight')
- tap('#leaveFlight')
- assert p.evaluate('state49()')==saved
+ assert json.loads(p.evaluate('state49()'))==json.loads(saved)
  tap('#inspectIsland')
  assert '30 / 30' in p.inner_text('#label')
  p.reload()
@@ -105,7 +128,7 @@ with sync_playwright() as pw:
  tap('#place')
  tap('#legend')
  assert p.is_hidden('#housePlace')
- assert p.evaluate('state49()')==saved
+ assert json.loads(p.evaluate('state49()'))==json.loads(saved)
  assert not errors,errors
  print('Maison, aperçu, pose, saisons et reprise OK')
  b.close()

@@ -1,13 +1,13 @@
 import * as T from '../../vendor/three.module.min.js'
 import {shape} from './relic-view.js'
 
-// Un jardin différent selon les voisins de la dernière case.
+// Un jardin différent selon les voisins de la maison.
 export const gardens={
- water:{color:0x79eaff,line:'De petites bulles portent le courrier jusqu’à la rive. Nila les pêche à l’épuisette.'},
- village:{color:0xffae52,line:'Une lanterne par voisin. La maison en a gardé une de plus, au cas où la sœur de Nila rentrerait ce soir.'},
- wood:{color:0xb8f79d,line:'Le merle a semé des étoiles dans les branches. Chaque soir, il vient vérifier si elles ont poussé.'},
- rock:{color:0xc9bbff,line:'Les pierres ont appris à siffler comme le train. La maison leur répond par sa cheminée.'},
- meadow:{color:0xffdb72,line:'Le vent a glissé une lettre sous le volet. Pour la première fois, la maison a une adresse.'}
+ water:{name:'Bulles du rivage',color:0x79eaff,line:'De petites bulles portent le courrier jusqu’à la rive. Nila les pêche à l’épuisette.'},
+ village:{name:'Lanternes du village',color:0xffae52,line:'Une lanterne par voisin. La maison en a gardé une de plus, au cas où la sœur de Nila rentrerait ce soir.'},
+ wood:{name:'Bosquet étoilé',color:0xb8f79d,line:'Le merle a semé des étoiles dans les branches. Chaque soir, il vient vérifier si elles ont poussé.'},
+ rock:{name:'Cristaux des cimes',color:0xc9bbff,line:'Les pierres ont appris à siffler comme le train. La maison leur répond par sa cheminée.'},
+ meadow:{name:'Fleurs des prés',color:0xffdb72,line:'Le vent a glissé une lettre sous le volet. Pour la première fois, la maison a une adresse.'}
 }
 const ceramic=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.88})
 const ghost=new T.MeshStandardMaterial({vertexColors:true,emissive:0x492c14,side:T.DoubleSide})
@@ -25,7 +25,7 @@ const snow=new T.MeshStandardMaterial({color:0xf5f8ff})
 const leaf=new T.IcosahedronGeometry(1,0)
 const bark=new T.MeshStandardMaterial({color:0x714338})
 const greens=new T.MeshStandardMaterial({color:0x589151})
-const scale=.59
+const scale=.72
 function mesh(parent,geo,mat,x=0,y=0,z=0){
  const m=new T.Mesh(geo,mat)
  m.position.set(x,y,z);parent.add(m)
@@ -38,34 +38,27 @@ export function blueHouse({site,tile,night,lamps,glowTex,season,arrival=false}){
  root.name=preview?'Aperçu de la maison':'Maison aux volets bleus'
  root.position.set(tile.x,preview?.14:tile.H(tile.x,tile.z),tile.z)
  root.add(house)
- house.rotation.y=-.33
- for(const id of ['house','trim']){
-  const part=mesh(house,shape(id),preview?ghost:ceramic)
-  part.castShadow=part.receiveShadow=!preview
- }
+ house.rotation.y=-.26
+ const part=mesh(house,shape('house'),preview?ghost:ceramic)
+ part.castShadow=part.receiveShadow=!preview
+ mesh(house,shape('panes'),glass)
+ if(season===3)mesh(house,shape('snowcap'),snow)
  if(preview){
   mesh(root,rim,honey).rotation.x=-Math.PI/2
   mesh(root,pad,mist).rotation.x=-Math.PI/2
  }else{
-  // Quatre vitres derrière les croisillons. La lueur suit le réglage des lampes.
-  for(const s of [-1,1]){
-   mesh(house,pane,glass,s*.687,-.08,0).scale.set(.008,.33,.31)
-   mesh(house,pane,glass,0,-.08+s*.143,.575).scale.set(.451,.24,.009)
-   if(season===3){
-    const roof=mesh(house,pane,snow,.4*s, .794,0)
-    roof.scale.set(1.19,.063,1.23);roof.rotation.z=-s*Math.PI/4
-   }
-  }
   aura.map=glowTex
   const halo=new T.Sprite(aura)
-  halo.position.set(0,-.06,.65);halo.scale.setScalar(1.64);house.add(halo)
+  halo.position.set(.691,-.06,.476);halo.scale.setScalar(1.26);house.add(halo)
+  const other=halo.clone()
+  other.position.x=-.691;house.add(other)
  }
  const accents=new T.Group()
  root.add(accents)
  glints.color.setHex(gardens[site.garden].color)
  const planted=(x,z)=>tile.H(tile.x+x,tile.z+z)-root.position.y
  if(!preview)for(const s of [-1,1]){
-  const x=s*.86,z=-.32,y=planted(x,z)
+  const x=s*1.03,z=-.34,y=planted(x,z)
   if(site.garden==='wood'){
    mesh(accents,pane,bark,x,y+.26,z).scale.set(.06,.6,.06)
    for(let j=0;j<3;j++){

@@ -23,12 +23,14 @@ for(const path of ['water','wood','village']){
  assert.equal(c.tale.ending.id,path)
  assert.equal(c.data.book.items.length,3)
 }
+const live=prepare({id:1,scene:'house'})
+assert.equal(live.game.queue.remaining,9)
+assert(live.canBuildHouse)
+assert.equal(live.legend,null)
 for(const garden of ['wood','water','village','rock','meadow']){
- for(const scene of ['house','garden']){
-  const c=prepare({id:1,garden,scene})
-  assert.equal(c.legend.garden,garden)
-  assert.equal(c.legend.placed,scene==='garden')
- }
+ const c=prepare({id:1,garden,scene:'garden'})
+ assert.equal(c.legend.garden,garden)
+ assert(c.legend.placed)
 }
 const ref=prepare({id:1,scene:'turn',turn:10})
 let raw=ref.export()

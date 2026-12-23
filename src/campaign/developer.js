@@ -15,7 +15,7 @@ export function developer(c,{launch,location,leave}){
  for(const opt of $('weather').options)$('devWeather').add(opt.cloneNode(true))
  function options(){
   $('devTurnRow').hidden=scene.value!=='turn'
-  const garden=['house','garden'].includes(scene.value)
+  const garden=scene.value==='garden'
   $('devGardenRow').hidden=!garden
   $('devEndRow').hidden=island.value!=='1'||!['flight','result','final'].includes(scene.value)
   $('devCount').textContent=turn.value+' / '+turn.max

@@ -16,7 +16,7 @@ const advice=[
  'En hiver, les hameaux au bord de la même eau gelée se retrouvent pour une veillée.'
 ]
 
-export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sound,collect,frame,viewSeason,visitHouse,buildHouse}){
+export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sound,collect,frame,viewSeason,visitHouse}){
  const wishes=wishPanel(c,visit),tales=storyBook(c,{sound,collect,icons,names})
  const art=(i)=>'<svg viewBox="0 0 46 34" aria-hidden="true">'+icons[i]+'</svg>'
  const present=(id,restart=false)=>{
@@ -146,8 +146,7 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sou
   const site=c.legend,b=$('legend')
   b.hidden=!site
   if(!site)return
-  b.replaceChildren(illustration('house'),site.placed?'Voir la maison':'Tuile légendaire')
-  b.classList.toggle('ready',!site.placed)
+  b.replaceChildren(illustration('house'),'Voir la maison')
  }
  function house(){
   const site=c.legend
@@ -156,23 +155,11 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sou
   details(false)
   $('souvenirs').hidden=true
   $('houseVisit').hidden=false
-  $('houseLine').textContent=site.placed?gardens[site.garden].line:'La clé tourne, le volet s’ouvre et la graine éclot. La dernière case attend la maison de Nila.'
-  $('housePlace').hidden=site.placed
-  $('houseBack').textContent=site.placed?'Retour':'Plus tard'
-  $(site.placed?'houseBack':'housePlace').focus({preventScroll:true})
+  $('houseLine').textContent=gardens[site.garden].line
+  $('houseBack').focus({preventScroll:true})
   restore=visitHouse(site)
  }
  $('legend').onclick=house
- $('housePlace').onclick=()=>{
-  if(!c.placeHouse()){
-   if(c.failed)$('houseLine').textContent='Impossible d’enregistrer la pose. Libère de la place puis réessaie.'
-   return
-  }
-  restore(false)
-  buildHouse()
-  legendButton()
-  house()
- }
  $('houseBack').onclick=back
  $('visitBack').onclick=back
  function leave(){
@@ -282,7 +269,7 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sou
   if(!panel.open)panel.show()
   frame()
  }
- function hud(ghost,shown){
+ function hud(ghost,shown,choosing){
   const {game:g,story,id}=c,done=g.ended,s=seasons[g.season],t=c.target
   $('number').textContent=(c.developer?'DEV   /   ':'Chapitre 1   /   ')+label(id)
   $('islandTitle').textContent=$('storyTitle').textContent=story.name
@@ -295,9 +282,11 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sou
   $('pips').setAttribute('aria-label',g.inSeason+' poses sur '+g.seasonLength+' dans la saison')
   $('reserve').textContent=c.pending?'Dernier choix':done?'Île terminée':g.queue.remaining+' tuile'+(g.queue.remaining>1?'s':'')+' à poser'
   $('grid').textContent=shown?'Vue libre':'Cases'
-  $('grid').hidden=done
+  $('grid').hidden=done||choosing
   $('label').textContent=(g.board.tiles.size+Number(!!c.legend?.placed))+' / '+g.board.cells+' cases'
-  $('advice').hidden=done||!shown
+  const offer=c.canBuildHouse&&!choosing&&!ghost
+  $('playHouse').hidden=!offer
+  $('advice').hidden=done||!shown||choosing||offer
   $('tip').textContent=ghost?'Touche à nouveau la même case pour poser.':t?t[2]:id===1&&g.placements===7&&c.run.guide?'La prairie est close. À toi de choisir les prochaines cases.':g.inSeason===0&&id>1&&!g.placements?story.def.intention:advice[s.index]
   wishes.hud(ghost)
   tales.hud()
@@ -305,7 +294,8 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sou
   $('skip').hidden=!t
   $('reset').hidden=done
   $('tray').replaceChildren()
-  if(done)$('tray').textContent=c.legend&&!c.legend.placed?'✦ Tuile légendaire':story.name
+  if(choosing)$('tray').textContent='✦ Tuile légendaire'
+  else if(done)$('tray').textContent=story.name
   else for(const [i,tile] of g.queue.list.entries()){
    const el=document.createElement('div'),f=index(tile)
    el.className=i?'waiting':'current'
@@ -313,9 +303,9 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sou
    $('tray').append(el)
   }
   $('undo').hidden=done||!ghost
-  $('place').classList.toggle('lastChoice',c.pending)
-  $('place').disabled=!done&&!ghost&&shown
-  $('place').textContent=c.pending?'Dernier choix ›':done?'Bilan':!shown?'Construire':'Poser'
+  $('place').classList.toggle('lastChoice',c.pending&&!choosing)
+  $('place').disabled=!choosing&&!done&&!ghost&&shown
+  $('place').textContent=choosing?'Annuler':c.pending?'Dernier choix ›':done?'Bilan':!shown?'Construire':'Poser'
   const next=g.thresholds.find(n=>n>g.score)
   let info=c.pending?'Choisis une fusion ou termine l’île.':done?'Île terminée · '+stars(g.result.stars):!shown?'Explore ton île':next?'Prochaine étoile à '+next+' pts':'Trois étoiles obtenues'
   if(ghost){
@@ -324,6 +314,7 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sou
    if(p.closes.length)explain.unshift('Région close')
    info='Aperçu  '+(p.total>0?'+':'')+p.total+' pts'+(explain.length?'  ·  '+explain.slice(0,2).join(' · '):'')
   }
+  if(choosing)info='Touche une case dorée pour voir la maison.'
   $('info').textContent=c.failed||c.blocked?warn:info
  }
  return {hud,end,reframe,changeSeason,leave,seasonButtons,cards,tales,progress:wishes.announce,clearNews(){wishes.clearNews();tales.clear()}}
