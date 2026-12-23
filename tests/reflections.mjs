@@ -53,3 +53,27 @@ previews.reset()
 assert.equal(root.children.length,0)
 assert.equal(step(4.18),0)
 console.log('Reflets, changement de case, annulation, confirmation, pause et nettoyage OK')
+
+// Les berges se fondent dans les hauts-fonds. Les accessoires restent opaques.
+const reed=new T.BoxGeometry(.2,.3,.2)
+reed.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(reed.attributes.position.count*3).fill(1),3))
+const lib=Object.fromEntries(['Massette37','Roseaux','Roc-01','Roc-02'].map(name=>[name,reed]))
+const lakeScene=new T.Scene()
+const lakes=waterPreview(lakeScene,lib,null,null)
+for(const family of ['water','marsh']){
+ lakes.select({x:0,z:0},family,[],0)
+ lakes.tick(.8,true,false)
+ const {position,shoreFade,normal}=lakeScene.children[0].children[0].geometry.attributes
+ assert.equal(shoreFade.count,position.count)
+ const rim=new Set()
+ for(let i=0;i<position.count;i++){
+  if(shoreFade.getX(i)===0)continue
+  assert.equal(shoreFade.getX(i),1)
+  assert.ok(normal.getY(i)>.99)
+  rim.add([position.getX(i),position.getZ(i)].join())
+ }
+ assert.ok(rim.size>=32,'Le contour du plan d’eau doit rester arrondi')
+ assert.equal(shoreFade.getX(position.count-1),0)
+ lakes.reset()
+}
+console.log('Rives courbes, dégradé et accessoires des aperçus Eau et Marais OK')

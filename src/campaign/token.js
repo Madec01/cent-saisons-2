@@ -2,7 +2,7 @@
 import * as T from '../../vendor/three.module.min.js'
 
 function tokenGeometry(family,lib,water){
- const pos=[],colors=[]
+ const pos=[],colors=[],fade=[]
  function add(geo,hex,x,y,z,rz=0){
   const c=new T.Color(hex)
   geo.rotateZ(rz).translate(x,y,z)
@@ -55,6 +55,30 @@ function tokenGeometry(family,lib,water){
   }
   g.dispose()
  }
+ // Un seul plan d’eau aux rives souples. Le bord transparent se perd
+ // dans le sable sans masquer les rochers ni les tiges des roseaux.
+ function pond(){
+  const n=56,marsh=family==='marsh'
+  const outline=Array.from({length:n},(_,i)=>{
+   const a=2*Math.PI*i/n
+   const r=1+.14*Math.sin(3*a+.6)+.087*Math.sin(5*a-.7)+.035*Math.cos(8*a)
+   return [.94*r*Math.cos(a),.68*r*Math.sin(a)-.17*Math.cos(a)]
+  })
+  const deep=new T.Color(marsh?0x175e58:0x075485)
+  const shallows=new T.Color(marsh?0x65b078:0x2cc2be)
+  const rim=new T.Color(0xbde9ca)
+  function point(i,k,c,f){
+   const [x,z]=outline[i%n]
+   pos.push(x*k,top+.035,z*k)
+   colors.push(c.r,c.g,c.b)
+   fade.push(f)
+  }
+  for(let i=0;i<n;i++){
+   point(i,0,deep,0);point(i+1,.72,shallows,0);point(i,.72,shallows,0)
+   point(i,.72,shallows,0);point(i+1,.72,shallows,0);point(i,1,rim,1)
+   point(i,1,rim,1);point(i+1,.72,shallows,0);point(i+1,1,rim,1)
+  }
+ }
  if(family==='rock'){
   summit(-.26,-.1,.68,1.14);summit(.35,.07,.55,.83)
   model('Sapin-02',-.43,.32,.45)
@@ -70,8 +94,11 @@ function tokenGeometry(family,lib,water){
   }else model('Chalet-01',0,0,1.25,-.28,-.087)
   model('Fougere',-.51,.29,.26)
  }else if(family==='water'||family==='marsh'){
-  pebble(0x348b98,0,top+.011,0,.92,.106,.61)
-  pebble(0x76beb9,-.17,top+.075,.065,.63,.054,.36)
+  if(water)pond()
+  else{
+   pebble(0x348b98,0,top+.011,0,.92,.106,.61)
+   pebble(0x76beb9,-.17,top+.075,.065,.63,.054,.36)
+  }
   if(water&&family==='marsh'){
    model('Massette37',-.19,-.22,.96)
    model('Roseaux',.07,.23,.7,.5)
@@ -110,7 +137,8 @@ function tokenGeometry(family,lib,water){
  const geo=new T.BufferGeometry()
  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3))
  geo.setAttribute('color',new T.Float32BufferAttribute(colors,3))
- if(!water)geo.setAttribute('carved',new T.BufferAttribute(new Float32Array(pos.length/3).fill(1,base/3),1))
+ if(water)geo.setAttribute('shoreFade',new T.BufferAttribute(new Float32Array(pos.length/3),1).set(fade))
+ else geo.setAttribute('carved',new T.BufferAttribute(new Float32Array(pos.length/3).fill(1,base/3),1))
  geo.computeVertexNormals()
  return geo
 }
@@ -171,7 +199,8 @@ export function waterPreview(scene,lib,detail,night){
    uniforms:{clock,detail,night,strength:{value:0}},
    vertexShader:`
     uniform float clock,strength;
-    varying vec3 tint;
+    attribute float shoreFade;
+    varying vec4 tint;
     varying vec3 site;
     void main(){
      vec3 p=position;
@@ -181,24 +210,24 @@ export function waterPreview(scene,lib,detail,night){
      p.z+=.013*sin(p.x*8.+clock*1.6)+.16*(1.-strength);
      p.y=.018+max(0.,height)*(.30+.58*strength)+.007*wave;
      float light=.67+.48*max(0.,dot(normal,normalize(vec3(-.6,.9,.42))));
-     tint=color*light;
+     tint=vec4(color*light,1.-shoreFade);
      site=p;
      gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
     }`,
    fragmentShader:`
     uniform sampler2D detail;
     uniform float clock,strength,night;
-    varying vec3 tint;
+    varying vec4 tint;
     varying vec3 site;
     void main(){
      vec2 st=site.xz+.42*site.y;
      vec3 grain=texture2D(detail,.42*st+vec2(.02,.05)*clock).rgb;
      float glint=1.-smoothstep(.01,.08,abs(grain.r+.53*grain.g-.77));
      float clear=smoothstep(.02,.61,site.y+.16*(grain.g-.5));
-     vec3 hue=mix(tint,vec3(.035,.49,.5),.46-.31*clear+.25*(1.-strength));
+     vec3 hue=mix(tint.rgb,vec3(.035,.49,.5),.46-.31*clear+.25*(1.-strength));
      hue+=vec3(.16,.3,.28)*glint*(.66-.43*clear);
      hue=mix(hue,hue*vec3(.56,.79,.91)+vec3(.015,.06,.085),night);
-     gl_FragColor=vec4(hue,strength*(.55+.33*clear));
+     gl_FragColor=vec4(hue,tint.a*strength*(.55+.33*clear));
      #include <colorspace_fragment>
     }`
   })
