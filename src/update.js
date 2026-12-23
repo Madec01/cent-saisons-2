@@ -30,27 +30,29 @@ export function connect(){
  }
  return pending
 }
-function openGame(){
- try{sessionStorage.setItem(notice,'1')}catch{}
+function openGame(automatic){
+ try{sessionStorage.setItem(notice,automatic?'auto':'1')}catch{}
  if(launcher)location.replace('./')
  else location.reload()
 }
 function canRestart(){
  return launcher||(document.body.classList.contains('atlas')&&!document.querySelector('dialog[open]'))
 }
-function activate(worker){
+function activate(worker,automatic){
  return new Promise((resolve,reject)=>{
   const timer=setTimeout(()=>finish(false),90000)
   function finish(ok){
    clearTimeout(timer)
    worker.removeEventListener('statechange',track)
-   if(ok)resolve()
+   if(ok)resolve(ok)
    else reject(new Error('Installation interrompue'))
   }
   function track(){
    if(worker.state==='redundant')return finish(false)
    if(worker.state==='activated')return finish(true)
    if(worker.state==='installed'){
+    // Le joueur a pu ouvrir une île pendant le téléchargement.
+    if(automatic&&!canAutoRestart())return finish('deferred')
     report('Activation de la nouvelle version…')
     worker.postMessage({type:'ACTIVATE_UPDATE'})
    }
@@ -59,32 +61,44 @@ function activate(worker){
   track()
  })
 }
-async function check(){
+function canAutoRestart(){
+ return !launcher&&!document.hidden&&canRestart()
+}
+function onOpen(){
+ // Le premier chargement vient directement du réseau. Laisser le cache
+ // initial se construire sans relancer le jeu ni attendre la connexion.
+ if(service.controller&&canAutoRestart())check(true)
+}
+async function check(automatic=false){
  if(checking)return
- if(stale)return openGame()
+ if(stale)return openGame(automatic)
  checking=true;button.disabled=true
- report('Recherche de mise à jour…')
+ if(!automatic)report('Recherche de mise à jour…')
  try{
   const reg=await connect()
   // Un téléchargement déjà lancé ou terminé peut être utilisé hors connexion.
-  if(!reg.installing&&reg.active?.state==='activated'){
+  if(!reg.installing&&!(automatic&&reg.waiting)&&reg.active?.state==='activated'){
    if(navigator.onLine){
     try{await reg.update()}catch(error){if(!reg.waiting)throw error}
    }else if(!reg.waiting)throw new Error('Hors connexion')
   }
   const worker=reg.installing||reg.waiting||(reg.active?.state==='activating'?reg.active:null)
   if(worker){
-   report('Téléchargement de la mise à jour…')
-   await activate(worker)
+   if(!automatic||worker.state==='installing')report('Téléchargement de la mise à jour…')
+   if(await activate(worker,automatic)==='deferred'){
+    report('Une nouvelle version est prête.')
+    return
+   }
   }else if(!reg.active)throw new Error('Version indisponible')
   if(launcher||worker||stale){
-   if(canRestart())return openGame()
+   if(automatic?canAutoRestart():canRestart())return openGame(automatic)
    stale=true
    button.textContent='Relancer le jeu'
    report('Mise à jour prête. Relance le jeu depuis ce menu.')
-  }else report('Le jeu est à jour.')
+  }else if(!automatic)report('Le jeu est à jour.')
  }catch{
-  report(navigator.onLine?'Mise à jour impossible. Réessaie dans un instant.':'Hors connexion. Réessaie avec Internet.')
+  if(automatic)report('')
+  else report(navigator.onLine?'Mise à jour impossible. Réessaie dans un instant.':'Hors connexion. Réessaie avec Internet.')
  }finally{
   checking=false;button.disabled=false
  }
@@ -93,7 +107,7 @@ if(!isSecureContext||!service){
  button.disabled=true
  report('Ouvre le jeu en HTTPS pour le mettre à jour.')
 }else{
- button.onclick=check
+ button.onclick=()=>check()
  // Une autre fenêtre peut avoir activé la mise à jour en pleine partie.
  service.addEventListener('controllerchange',()=>{
   if(!first){first=service.controller;return}
@@ -105,11 +119,18 @@ if(!isSecureContext||!service){
   }
  })
  if(!launcher){
+  let restarted=false
   try{
-   if(sessionStorage.getItem(notice)){
+   const reason=sessionStorage.getItem(notice)
+   if(reason){
+    if(reason==='auto')document.body.dataset.autoUpdated='1'
+    restarted=true
     sessionStorage.removeItem(notice)
     report('Le jeu est à jour.')
    }
   }catch{}
+  // Une application installée peut revenir au premier plan sans navigation.
+  document.addEventListener('visibilitychange',onOpen)
+  if(!restarted)onOpen()
  }
 }

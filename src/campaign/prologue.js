@@ -28,7 +28,7 @@ const main=document.querySelector('main')
 atlas.inert=main.inert=true
 byId('bootTip').textContent=tips[Math.floor(Math.random()*tips.length)]
 const progress=byId('bootBar')
-let loading=false,ready=false,failed=false,fast=reduce,closing=false
+let loading=false,ready=false,failed=false,fast=reduce||document.body.dataset.autoUpdated==='1',closing=false
 let firstPaint=0,hold
 function dismiss(){
  if(!ready||failed||closing)return
@@ -97,4 +97,4 @@ skip.onclick=()=>{
  if(ready)dismiss()
  else showLoad()
 }
-if(reduce)showLoad()
+if(fast)showLoad()

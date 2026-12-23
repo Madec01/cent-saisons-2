@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.9.4
+# Cent Saisons 2 · V4.9.4a
 
 **Livre I · Chapitre 1 — Prise en main**
 
@@ -188,9 +188,11 @@ Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune co
 
 ## Mettre à jour la version hors connexion
 
-Sur la carte des îles, touche **Mettre à jour** sous la liste des îles. Si le bouton n’apparaît pas encore, ouvre [la page de mise à jour](https://madec01.github.io/cent-saisons-2/mise-a-jour.html) dans le navigateur utilisé pour installer le jeu. Si l’application était déjà ouverte, ferme-la et relance-la. Les sauvegardes restent sur l’appareil.
+À partir de la V4.9.4a, le jeu recherche une mise à jour à l’ouverture et quand tu reviens au premier plan sur la carte des îles. S’il en trouve une, il la vérifie et relance le jeu automatiquement. Tu peux commencer à jouer pendant le téléchargement. Si tu as ouvert une île ou une fenêtre du menu, la mise à jour attendra une prochaine ouverture. Hors connexion, la dernière version complète reste jouable.
 
-Après toute modification des fichiers servis, lancer `node tools/offline.mjs` depuis la racine et inclure `sw.js` dans le même commit. Le cache est propre à l’adresse du jeu. Le jeu vérifie les fichiers avant activation et réutilise les ressources inchangées. Le bouton permet d’activer la mise à jour immédiatement depuis le menu. Sinon, une version déjà téléchargée prend le relais à la fermeture de toutes les fenêtres du jeu.
+Pour passer de la V4.9.4 à la V4.9.4a, touche **Mettre à jour** sous la liste des îles. Le bouton reste disponible pour vérifier manuellement les prochaines versions. Si le bouton n’apparaît pas encore, ouvre [la page de mise à jour](https://madec01.github.io/cent-saisons-2/mise-a-jour.html) dans le navigateur utilisé pour installer le jeu. Si l’application était déjà ouverte, ferme-la et relance-la. Les sauvegardes restent sur l’appareil.
+
+Après toute modification des fichiers servis, lancer `node tools/offline.mjs` depuis la racine et inclure `sw.js` dans le même commit. Le cache est propre à l’adresse du jeu. Le jeu vérifie les fichiers avant activation et réutilise les ressources inchangées.
 
 ## Reprendre le développement
 

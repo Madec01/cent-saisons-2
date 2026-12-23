@@ -99,5 +99,48 @@ with tempfile.TemporaryDirectory() as work,sync_playwright() as pw:
  assert t.evaluate('localStorage.getItem("cent-saisons-2.campaign.v1")')==saved
  assert not errors,errors
  print('Mise à jour incomplète refusée, sauvegarde intacte, démarrage hors ligne OK')
+ ctx.set_offline(False)
+ def loaded(label):
+  t.wait_for_function("""label=>document.querySelector('.release small')?.textContent===label&&
+   window.run&&!document.getElementById('updateGame').disabled""",arg=label)
+  assert t.evaluate('localStorage.getItem("cent-saisons-2.campaign.v1")')==saved
+  assert t.evaluate('run.game.placements===1')
+  t.wait_for_selector('#prologue',state='detached')
+ def resume():
+  t.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+ t.emulate_media(reduced_motion='no-preference')
+ build('D')
+ requests.clear()
+ t.reload()
+ loaded('D')
+ assert t.evaluate("document.body.dataset.autoUpdated==='1'&&!document.getElementById('prologue')")
+ assert not any(path.split('?')[0].endswith(('.ogg','.mp3')) for path in requests),requests
+ assert t.evaluate("document.querySelector('#updateStatus').textContent.includes('est à jour')")
+ print('Nouvelle version appliquée à l’ouverture sans appui, partie conservée OK')
+ # Une île ouverte pendant la copie doit rester sur la même page.
+ build('E')
+ t.evaluate("""()=>{
+  document.dispatchEvent(new Event('visibilitychange'))
+  document.body.classList.remove('atlas')
+  window.ongoing=true
+ }""")
+ t.wait_for_function("document.querySelector('#updateStatus').textContent.includes('prête')&&!document.querySelector('#updateGame').disabled")
+ loaded('D')
+ assert t.evaluate("window.ongoing")
+ t.evaluate("document.body.classList.add('atlas');document.querySelector('dialog').showModal()")
+ resume()
+ assert t.evaluate("!document.getElementById('updateGame').disabled && window.ongoing")
+ t.evaluate("document.querySelector('dialog[open]').close()")
+ ctx.set_offline(True)
+ resume()
+ loaded('E')
+ assert not t.evaluate("window.ongoing")
+ print('Île et dialogue protégés, version en attente activée au retour hors connexion OK')
+ ctx.set_offline(False)
+ build('F')
+ resume()
+ loaded('F')
+ print('Vérification au retour au premier plan sur la carte OK')
+ assert not errors,errors
  browser.close()
  server.shutdown()
