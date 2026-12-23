@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.9.4b
+# Cent Saisons 2 · V4.9.4c
 
 **Livre I · Chapitre 1 — Prise en main**
 
@@ -69,9 +69,9 @@ Dès que la clé, le volet et la graine sont dans le Livre, **Poser la maison** 
 
 Au crépuscule, touche **Maison** pour la suivre. Quand l’île dort, la maison se lève sur ses quatre pattes. Un merle l’accompagne certaines nuits. Au matin, Nila découvre son nouveau perron. Elle contourne les troncs et les constructions, se glisse sous les branches assez hautes et lève les pattes pour enjamber les petites pierres. Si le chemin est barré, elle cherche une autre halte. Touche son toit pour lui faire semer des étoiles.
 
-<img src="docs/maison-nuit-v494b.png" width="216" alt="La maison en chemin avec le merle"> <img src="docs/maison-matin-v494b.png" width="216" alt="Nila retrouve la maison dans la neige au matin">
+<img src="docs/maison-nuit-v494c.png" width="216" alt="La maison en chemin avec le merle"> <img src="docs/maison-matin-v494c.png" width="216" alt="Nila retrouve la maison dans la neige au matin">
 
-Des feux follets dansent autour de son toit. Le sol et les feuillages proches se teintent de rose, de turquoise et d’or. Des fleurs étoilées poussent dans la prairie, les lanternes du hameau deviennent bleues et les pommes du verger prennent une couleur d’or. Ces couleurs perdent en intensité avec la distance. Quand la maison s’éloigne, les apparitions se dissipent en deux secondes. Les tuiles restent intactes.
+Six feux follets accompagnent la maison. Des clochettes roses et mauves se balancent parmi les fougères aux pointes turquoise. Au crépuscule, des lucioles dorées et vert pâle scintillent près des plantes. Le sol et les feuillages proches se teintent de rose, de turquoise et d’or. Des fleurs étoilées poussent dans la prairie, les lanternes du hameau deviennent bleues et les pommes du verger prennent une couleur d’or. Ces couleurs perdent en intensité avec la distance. Quand la maison s’éloigne, les apparitions se dissipent en deux secondes. Les tuiles restent intactes.
 
 Le jardin évolue au fil des poses voisines. Après la dernière tuile, tu peux encore poser la maison avant de toucher **Terminer l’île**. Si tu laisses passer cette occasion, les trois objets restent dans le Livre pour une autre partie. La maison n’intervient pas dans le choix du dénouement.
 
