@@ -49,7 +49,12 @@ const stems=effect.root.children[0]
 function petals(time){
  effect.move(time)
  let total=0
- for(let i=0;i<stems.count;i++)total+=stems.instanceMatrix.array[16*i+5]
+ // Les nouvelles tiges se balancent. Mesurer leur longueur dans les trois axes.
+ const m=stems.instanceMatrix.array
+ for(let i=0;i<stems.count;i++){
+  const j=16*i+4
+  total+=Math.hypot(m[j],m[j+1],m[j+2])
+ }
  return total
 }
 const close=petals(0)
@@ -62,6 +67,30 @@ const trail=petals(3.1)
 assert(trail>0&&trail<edge)
 assert.equal(petals(5.2),0)
 pose.x=0
-assert.equal(petals(6),close)
+assert(Math.abs(petals(6)-close)<1e-6)
 effect.dispose()
 console.log('Floraison de proximité, atténuation, disparition puis retour OK')
+
+// Hors de portée des plantes, il ne reste que les six feux follets de jour.
+// Chaque luciole ajoute un point et un halo, sans nouveau lot de rendu.
+const night={value:0}
+const glow=enchantment({tiles:[],pose,night,season:3})
+const [sparks,halos]=glow.root.children
+glow.move(0)
+assert.equal(halos.count,6)
+assert.equal(sparks.count,18)
+night.value=1
+const counts=new Set()
+for(let i=0;i<80;i++){
+ glow.move(i*.1)
+ const flies=halos.count-6
+ assert(flies>=0&&flies<=10)
+ assert.equal(sparks.count,18+flies)
+ counts.add(flies)
+}
+assert(counts.size>2)
+night.value=0
+glow.move(9)
+assert.equal(halos.count,6)
+glow.dispose()
+console.log('Six feux follets, scintillement décalé des lucioles et extinction diurne OK')

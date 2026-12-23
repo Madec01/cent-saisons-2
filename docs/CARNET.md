@@ -4,6 +4,14 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis prévenir Martin quand le jeu installé sur son téléphone peut être mis à jour. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.9.4c · Clochettes et lucioles
+
+- Sur Brindelune, six feux follets plus petits accompagnent la maison. La V4.9.4b en affichait vingt-huit. Au crépuscule, de petites lucioles dorées et vert pâle s’allument à des rythmes différents. Elles s’éteignent au lever du jour.
+- Des clochettes roses et mauves à cœur doré et des fougères aux pointes turquoise poussent à proximité. Les tiges se balancent et restent ancrées au sol. Les plantes s’estompent avec la distance et disparaissent en deux secondes après le passage de la maison.
+- Le rendu conserve trois lots pour ces effets. Seuls les éléments visibles sont dessinés. Contrôles de la floraison, du retour à la lumière du jour, du trajet de nuit sur écran mobile simulé et de la mise à jour depuis la V4.9.4b. Cache de 141 fichiers, version `5b38bb039a9e269c`.
+
+[Les lucioles la nuit](maison-nuit-v494c.png) · [La flore au matin](maison-matin-v494c.png)
+
 ## V4.9.4b · Le chemin et les couleurs de la maison
 
 - Sur Brindelune, la maison cherche un chemin entre les décors avec l’algorithme A*. Le calcul tient compte de la largeur du toit, des troncs, des branches, des bâtiments et des accessoires, y compris les feux de camp. Elle peut enjamber les petites pierres et passer sous une branche assez haute.
