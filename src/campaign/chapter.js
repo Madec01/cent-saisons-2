@@ -1,3 +1,4 @@
+import {FreeBoard} from './free-island.js'
 import {travelMail,deliver} from './letters.js'
 import {objects,hasSecret,checkedPicks,emptyBook,readBook,remember,tale} from './brindelune.js'
 // Le chapitre est la seule porte d'entrée publique. Les autres définitions
@@ -26,8 +27,13 @@ const steps=[
  [0,1,'Ce champ termine le printemps. Les saisons changent toutes les six poses ici.'],
  [1,1,'En été, l’eau protège ta prairie. Le verger va fermer sa région et te donner une prime.']
 ]
-function createRun(id){
+function createRun(id,free){
  const def=chapter[id-1].def
+ if(free&&id===1){
+  const board=new FreeBoard()
+  const trial={...def,cells:board.cells,tilesRatio:1,ensure:[],guided:false,start:def.start.slice(0,1)}
+  return new Island(trial,{...islandOptions(def),board})
+ }
  return new Island(def,islandOptions(def))
 }
 // La file est déterministe. Les coordonnées reconstituent la pose, puis les
@@ -53,11 +59,18 @@ function play(game,q,r){
  }
  return {q,r,s,tile,previous,result,extra,seasonEvents,to:change?SEASONS.indexOf(game.season):null}
 }
-function rebuild(id,{moves,fusions:choices=[]}){
+function rebuild(id,{moves,fusions:choices=[],house},free){
  if(!Array.isArray(choices)||choices.length>recipes.length)throw Error('Carnet invalide')
- const game=createRun(id),turns=[],fusions=[]
+ const game=createRun(id,free),turns=[],fusions=[]
+ function anchor(){
+  if(!game.board.anchor||house?.at!==game.placements)return
+  if(!game.board.canPlace(house.q,house.r))throw Error('Maison de Brindelune invalide')
+  game.board.anchor(house)
+ }
+ anchor()
  for(const [q,r] of moves){
   turns.push(play(game,q,r))
+  anchor()
   while(choices[fusions.length]?.at===game.placements){
    const f=choices[fusions.length]
    if(!build(game,fusions,f.id,f.q,f.r))throw Error('Fusion impossible')
@@ -69,7 +82,7 @@ function rebuild(id,{moves,fusions:choices=[]}){
 function available(game,fusions){
  return discoveries(game.board,fusions).some(d=>d.sites.some(s=>!s.missing.length))
 }
-function decode(raw){
+function decode(raw,free=false){
  const value=JSON.parse(raw),out=blank()
  if(value?.version!==1||!Number.isSafeInteger(value.seeds)||value.seeds<0)throw Error('Sauvegarde incompatible')
  for(const k of ['plays','best','stars','runs','memories']){
@@ -96,7 +109,7 @@ function decode(raw){
    if(!run)continue
    if(!unlocked||!Array.isArray(run.moves)||run.moves.length>48||typeof run.guide!=='boolean')throw Error('Île invalide')
    if(run.guide&&(id!==1||run.moves.slice(0,steps.length).some(([q,r],i)=>steps[i][0]!==q||steps[i][1]!==r)))throw Error('Parcours invalide')
-   const {game,fusions}=rebuild(id,run)
+   const {game,fusions}=rebuild(id,run,free)
    // Un dernier choix en attente n'a encore rapporté aucune récompense.
    if(run.pending!==undefined&&(run.pending!==true||k!=='runs'||
       !(fusions.some(f=>f.at===game.placements)||available(game,fusions)||
@@ -121,7 +134,7 @@ function decode(raw){
     const {q,r,at}=(legacy?{...game.board.legalCells()[0],at:game.placements}:run.house)||{}
     if(id!==1||out.book.items.length!==objects.length||![q,r,at].every(Number.isInteger)||
        at<0||at>game.placements||run.guide&&at<steps.length||
-       !game.board.isEmpty(q,r)||!rebuild(1,{moves:run.moves.slice(0,at)}).game.board.canPlace(q,r))
+       !game.board.isEmpty(q,r)||!rebuild(1,{moves:run.moves.slice(0,at)},free).game.board.canPlace(q,r))
      throw Error('Maison de Brindelune invalide')
     out[k][id].house={q,r,at}
     const stop=run.house.rest
@@ -159,20 +172,21 @@ function canCompleteCollection(book,game){
  return new Set([...book.items,...tale(game,false).items.map(o=>o.id)]).size===objects.length
 }
 // Le jardin évolue si la joueuse ou le joueur construit autour de la maison.
-function siteAt(board,q,r){
- if(!Number.isInteger(q)||!Number.isInteger(r)||!board.canPlace(q,r))return null
+function siteAt(board,q,r,placed=false){
+ if(!Number.isInteger(q)||!Number.isInteger(r)||(!placed&&!board.canPlace(q,r)))return null
  const families=board.landNeighbors(q,r).map(p=>board.get(...p)?.family)
  const garden=families.includes('water')?'water':families.includes('hamlet')?'village':
   families.some(f=>f==='forest'||f==='orchard')?'wood':families.includes('rock')?'rock':'meadow'
  return {q,r,garden}
 }
 export class Campaign {
- constructor(storage){
+ constructor(storage,free=false){
+  this.free=free
   this.data=blank()
   try{
    this.storage=storage||window.localStorage
    const raw=this.storage.getItem(SAVE_KEY)
-   if(raw)this.data=decode(raw)
+   if(raw)this.data=decode(raw,free)
   }catch{this.blocked=true}
  }
  get tale(){return this.id===1?tale(this.game,this.memory):null}
@@ -189,7 +203,7 @@ export class Campaign {
  }
  get legend(){
   const h=this.run?.house
-  return h?{...siteAt(this.game.board,h.q,h.r),placed:true}:null
+  return h?{...siteAt(this.game.board,h.q,h.r,true),placed:true}:null
  }
  get canBuildHouse(){
   return this.id===1&&!this.memory&&!this.blocked&&this.data.runs[1]===this.run&&
@@ -204,6 +218,7 @@ export class Campaign {
   this.run.house={q,r,at:this.game.placements}
   this.save()
   if(this.failed){delete this.run.house;return false}
+  this.game.board.anchor?.(this.run.house)
   return true
  }
  get waitingItems(){
@@ -234,14 +249,17 @@ export class Campaign {
  }
  wishPreview(q,r){return this.previewResidents(q,r).map(w=>w.id)}
  get discoveries(){return discoveries(this.game.board,this.run.fusions)}
- get story(){return chapter[this.id-1]}
+ get story(){
+  const story=chapter[this.id-1]
+  return this.free&&this.id===1?{...story,def:this.game.def,name:'Brindelune libre'}:story
+ }
  get earned(){return this.game.thresholds.filter(n=>n<=this.game.score).length}
  open(id,{restart=false,memory=false}={}){
   if(!Number.isInteger(id)||id<1||id>this.limit)return false
   let run=this.data[memory?'memories':'runs'][id]
   if(memory&&(!run||restart))return false
-  if(!run||restart)run={moves:[],fusions:[],score:0,guide:id===1&&!this.data.plays[1]}
-  const {game,turns}=rebuild(id,run)
+  if(!run||restart)run={moves:[],fusions:[],score:0,guide:id===1&&!this.free&&!this.data.plays[1]}
+  const {game,turns}=rebuild(id,run,this.free)
   Object.assign(this,{id,run,game,turns,memory})
   if(id===1)remember(this.data.book,this.tale,run.picked)
   // Ouvrir une sauvegarde antérieure ne doit pas la réécrire avant le premier changement.

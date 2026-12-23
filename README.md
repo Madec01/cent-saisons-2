@@ -1,10 +1,16 @@
-# Cent Saisons 2 · V4.9.5
+# Cent Saisons 2 · V4.9.6
+
+**Essai sur téléphone · Brindelune libre**
+
+Dans **Développeur**, choisir **Brindelune**, puis la scène **Île libre · Terres immergées** et **Lancer l’essai**. Un hameau émerge au milieu de six hauts-fonds. Chaque pose ouvre les cases voisines au fil des 27 tuiles. La silhouette dépend entièrement du joueur.
+
+Dans le menu de l’île, **Masquer les fonds immergés** conserve les contours de pose. **Vue libre** masque aussi les repères. L’essai et son repère sont temporaires. Quitter le mode développeur ou recharger l’application restitue la campagne.
 
 **Livre I · Chapitre 1 — Prise en main**
 
 ![Brindelune, un chapitre et la découverte de la clé](docs/brindelune.jpg)
 
-Ce premier chapitre reprend les trois premières îles de la campagne originale dans le moteur 3D de Cent Saisons 2. Il suffit de terminer une île pour ouvrir la suivante. Les étoiles indiquent la qualité du score. Les modes libres et les chapitres suivants restent de côté pour cette version.
+Ce premier chapitre reprend les trois premières îles de la campagne originale dans le moteur 3D de Cent Saisons 2. Il suffit de terminer une île pour ouvrir la suivante. Les étoiles indiquent la qualité du score. Les chapitres suivants restent de côté pour cette version.
 
 | Île | Cases | Tuiles à poser | Saison | Seuils des étoiles |
 | --- | ---: | ---: | ---: | --- |

@@ -746,3 +746,5 @@ body.trackingHouse #rover{top:9px}
  @keyframes deliverLetter{0%{opacity:0;translate:0 8px}13%,79%{opacity:1;translate:0 0}100%{opacity:0;translate:0 -6px}}
 }
 @media(max-height:520px){#mailNotice{top:15%;font-size:14px}}
+#shoals{width:100%;margin-top:10px;min-height:44px;background:#d8ece1;color:#154e51;border:1px solid #34716d55}
+#devFreeNote{padding:10px 12px;border-left:3px solid #418579;background:#e4efe6;border-radius:4px}

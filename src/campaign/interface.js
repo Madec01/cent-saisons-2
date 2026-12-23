@@ -22,6 +22,7 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sou
  const present=(id,restart=false)=>{
   if(id>c.limit)return
   const story=chapter[id-1],run=c.data.runs[id]
+  if(c.free&&id===1){open(id,{restart});return}
   if(run?.moves.length&&!restart){open(id);return}
   $('startTitle').textContent=label(id)+'  ·  '+story.def.cells+' cases'
   $('startName').textContent=story.name
@@ -284,10 +285,14 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sou
   $('grid').textContent=shown?'Vue libre':'Cases'
   $('grid').hidden=done||choosing
   $('label').textContent=(g.board.tiles.size+Number(!!c.legend?.placed))+' / '+g.board.cells+' cases'
+  if(g.board.free){
+   $('label').textContent=done?(g.board.placed+Number(!!c.legend))+' cases':g.placements+' / 27 poses'
+  }
   const offer=c.canBuildHouse&&!choosing&&!ghost
   $('playHouse').hidden=!offer
   $('advice').hidden=done||!shown||choosing||offer
   $('tip').textContent=ghost?'Touche à nouveau la même case pour poser.':t?t[2]:id===1&&g.placements===7&&c.run.guide?'La prairie est close. À toi de choisir les prochaines cases.':g.inSeason===0&&id>1&&!g.placements?story.def.intention:advice[s.index]
+  if(g.board.free&&!ghost&&!g.placements)$('tip').textContent='Touche un point blanc pour faire émerger la terre.'
   wishes.hud(ghost)
   tales.hud()
   if(ghost)tales.clear()

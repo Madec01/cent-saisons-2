@@ -16,9 +16,9 @@ export const gueRoute=[
  [0,-2],[-1,-1],[0,-1],[-2,0],[2,-2],[3,-2],[3,-1],[1,-3],[0,1],[2,-3],
  [3,-3],[-3,1],[-1,-2],[0,-3],[-1,3],[-2,3],[0,3],[1,2],[3,0],[-3,2],[-1,0]
 ]
-export function sandbox(raw=null){
+export function sandbox(raw=null,free=false){
  // L’objet renvoyé ne détient aucune référence à la sauvegarde de la campagne.
- const c=new Campaign({getItem:()=>raw,setItem:(_,s)=>{raw=s}})
+ const c=new Campaign({getItem:()=>raw,setItem:(_,s)=>{raw=s}},free)
  if(c.blocked)throw Error('Copie de la partie indisponible.')
  c.developer=true
  return c
@@ -36,6 +36,11 @@ function routeFor(id,path,garden){
 }
 
 export function prepare({id,scene,turn=0,path='standard',garden='wood'}){
+ if(scene==='free'){
+  const c=sandbox(null,true)
+  c.open(1)
+  return c
+ }
  const c=sandbox()
  for(let n=1;n<=id;n++){
   if(!c.open(n))throw Error('Île indisponible.')
