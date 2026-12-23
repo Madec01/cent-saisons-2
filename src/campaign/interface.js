@@ -1,3 +1,5 @@
+import {objects} from './brindelune.js'
+import {illustration} from './relic-view.js'
 import {storyBook} from './book.js'
 import {wishPanel} from './wish-panel.js'
 import { chapter } from './chapter.js'
@@ -13,7 +15,7 @@ const advice=[
  'En hiver, les hameaux au bord de la même eau gelée se retrouvent pour une veillée.'
 ]
 
-export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sound,collect}){
+export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sound,collect,frame,viewSeason}){
  const wishes=wishPanel(c,visit),tales=storyBook(c,{sound,collect,icons,names})
  const art=(i)=>'<svg viewBox="0 0 46 34" aria-hidden="true">'+icons[i]+'</svg>'
  const present=(id,restart=false)=>{
@@ -109,23 +111,100 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sou
  }
  $('reset').onclick=$('restartIsland').onclick=()=>askReset(false)
  $('resetGame').onclick=$('resetFromMenu').onclick=()=>askReset(true)
- $('inspectIsland').onclick=()=>$('final').close()
+ const panel=$('final')
+ let restore,origin
+ function details(open){
+  $('endDetails').hidden=!open
+  $('moreEnd').setAttribute('aria-expanded',open)
+  $('moreEnd').textContent=open?'Retour':'Détails'
+  if(open)$('endDetails').scrollTop=0
+ }
+ $('moreEnd').onclick=()=>details($('endDetails').hidden)
+ function back(){
+  if(!restore)return
+  $('endVisit').hidden=true
+  $('souvenirs').hidden=false
+  restore();restore=null
+  origin.focus({preventScroll:true})
+ }
+ function show(button,item,who,title,object=false){
+  origin=button
+  details(false)
+  $('souvenirs').hidden=true
+  $('endVisit').hidden=false
+  $('visitWho').textContent=who
+  $('visitWhat').textContent=title
+  $('visitArt').replaceChildren(object?illustration(item.id):button.firstChild.cloneNode(true))
+  $('visitStory').hidden=!object
+  $('visitStory').onclick=()=>tales.object(item.id)
+  $('visitBack').focus({preventScroll:true})
+  restore=visit(item,object)
+ }
+ $('visitBack').onclick=back
+ function leave(){
+  back()
+  panel.close()
+  document.body.classList.remove('review')
+  frame()
+ }
+ $('inspectIsland').onclick=leave
+ document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||!panel.open||document.querySelector('dialog:modal'))return
+  e.preventDefault()
+  if(restore)back()
+  else if(!$('endDetails').hidden)details(false)
+  else leave()
+ })
  $('next').onclick=()=>{
-  $('final').close();home()
+  leave();home()
   if(c.id<chapter.length)present(c.id+1)
  }
+ $('exploreSeason').onclick=$('viewSeason').onclick=()=>{
+  back()
+  viewSeason()
+ }
+ function seasonButtons(index){
+  const name=Object.values(seasons)[index].name
+  for(const id of ['viewSeason','exploreSeason']){
+   const b=$(id)
+   b.textContent=name+' ↻'
+   b.setAttribute('aria-label',name+' · Changer de saison')
+  }
+ }
+ function treasures(){
+  const box=$('objectSummary')
+  box.hidden=c.id!==1
+  if(box.hidden)return
+  const items=c.tale.items
+  const found=c.run.found
+  const discoveries=found?items.filter(o=>found.includes(o.id)):items
+  box.innerHTML='<span>'+(found?'Objets trouvés':'Objets de l’île')+' · '+discoveries.length+' / 3</span>'
+  for(const item of discoveries){
+   const b=document.createElement('button')
+   b.title=objects.find(o=>o.id===item.id).name
+   b.setAttribute('aria-label',b.title)
+   b.append(illustration(item.id))
+   b.onclick=()=>show(b,item,'Brindelune',b.title,true)
+   box.append(b)
+  }
+  if(!discoveries.length)box.append(c.data.book.items.length===3?'Collection complète':'Aucun nouvel objet')
+ }
  function end(){
-  wishes.summary()
+  details(false)
+  wishes.summary(show);treasures()
   const {game:g,id,story}=c
   $('endTitle').textContent=id===chapter.length?'Chapitre 1 terminé':label(id)+' terminée'
   $('endName').textContent=story.name
   $('medals').innerHTML=[...stars(g.result.stars)].map((s,i)=>'<i style="--step:'+i*.16+'s">'+s+'</i>').join('')+(g.result.gold?'  ·  Or':'')
   $('medals').setAttribute('aria-label',g.result.stars+' étoiles sur 3')
-  $('summary').textContent=g.score+' pts  ·  Record '+c.data.best[id]+' pts  ·  '+g.stats.closed+' régions closes'
+  $('summary').textContent=g.score+' pts'
+  $('records').textContent='Record de '+c.data.best[id]+' pts  ·  '+g.stats.closed+' régions closes'
   $('memory').textContent=story.memory.join(' ')
   tales.end()
-  $('next').textContent=id===chapter.length?'Retour aux îles':'Île suivante'
-  if(!$('final').open)$('final').showModal()
+  $('next').textContent=id===chapter.length?'Les îles ›':'Île suivante ›'
+  document.body.classList.add('review')
+  if(!panel.open)panel.show()
+  frame()
  }
  function hud(ghost,shown){
   const {game:g,story,id}=c,done=g.ended,s=seasons[g.season],t=c.target
@@ -133,6 +212,8 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sou
   $('islandTitle').textContent=$('storyTitle').textContent=story.name
   $('quote').textContent=story.intro.join(' ')
   $('adventure').textContent=story.def.intention+' '+advice[s.index]
+  $('exploreSeason').hidden=!c.memory
+  $('seasonTitle').parentElement.hidden=c.memory
   $('seasonTitle').textContent=s.name
   $('pips').innerHTML=Array.from({length:g.seasonLength},(_,i)=>'<i'+(i<g.inSeason?' class="filled"':'')+'></i>').join('')
   $('pips').setAttribute('aria-label',g.inSeason+' poses sur '+g.seasonLength+' dans la saison')
@@ -169,5 +250,5 @@ export function campaignUI(c,{open,home,skip,icons,index,names,seasons,visit,sou
   }
   $('info').textContent=c.failed||c.blocked?warn:info
  }
- return {hud,end,cards,tales,progress:wishes.announce,clearNews(){wishes.clearNews();tales.clear()}}
+ return {hud,end,back,seasonButtons,cards,tales,progress:wishes.announce,clearNews(){wishes.clearNews();tales.clear()}}
 }

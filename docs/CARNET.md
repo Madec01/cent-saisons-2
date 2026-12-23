@@ -4,6 +4,14 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis communiquer le lien à Martin pour ses essais sur téléphone. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.8.6 · Le retour des hirondelles
+
+- À l’aube, la neige fond et la caméra rejoint doucement le cadrage du bilan. L’île reste vivante et tactile. Les commandes apparaissent au bord de l’eau, en bas en portrait et à droite en paysage. **Détails** remplace les médaillons à la demande.
+- *Le retour des hirondelles* accompagne les 23 secondes du survol. La harpe et les cordes ouvrent le printemps, la flûte répond à la clarinette, puis le piano laisse les dernières notes s’éteindre au matin. Le volume suit le réglage de la musique. Fondu à la sortie, reprise synchronisée après mise en veille, retour aux airs de saison si la piste est indisponible.
+- Le bouton de saison fonctionne dans le bilan, en exploration et dans les souvenirs des trois îles. Le changement reste local à la visite. La carte postale reprend la saison affichée. Une relecture du survol restitue la saison choisie.
+- Touche un portrait pour visiter la réalisation du vœu. À Brindelune, touche une découverte pour retrouver son emplacement et accéder au récit. Le souvenir distingue désormais les trouvailles de la tentative, y compris les objets ramassés au bilan par Nila. Les anciennes sauvegardes ne consignaient pas cette information. La mention **Objets de l’île** y désigne les objets associés au paysage.
+- Contrôles avec les suites Node, la campagne et les saisons des trois îles, le survol et les visites tactiles dans Chromium, la migration depuis la V4.8.5 et la reprise hors ligne. Cache `f1df93d5303938b9`, 131 fichiers. La V4.9 reste réservée à la tuile légendaire.
+
 ## V4.8.5 · Le volet dès la pose du verger
 
 - Le guide réunit le verger et la forêt à la 7ᵉ pose. Le volet restait invisible cinq tours de plus. La graine pouvait aussi attendre la 18ᵉ pose alors que les eaux et la montagne se touchaient déjà.

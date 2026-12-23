@@ -116,10 +116,18 @@ export function wishPanel(c,visit){
   news.hidden=false
   timer=setTimeout(clearNews,4000)
  }
- function summary(){
-  const done=c.wishes.filter(w=>w.done),alba=done.find(w=>w.outcome)
-  $('wishSummary').innerHTML=done.map(w=>portrait(w.id)).join('')+'<span>Vœux exaucés · '+done.length+' / 3'+
-   (alba?'<br>'+party[alba.outcome]:'')+'</span>'
+ function summary(show){
+  const done=c.wishes.filter(w=>w.done),box=$('wishSummary')
+  box.innerHTML='<span>Vœux exaucés · '+done.length+' / 3</span>'
+  for(const w of done){
+   const b=document.createElement('button'),title=titles[w.outcome||w.id]
+   b.innerHTML=portrait(w.id)
+   b.title=who[w.id]+' · '+title
+   b.setAttribute('aria-label',b.title)
+   b.onclick=()=>show(b,w,who[w.id],title)
+   box.append(b)
+  }
+  if(!done.length)box.append('Une autre fois')
  }
  return {hud,announce,clearNews,summary}
 }

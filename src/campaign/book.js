@@ -184,5 +184,5 @@ export function storyBook(c,{sound,icons,names,collect}){
  $('readEnding').onclick=()=>open(true,c.tale.ending)
  $('taleClose').onclick=()=>dialog.close()
  dialog.oncancel=e=>{if(detail){e.preventDefault();list()}}
- return {cards,end,hud,announce,clear}
+ return {cards,end,hud,announce,clear,object:id=>open(true,objects.find(o=>o.id===id))}
 }

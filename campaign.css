@@ -241,13 +241,98 @@ body.flying main :is(header,nav,footer),body.flying section>*:not(canvas){displa
 .timeline{position:absolute;bottom:0;left:0;right:0;height:3px;background:#fff2}
 .timeline i{display:block;width:100%;height:100%;background:#ffde9a;transform-origin:left}
 @keyframes openFlight{from{opacity:0}to{opacity:1}}
-#final #summary{margin-top:3px;font-size:13px;font-weight:600}
-#highlights{margin:14px 0;font:14px Georgia;padding:8px 0;border-block:1px solid #9a794444}
+/* Le bilan prolonge le paysage, la mer reste tactile. */
+body.review main{display:block;position:fixed;inset:0;height:100dvh}
+body.review main section{width:100%;height:100%}
+body.review main :is(header,nav,footer),body.review section>*:not(canvas){display:none!important}
+#final{position:fixed;inset:0;pointer-events:none;z-index:8;width:100%;height:100dvh;max-width:none;max-height:none;overflow:hidden;padding:0;margin:0;border:0;border-radius:0;box-shadow:none;background:linear-gradient(#032833a6,transparent 23%,transparent 55%,#072e38a1 72%,#062830f5);text-align:center;line-height:1.26;color:#fff8df;text-shadow:0 2px 6px #002732ad}
+#final[open]{display:flex;flex-direction:column;justify-content:space-between;align-items:center}
+#final :is(button,#endDetails){pointer-events:auto}
+#final button,#exploreSeason{min-height:44px;font-size:13px;border-radius:25px;padding:8px 13px;border:1px solid #fff5;color:#fffbeb;background:#073739a8}
+#final .kicker{color:#ffe0a2;letter-spacing:1.55px}
+#final .horizon{width:min(100%,830px);padding:max(15px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left));display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px}
+#final .isleName{grid-area:1/1/2/3}
+#final #inspectIsland{justify-self:start}
+#final #viewSeason{justify-self:end}
+#exploreSeason{color:#19463d;background:#e7ecd8;min-height:35px;padding:6px 10px}
+#endName{margin:4px 0 0;text-wrap:balance;font:normal clamp(27px,6vw,42px)/1.07 Georgia}
+#shore{width:min(100%,480px);padding:8px 13px max(14px,env(safe-area-inset-bottom))}
+#final .resultLine{display:flex;align-items:center;justify-content:center;gap:12px}
+#medals{color:#ffda8a;font-size:23px}
+#final #summary{font:23px Georgia}
+#final .tokens{display:flex;align-items:stretch;justify-content:center;margin:10px 0 5px}
+#final .tokens>div{flex:1;display:flex;align-content:flex-start;justify-content:center;align-items:center;flex-wrap:wrap;gap:0;min-height:66px;color:#ffe9b8;font:italic 14px Georgia}
+#final .tokens>div:not([hidden])+div{border-left:1px solid #ffe6ae54}
+#final .tokens>div>span{width:100%;margin-bottom:5px;font:600 12px system-ui;color:#fff6de}
+#final .tokens button{width:44px;height:44px;padding:2px;background:none;border:none}
+#final .tokens :is(svg,canvas),#visitArt>*{display:block;width:40px;height:40px;filter:drop-shadow(0 2px 3px #001c2277)}
+#objectSummary canvas,#visitArt canvas{background:#ffefcd;border-radius:50%;padding:4px}
+#final .tokens button:hover{background:#ffffff33}
+#final #readEnding{width:auto;color:#ffe3a3;border:0;background:none;margin:0 auto;font:italic 18px Georgia;min-height:44px;padding:5px 16px}
+#final #readEnding:after{content:'›';font:22px Georgia}
+#final .endActions{display:flex;align-items:center;gap:6px;justify-content:center;margin-top:8px}
+#final .endActions svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#final :is(#replayFlight,#saveCard){width:44px;padding:8px}
+#final #next{background:#ffe0a0;color:#153e39;border-color:#ffe8b5;padding-inline:16px}
+#souvenirs:has(#endDetails:not([hidden])) :is(.tokens,.resultLine,#readEnding){display:none}
+#endDetails{background:#07383af5;border:1px solid #eee4b852;border-radius:20px;text-align:left;overflow:auto;max-height:min(28dvh,180px);overscroll-behavior:contain;padding:12px 16px;scrollbar-width:thin}
+#endDetails p{margin:0}
+#records{font-size:13px;color:#ffde9b}
+#highlights{margin:10px 0;font:15px Georgia;padding:7px 0;border-block:1px solid #ffe6ae40}
 #highlights div{display:flex;justify-content:space-between;gap:9px;padding:4px 0}
-#highlights b{font:600 12px system-ui;color:#586b4c}
-#final .keepsakes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#final button{min-height:44px}
-.keepsakes button{background:#edead9;font-size:12px;padding:7px}
+#highlights b{font:600 12px system-ui;color:#ffe4a8}
+#endDetails .story{font:italic 16px/1.35 Georgia}
+#endVisit{display:flex;gap:8px;align-items:center;text-align:left;border-radius:22px;padding:12px;background:#06363cef}
+#endVisit div:nth-child(2){flex:1}
+#visitWhat{font:17px Georgia}
+#final:has(#endVisit:not([hidden])) .isleName{visibility:hidden}
+@media(min-width:660px) and (min-height:540px){
+ #final .horizon{grid-template-columns:1fr minmax(0,auto) 1fr}
+ #final .isleName{grid-area:1/2}
+}
+@media(max-width:359px),(max-height:520px){
+ #shore{padding:4px 7px max(6px,env(safe-area-inset-bottom))}
+ #final button{padding:6px 9px;font-size:12px}
+ #final #next{padding-inline:10px}
+ #final .tokens>div>span{font-size:11px}
+ #final .endActions{gap:4px}
+ #final .tokens{margin:3px 0 0}
+ #final .horizon{padding-top:max(7px,env(safe-area-inset-top));gap:4px}
+ #endVisit{padding:8px;gap:5px}
+ #visitWhat{font-size:15px}
+ #exploreSeason{font-size:11px;padding:5px}
+}
+@media(min-aspect-ratio:6/5) and (min-width:600px){
+ #final{background:linear-gradient(90deg,transparent 36%,#052d356b 61%,#052934e8 100%)}
+ #final[open]{display:grid;grid-template-columns:1fr min(42vw,420px);grid-template-rows:auto 1fr;align-items:center}
+ #final .horizon{grid-area:1/1/2/2;grid-template-columns:1fr 1fr}
+ #final .isleName{grid-area:1/1/2/3}
+ #shore{grid-area:1/2/3/3;padding-right:max(10px,env(safe-area-inset-right));max-height:100dvh;overflow-y:auto;pointer-events:auto}
+ #endDetails{max-height:45dvh}
+ #endName{font-size:27px}
+ #endVisit{flex-wrap:wrap}
+}
+@media(max-height:520px) and (min-width:600px){
+ #final .horizon{grid-area:1/1/2/2}
+ #final .isleName{grid-area:1/1/2/3;align-self:start}
+ #endName{font-size:clamp(20px,3vw,26px)}
+ #final .horizon button{grid-row:2}
+ #final #inspectIsland{grid-column:1}
+ #final #viewSeason{grid-column:2}
+}
+@media(max-height:540px) and (max-width:599px){
+ #final .horizon{grid-template-columns:1fr minmax(0,auto) 1fr}
+ #final .isleName{grid-area:1/2}
+ #endName{font-size:19px}
+ #final .horizon button{font-size:11px;padding:5px}
+ #final .kicker{font-size:8px}
+ #final .endActions{margin:0}
+}
+@media(prefers-reduced-motion:no-preference){
+ #final[open] .horizon{animation:openFlight .9s both}
+ #final[open] #shore{animation:shoreArrival .8s .12s both}
+ @keyframes shoreArrival{from{opacity:0;translate:0 10px}to{opacity:1;translate:0}}
+}
 #medals i{font-style:normal;display:inline-block}
 @media(prefers-reduced-motion:no-preference){
  #final[open] #medals i{animation:medal .55s both;animation-delay:var(--step)}
