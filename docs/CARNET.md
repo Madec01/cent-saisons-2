@@ -8,6 +8,19 @@
 
 Chaque région comporte une île de plus que la précédente. Le Nord compte trois îles et les Brumes d’Opale quatre. La troisième région en aura cinq (îles 8 à 12), la quatrième six (13 à 18), puis sept et ainsi de suite. Seules les deux premières régions sont jouables. La numérotation de l’atlas est calculée dans `src/campaign/regions.js` et vérifiée contre les livres publiés.
 
+## Déblocage des tuiles légendaires
+
+Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
+
+## V4.18.0 · Les quatre coffrets des Brumes d’Opale
+
+- Trois agencements de terrains éveillent les sceaux dans n’importe quel ordre. Le premier révèle un coffret sur l’île. Les deux autres complètent le même coffret. Le parchemin reste facultatif et le Livre réunit les indices, les notes et les relectures.
+- À Portécume, les trois anneaux conduisent l’eau à la perle. À Selbrune, six gouttes circulent entre les bassins. À Hautvent, les roues du vent s’entraînent deux à deux. À Encremer, trois étoiles coulissent sur les rails de la carte.
+- Coffret de chêne, ferrures, charnière et médaillons dans Blender. Les commandes du couvercle sont animées dans le jeu. On peut tourner le coffret, toucher les pièces ou utiliser les boutons. Le couvercle se soulève et la miniature du monument sort de son écrin. Les bruitages proviennent des découvertes existantes.
+- La position des pièces reste en mémoire. Les anciens objets acquis deviennent des sceaux et les collections complètes conservent leurs monuments. Le dernier tour laisse le temps de résoudre et de poser. Après le bilan, la récompense sera disponible lors de la prochaine partie.
+- Dans **Développeur**, choisir **Brumes d’Opale**, une île et **Coffret · Résoudre l’énigme**. Les essais utilisent une copie de la campagne.
+- Les 26 suites JavaScript couvrent notamment les 249 positions accessibles, les sauvegardes, les anciennes collections et les sept îles. Contrôles tactiles simulés des quatre mécanismes, du Livre, de la dernière pose et du bilan. Cache `668e9524082278e9`.
+
 ## V4.17.0 · Encremer, quatrième île des Brumes d’Opale
 
 - Encremer s’ouvre après Hautvent, même sur une sauvegarde antérieure sans étoile. Elle compte 50 poses, trois vœux et des ateliers d’imprimeurs aux toits bleus. Poser de l’eau contre une forêt et une plage rapporte trois points d’encre.

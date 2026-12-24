@@ -1,3 +1,4 @@
+import {awakened} from './locks.js'
 import {letters} from './letters.js'
 import {neighbors,key} from '../game/hex.js'
 
@@ -153,5 +154,5 @@ export function remember(book,state,picked=[]){
  for(const o of state.items)if((state.ending||picked.includes(o.id))&&!book.items.includes(o.id))book.items.push(o.id)
  if(state.ending&&!book.ends.includes(state.ending.id))book.ends.push(state.ending.id)
 }
-export const hasSecret=b=>b.items.length===objects.length&&b.ends.length>0
+export const hasSecret=b=>b.items.length===objects.length&&awakened(b)&&b.ends.length>0
 export const complete=b=>hasSecret(b)&&b.ends.length===endings.length

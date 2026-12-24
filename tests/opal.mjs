@@ -60,8 +60,19 @@ for(const [path,route] of Object.entries(opalPaths)){
   assert.equal(c.tale.count,v.pages.filter(p=>p.at<=i+1).length)
   if(first){
    const item=({1:'nacre',4:'ribbon',31:'bell'})[i+1]
-   assert.deepEqual(c.waitingItems.map(o=>o.id),item?[item]:[])
-   if(item){assert(c.collect(item));assert(!c.collect(item))}
+   assert.deepEqual(c.waitingItems,[])
+   if(item){
+    assert(c.book.items.includes(item))
+    assert(!c.collect(item))
+    assert.equal(c.markers[0].stage,c.book.items.length)
+    assert(!c.canBuildHouse)
+    if(i===30){
+     assert(c.puzzleReady)
+     for(const key of [0,0,0,1,2,2])assert(c.movePiece(4,key))
+     assert(c.book.lock.open)
+     assert.deepEqual(c.markers,[])
+    }
+   }
   }else assert(!c.waitingItems.length)
   if(i===30){
    assert(c.canBuildHouse)
@@ -119,7 +130,8 @@ for(const change of [
 }
 for(const {id:scene} of v.objects){
  const t=prepare({id,scene})
- assert.deepEqual(t.waitingItems.map(o=>o.id),[scene])
+ assert(t.book.items.includes(scene))
+ assert.equal(t.markers[0].id,'casket')
 }
 assert(prepare({id,scene:'monument'}).canBuildHouse)
 assert(prepare({id,scene:'built'}).legend.placed)
@@ -129,4 +141,4 @@ assert.equal(prepare({id,scene:'takeoff'}).game.queue.remaining,1)
 c.resetCampaign()
 assert.equal(c.limit,1)
 assert.deepEqual(c.bookFor(id),emptyBook())
-console.log('Portécume · migration, accès, écho, 3 vœux, objets, fins, carillon, relecture et scénarios OK',scores)
+console.log('Portécume · migration, accès, écho, 3 vœux, sceaux, fins, carillon, relecture et scénarios OK',scores)

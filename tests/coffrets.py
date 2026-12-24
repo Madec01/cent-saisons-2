@@ -1,0 +1,101 @@
+"""Quatre coffrets sur écran tactile, pause, reprise et relecture."""
+from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
+import os,threading
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+
+os.chdir(Path(__file__).resolve().parents[1])
+class Quiet(SimpleHTTPRequestHandler):
+ def log_message(self,*args):pass
+server=ThreadingHTTPServer(('127.0.0.1',0),Quiet)
+threading.Thread(target=server.serve_forever,daemon=True).start()
+url=f'http://127.0.0.1:{server.server_port}/'
+Path('captures').mkdir(exist_ok=True)
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--disable-gpu-rasterization','--disable-accelerated-2d-canvas','--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
+ p=b.new_page(viewport={'width':360,'height':740},service_workers='block',reduced_motion='reduce',is_mobile=True,has_touch=True)
+ errors=[]
+ p.on('pageerror',lambda e: (errors.append(str(e)),print(e,flush=True)))
+ p.on('console',lambda msg:(errors.append(msg.text),print(msg.text,flush=True)) if msg.type=='error' else None)
+ p.set_default_timeout(30000)
+ # Les clics conservent le vrai parcours. Réserver les passes WebGL aux captures.
+ script=Path('src/main.js').read_text().replace('ren.render(scene,camera)','if(window.takeShot)ren.render(scene,camera)')+'''
+ window.lockData=()=>[campaign.id,campaign.book.lock,campaign.canBuildHouse,campaign.puzzleReady,document.getElementById('playHouse').outerHTML,document.getElementById('lockPanel').open];window.snapshot=()=>{window.takeShot=true;paint();window.takeShot=false}
+ '''
+ p.route('**/src/main.js',lambda route:route.fulfill(content_type='application/javascript',body=script))
+ p.goto(url+'manifest.webmanifest')
+ saved=p.evaluate("""async()=>{
+  const {Campaign}=await import('./src/campaign/chapter.js')
+  const c=new Campaign()
+  c.open(1);c.place(1,0)
+  return c.export()
+ }""")
+ def tap(selector):
+  print(selector,flush=True)
+  p.tap(selector,timeout=55000)
+ def check():
+  assert not errors,errors[:2]
+  assert p.evaluate("localStorage.getItem('cent-saisons-2.campaign.v1')")==saved
+ def frame(name,render=False):
+  check()
+  if render:p.evaluate('snapshot()')
+  p.screenshot(path='captures/'+name+'414.png')
+  print(name,flush=True)
+ p.goto(url)
+ p.wait_for_function('window.snapshot!==undefined')
+ tap('#titleOptions');tap('#devMap')
+
+
+ for id in ['4','5','6','7']:
+  p.select_option('#devRegion','opal')
+  p.select_option('#devIsland',id)
+  p.select_option('#devScene','casket')
+  tap('#devRun')
+  p.wait_for_selector('#lockPanel')
+  p.wait_for_timeout(450)
+  frame('lock'+id)
+  assert p.evaluate("document.getElementById('lockPanel').scrollHeight<=innerHeight+1")
+  # Une interaction directe sur le mécanisme, puis la même action au clavier ou au doigt.
+  rect=p.locator('#lockCanvas').bounding_box()
+  before=p.evaluate('lockData()[1].pos')
+  p.touchscreen.tap(rect['x']+rect['width']*(.50 if id=='4' else .31),rect['y']+rect['height']*.38)
+  p.wait_for_function('previous=>JSON.stringify(lockData()[1].pos)!==JSON.stringify(previous)',arg=before,timeout=7000)
+  mid=p.evaluate('lockData()[1].pos')
+  tap('#lockClose')
+  tap('#playHouse')
+  assert p.evaluate('lockData()[1].pos')==mid
+  tap('#lockHint')
+  tap('#lockReset')
+  assert p.evaluate('lockData()[1].pos')==before
+  if id=='4':
+   p.set_viewport_size(dict(width=740,height=360))
+   p.wait_for_timeout(720)
+   frame('coffreWide')
+   p.set_viewport_size(dict(width=320,height=568))
+   p.wait_for_timeout(720)
+   frame('coffreSmall')
+   p.set_viewport_size(dict(width=360,height=740))
+  for key in {'4':[0,0,0,1,2,2],'5':[0,0,0,0,0,1,1],'6':[0,1,2,2],'7':[0,0,0,1,2]}[id]:
+   p.locator('#lockKeys button').nth(key).tap()
+  p.wait_for_timeout(440)
+  assert 'débloquée' in p.inner_text('#lockFolio').lower()
+  frame('opened'+id)
+  tap('#lockClose')
+  p.wait_for_timeout(200)
+  check()
+  p.wait_for_function("!document.getElementById('lockPanel').open && window.lockData()[2]")
+  assert 'Poser' in p.inner_text('#playHouse')
+  tap('#playHouse')
+  assert p.locator('body.choosingHouse').count()==1
+  tap('#place')
+  tap('#storyButton')
+  tap('.taleTabs button:nth-child(2)')
+  tap('.openCoffer')
+  assert 'rejouer' in p.inner_text('#lockFolio').lower()
+  tap('#lockClose')
+  tap('#taleClose')
+  tap('#help');tap('#devMenu')
+ check()
+ b.close()
+server.shutdown()

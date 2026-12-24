@@ -25,6 +25,7 @@ export function shape(id){
 }
 const material=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.65,emissive:0x976726})
 const lightsByItem={
+ casket:[0xffd66a,0x71fff2],
  inkpot:[0x66ccff,0xd7b7ff],type:[0xffbd61,0xffeee0],mirror:[0x74ede5,0xffe6a3],
  saltCup:[0x7dffd9,0xfffcab],lid:[0xff9a5b,0xffe379],ladle:[0x94efda,0xffc48a],
  skyCompass:[0x5cd1de,0xffbc53],skyAnchor:[0x91ceff,0xffffed],needle:[0xff928d,0xf5dfaa],
@@ -51,6 +52,14 @@ export function placeRelics(items,{theatre,cell,motion,riseAt,view,born}){
    const star=new T.Mesh(item.id==='shutter'?leaf:diamond,glows[item.id][i%2])
    group.add(star);lights.push(star)
   }
+  if(item.id==='casket'){
+   for(let i=0;i<3;i++){
+    const gem=new T.Mesh(diamond,glows.casket[i%2])
+    gem.position.set((i-1)*.39,.485,0)
+    gem.visible=i<item.stage
+    o.add(gem)
+   }
+  }
   if(item.id==='seed'){
    const ring=new T.Mesh(ripple,glows.seed[0])
    ring.rotation.x=-Math.PI/2
@@ -68,7 +77,7 @@ export function placeRelics(items,{theatre,cell,motion,riseAt,view,born}){
    const growth=riseAt(pos.x,pos.z,.35)
    o.position.y=base*up+.072*Math.sin(t*1.6)+.19*Math.sin(Math.PI*u)
    const shake=item.id==='key'?Math.sin(age*39)*Math.exp(-((age-.67)**2)/.022)*.25:0
-   o.rotation.set(-.56,yaw+.33*Math.sin(t*.8)+up*Math.PI*2,(item.id==='key'?-.46:.14)+shake,'YXZ')
+   o.rotation.set(item.id==='casket'?-.18:-.56,yaw+.33*Math.sin(t*.8)+up*Math.PI*2,(item.id==='key'?-.46:.14)+shake,'YXZ')
    o.scale.setScalar(Math.min(.72,.39+span*.016)*growth*up)
    lights.forEach((s,i)=>{
     const a=2.4*i+t*.7,radius=o.scale.x*1.1+.44*(1-u)

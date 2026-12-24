@@ -1,3 +1,4 @@
+import {locks} from './locks.js'
 import {letter,letters} from './letters.js'
 import {volumes} from './volumes.js'
 import {chapter} from './chapter.js'
@@ -5,9 +6,9 @@ import {hasSecret,complete} from './brindelune.js'
 import {illustration} from './relic-view.js'
 const $=id=>document.getElementById(id)
 const num=i=>String(i+1).padStart(2,'0')
-const progress=b=>complete(b)?'Conte complet ✓':b.count+'/5 chapitres · '+b.items.length+'/3 objets · '+b.ends.length+'/3 fins'
+const progress=b=>complete(b)?'Conte complet ✓':b.count+'/5 chapitres · '+b.items.length+(b.lock?'/3 sceaux · ':'/3 objets · ')+b.ends.length+'/3 fins'
 const roman=['I','II','III','IV','V']
-export function storyBook(c,{sound,icons,names,collect}){
+export function storyBook(c,{sound,icons,names,collect,coffer}){
  const dialog=$('tale'),content=$('taleBody'),button=$('storyButton'),news=$('taleNews')
  const art=new Map()
  let timer,tab=0,local=false,detail=false
@@ -28,6 +29,16 @@ export function storyBook(c,{sound,icons,names,collect}){
   news.classList.toggle('introPage',first)
   // Réinitialiser le parchemin même entre deux poses rapprochées.
   void news.offsetWidth
+  if(locks[c.id]&&found.length){
+   const ready=c.puzzleReady
+   const label=ready?'Le coffret est prêt':'Sceau éveillé · '+c.book.items.length+' / 3'
+   news.innerHTML='<span><small>'+label+'</small><strong>'+(fresh?pages[i].name:locks[c.id].name)+'</strong></span><b>'+(fresh?'Lire':ready?'Ouvrir':'Voir')+' ›</b>'
+   news.onclick=()=>{clear();if(fresh)open(true,pages[i]);else collect('casket')}
+   news.hidden=false
+   if(fresh)sound('page',.62)
+   timer=setTimeout(clear,5200)
+   return
+  }
   const heading=fresh?'Nouveau chapitre · '+roman[i]:'Objet à découvrir'
   const place=found.length?places[objects.findIndex(o=>o.id===found[0].id)]:''
   const title=fresh?pages[i].name:place
@@ -55,7 +66,8 @@ export function storyBook(c,{sound,icons,names,collect}){
   button.classList.toggle('hasPage',ids.some(id=>unread(c.bookFor(id))))
   button.firstElementChild.textContent=ids.length===1?'✦ Livre de '+chapter[ids[0]-1].name:'✦ Livres des îles'
   $('mapProgress').textContent=ids.length===1?progress(c.bookFor(ids[0])):
-   ids.length+' récits · '+ids.reduce((n,id)=>n+c.bookFor(id).items.length,0)+' / '+chapter.reduce((sum,{def})=>sum+volumes[def.id].objects.length,0)+' objets'
+   ids.length+' récits · '+ids.filter(id=>!locks[id]).reduce((n,id)=>n+c.bookFor(id).items.length,0)+'/9 objets'+
+    (ids.some(id=>locks[id])?' · '+ids.filter(id=>c.bookFor(id).lock?.open).length+'/4 coffrets':'')
  }
  function end(){
   $('readEnding').hidden=false
@@ -71,6 +83,10 @@ export function storyBook(c,{sound,icons,names,collect}){
   if(!dialog.open)dialog.showModal()
   if(entry)read(entry)
   else list()
+ }
+ function machine(id){
+  open(true,null,id)
+  tab=1;list()
  }
  function top(){
   dialog.scrollTop=0
@@ -105,7 +121,8 @@ export function storyBook(c,{sound,icons,names,collect}){
   const {title,pages,objects,endings,secret,layouts,places,hero,cover,action,effect}=volumes[island]
   const labels=pages.map(p=>p.at?p.at+' poses':'Au départ')
   const clues=pages.slice(0,3).map(p=>p.text.at(-1).split('**')[1])
-  const categories=['Chapitres','Inventaire','Fins'],counts=[limit(),b.items.length,b.ends.length]
+  const lock=locks[island]
+  const categories=['Chapitres',lock?'Coffret':'Inventaire','Fins'],counts=[limit(),b.items.length,b.ends.length]
   content.innerHTML='<div class="taleCover"><div><div class="folio">'+name()+'</div><h2>'+title+'</h2></div></div>'+
    '<div class="taleTabs">'+categories.map((s,i)=>'<button aria-pressed="'+(i===tab)+'">'+s+'<b>'+counts[i]+' / '+(i===0?5:3)+'</b></button>').join('')+'</div>'
   if(!art.has(cover))art.set(cover,illustration(cover))
@@ -147,6 +164,26 @@ export function storyBook(c,{sound,icons,names,collect}){
     row(p,unlocked?p.name:'Chapitre '+(i+1),labels[i]+(fresh?' · À lire':''),num(i),unlocked).classList.toggle('unread',fresh)
    })
    if(run?.ending)row(run.ending,run.ending.name,'Fin de cette île','✦',true)
+  }else if(tab===1&&lock){
+   note(lock.tale)
+   const ready=b.items.length===3
+   const inspect=document.createElement('button')
+   inspect.className='openCoffer'
+   inspect.textContent=b.lock.open?'Rejouer · '+lock.name:ready?'Ouvrir · '+lock.name:'Examiner · '+lock.name
+   inspect.onclick=()=>coffer(island,()=>{list();if(!local)cards();else if(c.memory)end()})
+   content.append(inspect)
+   if(b.lock.open)note('✦ '+volumes[island].monument+' · '+effect)
+   else note(ready?'Les trois sceaux brillent. Résous l’énigme pour libérer la tuile légendaire.':'Rapproche les terrains suggérés par le récit. Les sceaux s’allument tout seuls et restent acquis entre les parties.')
+   objects.forEach((o,i)=>{
+    const known=b.items.includes(o.id),shown=i<limit()||known
+    const caption=known?'Éveillé · Lire la note de '+hero:shown?'« '+clues[i]+' »':'Indice au chapitre '+roman[i]
+    row(o,lock.seals[i],caption,known?'✦':num(i),known)
+    if(!known&&shown){
+     const d=document.createElement('details')
+     d.innerHTML='<summary>Voir les terrains à rapprocher</summary><div class="tileClue">'+layouts[i].map(t=>'<span><svg viewBox="0 0 46 34" aria-hidden="true">'+icons[t]+'</svg>'+names[t]+'</span>').join('')+'</div>'+o.rule
+     content.append(d)
+    }
+   })
   }else if(tab===1){
    note(b.items.length===objects.length?'Collection complète. Touche un objet pour le revoir et relire son histoire.':'Chaque objet se trouve une seule fois. À la fin de la partie, '+hero+' range ceux qui scintillent encore sur l’île.')
    const waiting=run?c.waitingItems:[]
@@ -186,7 +223,7 @@ export function storyBook(c,{sound,icons,names,collect}){
    })
    const known=hasSecret(b)
    const mail=b.mail?.length?' · Courrier '+b.mail.length+' / '+letters.length:''
-   row(secret,known?secret.name:'Épilogue secret',known?'Lire l’épilogue'+mail:'Trouve les trois objets et termine '+name()+'. Tu peux le faire en plusieurs parties.','✦',known)
+   row(secret,known?secret.name:'Épilogue secret',known?'Lire l’épilogue'+mail:(lock?'Ouvre le coffret et termine ':'Trouve les trois objets et termine ')+name()+'. Tu peux le faire en plusieurs parties.','✦',known)
    if(known&&b.mail?.length&&!b.mail.includes('island'))note('« Pour ta dernière lettre, petite sœur, il me faut un drap aussi grand que ton île. As-tu laissé la maison en parcourir chaque recoin ? »')
   }
   top()
@@ -196,11 +233,11 @@ export function storyBook(c,{sound,icons,names,collect}){
   const {pages,objects,endings,secret}=volumes[island]
   const b=book(),i=pages.indexOf(entry),item=objects.includes(entry)
   if(i>=0){c.markRead(i,island);if(local)hud();else cards()}
-  const heading=i>=0?'Chapitre '+num(i):item?'Inventaire':entry===secret?'Épilogue secret':'Dénouement'
+  const heading=i>=0?'Chapitre '+num(i):item?(locks[island]?'Note du coffret':'Inventaire'):entry===secret?'Épilogue secret':'Dénouement'
   content.innerHTML='<div class="reading"><button id="contents">‹ Sommaire</button><div class="folio">'+heading+'</div><h2>'+entry.name+'</h2></div>'
   const page=content.firstChild
   $('contents').onclick=list
-  if(item){
+  if(item&&!locks[island]){
    const stage=document.createElement('div')
    stage.className='objectStage'
    stage.append(illustration(entry.id,true))
@@ -216,7 +253,13 @@ export function storyBook(c,{sound,icons,names,collect}){
    page.append(p)
   }
   if(entry===secret&&b.mail?.length)correspondence(page,b.mail)
-  if(i===0&&!b.ends.length)page.insertAdjacentHTML('beforeend','<div class="condition"><b>✦ Les secrets de l’île</b><br>Les mots dorés suggèrent quelles tuiles rapprocher. Quand un objet scintille, touche-le pour le ramasser. Les indices restent dans l’inventaire.</div>')
+  if(locks[island]&&i===0){
+   const clue=document.createElement('div')
+   clue.className='condition'
+   clue.textContent='✦ Les mots dorés indiquent les terrains à rapprocher. Trois sceaux éveillent le coffret. '+locks[island].tale
+   page.append(clue)
+  }
+  if(!locks[island]&&i===0&&!b.ends.length)page.insertAdjacentHTML('beforeend','<div class="condition"><b>✦ Les secrets de l’île</b><br>Les mots dorés suggèrent quelles tuiles rapprocher. Quand un objet scintille, touche-le pour le ramasser. Les indices restent dans l’inventaire.</div>')
   if(item)page.insertAdjacentHTML('beforeend','<div class="condition">'+entry.rule+'</div>')
   if(i>=0&&i===limit()-1){
    const hint=pages[i+1]?'La suite se dévoile après '+pages[i+1].at+' poses.':'Termine les '+c.setup(island).poses+' poses de '+name()+' pour découvrir la fin de cette île.'
@@ -241,5 +284,5 @@ export function storyBook(c,{sound,icons,names,collect}){
  $('readEnding').onclick=()=>open(true,c.tale.ending)
  $('taleClose').onclick=()=>dialog.close()
  dialog.oncancel=e=>{if(detail){e.preventDefault();list()}}
- return {cards,end,hud,announce,clear,object:id=>open(true,c.volume.objects.find(o=>o.id===id))}
+ return {cards,end,hud,announce,clear,machine,object:id=>open(true,c.volume.objects.find(o=>o.id===id))}
 }

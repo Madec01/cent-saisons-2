@@ -1,3 +1,4 @@
+import {locks,readLock,moveLock,matches,awakened} from './locks.js'
 import {FreeBoard} from './free-island.js'
 import {travelMail,deliver} from './letters.js'
 import {volumes} from './volumes.js'
@@ -119,6 +120,9 @@ function decode(raw){
   const unlocked=id<=unlockedUpTo(out)
   if(id>1){
    out.books[id]=readBook(value.books?.[id],volumes[id])
+   const b=out.books[id]
+   if(locks[id]&&b.count)b.lock=readLock(id,value.books[id].lock,b.items.length)
+   else if(value.books?.[id]?.lock!==undefined)throw Error('Coffret inattendu')
    if(!unlocked&&out.books[id].count)throw Error('Livre indisponible')
   }
   const book=volume(out,id)
@@ -150,7 +154,8 @@ function decode(raw){
     const legacyAt={key:7,shutter:12,seed:18}
     const collected=id===1&&value.book?.read===undefined
      ?state.items.filter(o=>game.placements>=legacyAt[o.id]).map(o=>o.id):picked
-    remember(book,state,collected)
+    remember(book,state,locks[id]?state.items.map(o=>o.id):collected)
+    if(locks[id])book.lock??=readLock(id,undefined,book.items.length)
     if(k==='runs'&&picked.length)out[k][id].picked=picked
     if(k==='memories'&&run.found!==undefined)out[k][id].found=checkedPicks(run.found,state)
    }
@@ -158,7 +163,7 @@ function decode(raw){
     // Avant la V4.9.3, seule la dernière case du souvenir était possible.
     const legacy=id===1&&run.house===true&&k==='memories'&&hasSecret(out.book)
     const {q,r,at}=(legacy?{...game.board.legalCells()[0],at:game.placements}:run.house)||{}
-    if(book.items.length!==volumes[id].objects.length||![q,r,at].every(Number.isInteger)||
+    if(!awakened(book)||book.items.length!==volumes[id].objects.length||![q,r,at].every(Number.isInteger)||
        at<0||at>game.placements||run.guide&&at<steps.length||
        !game.board.isEmpty(q,r)||!rebuild(id,{moves:run.moves.slice(0,at),free:run.free}).game.board.canPlace(q,r))
      throw Error(id===1?'Maison de Brindelune invalide':'Monument invalide')
@@ -253,7 +258,7 @@ export class Campaign {
  }
  get canBuildHouse(){
   return !!this.run&&!this.memory&&!this.blocked&&this.data.runs[this.id]===this.run&&
-   !this.run.house&&!this.target&&this.book.items.length===this.volume.objects.length
+   !this.run.house&&!this.target&&awakened(this.book)&&this.book.items.length===this.volume.objects.length
  }
  houseSite(q,r){
   return this.canBuildHouse?siteAt(this.game.board,q,r):null
@@ -267,9 +272,46 @@ export class Campaign {
   this.game.board.anchor?.(this.run.house)
   return true
  }
+ get puzzleReady(){
+  return !!this.run&&!this.memory&&!this.blocked&&this.book.lock?.open===false&&this.book.items.length===3
+ }
+ resetLock(id){
+  const b=this.bookFor(id)
+  if(this.blocked||!locks[id]||b?.items.length!==3||b.lock?.open!==false)return false
+  const old=b.lock
+  b.lock={open:false,pos:locks[id].start.slice()}
+  this.save()
+  if(this.failed)b.lock=old
+  return !this.failed
+ }
+ movePiece(id,key,step){
+  const b=this.bookFor(id)
+  if(this.blocked||!locks[id]||b?.items.length!==3||b.lock?.open!==false)return false
+  const old=b.lock,pos=moveLock(id,old.pos,key,step)
+  if(matches(pos,old.pos))return false
+  b.lock={pos,open:matches(pos,locks[id].goal)}
+  this.save()
+  if(this.failed){b.lock=old;return false}
+  return true
+ }
+ // Le premier site de la partie porte le coffret. Les trois sceaux restent acquis d’une partie à l’autre.
+ get markers(){
+  if(!locks[this.id])return this.waitingItems
+  if(this.memory||this.book.lock?.open||!this.book.items.length)return []
+  const current=this.tale.items,site=this.book.items.map(id=>current.find(o=>o.id===id)).find(Boolean)||this.game.board.tiles.values().next().value
+  return [{id:'casket',q:site.q,r:site.r,stage:this.book.items.length}]
+ }
+ recordSeals(){
+  const state=this.tale
+  if(locks[this.id]){
+   this.book.lock??=readLock(this.id,undefined,this.book.items.length)
+   for(const o of state.items)if(!this.book.items.includes(o.id))(this.run.picked??=[]).push(o.id)
+  }
+  remember(this.book,state,this.run.picked)
+ }
  get waitingItems(){
   // Le Livre couvre toutes les tentatives, y compris les objets rangés au bilan.
-  if(!this.game||this.memory)return []
+  if(!this.game||this.memory||locks[this.id])return []
   return this.tale.items.filter(o=>!this.book.items.includes(o.id))
  }
  collect(id){
@@ -322,7 +364,7 @@ export class Campaign {
   }
   const {game,turns}=rebuild(id,run)
   Object.assign(this,{id,run,game,turns,memory})
-  remember(this.book,this.tale,run.picked)
+  this.recordSeals()
   // Ouvrir une sauvegarde antérieure ne doit pas la réécrire avant le premier changement.
   if(!memory&&this.data.runs[id]!==run){this.data.runs[id]=run;this.save()}
   return true
@@ -336,7 +378,7 @@ export class Campaign {
   if(!this.allowed(q,r))return null
   const {game,run}=this,turn=play(game,q,r)
   this.turns.push(turn);run.moves.push([q,r]);run.score=game.score
-  remember(this.book,this.tale)
+  this.recordSeals()
   if(game.ended){
    run.pending=true
    if(!available(game,run.fusions)&&(run.house||!canCompleteCollection(this.book,game,this.id))){this.finish();return turn}

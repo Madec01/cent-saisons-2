@@ -1,3 +1,4 @@
+import {locks} from './locks.js'
 import {Campaign} from './chapter.js'
 import {homeSea} from './regions.js'
 import {volumes} from './volumes.js'
@@ -86,6 +87,14 @@ function islandScene(id,scene,path,turn){
   if(scene==='turn'&&c.game.placements===turn)return c
   if(scene==='final'&&c.game.queue.remaining===1)break
   if(!c.place(q,r))throw Error('Pose de test impossible.')
+  if(locks[id]){
+   if(target&&c.book.items.includes(scene)||scene==='casket'&&c.puzzleReady)return c
+   if((ready||scene==='result'||scene==='flight')&&c.puzzleReady){
+    const gestures={4:[0,0,0,1,2,2],5:[0,0,0,0,0,1,1],6:[0,1,2,2],7:[0,0,0,1,2]}
+    for(const key of gestures[id])c.movePiece(id,key)
+    if(!c.canBuildHouse)throw Error('Coffret de test fermé.')
+   }
+  }
   for(const item of c.waitingItems){
    if(item.id===scene)return c
    c.collect(item.id)
@@ -97,7 +106,7 @@ function islandScene(id,scene,path,turn){
    if(!c.placeHouse(plot.q,plot.r))throw Error('Monument indisponible.')
   }
  }
- if(target)throw Error('Objet indisponible.')
+ if(target||scene==='casket')throw Error('Découverte indisponible.')
  if(c.pending)c.finish()
  return c
 }

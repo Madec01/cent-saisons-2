@@ -346,6 +346,7 @@ for i in range(7):
 finish('menhir',(2.2,-1.86,0))
 
 exec(compile((root/'kit/caps.py').read_text(), 'caps.py', 'exec'))
+exec(compile((root/'kit/coffrets.py').read_text(), 'coffrets.py', 'exec'))
 
 bpy.ops.wm.save_as_mainfile(filepath=str(root/'kit/Opale.blend'),compress=True)
 def packed(data):

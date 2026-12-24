@@ -120,7 +120,7 @@
  <div class="kicker">Cent Saisons</div><h2 id="atlasMenuTitle">Journal de bord</h2>
  <div class="mapOptions"><button id="backup">Sauvegardes</button><button id="preferences">Son et image</button><button id="installGame">Installer</button>
  <button id="devMap" class="devEntry" aria-haspopup="dialog">Développeur</button></div>
- <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.17.0</small></div>
+ <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.18.0</small></div>
  <div id="updateStatus" role="status"></div>
  <form method="dialog" class="actions"><button class="primary">Fermer</button></form>
 </dialog>
@@ -238,6 +238,18 @@
   </div>
  </div>
 </dialog>
+<dialog id="lockPanel" aria-labelledby="lockName">
+ <div class="lockBox">
+  <div class="lockHead"><small id="lockFolio"></small><h2 id="lockName"></h2><p id="lockTask"></p></div>
+  <div class="lockStage"><canvas id="lockCanvas" aria-label="Coffret en trois dimensions"></canvas><small id="lockGesture"></small></div>
+  <div class="lockFeet">
+   <div id="lockKeys"></div>
+   <p id="lockStatus" aria-live="polite"></p>
+   <div class="lockActions"><button id="lockFront">Centrer</button><button id="lockReset">Repartir</button><button id="lockHint">Un indice</button></div>
+   <button id="lockClose" autofocus>Retour</button>
+  </div>
+ </div>
+</dialog>
 <dialog id="treasure" aria-labelledby="treasureTitle">
  <div class="reward">
   <div class="rewardArt"></div>
@@ -283,7 +295,7 @@
  <p id="devError" role="alert" hidden></p>
 </dialog>
 <dialog id="saves">
- <div class="kicker">Cent Saisons · V4.17.0</div><h2>Sauvegardes</h2>
+ <div class="kicker">Cent Saisons · V4.18.0</div><h2>Sauvegardes</h2>
  <p>Chaque pose est sauvegardée dans ce navigateur. La progression reste propre à cet appareil et à cette adresse web.</p>
  <p>Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil. L’import remplace la progression de la campagne après confirmation.</p>
  <input id="loadfile" type="file" accept=".json,application/json" hidden>
