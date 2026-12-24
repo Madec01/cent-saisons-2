@@ -12,6 +12,15 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.19.0 · Du pont du voilier à la vue de jeu
+
+- L’atlas conserve ses miniatures régionales. Pendant le zoom derrière le bateau, le moteur prépare une seule fois le plateau de destination. C’est ce plateau qui apparaît dans la brume, avec les terrains initiaux pour une nouvelle partie, les constructions sauvegardées en reprise et le paysage restauré pour un souvenir.
+- Le bateau suit une ligne droite. Le calcul du mouillage réserve de l’espace devant les rives, y compris sur une île très étirée. La caméra s’élève, retrouve progressivement la projection du plateau et laisse remonter les hauts-fonds. La traversée conserve son thème, le bouton **Passer** et le raccourci en mouvement réduit.
+- L’île occupe tout l’écran. La boussole revient à la carte. Le nom manuscrit, les étoiles et la branche de saison se lisent sur la mer. Le Livre, les vœux et le Carnet restent accessibles. L’œil, la pause, la photo et la relecture restent en bas. **Vie** et **Faune** rejoignent le menu de l’île.
+- Les trois tuiles sont rendues à partir des modèles du jeu, puis mises en cache par famille et région. Un trait doré entoure la prochaine. Sur la case choisie, la coche confirme et la croix annule. Le second toucher sur la case et le toucher dans le vide conservent leurs effets. Les conseils saisonniers sont disponibles dans l’aide.
+- Pendant un geste, les commandes s’atténuent. Après 8,5 secondes sans interaction, la vue se dégage. Le premier toucher réveille les commandes sans jouer. Le guide, une prévisualisation ou un choix en cours restent visibles.
+- Contrôles de projection sur les sept îles et quatre formats, parcours hors connexion, mode développeur, reprise de sauvegarde et gestes sur Chromium mobile émulé. À comparer sur téléphone réel, notamment le premier chargement d’une grande île restaurée. Aucun changement de format de sauvegarde. Le bouton **Revoir mon île** reste sous le doigt dans le port actuel en portrait. Cache `bd14c1f65dd8b150`.
+
 ## V4.18.0 · Les quatre coffrets des Brumes d’Opale
 
 - Trois agencements de terrains éveillent les sceaux dans n’importe quel ordre. Le premier révèle un coffret sur l’île. Les deux autres complètent le même coffret. Le parchemin reste facultatif et le Livre réunit les indices, les notes et les relectures.

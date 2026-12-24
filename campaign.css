@@ -797,7 +797,6 @@ body.trackingHouse #rover{top:9px}
 #sailing>div{top:auto;bottom:max(35px,env(safe-area-inset-bottom))}
 #sailing strong{display:block}
 #skipPassage{border-radius:30px;width:auto;height:39px;padding:0 16px}
-#seaMist{position:fixed;inset:0;z-index:110;pointer-events:all}
 .mapOptions{display:grid;gap:8px;margin-block:16px}
 #atlasMenu .mapOptions button{font-size:14px;text-align:left;padding:13px}
 #atlasMenu form{justify-content:flex-end}
@@ -914,7 +913,8 @@ body:has(#updateStatus:not(:empty)) #mapMenu:after{content:"";position:absolute;
  #bottle svg{height:27px}
 }
 @media(min-height:660px) and (orientation:portrait){
- .escale.docked .islandPlate,.escale.docked .memory{transform:translateY(22px)}
+ .escale.docked .islandPlate{translate:var(--shift) 22px}
+ .escale.docked .memory{translate:-50% 22px}
 }
 
 #knife{float:right;width:30%;max-width:122px;margin:6px 0 0 12px}
@@ -966,3 +966,148 @@ body:has(#updateStatus:not(:empty)) #mapMenu:after{content:"";position:absolute;
  #lockPanel button{padding:5px;min-height:34px}
  #lockPanel #lockClose{min-height:37px}
 }
+
+/* V4.19 · Les instruments du navigateur laissent la mer jusqu'aux bords. */
+.navigator{
+ --north:max(env(safe-area-inset-top),9px);--south:max(env(safe-area-inset-bottom),12px);
+ --west:max(env(safe-area-inset-left),9px);--east:max(env(safe-area-inset-right),9px);
+ --shade:0 1px 3px #00283e,0 1px 7px #00283e,0 0 14px #002f49a1;
+ --leaf:#cbf5a1;--deck:clamp(82px,24vw,105px)
+}
+.navigator[data-season="1"]{--leaf:#ffe296}
+.navigator[data-season="2"]{--leaf:#ffb686}
+.navigator[data-season="3"]{--leaf:#c9faff}
+.navigator main{display:block;position:fixed;inset:0;height:100dvh;color:#fff9e6;text-shadow:var(--shade)}
+.navigator main section{position:absolute;inset:0;height:100%;width:100%}
+.navigator main :is(header,nav,footer),.navigator #toolbar{position:absolute;inset:0;pointer-events:none;background:none;border:0;box-shadow:none;padding:0;overflow:visible;z-index:2;max-width:none;transition:opacity .32s}
+.navigator main :is(header,nav,footer){height:0}
+.navigator main :is(header,nav,footer,#toolbar) button{pointer-events:auto}
+.navigator main button{color:inherit;text-shadow:inherit;box-shadow:none;border:0;background:none;padding:0;-webkit-tap-highlight-color:transparent;transition:opacity .27s}
+.navigator main button:active{transform:none;filter:brightness(.85)}
+.navigator main button svg{width:24px;height:24px;display:block;margin:auto;filter:drop-shadow(0 1px 2px #013248) drop-shadow(0 0 5px #00344a)}
+.navigator main section:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#001e34a1,transparent 23%,transparent 73%,#001f34a6);transition:opacity .6s}
+.navigator main section>*:not(canvas){z-index:2}
+.navigator :is(#number,#water,#label){display:none}
+.navigator :is(#home,#help,#stats,#storyButton,#discover,#wishes,.seasonLine,.heading,#reserve,#exploreSeason){position:absolute}
+.navigator :is(#home,#help){top:var(--north);width:44px;height:44px}
+.navigator #home{left:var(--west);color:#ffe7b3}
+.navigator #home svg{width:35px;height:35px}
+.navigator #help{right:var(--east)}
+.navigator .heading,.navigator #stats,.navigator .seasonLine,.navigator #reserve{left:50%;translate:-50% 0;white-space:nowrap;text-align:center}
+.navigator .heading{top:var(--north)}
+.navigator #islandTitle{font:normal clamp(35px,10.7vw,50px)/1 Italianno,cursive;letter-spacing:0;color:#fff4d4;overflow:visible}
+.navigator #stats{top:calc(var(--north) + clamp(32px,10vw,46px));height:32px;font:600 13px system-ui;letter-spacing:.55px;color:#ffe4a3}
+.navigator .seasonLine{top:calc(var(--north) + clamp(65px,18vw,82px));display:flex;flex-direction:column;gap:6px}
+.navigator #seasonTitle{font:italic 16px Georgia;letter-spacing:.3px}
+.navigator #pips{gap:4px;position:relative;align-items:center;height:11px;filter:drop-shadow(0 1px 3px #063544)}
+.navigator #pips:before{content:"";position:absolute;left:-9px;right:-9px;border-bottom:1px solid #fff3ccbd}
+.navigator #pips i{border:1px solid #fff8dfde;border-radius:90% 12%;width:7px;height:8px;transform:translateY(-3px) rotate(7deg);background:#103c47aa}
+.navigator #pips i:nth-child(even){transform:translateY(3px) rotate(83deg)}
+.navigator #pips .filled{background:var(--leaf);border-color:var(--leaf)}
+.navigator #exploreSeason{top:calc(var(--north) + 70px)}
+.navigator :is(#storyButton,#wishes,#discover){display:flex;flex-flow:column;gap:2px;align-items:center;justify-content:center;right:var(--east);width:46px;height:49px;line-height:1;font-size:0}
+.navigator #storyButton{top:calc(var(--north) + 57px)}
+.navigator #storyButton span{font-size:0}
+.navigator :is(#storyCount,#wishes b){display:block;font:600 11px system-ui;color:#fff5da;padding:0;background:none}
+.navigator #wishes{top:calc(var(--north) + 110px)}
+.navigator :is(#wishes.promising,#storyButton.hasPage){color:#ffe194}
+.navigator #storyButton:after{top:0;right:1px}
+.navigator #discover{top:calc(var(--north) + 163px);font-size:10px}
+.navigator #discover svg{height:20px}
+.navigator #discover b{position:absolute;right:0;top:2px;color:#143444;background:#ffdb95;padding:3px 4px;min-width:16px;border-radius:50%;text-shadow:none}
+.navigator .skyTools{top:calc(var(--north) + 51px);left:var(--west);right:auto;flex-flow:column-reverse;gap:0;align-items:flex-start}
+.navigator .skyTools #clock{font-size:11px;white-space:nowrap;text-align:center;width:46px;min-height:32px;padding:0}
+.navigator .skyTools #playSky{width:44px;height:39px}
+.navigator #dawn415,.navigator #rover{left:var(--west);top:calc(var(--north) + 125px);right:auto;transform:none;width:79px;padding:3px;font-size:11px;color:#ffedc3}
+.navigator #rover{top:calc(var(--north) + 162px)}
+.navigator #taleNews,.navigator #wishNews{top:calc(var(--north) + 124px);width:max-content;max-width:calc(100% - 122px);border:0;border-radius:22px;gap:9px;padding:8px 14px;min-height:43px;box-shadow:0 4px 24px #02233642;background:#082f3bc7;color:#fff7d2;text-shadow:0 1px 4px #062d3c}
+.navigator #taleNews strong,.navigator #taleNews small{color:#fff3ca}
+.navigator #taleNews strong{font:normal 14px Georgia}
+.navigator #taleNews small{font-size:10px}
+.navigator #taleNews b{font-size:12px;background:none;color:#ffdd92;padding:4px}
+.navigator section:has(#taleNews:not([hidden])) #wishNews{top:auto;bottom:calc(var(--south) + 146px)}
+.navigator #toolbar{top:auto;bottom:var(--south);height:44px}
+.navigator #toolbar button{position:absolute;width:44px;height:44px;font-size:0;color:#fff7db}
+.navigator #pause,.navigator #photo{bottom:0}
+.navigator #grid,.navigator #pause{left:var(--west)}
+.navigator #again,.navigator #photo{right:var(--east)}
+.navigator #grid,.navigator #again{bottom:46px}
+.navigator #grid:before,.navigator #pause:before{content:"";display:block;width:12px;height:18px;border-inline:3px solid currentColor;box-sizing:border-box;margin:auto;filter:drop-shadow(0 1px 3px #003544)}
+.navigator #pause.stopped:before{width:0;height:0;border:10px solid transparent;border-left:15px solid currentColor;border-right:none}
+.navigator #grid:before{width:22px;height:22px;border:2px solid currentColor;border-radius:80% 6%;transform:rotate(45deg);background:radial-gradient(currentColor 4px,transparent 5px)}
+.navigator.freeView #grid:before{border-radius:4px;transform:rotate(30deg);background:none}
+.navigator main footer{top:auto;bottom:var(--south);justify-content:flex-end;gap:6px}
+.navigator footer .row{justify-content:center;width:100%}
+.navigator #tray{display:flex;justify-content:center;gap:clamp(3px,1.35vw,10px);flex:none;align-items:end;flex-wrap:nowrap;font-size:14px}
+.navigator #tray>div:is(.waiting,.current){display:flex;position:relative;flex-direction:column;justify-content:end;align-items:center;color:#fff9df;background:none;padding:0;border:none;gap:0;line-height:1.2}
+.navigator #tray .current{color:#ffebaf}
+.navigator #tray>div div{font:600 clamp(10px,2.95vw,13px) system-ui;margin-top:-5px}
+.navigator #tray .current div{font-size:14px;color:#ffe2a5}
+.navigator #tray img{display:block;width:calc(var(--deck)*.68);height:auto;filter:drop-shadow(0 5px 4px #001c29a3)}
+.navigator #tray .current img{width:var(--deck)}
+.navigator #tray em{display:none}
+.navigator #tray .current:before,.navigator #tray .current:after{content:"";position:absolute;bottom:15%;width:102%;height:52%;border:1.4px solid #ffe4a0;border-radius:47% 54% 50% 52%;transform:rotate(-5deg);filter:drop-shadow(0 1px 4px #0e3949)}
+.navigator #tray .current:after{transform:rotate(5deg);border-color:transparent transparent #fff0c1 #fff0c1;height:49%}
+.navigator #reserve{position:fixed;bottom:calc(var(--deck) + var(--south) + 12px);font:italic 15px Georgia}
+.navigator footer :is(#advice,#info,#playHouse){position:absolute;bottom:calc(var(--deck) + 39px);width:max-content;max-width:min(93vw,480px);color:#fffbe8;text-align:center;padding:5px 12px;border:0;line-height:1.35;text-wrap:pretty;font-size:13px;border-radius:18px;background:#082b3d77}
+.navigator #advice.freeCoast #tip{min-height:0;display:block}
+.navigator #advice #skip{font-size:11px;color:#ffe6a9;min-height:34px}
+.navigator footer #playHouse small{color:#fff3ce}
+.navigator footer #playHouse{background:#1b3e40bf;min-height:42px;border:1px solid #f1cf8f9c;color:#ffe6a7}
+.navigator.previewing #advice{bottom:calc(var(--deck) + 87px)}
+.navigator #place:disabled,.navigator.freeView #tray{display:none}
+.navigator footer #place,.navigator footer #undo{min-width:0;padding:10px 16px;min-height:44px;border-radius:25px;border:1px solid #fceabcbe;background:#113d46cb;color:#fff4c9}
+.navigator.previewing footer :is(#place,#undo){position:fixed;translate:-50% -50%;width:44px;height:44px;padding:0;box-shadow:0 2px 8px #082a4445}
+.navigator.previewing footer #place{font-size:0;background:#fff0c7ed}
+.navigator.previewing footer #place:before{content:"";display:block;margin:-3px auto 0;width:17px;height:9px;border:solid #16453d;border-width:0 0 3px 3px;transform:rotate(-45deg)}
+.navigator.closeView:not(.previewing):not(.choosingHouse) main :is(#wishes,#storyButton,#discover,.skyTools,#reserve,.seasonLine,.waiting){opacity:.52}
+.navigator.looking:not(.departing) main :is(header,nav,footer,section>*:not(canvas)){opacity:.16;transition:opacity .2s}
+.navigator.quiet:not(.departing) main :is(header,nav,footer,section>*:not(canvas)),.navigator:is(.quiet,.flying,.review,.atlas) main section:after{opacity:0;pointer-events:none;transition:opacity 1s}
+.navigator.quiet main button{pointer-events:none!important}
+.navigator.departing main :is(#place,#undo){display:none}
+.navigator.departing main :is(header,nav,footer),.navigator.departing main section:after{opacity:var(--controls,1);transition:none}
+@keyframes arrive419{from{opacity:0}to{opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+ .navigator.landed419:not(.departing) main :is(header,nav,footer,#toolbar,.skyTools),.navigator.landed419 main section:after{animation:arrive419 .8s ease-out backwards}
+ .navigator.landed419:not(.departing) main :is(footer,#toolbar){animation-delay:.19s}
+}
+@media(max-height:680px){
+ .navigator{--north:max(4px,env(safe-area-inset-top));--south:max(6px,env(safe-area-inset-bottom));--deck:76px}
+ .navigator #stats{top:calc(var(--north) + 32px)}
+ .navigator #islandTitle{font-size:35px}
+ .navigator .seasonLine{top:calc(var(--north) + 63px);flex-direction:row;gap:14px}
+ .navigator #taleNews,.navigator #wishNews{top:calc(var(--north) + 89px)}
+ .navigator footer :is(#advice,#info,#playHouse){bottom:calc(var(--deck) + 34px);font-size:11px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .navigator{--deck:59px}
+ .navigator #islandTitle{font-size:32px}
+ .navigator .heading{left:calc(var(--west) + 55px);translate:none}
+ .navigator #stats{left:calc(var(--west) + 55px);translate:none;top:calc(var(--north) + 28px)}
+ .navigator .seasonLine{top:calc(var(--north) + 10px)}
+ .navigator #storyButton,.navigator #wishes,.navigator #discover{top:var(--north)}
+ .navigator #storyButton{right:calc(var(--east) + 144px)}
+ .navigator #wishes{right:calc(var(--east) + 96px)}
+ .navigator #discover{right:calc(var(--east) + 48px)}
+ .navigator #taleNews,.navigator #wishNews{top:53px;padding:4px 12px}
+ .navigator #toolbar{height:42px}
+ .navigator #again,.navigator #grid{bottom:0}
+ .navigator #again{right:calc(var(--east) + 46px)}
+ .navigator #grid{left:calc(var(--west) + 46px)}
+ .navigator #reserve{left:calc(50% + 152px);bottom:calc(var(--south) + 12px);font-size:12px}
+ .navigator footer :is(#advice,#playHouse,#info){bottom:70px}
+ .navigator.previewing #advice{bottom:108px}
+ .navigator #tray .current div{font-size:12px}
+ .navigator #tray>div div{font-size:10px}
+ .navigator #tray .current{margin-right:9px}
+}
+.navigator main :is(#home,#help,#storyButton,#discover,#wishes,#clock,#playSky,#rover,#dawn415,#again,#stats){background:none;border:none;box-shadow:none;padding:0}
+.navigator main :is(#discover,#wishes,#playSky){color:#fff7db}
+.navigator main :is(#wishes.promising,#storyButton.hasPage){color:#ffdf8d}
+.navigator main :is(#storyButton,#discover,#wishes) svg{display:block;width:23px;height:21px;margin:2px auto}
+.navigator #discover svg{height:19px}
+.navigator #discover b{border-radius:8px;line-height:1}
+.navigator #toolbar #again{background:none;color:#fff4c4}
+.navigator main #exploreSeason{background:none;border:0;left:50%;translate:-50%;min-height:36px;color:#ffe5a0}
+.navigator #skipPassage{box-shadow:none;background:transparent;border:none;text-shadow:var(--shade)}
+.navigator #sailing strong{font:normal clamp(40px,11vw,60px)/1 Italianno,cursive}

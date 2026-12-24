@@ -12,7 +12,7 @@ threading.Thread(target=server.serve_forever,daemon=True).start()
 url=f'http://127.0.0.1:{server.server_port}/'
 Path('captures').mkdir(exist_ok=True)
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
+ b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--disable-accelerated-2d-canvas','--disable-gpu-rasterization','--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
  p=b.new_page(viewport={'width':360,'height':740},service_workers='block',reduced_motion='reduce',is_mobile=True,has_touch=True)
  errors=[]
  p.on('pageerror',lambda e: (errors.append(str(e)),print(e,flush=True)))
@@ -125,12 +125,18 @@ with sync_playwright() as pw:
  assert '30 / 30' in p.inner_text('#label')
  p.reload()
  p.tap('#campaignStart');p.tap('#north')
+ # La première ouverture de la carte enregistre le tracé de l’île terminée.
+ # Relire ensuite son souvenir ne doit plus rien changer.
+ expected=json.loads(saved)
+ expected.setdefault('ink',{})['1']=expected['plays']['1']
+ assert json.loads(p.evaluate('state49()'))==expected
  tap('.memory')
+ p.wait_for_selector('#voyage',state='hidden',timeout=20000)
  assert p.evaluate('houseState()')==[False,30,29,True,136]
  tap('#place')
  tap('#legend')
  assert p.is_hidden('#housePlace')
- assert json.loads(p.evaluate('state49()'))==json.loads(saved)
+ assert json.loads(p.evaluate('state49()'))==expected
  assert not errors,errors
  print('Maison, aperçu, pose, saisons et reprise OK')
  b.close()

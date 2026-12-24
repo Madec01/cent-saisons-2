@@ -150,6 +150,7 @@ export function wishPanel(c,visit){
    'Alba · Pose contre un hameau pour la fête des fleurs, ou ailleurs pour attendre les lampions.':
    'Alba · Pose contre un hameau pour la veillée des lampions, ou ailleurs pour attendre les fleurs.'
   if(advances.length)$('tip').textContent=advances.map(progress).join('  ·  ')+' · Retouche la case pour poser.'
+  return ghost?advances.length>0:!!offer
  }
  function announce(){
   clearNews()

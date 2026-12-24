@@ -8,27 +8,27 @@
 <script type="module" src="./src/install.js"></script>
 <link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./campaign.css"></head>
 
-<body class="atlas">
+<body class="atlas navigator">
 <main>
 <header>
- <button id="home" aria-label="Retour à la carte" title="Retour à la carte">‹</button>
+ <button id="home" aria-label="Retour à la carte" title="Retour à la carte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.4"/><path d="M12 0v4m0 16v4M0 12h4m16 0h4M16 5l-2 9-6 5 2-9z"/><path fill="currentColor" d="M16 5l-2 9-4-4z"/></svg></button>
  <div class="heading"><small id="number"></small><h1 id="islandTitle"></h1></div>
  <button id="storyButton" hidden aria-haspopup="dialog"><svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 5Q8 1 1 3V17Q8 15 12 19Q16 15 23 17V3Q16 1 12 5V19"/></svg><span>Livre <b id="storyCount"></b></span></button>
  <button id="stats" aria-label="Points et étoiles"></button>
- <button id="help" aria-label="Menu de l’île" aria-haspopup="dialog" aria-controls="islandMenu">☰</button>
+ <button id="help" aria-label="Menu de l’île" aria-haspopup="dialog" aria-controls="islandMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
 </header>
 <nav aria-label="Tour">
  <button id="exploreSeason" hidden></button><span class="seasonLine"><span id="seasonTitle"></span><span id="pips"></span></span><span id="reserve"></span>
- <button id="wishes" aria-haspopup="dialog" aria-controls="residents">Vœux <b>0/3</b></button>
+ <button id="wishes" aria-haspopup="dialog" aria-controls="residents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21S2 15 2 8a5.4 5.4 0 0 1 10-2 5.4 5.4 0 0 1 10 2c0 7-10 13-10 13Z"/></svg>Vœux <b>0/3</b></button>
  <button id="discover" aria-haspopup="dialog" aria-controls="notebook"><svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5Q8 2 2 3v13q6-1 10 2 4-3 10-2V3q-6-1-10 2v13"/></svg>Carnet<b hidden></b></button>
 </nav>
 <div hidden><select id="preset" disabled></select><select id="season" disabled><option>Printemps</option><option>Été</option><option>Automne</option><option>Hiver</option></select></div>
-<section><canvas></canvas><div id=label>Préparation du paysage…</div><div id=water></div><button id="rover" hidden aria-pressed="false">✦ Maison</button><div class="skyTools"><button id=clock onclick="document.getElementById('settings').showModal()"></button><button id="playSky" class="sky" aria-haspopup="dialog" aria-label="Météo"></button></div><button id="dawn415" hidden>☾ Jusqu’à l’aube</button><div id="wishNews" role="status" hidden></div><button id="taleNews" aria-haspopup="dialog" aria-live="polite" hidden></button><div id=toolbar><button id=grid>Masquer les cases</button><button id=life33>Vie</button><button id=animals>Faune</button><button id=pause>Pause</button><button id=photo>Photo</button><button id=again hidden>Revoir la pose</button></div></section>
+<section><canvas></canvas><div id=label>Préparation du paysage…</div><div id=water></div><button id="rover" hidden aria-pressed="false">✦ Maison</button><div class="skyTools"><button id=clock onclick="document.getElementById('settings').showModal()"></button><button id="playSky" class="sky" aria-haspopup="dialog" aria-label="Météo"></button></div><button id="dawn415" hidden>☾ Jusqu’à l’aube</button><div id="wishNews" role="status" hidden></div><button id="taleNews" aria-haspopup="dialog" aria-live="polite" hidden></button><div id=toolbar><button id=grid title="Afficher ou masquer les cases">Masquer les cases</button><button id=pause title="Arrêter ou reprendre les animations">Pause</button><button id=photo aria-label="Photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/></svg></button><button id=again aria-label="Revoir la pose" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 8M3 4v7h7M11 8l5 4-5 4z"/></svg></button></div></section>
 
 <footer>
  <button id="playHouse" hidden>✦ Poser la maison <small>Hors tour</small></button>
  <div id="advice"><span id="tip"></span><button id="skip">Passer le guide</button></div>
- <div class="row"><div id="tray"></div><button id="undo">Annuler</button>
+ <div class="row"><div id="tray"></div><button id="undo" aria-label="Annuler"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
  <button id="place">Poser</button></div>
  <div id="info" role="status"></div>
 </footer></main>
@@ -99,9 +99,8 @@
   </div>
   <span id="welcome" role="status"></span>
  </div>
- <div id="sailing" hidden><div><span id="courseLabel">Cap sur</span><strong id="courseName" aria-live="polite"></strong></div><button id="skipPassage">Passer ›</button></div>
+ <div id="sailing" hidden><div><span id="courseLabel">Cap sur</span><strong id="courseName" aria-live="polite"></strong></div><button id="skipPassage" aria-label="Passer la traversée">Passer ›</button></div>
 </div>
-<canvas id="seaMist" hidden aria-hidden="true"></canvas>
 <dialog id="logbook" aria-labelledby="logTitle">
  <div class="kicker">Feuillets retrouvés</div><h2 id="logTitle">La route de Jeanne</h2>
  <p id="scraps"></p>
@@ -120,7 +119,7 @@
  <div class="kicker">Cent Saisons</div><h2 id="atlasMenuTitle">Journal de bord</h2>
  <div class="mapOptions"><button id="backup">Sauvegardes</button><button id="preferences">Son et image</button><button id="installGame">Installer</button>
  <button id="devMap" class="devEntry" aria-haspopup="dialog">Développeur</button></div>
- <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.18.0</small></div>
+ <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.19.0</small></div>
  <div id="updateStatus" role="status"></div>
  <form method="dialog" class="actions"><button class="primary">Fermer</button></form>
 </dialog>
@@ -139,6 +138,7 @@
  <div class="tools42">
   <button id="plus">＋ Zoom avant</button><button id="minus">− Zoom arrière</button>
   <button id="rotate">↻ Pivoter</button><button id="fit">⌖ Recentrer</button>
+  <button id=life33>Vie</button><button id=animals>Faune</button>
   <button id="sites">Bâtiments</button><button id="lighting">Son et image</button>
   <button id="howTo">Aide et objectif</button><button class="primary">Fermer</button>
  </div>
@@ -171,7 +171,7 @@
   <div class="actions"><button id="closeBook">Retour à l’île</button><button id="settle" class="primary" hidden>Terminer l’île</button></div>
  </div>
  <div id="bookSite" hidden>
-  <div class="row"><button id="prevSite" aria-label="Hameau précédent">‹</button><div aria-live="polite"><strong id="siteTitle"></strong><div id="siteInfo"></div></div><button id="nextSite" aria-label="Hameau suivant">›</button></div>
+  <div class="row"><button id="prevSite" aria-label="Hameau précédent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.4"/><path d="M12 0v4m0 16v4M0 12h4m16 0h4M16 5l-2 9-6 5 2-9z"/><path fill="currentColor" d="M16 5l-2 9-4-4z"/></svg></button><div aria-live="polite"><strong id="siteTitle"></strong><div id="siteInfo"></div></div><button id="nextSite" aria-label="Hameau suivant">›</button></div>
   <div class="actions"><button id="backBook">Carnet</button><button id="confirmSite" class="primary"></button></div>
  </div>
 </dialog>
@@ -295,7 +295,7 @@
  <p id="devError" role="alert" hidden></p>
 </dialog>
 <dialog id="saves">
- <div class="kicker">Cent Saisons · V4.18.0</div><h2>Sauvegardes</h2>
+ <div class="kicker">Cent Saisons · V4.19.0</div><h2>Sauvegardes</h2>
  <p>Chaque pose est sauvegardée dans ce navigateur. La progression reste propre à cet appareil et à cette adresse web.</p>
  <p>Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil. L’import remplace la progression de la campagne après confirmation.</p>
  <input id="loadfile" type="file" accept=".json,application/json" hidden>
