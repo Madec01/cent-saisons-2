@@ -50,7 +50,7 @@ export function inspectLock(c,id,sound,refresh){
   won=matches(pos,cfg.goal)
   if(!won){sound('shelve');describe();return}
   if(!replaying)refresh({solved:true})
-  sound('reveal')
+  sound(volume.cover==='chime'?'bell':'reveal')
   opening=performance.now();dirty=true;yaw=0;pitch=1.02
   keys.hidden=hint.hidden=reset.hidden=true
   $('lockFolio').textContent='Tuile légendaire  ·  '+(replaying?'Relecture':'Débloquée')

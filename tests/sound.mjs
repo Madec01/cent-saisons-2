@@ -82,3 +82,16 @@ for(let i=0;i<100;i++){
  assert.ok(Object.values(levels).filter(v=>v>0).length<=2)
 }
 console.log('Douze terrains, distance, musique, troupeau, port, eau douce et mer, nuit, gel, pluie et volumes OK')
+
+// Une seule volée lors de la pose, puis le carillon du monument en vue rapprochée.
+const chime={tiles:[{f:3,x:0,z:0,edges:[],legend:true,chime:true}]}
+const bronze=scene(null,chime).carillon
+assert.ok(bronze>.08&&bronze<.11)
+assert.equal(scene(null,{...chime,ringing:true}).carillon,0)
+assert.equal(scene(3).carillon,0)
+assert.equal(scene(null,{...chime,cx:3}).carillon,0)
+assert.equal(scene(null,{...chime,width:9}).carillon||0,0)
+assert.equal(scene(null,chime,0).carillon||0,0)
+assert.ok(scene(null,{...chime,width:6}).carillon<bronze)
+assert.ok(scene(null,{...chime,mist:1}).carillon>bronze)
+assert.ok(scene(null,{...chime,night:1}).carillon<bronze)

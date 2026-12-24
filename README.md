@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.19.2
+# Cent Saisons 2 · V4.19.3
 
 Sur les deux régions, les dunes se prolongent d’une plage à l’autre et se fondent progressivement dans l’herbe.
 
@@ -311,7 +311,7 @@ Sur téléphone, garde la qualité automatique pour commencer. Le jeu plafonne l
 
 En vue d’ensemble, la brise accompagne l’île. Selon la météo, la saison et l’heure, tu peux entendre la pluie, le vent d’hiver, des oiseaux ou des grillons. Déplacer la carte conserve la même ambiance.
 
-Zoome sur une tuile pour distinguer les détails du lieu. Au village, écoute les oiseaux, le clocher et les voix au loin. Les étangs et les lacs ont un clapotis léger. Le courant accompagne les rivières. Le gel coupe les sons d’eau douce. En reculant, les détails s’effacent progressivement dès les premiers gestes de dézoom.
+Zoome sur une tuile pour distinguer les détails du lieu. Au village, écoute les oiseaux, le clocher et les voix au loin. Près des vaches et des moutons, on entend les sonnailles. À Portécume, la cloche du mousse répond à l’ouverture du coffret. Une volée salue la pose du carillon des brumes. Reste près de lui pour l’entendre tinter dans le vent. Les étangs et les lacs ont un clapotis léger. Le courant accompagne les rivières. Le gel coupe les sons d’eau douce. En reculant, les détails s’effacent progressivement dès les premiers gestes de dézoom.
 
 ### Musiques des régions
 

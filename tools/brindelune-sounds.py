@@ -40,6 +40,8 @@ def page(at,v):
  for k in range(9):air(at+.018*k,.019,430,4800,rng.uniform(.012,.065)*v)
  tone(at+.227,142,.17*v,.034)
 def render(key,note):
+ # Les autres effets sont désormais montés par bells.py.
+ if key not in ("page","shutter"):return
  # Réponses précoces et traîne courte, volontairement mates sur téléphone.
  irtime=time(.62)
  ir=band(rng.standard_normal(len(irtime)),220,5000)*np.exp(-irtime*9)

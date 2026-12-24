@@ -18,7 +18,7 @@ function simplify(levels){
  levels[second]*=.68*blend
 }
 
-export function closeMix({tiles,animals,springs,cx,cz,width,night,rain,wind,winter,thaw,center},level,targets){
+export function closeMix({tiles,animals,springs,cx,cz,width,night,rain,wind,mist=0,ringing=false,winter,thaw,center},level,targets){
  // Une case mesure environ 3,46 unités de large. Dès que la vue
  // dépasse deux cases et demie, seul le fond de l’île subsiste.
  const focus=smooth((8.5-width)/5.5)
@@ -32,10 +32,12 @@ export function closeMix({tiles,animals,springs,cx,cz,width,night,rain,wind,wint
  if(!focus||!level){simplify(targets);return 1}
  const near=(p,start=1.26,end=2.22)=>1-smooth((hypot(p.x-cx,p.z-cz)-start)/(end-start))
  const day=1-night,clear=1-rain
- let birds=0,grass=0,peak=0,village=0,stream=0,lake=0,coast=center?0:1,port=0,herd=0
+ let birds=0,grass=0,peak=0,village=0,stream=0,lake=0,coast=center?0:1,port=0,herd=0,carillon=0
  for(const t of tiles){
   const k=near(t)
-  if(t.inlet)coast=max(coast,k)
+  // Laisser finir la volée de la pose avant de faire entrer le vent.
+  if(t.chime){if(!ringing)carillon=max(carillon,k)}
+  else if(t.inlet)coast=max(coast,k)
   else if(t.f===4){
    if(t.waterKind==='river')stream=max(stream,k)
    else lake=max(lake,k)
@@ -59,7 +61,8 @@ export function closeMix({tiles,animals,springs,cx,cz,width,night,rain,wind,wint
  }
  const local={
   village:village*.51*(1-.82*port)*day*(1-.8*rain),
-  herd:herd*.32*(1-.74*night)*(1-.66*rain),
+  carillon:carillon*(.40+.05*wind+.06*rain+.04*mist)*(1-.35*night),
+  herd:herd*.25*(1-.74*night)*(1-.66*rain),
   birds:birds*.42*day*clear*(winter?.16:1),
   crickets:max(grass,birds,village*.78)*.56*night*clear*(winter?0:1),
   wind:max(peak*.43,grass*.09)*wind*(winter?.35:1),

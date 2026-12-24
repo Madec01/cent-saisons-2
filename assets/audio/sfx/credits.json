@@ -63,63 +63,68 @@
   },
   "point_1": {
     "file": "sfx/point_1.ogg",
-    "duration": 0.879,
+    "duration": 0.87,
     "loop": false,
-    "source": "glockenspiel C5 + celesta C5",
-    "author": "Frank Wen",
-    "license": "CC BY 3.0",
+    "source": "Bright Bell.WAV",
+    "author": "gsparrysound",
+    "license": "CC0 1.0",
     "packs": [
-      "fluidr3"
+      "freesound"
     ],
-    "note": "point 1 : C5 (gamme montante)"
+    "url": "https://freesound.org/people/gsparrysound/sounds/582517/",
+    "note": "petite cloche ancienne"
   },
   "point_2": {
     "file": "sfx/point_2.ogg",
-    "duration": 0.93,
+    "duration": 1.05,
     "loop": false,
-    "source": "glockenspiel D5 + celesta D5",
-    "author": "Frank Wen",
-    "license": "CC BY 3.0",
+    "source": "CHIMES (KOSHI) - 1",
+    "author": "SamuelGremaud",
+    "license": "CC0 1.0",
     "packs": [
-      "fluidr3"
+      "freesound"
     ],
-    "note": "point 2 : D5 (gamme montante)"
+    "url": "https://freesound.org/people/SamuelGremaud/sounds/459402/",
+    "note": "carillon à vent"
   },
   "point_3": {
     "file": "sfx/point_3.ogg",
-    "duration": 0.913,
+    "duration": 1.13,
     "loop": false,
-    "source": "glockenspiel E5 + celesta E5",
-    "author": "Frank Wen",
-    "license": "CC BY 3.0",
+    "source": "Bell rings timidly.wav",
+    "author": "Fenodyrie",
+    "license": "CC0 1.0",
     "packs": [
-      "fluidr3"
+      "freesound"
     ],
-    "note": "point 3 : E5 (gamme montante)"
+    "url": "https://freesound.org/people/Fenodyrie/sounds/583947/",
+    "note": "petite cloche de bronze"
   },
   "point_4": {
     "file": "sfx/point_4.ogg",
-    "duration": 0.839,
+    "duration": 1.29,
     "loop": false,
-    "source": "glockenspiel G5 + celesta G5",
-    "author": "Frank Wen",
-    "license": "CC BY 3.0",
+    "source": "CHIMES (KOSHI) - 1",
+    "author": "SamuelGremaud",
+    "license": "CC0 1.0",
     "packs": [
-      "fluidr3"
+      "freesound"
     ],
-    "note": "point 4 : G5 (gamme montante)"
+    "url": "https://freesound.org/people/SamuelGremaud/sounds/459402/",
+    "note": "carillon à vent"
   },
   "point_5": {
     "file": "sfx/point_5.ogg",
-    "duration": 0.864,
+    "duration": 1.54,
     "loop": false,
-    "source": "glockenspiel A5 + celesta A5",
-    "author": "Frank Wen",
-    "license": "CC BY 3.0",
+    "source": "6 Bell Ring.WAV",
+    "author": "gsparrysound",
+    "license": "CC0 1.0",
     "packs": [
-      "fluidr3"
+      "freesound"
     ],
-    "note": "point 5 : A5 (gamme montante)"
+    "url": "https://freesound.org/people/gsparrysound/sounds/582523/",
+    "note": "dernier coup de la cloche de bord"
   },
   "point_bad": {
     "file": "sfx/point_bad.ogg",
@@ -135,40 +140,42 @@
   },
   "region_close": {
     "file": "sfx/region_close.ogg",
-    "duration": 1.379,
+    "duration": 1.3,
     "loop": false,
-    "source": "orchestral_harp C4/E4/G4 + glockenspiel C6",
-    "author": "Frank Wen",
-    "license": "CC BY 3.0",
+    "source": "CHIMES (KOSHI) - 2",
+    "author": "SamuelGremaud",
+    "license": "CC0 1.0",
     "packs": [
-      "fluidr3"
+      "freesound"
     ],
-    "note": "région fermée : accord chaleureux harpe + glockenspiel (1,5 s)"
+    "url": "https://freesound.org/people/SamuelGremaud/sounds/459403/",
+    "note": "région fermée"
   },
   "region_big": {
     "file": "sfx/region_big.ogg",
-    "duration": 1.793,
+    "duration": 3.96,
     "loop": false,
-    "source": "orchestral_harp C3/G3/E4/B4/D5 + tubular_bells C5 + glockenspiel E6",
-    "author": "Frank Wen",
-    "license": "CC BY 3.0",
+    "source": "CHIMES (KOSHI) - 1",
+    "author": "SamuelGremaud",
+    "license": "CC0 1.0",
     "packs": [
-      "fluidr3"
+      "freesound"
     ],
-    "note": "grande région : accord large (Cmaj9) + cloche tubulaire (2 s)"
+    "url": "https://freesound.org/people/SamuelGremaud/sounds/459402/",
+    "note": "grande région"
   },
   "fauna_arrive": {
     "file": "sfx/fauna_arrive.ogg",
-    "duration": 0.814,
+    "duration": 1.13,
     "loop": false,
-    "source": "plop_02.ogg + glockenspiel A5/E6",
-    "author": "rubberduck + Frank Wen",
-    "license": "CC0 1.0 + CC BY 3.0",
+    "source": "Bell rings timidly.wav",
+    "author": "Fenodyrie",
+    "license": "CC0 1.0",
     "packs": [
-      "rd_100sfx",
-      "fluidr3"
+      "freesound"
     ],
-    "note": "animal qui apparaît : pop + petit carillon"
+    "url": "https://freesound.org/people/Fenodyrie/sounds/583947/",
+    "note": "arrivée d’un animal"
   },
   "season_sweep": {
     "file": "sfx/season_sweep.ogg",
@@ -208,15 +215,17 @@
   },
   "brinde_key": {
     "file": "sfx/brinde_key.mp3",
-    "duration": 1.47,
+    "duration": 1.12,
     "loop": false,
-    "source": "tools/brindelune-sounds.py",
-    "author": "Cent Saisons 2",
-    "license": "MIT",
+    "source": "keys jingling.wav",
+    "author": "Fenodyrie",
+    "license": "CC0 1.0",
     "packs": [
-      "brindelune"
+      "freesound"
     ],
-    "note": "cliquetis de la clé et petit éternuement"
+    "url": "https://freesound.org/people/Fenodyrie/sounds/565909/",
+    "note": "clé et éternuement de Brindelune",
+    "additional": "Cent Saisons 2, V4.19.2 (MIT)"
   },
   "brinde_shutter": {
     "file": "sfx/brinde_shutter.mp3",
@@ -232,51 +241,56 @@
   },
   "brinde_seed": {
     "file": "sfx/brinde_seed.mp3",
-    "duration": 1.9,
+    "duration": 2.32,
     "loop": false,
-    "source": "tools/brindelune-sounds.py",
-    "author": "Cent Saisons 2",
-    "license": "MIT",
+    "source": "CHIMES (KOSHI) - 2",
+    "author": "SamuelGremaud",
+    "license": "CC0 1.0",
     "packs": [
-      "brindelune"
+      "freesound"
     ],
-    "note": "goutte ascendante et cascade de cristal"
+    "url": "https://freesound.org/people/SamuelGremaud/sounds/459403/",
+    "note": "graine"
   },
   "brinde_reveal": {
     "file": "sfx/brinde_reveal.mp3",
-    "duration": 2.94,
+    "duration": 3.99,
     "loop": false,
-    "source": "tools/brindelune-sounds.py",
-    "author": "Cent Saisons 2",
-    "license": "MIT",
+    "source": "CHIMES (KOSHI) - 2",
+    "author": "SamuelGremaud",
+    "license": "CC0 1.0",
     "packs": [
-      "brindelune"
+      "freesound"
     ],
-    "note": "envol et accord de découverte"
+    "url": "https://freesound.org/people/SamuelGremaud/sounds/459403/",
+    "note": "découverte"
   },
   "brinde_shelve": {
     "file": "sfx/brinde_shelve.mp3",
-    "duration": 0.72,
+    "duration": 0.66,
     "loop": false,
-    "source": "tools/brindelune-sounds.py",
-    "author": "Cent Saisons 2",
-    "license": "MIT",
+    "source": "Page turned",
+    "author": "Beussa",
+    "license": "CC0 1.0",
     "packs": [
-      "brindelune"
+      "freesound"
     ],
-    "note": "retour de l’objet entre les pages"
+    "url": "https://freesound.org/people/Beussa/sounds/749880/",
+    "note": "retour au Livre"
   },
   "brinde_house": {
     "file": "sfx/brinde_house.mp3",
-    "duration": 3.12,
+    "duration": 2.58,
     "loop": false,
-    "source": "tools/brindelune-sounds.py",
-    "author": "Cent Saisons 2",
-    "license": "MIT",
+    "source": "CHIMES (KOSHI) - 1",
+    "author": "SamuelGremaud",
+    "license": "CC0 1.0",
     "packs": [
-      "brindelune"
+      "freesound"
     ],
-    "note": "quatre pas sur le bois et réponse des étoiles"
+    "url": "https://freesound.org/people/SamuelGremaud/sounds/459402/",
+    "note": "pas de bois et carillon à vent",
+    "additional": "Cent Saisons 2, V4.19.2 (MIT)"
   },
   "plume": {
     "file": "sfx/plume.ogg",
@@ -286,5 +300,31 @@
     "author": "OpenAI Sound",
     "license": "Sound",
     "note": "Plume sur le papier de la carte marine"
+  },
+  "brinde_bell": {
+    "file": "sfx/brinde_bell.mp3",
+    "duration": 1.93,
+    "loop": false,
+    "source": "Ship Bell Single Ring",
+    "author": "Sojan",
+    "license": "CC0 1.0",
+    "packs": [
+      "freesound"
+    ],
+    "url": "https://freesound.org/people/Sojan/sounds/353233/",
+    "note": "cloche du petit mousse"
+  },
+  "brinde_chime": {
+    "file": "sfx/brinde_chime.mp3",
+    "duration": 4.9,
+    "loop": false,
+    "source": "6 Bell Ring.WAV",
+    "author": "gsparrysound",
+    "license": "CC0 1.0",
+    "packs": [
+      "freesound"
+    ],
+    "url": "https://freesound.org/people/gsparrysound/sounds/582523/",
+    "note": "pose du carillon des brumes"
   }
 }

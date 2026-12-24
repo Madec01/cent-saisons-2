@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.19.3 · Les cloches de Portécume
+
+- Le coffret de Portécume fait entendre la cloche du mousse. Une ancienne cloche de bord salue la pose du monument. Une fois la volée terminée, un carillon à vent prend le relais si la caméra reste près des cinq cloches. Le vent, les embruns et la brume renforcent légèrement sa présence. La nuit l’adoucit.
+- La prévisualisation reste silencieuse. Les sonneries ponctuelles suivent le réglage des bruitages. Le carillon au vent, les sonnailles suisses du troupeau et le clocher du hameau suivent celui des ambiances. Le recul les efface.
+- Les points, les régions, les apparitions d’animaux et les découvertes utilisent de courts extraits à vitesse naturelle. Une piste absente reste silencieuse. Les sources CC0 et les extraits conservés de Brindelune figurent dans CREDITS.md.
+- Contrôle dans Chromium tactile avec les animations réduites. La fin de la volée réactive le mix même sans mouvement de caméra. Vérifier la couleur du bronze et l’équilibre avec la musique sur les haut-parleurs du téléphone.
+
 ## V4.19.2 · Pose au toucher et départ du voilier
 
 - La coche et la croix flottantes ont été retirées. Un toucher montre le terrain, un second au même endroit confirme. Toucher une autre case déplace l’aperçu et toucher le vide l’annule. Le guide rappelle le geste. Les commandes de la tuile légendaire, de la vue libre et du bilan restent disponibles.
