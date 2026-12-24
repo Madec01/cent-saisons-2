@@ -4409,7 +4409,7 @@ function draw(arrival=false){
  tileList=[...board.tiles.values()].map(t=>({...cell(t.q,t.r,visualTile(t)),family:t.family,ruin:t.family==='ruins',discovery:t.discovery}));
  // Étendre le terrain rendu, sans modifier le plateau qui certifie la partie.
  const legend=!onMap&&campaign?.legend
- if(legend?.placed)tileList.push({...cell(legend.q,legend.r,3),legend:true})
+ if(legend?.placed)tileList.push({...cell(legend.q,legend.r,3),legend:true,chime:campaign.volume.cover==='chime'})
  if(ghost&&!campaign)tileList.push(cell(ghost.q,ghost.r,choice));
  if(isOpal(campaign?.id))for(const t of tileList)t.opal=true
  islandMaps();resetPlan310();atlasLayer(ink,1536,'#fff')
@@ -4669,6 +4669,7 @@ function interval33(time,period,duration,offset,id){
  const local=phase-(cycle===0?0:3*rnd(cycle,id))
  return smooth01(local/1.45)*smooth01((duration-local)/1.95)
 }
+let ringing=null
 function mixLevels(seconds=clock){
  const wet=weatherNow.rain,n=night.value,win=season===3
  const volume=paused&&!(stillStart&&campaign)?0:+$('ambience').value/100
@@ -4693,6 +4694,7 @@ function mixLevels(seconds=clock){
  const width=span/max(1,.85*cv.clientWidth/max(1,cv.clientHeight))
  const music=closeMix({
   tiles:tileList,animals:fauna,springs,cx,cz,width:onMap?Infinity:width,night:n,rain:wet,wind:breeze.value,
+  mist:haze.value,ringing:!!ringing,
   winter:win,thaw:thaw.value,center:groundAt(cx,cz)
  },volume,targets)
  targets[themes[season]]=+$('music').value/100*(1-.28*n-.14*wet)*music
@@ -4732,7 +4734,10 @@ function playSound(name,volume,delay=0){
  const effects=+$('effectsVolume').value/100
  volume*=2*effects/(1+effects)
  const story=name.startsWith('brinde_')
- if(volume<.001||(!story&&sources.size>=3)||story&&!bank[name])return
+ const field=clips[name]?.packs?.includes('freesound')
+ if(volume<.001||(!story&&sources.size-storySounds.size>=3))return
+ // Ne pas remplacer un enregistrement encore en chargement par un bip.
+ if((story||field)&&!bank[name])return
  if(name==='shoal'){
   if(audioCtx.currentTime-lastRipple<.19)return
   lastRipple=audioCtx.currentTime
@@ -4745,7 +4750,7 @@ function playSound(name,volume,delay=0){
  const node=buf?paintFX.createBufferSource():paintFX.createOscillator()
  g.connect(audioOutput());node.connect(g)
  if(buf){
-  node.buffer=buf;node.playbackRate.value=story?1:.98+.04*Math.random();g.gain.value=volume
+  node.buffer=buf;node.playbackRate.value=story||field?1:.98+.04*Math.random();g.gain.value=volume
  }else{
   if(name==='shoal'){
    // Une goutte monte vers le la, puis sa résonance s’éteint.
@@ -4757,13 +4762,19 @@ function playSound(name,volume,delay=0){
    g.gain.exponentialRampToValueAtTime(.0001,now+.37)
    node.stopTime=now+.38
   }else{
-   node.frequency.value=name.startsWith('point')?392*1.12**(Number(name.at(-1))||0):158
+   node.frequency.value=158
    g.gain.setValueAtTime(.15*volume,now);g.gain.exponentialRampToValueAtTime(.0001,now+.22)
    node.stopTime=now+.23
   }
  }
  if(story)storySounds.set(node,g)
- sources.add(node);node.onended=()=>{sources.delete(node);storySounds.delete(node);node.disconnect();g.disconnect()}
+ if(name==='brinde_chime')ringing=node
+ sources.add(node)
+ node.onended=()=>{
+  // En mode animations réduites, aucune image suivante ne relance le mix.
+  if(ringing===node){ringing=null;mixAt=-1;mix31()}
+  sources.delete(node);storySounds.delete(node);node.disconnect();g.disconnect()
+ }
  node.start(now+delay);if(!buf)node.stop(node.stopTime)
 }
 $('sound').checked=soundEnabled
@@ -6481,15 +6492,15 @@ const campaignRoot=$('voyage')
 let wishViews=[],relicViews=[]
 const relicBirths=new Map()
 let housePreview=null,choosingHouse=false,reframeHouse=null
-const storyLevels={house:.31,page:.125,key:.30,shutter:.19,seed:.28,reveal:.42,shelve:.18}
+const storyLevels={bell:.25,chime:.31,house:.31,page:.125,key:.30,shutter:.19,seed:.28,reveal:.42,shelve:.18}
 const storySounds=new Map()
 function storySound(id,delay=0){
  if(!soundEnabled||document.hidden||!audioCtx)return
  const index=campaign?.volume?.objects.findIndex(o=>o.id===id)
- if(index>=0)id=['key','shutter','seed'][index]
+ if(index>=0&&id!=='bell')id=['key','shutter','seed'][index]
  const name='brinde_'+id
- // Une collecte interrompt le son d’apparition. Le retour peut écourter la fanfare.
- if(id==='reveal'||id==='shelve')for(const [node,gain] of storySounds){
+ // Éteindre la résonance précédente avant une nouvelle découverte.
+ if(['reveal','shelve','bell','chime'].includes(id))for(const [node,gain] of storySounds){
   gain.gain.setTargetAtTime(0,audioCtx.currentTime,.032)
   node.stop(audioCtx.currentTime+.14)
  }
@@ -7133,7 +7144,7 @@ function inspectHousePlot({q,r}){
   ui();ren.setSize(cv.clientWidth,cv.clientHeight,false)
   preparing=true
   try{draw(true)}finally{preparing=false}
-  storySound('house')
+  storySound(campaign.volume.cover==='chime'?'chime':'house')
   restore=visitHouse(campaign.legend)
   $('gardenLine').textContent=campaign.volume.effect||'La nuit, elle quitte son jardin sur ses quatre pattes. Touche « Maison » pour la suivre.'
   place.hidden=true;cancel.textContent='Continuer'

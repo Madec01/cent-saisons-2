@@ -21,9 +21,15 @@ with sync_playwright() as pw:
  p.set_default_timeout(30000)
  # Les clics conservent le vrai parcours. Réserver les passes WebGL aux captures.
  script=Path('src/main.js').read_text().replace('ren.render(scene,camera)','if(window.takeShot)ren.render(scene,camera)')+'''
+ window.audioLock=()=>[...storySounds.keys()].map(node=>Object.keys(bank).find(key=>bank[key]===node.buffer))
+ window.previewChime=()=>inspectHousePlot(campaign.game.board.legalCells()[0])
+ window.soundLock=()=>({ring:!!ringing,ambient:mixLevels().carillon||0,placed:tileList.some(t=>t.chime),
+  loaded:Object.keys(clips).filter(id=>clips[id].packs?.includes('freesound')&&bank[id]).length})
  window.lockData=()=>[campaign.id,campaign.book.lock,campaign.canBuildHouse,campaign.puzzleReady,document.getElementById('playHouse').outerHTML,document.getElementById('lockPanel').open];window.snapshot=()=>{window.takeShot=true;paint();window.takeShot=false}
  '''
  p.route('**/src/main.js',lambda route:route.fulfill(content_type='application/javascript',body=script))
+ module=Path('src/campaign/soundscape.js').read_text().replace('const tracks=new Map()', 'const tracks=window.tracksAudio=new Map()')
+ p.route('**/src/campaign/soundscape.js',lambda route:route.fulfill(content_type='application/javascript',body=module))
  p.goto(url+'manifest.webmanifest')
  saved=p.evaluate("""async()=>{
   const {Campaign}=await import('./src/campaign/chapter.js')
@@ -80,6 +86,7 @@ with sync_playwright() as pw:
    p.locator('#lockKeys button').nth(key).tap()
   p.wait_for_timeout(440)
   assert 'débloquée' in p.inner_text('#lockFolio').lower()
+  assert ('brinde_bell' if id=='4' else 'brinde_reveal') in p.evaluate('audioLock()'),id
   frame('opened'+id)
   tap('#lockClose')
   p.wait_for_timeout(200)
@@ -88,7 +95,20 @@ with sync_playwright() as pw:
   assert 'Poser' in p.inner_text('#playHouse')
   tap('#playHouse')
   assert p.locator('body.choosingHouse').count()==1
-  tap('#place')
+  if id=='4':
+   p.evaluate('previewChime()')
+   assert not p.evaluate('soundLock().placed||soundLock().ambient')
+   tap('#housePlace')
+   first=p.evaluate('soundLock()')
+   print('Pose',first,flush=True)
+   assert first['loaded']==15 and first['placed'] and first['ring'] and not first['ambient']
+   assert 'brinde_chime' in p.evaluate('audioLock()')
+   p.wait_for_function('!soundLock().ring && soundLock().ambient>0')
+   p.wait_for_function('!!tracksAudio.get("carillon")?.node')
+   print('Vent',p.evaluate('soundLock()'),flush=True)
+   tap('#houseCancel')
+   p.wait_for_function('!tracksAudio.get("carillon").node')
+  else:tap('#place')
   tap('#storyButton')
   tap('.taleTabs button:nth-child(2)')
   tap('.openCoffer')

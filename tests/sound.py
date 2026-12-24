@@ -12,7 +12,7 @@ threading.Thread(target=server.serve_forever,daemon=True).start()
 url=f'http://127.0.0.1:{server.server_port}/'
 Path('captures').mkdir(exist_ok=True)
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
+ b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--disable-gpu-rasterization','--disable-accelerated-2d-canvas','--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
  p=b.new_page(viewport={'width':360,'height':740},service_workers='block',reduced_motion='reduce',is_mobile=True,has_touch=True)
  errors=[]
  p.on('pageerror',lambda e: (errors.append(str(e)),print(e,flush=True)))
@@ -21,9 +21,9 @@ with sync_playwright() as pw:
  # Mesurer le signal, même quand les animations sont réduites et la musique est coupée.
  script=Path('src/main.js').read_text().replace('ren.render(scene,camera)','void 0')+'''
  window.stageSound=()=>{
-  autoSun=false
+  campaign.skip();autoSun=false
   $('weather').value='clear'
-  for(const [q,r] of [[1,0],[2,0],[-1,0],[-1,1],[1,-1]])campaign.place(q,r)
+  for(const [q,r] of [[1,0],[2,0],[-1,0],[-1,1],[1,-1]])if(!campaign.place(q,r))throw Error('Pose de test refusée '+q+','+r)
   syncCampaign(false);fit()
   $('music').value=0;$('music').oninput()
   solar=12;light();clock=44
@@ -40,8 +40,9 @@ with sync_playwright() as pw:
    }
    return peak
   }
-  window.changeWater=moves=>{
-   for(const [q,r] of moves)if(!campaign.place(q,r))throw Error('Pose de test refusée')
+  window.changeWater=(moves,restart=false)=>{
+   if(restart){campaign.open(1,{restart:true});campaign.skip()}
+   for(const [q,r] of moves)if(!campaign.place(q,r))throw Error('Pose de test refusée '+q+','+r)
    syncCampaign(false)
    return waterMap.get('1,-1').kind
   }
@@ -95,8 +96,11 @@ with sync_playwright() as pw:
  p.eval_on_selector('#hour','el=>{el.value=23;el.oninput()}')
  check(2,0,'crickets')
  p.eval_on_selector('#hour','el=>{el.value=12;el.oninput()}')
+ # Sur le plateau libre, l'eau ouverte sur la mer est une crique.
+ check(1,-1,'sea')
+ assert p.evaluate('changeWater([[2,-1],[2,-2],[0,-1],[0,1],[1,-2]])')=='pond'
  check(1,-1,'lake')
- check(2,-1,'wind')
+ check(1,-2,'wind')
  check(-4,-4,'sea')
  assert p.evaluate('Array.from(tracksAudio.values()).filter(s=>s.node).length')==1
  def quiet():
@@ -110,15 +114,17 @@ with sync_playwright() as pw:
  quiet()
  p.eval_on_selector('#ambience','el=>{el.value=23;el.oninput()}')
  check(0,0,'village')
- assert p.evaluate('changeWater([[0,1],[1,1],[-2,1],[-2,2],[-1,2],[2,-2],[-2,0],[0,-1]])')=='river'
+ assert p.evaluate('changeWater([[1,0],[2,0],[-1,0],[-1,1],[1,-1],[2,-1],[1,1],[-2,1],[-2,2],[2,-2],[0,1],[-2,0],[0,-1]],true)')=='river'
  check(1,-1,'stream')
- assert p.evaluate('changeWater([[0,-2],[3,-2],[-1,-1],[-1,-2],[1,-2]])')=='mountainLake'
+ assert p.evaluate('changeWater([[0,-2],[2,-3],[-1,-1],[1,-3],[1,-2]])')=='mountainLake'
  # Au passage en hiver le lac de montagne est gelé.
  frozen=p.evaluate('listenAt(1,-1,3)')
  assert frozen['lake']==frozen['stream']==0,frozen
  p.wait_for_timeout(1000)
  assert p.evaluate('!tracksAudio.get("stream")?.node')
+ if p.locator('body.quiet').count():p.touchscreen.tap(180,370)
  p.tap('#pause')
+ if p.locator('body.quiet').count():p.touchscreen.tap(180,370)
  p.tap('#pause')
  quiet()
  assert not errors,errors[:2]

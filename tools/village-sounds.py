@@ -64,4 +64,4 @@ for start,n,pitch in [(.45,3,683),(3.3,2,508),(6,3,754),(9,2,683),(13,4,508),
   strike(pos,pitch*rng.uniform(.997,1.003),rng.uniform(.16,.29),
          [(1,.82),(1.066,.5),(1.68,.48),(2.43,.24),(3.63,.18),(4.75,.09)],rng.uniform(.06,.12))
   pos+=rng.uniform(.19,.62)
-write('herd')
+write('herd-v463',archive)
