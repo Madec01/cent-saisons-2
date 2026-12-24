@@ -20,6 +20,9 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
  function resize(){
   if(root.hidden)return
   const w=root.clientWidth,h=root.clientHeight
+  if(zoom&&region&&region.aspect!==w/h){
+   zoom.cancel();zoom=null;chart.hidden=root.dataset.view!=='world'
+  }
   if(!w||!h)return
   region=layout(w,h)
   if(root.dataset.view==='world'&&!zoom){paper.redraw();return}
@@ -55,9 +58,13 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   view(title?'title':'world')
   chart.hidden=chart.inert=title
  }
- function change(world){
+ function change(world,event){
   if(trip||root.hidden||world===(root.dataset.view==='world'))return
-  zoom?.cancel()
+  zoom?.cancel();zoom=null
+  const fromTitle=root.dataset.view==='title'
+  const box=$('north').getBoundingClientRect()
+  const x=event?.detail?event.clientX:box.left+box.width*.5
+  const y=event?.detail?event.clientY:box.top+box.height*.22
   view(world?'world':'region')
   chart.hidden=false
   chart.inert=!world
@@ -65,9 +72,54 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   else{paper.close();resize()}
   const finish=()=>{chart.hidden=!world;zoom=null}
   if(reduce.matches){finish();return}
-  zoom=chart.animate([{transform:'scale(1)',opacity:1},{transform:'scale(1.6)',opacity:.95,offset:.46},{transform:'scale(3.2)',opacity:0}],
-   {duration:890,direction:world?'reverse':'normal',easing:'cubic-bezier(.39,0,.2,1)'})
-  zoom.onfinish=finish
+  if(fromTitle){
+   zoom=chart.animate([{opacity:0},{opacity:1}],{duration:790,easing:'ease-out'})
+   zoom.onfinish=finish
+   return
+  }
+  // Le premier mouvement part du doigt. Les relevés suivent d’abord le
+  // papier, puis chacun rejoint sa position dans la perspective marine.
+  const length=world?890:1280
+  const options={duration:length,direction:world?'reverse':'normal',easing:'cubic-bezier(.36,0,.28,1)',fill:'both'}
+  const drawings=paper.lift()
+  const animations=[]
+  const origin=world?'50% 30%':x+'px '+y+'px'
+  const layer=chart.animate([
+   {transform:'scale(1)',opacity:1,transformOrigin:origin},
+   {transform:'scale(1.21)',opacity:1,transformOrigin:origin,offset:.2},
+   {transform:'scale(1.58)',opacity:.99,transformOrigin:origin,offset:.5},
+   {transform:'scale(1.93)',opacity:0,transformOrigin:origin,offset:.9},
+   {transform:'scale(2)',opacity:0,transformOrigin:origin}
+  ],options)
+  animations.push(layer,hud.animate([{opacity:0},{opacity:0,offset:.86},{opacity:1}],options))
+  for(const node of [$('north'),$('paperTools')]){
+   animations.push(node.animate([{opacity:1},{opacity:0,offset:.39},{opacity:0}],options))
+  }
+  for(const {sheet,id,x:a,y:b,diameter} of drawings){
+   const dest=region.points[id-1],px=world?root.clientWidth*.5:x,py=world?root.clientHeight*.3:y
+   const d=diameter*1.36
+   sheet.style.width=sheet.style.height=d+'px'
+   root.append(sheet)
+   const start='translate('+(a-d/2)+'px,'+(b-d/2)+'px) scale(1)'
+   const target='translate('+(dest.left-d/2)+'px,'+(dest.top-d/2)+'px) scale('+
+    dest.size/diameter+','+dest.size*dest.foreshortening/diameter+')'
+   animations.push(sheet.animate([
+    {transform:start,opacity:1},
+    {transform:'translate('+(a-d/2+(a-px)*.21)+'px,'+(b-d/2+(b-py)*.21)+'px) scale(1.21)',opacity:1,offset:.2},
+    {transform:target,opacity:1,offset:.56},
+    {transform:target,opacity:.83,offset:.67},
+    {transform:target,opacity:0,offset:.96},
+    {transform:target,opacity:0}
+   ],options))
+  }
+  function clean(){
+   layer.onfinish=null
+   for(const a of animations)a.cancel()
+   for(const {sheet} of drawings)sheet.remove()
+   if(world)paper.redraw()
+  }
+  zoom={cancel:clean}
+  layer.onfinish=()=>{clean();finish()}
  }
  function refresh(){
   const {stars,plays,best,runs,memories}=c.data
@@ -174,7 +226,7 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
  $('titleSettings').onclick=()=>$('settings').showModal()
  $('titleOptions').onclick=()=>menu.showModal()
  $('mapScale').onclick=back
- $('north').onclick=()=>change(false)
+ $('north').onclick=e=>change(false,e)
  $('mapMenu').onclick=()=>menu.showModal()
  menu.addEventListener('click',e=>{
   if(e.target.closest('.mapOptions button'))menu.close()

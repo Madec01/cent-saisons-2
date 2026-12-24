@@ -115,7 +115,8 @@ export function layout(w,h){
  const points=spots.map(([u,v,r,angle])=>{
   const {x,z}=location(u,v)
   const size=2*r*h/(height*(1-z*cos(pitch)/distance))
-  return {x,z,r,angle,size,left:u*w,top:v*h}
+  const foreshortening=sin(pitch)*distance/(distance-z*cos(pitch))
+  return {x,z,r,angle,size,left:u*w,top:v*h,foreshortening}
  })
  return {points,reefs:[],distance,aspect,wide,launch:location(wide?.175:.262,wide?.81:.83)}
 }
@@ -166,7 +167,8 @@ function mist(scene,detail39,index){
  float m=texture2D(detail39,v*.86+vec2(t*.012,t*.004)).r;
  float n=texture2D(detail39,v*.54+vec2(-t*.01,t*.017)).g;
  float rim=length(a)+.21*(m-.5)+.07*(n-.5);
- gl_FragColor=vec4(.81+m*.11,.847+m*.1,.86+m*.1,(1.-smoothstep(.13,.46,rim))*opacity*(.56+.62*n));
+ float edge=1.-smoothstep(.38,.5,max(abs(a.x),abs(a.y)));
+ gl_FragColor=vec4(.81+m*.11,.847+m*.1,.86+m*.1,(1.-smoothstep(.13,.46,rim))*edge*opacity*(.56+.62*n));
  }`})
  const cloud=new T.Mesh(new T.PlaneGeometry(1,1),mat)
  scene.add(cloud)
@@ -202,7 +204,8 @@ export function seaView(renderer,kit,c){
  scene.add(sky)
  scene.background=new T.Color(0xbecbce);scene.fog=new T.Fog(0xbecbce,18,57)
  scene.add(plane,ship,sun,new T.HemisphereLight(0xfffaff,0xbac6ce,1.73))
- // Les bancs de brume dérivent sans suivre les sites de la campagne.
+ // Un voile local cache les détails de chaque terre encore inconnue.
+ const veils=[0,1,2].map(i=>[mist(scene,kit.detail39,4+i),mist(scene,kit.detail39,9+i)])
  const fog=[0,1,2].map(i=>mist(scene,kit.detail39,i))
  const birds=[gull(),gull(),gull()],dolphin=hull('Dauphin')
  scene.add(...birds,dolphin)
@@ -210,10 +213,9 @@ export function seaView(renderer,kit,c){
  function draw(area,time,id,progress,title=false){
   const {aspect,distance,points}=area
   const travelling=!!id,port=c.data.port||0
-  const first=travelling&&!c.data.runs[id]&&!c.data.memories[id]
-  // La terre et les deux textures côtières apparaissent ensemble, une
-  // fois le regard au ras de la mer et la destination noyée dans la brume.
-  const stages=title?['title','sea','sea']:visibleShores(c.data,progress>=.334?id:0)
+  const first=travelling&&!c.data.memories[id]&&!c.data.runs[id]?.moves.length&&!c.data.runs[id]?.house
+  // Le port prend le relais au large, sous le voile de la traversée.
+  const stages=title?['title','sea','sea']:visibleShores(c.data,progress>=.334?id:0,c.limit)
   const key=[area.aspect,...stages].join('/')
   if(signature!==key){
    signature=key;land.update(area,c.data,stages);renderer.shadowMap.needsUpdate=true
@@ -300,7 +302,13 @@ export function seaView(renderer,kit,c){
    const t=time*.039+i*2.35
    cloud(camera,{x:cos(t)*area.aspect*distance*.21,z:sin(t)*distance*.17,r:3.4},time,title?0:.18*(1-close))
   }
-  const clue=points[c.limit-1],unseen=stages[c.limit-1]==='sea'&&!title
+  for(const [i,[low,high]] of veils.entries()){
+   const p=points[i],locked=stages[i]==='fog'
+   const alpha=(locked?.83:stages[i]==='unseen'?.46:0)*(1-smooth(progress/.24))
+   low(camera,{...p,z:p.z+.23*p.r,r:p.r*.92},time,alpha)
+   high(camera,{...p,z:p.z+.65*p.r,r:p.r*1.03},time,alpha*.67)
+  }
+  const clue=points[c.limit-1],unseen=stages[c.limit-1]==='unseen'
   for(const [i,bird] of birds.entries()){
    const t=time*.36+i*.51
    if(unseen){

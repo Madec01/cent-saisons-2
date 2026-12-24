@@ -2,34 +2,7 @@ import {paperZoom} from './paper-zoom.js'
 import {survey} from './chapter.js'
 import {complete} from './brindelune.js'
 import {STORY} from '../data/story.js'
-
-// Une arête partagée appartient à l’intérieur des terres. Les sommets sont
-// entiers sur cette grille, même pour les anses, chenaux et lacs fermés.
-export function outline(tiles){
- const shores=new Map()
- const corners=[[1,-1],[1,1],[0,2],[-1,1],[-1,-1],[0,-2]]
- for(const {q,r} of tiles){
-  const ring=corners.map(([x,y])=>[x+2*q+r,y+3*r])
-  ring.forEach((a,i)=>{
-   const b=ring[(i+1)%6]
-   if(!shores.delete([b,a].join()))shores.set([a,b].join(),[a,b])
-  })
- }
- const edges=new Map([...shores.values()].map(([a,b])=>[a.join(),b]))
- const loops=[]
- while(edges.size){
-  let a=edges.keys().next().value
-  const loop=[]
-  while(edges.has(a)){
-   const b=edges.get(a)
-   edges.delete(a)
-   loop.push([b[0]*Math.sqrt(3),b[1]])
-   a=b.join()
-  }
-  loops.push(loop)
- }
- return loops
-}
+import {coastline} from './shoreline.js'
 
 const pages=[
  ['Sur la garde','Carte repêchée dans les filets, pliée en huit. Le sel a mangé la date et presque toute la signature. Au dos, cette phrase d’une autre main…','« Si la côte te donne tort, corrige la carte. »'],
@@ -37,6 +10,7 @@ const pages=[
  ['Le relevé des fonds','Au gué, j’ai laissé filer trente brasses de ligne. Quand je l’ai remontée, le plomb avait disparu. À sa place, une clef en cuivre et une étiquette à mon nom.','Je n’avais encore dit mon nom à personne.'],
  ['Le troisième feuillet','J’ai reconnu dans les prés les trois plis du papier. Jusque dans la manière dont le sentier se casse au bord de la déchirure.','J’ai refermé ma carte. Au loin, toutes les fenêtres se sont éteintes.']
 ]
+const inset={x:266,y:227,scale:.43}
 const spots=[[610,881,268],[297,644,242],[702,393,202]]
 const ink='#473529'
 const clamp=x=>Math.max(0,Math.min(x,1))
@@ -66,29 +40,6 @@ function vignette(g,x,y,f,k){
   }
  }
  g.restore()
-}
-// Les côtes sont adoucies à l’échelle de la plume, sans effacer les criques.
-function coastline(tiles,size){
- const loops=outline(tiles),all=loops.flat()
- const axis=i=>{
-  const v=all.map(p=>p[i]),a=Math.min(...v),b=Math.max(...v)
-  return [(a+b)/2,b-a]
- }
- const [cx,w]=axis(0),[cy,h]=axis(1),k=size/Math.max(w,h)
- const at=(x,y)=>[(x-cx)*k,(y-cy)*k]
- const paths=loops.map(loop=>{
-  const p=[]
-  loop.forEach(([x,y],i)=>{
-   const [u,v]=loop[(i+1)%loop.length],[a,b]=loop[(i+loop.length-1)%loop.length]
-   for(let j=0;j<9;j++){
-    const t=j/9,m=(1-t)**2/2,n=t*t/2
-    const [xx,yy]=at(x+(a-x)*m+(u-x)*n,y+(b-y)*m+(v-y)*n)
-    p.push([xx+1.9*Math.sin(yy*.25+xx*.11),yy+1.45*Math.cos(xx*.39-yy*.13)])
-   }
-  })
-  return [...p,p[0]]
- })
- return {paths,symbols:tiles.map(({q,r,family})=>[...at((q*2+r)*Math.sqrt(3),3*r),family,Math.min(1.25,k/10)])}
 }
 // Le sel a délavé les noms des régions lointaines. Seule l’écriture
 // situe une région, aucune ligne ne délimite son étendue.
@@ -137,7 +88,7 @@ function drawIsland(g,record,t){
   stroke(g,points,2.8)
   if(end===1){g.fillStyle='#95682815';g.fill()}
  }
- for(const [i,s] of symbols.entries())if(i/symbols.length<(t-.62)/.38)vignette(g,...s)
+ for(const [i,s] of symbols.entries())if(i/symbols.length<(t-.62)/.38)vignette(g,s[0],s[1],s[2],Math.min(1.25,s[3]/10))
  g.restore()
 }
 export function finishedCharts(data,chapter){
@@ -163,7 +114,7 @@ export function cartographer(c,chapter,inkSound){
  const leaves=document.getElementById('leaves'),button=document.getElementById('fragments')
  const replay=document.getElementById('redrawMap'),reduce=matchMedia('(prefers-reduced-motion: reduce)')
  const lens=paperZoom(document.getElementById('chart'),document.getElementById('chartPaper'))
- let records=[],frame=0,generation=0,inkId=0,progress=1,pending=[]
+ let detached=false,records=[],frame=0,generation=0,inkId=0,progress=1,pending=[]
  replay.onclick=()=>{lens.reset(true);reveal(true)}
  function prepare(){
   records=finishedCharts(c.data,chapter)
@@ -205,7 +156,7 @@ export function cartographer(c,chapter,inkSound){
   }
   g.save();g.setLineDash([9,10])
   stroke(g,[[200,1146],[278,1007],[397,930],[366,724]],1.9,'#89533290');g.restore()
-  g.save();g.translate(266,227);g.scale(.43,.43)
+  g.save();g.translate(inset.x,inset.y);g.scale(inset.scale,inset.scale)
   g.save();g.setLineDash([12,10])
   const course=[[232,1156],[261,1075],[311,1002],[403,933]]
   if(c.data.plays[2])course.push([406,832],[356,795])
@@ -213,7 +164,7 @@ export function cartographer(c,chapter,inkSound){
   if(records.length)stroke(g,course,2.4,'#894b32b0');g.restore()
 
   const ratio=canvas.clientWidth*1.5/Math.max(1,canvas.clientHeight)
-  for(const record of records){
+  if(!detached)for(const record of records){
    if(pending.includes(record)&&record.id!==id)continue
    g.save()
    g.translate(0,record.y);g.scale(1,ratio);g.translate(0,-record.y)
@@ -227,7 +178,7 @@ export function cartographer(c,chapter,inkSound){
   }
   g.restore()
  }
- function close(){generation++;cancelAnimationFrame(frame)}
+ function close(){detached=false;generation++;cancelAnimationFrame(frame)}
  async function reveal(replayOnly=false,wait=0){
   close();prepare()
   const token=generation,data=c.data
@@ -265,5 +216,28 @@ export function cartographer(c,chapter,inkSound){
   }
   frame=requestAnimationFrame(tick)
  }
- return {reveal,close,redraw(){lens.resize();paint(inkId,progress)}}
+ // Détacher chaque dessin du papier dans ses coordonnées à l’écran.
+ // La taille réelle du canevas inclut le pincement et le déplacement.
+ function lift(){
+  const rect=canvas.getBoundingClientRect(),unit=inset.scale*rect.width/1000
+  const drawings=[]
+  for(const r of records){
+   if(pending.includes(r)&&r.id!==inkId)continue
+   const size=spots[r.id-1][2],side=size*1.36
+   const sheet=document.createElement('canvas')
+   sheet.width=sheet.height=448
+   sheet.className='coastTransfer'
+   sheet.setAttribute('aria-hidden','true')
+   const ctx=sheet.getContext('2d')
+   ctx.translate(224,224);ctx.scale(448/side,448/side)
+   ctx.lineJoin=ctx.lineCap='round'
+   drawIsland(ctx,{...r,x:0,y:0},inkId===r.id?progress:1)
+   drawings.push({sheet,id:r.id,diameter:size*unit,
+    x:rect.left+(inset.x+inset.scale*r.x)*rect.width/1000,
+    y:rect.top+(inset.y+inset.scale*r.y)*rect.height/1500})
+  }
+  if(drawings.length){detached=true;paint(inkId,progress)}
+  return drawings
+ }
+ return {reveal,close,lift,redraw(){detached=false;lens.resize();paint(inkId,progress)}}
 }

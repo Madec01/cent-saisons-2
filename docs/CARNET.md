@@ -4,6 +4,14 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis prévenir Martin quand le jeu installé sur son téléphone peut être mis à jour. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.12.3 · Du papier à la mer
+
+- Un appui sur le papier agrandit le détail touché. Un appui dans le Nord lance la transition depuis les coordonnées du doigt, y compris après un pincement ou un déplacement.
+- Chaque relevé rejoint sa position dans la vue en perspective, puis l’encre laisse place au relief. La boussole ramène ces dessins sur le papier. Les tracés en attente gardent leur animation de fin d’île.
+- Les silhouettes fermées restent visibles sous des bancs de brume, sans nom ni commande. Le voile est plus léger sur la prochaine destination dorée. La première visite révèle le nom pendant la traversée.
+- Avant la première pose, les profils irréguliers sont tirés au hasard, avec une graine locale commune aux trois îles. Le relief prend ensuite la forme des poses. Les miniatures terminées et la plume partagent le même contour tiré du souvenir. Les bâtiments et les arbres restent des représentations simplifiées.
+- Contrôles de géométrie sur les trois îles, les chenaux et 96 traversées. Vérification visuelle de l’aller et du retour avec trois tracés, du zoom et des silhouettes en portrait et paysage. Cache hors connexion `c5c20ba5ad442d55`.
+
 ## V4.12.2 · Les marques du navigateur
 
 - Sur le papier, un ovale à la plume entoure le nom de la région accessible. Le liseré doré apparaît dès qu’une escale s’ouvre et s’efface au premier débarquement. Les deux autres régions gardent leur inscription délavée.
