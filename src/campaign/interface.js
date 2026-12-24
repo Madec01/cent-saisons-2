@@ -254,7 +254,7 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
   details(false)
   wishes.summary(show);treasures();legendButton()
   const {game:g,id,story}=c
-  $('endTitle').textContent=id===3?'Cap sur les Brumes d’Opale':id===4?'Les Brumes d’Opale':label(id)+' terminée'
+  $('endTitle').textContent=id===3?'Cap sur les Brumes d’Opale':id===6?'Les Brumes d’Opale':label(id)+' terminée'
   $('endName').textContent=story.name
   $('medals').innerHTML=[...stars(g.result.stars)].map((s,i)=>'<i style="--step:'+i*.16+'s">'+s+'</i>').join('')+(g.result.gold?'  ·  Or':'')
   $('medals').setAttribute('aria-label',g.result.stars+' étoiles sur 3')
@@ -271,7 +271,7 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
  }
  function hud(ghost,shown,choosing){
   const {game:g,story,id}=c,done=g.ended,s=seasons[g.season],t=c.target
-  $('number').textContent=(c.developer?'DEV   /   ':id===4?'Chapitre 2   /   ':'Chapitre 1   /   ')+label(id)
+  $('number').textContent=(c.developer?'DEV   /   ':isOpal(id)?'Chapitre 2   /   ':'Chapitre 1   /   ')+label(id)
   $('islandTitle').textContent=$('storyTitle').textContent=story.name
   $('quote').textContent=story.intro.join(' ')
   const wet=g.board.free||!c.developer

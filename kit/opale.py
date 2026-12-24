@@ -345,6 +345,8 @@ for i in range(7):
     blob((.084+.044*sin(i*1.24),.4+.064*i,.195+.02*cos(i*1.11)),.045,.061,.019,['b3b480','c8c083','96a66c'][i%3],5)
 finish('menhir',(2.2,-1.86,0))
 
+exec(compile((root/'kit/caps.py').read_text(), 'caps.py', 'exec'))
+
 bpy.ops.wm.save_as_mainfile(filepath=str(root/'kit/Opale.blend'),compress=True)
 def packed(data):
     return json.dumps(data,separators=(',',':'))

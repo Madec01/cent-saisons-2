@@ -204,7 +204,7 @@ export class Island {
     return this._av;
   }
 
-  get mods() { return { echo: this.def.echo, river: this.baseMods.river, refuge: this.baseMods.refuge, rule: this.rule, climate: this.climate, blight: this.buildOn, ...(this.brume ? { brumeDores: this.brume.saison.dores, brumeMauvais: this.brume.saison.mauvais, brumeTernes: this.brume.saison.ternes } : {}) }; }
+  get mods() { return { localBonus: this.def.localBonus, echo: this.def.echo, river: this.baseMods.river, refuge: this.baseMods.refuge, rule: this.rule, climate: this.climate, blight: this.buildOn, ...(this.brume ? { brumeDores: this.brume.saison.dores, brumeMauvais: this.brume.saison.mauvais, brumeTernes: this.brume.saison.ternes } : {}) }; }
   /** L'habillage de la saison (pluie, vent, chaleur, neige, redoux), tiré de la surprise en cours : purement visuel. */
   get look() { return this.garden ? null : RULE_LOOK[this.rule] || this.climate.look || null; }   // climat venteux : le vent souffle toujours
 

@@ -1,4 +1,5 @@
 import {title,pages,objects,endings,secret} from './brindelune.js'
+import {coastal} from './coastal-tales.js'
 import {contes} from './contes.js'
 
 // Les identifiants de campagne restent stables même si une île change de nom.
@@ -17,5 +18,13 @@ export const volumes={
  4:{...contes[4],cover:'chime',hero:'Maëlle',action:'Poser le carillon',short:'le carillon',
   monument:'Le carillon des brumes',effect:'La brume et la pluie font danser les cloches. La nuit, le bronze luit doucement.',
   patterns:[['sand','rock'],['water','hamlet'],['marsh','marsh']],
-  layouts:[[9,0],[4,2],[7,7]],places:['Au pied de la falaise','Au bord du hameau','Entre deux marais']}
+  layouts:[[9,0],[4,2],[7,7]],places:['Au pied de la falaise','Au bord du hameau','Entre deux marais']},
+ 5:{...coastal[5],cover:'crabTower',hero:'Roz',action:'Poser la girouette',short:'la girouette',
+  monument:'La girouette de Monsieur Pince',effect:'Le crabe cherche le vent au-dessus de la saline. Ses pinces saluent les passants.',
+  patterns:[['sand','marsh'],['orchard','hamlet'],['field','water']],
+  layouts:[[9,7],[10,2],[5,4]],places:['Sur la grève du marais','Au verger du village','Dans le champ irrigué']},
+ 6:{...coastal[6],cover:'signal',hero:'Yuna',action:'Poser le sémaphore',short:'le sémaphore',
+  monument:'Le sémaphore des nuages',effect:'Les bras du sémaphore guident les équipages. À la nuit tombée, deux feux prennent le relais.',
+  patterns:[['meadow','forest'],['water','rock'],['sand','hamlet']],
+  layouts:[[3,1],[4,0],[9,2]],places:['Dans la prairie sous les pins','Au pied de la montagne','Sur la plage du hameau']}
 }

@@ -4,6 +4,14 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis prévenir Martin quand le jeu installé sur son téléphone peut être mis à jour. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.16.0 · Les villages des Brumes d’Opale
+
+- Portécume, Selbrune et Hautvent partagent un bâti de pierre et d’ardoise. Les maisons de pêcheurs, les longères, les auberges, le clocher à deux baies, les fermes, les bergeries, les moulins, le phare et le quai ont des modèles régionaux. Les équipements secondaires conservent leur silhouette avec la palette de la côte. Les maisons de paludiers ont des volets rouges, les maisons du cap des pignons hauts.
+- Selbrune ouvre après Portécume. En 46 poses, Roz enquête sur le vol du sel dans *Le procès de la soupe*. Les salines se reconnaissent à leurs tas de sel. Hautvent ouvre ensuite. Yuna a 48 poses pour faire accoster un navire renversé dans *La quille du ciel*. Les agencements de saline et de brise-vent rapportent trois points.
+- Chacune a trois vœux, cinq chapitres à lire librement, trois fins selon le paysage, un épilogue et trois objets à collectionner. La girouette de Monsieur Pince et le sémaphore des nuages s’animent sur l’île. Les six objets et les deux monuments sont dans le fichier Blender d’Opale.
+- L’atlas affiche les trois escales et deux nouveaux feuillets. Le mode développeur propose le départ direct, chaque découverte, les monuments, les fins et les traversées. La reprise conserve les souvenirs de Portécume et les scores à zéro étoile.
+- Contrôles sur écran tactile simulé en 360 × 740, de la découverte au bilan sur chaque nouvelle île. Essais de la carte, des ports, du départ direct et du retour à la sauvegarde. Les deux parcours guidés par le meilleur score de pose atteignent trois étoiles. Cache hors ligne `8f5e0b4884c3ffae`.
+
 ## V4.15.0 · Les terres d’Opale
 
 - La région détermine les paysages de toutes ses îles. Le relief de Portécume suit les poses existantes, y compris dans les sauvegardes. Aucun changement de pioche, de règle de score ou de condition de découverte.

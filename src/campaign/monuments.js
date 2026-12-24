@@ -69,7 +69,37 @@ export function monument({kind,tile,preview,night,lamps,glowTex,rain,mist=()=>0,
   return mesh
  }
  let animate
- if(kind==='chime'){
+ if(kind==='crabTower'){
+  part('saltHouse')
+  const crab=part('crab')
+  crab.position.y=.54
+  const claws=[-1,1].map(s=>{
+   const arm=part('claw'+s)
+   crab.add(arm);arm.position.x=.18*s
+   return arm
+  })
+  animate=time=>{
+   crab.rotation.y=.72*Math.sin(time*.57)+.45*Math.sin(time*.23)+rain()*.64
+   claws.forEach((arm,i)=>arm.rotation.z=(i?1:-1)*(.22+.34*Math.sin(2.46*time+i)))
+  }
+ }else if(kind==='signal'){
+  part('signalTower')
+  const arms=[0,1].map(i=>{
+   const arm=part('signalArm'+i)
+   arm.position.set(0,.554,.089+i*.022)
+   const light=new T.Sprite(lens)
+   arm.add(light);light.position.set(.602,0,.068);light.scale.setScalar(.54)
+   return arm
+  })
+  lens.map=glowTex
+  const signals=[[.36,2.52],[.96,3.55],[0,Math.PI],[-.64,2.32]]
+  animate=time=>{
+   const tick=time/2.6,index=Math.floor(tick),phase=Math.min(1,(tick-index)*3)
+   const a=signals[index%4],b=signals[(index+1)%4]
+   arms.forEach((arm,i)=>arm.rotation.z=a[i]+(b[i]-a[i])*phase*phase*(3-2*phase))
+   lens.opacity=night.value*lamps.value*(.76+.18*Math.cos(3*time))
+  }
+ }else if(kind==='chime'){
   animate=carillon(part,body,night,lamps,glowTex,rain,mist)
  }else if(mill){
   part('millBase')

@@ -9,16 +9,34 @@ const introductions=[
  'J’aimerais un champ tout près de nos maisons.',
  'Une source au pied de la montagne ferait du bien à mes fleurs.',
  'Les jeunes plants ont besoin d’ombre près de nos maisons.',
- 'Les iris des marais me manquent. Il leur faudrait de l’eau juste à côté.'
+ 'Les iris des marais me manquent. Il leur faudrait de l’eau juste à côté.',
+ 'Une grève de sable au bord du marais abriterait mes petits œillets de mer.',
+ 'Je voudrais une prairie à la lisière des pins, à l’abri du vent.'
 ]
-const pairs=['Un champ contre un hameau','De l’eau contre une montagne','Une forêt contre un hameau','Un marais contre une tuile d’eau']
+const pairs=['Un champ contre un hameau','De l’eau contre une montagne','Une forêt contre un hameau','Un marais contre une tuile d’eau','Du sable contre un marais','Une prairie contre une forêt']
 const crops=[
  ['Un champ','Un verger contre un champ','Une prairie'],
  ['Une prairie','Un champ contre une prairie','Un verger'],
  ['Une forêt','Un verger contre une forêt','Un champ'],
- ['Du sable','Une tuile d’eau contre du sable','Un verger']
+ ['Du sable','Une tuile d’eau contre du sable','Un verger'],
+ ['Un verger','Un champ contre un verger','Une tuile d’eau'],
+ ['Une montagne','Une forêt contre une montagne','Un hameau']
 ]
 function quote(w,i){
+ if(i>=4&&w.id==='season')return (i===4?[
+  'Du cidre dans la soupe ? Il va falloir des pommes.',
+  'La saison prochaine, je sèmerai les oignons au bord du verger.',
+  'Un peu d’eau claire pour rincer cette terre, et en route !',
+  'Le crabe a relu la recette. Il a rayé le mot « crustacés ».'
+ ]:[
+  'Je cherche un promontoire pour guetter la coque entre les nuages.',
+  'À la saison suivante, nous planterons des pins au pied de la montagne.',
+  'Encore un hameau pour loger les gens du ciel !',
+  'Chacun a un lit pour ce soir. Le capitaine a choisi le hamac.'
+ ])[w.progress]
+ if(i>=4&&w.id==='story'&&!w.done)return i===4?
+  (w.progress?'Pour le banquet, des fleurs ou des lampions ?':'Où loger le jury du concours ? Bâtissons un deuxième hameau.') :
+  (w.progress?'Comment saluer l’équipage ? Des fleurs ou des lampions ?':'Il nous faut des renforts pour tirer les cordages. Un autre hameau nous aiderait.')
  if(i===3&&w.id==='season')return [
   'Pour le retour des pêcheurs, j’aimerais installer ma charrette sur la plage.',
   'La cale est prête. À la prochaine marée, les barques pourront approcher.',

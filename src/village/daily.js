@@ -17,7 +17,7 @@ export function villageLife(env){
   job(name,marker,span,yaw,pitch)
   return marker
  }
- const home=homes.find(h=>h.house==='Auberge')||homes[0]
+ const home=homes.find(h=>h.house.startsWith('Auberge'))||homes[0]
  if(!home)return
  const ground=(x,z)=>groundAt(x,z)?.H(x,z)??0
  const v=(x,y,z)=>new T.Vector3(x,y,z)
@@ -158,7 +158,7 @@ export function villageLife(env){
   seated(x,y,z,a,'52787d','d18843',false,2,light)
   motion.push(()=>mark.visible=light()>.1)
  }
- const inn=homes.find(h=>h.house==='Auberge')
+ const inn=homes.find(h=>h.house.startsWith('Auberge'))
  if(inn){
   const t=groundAt(inn.x,inn.z)
   const patio=t?.sites311&&spot(t,inn.x,inn.z,.147,.31,.74,inn.angle+.9,reserved)
