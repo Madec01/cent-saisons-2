@@ -7,18 +7,18 @@ import {hasSecret,checkedPicks,emptyBook,readBook,remember,tale} from './brindel
 import {residents} from './residents.js'
 import { recipes, discoveries, build } from './discoveries.js'
 import { Island } from '../game/island.js'
-import { campaignIsland, islandOptions, unlockedUpTo, CHAPTER_LEN } from '../data/campaign.js'
+import { campaignIsland, islandOptions, unlockedUpTo } from '../data/campaign.js'
 import { STORY } from '../data/story.js'
 import { computeLinks } from '../game/paths.js'
 import { BALANCE } from '../data/balance.js'
 import { SEASONS } from '../data/tiles.js'
 
 export const SAVE_KEY = 'cent-saisons-2.campaign.v1'
-export const chapter = Array.from({length:CHAPTER_LEN},(_,i)=>{
- const def=campaignIsland(i+1)
+export const chapter = Object.keys(volumes).map(id=>{
+ const def=campaignIsland(Number(id))
  return {def,...STORY.islands[def.story]}
 })
-const blank=()=>({version:1,plays:{},best:{},stars:{},runs:{},memories:{},discovered:[],seeds:0,book:emptyBook(),books:{2:emptyBook(),3:emptyBook()}})
+const blank=()=>({version:1,plays:{},best:{},stars:{},runs:{},memories:{},discovered:[],seeds:0,book:emptyBook(),books:Object.fromEntries(chapter.slice(1).map(({def})=>[def.id,emptyBook()]))})
 const volume=(data,id)=>id===1?data.book:data.books[id]
 const steps=[
  [1,0,'Touche le point doré pour voir le reflet, puis à nouveau pour poser.'],
@@ -39,7 +39,7 @@ const freeSteps=steps.map(([q,r,tip],i)=>[q,r,freeTips[i]||tip])
 // ce champ et se rejouent avec leur masque, leurs terrains et leurs points.
 function definition(id,free){
  const def=chapter[id-1].def
- if(!free)return def
+ if(!free||def.free)return def
  const poses=Math.round(def.cells*def.tilesRatio)-def.start.length
  const start=def.start.slice(0,1)
  // Rocambre doit offrir une source dès la première tuile d’eau.
@@ -107,7 +107,7 @@ function decode(raw){
  }
  out.book=readBook(value.book)
  if(value.books!==undefined&&(!value.books||typeof value.books!=='object'||Array.isArray(value.books)||
-   Object.keys(value.books).some(id=>!['2','3'].includes(id))))throw Error('Bibliothèque invalide')
+   Object.keys(value.books).some(id=>!Object.hasOwn(out.books,id))))throw Error('Bibliothèque invalide')
  out.seeds=value.seeds
  if(value.discovered!==undefined){
   const ids=value.discovered
@@ -130,7 +130,7 @@ function decode(raw){
   for(const k of ['runs','memories']){
    const run=value[k][id]
    if(!run)continue
-   if(run.free!==undefined&&run.free!==true)throw Error('Forme d’île invalide')
+   if(run.free!==undefined&&run.free!==true||chapter[id-1].def.free&&!run.free)throw Error('Forme d’île invalide')
    if(!unlocked||!Array.isArray(run.moves)||run.moves.length>48||typeof run.guide!=='boolean')throw Error('Île invalide')
    if(run.guide&&(id!==1||run.moves.slice(0,steps.length).some(([q,r],i)=>steps[i][0]!==q||steps[i][1]!==r)))throw Error('Parcours invalide')
    const {game,fusions}=rebuild(id,run)
@@ -306,7 +306,7 @@ export class Campaign {
  }
  setup(id,restart=false){
   const run=this.resumable(id,restart)
-  const free=run?!!run.free:this.free
+  const free=run?!!run.free:this.free||!!chapter[id-1].def.free
   const def=definition(id,free)
   return {def,free,poses:Math.round(def.cells*def.tilesRatio)-def.start.length}
  }
@@ -317,7 +317,7 @@ export class Campaign {
   if(memory&&(!run||restart))return false
   if(!run||restart){
    run={moves:[],fusions:[],score:0,guide:id===1&&!this.data.plays[1]}
-   if(this.free)run.free=true
+   if(this.free||chapter[id-1].def.free)run.free=true
   }
   const {game,turns}=rebuild(id,run)
   Object.assign(this,{id,run,game,turns,memory})

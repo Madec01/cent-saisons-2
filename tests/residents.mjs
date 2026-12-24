@@ -71,7 +71,7 @@ function finish(score){
  assert.equal(c.data.best[c.id],score)
  assert.deepEqual(c.wishes,state)
  const keys=['fusions','guide','moves','score']
- if(c.id===1)keys.unshift('found')
+ keys.unshift('found')
  assert.deepEqual(Object.keys(c.run).sort(),keys)
 }
 

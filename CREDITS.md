@@ -10,6 +10,8 @@ Les noms emploient [Italianno](https://github.com/googlefonts/italianno) sous [S
 
 ## Son
 
+[Le vent dans les haubans](assets/audio/soundtrack/nord.mp3) et [Par-delà les brumes](assets/audio/soundtrack/opale.mp3) sont les thèmes régionaux originaux de la V4.14.0. Génération avec OpenAI Sound, ajustement des niveaux, fondu de fin et encodage MP3 avec FFmpeg.
+
 [Le grand large](assets/audio/soundtrack/large.mp3) est le thème instrumental original de la traversée, généré avec OpenAI Sound et encodé en MP3 avec FFmpeg.
 
 Le frottement de plume (`plume.ogg`) est un bruitage généré avec OpenAI Sound, ajusté en volume et encodé en mono avec FFmpeg.

@@ -4,6 +4,15 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis prévenir Martin quand le jeu installé sur son téléphone peut être mis à jour. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.14.0 · Les Brumes d’Opale
+
+- **La route de Jeanne**. Une lettre illustrée ouvre le journal si le joueur la touche. Chaque restauration du Nord rend un fragment à la carte. À la fin de Plumepré, la plume trace la route vers la deuxième région. Les parties antérieures récupèrent leurs feuillets sans rejouer. Les étoiles restent facultatives.
+- **La mer après la restauration**. Une barque pêche autour du premier port, puis des navettes relient les quais. À la tombée du jour, les lanternes et les phares s’allument. Un habitant salue l’arrivée au ponton. Des mouettes, un dauphin et parfois une baleine accompagnent le voyage. Le passage entre régions dure seize secondes, dont douze sur *Le grand large*.
+- **Portécume**. Une seule nouvelle île, au relief libre, avec 44 poses et des saisons de dix tours. Granit, ardoises, bruyères et menhirs. Météo côtière en mode **Selon la saison**. La pose d’eau contre une montagne et un hameau rapporte trois points d’écho. Trois vœux et leurs récompenses, seuils de 150, 216 et 268 points.
+- **La voix du petit mousse**. Cinq chapitres aux poses 0, 10, 20, 30 et 40, trois fins selon le paysage, trois objets et un épilogue. Le carillon se pose gratuitement et ses cinq cloches s’animent avec le vent, la pluie et la brume. Modèles et source Blender dans `kit/Opale.blend` et `kit/opale.py`. Le livre, les souvenirs et les scénarios du mode développeur incluent la quatrième île.
+- **Écoute facultative**. Deux nouveaux instrumentaux générés avec OpenAI Sound. *Le vent dans les haubans* pour le Nord et *Par-delà les brumes* pour la deuxième région. L’option reste désactivée par défaut pour permettre une première écoute dans **Son et image**. Le voyage garde la priorité, puis le thème reprend avant la rotation des saisons. *Le retour des hirondelles* reste au survol.
+- **Contrôles**. 23 suites Node, dont les 144 poses de campagne avec reprises, les trois fins de Portécume et la migration d’une sauvegarde sans étoile. Chromium tactile simulé, Atlas et navigation hors connexion, déblocage, collecte, visite du carillon, bilan, lecture des deux thèmes et mise à jour depuis la V4.13.1. Cache de 166 fichiers `ad90c2837b3e3873`.
+
 ## V4.13.1 · Dans le sillage du voilier
 
 - Au départ, la caméra reprend exactement sa position dans la région. Le voilier reste visible pendant toute la descente. Au port, il se dégage d’abord du ponton. La caméra rejoint la poupe, le sillage se forme et l’horizon entre dans le cadre. Le départ n’utilise plus de capture figée ni de fondu.

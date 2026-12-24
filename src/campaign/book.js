@@ -55,7 +55,7 @@ export function storyBook(c,{sound,icons,names,collect}){
   button.classList.toggle('hasPage',ids.some(id=>unread(c.bookFor(id))))
   button.firstElementChild.textContent=ids.length===1?'✦ Livre de '+chapter[ids[0]-1].name:'✦ Livres des îles'
   $('mapProgress').textContent=ids.length===1?progress(c.bookFor(ids[0])):
-   ids.length+' récits · '+ids.reduce((n,id)=>n+c.bookFor(id).items.length,0)+' / 9 objets'
+   ids.length+' récits · '+ids.reduce((n,id)=>n+c.bookFor(id).items.length,0)+' / '+chapter.reduce((sum,{def})=>sum+volumes[def.id].objects.length,0)+' objets'
  }
  function end(){
   $('readEnding').hidden=false

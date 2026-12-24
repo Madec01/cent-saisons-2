@@ -1,10 +1,10 @@
 import {strict as assert} from 'node:assert'
 import {prepare,moves,sandbox} from '../src/campaign/scenarios.js'
 
-function reject(c,change){
+function reject(c,change,reason=/Maison/){
  const before=c.export(),invalid=JSON.parse(before)
  change(invalid)
- assert.throws(()=>c.import(JSON.stringify(invalid)),/Maison/)
+ assert.throws(()=>c.import(JSON.stringify(invalid)),reason)
  assert.equal(c.export(),before)
 }
 const c=prepare({id:1,scene:'seed'})
@@ -54,7 +54,7 @@ const migrated=sandbox(JSON.stringify(old))
 assert(migrated.open(1,{memory:true}))
 assert.deepEqual(migrated.run.house,{q:2,r:1,at:27})
 assert.equal(migrated.legend.garden,'wood')
-reject(migrated,d=>d.runs[2].house=true)
+reject(migrated,d=>d.runs[2].house=true,/Monument/)
 reject(migrated,d=>d.memories[1].house=false)
 assert(migrated.open(1,{restart:true}))
 assert(migrated.canBuildHouse)

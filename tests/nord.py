@@ -1,4 +1,4 @@
-"""Livres, collecte et monuments des deux îles du Nord sur écran tactile."""
+"""Livres, collecte et monuments des îles du Nord et des Brumes d’Opale sur écran tactile."""
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 import os,threading
 from pathlib import Path
@@ -39,13 +39,13 @@ with sync_playwright() as pw:
  def frame(name,render=False):
   check()
   if render:p.evaluate('snapshot()')
-  p.screenshot(path='captures/'+name+'413.png')
+  p.screenshot(path='captures/'+name+'414.png')
   print(name,flush=True)
  p.goto(url)
  p.wait_for_function('window.snapshot!==undefined')
  tap('#titleOptions');tap('#devMap')
 
- for id,first,model,title in [('2','horn','beacon','Rocambre'),('3','whistle','mill','Plumepré')]:
+ for id,first,model,title in [('2','horn','beacon','Rocambre'),('3','whistle','mill','Plumepré'),('4','nacre','chime','Portécume')]:
   p.select_option('#devIsland',id)
   p.select_option('#devScene',first)
   tap('#devRun')
@@ -89,6 +89,6 @@ with sync_playwright() as pw:
   tap('#devExit')
  p.wait_for_selector('#campaignStart')
  check()
- print('Deux livres, collectes, monuments, détails et épilogues OK')
+ print('Trois livres, collectes, monuments, détails et épilogues OK')
  b.close()
 server.shutdown()

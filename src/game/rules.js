@@ -175,6 +175,15 @@ export function preview(board, q, r, tile, season, mods = {}) {
   const placed = board.place(q, r, tile);
   let river = null;
   if (Board.isFamily(placed, 'water')) {
+    // Une seule prime par pose, quel que soit le nombre de falaises et
+    // de hameaux voisins. L’aperçu et le décompte partagent ce calcul.
+    if (mods.echo) {
+      const coast = neighbors(q, r).map(([a, b]) => board.get(a, b)?.family);
+      if (coast.includes('hamlet') && coast.includes('rock')) {
+        base.push({pts: mods.echo, label: 'écho'});
+        total += mods.echo;
+      }
+    }
     const body = classifyWater(board).get(key(q, r));
     const spring = season === 'spring' && (mods.rule === 'crue' || !mods.rule) ? P.springWater : 0;
     const cl = mods.climate || {};

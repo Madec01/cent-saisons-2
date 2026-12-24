@@ -1,4 +1,5 @@
 import {Campaign} from './chapter.js'
+import {volumes} from './volumes.js'
 
 // Les parcours reproduisent des parties valides, une pose à la fois.
 export const moves=[
@@ -50,14 +51,22 @@ export const northPaths={
  },
 }
 
-function northernScene(id,scene,path){
+export const opalPaths={
+ water:[[0,-1],[1,0],[2,-1],[-1,1],[0,1],[-2,1],[1,1],[2,-2],[0,2],[-1,2],[-2,2],[-3,2],[1,2],[-3,1],[1,-2],[2,0],[2,1],[3,-2],[-3,3],[3,-1],[3,-3],[4,-2],[-4,2],[3,1],[2,-3],[-4,3],[-2,3],[3,0],[2,2],[1,3],[-2,0],[-1,3],[0,3],[-3,0],[-2,-1],[-1,-1],[-3,-1],[-1,-2],[0,-2],[3,2],[-2,-2],[-4,1],[4,-3],[2,3]],
+ rock:[[0,-1],[1,0],[-1,-1],[-1,1],[0,1],[-2,1],[1,1],[2,-1],[0,2],[-2,0],[-1,2],[-2,2],[1,2],[0,-2],[-1,-2],[2,0],[2,1],[-2,-1],[1,-2],[-2,-2],[-3,0],[-3,-1],[-1,3],[0,3],[-3,1],[1,-3],[-2,3],[-3,3],[2,-2],[1,3],[-3,2],[-4,3],[-1,-3],[0,-3],[-4,2],[-4,1],[-5,3],[-4,0],[2,-3],[2,2],[-5,2],[1,-4],[0,-4],[-1,4]],
+ hamlet:[[0,-1],[1,0],[2,-1],[-1,1],[0,1],[-2,1],[1,1],[2,-2],[0,2],[-1,2],[-2,2],[-3,2],[1,2],[2,0],[1,-2],[2,1],[2,2],[-2,0],[-1,-1],[3,-2],[3,-3],[-2,-1],[0,3],[1,3],[2,-3],[0,-2],[-1,3],[3,1],[3,-1],[3,0],[-3,1],[-2,3],[-3,3],[-1,-2],[-3,0],[-2,4],[-3,4],[-1,4],[0,-3],[3,2],[1,-3],[-1,-3],[-2,-2],[0,4]],
+}
+
+const islandPaths={...northPaths,4:opalPaths}
+function islandScene(id,scene,path,turn){
  const c=prepare({id:id-1,scene:'result'})
  c.free=true;c.open(id)
- const paths=northPaths[id]
- const route=paths[path]||paths[id===2?'meadow':'forest']
+ const paths=islandPaths[id]
+ const route=paths[path]||paths[({2:'meadow',3:'forest',4:'water'})[id]]
  const target=c.volume.objects.some(o=>o.id===scene)
  const ready=scene==='monument'||scene==='built'
  for(const [q,r] of route){
+  if(scene==='turn'&&c.game.placements===turn)return c
   if(scene==='final'&&c.game.queue.remaining===1)break
   if(!c.place(q,r))throw Error('Pose de test impossible.')
   for(const item of c.waitingItems){
@@ -77,8 +86,8 @@ function northernScene(id,scene,path){
 }
 
 export function prepare({id,scene,turn=0,path='standard',garden='wood'}){
- if(id>1&&(scene==='monument'||scene==='built'||path in northPaths[id]||
-   ['horn','spool','lantern','whistle','bonnet','pie'].includes(scene)))return northernScene(id,scene,path)
+ if(islandPaths[id]&&(scene==='monument'||scene==='built'||Object.hasOwn(islandPaths[id],path)||
+   volumes[id].objects.some(o=>o.id===scene)||id===4&&scene!=='takeoff'))return islandScene(id,scene,path,turn)
  if(scene==='takeoff'){
   const c=sandbox(null,true)
   for(let n=1;n<=id;n++){

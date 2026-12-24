@@ -169,5 +169,90 @@ export const contes={
    'Sous le dessin, il restait une ligne de la fine écriture de Rose. « Pour ma Lison, qui a toujours su faire une part de plus. »',
    'Le jour de l’élection suivante, Lison obtint neuf voix. Berthe demanda le recomptage, grimpa sur le bureau et déposa très soigneusement une dixième empreinte à côté du nom de Lison.'
   ]}
+ },
+ 4:{
+  title:'La voix du petit mousse',
+  pages:[
+   {at:0,name:'Le jour des retours',text:[
+    'À Portécume, les bateaux rentraient deux fois. Une première fois avec la marée, une seconde avec le brouillard.',
+    'Quand la brume se prenait aux ajoncs de la falaise, les familles montaient au vieux clocher. Dans le creux des pierres, on entendait les marins de jadis crier le nom de leur bateau, réclamer une amarre ou demander, de très loin, ce qu’on mangeait ce soir.',
+    'Maëlle savait quelle marche choisir pour entendre son père. La troisième en partant du bas. Depuis sa mort, elle venait s’y asseoir avec deux tasses de café. Elle buvait les deux avant de redescendre.',
+    'Ce matin-là, un gamin lui souffla à l’oreille. « Je m’appelle Malo. J’ai huit ans. Je voudrais descendre. »',
+    'C’était la voix de son père. Le même petit sifflement entre les dents. Maëlle se pencha. Très loin sous ses pieds, quelque chose brillait **sur le sable au pied de la montagne**.'
+   ]},
+   {at:10,name:'Quatre-vingt-douze marches',text:[
+    '« Descendre d’où, papa ? » Le mot lui échappa. Elle se sentit ridicule de le dire à un enfant.',
+    '« Du mât, voyons ! » La brume lui apporta l’odeur du goudron chaud, le claquement d’une toile et la cacophonie de tout un équipage occupé à donner des conseils contradictoires.',
+    'Son père lui avait raconté cent fois son premier jour en mer. À huit ans, il avait grimpé jusqu’à la pomme du grand mât pour y renouer le ruban de sa mère. En bas, tout le port applaudissait. Le récit finissait toujours là.',
+    'Maëlle gravit les quatre-vingt-douze marches du clocher. Plus elle montait, plus la voix tremblait. Sous la charpente, une longue déchirure de ciel bleu lui montra le port tel qu’il était soixante ans plus tôt.',
+    'Au bout du mât flottait encore un morceau de soie. L’autre moitié avait filé **dans l’eau qui borde le hameau**.'
+   ]},
+   {at:20,name:'La faute du fondeur',text:[
+    'Enfant, Maëlle avait demandé au fondeur comment les cloches attrapaient les voix. Il avait soulevé sa casquette et lui avait montré ses deux oreilles. « Avec ça, comme toi. »',
+    'Cette fois elle le trouva sous la charpente, occupé à dévisser le battant de la grande cloche. Il avait quatre-vingt-six ans. Pour atteindre le boulon, il se tenait debout sur un seau.',
+    '« C’est moi qui lui ai dit de monter, murmura-t-il. J’avais neuf ans. Je lui avais parié ma part de galette qu’il n’oserait pas. »',
+    'Tous les ans, à la première brume, le vieil homme faisait sonner le carillon pour couvrir les pleurs de son ami. Cette nuit, le battant s’était fendu. Il avait enfin entendu les mots.',
+    '« Il y avait une petite cloche à bord. Celle-là, il l’entendrait sûrement. » Du doigt, il désigna les joncs, **là où deux marais se rejoignent**.'
+   ]},
+   {at:30,name:'Le pari',text:[
+    'Maëlle posa sa bouche au creux du bronze. « Malo, il a dit que tu avais gagné la galette. »',
+    'Un silence. « Même la croûte au sucre ? »',
+    'Le fondeur se rassit sur son seau. Il pleurait et riait à la fois. C’était la première fois, depuis qu’il y avait une falaise et un clocher sur cette île, qu’une voix du brouillard répondait à une question.',
+    'Maëlle voulut demander à son père où il avait rangé les papiers du bateau. S’il avait eu mal à la fin. S’il avait su, ce dernier soir, qu’elle était venue lui tenir la main.',
+    'Là-haut, un petit garçon renifla. Il serrait le mât depuis si longtemps que ses bras commençaient à lui faire mal.'
+   ]},
+   {at:40,name:'Le chemin d’en bas',text:[
+    'Sur le port d’autrefois, les grandes personnes criaient encore. « Ne regarde pas en bas ! » « Lâche une main ! » « Allons, du courage ! »',
+    'Maëlle avait le vertige, elle aussi. Quand elle était petite, son père descendait toujours les escaliers devant elle, à reculons, pour qu’elle ne voie que son visage.',
+    '« Malo, tu n’as qu’à me suivre. Je descends avec toi. »',
+    'Elle posa le pied sur la première marche. Quelque part dans la brume, une petite botte chercha le premier échelon. Il y eut un grincement, un souffle. Puis la cloche fendue rendit un bruit sec et la voix s’éteignit.',
+    'Maëlle se pencha par la fenêtre. La falaise lui renvoya son propre appel. Et plus loin, sur l’île que tu avais relevée, une autre voix reprit son nom.'
+   ]}
+  ],
+  objects:[
+   {id:'nacre',name:'La coquille d’oreille',rule:'Réunis une plage de sable et une montagne par un côté.',hint:'La nacre a roulé de la falaise sur la plage.',text:[
+    'La coquille était toute rose à l’intérieur. En l’approchant de son oreille, Maëlle entendit la mer, puis quelqu’un qui mâchait très fort.',
+    'Elle reconnut ce bruit. Son père mettait du sable dans ses poches pour faire croire à sa mère qu’il avait joué sur la plage. En réalité, il passait ses après-midi dans la réserve de biscuits des marins.'
+   ]},
+   {id:'ribbon',name:'Le ruban de quart',rule:'Fais se toucher une tuile d’eau et un hameau.',hint:'La soie flotte sous les fenêtres du port.',text:[
+    'Les marins écrivaient leur nom sur un ruban qu’ils nouaient au mât pour leur premier quart. Sur celui-ci, quatre lettres bleues s’appliquaient à rester sur la même ligne.',
+    'Maëlle avait appris à lire dans les carnets de bord de son père. Elle aurait reconnu entre mille ce O un peu pointu du bas, comme une barque vue du ciel.'
+   ]},
+   {id:'bell',name:'La clochette du bord',rule:'Place deux tuiles de marais côte à côte.',hint:'Deux roselières gardent un peu de bronze entre leurs tiges.',text:[
+    'Dans les racines des roseaux, les mulots avaient tapissé de mousse le creux de la clochette. Maëlle attendit que le dernier petit ait quitté le nid pour la soulever.',
+    'À la place du battant pendait une dent de lait, attachée avec du fil à voile. Un mousse avait dû demander à la petite souris de venir le chercher jusque sur l’eau.'
+   ]}
+  ],
+  endings:[
+   {id:'water',family:'water',label:'Eau',hint:'Donne aux voix un long chemin d’eau.',name:'À contre-courant',text:[
+    'Le ruisseau qui dévalait la falaise venait de prononcer « Maëlle ». Plus bas, à la rencontre de deux bras d’eau, une petite voix comptait. « Un… deux… »',
+    'Maëlle retira ses souliers. Chaque fois que son pied touchait l’eau, un cercle partait sur le courant. Au milieu, elle apercevait le bout d’une botte qui descendait d’un échelon.',
+    'Elle suivit la rivière jusqu’au port. À la dernière marche du quai, deux bottes sautèrent ensemble dans une flaque. Une gerbe d’eau salée l’arrosa des pieds à la tête.',
+    'Le petit éclat de rire qui remonta le courant prit de la force à chaque méandre. En haut de la falaise, c’était le rire immense de son père.',
+    'Le lendemain, Maëlle descendit au port avec un seul café. Elle s’assit tout au bord, les pieds dans l’eau. La marée lui chatouilla les orteils.'
+   ]},
+   {id:'rock',family:'rock',label:'Montagne',hint:'Dresse de hauts remparts de pierre pour que l’écho voyage.',name:'De cap en cap',text:[
+    'Sur le premier cap, une voix de garçon cria « Maëlle ! » Le cap suivant répéta son nom d’une voix plus grave, un peu cassée. Au troisième, un jeune homme riait.',
+    'Elle courut le long des falaises. D’un rocher à l’autre, elle entendit Malo descendre les échelons et grandir. Il commandait sa première barque. Il appelait sa fiancée depuis le quai. Il cherchait le chat sous la pluie.',
+    'À la dernière pointe, un vieux marin, tout près de son oreille, demanda « Alors, on descend ? »',
+    'Maëlle ferma les yeux. Elle connaissait la suite. C’était ce qu’il lui disait chaque fois qu’ils arrivaient ensemble en haut d’un escalier. « Toi d’abord », répondit-elle.',
+    'Deux paires de pas descendirent jusqu’à la plage. Sur le sable, il n’y avait que les empreintes de Maëlle. Elle prit tout son temps pour rentrer.'
+   ]},
+   {id:'hamlet',family:'hamlet',label:'Hameau',hint:'Rassemble les toits autour du port.',name:'Les fenêtres ouvertes',text:[
+    '« Maëlle ! Chez moi, vite ! » La boulangère avait la tête à la fenêtre. Dans son four vide, on entendait un petit garçon qui demandait si quelqu’un pouvait lui tenir l’échelle.',
+    'La voix passait de foyer en foyer. À chaque maison, quelqu’un guidait le mousse d’un échelon. On ouvrait les fenêtres pour prévenir les voisins. « Il arrive chez vous ! »',
+    'Maëlle prit un raccourci par les jardins. Dans la dernière cuisine du port, le fondeur l’attendait devant deux parts de galette. Le carrelage grinça sous une paire de bottes invisibles.',
+    '« Tu peux prendre la mienne aussi », souffla le vieil homme. Les assiettes restèrent pleines. Mais, de chaque côté de la table, on entendit deux enfants s’esclaffer, la bouche pleine de sucre.',
+    'Depuis ce soir, le jour des retours, Maëlle apporte ses deux tasses chez le fondeur. Il prend son café au lait, comme les petits.'
+   ]}
+  ],
+  secret:{id:'secret',name:'La face creuse',text:[
+   'En nouant le ruban à l’anse de la clochette, Maëlle s’aperçut que la coquille venait s’y ajuster exactement. Elle porta la nacre à son oreille.',
+   '« Je m’appelle Maëlle. J’ai huit ans. Je voudrais descendre. »',
+   'Sa propre voix, le jour où elle était restée coincée tout en haut du clocher. Elle se rappelait les genoux écorchés de son père, qui avait grimpé quatre à quatre pour la rejoindre.',
+   'Cette fois, elle entendit aussi ce qu’il avait murmuré en l’attendant sur la marche du dessous.',
+   '« Il y a bien longtemps, une dame qui avait ta voix m’a montré comment on fait. »',
+   'Quand le fondeur vint poser la dernière cloche du carillon des brumes, Maëlle lui demanda de laisser la petite à portée de main. À huit ans, on devait pouvoir la faire sonner du bout des doigts.'
+  ]}
  }
 }

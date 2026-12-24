@@ -9,8 +9,8 @@ import {enchantment} from './campaign/enchantment.js'
 import {blueHouse,gardens} from './campaign/house.js'
 import {treasure} from './campaign/treasure.js'
 import {monument} from './campaign/monuments.js'
-import {placeRelics} from './campaign/relic-view.js'
-import {rotation,seasonalMusic,flightMusic} from './campaign/music.js'
+import {placeRelics,shape as opalShape} from './campaign/relic-view.js'
+import {rotation,seasonalMusic,flightMusic,regionalMusic} from './campaign/music.js'
 import {closeMix,ambiencePlayer} from './campaign/soundscape.js'
 import {landmarks} from './landmarks.js'
 import {celebrate} from './village/celebrations.js'
@@ -151,7 +151,7 @@ const detail39=(()=>{
  return {value:tex}
 })()
 function imprint(id,x,z,k,r){
- const house=/^(Chalet|Longere|Colombages|Pecheur|Alpage|Brique|Cidrerie|Observatoire|Chateau|Eglise|Phare|Moulin|Ferme|Auberge|Etal|Halle310|Puits|Fontaine|Tour|Ruines|Bergerie|Lavoir|Chantier)/.test(id)
+ const house=/^(Bretonne|Chalet|Longere|Colombages|Pecheur|Alpage|Brique|Cidrerie|Observatoire|Chateau|Eglise|Phare|Moulin|Ferme|Auberge|Etal|Halle310|Puits|Fontaine|Tour|Ruines|Bergerie|Lavoir|Chantier)/.test(id)
  const tree=/^(Bois35|Sakura|Pommier|Peuplier|Saule|Couronne|Sapin|Meleze|Oak|Birch|Haie|Ajonc|Bruyere)/.test(id)
  const rock=/^(Roc|Bloc39|Aiguille39|Menhir|Ruche|Muret310|Banc310|Tonneaux310|Jardin|Abreuvoir|Cagette|Charrette|Souche35|Piquet37|Ecueil)/.test(id)
  if(!house&&!tree&&!rock)return
@@ -477,6 +477,12 @@ const forecast=[
  ['clouds','rain','clear','clouds'],['clear','clouds','clear','clear'],
  ['fog','clouds','rain','clear'],['snow','clouds','snow','clear']
 ]
+// Les entrées maritimes persistent le matin. Les choix manuels de météo
+// gardent la priorité, y compris au retour d’un survol.
+const opalForecast=[
+ ['clouds','fog','clear','rain'],['fog','clear','clear','clouds'],
+ ['fog','rain','clouds','fog'],['clouds','fog','snow','clear']
+]
 // Les précipitations laissent une trace après le passage du front.
 const deposits={value:new T.Vector4()},sheet=new T.HemisphereLight(0xd1deff,0x8292ae,0)
 scene.add(sheet)
@@ -499,7 +505,8 @@ let front=null
 function smooth01(t){t=min(1,max(0,t));return t*t*(3-2*t)}
 function updateWeather(dt,dawn,instant=false){
  const choice=$('weather').value,auto=choice==='auto'
- const next=auto?(abs(solar-dawn)<1?'fog':forecast[season][floor(solar/6)]):choice
+ const weather=campaign?.id===4&&!onMap?opalForecast:forecast
+ const next=auto?(abs(solar-dawn)<1?'fog':weather[season][floor(solar/6)]):choice
  if(instant||next!==weatherType){
   weatherType=next
   // Always start from the displayed mix, including during an interrupted shower.
@@ -1582,7 +1589,9 @@ function fleurir310(x,y,z,a,k,w,id,seed){
   obj('Treille310',u,y+.021,v,k*(inn?1.21:.81),a+.65)
  }
 }
-const widths310={},shutterPaint311={}
+const widths310={Bretonne:.3},shutterPaint311={Bretonne:'438294'}
+lib.Bretonne=opalShape('bretonHouse').clone().scale(.219,.219,.219)
+lib.MenhirOpale=opalShape('menhir')
 function cottage(n,wall,tiles,w,h,pitch){
  widths310[n]=w
  flues[n]=[w*.26,h+w*pitch*.6175+.032,-.062]
@@ -2460,6 +2469,17 @@ function habitat37(t,map,hash,onPath,trees,win){
  const place=(id,x,z,k,r=0,offset=-.01)=>obj(id,x,H(x,z)+offset,z,k,r)
  const sample=i=>[X+(hash(i*7+1057)-.5)*D,Z+(hash(i*7+3125)-.5)*4]
  if(f===0)rocks37(t,map,hash)
+ if(campaign?.id===4&&[0,3,8,9,11,12].includes(f)){
+  let stones=0
+  for(let i=0;i<115;i++){
+   const [x,z]=sample(i)
+   const h=H(x,z)
+   if(h<.085||h>.56||margin(x-X,z-Z)<.19||onPath(x,z)||noise(x*.92,z*.92)<.02)continue
+   if((f===3||f===8)&&stones===0&&hypot(x-X,z-Z)>1.02){
+    place('MenhirOpale',x,z,.37+.12*hash(i+8),i,-.043);stones++
+   }else if(!win)place(i%6===0?'Ajonc37':i%3?'BruyereViolette37':'BruyereRose37',x,z,.86+.53*hash(i+4),i,-.024)
+  }
+ }
  if(f<7)return
  if(f===7){
   let lilies=0,logs=0
@@ -3082,12 +3102,13 @@ function terrain(t,map){
  if(track.some(b=>lots.some(a=>hypot(b.x-a.x,b.z-a.z)<a.rad+.028)))continue
  alleys310.push(...track);lots.push({x,z,rad});road(track,.031,win?'c8bdb0':'d7b87d',.01)
  let style=hash(i+2609),house=mount.length&&style<.66?'Alpage':t.port&&style<.49?'Pecheur':style<.24?'Longere':style<.46?'Colombages':style<.64?'Brique':'Chalet-0'+type
+ if(campaign?.id===4&&style<.78)house='Bretonne'
  if(t.market&&!homes.some(v=>v.house==='Auberge')){house='Auberge';monuments.push({id:house,x,z})}
  stain310(x,z,.44*size,.385*size,angle)
  homes.push({x,z,angle,house,y:H(x,z)-.024,size:size*(house==='Longere'?.84:1)})
  if(house==='Alpage'&&!monuments.some(a=>a.id==='Chalets'))monuments.push({id:'Chalets',x,z})
  obj(house,x,H(x,z)-.024,z,size*(house==='Longere'?.84:1),angle)
- if(!win)fleurir310(x,H(x,z)-.024,z,angle,homes.at(-1).size,widths310[house],house,hash(i+672))
+ if(!win&&house!=='Bretonne')fleurir310(x,H(x,z)-.024,z,angle,homes.at(-1).size,widths310[house],house,hash(i+672))
  let bx=x-sin(angle)*(rad+.065),bz=z-cos(angle)*(rad+.065)
  if(hash(800+i)>.53&&margin(bx-X,bz-Z)>.24&&!lanes.some(a=>hypot(a.x-bx,a.z-bz)<.18)&&!lots.some(a=>hypot(a.x-bx,a.z-bz)<a.rad+.05)&&H(bx,bz)>.075){
  if(!win)obj('Jardin',bx,H(bx,bz)-.008,bz,.88,angle);lots.push({x:bx,z:bz,rad:.146})
@@ -4489,14 +4510,38 @@ function unlockSound(){
 }
 const themes=SEASONS
 const musicOrder=rotation(read('music47',[]),state=>save('music47',state))
-let scoreMusic,flightScore,seaScore,lastMusicSeason=0
+let scoreMusic,flightScore,seaScore,regionScore,activeTune,seasonLabel,lastMusicSeason=0
+const tuneButtons=document.querySelectorAll('[data-tune]')
+const playRegions=$('playRegions')
+if(playRegions){
+ playRegions.checked=read('regionTunes',false)
+ playRegions.onchange=()=>{
+  save('regionTunes',playRegions.checked)
+  if(!playRegions.checked)regionScore?.stop()
+ }
+ for(const button of tuneButtons)button.onclick=()=>{
+  unlock31()
+  regionScore?.preview(button.dataset.tune)
+ }
+ $('settings').addEventListener('close',()=>regionScore?.endPreview())
+ $('regionTunes').ontoggle=()=>{if(!$('regionTunes').open)regionScore?.endPreview()}
+}
+function showTune(track){
+ activeTune=track
+ for(const button of tuneButtons)button.setAttribute('aria-pressed',String(track?.area===button.dataset.tune))
+ if(!track){if(seasonLabel)showMusic(...seasonLabel);return}
+ $('trackTitle').textContent=track.area==='north'?'Le vent dans les haubans':'Par-delà les brumes'
+ $('trackSeason').textContent=track.preview?'Écoute · Région':'Thème régional'
+ $('nextMusic').disabled=false
+}
 function showMusic(title,index,available){
- if(!$('trackTitle'))return
+ seasonLabel=[title,index,available]
+ if(activeTune||!$('trackTitle'))return
  $('trackTitle').textContent=title
  $('trackSeason').textContent=seasonNames[index]
  $('nextMusic').disabled=!available
 }
-if($('nextMusic'))$('nextMusic').onclick=()=>scoreMusic?.next()
+if($('nextMusic'))$('nextMusic').onclick=()=>activeTune?regionScore.stop():scoreMusic?.next()
 let mixAt=-1,hasGesture=false
 for(let [id,val] of [['music',37],['ambience',23],['effectsVolume',27]]){
  const slider=$(id)
@@ -4520,7 +4565,7 @@ document.addEventListener('keydown',unlock31)
 document.addEventListener('click',()=>{if(!hasGesture||audioCtx?.state==='suspended')unlock31()})
 document.addEventListener('visibilitychange',()=>{
  stamp=performance.now()
- if(document.hidden){wave.stop();storeHour();ambiences?.pause();flightScore?.update(tour44,0);seaScore?.update(null,0);scoreMusic?.update(lastMusicSeason,0,true);for(let src of sources)src.stop()}
+ if(document.hidden){wave.stop();storeHour();ambiences?.pause();flightScore?.update(tour44,0);seaScore?.update(null,0);regionScore?.stop(true);scoreMusic?.update(lastMusicSeason,0,true);for(let src of sources)src.stop()}
  else{mixAt=-1;mix31()}
 })
 // Courtes fenêtres espacées, légèrement différentes à chaque passage.
@@ -4567,7 +4612,9 @@ function mix31(){
  ambiences??=ambiencePlayer(audioCtx,output,id=>asset('audio/soundtrack/'+id+'.mp3'))
  flightScore??=flightMusic(audioCtx,output,asset('audio/soundtrack/survol.mp3'))
  seaScore??=flightMusic(audioCtx,flightScore.seasons,asset('audio/soundtrack/large.mp3'))
- scoreMusic??=seasonalMusic(audioCtx,seaScore.seasons,{
+ regionScore??=regionalMusic(audioCtx,seaScore.seasons,
+  area=>asset('audio/soundtrack/'+(area==='north'?'nord':'opale')+'.mp3'),showTune)
+ scoreMusic??=seasonalMusic(audioCtx,regionScore.seasons,{
   url:id=>asset('audio/soundtrack/'+id+'.mp3'),order:musicOrder,display:showMusic
  })
  const volume=+$('music').value/100
@@ -4575,6 +4622,8 @@ function mix31(){
  flightScore.update(tour44,volume)
  if(onMap&&volume)seaScore.prepare()
  seaScore.update(onMap?chapterUI.atlas.crossing:null,volume)
+ for(const button of tuneButtons)if(button.disabled!==!volume)button.disabled=!volume
+ regionScore.update(onMap?chapterUI.atlas.region:undefined,volume*.78,!!(onMap&&chapterUI.atlas.crossing),playRegions?.checked)
  // La rotation des titres ne suit pas les changements de plan du survol.
  if(!onMap&&!tour44)lastMusicSeason=season
  scoreMusic.update(lastMusicSeason,levels[themes[season]])
@@ -6161,7 +6210,7 @@ function prepare34(){
  const refresh=ren.shadowMap.needsUpdate
  const pixels=cv.width/span
  for(let m of world.children)if(m.isInstancedMesh){
-  const home=/^(Chalet|Longere|Alpage|Colombages|Brique|Pecheur|Auberge)/.test(m.name)
+  const home=/^(Bretonne|Chalet|Longere|Alpage|Colombages|Brique|Pecheur|Auberge)/.test(m.name)
   if(home&&!lib[m.name+'#far']&&pixels<55&&profile34.far)facade415(m.name)
   const small=lib[m.name+'#far']
   if(small){
@@ -6703,7 +6752,7 @@ function focusSite({q,r},built,view){
 let wanderer=null,trackingHouse=false,visitingHouse=false
 const reducedHouse=matchMedia('(prefers-reduced-motion: reduce)')
 function northLandmark(tile,preview){
- return monument({kind:campaign.volume.cover,tile,preview,night,lamps,glowTex,beamGeo,beamMat,rain:()=>weatherNow.rain})
+ return monument({kind:campaign.volume.cover,tile,preview,night,lamps,glowTex,beamGeo,beamMat,mist:()=>haze.value,rain:()=>weatherNow.rain})
 }
 function bringHouse(legend,arrival){
  const tile=tileList.find(t=>t.legend)

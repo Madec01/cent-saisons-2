@@ -16,9 +16,10 @@ with sync_playwright() as pw:
  p.set_default_timeout(90000)
  errors=[]
  p.on('pageerror',lambda e: errors.append(str(e)))
- p.add_init_script('''window.tracks=[]
+ p.add_init_script('''window.tracks=[];window.regions=[]
  const start=AudioBufferSourceNode.prototype.start
  AudioBufferSourceNode.prototype.start=function(time,offset){
+  if([60,67].includes(Math.round(this.buffer?.duration)))regions.push(Math.round(this.buffer.duration))
   if(this.buffer?.duration>75){
    const meter=this.context.createAnalyser()
    this.connect(meter)
@@ -64,5 +65,23 @@ with sync_playwright() as pw:
  assert third not in (first,second)
  assert not errors,errors
  print('Reprise, respiration et lecture automatique OK',third)
+ assert not p.is_checked('#playRegions')
+ p.tap('#regionTunes summary')
+ p.tap('[data-tune=north]')
+ p.wait_for_function('regions.at(-1)===60')
+ assert p.inner_text('#trackTitle')=='Le vent dans les haubans'
+ p.tap('[data-tune=opal]')
+ p.wait_for_function('regions.at(-1)===67')
+ assert p.inner_text('#trackTitle')=='Par-delà les brumes'
+ p.screenshot(path='captures/regions414.png')
+ p.tap('#playRegions')
+ p.evaluate('el("settings").close()')
+ p.wait_for_function('el("trackTitle").textContent!=="Par-delà les brumes"')
+ assert p.evaluate("localStorage.getItem('cent-saisons-2.lab.regionTunes')")== 'true'
+ p.tap('#campaignStart')
+ p.tap('#north')
+ p.wait_for_function('regions.at(-1)===60')
+ assert not errors,errors
+ print('Préécoutes et entrée régionale OK')
  b.close()
 server.shutdown()

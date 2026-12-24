@@ -66,11 +66,27 @@
      </g>
     </svg>
    </button>
+   <button id="opal" hidden aria-label="Explorer les Brumes d’Opale">
+    <svg class="regionNote" viewBox="0 0 600 300" preserveAspectRatio="none" aria-hidden="true">
+     <defs>
+      <path id="opalLoop" d="M470 67 C385 34 162 47 83 92 C-22 151 115 207 327 187 C452 176 568 155 560 107 C552 59 364 34 197 61"/>
+     </defs>
+     <g transform="rotate(-3 300 120)">
+      <g fill="none" stroke-linecap="round">
+       <use href="#opalLoop" stroke="#674427" stroke-width="3.6"/>
+       <path d="M73 105 C4 149 131 203 315 194 M531 147 Q602 92 481 71" stroke="#715338" stroke-width="1.7"/>
+      </g>
+      <text x="298" y="146" font-size="79">Brumes d’Opale</text>
+      <text id="opalCounts" x="300" y="257" font-size="58"></text>
+     </g>
+    </svg>
+   </button>
+   <button id="bottle" hidden aria-haspopup="dialog"><svg viewBox="0 0 42 46" width="38" height="42" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"><path d="M3 31l8-21 26 6-7 21z" fill="#ecd7ad"/><path d="M3 31l14-7m13 13-9-12M11 10l7 18 19-12M7 39l7 1m-3 3 19-2"/><circle cx="19" cy="26" r="4" fill="#95452b"/></svg><span></span></button>
   </div>
   <div id="paperTools">
    <button id="zoomOutMap" aria-label="Dézoomer la carte">−</button>
    <button id="fragments" aria-haspopup="dialog">Notes de bord</button>
-   <button id="zoomInMap" aria-label="Zoomer sur le Nord">+</button>
+   <button id="zoomInMap" aria-label="Agrandir la carte">+</button>
   </div>
  </div>
  <div id="mapHud">
@@ -87,7 +103,16 @@
 </div>
 <canvas id="seaMist" hidden aria-hidden="true"></canvas>
 <dialog id="logbook" aria-labelledby="logTitle">
- <div class="kicker">Feuillets retrouvés</div><h2 id="logTitle">Notes de bord</h2>
+ <div class="kicker">Feuillets retrouvés</div><h2 id="logTitle">La route de Jeanne</h2>
+ <p id="scraps"></p>
+ <svg id="knife" aria-hidden="true" viewBox="0 0 142 86" fill="none" stroke="#755739" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M3 73q16 4 25-2m-11 7 28-2m56-20 27-4m-33 10 20-3" stroke-opacity=".6"/>
+ <g transform="rotate(-27 70 40)"><path d="M13 40Q34 34 66 38l4 15Q37 57 13 54q-9-3 0-14Z" fill="#b18457" stroke-width="1.7"/>
+ <path d="M67 39q41 3 65-10-12 19-62 23z" fill="#d8cbb1" stroke-width="1.6"/>
+ <path d="M72 48q36-2 53-13M19 42q19-3 29-1m-28 9 23 1m-10-5q8-2 21-1M59 38l3 15m-1-15 3 15"/>
+ <circle cx="16" cy="47" r="2"/><circle cx="54" cy="46" r="2"/></g>
+ <path d="M26 76q-13-4-10-12t13-2q7 8-5 15t-15-5q0-9 12-10M70 31q-9 16 11 31t-7-8q-8-20 3-27m-9 5q-7 12 3 24m3-28q-8 9 0 24"/>
+</svg>
  <div id="leaves"></div>
  <form method="dialog" class="actions"><button id="redrawMap" hidden>Revoir le tracé</button><button>Fermer</button></form>
 </dialog>
@@ -95,7 +120,7 @@
  <div class="kicker">Cent Saisons</div><h2 id="atlasMenuTitle">Journal de bord</h2>
  <div class="mapOptions"><button id="backup">Sauvegardes</button><button id="preferences">Son et image</button><button id="installGame">Installer</button>
  <button id="devMap" class="devEntry" aria-haspopup="dialog">Développeur</button></div>
- <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.13.1</small></div>
+ <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.14.0</small></div>
  <div id="updateStatus" role="status"></div>
  <form method="dialog" class="actions"><button class="primary">Fermer</button></form>
 </dialog>
@@ -255,7 +280,7 @@
  <p id="devError" role="alert" hidden></p>
 </dialog>
 <dialog id="saves">
- <div class="kicker">Cent Saisons · V4.13.1</div><h2>Sauvegardes</h2>
+ <div class="kicker">Cent Saisons · V4.14.0</div><h2>Sauvegardes</h2>
  <p>Chaque pose est sauvegardée dans ce navigateur. La progression reste propre à cet appareil et à cette adresse web.</p>
  <p>Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil. L’import remplace la progression de la campagne après confirmation.</p>
  <input id="loadfile" type="file" accept=".json,application/json" hidden>
@@ -288,6 +313,12 @@
 </select></label>
 <p>À la fin du coucher du soleil, passe en douceur aux premières lueurs du matin. « Accélérer chaque nuit » active le défilement du jour.</p><label hidden><input disabled id=year36 type=checkbox style="display:inline;width:auto"> Année en boucle · 1 min par saison</label><label>Soleil direct<output id=directText></output><input id=direct type=range min=0 max=100 value=78></label><label>Lueurs du village<output id=lampsText></output><input id=lamps type=range min=0 max=100 value=52></label><label>Qualité graphique <output id=level34></output><select id=quality34 aria-label="Qualité graphique"><option value=auto>Automatique</option><option value=rich>Détaillé</option><option value=normal>Équilibré</option><option value=lean>Léger</option></select></label><label>Musique<output id=musicText></output><input type=range id=music min=0 max=100></label>
 <div class="nowPlaying"><div><small id="trackSeason">Musique</small><strong id="trackTitle">Les airs de l’île</strong></div><button id="nextMusic" type="button" disabled aria-label="Morceau suivant">Suivant <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M1 1L9 6L1 11ZM9 1H11V11H9Z"/></svg></button></div>
+<details id="regionTunes">
+ <summary>Musiques des régions</summary>
+ <button type="button" data-tune="north" aria-pressed="false">Archipel du Nord</button>
+ <button type="button" data-tune="opal" aria-pressed="false">Brumes d’Opale</button>
+ <label><input id="playRegions" type="checkbox"> Jouer ces thèmes à l’entrée des régions</label>
+</details>
 <label>Ambiances des lieux<output id=ambienceText></output><input type=range id=ambience min=0 max=100></label><label>Bruitages de jeu<output id=effectsVolumeText></output><input type=range id=effectsVolume min=0 max=100></label><label><input id=sound type=checkbox style="display:inline;width:auto"> Sons de pose et de score</label><label><input id=vibrate type=checkbox style="display:inline;width:auto"> Vibrer à la pose</label><label>Vent<output id=windText></output><input id=wind type=range min=0 max=100 value=65></label><label>Ombres de contact<output id="shadeText"></output><input type=range id=shade min=0 max=100 value=83></label><label>Textures<output id="surfaceText"></output><input type=range id=surface min=0 max=100 value=76></label><form method=dialog><button type=button id=natural>Réinitialiser</button><button>Fermer</button></form></dialog><dialog id=atlas><h2>Les bâtiments</h2><p>« Voir » centre la caméra. Le bouton ☰ puis ⌖ revient à la vue générale.</p><button id=visit>Maison suivante</button><div id=indexSites></div><form method=dialog><button>Fermer</button></form></dialog>
 
 <div id="prologue" aria-label="Ouverture de Cent Saisons">

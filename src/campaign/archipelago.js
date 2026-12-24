@@ -6,7 +6,7 @@ import * as T from '../../vendor/three.module.min.js'
 const {cos,sin,PI,hypot,min,max,floor}=Math
 const TAU=2*PI
 const trees=['Bois35PinMaritime#far','Bois35Hetre#far','Bois35Erable#far','Sapin-03','Sapin-01','Bois35Cypres#far']
-const grass=['#8fac55','#98b654','#a6bb5f','#9ca755','#789347']
+const meadow=['#8fac55','#98b654','#a6bb5f','#9ca755','#789347']
 function coast(a,id){
  return 1+.106*sin(3*a+id)+.075*cos(5*a+id)+.034*sin(9*a)+.027*cos(13*a+id)+.014*sin(22*a)
 }
@@ -32,8 +32,8 @@ function shelf(g,x,z,r,ring){
  }
  g.fillStyle='red';g.fill();g.restore()
 }
-export function visibleShores(data,arrival,limit=1){
- return [1,2,3].map(id=>{
+export function visibleShores(data,arrival,limit=1,ids=[1,2,3]){
+ return ids.map(id=>{
   if(data.memories[id])return 'complete'
   if(data.runs[id]?.moves.length||data.runs[id]?.house)return 'partial'
   if(id===arrival)return 'landfall'
@@ -51,6 +51,36 @@ function localSeed(){
  }catch{}
  return next
 }
+// Faisceau horizontal. La lumière se dissipe sur l’eau sans arête franche.
+function lampTextures(){
+ const radial=document.createElement('canvas')
+ radial.width=radial.height=96
+ const g=radial.getContext('2d')
+ const glow=g.createRadialGradient(48,48,1,48,48,48)
+ for(const [k,c] of [[0,'#fffada'],[.11,'#ffec9ad9'],[.31,'#ffcc6c6b'],[.62,'#ffc55425'],[1,'#ffb84000']])glow.addColorStop(k,c)
+ g.fillStyle=glow;g.fillRect(0,0,96,96)
+ const fan=document.createElement('canvas')
+ fan.width=96;fan.height=128
+ const ctx=fan.getContext('2d')
+ for(let j=0;j<128;j++){
+  const t=(j+.5)/128,w=4+44*t
+  const grad=ctx.createLinearGradient(48-w,0,48+w,0)
+  grad.addColorStop(0,'#ffcc8200');grad.addColorStop(.5,'#fff1c1');grad.addColorStop(1,'#ffcc8200')
+  ctx.globalAlpha=(1-t)**1.35
+  ctx.fillStyle=grad;ctx.fillRect(0,j,96,1)
+ }
+ return {halo:new T.CanvasTexture(radial),beam:new T.CanvasTexture(fan)}
+}
+const beam=new T.PlaneGeometry(1.68,5.9).rotateX(-PI/2).translate(0,0,2.95)
+const lampCore=new T.CylinderGeometry(.098,.098,.139,8)
+const brass=new T.MeshBasicMaterial({color:0xffe596})
+const sleeve=new T.BoxGeometry(.022,.067,.022).translate(0,-.029,0)
+const wool=new T.MeshLambertMaterial({color:0x9c5030})
+const hand=new T.BoxGeometry(.022,.024,.021).translate(0,-.066,0)
+const skin=new T.MeshLambertMaterial({color:0xffcf9a})
+const signal=new T.PlaneGeometry(.063,.036).translate(.028,-.076,0)
+const linen=new T.MeshBasicMaterial({color:0xfff0cc,side:T.DoubleSide})
+
 // Les terres et leurs hauts-fonds partagent la même découpe. Les décors
 // utilisent les géométries du village, regroupées par modèle et par île.
 export function archipelago(scene,kit){
@@ -59,12 +89,17 @@ export function archipelago(scene,kit){
  const relief=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
  const region=new T.Group()
  scene.add(region)
- const walkers=[],mills=[]
+ const walkers=[],mills=[],lamps=[]
+ const textures=lampTextures()
+ const light={transparent:true,blending:T.AdditiveBlending,depthWrite:false,opacity:0}
+ const shaft=new T.MeshBasicMaterial({...light,map:textures.beam,side:T.DoubleSide})
  const foot=new T.BoxGeometry(.02,.07,.025).translate(0,-.035,0)
  const boot=new T.MeshLambertMaterial({color:0x584231})
  let seed
  const rng=()=>{seed=Math.imul(seed,1664525)+1013904223|0;return (seed>>>0)/4294967296}
  function island({x,z,r,angle},id,stage,run){
+  const opal=id===4
+  const grass=opal?['#73885d','#798960','#8f9b71','#a3a87a','#797c53']:meadow
   const done=stage==='complete',built=done||stage==='partial'
   const wild=!built&&stage!=='title'&&stage!=='landfall'
   seed=id*30217+112
@@ -88,18 +123,29 @@ export function archipelago(scene,kit){
   }
   const level=(u,v)=>{
    const a=Math.atan2(v,u),s=hypot(u,v)/(2.5*coast(a,id))
-   const rise=id===2?.8:id===3?.24:.33
+   const rise=id===2?.8:id===3?.24:opal?.86:.33
    const hill=Math.exp(-((u-.38)**2+(v+1)**2)*1.32)*rise
    const flat=.172+hill+.11*noise(u*1.4,v*1.4)+.034*noise(u*4,v*4)
-   return min(flat,.86*(1-s)+(done?.085:.023))
+   return min(flat,(opal?1.82:.86)*(1-s)+(done?.085:.023))
   }
   function put(name,u,v,k,turn=0,y=level(u,v)-.012){
-   const geo=lib[name]||lib[name.split('#')[0]]
+   const geo=(name==='bretonHouse'||name==='menhir')?shape(name):lib[name]||lib[name.split('#')[0]]
    if(!geo)throw Error('Modèle de l’archipel manquant '+name)
    const m=new T.Matrix4().makeRotationY(turn)
    m.scale(new T.Vector3(k,k,k));m.setPosition(u,y,v)
    if(!batches.has(geo))batches.set(geo,[])
    batches.get(geo).push(m)
+   if(name==='Phare'&&done){
+    const glow=new T.Sprite(new T.SpriteMaterial({...light,map:textures.halo}))
+    const ray=new T.Mesh(beam,shaft)
+    const core=new T.Mesh(lampCore,brass)
+    const optical=new T.Group()
+    optical.position.set(u,y+.861*k,v)
+    core.scale.setScalar(k);glow.position.y=.089*k
+    ray.rotation.x=.066
+    optical.add(core,glow,ray);root.add(optical)
+    lamps.push({optical,glow,ray,id})
+   }
   }
   // Un seul relief continu, découpé par le même tracé que sur le papier.
   // Les sommets du littoral sont interpolés, même sur une petite île.
@@ -118,7 +164,7 @@ export function archipelago(scene,kit){
    const elevation=(u,v,d,cell)=>{
     const rise=cell?.family==='rock'?.39:cell?.family==='hill'?.26:.14
     const base=cell?.family==='water'?.058:.084+rise*(.83+.28*cos(3*u+id)+.23*sin(4*v))+.06*noise(4*u,4*v)
-    return min(base,.014+.64*d)
+    return min(base+(opal&&v<-.65?.27*min(1,-v-.65):0),.014+(opal?1.62:.64)*d)
    }
    const height=(u,v)=>elevation(u,v,distance(u,v),nearest(u,v))
    const scale=r/2.5
@@ -158,7 +204,7 @@ export function archipelago(scene,kit){
     const u=(a.u+b.u+c.u)/3,v=(a.v+b.v+c.v)/3
     const type=nearest(u,v)?.family
     const shore=(a.d+b.d+c.d)/3<.116
-    const color=shore?['#cfb37f','#e3c991','#dcc08f'][floor(rng()*3)]:
+    const color=shore&&opal&&v<.5?['#86827d','#979892','#a4a39e'][floor(rng()*3)]:shore?['#cfb37f','#e3c991','#dcc08f'][floor(rng()*3)]:
      colors[type]||grass[floor(rng()*3)]
     for(let i=2;i<pts.length;i++)face(pts[0],pts[i-1],pts[i],color)
    }
@@ -179,7 +225,7 @@ export function archipelago(scene,kit){
    const homes=[]
    for(const {u,v,family,k} of cells){
     const size=min(1.42,max(.6,k*2.7))
-    if(family==='beacon'||family==='mill'){
+    if(family==='beacon'||family==='mill'||family==='chime'){
      const marker=new T.Mesh(shape(family),material)
      const k=size*.36
      marker.position.set(u,height(u,v)+.79*k,v)
@@ -188,13 +234,16 @@ export function archipelago(scene,kit){
     }
     let model=({hamlet:'Colombages',house:'Chalet-03',rock:'Aiguille390',ruins:'Ruines',forest:'Sapin-01',orchard:'Sakura',marsh:'Fougere',meadow:'Fleurs',field:'Cloture',hill:'Bloc391'})[family]
     if(family==='hamlet'){
-     if(id===3&&!homes.length&&done&&!run.house)model='Moulin'
+     if(opal)model='bretonHouse'
+     else if(id===3&&!homes.length&&done&&!run.house)model='Moulin'
      else if(homes.length)model=homes.length%2?'Pecheur':'Chalet-01'
      homes.push([u,v])
     }
     if(!model)continue
     const y=height(u,v)-.016
-    put(model,u,v,size,angle,y)
+    if(opal&&family==='ruins')model='menhir'
+    const kModel=model==='menhir'||model==='bretonHouse'?.43:opal&&family==='rock'?.68:1
+    put(model,u,v,size*kModel,angle,y)
     if(model==='Moulin'){
      const wheel=new T.Mesh(lib.Ailes,material)
      wheel.position.set(u+.29*sin(angle)*size/1.3,y+.66*size/1.3,v+.29*cos(angle)*size/1.3)
@@ -218,6 +267,15 @@ export function archipelago(scene,kit){
     walkerAt(wharf,axis,start)
     const site=cells.filter(c=>c.family!=='water').sort((a,b)=>hypot(a.u-u,a.v-v)-hypot(b.u-u,b.v-v)).find(t=>hypot(t.u-u,t.v-v)>.52&&!homes.some(([a,b])=>hypot(t.u-a,t.v-b)<.45))
     if(site)put('Phare',site.u,site.v,.77,angle,height(site.u,site.v))
+    else{
+     // Les tout petits îlots ont parfois un unique hameau. Chercher la
+     // parcelle accessible la plus proche du quai, à l’écart des toits.
+     for(let i=0;i<16;i++){
+      const a=i*TAU/16,px=u+.58*sin(a),pz=v+.58*cos(a)
+      if(distance(px,pz)<.14||homes.some(([h,k])=>hypot(px-h,pz-k)<.4))continue
+      put('Phare',px,pz,.71,angle,height(px,pz));break
+     }
+    }
    }
    for(let i=0;i<(wild?180:385);i++){
     const u=rng()*5.6-2.8,v=rng()*5.6-2.8
@@ -226,17 +284,27 @@ export function archipelago(scene,kit){
     const type=nearest(u,v)?.family
     if(y<.075){
      if(type!=='water'&&rng()<.66)put('Bloc39'+i%4,u,v,.24+rng()*.69,i,y-.055)
+    }else if(opal&&type!=='forest'&&type!=='field'){
+     put(i%7===0?'Ajonc37':i%3?'BruyereViolette37':'BruyereRose37',u,v,.82+.45*rng(),i,y-.021)
     }else if(type!=='field'&&(type==='forest'||rng()<(wild?.64:.29))){
      put(trees[i%trees.length],u,v,.66+rng()*.99,i,y-.034)
     }else put(i%2?'Fleurs':'Ajonc37',u,v,.55+rng()*.55,i,y-.015)
    }
   }
   function walkerAt(parent,axis,start){
-   const walker=new T.Group(),torso=new T.Mesh(lib['Ouvrier'+id],material)
+   const walker=new T.Group(),torso=new T.Mesh(lib['Ouvrier'+id]||lib.Ouvrier0,material)
    torso.position.y=.058
    const legs=[-1,1].map(s=>{const m=new T.Mesh(foot,boot);m.position.set(s*.016,.06,0);walker.add(m);return m})
    walker.add(torso);walker.scale.setScalar(1.13)
-   parent.add(walker);walkers.push({walker,axis,start,angle,legs,id})
+   const arms=[-1,1].map(s=>{
+    const arm=new T.Group()
+    arm.position.set(.03*s,.114,0)
+    arm.add(new T.Mesh(sleeve,wool),new T.Mesh(hand,skin))
+    walker.add(arm);return arm
+   })
+   const kerchief=new T.Mesh(signal,linen)
+   arms[1].add(kerchief)
+   parent.add(walker);walkers.push({walker,axis,start,angle,legs,id,arms,kerchief})
   }
   function harbour(){
    footprint(0,0,2.5,Array.from({length:100},(_,i)=>{
@@ -255,7 +323,7 @@ export function archipelago(scene,kit){
     if(last)for(let i=0;i<n;i++){
      const a=last[i],b=ring[i],c=ring[(i+1)%n],d=last[(i+1)%n]
      const sand=(b[1]<.084&&b[2]>-.73||b[1]<.047)
-     const tint=sand?['#dbc499','#d4b989','#decba1'][floor(rng()*3)]:
+     const tint=opal&&b[2]<-.31&&b[1]<.29?'#888784':sand?['#dbc499','#d4b989','#decba1'][floor(rng()*3)]:
       b[1]>.55?'#978c77':grass[1+Math.round(1.7*noise(a[0]*2,a[2]*2))+(done?0:1)]
      face(a,c,b,tint);if(j>1)face(a,d,c,tint)
     }
@@ -273,12 +341,12 @@ export function archipelago(scene,kit){
    const houses=[]
    if(id===2)for(let i=0;i<4;i++)put('Aiguille39'+i%3,i*.59-.71,-1.23,1.1+.84*sin(i),i)
    {
-    const row=id===1?['Colombages','Chalet-03','Pecheur','Chalet-01']:id===2?['Alpage','Chalet-01','Longere','Tour']:['Bergerie37','Moulin','Pecheur','Chalet-03']
+    const row=opal?['bretonHouse','bretonHouse','Pecheur','Longere']:id===1?['Colombages','Chalet-03','Pecheur','Chalet-01']:id===2?['Alpage','Chalet-01','Longere','Tour']:['Bergerie37','Moulin','Pecheur','Chalet-03']
     for(const [j,[u,v]] of [[.28,.25],[-.6,-.52],[.96,-.24],[.31,1.31]].entries()){
      if(j>1&&!done||reserved(u,v)&&j)continue
      houses.push([u,v])
      const turn=angle+.36+.14*j
-     put(row[j],u,v,j?1.3:1.75,turn)
+     put(row[j],u,v,opal?(j?.58:.76):j?1.3:1.75,turn)
      if(row[j]==='Moulin'){
       const wheel=new T.Mesh(lib.Ailes,material)
       wheel.position.set(u+.29*sin(turn),level(u,v)+.66,v+.29*cos(turn))
@@ -290,11 +358,20 @@ export function archipelago(scene,kit){
      put('Sakura',.08,-.68,2.28,1)
      put('Cloture',.54,.8,1.65,.3)
     }
+    if(opal){
+     // Les failles de granit sont adossées à la côte nord.
+     for(let i=0;i<17;i++){
+      const a=PI*(1.025+.83*i/16),d=2.28*coast(a,id)
+      const u=d*cos(a),v=d*sin(a)
+      put('Bloc39'+i%4,u,v,1.33+.53*cos(i*2.7),i,level(u,v)-.033)
+     }
+     for(const [u,v,k] of [[.67,-1.23,.69],[1.14,-1.12,.53],[1.5,-.83,.38]])put('menhir',u,v,k,.4)
+    }
     if(id===3)put('Ruines',1.31,-1.12,1.4,1)
     const start=pier-.45
     put('Port',axis.x*start,axis.y*start,1.18,angle,.115)
     const u=axis.x*1.65+axis.y*.81,v=axis.y*1.65-axis.x*.81
-    if(id===1||done)put('Phare',u,v,.92,angle)
+    if(id===1||done||opal)put('Phare',u,v,.92,angle)
     houses.push([u,v])
     for(let j=0;j<13;j++){
      const d=.31+j*.155
@@ -305,14 +382,14 @@ export function archipelago(scene,kit){
    for(let j=0;j<(done?145:95);j++){
     const u=rng()*4.6-2.3,v=rng()*4.4-2.2,y=level(u,v)
     if(y<.091||reserved(u,v)||houses.some(([a,b])=>hypot(a-u,b-v)<.44))continue
-    if((v<-.37||Math.abs(u)>1.21)&&rng()<.83){
+    if((v<-.37||Math.abs(u)>1.21)&&rng()<(opal?.24:.83)){
      put(trees[floor(rng()*trees.length)],u,v,(.75+.92*rng())*(v>0?.73:1),j)
     }else put(['BruyereRose37','Ajonc37','Fleurs','Fougere','Boutons-or'][j%5],u,v,.54+rng(),j)
    }
    for(let i=0;i<200;i++){
     const u=rng()*4.6-2.3,v=rng()*4.6-2.3
     if(level(u,v)<.092||reserved(u,v)||houses.some(([a,b])=>hypot(a-u,b-v)<.36))continue
-    put(i%2?'Boutons-or':'Fleurs',u,v,.45+rng()*.52,i)
+    put(opal?(i%4?'BruyereViolette37':'Ajonc37'):i%2?'Boutons-or':'Fleurs',u,v,.45+rng()*.52,i)
    }
   }
   if(built||wild)landscape()
@@ -335,23 +412,40 @@ export function archipelago(scene,kit){
    if(o.isInstancedMesh)o.dispose()
    if(o.material===relief)o.geometry.dispose()
   })
-  walkers.length=mills.length=0;region.clear()
+  for(const {glow} of lamps)glow.material.dispose()
+  lamps.length=walkers.length=mills.length=0;region.clear()
   for(const [i,map] of [depth,shade].entries()){
    const g=map.g;g.fillStyle=i?'white':'black';g.fillRect(-32,-32,64,64)
    map.texture.needsUpdate=true
   }
   layout.points.forEach((p,i)=>{
-   if(stages[i]!=='sea')island(p,i+1,stages[i],data.memories[i+1]||data.runs[i+1])
+   const id=p.id??i+1
+   if(stages[i]!=='sea')island(p,id,stages[i],data.memories[id]||data.runs[id])
   })
  }
- function move(time,dip,shift){
+ function move(time,dip,shift,night=0,arrival=0){
   region.position.set(shift.x,-dip,shift.z)
   for(const wheel of mills)wheel.rotation.z=-time*.43
-  for(const {walker,legs,axis,start,angle,id} of walkers){
-   const t=time*.55+id,d=start+.44+.37*sin(t)
+  shaft.opacity=.48*night
+  for(const {optical,glow,ray,id} of lamps){
+   optical.visible=night>.015
+   if(!optical.visible)continue
+   const turn=time*(.94+.041*id)+id*2.39
+   const flash=max(0,cos(turn))**7
+   ray.rotation.set(.066,turn,0,'YXZ')
+   glow.scale.setScalar(1.52+1.18*flash)
+   glow.material.opacity=(.54+.46*flash)*night
+  }
+  const u=min(1,max(0,(arrival-.53)/.22)),greet=u*u*(3-2*u)
+  for(const {walker,legs,axis,start,angle,id,arms,kerchief} of walkers){
+   const t=time*.55+id,d=start+(.44+.37*sin(t))*(1-greet)+greet*.84
    walker.position.set(d*axis.x,.14,d*axis.y)
-   walker.rotation.y=angle+PI*(.5-.5*Math.tanh(6*cos(t)))
-   legs[0].rotation.x=.47*sin(8*time)*cos(t);legs[1].rotation.x=-legs[0].rotation.x
+   walker.rotation.y=angle+PI*(.5-.5*Math.tanh(6*cos(t)))*(1-greet)
+   legs[0].rotation.x=.47*sin(8*time)*cos(t)*(1-greet);legs[1].rotation.x=-legs[0].rotation.x
+   arms[0].rotation.x=legs[1].rotation.x;arms[1].rotation.x=legs[0].rotation.x
+   arms[1].rotation.z=greet*(2.43+.58*sin(time*7.7))
+   kerchief.visible=greet>.52
+   kerchief.rotation.y=.59*sin(9*time)
   }
  }
  // Les deux extrémités de chaque segment sont les intersections
