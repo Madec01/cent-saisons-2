@@ -6,14 +6,14 @@ const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // La position projetée dans le paysage est en pixels CSS, comme celle du livre.
 // Pendant le vol, on tourne réellement les sommets du modèle Blender.
-export function treasure(entry,origin,total,sound){
+export function treasure(entry,origin,total,sound,action){
  const panel=$('treasure'),stage=panel.querySelector('.rewardArt')
  const canvas=illustration(entry.id,true),shelve=$('shelve')
  const book=$('storyButton')
  panel.dataset.object=entry.id
  $('rewardCount').textContent='Objet découvert  ·  '+total+' / 3'
  $('treasureTitle').textContent=entry.name
- $('treasureText').textContent=entry.text.join(' ')+(total===3?' Les trois objets sont réunis ! Tu peux poser la maison sur Brindelune, sans dépenser de tour.':'')
+ $('treasureText').textContent=entry.text.join(' ')+(total===3?' Les trois objets sont réunis ! « '+action+' » est disponible sans dépenser de tour.':'')
  stage.replaceChildren(canvas)
  for(let i=0;i<14;i++){
   const spark=document.createElement('i')

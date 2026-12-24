@@ -121,7 +121,7 @@ with sync_playwright() as pw:
  assert p.is_visible('.complete .portRing') and p.is_visible('.uncharted .portRing')
  tap('[data-island="2"]')
  p.wait_for_selector('#opening')
- assert p.inner_text('#startName')=='Terres inconnues' and 'Gué' not in p.inner_text('#archipelago')
+ assert p.inner_text('#startName')=='Terres inconnues' and 'Rocambre' not in p.inner_text('#archipelago')
  assert not errors,errors
  print('Bilan et saisons OK')
  b.close()

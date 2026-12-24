@@ -1,6 +1,7 @@
 import {FreeBoard} from './free-island.js'
 import {travelMail,deliver} from './letters.js'
-import {objects,hasSecret,checkedPicks,emptyBook,readBook,remember,tale} from './brindelune.js'
+import {volumes} from './volumes.js'
+import {hasSecret,checkedPicks,emptyBook,readBook,remember,tale} from './brindelune.js'
 // Le chapitre est la seule porte d'entrée publique. Les autres définitions
 // sont conservées dans data pour pouvoir étendre la campagne sans la renuméroter.
 import {residents} from './residents.js'
@@ -17,7 +18,8 @@ export const chapter = Array.from({length:CHAPTER_LEN},(_,i)=>{
  const def=campaignIsland(i+1)
  return {def,...STORY.islands[def.story]}
 })
-const blank=()=>({version:1,plays:{},best:{},stars:{},runs:{},memories:{},discovered:[],seeds:0,book:emptyBook()})
+const blank=()=>({version:1,plays:{},best:{},stars:{},runs:{},memories:{},discovered:[],seeds:0,book:emptyBook(),books:{2:emptyBook(),3:emptyBook()}})
+const volume=(data,id)=>id===1?data.book:data.books[id]
 const steps=[
  [1,0,'Touche le point doré pour voir le reflet, puis à nouveau pour poser.'],
  [2,0,'Place la forêt entre la roche et la prairie pour profiter des deux voisinages.'],
@@ -40,7 +42,7 @@ function definition(id,free){
  if(!free)return def
  const poses=Math.round(def.cells*def.tilesRatio)-def.start.length
  const start=def.start.slice(0,1)
- // Le Gué doit offrir une source dès la première tuile d’eau.
+ // Rocambre doit offrir une source dès la première tuile d’eau.
  if(id===2)start.push({q:-1,r:0,family:'rock'})
  if(id===3)start.push({q:1,r:-1,family:'ruins'})
  return {...def,cells:poses+start.length,tilesRatio:1,ensure:[],start}
@@ -78,7 +80,7 @@ function rebuild(id,{moves,fusions:choices=[],house,free}){
  const game=createRun(id,free),turns=[],fusions=[]
  function anchor(){
   if(!game.board.anchor||house?.at!==game.placements)return
-  if(!game.board.canPlace(house.q,house.r))throw Error('Maison de Brindelune invalide')
+  if(!game.board.canPlace(house.q,house.r))throw Error(id===1?'Maison de Brindelune invalide':'Monument invalide')
   game.board.anchor(house)
  }
  anchor()
@@ -104,6 +106,8 @@ function decode(raw){
     Object.keys(value[k]).some(id=>!chapter.some(s=>String(s.def.id)===id)))throw Error('Chapitre incompatible')
  }
  out.book=readBook(value.book)
+ if(value.books!==undefined&&(!value.books||typeof value.books!=='object'||Array.isArray(value.books)||
+   Object.keys(value.books).some(id=>!['2','3'].includes(id))))throw Error('Bibliothèque invalide')
  out.seeds=value.seeds
  if(value.discovered!==undefined){
   const ids=value.discovered
@@ -113,6 +117,11 @@ function decode(raw){
  }
  for(const {def:{id}} of chapter){
   const unlocked=id<=unlockedUpTo(out)
+  if(id>1){
+   out.books[id]=readBook(value.books?.[id],volumes[id])
+   if(!unlocked&&out.books[id].count)throw Error('Livre indisponible')
+  }
+  const book=volume(out,id)
   for(const k of ['plays','best','stars']){
    const n=value[k][id]??0
    if(!Number.isSafeInteger(n)||n<0||k==='stars'&&n>3)throw Error('Résultat invalide')
@@ -128,33 +137,34 @@ function decode(raw){
    // Un dernier choix en attente n'a encore rapporté aucune récompense.
    if(run.pending!==undefined&&(run.pending!==true||k!=='runs'||
       !(fusions.some(f=>f.at===game.placements)||available(game,fusions)||
-        id===1&&canCompleteCollection(out.book,game))))throw Error('Dernier tour invalide')
+        canCompleteCollection(book,game,id))))throw Error('Dernier tour invalide')
    if(game.score!==run.score||game.ended!==(k==='memories'||!!run.pending))throw Error('Partie incompatible')
    out[k][id]={moves:run.moves.map(([q,r])=>[q,r]),score:game.score,guide:run.guide,fusions}
    if(run.free)out[k][id].free=true
-   if(id===1){
-    const state=tale(game,k==='memories')
+   {
+    const state=tale(game,k==='memories',volumes[id])
     const picked=checkedPicks(run.picked,state)
     // Seule la V4.8 rangeait automatiquement les objets en cours de partie.
     // Ne pas ramasser à la migration ceux que cette version n’avait pas encore révélés.
     const legacyAt={key:7,shutter:12,seed:18}
-    const collected=value.book?.read===undefined
+    const collected=id===1&&value.book?.read===undefined
      ?state.items.filter(o=>game.placements>=legacyAt[o.id]).map(o=>o.id):picked
-    remember(out.book,state,collected)
+    remember(book,state,collected)
     if(k==='runs'&&picked.length)out[k][id].picked=picked
     if(k==='memories'&&run.found!==undefined)out[k][id].found=checkedPicks(run.found,state)
    }
    if(run.house!==undefined){
     // Avant la V4.9.3, seule la dernière case du souvenir était possible.
-    const legacy=run.house===true&&k==='memories'&&hasSecret(out.book)
+    const legacy=id===1&&run.house===true&&k==='memories'&&hasSecret(out.book)
     const {q,r,at}=(legacy?{...game.board.legalCells()[0],at:game.placements}:run.house)||{}
-    if(id!==1||out.book.items.length!==objects.length||![q,r,at].every(Number.isInteger)||
+    if(book.items.length!==volumes[id].objects.length||![q,r,at].every(Number.isInteger)||
        at<0||at>game.placements||run.guide&&at<steps.length||
-       !game.board.isEmpty(q,r)||!rebuild(1,{moves:run.moves.slice(0,at),free:run.free}).game.board.canPlace(q,r))
-     throw Error('Maison de Brindelune invalide')
+       !game.board.isEmpty(q,r)||!rebuild(id,{moves:run.moves.slice(0,at),free:run.free}).game.board.canPlace(q,r))
+     throw Error(id===1?'Maison de Brindelune invalide':'Monument invalide')
     out[k][id].house={q,r,at}
     const stop=run.house.rest
     if(stop!==undefined){
+     if(id!==1)throw Error('Halte inattendue')
      const {q:x,r:z,day,side}=stop||{}
      const home=x===q&&z===r
      if(![x,z,day].every(Number.isSafeInteger)||day<1||day>1e9||
@@ -197,11 +207,11 @@ function decode(raw){
 export function survey(id,run){
  const {game}=rebuild(id,run)
  const tiles=[...game.board.tiles.values()].map(({q,r,family})=>({q,r,family}))
- if(run.house)tiles.push({q:run.house.q,r:run.house.r,family:'house'})
+ if(run.house)tiles.push({q:run.house.q,r:run.house.r,family:volumes[id].cover})
  return tiles
 }
-function canCompleteCollection(book,game){
- return new Set([...book.items,...tale(game,false).items.map(o=>o.id)]).size===objects.length
+function canCompleteCollection(book,game,id){
+ return new Set([...book.items,...tale(game,false,volumes[id]).items.map(o=>o.id)]).size===volumes[id].objects.length
 }
 // Le jardin évolue si la joueuse ou le joueur construit autour de la maison.
 function siteAt(board,q,r,placed=false){
@@ -221,7 +231,10 @@ export class Campaign {
    if(raw)this.data=decode(raw)
   }catch{this.blocked=true}
  }
- get tale(){return this.id===1?tale(this.game,this.memory):null}
+ bookFor(id){return volume(this.data,id)}
+ get book(){return this.bookFor(this.id)}
+ get volume(){return volumes[this.id]}
+ get tale(){return this.game?tale(this.game,this.memory,this.volume):null}
  settleHouse(record,hour){
   this.run.house.rest=record
   this.run.hour=hour
@@ -229,7 +242,7 @@ export class Campaign {
   this.save()
  }
  houseSecret(id){
-  if(!this.run?.house||!['bird','stitch'].includes(id)||!deliver(this.data.book,id))return false
+  if(this.id!==1||!this.run?.house||!['bird','stitch'].includes(id)||!deliver(this.data.book,id))return false
   this.save()
   return true
  }
@@ -238,8 +251,8 @@ export class Campaign {
   return h?{...siteAt(this.game.board,h.q,h.r,true),placed:true}:null
  }
  get canBuildHouse(){
-  return this.id===1&&!this.memory&&!this.blocked&&this.data.runs[1]===this.run&&
-   !this.run.house&&!this.target&&this.data.book.items.length===objects.length
+  return !!this.run&&!this.memory&&!this.blocked&&this.data.runs[this.id]===this.run&&
+   !this.run.house&&!this.target&&this.book.items.length===this.volume.objects.length
  }
  houseSite(q,r){
   return this.canBuildHouse?siteAt(this.game.board,q,r):null
@@ -255,19 +268,19 @@ export class Campaign {
  }
  get waitingItems(){
   // Le Livre couvre toutes les tentatives, y compris les objets rangés au bilan.
-  if(this.id!==1||this.memory)return []
-  return this.tale.items.filter(o=>!this.data.book.items.includes(o.id))
+  if(!this.game||this.memory)return []
+  return this.tale.items.filter(o=>!this.book.items.includes(o.id))
  }
  collect(id){
   if(!this.waitingItems.some(o=>o.id===id))return false
   this.run.picked??=[]
   this.run.picked.push(id)
-  remember(this.data.book,this.tale,this.run.picked)
+  remember(this.book,this.tale,this.run.picked)
   this.save()
   return true
  }
- markRead(i){
-  const b=this.data.book
+ markRead(i,id=this.id){
+  const b=this.bookFor(id)
   if(!Number.isInteger(i)||i<0||i>=b.count||b.read.includes(i))return
   b.read.push(i);this.save()
  }
@@ -308,7 +321,7 @@ export class Campaign {
   }
   const {game,turns}=rebuild(id,run)
   Object.assign(this,{id,run,game,turns,memory})
-  if(id===1)remember(this.data.book,this.tale,run.picked)
+  remember(this.book,this.tale,run.picked)
   // Ouvrir une sauvegarde antérieure ne doit pas la réécrire avant le premier changement.
   if(!memory&&this.data.runs[id]!==run){this.data.runs[id]=run;this.save()}
   return true
@@ -322,10 +335,10 @@ export class Campaign {
   if(!this.allowed(q,r))return null
   const {game,run}=this,turn=play(game,q,r)
   this.turns.push(turn);run.moves.push([q,r]);run.score=game.score
-  if(this.id===1)remember(this.data.book,this.tale)
+  remember(this.book,this.tale)
   if(game.ended){
    run.pending=true
-   if(!available(game,run.fusions)&&!(this.id===1&&!run.house&&canCompleteCollection(this.data.book,game))){this.finish();return turn}
+   if(!available(game,run.fusions)&&(run.house||!canCompleteCollection(this.book,game,this.id))){this.finish();return turn}
   }
   this.save()
   return turn
@@ -349,13 +362,12 @@ export class Campaign {
   data.memories[id]=run
   delete data.runs[id]
   this.memory=true
-  if(id===1){
-   // Conserver les découvertes de cette tentative, y compris les oublis de Nila.
-   run.found=[...(run.picked||[]),...this.tale.items.filter(o=>!data.book.items.includes(o.id)).map(o=>o.id)]
-   remember(data.book,this.tale)
-   travelMail(data.book,game.board,run.house,true)
-   delete run.picked
-  }
+  // Les objets encore visibles sont recueillis à la fin de cette tentative.
+  const state=this.tale
+  run.found=[...(run.picked||[]),...state.items.filter(o=>!this.book.items.includes(o.id)).map(o=>o.id)]
+  remember(this.book,state)
+  if(id===1)travelMail(data.book,game.board,run.house,true)
+  delete run.picked
   this.save()
   return true
  }

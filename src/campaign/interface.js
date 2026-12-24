@@ -1,6 +1,6 @@
 import {nauticalAtlas} from './nautical-atlas.js'
 import {gardens} from './house.js'
-import {objects} from './brindelune.js'
+import {volumes} from './volumes.js'
 import {illustration} from './relic-view.js'
 import {storyBook} from './book.js'
 import {wishPanel} from './wish-panel.js'
@@ -35,7 +35,7 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
   if(c.data.plays[id])$('startTitle').textContent+=' · Record '+c.data.best[id]+' pts'
   $('intro').hidden=!known
   $('intro').textContent=known?story.intro.join(' '):''
-  $('mission').textContent=story.def.intention+(known&&id===1?' Ouvre le Livre pour suivre Nila.':'')
+  $('mission').textContent=story.def.intention+(known?' Ouvre le Livre pour suivre '+volumes[id].hero+'.':'')
   const goals=free?def.starFactors.map(x=>Math.round(x*def.cells)):islandThresholds(def)
   $('goals').innerHTML=goals.slice(0,3).map((value,i)=>'<span><b>'+stars(i+1)+'</b>'+value+' pts</span>').join('')
   $('begin').onclick=()=>{$('opening').close();atlas.sail(id,{restart})}
@@ -137,7 +137,7 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
   const site=c.legend,b=$('legend')
   b.hidden=!site
   if(!site)return
-  b.replaceChildren(illustration('house'),'Voir la maison')
+  b.replaceChildren(illustration(c.volume.cover),'Voir '+c.volume.short)
  }
  function house(){
   const site=c.legend
@@ -146,7 +146,10 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
   details(false)
   $('souvenirs').hidden=true
   $('houseVisit').hidden=false
-  $('houseLine').textContent=gardens[site.garden].line
+  $('houseVisit').querySelector('h3').textContent=c.volume.monument
+  $('houseNight').hidden=c.id!==1
+  $('houseProgress').textContent='✦ Tuile légendaire ✦'
+  $('houseLine').textContent=c.volume.effect||gardens[site.garden].line
   $('houseBack').focus({preventScroll:true})
   restore=visitHouse(site)
  }
@@ -226,21 +229,20 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
  }
  function treasures(){
   const box=$('objectSummary')
-  box.hidden=c.id!==1
-  if(box.hidden)return
+  box.hidden=false
   const items=c.tale.items
   const found=c.run.found
   const discoveries=found?items.filter(o=>found.includes(o.id)):items
   box.innerHTML='<span>'+(found?'Objets trouvés':'Objets de l’île')+' · '+discoveries.length+' / 3</span>'
   for(const item of discoveries){
    const b=document.createElement('button')
-   b.title=objects.find(o=>o.id===item.id).name
+   b.title=c.volume.objects.find(o=>o.id===item.id).name
    b.setAttribute('aria-label',b.title)
    b.append(illustration(item.id))
-   b.onclick=()=>show(b,item,'Brindelune',b.title,true)
+   b.onclick=()=>show(b,item,c.story.name,b.title,true)
    box.append(b)
   }
-  if(!discoveries.length)box.append(c.data.book.items.length===3?'Collection complète':'Aucun nouvel objet')
+  if(!discoveries.length)box.append(c.book.items.length===3?'Collection complète':'Aucun nouvel objet')
  }
  function end(){
   details(false)
@@ -285,6 +287,7 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
   }
   const offer=c.canBuildHouse&&!choosing&&!ghost
   $('playHouse').hidden=!offer
+  if(offer)$('playHouse').firstChild.textContent='✦ '+c.volume.action+' '
   $('advice').classList.toggle('freeCoast',wet)
   $('advice').hidden=done||!shown||choosing||offer
   $('tip').textContent=ghost?'Touche à nouveau la même case pour poser.':t?t[2]:id===1&&g.placements===7&&c.run.guide?'À toi de jouer. Chaque point blanc ouvre de nouvelles rives.':g.inSeason===0&&id>1&&!g.placements?story.def.intention:advice[s.index]
@@ -315,7 +318,7 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
    if(p.closes.length)explain.unshift('Région close')
    info='Aperçu  '+(p.total>0?'+':'')+p.total+' pts'+(explain.length?'  ·  '+explain.slice(0,2).join(' · '):'')
   }
-  if(choosing)info='Touche une case dorée pour voir la maison.'
+  if(choosing)info='Touche une case dorée pour voir '+c.volume.short+'.'
   $('info').textContent=c.failed||c.blocked?warn:info
  }
  return {atlas,hud,end,reframe,changeSeason,leave,seasonButtons,cards,tales,progress:wishes.announce,clearNews(){wishes.clearNews();tales.clear()}}

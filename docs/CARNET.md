@@ -4,6 +4,15 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis prévenir Martin quand le jeu installé sur son téléphone peut être mis à jour. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.13.0 · Les trois livres du Nord
+
+- Le papier entier grandit pendant 2,4 secondes. Chaque côte est dessinée directement dans la fenêtre de la région. La même transformation emporte les îles, les sondages et la route jusqu’au raccord avec le relief. Brindelune est remontée vers le tiers nord du papier. Le nom de la région garde son ovale à la plume. En mer, un trait en pointillés et l’italique distinguent une escale nouvelle. Le liseré doré est retiré.
+- Le Gué des Roches devient **Rocambre**. Dans *La nuit où le pont prit la mer*, Sève suit douze écoliers emportés par une crue. Les cinq chapitres s’ouvrent aux poses 0, 7, 14, 21 et 28. Les eaux, les bois et les prairies orientent la fin. Le cor, la bobine et la lanterne déverrouillent la tour à feu, dont la lumière tourne la nuit.
+- Les Trois Prés deviennent **Plumepré**. Dans *Madame la Présidente*, Lison hérite du moulin de Rose et affronte une oie aux élections. Chapitres aux poses 0, 9, 18, 27 et 36. Les bois, les montagnes et les hameaux orientent la fin. Le sifflet, la capeline et la tourte ouvrent le moulin des oies aux ailes mobiles.
+- Les deux monuments sont fixes et gratuits. Ils ouvrent de nouveaux bords sur les îles libres. Les modèles du livre et du terrain partagent le fichier Blender du Nord. Les découvertes réemploient les sons de Brindelune. La Maison vagabonde et son courrier restent propres à la première île.
+- Chaque livre conserve séparément les lectures, les découvertes et les fins. Une fin et trois objets ouvrent un épilogue. Les données de Brindelune restent à leur emplacement historique. Les anciennes poses de Rocambre et Plumepré restituent les chapitres et les souvenirs terminés restituent aussi leur fin et les objets correspondant au terrain.
+- Le mode développeur propose chaque objet, la pose, le bilan du monument et chaque fin. Six parcours libres vérifient les trois vœux, les objets, les épilogues, la pose gratuite, les sauvegardes et les reprises. Vérifications tactiles sous Chromium avec rendu logiciel. Cache hors connexion `0952d3b97e8b49eb`.
+
 ## V4.12.4 · Ligne d’horizon
 
 - La perspective du dessin évolue en douceur pendant le zoom. Avant le fondu, le trait d’encre rejoint la ligne d’eau du terrain. Le calcul coupe les triangles du relief au niveau de la mer et projette les segments avec la caméra régionale, y compris au fond des anses. Les arbres, les pontons et les bâtiments peuvent dépasser du trait.

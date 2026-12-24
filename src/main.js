@@ -8,7 +8,7 @@ import {companions} from './campaign/companions.js'
 import {enchantment} from './campaign/enchantment.js'
 import {blueHouse,gardens} from './campaign/house.js'
 import {treasure} from './campaign/treasure.js'
-import {objects as relicStories} from './campaign/brindelune.js'
+import {monument} from './campaign/monuments.js'
 import {placeRelics} from './campaign/relic-view.js'
 import {rotation,seasonalMusic,flightMusic} from './campaign/music.js'
 import {closeMix,ambiencePlayer} from './campaign/soundscape.js'
@@ -68,6 +68,9 @@ icons.push(
  '<circle cx="32" cy="10" r="8" fill="#edb64b"/><path d="M1 23Q12 5 38 25L44 33H1" fill="#e1ae60"/><path d="M2 26Q14 33 23 25T44 22V33H2" fill="#4aabb8"/>',
  '<path stroke="#885330" stroke-width="5" d="M23 18V33"/><circle fill="#58883b" cx="23" cy="14" r="14"/><path fill="#e44b2e" d="M12 17a4 4 0 1 0 8 0a4 4 0 1 0-8 0M22 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0M25 21a4 4 0 1 0 8 0a4 4 0 1 0-8 0"/>',
  '<path stroke="#5b4235" stroke-width="4" d="M13 18v13m14-13v13"/><ellipse fill="#d2c49c" cx="20" cy="16" rx="17" ry="11"/><circle fill="#fffdf3" cx="14" cy="13" r="9"/><circle fill="#fffdf3" cx="23" cy="11" r="10"/><ellipse fill="#534638" cx="34" cy="16" rx="8" ry="9"/><circle fill="white" cx="36" cy="14" r="2"/>')
+// Icône réservée à l’indice des ruines de départ.
+names.push('Ruines')
+icons.push('<path fill="#927e64" d="M5 32V9H16V2H24V15H33V9H40V32H29V22Q22 13 16 22V32Z"/><path stroke="#d7bb8e" d="M6 17H17M29 22H40M10 24H16M16 9H24"/>')
 await reportLoad('Préparation de la lumière')
 let ren;
 try{ren=new T.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true})}catch(e){$('label').textContent='WebGL 2 requis · ouvrir dans Chrome avec accélération graphique.';throw e}
@@ -3158,7 +3161,7 @@ function terrain(t,map){
  if(t.legend){
   meadow39(t,hash,(x,z)=>hypot(x-X,z-Z)<.78)
   stain310(X,Z,.61,.48,-.33,false)
-  t.chimney=new T.Vector3(X,.66,Z);chimneys.push(t.chimney)
+  if(campaign.id===1){t.chimney=new T.Vector3(X,.66,Z);chimneys.push(t.chimney)}
   for(let i=0;i<15;i++){
    const a=2*PI*i/15,x=X+1.17*cos(a),z=Z+1.17*sin(a),h=H(x,z)
    if(h>.06&&!win)obj(i%2?'Boutons-or':'Fleurs',x,h-.014,z,.86,i)
@@ -4321,7 +4324,7 @@ function draw(arrival=false){
  
  flush();riverRoute(map);flush();shadowField.needsUpdate=true;light();buildLife();gather33()
  wishViews=campaign&&!onMap?celebrate({theatre,figure,part,block:block38,stone,tiles:tileList,night,breeze,motion,groundAt,rise:riseAt},campaign.wishes):[]
- relicViews=campaign?.id===1&&!onMap?placeRelics(campaign.waitingItems,{theatre,cell,motion,riseAt,born:relicBirths,view:()=>({yaw,span})}):[]
+ relicViews=campaign&&!onMap?placeRelics(campaign.waitingItems,{theatre,cell,motion,riseAt,born:relicBirths,view:()=>({yaw,span})}):[]
  lanterns()
  if(legend?.placed)bringHouse(legend,arrival===true)
  else wanderer=null
@@ -6334,6 +6337,8 @@ const storyLevels={house:.31,page:.125,key:.30,shutter:.19,seed:.28,reveal:.42,s
 const storySounds=new Map()
 function storySound(id,delay=0){
  if(!soundEnabled||document.hidden||!audioCtx)return
+ const index=campaign?.volume?.objects.findIndex(o=>o.id===id)
+ if(index>=0)id=['key','shutter','seed'][index]
  const name='brinde_'+id
  // Une collecte interrompt le son d’apparition. Le retour peut écourter la fanfare.
  if(id==='reveal'||id==='shelve')for(const [node,gain] of storySounds){
@@ -6353,12 +6358,12 @@ function collectRelic(id){
  o.parent.visible=false
  relicViews=relicViews.filter(node=>node!==o)
  ui();paint()
- treasure(relicStories.find(v=>v.id===id),origin,campaign.data.book.items.length,storySound)
+ treasure(campaign.volume.objects.find(v=>v.id===id),origin,campaign.book.items.length,storySound,campaign.volume.action)
 }
 let announceTimer,priorRelics=[]
 function storyProgress(found,first=false){
  clearTimeout(announceTimer)
- if(campaign.id!==1||campaign.game.ended)return
+ if(campaign.game.ended)return
  const game=campaign.game
  announceTimer=setTimeout(()=>{
   if(onMap||game!==campaign.game||document.hidden)return
@@ -6697,8 +6702,18 @@ function focusSite({q,r},built,view){
 }
 let wanderer=null,trackingHouse=false,visitingHouse=false
 const reducedHouse=matchMedia('(prefers-reduced-motion: reduce)')
+function northLandmark(tile,preview){
+ return monument({kind:campaign.volume.cover,tile,preview,night,lamps,glowTex,beamGeo,beamMat,rain:()=>weatherNow.rain})
+}
 function bringHouse(legend,arrival){
  const tile=tileList.find(t=>t.legend)
+ if(campaign.id!==1){
+  wanderer=null
+  const model=northLandmark(tile,false)
+  theatre.add(model.root)
+  motion.push(model.move)
+  return
+ }
  const dawn=rises415[season]
  const journey=roaming({house:campaign.run.house,tiles:tileList,meshes:world.children,
   props:[...posts.map(o=>({...o.position,r:.05})),...fires.map(o=>({...o.glow.position,r:.18}))],groundAt,rise:dawn,set:sets415[season],
@@ -6814,11 +6829,11 @@ function visitHouse(site){
  finishSeason()
  const tile=cell(site.q,site.r,3)
  if(!site.placed){
-  housePreview=blueHouse({site,tile,night,lamps,glowTex,season})
+  housePreview=campaign.id===1?blueHouse({site,tile,night,lamps,glowTex,season}):northLandmark(tile,true)
   scene.add(housePreview.root)
   housePreview.move(clock)
  }
- visitingHouse=!!site.placed
+ visitingHouse=campaign.id===1&&!!site.placed
  if(visitingHouse&&!$('houseVisit').hidden)morningReport(wanderer)
  const view={x:tile.x,y:site.placed?.495:.54,z:tile.z,yaw:.27,pitch:.42,span:site.placed?1.55:1.82,aspectScale:reviewFrame?1.06:.93}
  const restore=focusSite(site,true,view)
@@ -6841,13 +6856,14 @@ function inspectHousePlot({q,r}){
  const site=campaign.houseSite(q,r)
  if(!site)return
  const panel=$('housePlay'),cancel=$('houseCancel'),place=$('housePlace')
+ $('houseTitle').textContent=campaign.volume.monument
  let restore=visitHouse(site)
  reframeHouse=()=>{
   restore(false)
   fit()
   restore=visitHouse(campaign.legend||site)
  }
- $('gardenLine').textContent=gardens[site.garden].name+' · Pose définitive'
+ $('gardenLine').textContent=(campaign.id===1?gardens[site.garden].name:'Tuile offerte')+' · Pose définitive'
  cancel.textContent='Autre case'
  place.hidden=false
  panel.showModal()
@@ -6870,7 +6886,7 @@ function inspectHousePlot({q,r}){
   try{draw(true)}finally{preparing=false}
   storySound('house')
   restore=visitHouse(campaign.legend)
-  $('gardenLine').textContent='La nuit, elle quitte son jardin sur ses quatre pattes. Touche « Maison » pour la suivre.'
+  $('gardenLine').textContent=campaign.volume.effect||'La nuit, elle quitte son jardin sur ses quatre pattes. Touche « Maison » pour la suivre.'
   place.hidden=true;cancel.textContent='Continuer'
   cancel.focus({preventScroll:true})
  }
@@ -6971,7 +6987,7 @@ if(campaignRoot){
    else if(view.scene==='flight')launchTour()
    else if(trial.memory&&view.scene!=='turn'){
     openResult()
-    if(view.scene==='garden')$('legend').click()
+    if(['garden','built'].includes(view.scene))$('legend').click()
    }else if(!trial.game.ended){
     if(trial.game.placements)storyProgress(campaign.waitingItems)
     paint()

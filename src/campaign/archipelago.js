@@ -1,4 +1,5 @@
 import {coastline,wildCoast,shoreDistance} from './shoreline.js'
+import {shape} from './relic-view.js'
 import {survey} from './chapter.js'
 import * as T from '../../vendor/three.module.min.js'
 
@@ -178,9 +179,16 @@ export function archipelago(scene,kit){
    const homes=[]
    for(const {u,v,family,k} of cells){
     const size=min(1.42,max(.6,k*2.7))
+    if(family==='beacon'||family==='mill'){
+     const marker=new T.Mesh(shape(family),material)
+     const k=size*.36
+     marker.position.set(u,height(u,v)+.79*k,v)
+     marker.scale.setScalar(k);marker.rotation.y=angle;root.add(marker)
+     homes.push([u,v]);continue
+    }
     let model=({hamlet:'Colombages',house:'Chalet-03',rock:'Aiguille390',ruins:'Ruines',forest:'Sapin-01',orchard:'Sakura',marsh:'Fougere',meadow:'Fleurs',field:'Cloture',hill:'Bloc391'})[family]
     if(family==='hamlet'){
-     if(id===3&&!homes.length&&done)model='Moulin'
+     if(id===3&&!homes.length&&done&&!run.house)model='Moulin'
      else if(homes.length)model=homes.length%2?'Pecheur':'Chalet-01'
      homes.push([u,v])
     }
