@@ -12,7 +12,7 @@ threading.Thread(target=server.serve_forever,daemon=True).start()
 url=f'http://127.0.0.1:{server.server_port}/'
 Path('captures').mkdir(exist_ok=True)
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
+ b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--disable-gpu-rasterization','--disable-accelerated-2d-canvas','--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
  p=b.new_page(viewport={'width':360,'height':740},service_workers='block',reduced_motion='reduce',is_mobile=True,has_touch=True)
  errors=[]
  p.on('pageerror',lambda e: (errors.append(str(e)),print(e,flush=True)))
@@ -28,7 +28,12 @@ with sync_playwright() as pw:
   }
   syncCampaign(false);fit()
  }
- window.previewWish=(q,r)=>{ghost={q,r};ui()}
+ window.previewWish=(q,r)=>{hud419.wake();ghost=cell(q,r,choice);refreshPreview()}
+ window.wishPoint=()=>{
+  grid.updateMatrixWorld(true)
+  const v=new T.Vector3(ghost.x,-.029,ghost.z).project(camera)
+  return [cv.clientWidth*(1+v.x)/2,cv.clientHeight*(1-v.y)/2]
+ }
  window.wishState=()=>[wishViews.map(v=>v.id),ghost?.q,campaign.game.placements]
  window.shot=()=>{window.takeShot=true;paint();window.takeShot=false}
  '''
@@ -55,7 +60,7 @@ with sync_playwright() as pw:
  p.tap('#leaveWishes')
  p.evaluate('prepareWishes(2);previewWish(-1,0)')
  assert all(name in p.inner_text('#tip') for name in ['Lison','Basile'])
- p.tap('#place')
+ p.touchscreen.tap(*p.evaluate('wishPoint()'))
  assert 'Lison' in p.inner_text('#wishNews')
  p.evaluate('prepareWishes(7)')
  assert 'Alba' in p.inner_text('#tip')
@@ -65,7 +70,7 @@ with sync_playwright() as pw:
  p.tap('[data-reward="simple"]')
  p.tap('#leaveVisit')
  assert p.evaluate('wishState()')==[['simple'],0,7]
- p.tap('#place')
+ p.touchscreen.tap(*p.evaluate('wishPoint()'))
  p.tap('#wishes')
  p.tap('[data-reward="story"]')
  assert 'fleurs' in p.inner_text('#wishPlace')

@@ -82,7 +82,7 @@ body.atlas main{position:fixed;inset:0;height:100dvh;display:block}
  #tray .waiting{display:block;text-align:center;font-size:9px}
  #tray .waiting svg{width:25px;height:26px}
  #tray .waiting em{display:none}
- #place,#undo{min-width:0;padding:10px;font-size:12px}
+ #place{min-width:0;padding:10px;font-size:12px}
  .row{gap:5px}
  footer{padding:7px 8px max(6px,env(safe-area-inset-bottom));gap:5px}
  #toolbar{left:4px;right:4px;gap:4px;max-width:none;bottom:6px}
@@ -1056,15 +1056,12 @@ body:has(#updateStatus:not(:empty)) #mapMenu:after{content:"";position:absolute;
 .navigator footer #playHouse{background:#1b3e40bf;min-height:42px;border:1px solid #f1cf8f9c;color:#ffe6a7}
 .navigator.previewing #advice{bottom:calc(var(--deck) + 87px)}
 .navigator #place:disabled,.navigator.freeView #tray{display:none}
-.navigator footer #place,.navigator footer #undo{min-width:0;padding:10px 16px;min-height:44px;border-radius:25px;border:1px solid #fceabcbe;background:#113d46cb;color:#fff4c9}
-.navigator.previewing footer :is(#place,#undo){position:fixed;translate:-50% -50%;width:44px;height:44px;padding:0;box-shadow:0 2px 8px #082a4445}
-.navigator.previewing footer #place{font-size:0;background:#fff0c7ed}
-.navigator.previewing footer #place:before{content:"";display:block;margin:-3px auto 0;width:17px;height:9px;border:solid #16453d;border-width:0 0 3px 3px;transform:rotate(-45deg)}
+.navigator footer #place{min-width:0;padding:10px 16px;min-height:44px;border-radius:25px;border:1px solid #fceabcbe;background:#113d46cb;color:#fff4c9}
 .navigator.closeView:not(.previewing):not(.choosingHouse) main :is(#wishes,#storyButton,#discover,.skyTools,#reserve,.seasonLine,.waiting){opacity:.52}
 .navigator.looking:not(.departing) main :is(header,nav,footer,section>*:not(canvas)){opacity:.16;transition:opacity .2s}
 .navigator.quiet:not(.departing) main :is(header,nav,footer,section>*:not(canvas)),.navigator:is(.quiet,.flying,.review,.atlas) main section:after{opacity:0;pointer-events:none;transition:opacity 1s}
 .navigator.quiet main button{pointer-events:none!important}
-.navigator.departing main :is(#place,#undo){display:none}
+.navigator.departing main #place{display:none}
 .navigator.departing main :is(header,nav,footer),.navigator.departing main section:after{opacity:var(--controls,1);transition:none}
 @keyframes arrive419{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:no-preference){

@@ -1,3 +1,4 @@
+import {handover,openWaterShader} from './arrival.js'
 import {regions} from './regions.js'
 import {harbourLife} from './harbour-life.js'
 import * as T from '../../vendor/three.module.min.js'
@@ -125,7 +126,7 @@ export function layout(w,h,sea=regions[0]){
 }
 function ocean(kit,land){
  const u={detail39:kit.detail39,depthMap:{value:land.depth},contactMap:{value:land.contact},lightField:{value:land.contact},
-  opal:{value:0},fogStart:{value:0},fogEnd:{value:0},time:{value:0},cloudMix:{value:.28},mistMix:{value:.035},nightMix:{value:0},lampMix:{value:0},sunPower:{value:.8},vista39:{value:.66},
+  offshore:{value:0},opal:{value:0},fogStart:{value:0},fogEnd:{value:0},time:{value:0},cloudMix:{value:.28},mistMix:{value:.035},nightMix:{value:0},lampMix:{value:0},sunPower:{value:.8},vista39:{value:.66},
   warmTint:{value:V(1,.83,.62)},sideSun:{value:1},dusk:{value:0},beacons:{value:Array.from({length:4},()=>new T.Vector4())},
   mapUV:{value:V(1/64,.5,.5)},boat:{value:new T.Vector2()},heading:{value:new T.Vector2()},speed:{value:0},size:{value:1}}
  const mat=new T.ShaderMaterial({uniforms:u,vertexShader:`
@@ -135,16 +136,17 @@ function ocean(kit,land){
   gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
  }`,fragmentShader:kit.cloudCode+`
  uniform sampler2D contactMap, lightField;
- uniform float opal;uniform vec3 warmTint; uniform float dusk,time,speed,size,fogStart,fogEnd;
+ uniform float offshore,opal;uniform vec3 warmTint; uniform float dusk,time,speed,size,fogStart,fogEnd;
  uniform vec2 boat,heading;
  varying vec3 p;
- `+kit.seaCode+`
+ `+kit.seaCode+openWaterShader+`
  void main(){
   vec3 water=seaSurface35(p,time);
   float grey=dot(water,vec3(.3,.55,.15));
   water=mix(water,vec3(grey),.17);
   water=mix(water,water*vec3(.85,.96,1.06)+vec3(.05,.022,.073),opal*(1.-nightMix)*.86);
   vec2 rel=(p.xz-boat)/size;
+  if(offshore>0.)water=mix(water,openWater(rel,time,opal),offshore);
   float aft=-dot(rel,heading);
   float side=abs(dot(rel,vec2(heading.y,-heading.x)));
   float swell=texture2D(detail39,p.xz*.78+time*.052).g;
@@ -215,13 +217,17 @@ export function seaView(renderer,kit,c){
  const fog=[0,1,2].map(i=>mist(scene,kit.detail39,i))
  const birds=[gull(),gull(),gull()],dolphin=hull('Dauphin')
  scene.add(...birds,dolphin)
- let signature
+ let signature,departureShores
  function draw(area,time,id,progress,title=false){
   const {aspect,distance,points}=area
   const travelling=!!id,port=area.sea.islands.includes(c.data.port)?c.data.port:0
   const p=points.find(p=>p.id===id)||points[0]
   const flight=travelling?passage(area,port,id,progress,time):null
-  const stages=title?['title','sea','sea']:visibleShores(c.data,0,c.limit,area.sea.islands)
+  // Ouvrir la sauvegarde peut modifier l'état de la destination. Le
+  // paysage de départ reste celui que le joueur vient de sélectionner.
+  if(!travelling)departureShores=null
+  const stages=departureShores||(title?['title','sea','sea']:visibleShores(c.data,0,c.limit,area.sea.islands))
+  if(travelling)departureShores=stages
   const key=[area.sea.id,area.aspect,...stages].join('/')
   if(signature!==key){
    signature=key
@@ -248,6 +254,7 @@ export function seaView(renderer,kit,c){
   land.move(time,0,V(),night,0)
   life(area,c.data,time,!title,coast,night)
   u.mapUV.value.set(1/64,.5,.5)
+  u.offshore.value=smooth((progress-.115)/(handover-.115))
   u.time.value=time;u.speed.value=speed
   u.boat.value.set(position.x,position.z);u.heading.value.set(direction.x,direction.z)
   u.size.value=scale;u.vista39.value=title?.11:.89-.8*close
@@ -318,12 +325,12 @@ export function seaView(renderer,kit,c){
   const {clientWidth,clientHeight}=renderer.domElement
   return land.waterline(id,camera,clientWidth,clientHeight)
  }
- const deck={boat:ship,sky,birds,dolphin}
+ const deck={boat:ship,sky,birds,dolphin,sun,air}
  function restore(){
   scene.add(ship,sky,...birds,dolphin)
   sky.material.uniforms.atmosphere.value.set(.745,.797,.807)
   sky.material.uniforms.dark.value=0
   renderer.shadowMap.needsUpdate=true
  }
- return {draw,waterline,deck,restore,invalidate(){signature=undefined}}
+ return {draw,waterline,deck,restore,invalidate(){signature=departureShores=undefined}}
 }

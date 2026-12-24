@@ -130,17 +130,18 @@ with sync_playwright() as pw:
  assert not view['wood'] and view['count']==1 and view['turn']==0 and view['choices']==6
  assert view['sound'] and 0<view['levels'][0]<1
  capture('onde')
- target=min(a['targets'],key=lambda t:t[0])  # À l’opposé des boutons flottants.
+ target=min(a['targets'],key=lambda t:t[0])
  p.touchscreen.tap(*target)
  moved=p.evaluate('reflect496(.18)')
  assert moved['count']==2 and moved['levels'][1]<view['levels'][0]
- p.tap('#undo')
+ p.touchscreen.tap(180,180)
  assert p.evaluate('reflect496(.5).count')==0
  assert p.evaluate('coast496()')==original
  p.touchscreen.tap(*a['first'])
  assert p.evaluate('reflect496(.65).levels')==[1]
  capture('reflet')
- p.tap('#place')
+ assert p.is_hidden('#place') and p.is_hidden('#undo')
+ p.touchscreen.tap(*a['first'])
  placed=p.evaluate('reflect496()')
  assert placed['turn']==1 and placed['levels']==[1] and not placed['drop']
  def check_seam():

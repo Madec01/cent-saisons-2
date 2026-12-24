@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.19.1
+# Cent Saisons 2 · V4.19.2
 
 Sur les deux régions, les dunes se prolongent d’une plage à l’autre et se fondent progressivement dans l’herbe.
 
@@ -41,7 +41,7 @@ Le premier chapitre réunit les trois îles de l’Archipel du Nord. Il suffit d
 ## Jouer
 
 1. Choisis une île. Les sept premières poses de Brindelune sont guidées. Tu peux quitter le guide quand tu veux.
-2. Les points blancs marquent les hauts-fonds accessibles. Pendant le guide, suis le point doré. Touche une case pour voir le reflet du terrain et les points. Les côtés verts indiquent les bonus et les rouges les pénalités. **Valide avec la coche ou touche à nouveau la même case, sans limite de temps.** Une autre case déplace la sélection. Touche la croix ou le vide pour annuler. Les boutons **Poser** et **Annuler** restent disponibles.
+2. Les points blancs marquent les hauts-fonds accessibles. Pendant le guide, suis le point doré. Touche une case pour voir le reflet du terrain et les points. Les côtés verts indiquent les bonus et les rouges les pénalités. **Touche à nouveau la même case pour poser, sans limite de temps.** Une autre case déplace l’aperçu. Touche le vide pour annuler.
 3. Chaque feuille de la branche marque un tour de saison. En bas, le trait doré entoure la tuile à poser. Les deux suivantes se trouvent à sa droite. Touche le score pour connaître les points du dernier tour et les seuils des étoiles.
 4. L’œil active la **Vue libre** pour masquer les cases. Dans le menu **☰**, **Vie** et **Faune** rapprochent la caméra des habitants et des animaux. Fais glisser l’île pour reprendre la main. À deux doigts, pince pour zoomer et tourne pour pivoter. Ouvre **☰ → Recentrer** pour retrouver la vue générale.
 5. Le bilan conserve ton record et le dernier paysage terminé. **Revoir mon île** réouvre ce souvenir, même si tu as entamé une nouvelle tentative.

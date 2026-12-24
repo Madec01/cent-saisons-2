@@ -312,7 +312,7 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
   $('tip').textContent=ghost?'Touche à nouveau la même case pour poser.':t?t[2]:id===1&&g.placements===7&&c.run.guide?'À toi de jouer. Chaque point blanc ouvre de nouvelles rives.':g.inSeason===0&&id>1&&!g.placements?story.def.intention:advice[s.index]
   if(g.board.free&&!t&&!ghost&&!g.placements&&id===1)$('tip').textContent='Touche un point blanc pour faire émerger la terre.'
   const wishHint=wishes.hud(ghost)
-  const hint=wishHint||!ghost&&(t||!g.placements&&id===1)
+  const hint=wishHint||!!t||!g.placements&&id===1
   $('advice').hidden=done||!shown||choosing||offer||!hint
   $('info').hidden=!(ghost||choosing||c.pending||c.failed||c.blocked)
   tales.hud()
@@ -328,10 +328,10 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
    el.innerHTML=art(f)+'<div><em>'+(i?'Puis':'À poser')+'</em>'+names[f]+'</div>'
    $('tray').append(el)
   }
-  $('undo').hidden=done||!ghost
+  // Les actions hors pose restent accessibles dans le bandeau.
+  $('place').hidden=!!ghost||(!choosing&&!done&&shown)
   $('place').classList.toggle('lastChoice',c.pending&&!choosing)
-  $('place').disabled=!choosing&&!done&&!ghost&&shown
-  $('place').textContent=choosing?'Annuler':c.pending?'Dernier choix ›':done?'Bilan':!shown?'Construire':'Poser'
+  $('place').textContent=choosing?'Annuler':c.pending?'Dernier choix ›':done?'Bilan':'Construire'
   const next=g.thresholds.find(n=>n>g.score)
   let info=c.pending?'Choisis une fusion ou termine l’île.':done?'Île terminée · '+stars(g.result.stars):!shown?'Explore ton île':next?'Prochaine étoile à '+next+' pts':'Trois étoiles obtenues'
   if(ghost){

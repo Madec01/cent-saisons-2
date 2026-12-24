@@ -71,7 +71,7 @@ with sync_playwright() as pw:
  assert p.evaluate('playTrial()')==[4,0,44,True,False]
  assert p.inner_text('#islandTitle')=='Portécume'
  p.touchscreen.tap(*p.evaluate('firstPose()'))
- tap('#place')
+ p.touchscreen.tap(*p.evaluate('firstPose()'))
  assert p.evaluate('playTrial()')[1]==1
  check()
  p.emulate_media(reduced_motion='reduce')

@@ -94,9 +94,9 @@ with sync_playwright() as p:
  print('Pointage',pos)
  t.touchscreen.tap(*pos)
  checkSize('apercu')
- assert not t.is_disabled('#place')
- button('#undo')
- assert t.is_disabled('#place')
+ assert t.is_hidden('#place') and t.is_hidden('#undo') and t.locator('body.previewing').count()
+ t.touchscreen.tap(t.viewport_size['width']/2,t.viewport_size['height']*.28)
+ assert not t.locator('body.previewing').count()
  t.evaluate('window.frame(1000)')
  if t.inner_text('#pause')=='Animer':button('#pause')
  # Un geste à deux doigts ne doit pas consommer la tuile. Les deux
@@ -108,7 +108,7 @@ with sync_playwright() as p:
  start=time.time()
  event('touchStart',[pos,[pos[0]+22,pos[1]]],0)
  event('touchEnd',[],.06)
- assert t.is_disabled('#place') and '27 tuiles' in t.inner_text('#reserve')
+ assert not t.locator('body.previewing').count() and '27 tuiles' in t.inner_text('#reserve')
  start=time.time()
  for n in [0,60]:
   event('touchStart',[pos],n)

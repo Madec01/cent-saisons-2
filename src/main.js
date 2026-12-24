@@ -4070,7 +4070,7 @@ function paint(){
  camera.far=max(140,distance*2.5)
  sea.scale.setScalar(board?.free?max(2,distance/30):1)
  camera.position.set(cx+sin(yaw)*cos(pitch)*distance,cy+distance*sin(pitch),cz+cos(yaw)*cos(pitch)*distance);
- camera.lookAt(cx,cy,cz);camera.updateProjectionMatrix();camera.updateMatrixWorld();hud419?.track(camera,ghost,span<overviewSpan*.68);atmosphere();prepare34();vista39.value=smooth01((span/max(1,cv.width)-.021)/.021);ren.render(scene,camera)
+ camera.lookAt(cx,cy,cz);camera.updateProjectionMatrix();camera.updateMatrixWorld();hud419?.track(span<overviewSpan*.68);atmosphere();prepare34();vista39.value=smooth01((span/max(1,cv.width)-.021)/.021);ren.render(scene,camera)
  wave.render(camera,clock)
  if(drop)drawEffects()
 }
@@ -6335,7 +6335,7 @@ $('place').onclick=()=>{
  history.push([ghost.q,ghost.r,choice,season,selected]);replay()
  if(paused)playSound('tile_place_1',.44)
 };
-$('undo').onclick=()=>{finishPose();history.pop();replay();fit()};
+if($('undo'))$('undo').onclick=()=>{finishPose();history.pop();replay();fit()};
 $('reset').onclick=()=>{if(!history.length||confirm('Effacer les poses de cette scène ?'))start(true)};
 $('preset').onchange=()=>{const i=$('preset').selectedIndex;if([31,41,42,43].includes(i)){preferredSeason=i===42?1:i===43?0:2;$('season').selectedIndex=preferredSeason}start()};$('season').onchange=()=>{if(!paused)takeSeasonSnapshot();draw()};
 $('rotate').onclick=()=>{follow=null;yaw+=PI/3;fit()};$('fit').onclick=fit;
@@ -6863,8 +6863,11 @@ function approach419(kit,area,port,id,time,t){
  const dawn=smooth01((t-handover)/.181)
  night.value=light419.night*dawn
  blush.value=light419.blush*dawn
- sun.intensity=2.02+(light419.strength-2.02)*dawn
- sky.intensity=1.73+(light419.skyStrength-1.73)*dawn
+ sun.color.lerpColors(kit.sun.color,light419.light,dawn)
+ sun.position.lerpVectors(kit.sun.position,light419.pos,dawn)
+ sky.color.lerpColors(kit.air.color,light419.sky,dawn)
+ sun.intensity=kit.sun.intensity+(light419.strength-kit.sun.intensity)*dawn
+ sky.intensity=kit.air.intensity+(light419.skyStrength-kit.air.intensity)*dawn
  if(!paused){climate(dt);moveLife(dt);for(const a of fauna)a.update(clock,dt)}
  tick33();atmosphere();prepare34()
  const tide=smooth01((t-.895)/.095)
@@ -6875,6 +6878,21 @@ function approach419(kit,area,port,id,time,t){
  reflections.tick(clock,false,true)
  vista39.value=smooth01((span/max(1,cv.width)-.021)/.021)*smooth01((t-.58)/.36)
  stage419.draw(ren,kit,tileList,area,port,id,time,t,{cx,cy,cz,width:span,pitch:angle,free:board.free},night.value,blush.value)
+}
+// Dessiner le vrai plan depuis le pont avant le départ. Une petite
+// fenêtre suffit pour transférer les modèles et calculer les ombres.
+// Le rendu régional recouvre cette passe dans la même image.
+function prime419(kit,area,port,id,time){
+ const viewport=ren.getViewport(new T.Vector4())
+ const scissor=ren.getScissor(new T.Vector4()),clipped=ren.getScissorTest()
+ try{
+  ren.setViewport(0,0,16,16);ren.setScissor(0,0,16,16);ren.setScissorTest(true)
+  approach419(kit,area,port,id,time,.53)
+ }finally{
+  ren.setViewport(viewport);ren.setScissor(scissor);ren.setScissorTest(clipped)
+  stage419.end()
+  last419=0
+ }
 }
 function release419(){
  stage419.end();sailing419=false
@@ -7150,7 +7168,7 @@ if(campaignRoot){
  $('saveCard').onclick=sendCard
  document.addEventListener('keydown',e=>{if(tour44&&e.key==='Escape'){e.preventDefault();endTour()}})
  chapterUI=campaignUI(campaign,{
-  renderer:ren,atlasKit:{keys,icon:miniatures(ren,lib),prepare:prepare419,approach:approach419,release:release419,lib,detail39,cloudCode,seaCode:seaCode35(),noise,
+  renderer:ren,atlasKit:{keys,icon:miniatures(ren,lib),prepare:prepare419,prime:prime419,approach:approach419,release:release419,lib,detail39,cloudCode,seaCode:seaCode35(),noise,
    ink:()=>{if(bank.plume)playSound('plume',.49)}},
   onSail:()=>playSound('shoal',.18),
   sound:storySound,collect:collectRelic,coffer,
@@ -7272,7 +7290,6 @@ if(campaignRoot){
   else if(trackingHouse&&!canDawn415())watchNight()
   else startDawn415()
  }
- $('undo').onclick=()=>{ghost=null;refreshPreview()}
  const menu=$('islandMenu')
  $('help').onclick=()=>menu.showModal()
  menu.addEventListener('click',e=>{if(e.target.closest('.tools42 button'))menu.close()},true)

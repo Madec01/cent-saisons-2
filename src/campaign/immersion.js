@@ -48,7 +48,6 @@ export function miniatures(renderer,lib){
  }
 }
 
-const $=id=>document.getElementById(id)
 const body=document.body
 export function immersion(canvas,canRest){
  let idle,settle,waking
@@ -71,20 +70,8 @@ export function immersion(canvas,canRest){
  window.addEventListener('resize',wake,{passive:true})
  for(const event of ['pointermove','keydown','wheel','click'])
   document.addEventListener(event,wake,{passive:true})
- const projected=new T.Vector3()
- function track(camera,cell,close){
+ function track(close){
   body.classList.toggle('closeView',close)
-  if(!cell)return
-  const {clientWidth:w,clientHeight:h}=canvas
-  const v=projected.set(cell.x,.05,cell.z).project(camera)
-  const x=w*(1+v.x)/2,y=h*(1-v.y)/2
-  // Décaler les deux commandes pour garder le centre libre au second toucher.
-  const dx=x>w*.5?-1:1,dy=y<h*.48?1:-1
-  const left=Math.round(Math.max(53,Math.min(w-53,x+dx*72)))
-  const top=Math.round(Math.max(66,Math.min(h-92,y+dy*53)))
-  $('place').style.left=left+dx*23+'px'
-  $('undo').style.left=left-dx*23+'px'
-  $('place').style.top=$('undo').style.top=top+'px'
  }
  return {wake,move,track,consumed:e=>waking===e.pointerId}
 }
