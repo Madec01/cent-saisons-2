@@ -12,6 +12,7 @@
 - Au retour dans la région, les placements déjà effectués forment une miniature de l’île en cours. Les îles terminées gardent leurs scènes de port animées et l’accès à « Revoir mon île ».
 - La traversée conserve ses douze secondes et sa musique. Le survol final et sa notification de relevé sont inchangés.
 - Contrôles sur écran tactile simulé en portrait et paysage, navigation hors connexion, apparition du nom à l’horizon, dessin interrompu puis repris, sauvegardes et mise à jour automatique. Les tests de géométrie couvrent 96 traversées. Cache hors connexion `51b59a24c8bedb37`.
+- Vérification publique de la V4.12.1 sur GitHub Pages, 156 fichiers identiques. La reprise conserve les poses. Le test du mode développeur vérifie que seul le mouillage change après la première traversée réelle et que la copie de test laisse la sauvegarde intacte.
 
 ## V4.12.0 · Le grand large
 

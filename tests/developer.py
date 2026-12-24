@@ -1,6 +1,6 @@
 """Gestes, météo et essais temporaires sur un écran tactile."""
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
-import os,threading
+import json,os,threading,time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -12,7 +12,7 @@ threading.Thread(target=server.serve_forever,daemon=True).start()
 url=f'http://127.0.0.1:{server.server_port}/'
 Path('captures').mkdir(exist_ok=True)
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
+ b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--disable-gpu-rasterization','--disable-accelerated-2d-canvas','--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
  p=b.new_page(viewport={'width':360,'height':740},service_workers='block',reduced_motion='reduce',is_mobile=True,has_touch=True)
  errors=[]
  p.on('pageerror',lambda e: (errors.append(str(e)),print(e,flush=True)))
@@ -34,7 +34,7 @@ with sync_playwright() as pw:
  }""")
  def tap(selector):
   print(selector,flush=True)
-  p.tap(selector,timeout=15000)
+  p.tap(selector,timeout=55000)
  def check():
   assert not errors,errors[:2]
   assert p.evaluate("localStorage.getItem('cent-saisons-2.campaign.v1')")==saved
@@ -45,8 +45,11 @@ with sync_playwright() as pw:
   print(name,flush=True)
  def state():return p.evaluate('testState()')
  def swipe(x,y,end):
+  # Balayage de 225 ms, y compris si le rendu logiciel ralentit les appels CDP.
+  start=time.time()
   for kind,pos in [('touchStart',x),('touchMove',(x+end)//2),('touchMove',end),('touchEnd',None)]:
-   cdp.send('Input.dispatchTouchEvent',{'type':kind,'touchPoints':[] if pos is None else [{'x':pos,'y':y}]})
+   cdp.send('Input.dispatchTouchEvent',{'type':kind,'timestamp':start,'touchPoints':[] if pos is None else [{'x':pos,'y':y}]})
+   start+=.075
   p.wait_for_timeout(700)
  cdp=p.context.new_cdp_session(p)
  p.goto(url)
@@ -106,6 +109,10 @@ with sync_playwright() as pw:
  assert not p.is_enabled('[data-island="2"]')
  tap('[data-island="1"]')
  assert state()[1]==1 and not state()[-1]
+ # Le premier trajet réel enregistre le mouillage avant de cloner la partie.
+ previous=json.loads(saved)
+ saved=p.evaluate("localStorage.getItem('cent-saisons-2.campaign.v1')")
+ assert json.loads(saved)==dict(previous,port=1)
  tap('#help');tap('#devMenu');tap('#devClone')
  assert state()[1]==1 and state()[-1]
  check()
