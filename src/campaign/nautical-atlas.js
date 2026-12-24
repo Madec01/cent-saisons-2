@@ -1,3 +1,4 @@
+import {regions,homeSea,accessible} from './regions.js'
 import {cartographer} from './chart.js'
 import {seaView,layout} from './atlas-sea.js'
 
@@ -15,6 +16,7 @@ const frames=sample=>Array.from({length:61},(_,i)=>sample(i/60))
 
 export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
  const root=$('voyage'),chart=$('chart'),hud=$('mapHud'),mist=$('seaMist'),menu=$('atlasMenu')
+ let selected=regions[0]
  let trip=null,region,last=0,clock=0,zoom=null
  const sea=seaView(renderer,kit,c),paper=cartographer(c,chapter,kit.ink)
 
@@ -32,11 +34,12 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
    zoom.cancel();zoom=null;chart.hidden=root.dataset.view!=='world'
   }
   if(!w||!h)return
-  region=layout(w,h)
+  region=layout(w,h,selected)
   region.height=h
   if(root.dataset.view==='world'&&!zoom){paper.redraw();return}
   for(const [i,row] of [...$('archipelago').children].entries()){
    const p=region.points[i]
+   if(!p)continue
    row.style.left=p.left+'px'
    row.style.setProperty('--shift',Math.max(100-p.left,Math.min(w-p.left-100,0))+'px')
    row.style.top=p.top+'px'
@@ -46,33 +49,37 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
  }
  function draw(){
   if(!region||root.hidden||root.dataset.view==='world')return
-  sea.draw(region,clock,trip?.id,(trip?.elapsed??0)/duration,root.dataset.view==='title')
+  sea.draw(region,clock,trip?.id,trip?trip.elapsed/trip.duration:0,root.dataset.view==='title')
  }
  function view(name){
   const world=name==='world',sailing=name==='sailing'
   $('chartPaper').classList.toggle('unfold',world&&root.dataset.view!=='region')
   root.dataset.view=name
   const title=name==='title'
+  root.dataset.sea=selected.id
   $('titleScreen').hidden=!title
   hud.inert=sailing||title
   hud.hidden=title
   $('sailing').hidden=!sailing
   $('archipelago').inert=world
-  $('mapHeading').textContent=world?'Carte retrouvée':'Archipel du Nord'
+  $('mapHeading').textContent=world?'Carte retrouvée':selected.name
   $('mapScale').querySelector('span').textContent=world?'Accueil':'Monde'
   $('mapScale').setAttribute('aria-label',world?'Menu principal':'Carte du monde')
   $('mapHint').textContent=world?'Pince pour zoomer · Touche le nom entouré':'Choisis ton escale'
  }
  function home(title){
   zoom?.cancel();zoom=null;paper.close()
+  if(title||!accessible(selected,c.limit))selected=regions[0]
   view(title?'title':'world')
   chart.hidden=chart.inert=title
  }
- function change(world,event){
+ function change(world,event,destination=selected){
+  if(!world&&!accessible(destination,c.limit))return
   if(trip||root.hidden||world===(root.dataset.view==='world'))return
   zoom?.cancel();zoom=null
   const fromTitle=root.dataset.view==='title'
-  const box=$('north').getBoundingClientRect()
+  if(!world){selected=destination;ports()}
+  const box=$(selected.id).getBoundingClientRect()
   const x=event?.detail?event.clientX:box.left+box.width*.5
   const y=event?.detail?event.clientY:box.top+box.height*.22
   view(world?'world':'region')
@@ -93,7 +100,7 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   const origin=px+'px '+py+'px'
   // Le papier entier reste sous une transformation commune. Le point
   // touché guide l’approche, puis la fenêtre nord occupe exactement l’écran.
-  const frame=paper.windowOnPaper(),target=root.clientWidth/frame.width
+  const frame=paper.windowOnPaper(selected),target=root.clientWidth/frame.width
   const dx=(target-1)*px-frame.x*target,dy=(target-1)*py-frame.y*target
   const layer=chart.animate(frames(t=>{
    const focus=ease(t,0,.68),pan=ease(t,.06,.68)
@@ -101,7 +108,7 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
     transformOrigin:origin,opacity:1-ease(t,.66,.95)}
   }),options)
   const animations=[layer,hud.animate(frames(t=>({opacity:ease(t,.84,1)})),options)]
-  for(const node of [$('north'),$('paperTools')]){
+  for(const node of [$('north'),$('opal'),$('bottle'),$('paperTools')]){
    animations.push(node.animate(frames(t=>({opacity:1-ease(t,0,.28)})),options))
   }
   // Une seule empreinte immobile de la ligne d’eau sur le dernier cadre.
@@ -125,18 +132,18 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   zoom={cancel:clean}
   layer.onfinish=()=>{clean();finish()}
  }
- function refresh(){
+ function ports(){
   const {stars,plays,best,runs,memories}=c.data
-  $('total').textContent='★ '+Object.values(stars).reduce((a,b)=>a+b,0)+' / '+chapter.length*3
+  $('total').textContent='★ '+selected.islands.reduce((n,id)=>n+(stars[id]||0),0)+' / '+selected.islands.length*3
   const list=$('archipelago')
   // Une reprise ou un import peut remplacer le terrain à nombre de poses égal.
-  sea.invalidate()
   list.replaceChildren()
-  chapter.forEach(({def,name})=>{
+  selected.islands.forEach(nr=>{
+   const {def,name}=chapter[nr-1]
    const id=def.id,locked=id>c.limit
    const n=runs[id]?.moves.length||0,done=!!plays[id]
    const row=document.createElement('div'),b=document.createElement('button')
-   row.className='escale'
+   row.className=id===c.data.port?'escale docked':'escale'
    b.disabled=locked;b.className='island';b.dataset.island=id
    row.append(b);list.append(row)
    // Garder les indices de placement stables sans laisser de cible ni de
@@ -160,6 +167,14 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
     row.append(visit)
    }
   })
+ }
+ function refresh(){
+  sea.invalidate()
+  if(!accessible(selected,c.limit)){
+   selected=regions[0]
+   if(root.dataset.view==='region')home(false)
+  }
+  ports()
   if(!root.hidden){
    if(region)resize()
    if(root.dataset.view==='world')paper.reveal(false,reduce.matches?0:910)
@@ -170,7 +185,8 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   if(reduce.matches||c.developer){enter(id,options);return}
   zoom?.cancel();zoom=null;chart.hidden=true
   const first=!c.data.runs[id]&&!c.data.memories[id]
-  trip={id,options,elapsed:0,cue:{elapsed:0},first}
+  const ocean=c.data.port&&homeSea(c.data.port)!==selected
+  trip={id,options,elapsed:0,duration:ocean?16000:duration,cue:{elapsed:0},first}
   $('courseLabel').textContent=first?'Vers le large':'Cap sur'
   $('courseName').textContent=first?'':chapter[id-1].name
   view('sailing')
@@ -207,14 +223,14 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   last=now;clock+=Math.min(.1,dt/1000)
   if(trip){
    trip.elapsed+=Math.min(dt,trip.elapsed<3500?80:500)
-   trip.cue.elapsed=trip.elapsed/1000
-   if(trip.first&&trip.elapsed>=duration*.455){
+   trip.cue.elapsed=Math.max(0,trip.elapsed-(trip.duration-duration))/1000
+   if(trip.first&&trip.elapsed>=trip.duration*.455){
     trip.first=false
     $('courseLabel').textContent='Terre en vue'
     $('courseName').textContent=chapter[trip.id-1].name
     $('courseName').parentNode.animate([{opacity:0,translate:'0 6px'},{opacity:1,translate:'0 0'}],{duration:940,easing:'ease-out'})
    }
-   if(trip.elapsed>=duration){finish();return}
+   if(trip.elapsed>=trip.duration){finish();return}
   }
   draw()
  }
@@ -231,7 +247,7 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
  $('titleSettings').onclick=()=>$('settings').showModal()
  $('titleOptions').onclick=()=>menu.showModal()
  $('mapScale').onclick=back
- $('north').onclick=e=>change(false,e)
+ for(const sea of regions)$(sea.id).onclick=e=>change(false,e,sea)
  $('mapMenu').onclick=()=>menu.showModal()
  menu.addEventListener('click',e=>{
   if(e.target.closest('.mapOptions button'))menu.close()
@@ -251,5 +267,6 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
  root.addEventListener('wheel',e=>{
   if(!zoom&&root.dataset.view==='region'&&e.deltaY>8)change(true)
  },{passive:true})
- return {resize,refresh,tick,hide,home,sail,get travelling(){return !!trip},get crossing(){return trip?.cue}}
+ return {resize,refresh,tick,hide,home,sail,get travelling(){return !!trip},get crossing(){return trip&&trip.elapsed>=trip.duration-duration?trip.cue:null},
+  get region(){return root.dataset.view==='region'||trip?selected.id:null}}
 }

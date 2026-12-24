@@ -8,15 +8,29 @@ const party={flowers:'Fête des fleurs',lights:'Veillée des lampions'}
 const introductions=[
  'J’aimerais un champ tout près de nos maisons.',
  'Une source au pied de la montagne ferait du bien à mes fleurs.',
- 'Les jeunes plants ont besoin d’ombre près de nos maisons.'
+ 'Les jeunes plants ont besoin d’ombre près de nos maisons.',
+ 'Les iris des marais me manquent. Il leur faudrait de l’eau juste à côté.'
 ]
-const pairs=['Un champ contre un hameau','De l’eau contre une montagne','Une forêt contre un hameau']
+const pairs=['Un champ contre un hameau','De l’eau contre une montagne','Une forêt contre un hameau','Un marais contre une tuile d’eau']
 const crops=[
  ['Un champ','Un verger contre un champ','Une prairie'],
  ['Une prairie','Un champ contre une prairie','Un verger'],
- ['Une forêt','Un verger contre une forêt','Un champ']
+ ['Une forêt','Un verger contre une forêt','Un champ'],
+ ['Du sable','Une tuile d’eau contre du sable','Un verger']
 ]
 function quote(w,i){
+ if(i===3&&w.id==='season')return [
+  'Pour le retour des pêcheurs, j’aimerais installer ma charrette sur la plage.',
+  'La cale est prête. À la prochaine marée, les barques pourront approcher.',
+  'Il reste à cueillir des pommes pour ceux qui ont passé tout l’été en mer.',
+  'Les marins ont reconnu de loin la bonne odeur de nos pommes !'
+ ][w.progress]
+ if(i===3&&w.id==='story'){
+  if(!w.progress)return 'Il faudrait un deuxième hameau pour loger les gens de quart.'
+  if(!w.done)return 'Quand le brouillard se lèvera, on les accueillera avec des fleurs ou des lampions ?'
+  return w.outcome==='flowers'?'Chaque marin a son bouquet. Même le chat du bord !':
+   'Les familles ont suspendu les lampions du quai jusqu’aux portes des maisons.'
+ }
  if(w.id==='simple')return w.done?'J’ai mis mes plus belles fleurs dans la jardinière !':introductions[i]
  if(w.id==='season')return [
   'Aide-moi à remplir ma charrette au fil des saisons.',

@@ -127,3 +127,11 @@ footer{max-height:100dvh;overflow-y:auto}
 .nowPlaying strong{font:600 16px Georgia,serif}
 #nextMusic{display:flex;align-items:center;gap:6px;min-height:44px;background:#fffcf0}
 #nextMusic svg{width:12px;height:12px;margin:0}
+#regionTunes{margin:8px 0 16px;color:#214e44}
+#regionTunes summary{padding:9px 0;cursor:pointer;font:600 16px Georgia,serif}
+#regionTunes button{display:block;width:100%;margin:4px 0;padding:10px 12px;text-align:left;background:#e4eedf;color:#174e42;border:0;border-radius:12px}
+#regionTunes button:before{content:'';display:inline-block;border:5px solid transparent;border-left:8px solid currentColor;margin:0 6px 0 0}
+#regionTunes [aria-pressed=true]{color:#fff7db;background:#22544e}
+#regionTunes [aria-pressed=true]:before{border:5px solid currentColor;margin-right:9px}
+#regionTunes button:disabled{opacity:.5}
+#settings #playRegions{display:inline-block;width:18px;height:18px;vertical-align:middle}

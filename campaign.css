@@ -873,3 +873,41 @@ body:has(#updateStatus:not(:empty)) #mapMenu:after{content:"";position:absolute;
 .shelf{display:flex;justify-content:center;gap:4px;padding:12px 6px 0}
 .shelf button{padding:7px 5px;font:italic clamp(14px,4vw,17px) Georgia;background:none;border:0;color:#715435}
 .shelf button[aria-pressed=true]{color:#204f47;text-decoration:underline;text-underline-offset:5px}
+
+/* Un nom à demi effacé se recompose à l’encre sur l’autre pli du papier. */
+#opal{position:absolute;left:4.5%;top:43.7%;width:60%;height:34%;padding:0;background:none;border:none;touch-action:none}
+#opal .regionNote{height:51%}
+#opalCounts{fill:#4c3626;stroke:#4c3626;stroke-width:.45px}
+#opal:focus-visible .regionNote text{text-decoration:underline}
+#opal:active .regionNote{opacity:.74}
+#bottle{position:absolute;right:5%;top:66%;display:flex;flex-direction:column;align-items:center;color:#663d24;transform:rotate(-6deg);font:clamp(18px,5.4vw,25px)/.93 Italianno,cursive;border:none;box-shadow:none;background:none;width:29%;padding:2px;text-shadow:0 1px 3px #fff3da}
+#bottle svg{filter:drop-shadow(1px 3px 1px #6443264d)}
+#bottle span{max-width:112px}
+#scraps{font:italic 15px/1.45 Georgia;color:#624731;padding-block:9px;border-block:1px solid #946f483d}
+#leaves h3{margin-top:24px;color:#684324;font:normal 30px/1 Italianno,cursive}
+#leaves p:last-child{padding-bottom:10px}
+#logbook{background:linear-gradient(#fff5dfbe,#f8ebd3d9),url('./assets/atlas/registre.webp') center/cover}
+#tale[data-island="4"] .taleCover{background:radial-gradient(ellipse at 87% 90%,#8ca5ab,transparent 58%),linear-gradient(145deg,#22293e,#375b68)}
+.shelf{flex-wrap:wrap}
+.shelf:has(button:nth-child(4)) button{flex:0 0 42%;min-height:32px;padding:3px}
+#voyage[data-sea=opal] #mapHeading{font-size:clamp(18px,5.6vw,32px)}
+@media(prefers-reduced-motion:no-preference){
+ #chart:not([hidden]) #bottle svg{animation:letterArrival 1.65s both}
+ @keyframes letterArrival{0%,30%{opacity:0;transform:translate(12px,12px) rotate(14deg)}100%{opacity:1;transform:none}}
+ #opal.newRoute .regionNote use{stroke-dasharray:1470;animation:drawOpal 2.4s .6s both}
+ @keyframes drawOpal{from{stroke-dashoffset:1470}to{stroke-dashoffset:0}}
+}
+@media(max-height:540px) and (orientation:landscape){
+ #bottle{right:2%;top:55%;width:30%;font-size:15px}
+ #bottle svg{height:27px}
+}
+@media(min-height:660px) and (orientation:portrait){
+ .escale.docked .islandPlate,.escale.docked .memory{transform:translateY(22px)}
+}
+
+#knife{float:right;width:30%;max-width:122px;margin:6px 0 0 12px}
+#logbook .actions{clear:both}
+@media(prefers-reduced-motion:no-preference){
+ #logbook[open] #knife{animation:unseal 1.15s ease-out both}
+ @keyframes unseal{from{opacity:0;transform:rotate(12deg) translateX(10px)}}
+}

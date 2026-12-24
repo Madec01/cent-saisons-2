@@ -1,4 +1,5 @@
 import * as T from '../../vendor/three.module.min.js'
+import {bellMounts} from './opale-models.js'
 import {shape} from './relic-view.js'
 
 const timber=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.83})
@@ -10,8 +11,49 @@ const amber=new T.MeshStandardMaterial({color:0xfff2af,emissive:0xffb337})
 const petal=new T.OctahedronGeometry(1)
 const petals=[0xffbc5b,0xffeee0,0xf19291].map(color=>new T.MeshBasicMaterial({color}))
 
+const bronze=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.43,emissive:0x9f5422})
+const dew=new T.SpriteMaterial({depthWrite:false,transparent:true,blending:T.AdditiveBlending,color:0xb1f4ef})
+
+// Les oscillations prennent de l’ampleur dans les embruns. Chaque cloche
+// a son propre axe de suspension et une période liée à sa taille.
+function carillon(part,body,night,lamps,glowTex,rain,mist){
+ part('chimeFrame')
+ const bells=bellMounts.map(([x,y,z,k])=>{
+  const bell=part('chimeBell')
+  bell.material=bronze
+  bell.position.set(x,y,z);bell.scale.setScalar(k)
+  return bell
+ })
+ dew.map=glowTex
+ const glints=Array.from({length:7},()=>{
+  const sparkle=new T.Sprite(dew)
+  body.add(sparkle)
+  return sparkle
+ })
+ const {sin,cos,PI}=Math
+ return time=>{
+  const haze=mist(),wet=rain(),dark=night.value*lamps.value
+  const breeze=.5+.3*sin(time*.89)+.2*cos(time*1.67)
+  const strength=.13+.33*breeze+.27*wet+.25*haze
+  bells.forEach((bell,i)=>{
+   const phase=3.1*time/Math.sqrt(bell.scale.x)+i*1.91
+   bell.rotation.x=.55*strength*sin(phase)
+   bell.rotation.z=.078*strength*cos(.83*phase)
+  })
+  bronze.emissiveIntensity=.08+.43*dark+.21*haze
+  dew.opacity=.36+.31*dark+.22*haze
+  glints.forEach((star,i)=>{
+   const t=(time*(.21+.014*i)+.618*i)%1
+   const a=t*3.1+i*2.39
+   const r=.33+.52*t
+   star.position.set(r*cos(a)+.21*t,.018+t*.52+.073*sin(2*a),r*sin(a))
+   star.scale.setScalar((.092+.125*strength)*sin(PI*t))
+  })
+ }
+}
+
 // Les modèles du livre et ceux du paysage partagent la même géométrie.
-export function monument({kind,tile,preview,night,lamps,glowTex,rain,beamGeo,beamMat}){
+export function monument({kind,tile,preview,night,lamps,glowTex,rain,mist=()=>0,beamGeo,beamMat}){
  const mill=kind==='mill',root=new T.Group(),body=new T.Group()
  root.name=kind
  root.position.set(tile.x,preview?.14:tile.H(tile.x,tile.z),tile.z)
@@ -26,9 +68,11 @@ export function monument({kind,tile,preview,night,lamps,glowTex,rain,beamGeo,bea
   mesh.castShadow=mesh.receiveShadow=true;body.add(mesh)
   return mesh
  }
- part(mill?'millBase':'beacon')
  let animate
- if(mill){
+ if(kind==='chime'){
+  animate=carillon(part,body,night,lamps,glowTex,rain,mist)
+ }else if(mill){
+  part('millBase')
   const sails=part('sails')
   sails.position.set(0,.14,.36)
   const flowers=Array.from({length:15},(_,i)=>{
@@ -47,6 +91,7 @@ export function monument({kind,tile,preview,night,lamps,glowTex,rain,beamGeo,bea
    })
   }
  }else{
+  part('beacon')
   const beam=new T.Mesh(beamGeo,beamMat),fire=new T.Sprite(lens)
   const core=new T.Mesh(glass,amber)
   core.position.y=.30

@@ -16,11 +16,20 @@ export const STORY = {
 
   archipelagos: {
     1: { name: 'Archipel du Nord', sub: 'Réveil' },
-    2: { name: 'Archipel du Milieu', sub: 'Mémoire' },
+    2: { name: 'Les Brumes d’Opale', sub: 'Les voix de la côte' },
     3: { name: 'Archipel du Large', sub: 'Cent saisons' },
   },
 
   islands: {
+    portecume: {
+      name: 'Portécume',
+      intro: [
+        'De la falaise, on entend encore les marins appeler leurs proches à travers le brouillard.',
+        'Ce matin, Maëlle a reconnu la voix de son père. Il a huit ans.'
+      ],
+      memory: ['Sous le clocher des brumes, Maëlle a laissé une place pour les voix à venir.'],
+      tutorial: []
+    },
     1: {
       name: 'Brindelune',
       intro: [

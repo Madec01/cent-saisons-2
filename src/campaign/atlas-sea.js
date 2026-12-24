@@ -1,3 +1,5 @@
+import {regions} from './regions.js'
+import {harbourLife} from './harbour-life.js'
 import * as T from '../../vendor/three.module.min.js'
 import {archipelago,visibleShores} from './archipelago.js'
 import {anchor,passage,pitch,offshore} from './passage.js'
@@ -101,27 +103,27 @@ function gull(){
 
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 // Déprojection des repères tactiles sur la mer pour les deux orientations.
-export function layout(w,h){
+export function layout(w,h,sea=regions[0]){
  const aspect=w/h,wide=aspect>1.06,height=wide?max(25,41/aspect):min(56,max(39,23.8/aspect))
  const distance=height/(2*Math.tan(PI/13))
- const spots=wide?[[.55,.50,2.38,-.94],[.195,.35,2.08,.22],[.805,.29,1.96,-.3]]:
+ const spots=sea.id==='opal'?[[wide?.58:.57,wide?.385:.394,wide?2.54:3.24,wide?-.74:-.38]]:wide?[[.55,.50,2.38,-.94],[.195,.35,2.08,.22],[.805,.29,1.96,-.3]]:
   [[.67,.571,2.78,-.54],[.252,.364,2.54,.28],[.71,.207,2.11,-.19]]
  function location(u,v){
   const z=(v-.5)*height/(sin(pitch)+(v-.5)*height*cos(pitch)/distance)
   const span=height*(1-z*cos(pitch)/distance)
   return V((u-.5)*span*aspect,0,z)
  }
- const points=spots.map(([u,v,r,angle])=>{
+ const points=spots.map(([u,v,r,angle],i)=>{
   const {x,z}=location(u,v)
   const size=2*r*h/(height*(1-z*cos(pitch)/distance))
   const foreshortening=sin(pitch)*distance/(distance-z*cos(pitch))
-  return {x,z,r,angle,size,left:u*w,top:v*h,foreshortening}
+  return {id:sea.islands[i],x,z,r,angle,size,left:u*w,top:v*h,foreshortening}
  })
- return {points,reefs:[],distance,aspect,wide,launch:location(wide?.175:.262,wide?.81:.83)}
+ return {sea,points,reefs:[],distance,aspect,wide,launch:location(wide?.175:.262,wide?.81:.83)}
 }
 function ocean(kit,land){
  const u={detail39:kit.detail39,depthMap:{value:land.depth},contactMap:{value:land.contact},lightField:{value:land.contact},
-  fogStart:{value:0},fogEnd:{value:0},time:{value:0},cloudMix:{value:.28},mistMix:{value:.035},nightMix:{value:0},lampMix:{value:0},sunPower:{value:.8},vista39:{value:.66},
+  opal:{value:0},fogStart:{value:0},fogEnd:{value:0},time:{value:0},cloudMix:{value:.28},mistMix:{value:.035},nightMix:{value:0},lampMix:{value:0},sunPower:{value:.8},vista39:{value:.66},
   warmTint:{value:V(1,.83,.62)},sideSun:{value:1},dusk:{value:0},beacons:{value:Array.from({length:4},()=>new T.Vector4())},
   mapUV:{value:V(1/64,.5,.5)},boat:{value:new T.Vector2()},heading:{value:new T.Vector2()},speed:{value:0},size:{value:1}}
  const mat=new T.ShaderMaterial({uniforms:u,vertexShader:`
@@ -131,7 +133,7 @@ function ocean(kit,land){
   gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
  }`,fragmentShader:kit.cloudCode+`
  uniform sampler2D contactMap, lightField;
- uniform vec3 warmTint; uniform float dusk,time,speed,size,fogStart,fogEnd;
+ uniform float opal;uniform vec3 warmTint; uniform float dusk,time,speed,size,fogStart,fogEnd;
  uniform vec2 boat,heading;
  varying vec3 p;
  `+kit.seaCode+`
@@ -139,6 +141,7 @@ function ocean(kit,land){
   vec3 water=seaSurface35(p,time);
   float grey=dot(water,vec3(.3,.55,.15));
   water=mix(water,vec3(grey),.17);
+  water=mix(water,water*vec3(.85,.96,1.06)+vec3(.05,.022,.073),opal*(1.-nightMix)*.86);
   vec2 rel=(p.xz-boat)/size;
   float aft=-dot(rel,heading);
   float side=abs(dot(rel,vec2(heading.y,-heading.x)));
@@ -189,7 +192,7 @@ export function seaView(renderer,kit,c){
  function prepare(area,id){
   const key=area.aspect+'/'+id
   if(ready===key)return
-  const stages=visibleShores(c.data,id,c.limit).map((s,i)=>i===id-1?s:'sea')
+  const stages=visibleShores(c.data,id,c.limit,area.sea.islands).map((s,i)=>area.points[i].id===id?s:'sea')
   arrival??=archipelago(scene,kit)
   arrival.update(area,c.data,stages)
   arrival.show(active===arrival)
@@ -214,7 +217,9 @@ export function seaView(renderer,kit,c){
   }`}))
  scene.add(sky)
  scene.background=new T.Color(0xbecbce);scene.fog=new T.Fog(0xbecbce,18,57)
- scene.add(plane,ship,sun,new T.HemisphereLight(0xfffaff,0xbac6ce,1.73))
+ const air=new T.HemisphereLight(0xfffaff,0xbac6ce,1.73)
+ scene.add(plane,ship,sun,air)
+ const life=harbourLife(scene,kit)
  // Un voile local cache les détails de chaque terre encore inconnue.
  const veils=[0,1,2].map(i=>[mist(scene,kit.detail39,4+i),mist(scene,kit.detail39,9+i)])
  const fog=[0,1,2].map(i=>mist(scene,kit.detail39,i))
@@ -223,15 +228,15 @@ export function seaView(renderer,kit,c){
  let signature
  function draw(area,time,id,progress,title=false){
   const {aspect,distance,points}=area
-  const travelling=!!id,port=c.data.port||0
-  const p=points[(id||1)-1]
+  const travelling=!!id,port=area.sea.islands.includes(c.data.port)?c.data.port:0
+  const p=points.find(p=>p.id===id)||points[0]
   const flight=travelling?passage(area,port,id,progress,time):null
   const atSea=travelling&&progress>=offshore
   if(travelling)prepare(area,id)
-  const stages=title?['title','sea','sea']:visibleShores(c.data,0,c.limit)
+  const stages=title?['title','sea','sea']:visibleShores(c.data,0,c.limit,area.sea.islands)
   const next=atSea?arrival:land
   const shift=atSea?flight.offset:V()
-  const key=[area.aspect,...stages].join('/')
+  const key=[area.sea.id,area.aspect,...stages].join('/')
   if(!atSea&&signature!==key){
    signature=key
    land.update(area,c.data,stages)
@@ -256,7 +261,18 @@ export function seaView(renderer,kit,c){
   // Au creux du zoom, seule l’eau autour de la coque est dans le cadre.
   // Décaler les terres et leurs fonds ensemble, sans déplacer la mer.
   const dip=atSea?2.45*(1-smooth((progress-.244)/.187)):0
-  active.move(time,dip,shift)
+  const opal=area.sea.id==='opal',tide=.5-.5*cos(time*.092)
+  const night=title?0:smooth((tide-.58)/.4)*coast
+  const breeze=.5+.5*sin(time*.16+1.6*p.angle)
+  const squall=travelling?smooth((progress-.19)/.17)*(1-smooth((progress-.42)/.26)):0
+  sun.intensity=2.02-1.79*night-.55*squall-(opal?.28:0)
+  air.intensity=1.73-.93*night
+  air.color.setHex(opal?0xe5f0ff:0xfffaff).lerp(new T.Color(0x7394ce),night)
+  u.opal.value=opal?1:0;u.nightMix.value=night
+  u.cloudMix.value=title?.28:(opal?.49:.25)+.12*breeze+.22*squall
+  u.mistMix.value=title?.035:(opal?.085:.024)+.024*breeze+(opal?.16:.048)*squall
+  active.move(time,dip,shift,night,atSea?progress:0)
+  life(area,c.data,time,!title&&!atSea,coast,night)
   u.mapUV.value.set(1/64,.5-shift.x/64,.5-shift.z/64)
   u.time.value=time;u.speed.value=speed
   u.boat.value.set(position.x,position.z);u.heading.value.set(direction.x,direction.z)
@@ -290,15 +306,16 @@ export function seaView(renderer,kit,c){
   u.fogEnd.value=scene.fog.far=title?32:mix(distance+44,mix(49,62,reveal),focus)
   for(const [i,cloud] of fog.entries()){
    const t=time*.039+i*2.35
-   cloud(camera,{x:cos(t)*area.aspect*distance*.21,z:sin(t)*distance*.17,r:3.4},time,title?0:.18*coast)
+   cloud(camera,{x:cos(t)*area.aspect*distance*.21,z:sin(t)*distance*.17,r:3.4},time,title?0:(opal?.36:.18)*coast*(1-.64*night))
   }
   for(const [i,[low,high]] of veils.entries()){
-   const p=points[i],locked=stages[i]==='fog'
-   const alpha=(locked?.83:stages[i]==='unseen'?.46:0)*coast
-   low(camera,{...p,z:p.z+.23*p.r,r:p.r*.92},time,alpha)
-   high(camera,{...p,z:p.z+.65*p.r,r:p.r*1.03},time,alpha*.67)
+   if(!points[i]){low(camera,p,time,0);high(camera,p,time,0);continue}
+   const site=points[i],locked=stages[i]==='fog'
+   const alpha=(locked?.83:stages[i]==='unseen'?.46:0)*coast*(1-.54*night)
+   low(camera,{...site,z:site.z+.23*site.r,r:site.r*.92},time,alpha)
+   high(camera,{...site,z:site.z+.65*site.r,r:site.r*1.03},time,alpha*.67)
   }
-  const clue=points[c.limit-1],unseen=stages[c.limit-1]==='unseen'
+  const clue=points[stages.indexOf('unseen')],unseen=!!clue
   for(const [i,bird] of birds.entries()){
    const t=time*.36+i*.51
    if(atSea){

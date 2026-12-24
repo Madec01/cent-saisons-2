@@ -4,7 +4,10 @@ const point=(x,z)=>new T.Vector3(x,0,z)
 const shore=p=>point(p.x,p.z)
 const axis=p=>point(Math.sin(p.angle),Math.cos(p.angle))
 export const jetty=p=>shore(p).addScaledVector(axis(p),1.71*p.r)
-export const anchor=(layout,port)=>port?jetty(layout.points[port-1]):layout.launch.clone()
+export function anchor(layout,port){
+ const p=layout.points.find(p=>p.id===port)
+ return p?jetty(p):layout.launch.clone()
+}
 
 // La vue de région garde le dernier mouillage. Le plan de traversée
 // commence au large dans l’axe du ponton, même en revisitant une île.
@@ -28,7 +31,7 @@ function ease(t,a,b){
 }
 export function passage(area,port,id,t,time){
  const {distance,aspect,points}=area,wide=aspect>1
- const p=points[id-1],start=anchor(area,port)
+ const p=points.find(p=>p.id===id),start=anchor(area,port),mooring=points.find(p=>p.id===port)
  const zoom=ease(t,0,.187),turn=ease(t,.022,.171)
  const tilt=ease(t,.158,.288),rise=ease(t,.63,1)
  const close=tilt*(1-rise)
@@ -39,7 +42,7 @@ export function passage(area,port,id,t,time){
  const course=approach(p,.967*progress)
  // Écarter la poupe du ponton avant de prendre le cap, même quand
  // on revient sur la même île. Le quai sort du champ par le haut.
- const exit=port?axis(points[port-1]).multiplyScalar(2.65*ease(t,.018,.14)):point(0,0)
+ const exit=mooring?axis(mooring).multiplyScalar(2.65*ease(t,.018,.14)):point(0,0)
  const offset=start.clone().add(exit).sub(approach(p,0).position)
  const position=course.position.add(offset)
  const yaw=mix(2.59-PI,p.angle,ease(t,.014,.14)),azimuth=p.angle*turn

@@ -6,7 +6,8 @@ import {TileQueue} from '../game/queue.js'
 const islands=[
  {pair:['field','hamlet'],crop:['field','orchard','meadow']},
  {pair:['water','rock'],crop:['meadow','field','orchard']},
- {pair:['forest','hamlet'],crop:['forest','orchard','field']}
+ {pair:['forest','hamlet'],crop:['forest','orchard','field']},
+ {pair:['marsh','water'],crop:['sand','water','orchard']}
 ]
 const parties={meadow:'flowers',orchard:'flowers',forest:'lights',rock:'lights'}
 

@@ -123,3 +123,18 @@ for(const [w,h] of [[320,740],[393,852],[412,915],[768,1024],[740,740],[740,360]
  }
 }
 console.log('Relevés, anses, sauvegardes, 24 approches rectilignes et 96 descentes de caméra vérifiés')
+
+import {regions,homeSea,accessible} from '../src/campaign/regions.js'
+const opal=regions[1]
+assert.equal(homeSea(4),opal)
+assert(!accessible(opal,3)&&accessible(opal,4))
+const restored=prepare({id:4,scene:'built'})
+assert.deepEqual(regionProgress(restored.data,chapter,4,opal),{found:1,restored:1,total:1,newRoute:false})
+for(const [w,h] of [[320,740],[393,852],[740,360],[1920,1080]]){
+ const area=layout(w,h,opal)
+ assert.deepEqual(finishedCharts(restored.data,chapter,area).map(record=>record.id),[4])
+ assert.deepEqual(finishedCharts(restored.data,chapter,layout(w,h)).map(record=>record.id),[1,2,3])
+ assert(passage(area,3,4,0,0).position.distanceTo(area.launch)<1e-10)
+ const end=passage(area,3,4,1,16)
+ assert(end.position.distanceTo(anchor(area,4).add(end.offset))<1e-9)
+}

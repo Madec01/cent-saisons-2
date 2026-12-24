@@ -13,5 +13,9 @@ export const volumes={
  3:{...contes[3],cover:'mill',hero:'Lison',action:'Poser le moulin',short:'le moulin',
   monument:'Le moulin des oies',effect:'Le vent entraîne les ailes et emporte les pétales du jardin. Sous la pluie, le moulin tourne plus vite.',
   patterns:[['forest','ruins'],['sand','water'],['orchard','hamlet']],
-  layouts:[[1,12],[9,4],[10,2]],places:['Dans le bois près des ruines','Au bord de la plage','Au verger du hameau']}
+  layouts:[[1,12],[9,4],[10,2]],places:['Dans le bois près des ruines','Au bord de la plage','Au verger du hameau']},
+ 4:{...contes[4],cover:'chime',hero:'Maëlle',action:'Poser le carillon',short:'le carillon',
+  monument:'Le carillon des brumes',effect:'La brume et la pluie font danser les cloches. La nuit, le bronze luit doucement.',
+  patterns:[['sand','rock'],['water','hamlet'],['marsh','marsh']],
+  layouts:[[9,0],[4,2],[7,7]],places:['Au pied de la falaise','Au bord du hameau','Entre deux marais']}
 }

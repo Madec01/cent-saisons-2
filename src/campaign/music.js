@@ -218,3 +218,78 @@ export function flightMusic(ctx,output,url){
  }
  return {seasons,prepare,update}
 }
+
+// Un thème par entrée dans la région. La traversée suspend la lecture et
+// le débarquement reprend la phrase en cours. Les saisons restent indépendantes.
+export function regionalMusic(ctx,output,url,display){
+ const seasons=ctx.createGain()
+ seasons.connect(output)
+ let current,lastArea,volume=0,crossing=false
+ function release(track,instant=false){
+  if(!track?.node)return
+  const t=ctx.currentTime,node=track.node,gain=track.gain
+  track.offset+=t-track.started
+  track.node=null
+  gain.gain.setTargetAtTime(0,t,.15)
+  node.stop(instant?t:t+.85)
+ }
+ function stop(instant=false){
+  if(!current)return
+  current.controller.abort()
+  release(current,instant)
+  current=null
+  seasons.gain.setTargetAtTime(1,ctx.currentTime,instant ? .03 : .59)
+  display(null)
+ }
+ function play(){
+  const track=current
+  if(!track?.buffer||track.node||crossing)return
+  if(track.offset>=track.buffer.duration)return stop()
+  const t=ctx.currentTime,node=ctx.createBufferSource(),gain=ctx.createGain()
+  node.buffer=track.buffer
+  node.connect(gain);gain.connect(output)
+  gain.gain.setValueAtTime(0,t)
+  gain.gain.setTargetAtTime(volume,t,.37)
+  seasons.gain.setTargetAtTime(0,t,.21)
+  Object.assign(track,{node,gain,started:t})
+  node.onended=()=>{
+   node.disconnect();gain.disconnect()
+   if(current===track&&track.node===node){track.node=null;stop()}
+  }
+  node.start(t,track.offset)
+ }
+ async function start(area,preview){
+  stop()
+  if(!volume)return
+  const controller=new AbortController(),track={area,preview,controller,offset:0}
+  current=track
+  display(track)
+  try{
+   const r=await fetch(url(area),{signal:controller.signal})
+   if(!r.ok)throw Error(r.status)
+   const bytes=await r.arrayBuffer()
+   if(current!==track)return
+   track.buffer=await ctx.decodeAudioData(bytes)
+   if(current===track)play()
+  }catch{
+   if(current===track){stop();console.warn('Thème régional indisponible',area)}
+  }
+ }
+ function update(area,level,sailing,enabled){
+  const entered=area&&area!==lastArea
+  lastArea=area
+  if(!level||current&&!current.preview&&(!enabled||area===null))stop(!level)
+  if(level!==volume&&current?.node)current.gain.gain.setTargetAtTime(level,ctx.currentTime,.25)
+  volume=level
+  if(crossing!==sailing){
+   crossing=sailing
+   if(crossing)release(current)
+   else play()
+  }
+  if(entered&&enabled&&!current?.preview)start(area,false)
+ }
+ return {seasons,update,stop,preview(area){
+  if(current?.preview&&current.area===area)stop()
+  else start(area,true)
+ },endPreview(){if(current?.preview)stop()}}
+}

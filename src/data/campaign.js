@@ -37,7 +37,7 @@ export function campaignMechanics(n = 99) { const set = new Set(); for (const [k
 // île générée (sa graine, sa saison de départ, son texte et sa signature en dépendent).
 export const CHAPTERS = [
   { id: 1, name: 'Prise en main', sub: 'Trois petites îles pour apprendre', climate: 'temperate', islands: [{ hand: 1 }, { hand: 2 }, { hand: 4, memory: true }] },
-  { id: 2, name: 'Les habitants', sub: 'Vœux, souffles et tuiles rares', climate: 'temperate', islands: [{ from: 6, cells: 50, w: 'farms' }, { hand: 3 }, { hand: 5, memory: true }] },
+  { id: 2, name: 'Les Brumes d’Opale', sub: 'Les voix de la côte', climate: 'temperate', islands: [{ story: 'portecume' }, { hand: 3 }, { hand: 5, memory: true }] },
   { id: 3, name: 'Le ciel', sub: 'Surprises de saison, collines, nouvelles rares', climate: 'temperate', islands: [{ from: 11, cells: 60, w: 'balanced' }, { from: 12, cells: 64, w: 'hills' }, { hand: 7, memory: true }] },
   { id: 4, name: 'Bâtir', sub: 'Landes, puis les tuiles montent de niveau', climate: 'temperate', islands: [{ from: 14, cells: 68, w: 'moor' }, { from: 16, cells: 66, w: 'all' }, { hand: 6, memory: true }] },
   { id: 5, name: 'Archipel du Sud', sub: 'Climat chaud, fusions', climate: 'hot', islands: [{ from: 21, cells: 72, w: 'coastAll' }, { from: 23, cells: 78, w: 'hills' }, { hand: 9, memory: true }] },
@@ -105,6 +105,19 @@ export function campaignIsland(n) {
   const mech = campaignMechanics(n);
   const climate = slot.climate || (ch.climate === 'mixed' ? 'temperate' : ch.climate);
   const stars = CAMPAIGN_STARS[n];
+  // Première escale des Brumes d’Opale. La côte reste libre et les trois
+  // vœux sont suivis par les habitants, comme dans l’archipel du Nord.
+  if (slot.story === 'portecume') {
+    return {
+      id: n, story: slot.story, chapter: ch.id, arch: ch.id, climate, free: true,
+      cells: 47, tilesRatio: 1, seasonLength: 10, startSeason: 'spring', seed: 2872,
+      start: [{q: 0, r: 0, family: 'hamlet'}, {q: -1, r: 0, family: 'rock'}, {q: 1, r: -1, family: 'ruins'}],
+      weights: {meadow: 10, forest: 12, field: 5, hamlet: 15, orchard: 9, water: 17, marsh: 9, rock: 14, sand: 9},
+      opening: ['sand', 'meadow', 'rock', 'water', 'hamlet', 'marsh', 'field', 'forest', 'orchard', 'rock'],
+      echo: 3, intention: 'Pose une tuile d’eau qui touche à la fois un hameau et une montagne pour gagner 3 points d’écho.',
+      wishes: [], mechanics: [], mech: campaignMechanics(3), starFactors: stars
+    };
+  }
   if (slot.hand) {
     const h = ISLANDS.find((i) => i.id === slot.hand);
     // les vœux et tuiles de départ restent ; les vœux disparaissent si l'île est jouée avant l'arrivée des vœux
@@ -233,6 +246,8 @@ export function chapterDone(campaign, k) { for (let n = (k - 1) * CHAPTER_LEN + 
  *    île n'ouvre rien, puisqu'il faut d'abord avoir vu le bout des trois.
  */
 export function gateOpen(campaign, k) {
+  // La première traversée s’ouvre dès que toutes les îles du Nord sont restaurées.
+  if (k === 1) return chapterDone(campaign, k);
   return gateStars(campaign, k) >= CHAPTER_GATE || (chapterDone(campaign, k) && chapterPlays(campaign, k) >= CHAPTER_PATIENCE);
 }
 
@@ -258,6 +273,7 @@ export function unlockedUpTo(campaign) {
  */
 const cellsCache = new Map();
 export function islandCells(def) {
+  if (def.free) return def.cells;
   if (cellsCache.has(def.id)) return cellsCache.get(def.id);
   const mask = generateMask(def.seed, def.cells, { roughness: def.roughness, holes: def.holes, etire: def.etire || 1, isthme: !!def.isthme, forme: def.forme || null, garde: (def.start || []).map((t) => `${t.q},${t.r}`) });
   for (const [q, r] of def.ensure || []) mask.add(`${q},${r}`);
@@ -295,6 +311,7 @@ export function restarFromBest(campaign) {
 /** Ce qui manque pour ouvrir la porte du chapitre k, en une phrase pour le joueur (null si elle est ouverte). */
 export function gateText(campaign, k) {
   if (gateOpen(campaign, k)) return null;
+  if (k === 1) return 'Termine les trois îles du Nord pour découvrir les Brumes d’Opale.';
   const st = gateStars(campaign, k), pl = chapterPlays(campaign, k);
   return `${st} / ${CHAPTER_GATE} étoiles pour ouvrir le chapitre suivant — ou ${pl} / ${CHAPTER_PATIENCE} parties terminées dans ce chapitre, les trois îles comprises. Rejouer une île déjà faite compte des deux côtés.`;
 }

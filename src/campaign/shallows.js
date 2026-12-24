@@ -4,7 +4,7 @@ import * as T from '../../vendor/three.module.min.js'
 // banc stabilisé. Chaque case conserve son départ, même après une autre pose.
 const riseDelay=.61,riseTime=1.67
 const clamp=x=>Math.max(0,Math.min(1,x))
-// Plumepré autorise 42 poses en ligne droite, plus le banc suivant.
+// Portécume autorise 44 poses en ligne droite, plus le banc suivant.
 const width=128
 const idOf=({q,r})=>(r+width/2)*width+q+width/2
 const maxWaves=4,waveLife=3.35
