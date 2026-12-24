@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.17.0
+# Cent Saisons 2 · V4.18.0
 
 Sur l’écran d’accueil, choisis **Campagne** pour déplier la carte du monde. Le papier porte les noms des régions. Les caps gravés sur les bords, les courants et les sondes en brasses servent de repères. Seules les îles restaurées sont dessinées à la plume. Tu pars dans **l’Archipel du Nord**. La lettre posée sur le papier ouvre le journal du navigateur. Les trois îles du Nord livrent chacune un fragment de la carte de Jeanne. Une fois Plumepré restaurée, une route mène aux **Brumes d’Opale**. Les anciennes sauvegardes retrouvent les fragments déjà gagnés. Son nom est entouré à la plume. Les deux annotations comptent les îles découvertes dès le premier débarquement et les îles restaurées à la fin de la partie. Touche le papier pour agrandir un détail sous ton doigt. Tu peux aussi écarter deux doigts et déplacer la carte. Touche le nom entouré ou l’une des îles dessinées pour entrer dans la région. Le zoom part du point choisi. La carte entière s’agrandit. Les dessins restent fixés au papier jusqu’à ce que leurs côtes se superposent au relief. Les boutons **−** et **+** et la molette permettent aussi de zoomer. La boussole remonte de la région à la carte, puis à l’accueil.
 
@@ -54,7 +54,7 @@ Près de l’eau, les champs deviennent des jardins irrigués. Les maraîchers y
 
 ## Les livres des îles
 
-En partie, **Livre** rassemble les chapitres de cette tentative, les trois objets et les fins que tu as déjà découverts. Dans la vue régionale, **Livres des îles** permet de passer d’une île visitée à l’autre et de relire toutes les pages. Le premier chapitre s’ouvre à l’arrivée. Les autres se dévoilent au fil des poses. Le parchemin te laisse choisir quand lire.
+En partie, **Livre** rassemble les chapitres de cette tentative, les objets du Nord ou le coffret des Brumes d’Opale et les fins que tu as déjà découvertes. Dans la vue régionale, **Livres des îles** permet de passer d’une île visitée à l’autre et de relire toutes les pages. Le premier chapitre s’ouvre à l’arrivée. Les autres se dévoilent au fil des poses. Le parchemin te laisse choisir quand lire.
 
 | Île | Chapitres aux poses | Groupes qui orientent la fin | Tuile légendaire |
 | --- | --- | --- | --- |
@@ -66,7 +66,22 @@ En partie, **Livre** rassemble les chapitres de cette tentative, les trois objet
 | Hautvent | 0, 11, 22, 33, 44 | Montagne, forêt, prairie | Sémaphore des nuages |
 | Encremer | 0, 12, 24, 36, 48 | Plage, forêt, hameau | Presse des marées |
 
-La plus grande région d’un seul tenant décide de la fin. En cas d’égalité, le premier groupe à égalité dans le tableau gagne. Sans paire, le dernier groupe gagne. Réunir les trois objets d’une même île permet d’y poser son monument hors tour et de lire son épilogue après une première fin. La collection reste acquise quand tu recommences. Les anciens souvenirs sont relus à partir des poses enregistrées.
+La plus grande région d’un seul tenant décide de la fin. En cas d’égalité, le premier groupe à égalité dans le tableau gagne. Sans paire, le dernier groupe gagne. Dans le Nord, rassemble les trois objets. Dans les Brumes d’Opale, ouvre le coffret. Tu pourras poser le monument hors tour et lire l’épilogue après une première fin. La récompense reste acquise quand tu recommences. Les anciens souvenirs sont relus à partir des poses enregistrées.
+
+### Coffrets des Brumes d’Opale
+
+Les mots dorés du récit indiquent quels terrains faire se toucher par un côté. Le premier agencement révèle un coffret sur l’île. Chaque agencement éveille un sceau, même si tu n’as pas encore lu son indice. Les trois sceaux peuvent être réunis dans n’importe quel ordre et sur plusieurs parties. Touche le coffret ou consulte **Livre → Coffret** pour retrouver les indices et les notes des habitants.
+
+Quand les trois sceaux brillent, touche **Ouvrir le coffret**. Fais glisser le doigt autour du mécanisme pour l’examiner. Touche les pièces directement ou utilise les commandes sous le coffret. Tu peux demander un indice, reprendre plus tard ou réinitialiser seulement l’énigme avec **Repartir**. Aucun chronomètre ni coût en tours.
+
+| Île | Coffret | Geste |
+| --- | --- | --- |
+| Portécume | Le cœur des marées | Tourner les anneaux pour conduire l’eau jusqu’au centre |
+| Selbrune | Le crabe des salines | Transvaser six gouttes jusqu’aux repères d’or |
+| Hautvent | L’oiseau des quatre vents | Orienter les flèches en tenant compte des roues entraînées |
+| Encremer | La baleine cartographe | Faire glisser les étoiles le long des rails jusqu’à la route gravée |
+
+Tu peux encore résoudre l’énigme et poser le monument au dernier tour. Si tu as déjà terminé l’île, tu peux ouvrir le coffret depuis le bilan ou le Livre. Le monument sera disponible dans ta prochaine partie. **Rejouer** laisse la progression intacte. Les objets des anciennes sauvegardes correspondent chacun à un sceau et une ancienne collection complète conserve son monument.
 
 ### Paysages des Brumes d’Opale
 
@@ -78,11 +93,11 @@ Les pêcheurs rentrent au port. Dans le brouillard, Maëlle entend son père l�
 
 Une tuile d’eau posée à la fois contre une montagne et un hameau ajoute trois points d’écho au score de la pose. Le bonus compte une fois, même si plusieurs hameaux bordent la même tuile. Ajouter le hameau ou la montagne après l’eau ne déclenche pas l’écho. Les cinq cloches du carillon oscillent davantage sous la pluie et dans la brume. La météo **Selon la saison** apporte des bancs de brume au petit matin et des éclaircies l’après-midi.
 
-<details><summary>Agencements des trois objets de Portécume</summary>
+<details><summary>Les trois sceaux de Portécume</summary>
 
-- La coquille d’oreille se trouve entre le sable et la montagne.
-- Le ruban de quart flotte entre l’eau et le hameau.
-- Deux marais voisins abritent la clochette du bord.
+- Plage et montagne.
+- Eau et hameau.
+- Deux marais.
 
 </details>
 
@@ -90,11 +105,11 @@ Une tuile d’eau posée à la fois contre une montagne et un hameau ajoute troi
 
 Le sel a disparu la veille du concours de soupe. Le seul témoin est un crabe. Avec Roz, suis la révolte des cuisines entre les maisons blanches à volets rouges. Pose un marais à la fois contre une plage et de l’eau douce pour gagner trois points de saline.
 
-<details><summary>Agencements des trois objets de Selbrune</summary>
+<details><summary>Les trois sceaux de Selbrune</summary>
 
-- La salière à pattes apparaît entre une plage et un marais.
-- Le couvercle en cavale se cache entre un verger et un hameau.
-- La louche à goûter se trouve entre un champ et de l’eau douce.
+- Plage et marais.
+- Verger et hameau.
+- Champ et eau.
 
 </details>
 
@@ -102,11 +117,11 @@ Le sel a disparu la veille du concours de soupe. Le seul témoin est un crabe. A
 
 Yuna suit le sillage d’un navire qui passe au-dessus des toits. Les maisons de granit ont des pignons hauts et des volets bleus. Pose une forêt contre une montagne et une prairie pour gagner trois points de brise-vent.
 
-<details><summary>Agencements des trois objets de Hautvent</summary>
+<details><summary>Les trois sceaux de Hautvent</summary>
 
-- La boussole couchée apparaît entre une forêt et une prairie ou un pâturage.
-- L’ancre de nuage se trouve entre une montagne et de l’eau douce.
-- La navette de la voilière attend sur une plage voisine d’un hameau.
+- Prairie ou pâturage et forêt.
+- Montagne et eau.
+- Plage et hameau.
 
 </details>
 
@@ -116,11 +131,11 @@ Chaque matin, la marée dépose douze exemplaires du plan du lendemain. Un jour,
 
 Pose de l’eau au contact d’une plage et d’une forêt pour gagner trois points d’encre. Tu peux tenter cet agencement dès la première pose. La nuit, les étoiles du cadran de la presse s’allument autour d’une lune de cuivre.
 
-<details><summary>Agencements des trois objets d’Encremer</summary>
+<details><summary>Les trois sceaux d’Encremer</summary>
 
-- L’encrier de seiche se trouve entre la forêt et l’eau.
-- La lettre de plomb attend dans un champ voisin d’un hameau.
-- Le miroir des marges apparaît sur une plage au pied d’une montagne.
+- Eau et forêt.
+- Champ et hameau.
+- Plage et montagne.
 
 </details>
 
@@ -249,7 +264,7 @@ Les scènes de l’île proposent aussi le choix de l’heure et de la météo.
 
 - Pour les sept îles, choisis le nombre de poses, la dernière tuile, le survol ou le bilan. Les raccourcis rejouent les poses en suivant les règles de la campagne.
 - **Dernière vague · Île libre** ouvre une partie à une pose de la fin sur chaque île. Essaie une pose au coucher du soleil, puis une autre de très près. Si le carnet propose une dernière construction, termine ton choix pour lancer le survol.
-- Sur Rocambre, Plumepré et les quatre îles des Brumes d’Opale, choisis une découverte, la pose du monument ou sa visite au bilan. Les scénarios de fin permettent de sélectionner chacun des trois dénouements.
+- Sur Rocambre et Plumepré, choisis une découverte. Dans les Brumes d’Opale, essaie un sceau ou lance **Coffret · Résoudre l’énigme**. Chaque île propose aussi la pose et la visite de son monument. Les scénarios de fin permettent de sélectionner chacun des trois dénouements.
 - Sur Brindelune, **Maison à poser** ouvre une partie avec les trois objets et neuf poses restantes. **Maison déjà posée** permet de comparer les cinq jardins. **Maison vagabonde · une nuit** lance le trajet du soir au matin. Tu peux aussi retrouver chaque objet et choisir une fin du conte.
 - Pendant un essai, ouvre **DEV · Scénarios** au bilan ou le menu de l’île. **Garder cet instant** mémorise un repère de partie. **Revenir au repère** restaure le plateau, le Livre, la saison, l’heure et la météo, même après un autre essai.
 - **Quitter et retrouver ma campagne** ou un rechargement efface les essais et le repère. La campagne et les records restent sur l’appareil.
@@ -262,7 +277,7 @@ La dernière terre émerge à l’endroit où tu regardes. Si tu as encore une f
 
 Ton île est enregistrée avant le survol. La caméra fait un tour complet en 23 secondes, du printemps à l’hiver. Les étapes dépendent des régions de ta partie. Après la nuit, les points et les étoiles apparaissent à l’aube. **Passer le survol** mène directement au bilan. Si les animations sont en pause ou si ton appareil demande de réduire les mouvements, le bilan s’ouvre directement.
 
-Le bilan se pose sur la mer autour de l’île. Fais glisser ou pince le paysage pour le regarder de plus près. Touche un portrait pour retrouver le vœu exaucé chez son habitant. Touche un objet trouvé pendant cette partie pour retrouver son lieu et relire son histoire. Les objets encore visibles sont recueillis au bilan. Pour les anciennes sauvegardes, **Objets de l’île** montre les objets correspondant au paysage conservé.
+Le bilan se pose sur la mer autour de l’île. Fais glisser ou pince le paysage pour le regarder de plus près. Touche un portrait pour retrouver le vœu exaucé chez son habitant. Dans les Brumes d’Opale, touche le bouton sous les sceaux pour accéder au coffret ou aux indices. Dans le Nord, touche un objet trouvé pendant cette partie pour retrouver son lieu et relire son histoire. Les objets encore visibles sont recueillis au bilan. Pour les anciennes sauvegardes, **Objets de l’île** montre les objets correspondant au paysage conservé.
 
 Sur l’île terminée, balaie rapidement le paysage vers la gauche pour avancer d’une saison ou vers la droite pour revenir en arrière. Une vague lumineuse traverse l’île dans le sens du doigt. Les arbres, le sol et les eaux changent à son passage. Les pétales du printemps laissent place aux étincelles d’été, aux feuilles d’automne puis aux flocons. Après un zoom, glisser déplace le paysage. Tu peux toujours balayer le nom de la saison ou toucher ses chevrons, y compris dans **Explorer** ou **Revoir mon île**. Le score, les vœux et la sauvegarde restent identiques. La saison choisie reste visible pendant ta visite et sur la carte postale.
 
@@ -362,7 +377,7 @@ La [branche archive/labo-v3.11](https://github.com/Madec01/cent-saisons-2/tree/a
 
 ### Vérifications
 
-Les douze objets des Brumes d’Opale, le carillon, la girouette, le sémaphore, la presse, la longère et le menhir sont dans [kit/Opale.blend](kit/Opale.blend). La commande `blender -b --factory-startup --python-exit-code 1 -P kit/opale.py` régénère le fichier et les géométries de `src/campaign/opale-models.js`.
+Les modèles des coffrets et de leurs médaillons, les objets des anciens livres, le carillon, la girouette, le sémaphore, la presse, la longère et le menhir sont dans [kit/Opale.blend](kit/Opale.blend). La commande `blender -b --factory-startup --python-exit-code 1 -P kit/opale.py` régénère le fichier et les géométries de `src/campaign/opale-models.js`.
 
 Les six objets, la tour et le moulin de Rocambre et Plumepré sont dans [kit/Nord.blend](kit/Nord.blend). Depuis la racine, `blender -b --factory-startup --python-exit-code 1 -P kit/nord.py` régénère les modèles et `src/campaign/nord-models.js`. Les ailes du moulin sont exportées séparément pour l’animation.
 
@@ -375,6 +390,7 @@ node tests/progression.mjs
 node tests/opal.mjs
 node tests/chart.mjs
 python3 tests/nord.py
+python3 tests/coffrets.py
 python3 tests/atlas.py
 node tests/brindelune.mjs
 python3 tests/brindelune.py

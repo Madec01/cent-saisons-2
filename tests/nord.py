@@ -50,7 +50,7 @@ with sync_playwright() as pw:
   p.select_option('#devIsland',id)
   p.select_option('#devScene',first)
   tap('#devRun')
-  assert p.evaluate('northStatus()')[2]==[first] and p.evaluate('northStatus()')[0]==model
+  assert p.evaluate('northStatus()')[2]==([first] if int(id)<4 else ['casket']) and p.evaluate('northStatus()')[0]==model
   tap('#storyButton')
   assert title in p.text_content('.taleCover')
   frame('livre'+id)
@@ -58,10 +58,19 @@ with sync_playwright() as pw:
   assert p.locator('.reading mark').count()==1
   tap('#contents')
   tap('.taleTabs button:nth-child(2)')
-  p.locator('.taleRow').first.tap()
-  p.wait_for_selector('#treasure')
-  frame('relique'+id)
-  tap('#shelve')
+  if int(id)<4:
+   p.locator('.taleRow').first.tap()
+   p.wait_for_selector('#treasure')
+   frame('relique'+id)
+   tap('#shelve')
+  else:
+   frame('sceaux'+id)
+   assert 'Coffret' in p.inner_text('.taleTabs')
+   tap('.openCoffer')
+   p.wait_for_selector('#lockPanel')
+   assert p.is_hidden('#lockKeys')
+   tap('#lockClose')
+   tap('#taleClose')
   assert p.evaluate('northStatus()')[1]==[first]
   tap('#help');tap('#devMenu')
   p.select_option('#devScene','monument')

@@ -10,6 +10,8 @@ import {roaming} from './campaign/roaming.js'
 import {companions} from './campaign/companions.js'
 import {enchantment} from './campaign/enchantment.js'
 import {blueHouse,gardens} from './campaign/house.js'
+import {inspectLock} from './campaign/lock-panel.js'
+import {locks} from './campaign/locks.js'
 import {treasure} from './campaign/treasure.js'
 import {monument} from './campaign/monuments.js'
 import {placeRelics,shape as opalShape} from './campaign/relic-view.js'
@@ -3485,6 +3487,7 @@ $('animals').onclick=()=>{
 let stamp=0,cameraDirty34=false
 function animate(now){
  requestAnimationFrame(animate)
+ if($('lockPanel').open){stamp=now;return}
  if(onMap){
   if(!document.hidden){chapterUI.atlas.tick(now);mix31()}
   stamp=now;return
@@ -4422,7 +4425,7 @@ function draw(arrival=false){
  
  flush();riverRoute(map);flush();shadowField.needsUpdate=true;light();buildLife();gather33()
  wishViews=campaign&&!onMap?celebrate({theatre,figure,part,block:block38,stone,tiles:tileList,night,breeze,motion,groundAt,rise:riseAt},campaign.wishes):[]
- relicViews=campaign&&!onMap?placeRelics(campaign.waitingItems,{theatre,cell,motion,riseAt,born:relicBirths,view:()=>({yaw,span})}):[]
+ relicViews=campaign&&!onMap?placeRelics(campaign.markers,{theatre,cell,motion,riseAt,born:relicBirths,view:()=>({yaw,span})}):[]
  lanterns()
  if(legend?.placed)bringHouse(legend,arrival===true)
  else wanderer=null
@@ -6474,7 +6477,22 @@ function storySound(id,delay=0){
  }
  playSound(name,storyLevels[id],delay)
 }
+function coffer(id,after){
+ chapterUI.tales.clear()
+ inspectLock(campaign,id,storySound,({solved,closed})=>{
+  if(solved&&campaign.id===id&&!onMap){
+   for(const node of relicViews)node.parent.visible=false
+   relicViews=[];ui();paint()
+  }
+  if(closed)after?.()
+ })
+}
 function collectRelic(id){
+ if(id==='casket'){
+  if(campaign.puzzleReady)coffer(campaign.id)
+  else chapterUI.tales.machine(campaign.id)
+  return
+ }
  const o=relicViews.find(node=>node.userData.item.id===id)
  if(!o||!campaign.collect(id))return
  chapterUI.tales.clear()
@@ -6494,7 +6512,7 @@ function storyProgress(found,first=false){
  const game=campaign.game
  announceTimer=setTimeout(()=>{
   if(onMap||game!==campaign.game||document.hidden)return
-  const active=found.filter(o=>campaign.waitingItems.some(item=>item.id===o.id))
+  const active=locks[campaign.id]?found:found.filter(o=>campaign.waitingItems.some(item=>item.id===o.id))
   if(!ghost)chapterUI.tales.announce(active,first)
   if(active.length&&!document.querySelector('dialog[open]'))storySound(active[0].id)
  },first?390:paused?120:760)
@@ -6517,10 +6535,13 @@ function syncCampaign(placed){
   if(piece){grid.remove(piece);queued.piece=piece}
  }
  bookUI.refresh()
- const items=campaign.waitingItems
+ const items=locks[campaign.id]?campaign.book.items.map(id=>({id})):campaign.waitingItems
  const found=placed?items.filter(o=>!priorRelics.includes(o.id)):[]
  priorRelics=items.map(o=>o.id)
- for(const o of found)if(!paused)relicBirths.set(o.id,clock+.48)
+ for(const o of found)if(!paused){
+  if(!locks[campaign.id])relicBirths.set(o.id,clock+.48)
+  else if(found.length===items.length)relicBirths.set('casket',clock+.48)
+ }
  showEnd=placed&&g.ended
  if(showEnd&&campaign.pending)document.querySelector('footer').style.minHeight=document.querySelector('footer').offsetHeight+'px'
  if(showEnd&&!campaign.pending)beginDeparture(true)
@@ -7051,7 +7072,7 @@ if(campaignRoot){
   renderer:ren,atlasKit:{lib,detail39,cloudCode,seaCode:seaCode35(),noise,
    ink:()=>{if(bank.plume)playSound('plume',.49)}},
   onSail:()=>playSound('shoal',.18),
-  sound:storySound,collect:collectRelic,
+  sound:storySound,collect:collectRelic,coffer,
   frame:frameReview,viewSeason,visitHouse,
   visit(w,object=false){
    finishPose();finishSeason()
@@ -7114,7 +7135,8 @@ if(campaignRoot){
    }
    updateWeather(0,rises415[season],true)
    light();moveLife(0);paint()
-   if(view.scene==='nightWalk'){trackHouse();watchNight()}
+   if(view.scene==='casket'){coffer(campaign.id)}
+   else if(view.scene==='nightWalk'){trackHouse();watchNight()}
    else if(view.scene==='flight')launchTour()
    else if(trial.memory&&view.scene!=='turn'){
     openResult()
@@ -7141,7 +7163,7 @@ if(campaignRoot){
  $('housePlay').addEventListener('click',e=>{
   if(visitingHouse&&e.target===$('housePlay'))knockHouse(e.clientX,e.clientY,cv.getBoundingClientRect())
  })
- $('playHouse').onclick=()=>{if(campaign.canBuildHouse)chooseHouse(true)}
+ $('playHouse').onclick=()=>{if(campaign.puzzleReady)coffer(campaign.id);else if(campaign.canBuildHouse)chooseHouse(true)}
  $('place').onclick=submitCampaign
  $('cycle').checked=autoSun=read('cycle42',true)
  $('dayLength').value=dayLength

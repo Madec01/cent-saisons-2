@@ -42,8 +42,10 @@ for(const id of [5,6,7]){
  assert.deepEqual(bonus(),[{pts:3,label}])
  for(const obj of v.objects){
   const c=prepare({id,scene:obj.id})
-  assert.deepEqual(c.waitingItems.map(o=>o.id),[obj.id])
-  assert(c.collect(obj.id))
+  assert.deepEqual(c.waitingItems,[])
+  assert(c.book.items.includes(obj.id))
+  assert.equal(c.markers[0].id,'casket')
+  assert.equal(c.markers[0].stage,c.book.items.length)
   assert(!c.collect(obj.id))
   assert(shape(obj.id).attributes.position.array.every(Number.isFinite))
  }
@@ -66,7 +68,7 @@ for(const id of [5,6,7]){
   anim.root.traverse(m=>assert(m.matrixWorld.elements.every(Number.isFinite)))
  }
  anim.dispose()
- console.log(chapter[id-1].name,'· trois fins, trois vœux, trois objets et monument OK')
+ console.log(chapter[id-1].name,'· trois fins, trois vœux, trois sceaux et monument OK')
 }
 const region=homeSea(7),full=prepare({id:7,scene:'ports'})
 assert.deepEqual(regionProgress(full.data,chapter,7,region),{found:4,restored:4,total:4,newRoute:false})

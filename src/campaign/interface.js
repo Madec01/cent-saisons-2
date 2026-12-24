@@ -1,3 +1,4 @@
+import {locks} from './locks.js'
 import {isOpal,homeSea,regions} from './regions.js'
 import {nauticalAtlas} from './nautical-atlas.js'
 import {gardens} from './house.js'
@@ -23,8 +24,8 @@ const opalIcons={
  1:'<path fill="none" stroke="#674333" stroke-width="4" d="M10 33 14 20 27 10M13 21 29 18"/><path fill="#225442" d="M3 14Q9 0 23 5Q37 0 45 11L24 15Q43 10 43 20L19 22 22 14Z"/><path fill="#50874e" d="M4 13Q7 1 19 5Q29-4 39 7L26 10Z"/>',
  2:'<path fill="#fff1d2" d="M6 17 17 5 40 14V31H6"/><path fill="#485669" d="M1 18 15 3H36L45 18H22L15 10 8 18Z"/><path fill="#387a89" d="M12 20h6v11h-6zM26 20h9v7h-9z"/>'
 }
-export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,index,names,seasons,visit,sound,collect,frame,viewSeason,visitHouse}){
- const wishes=wishPanel(c,visit),tales=storyBook(c,{sound,collect,icons,names})
+export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,index,names,seasons,visit,sound,collect,coffer,frame,viewSeason,visitHouse}){
+ const wishes=wishPanel(c,visit),tales=storyBook(c,{sound,collect,coffer,icons,names})
  const art=(i)=>'<svg viewBox="0 0 46 34" aria-hidden="true">'+((isOpal(c.id)&&opalIcons[i])||icons[i])+'</svg>'
  const atlas=nauticalAtlas(renderer,c,chapter,(...args)=>present(...args),open,onSail,atlasKit)
  const present=(id,restart=false)=>{
@@ -236,6 +237,16 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
  function treasures(){
   const box=$('objectSummary')
   box.hidden=false
+  if(locks[c.id]){
+   const b=document.createElement('button')
+   box.innerHTML='<span>Sceaux · '+c.book.items.length+' / 3</span>'
+   b.className='endCoffer'
+   b.textContent=c.book.lock.open?'✦ Rejouer':c.book.items.length===3?'Ouvrir le coffret':'Voir les indices'
+   b.onclick=()=>c.book.items.length===3?coffer(c.id,endCoffer):tales.machine(c.id)
+   function endCoffer(){treasures();tales.end()}
+   box.append(b)
+   return
+  }
   const items=c.tale.items
   const found=c.run.found
   const discoveries=found?items.filter(o=>found.includes(o.id)):items
@@ -293,9 +304,12 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
   if(g.board.free){
    $('label').textContent=done?(g.board.placed+Number(!!c.legend))+' cases':g.placements+' / '+(g.placements+g.queue.remaining)+' poses'
   }
-  const offer=c.canBuildHouse&&!choosing&&!ghost
+  const offer=(c.canBuildHouse||c.puzzleReady)&&!choosing&&!ghost
   $('playHouse').hidden=!offer
-  if(offer)$('playHouse').firstChild.textContent='✦ '+c.volume.action+' '
+  if(offer){
+   $('playHouse').firstChild.textContent='✦ '+(c.puzzleReady?'Ouvrir le coffret':c.volume.action)+' '
+   $('playHouse').lastElementChild.textContent=c.puzzleReady?'3 sceaux':'Hors tour'
+  }
   $('advice').classList.toggle('freeCoast',wet)
   $('advice').hidden=done||!shown||choosing||offer
   $('tip').textContent=ghost?'Touche à nouveau la même case pour poser.':t?t[2]:id===1&&g.placements===7&&c.run.guide?'À toi de jouer. Chaque point blanc ouvre de nouvelles rives.':g.inSeason===0&&id>1&&!g.placements?story.def.intention:advice[s.index]

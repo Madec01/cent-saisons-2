@@ -74,8 +74,8 @@ export function notebook(c,{focus,build,settle}){
    }
    $('recipes').append(row)
   }
-  $('bookHouse').textContent='✦ '+c.volume.action+' avant de terminer'
-  $('bookHouse').hidden=!(c.pending&&c.canBuildHouse)
+  $('bookHouse').textContent='✦ '+(c.puzzleReady?'Ouvrir le coffret':c.volume.action)+' avant de terminer'
+  $('bookHouse').hidden=!(c.pending&&(c.canBuildHouse||c.puzzleReady))
   $('settle').hidden=!c.pending
   if(!book.open)book.showModal()
   else $('closeBook').focus({preventScroll:true})
