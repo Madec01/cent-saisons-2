@@ -728,13 +728,17 @@ body.trackingHouse #rover{top:9px}
 .islandPlate{position:absolute;translate:var(--shift) 0;top:100%;display:flex;justify-content:center;align-items:center;gap:6px;white-space:nowrap;color:#fff9e6;text-shadow:0 1px 3px #0f2f36,0 1px 7px #031823,0 0 16px #16394e}
 .islandPlate b{font:normal clamp(17px,4.7vw,23px) Georgia,serif}
 .islandPlate i{font:22px Georgia;color:#ffe4ae}
-.islandPlate span,.unknown .islandPlate b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.locked .islandPlate b{font-size:clamp(14px,3.8vw,18px)}
-.locked .islandPlate{opacity:.9}
-.locked .islandPlate i,.unknown .islandPlate i{display:flex;align-items:center;filter:drop-shadow(0 1px 3px #244)}
-.unknown .islandPlate{top:46%}
-.unknown .islandPlate i:before{content:'?';font:italic 30px Georgia;margin-right:5px}
-.unknown .islandPlate i svg{display:none}
+.islandPlate span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* Une ride sous le vol des oiseaux, sans bord de côte. */
+.uncharted .islandPlate{top:58%}
+.uncharted .islandPlate b{font:italic clamp(17px,4.6vw,22px) Georgia,serif;color:#fff4d8}
+.uncharted .island:before,.uncharted .island:after{content:"";position:absolute;top:38%;width:73%;height:13%;border-bottom:1px solid #d5f4e3ad;border-radius:50%}
+.uncharted .island:after{width:42%;top:32%}
+@media(prefers-reduced-motion:no-preference){
+ .uncharted .island:before,.uncharted .island:after{animation:seaSign 3.8s ease-out infinite}
+ .uncharted .island:after{animation-delay:-1.9s}
+ @keyframes seaSign{0%{opacity:0;transform:scale(.6)}35%{opacity:1}100%{opacity:0;transform:translateY(7px) scale(1.48)}}
+}
 .islandStars,.escale .memory{position:absolute;white-space:nowrap;text-shadow:0 1px 5px #0a393e,0 1px 3px #0a393e;color:#ffe5a2;letter-spacing:1px}
 .islandStars{top:-1%;font-size:14px}
 .escale .memory{top:calc(var(--diameter) * .50 + 22px);left:0;translate:-50%;background:none;color:#fff8e6;font:600 12px system-ui;min-height:32px;text-decoration:underline;text-underline-offset:3px;letter-spacing:0;border:0;pointer-events:auto;padding:3px 6px}
@@ -756,7 +760,7 @@ body.trackingHouse #rover{top:9px}
  #voyage[data-view=world] #chartPaper{animation:unfold .92s ease-out}
  @keyframes unfold{from{clip-path:inset(0 0 90% 0);filter:brightness(.7)}to{clip-path:inset(0);filter:none}}
 }
-#north{position:absolute;inset:12% 33% 55% 30%;width:37%;background:none;border:none}
+#north{position:absolute;inset:11% 27% 55% 26%;width:47%;background:none;border:none}
 #fragments{border:1px solid #6f553c66;box-shadow:0 2px 6px #58412733;border-radius:3px;background:#f1ddba99;color:#4f3525;font:italic 17px Georgia;white-space:nowrap;padding:11px 22px}
 #logbook{background:#f8ecd6;color:#4f3525;max-height:80dvh}
 #leaves p{font:17px/1.45 Georgia}
@@ -792,7 +796,7 @@ body:has(#updateStatus:not(:empty)) #mapMenu:after{content:"";position:absolute;
  #mapLegend{justify-content:flex-end}
  #mapHeading{font-size:clamp(20px,4.5vh,36px)}
  .islandPlate b{font-size:clamp(16px,2.9vh,22px)}
- .locked .islandPlate b,.unknown .islandPlate b{font-size:clamp(14px,2.5vh,19px)}
+ .uncharted .islandPlate b{font-size:17px}
 }
 @media(max-height:540px){
  #mapMenu,#mapScale,#skipPassage{top:12px}
@@ -805,7 +809,7 @@ body:has(#updateStatus:not(:empty)) #mapMenu:after{content:"";position:absolute;
 }
 @media(prefers-reduced-motion:reduce){#mapHud{transition:none}}
 
-#archipelago .islandPlate svg{width:14px;height:15px}
+#sailing strong:empty{display:none}
 #mapFoot{pointer-events:none}
 #mapFoot button{pointer-events:auto}
 #voyage[data-view=world] #mapBook{display:none}

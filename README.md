@@ -1,12 +1,12 @@
-# Cent Saisons 2 · V4.12.0
+# Cent Saisons 2 · V4.12.1
 
-Sur l’écran d’accueil, choisis **Campagne** pour déplier la carte du monde. Des côtes effacées suggèrent les régions futures. Seul **l’Archipel du Nord** est accessible. Écarte deux doigts pour agrandir le papier, déplace-le avec un doigt et touche le Nord pour entrer dans la région. Les boutons **−** et **+** et la molette permettent aussi de zoomer. La boussole remonte de la région à la carte, puis à l’accueil.
+Sur l’écran d’accueil, choisis **Campagne** pour déplier la carte du monde. Le papier porte les noms des régions. L’encre du Milieu et du Large a presque disparu. Seul **l’Archipel du Nord** est accessible. Écarte deux doigts pour agrandir le papier, déplace-le avec un doigt et touche le Nord pour entrer dans la région. Les boutons **−** et **+** et la molette permettent aussi de zoomer. La boussole remonte de la région à la carte, puis à l’accueil.
 
-Sur la mer, touche une île, puis **Récit et objectifs** pour voir les seuils des étoiles ou **Lever l’ancre** pour partir. Le voilier rejoint le ponton depuis la dernière escale. Le thème *Le grand large* accompagne les douze secondes du voyage. **Passer** permet d’arriver directement. Le **Journal de bord** donne accès aux sauvegardes, au mode développeur et à la mise à jour.
+En mer, cherche les oiseaux et les rides sur l’eau. Touche **Terres inconnues** pour consulter les objectifs ou **Lever l’ancre** pour partir. Le voilier rejoint l’île depuis la dernière escale. Son nom apparaît quand la côte sort de la brume. Le thème *Le grand large* accompagne les douze secondes du voyage. **Passer** permet d’arriver directement. Le **Journal de bord** donne accès aux sauvegardes, au mode développeur et à la mise à jour.
 
-À la fin du survol, un trait de plume sur le bouton **Carte** signale un nouveau relevé. En revenant sur le papier, tu verras les tracés encore inédits. La prochaine escale apparaît au crayon. Après une visite, son nom s’inscrit à l’encre. Après une restauration, la plume suit tes côtes et ajoute les signes de terrain. Le dernier souvenir reste sur la carte si tu recommences une île.
+Pendant la restauration, la vue régionale montre les terres déjà posées. À la fin du survol, un trait de plume sur le bouton **Carte** signale un nouveau relevé. Au retour sur le papier, la plume suit tes côtes et ajoute les signes de terrain. Le dernier souvenir reste sur la carte si tu recommences une île. Les noms des îles se lisent dans la vue régionale.
 
-Touche **Feuillets** pour lire le journal du navigateur. Un feuillet est présent dès le départ et chaque île terminée en révèle un autre. **Revoir le tracé** rejoue le dessin de la dernière escale visitée. Si les animations sont réduites sur l’appareil, la traversée et le dessin sont instantanés.
+Touche **Feuillets** pour lire le journal du navigateur. Un feuillet est présent dès le départ et chaque île terminée en révèle un autre. **Revoir le tracé** rejoue le dessin d’une île restaurée. Si les animations sont réduites sur l’appareil, la traversée et le dessin sont instantanés.
 
 ## Restaurer une île
 

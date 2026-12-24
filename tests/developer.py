@@ -101,10 +101,6 @@ with sync_playwright() as pw:
  tap('#devEnd')
  tap('#devExit')
  tap('#campaignStart');tap('#north')
- import json
- updated=json.loads(p.evaluate("localStorage.getItem('cent-saisons-2.campaign.v1')"))
- assert updated==dict(json.loads(saved),ink={'1':0})
- saved=p.evaluate("localStorage.getItem('cent-saisons-2.campaign.v1')")
  p.wait_for_selector('[data-island="1"]')
  check()
  assert not p.is_enabled('[data-island="2"]')

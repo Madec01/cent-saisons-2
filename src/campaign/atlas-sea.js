@@ -1,5 +1,5 @@
 import * as T from '../../vendor/three.module.min.js'
-import {archipelago} from './archipelago.js'
+import {archipelago,visibleShores} from './archipelago.js'
 import {anchor,route} from './passage.js'
 import {marineModels} from './marine-models.js'
 
@@ -117,11 +117,7 @@ export function layout(w,h){
   const size=2*r*h/(height*(1-z*cos(pitch)/distance))
   return {x,z,r,angle,size,left:u*w,top:v*h}
  })
- const reefs=(wide?[[-.005,.74,2.6],[.98,.65,2.2],[.45,.053,1.08],[.1,.07,.61]]:
-  [[-.052,.798,2.77],[1.016,.388,1.48],[-.04,.105,1.65],[.986,.75,.98],[.36,.1,.51]]).map(([u,v,r])=>{
-   const {x,z}=location(u,v);return {x,z,r,angle:0}
-  })
- return {points,reefs,distance,aspect,wide,launch:location(wide?.175:.262,wide?.81:.83)}
+ return {points,reefs:[],distance,aspect,wide,launch:location(wide?.175:.262,wide?.81:.83)}
 }
 function ocean(kit,land){
  const u={detail39:kit.detail39,depthMap:{value:land.depth},contactMap:{value:land.contact},lightField:{value:land.contact},
@@ -206,17 +202,22 @@ export function seaView(renderer,kit,c){
  scene.add(sky)
  scene.background=new T.Color(0xbecbce);scene.fog=new T.Fog(0xbecbce,18,57)
  scene.add(plane,ship,sun,new T.HemisphereLight(0xfffaff,0xbac6ce,1.73))
+ // Les bancs de brume dérivent sans suivre les sites de la campagne.
  const fog=[0,1,2].map(i=>mist(scene,kit.detail39,i))
  const birds=[gull(),gull(),gull()],dolphin=hull('Dauphin')
  scene.add(...birds,dolphin)
  let last,signature,passage,path,bearing,azimuth
  function draw(area,time,id,progress,title=false){
   const {aspect,distance,points}=area
-  const key=[area.aspect,c.limit,...Object.keys(c.data.memories)].join('/')
-  if(signature!==key){
-   signature=key;land.update(area,c.data,c.limit);renderer.shadowMap.needsUpdate=true
-  }
   const travelling=!!id,port=c.data.port||0
+  const first=travelling&&!c.data.runs[id]&&!c.data.memories[id]
+  // La terre et les deux textures côtières apparaissent ensemble, une
+  // fois le regard au ras de la mer et la destination noyée dans la brume.
+  const stages=title?['title','sea','sea']:visibleShores(c.data,progress>=.334?id:0)
+  const key=[area.aspect,...stages].join('/')
+  if(signature!==key){
+   signature=key;land.update(area,c.data,stages);renderer.shadowMap.needsUpdate=true
+  }
   if(travelling&&(last!==area||passage!==id)){
    path=route(area,port,id)
    const shore=points[id-1],from=path.getPointAt(.595)
@@ -284,11 +285,31 @@ export function seaView(renderer,kit,c){
   camera.lookAt(centre);camera.updateProjectionMatrix();camera.updateMatrixWorld()
   u.fogStart.value=scene.fog.near=title?9:mix(distance+8,2.4+5.6*landfall,close)
   u.fogEnd.value=scene.fog.far=title?32:mix(distance+44,14+15*landfall,close)
-  for(const [i,cloud] of fog.entries())cloud(camera,points[i],time,(i<c.limit?0:i===c.limit?.55:1)*(title?0:1-close))
+  if(first){
+   const veil=smooth((progress-.23)/.092)*(1-smooth((progress-.34)/.19))
+   const horizon=camera.position.distanceTo(destination)
+   u.fogStart.value=scene.fog.near=mix(scene.fog.near,range+.16,veil)
+   u.fogEnd.value=scene.fog.far=mix(scene.fog.far,range+2.6,veil)
+   // Le nom arrive avec le premier relief, même pour les longues traversées.
+   if(progress>.34&&progress<.73){
+    const reach=smooth((progress-.34)/.138)
+    u.fogEnd.value=scene.fog.far=max(scene.fog.far,mix(range+2.6,horizon+2,reach))
+   }
+  }
+  for(const [i,cloud] of fog.entries()){
+   const t=time*.039+i*2.35
+   cloud(camera,{x:cos(t)*area.aspect*distance*.21,z:sin(t)*distance*.17,r:3.4},time,title?0:.18*(1-close))
+  }
+  const clue=points[c.limit-1],unseen=stages[c.limit-1]==='sea'&&!title
   for(const [i,bird] of birds.entries()){
    const t=time*.36+i*.51
-   bird.position.set(1.8*cos(t)+.61*i,1.48+.38*sin(3*t),3.1*sin(t)-1.4)
-   bird.scale.setScalar(.41-.036*i)
+   if(unseen){
+    bird.position.set(clue.x+1.24*cos(t)+.47*(i-1),1.63+.4*sin(3*t),clue.z+.85*sin(t)-.44*i)
+    bird.scale.setScalar((.89-.08*i)*(1-close))
+   }else{
+    bird.position.set(1.8*cos(t)+.61*i,1.48+.38*sin(3*t),3.1*sin(t)-1.4)
+    bird.scale.setScalar(.41-.036*i)
+   }
    bird.rotation.y=.72*sin(t);bird.rotation.z=.16*cos(t)
    bird.children[0].rotation.z=.15+.22*sin(t*7.)
    bird.children[1].rotation.z=-bird.children[0].rotation.z
@@ -304,5 +325,5 @@ export function seaView(renderer,kit,c){
   }
   renderer.render(scene,camera)
  }
- return {draw}
+ return {draw,invalidate(){signature=undefined}}
 }
