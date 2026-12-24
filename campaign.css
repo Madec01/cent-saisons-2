@@ -747,7 +747,6 @@ body.trackingHouse #rover{top:9px}
 
 #chartPaper{position:absolute;inset:0;margin:auto;width:min(100%,64dvh);height:min(95%,167vw);background:url('./assets/atlas/registre.webp') center/100% 100%;box-shadow:0 0 38px #25140999}
 #survey{mix-blend-mode:multiply}
-.departureView{position:absolute;inset:0;pointer-events:none}
 .coastTransfer{position:absolute;left:0;top:0;pointer-events:none;transform-origin:center;z-index:1}
 #mapHint{pointer-events:none}
 #voyage[data-view=world] #mapHint{font-size:12px;color:#fff4d8;text-shadow:0 1px 5px #271908,0 1px 2px #271908}
@@ -811,7 +810,8 @@ body:has(#updateStatus:not(:empty)) #mapMenu:after{content:"";position:absolute;
  #voyage #mapBook{margin-bottom:4px;padding:6px}
  #mapProgress{display:none}
  #mapHeading{margin-top:2px}
- #sailing>div{bottom:15px}
+ #sailing>div{left:20px;bottom:15px;text-align:left;transform:none}
+ #sailing strong{font-size:23px}
 }
 @media(prefers-reduced-motion:reduce){#mapHud{transition:none}}
 

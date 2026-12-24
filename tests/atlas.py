@@ -92,6 +92,7 @@ with sync_playwright() as p:
  assert 'Brindelune' not in t.inner_text('#opening') and t.is_hidden('#intro')
  t.tap('#begin')
  t.wait_for_selector('#sailing')
+ assert t.locator('.departureView').count()==0
  assert t.text_content('#courseName')==''
  t.wait_for_function("document.getElementById('courseName').textContent==='Brindelune'")
  assert t.is_visible('#sailing')

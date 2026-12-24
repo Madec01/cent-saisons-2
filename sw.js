@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='0952d3b97e8b49eb'
+const version='031dfbdacd862a31'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/registre.webp": "8380886a7419db9168d01947bf8c4d82f24c0d685fe53cde11ec9504c067deee",
@@ -74,12 +74,12 @@ const revisions={
  "assets/icons/icon-192.png": "3c5b6b18aa76dff3ffe2e6cbf431aa6098e723a9bff45d46ddad7f7e583b8710",
  "assets/icons/icon-512.png": "904702c60123bd90fcb8013fdd3adf08a08699d61647d63b45474fd92dac8fcf",
  "assets/models/models.json": "70110757a08702c5a47a0adc28b0151c64247a096b2a5ce0b8a5d5dbb7df25f1",
- "campaign.css": "269a6a4fef3887924247cf785b581879b3d077520f4c6130d4be5e506db27b0d",
- "index.html": "1eacbcef8a4e3bf81ba4a302cedbad8fe3ec93eaedd16bc22cec476c9333e5dc",
+ "campaign.css": "fe82248f5f3cd761b98aab5b4879446a820940a715441e449514d1c8f8d296f6",
+ "index.html": "8a5d8cdd878abdab0514c1d1bfec7489247da90cf57fc25464e930691d1bbf8b",
  "manifest.webmanifest": "b20cb00995c7b379deeb0f3b2f566526253c630f6117e70dfbddc8dc632bb824",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
- "src/campaign/archipelago.js": "0404d0a696a5659bc12f276a7d415ef8825cf11d824ad22160d8ec649f0b30a6",
- "src/campaign/atlas-sea.js": "44815db599090bec6790c510effa79c2192d90822b131c5fe29e6d9c6b192a78",
+ "src/campaign/archipelago.js": "f629d04a351a906c01cc0544a2e2c658568b51c0ab3574648f35822c2ce2f403",
+ "src/campaign/atlas-sea.js": "747070255de2729826262bf4bbdc5ac4811d47ca4e73c51eeabc5019f416a4c9",
  "src/campaign/book.js": "6b209cb0a2ee874ca9875507f42faa44dffc758815c2f617d781ab0b4f9dc83d",
  "src/campaign/brindelune.js": "64221b078828c8d2a61bad816690589f10d880a72514fe95c3afc59a2abb94a7",
  "src/campaign/chapter.js": "ffc739b959f08b6aaddcc53d060f887d041207f423d4693cdeeee1db3d6b62c2",
@@ -100,11 +100,11 @@ const revisions={
  "src/campaign/marine.js": "6ed55e4a7c003517ea52a6a2b24b23f3d8130bfaffff78d7d12aed62533b81f7",
  "src/campaign/monuments.js": "2f7d72c42a6c991323636888496ae50e66877b71c12e81b2d3811dc711e5dab6",
  "src/campaign/music.js": "f6eeace44cfba13918d1fa675a34062d221a291291af7051bbb8e2e4e1625658",
- "src/campaign/nautical-atlas.js": "88db762b7cc8f28bcb5d5bcc89ebc7394470612353a52c2d249db7e323e5effc",
+ "src/campaign/nautical-atlas.js": "6165ae511a7549f880831d3d2f7800e0c5879e02345418f4b8d7a4960d7b1f1f",
  "src/campaign/nord-models.js": "24c624a22a626c3b4cdec4f815cf18aade9826de6fcf4d6e06d6321c4756e70a",
  "src/campaign/notebook.js": "9c8fbcfae6a3849c9f236c20bb5a8e3dd8fcba38eec1350c9d37553aba01a244",
  "src/campaign/paper-zoom.js": "d8f7b183fc3e9d9755bd369c72b2b5f7905cca0f3a7099b9ed05f752eb509424",
- "src/campaign/passage.js": "12bfdd86b50f278484203c632b5802aaabc4360702bd2cb364dc23a1de906edc",
+ "src/campaign/passage.js": "22ecc7354fbf28eb98b03acdb4b6025ca25609ab5aeacc0c96fa08a7efc14258",
  "src/campaign/portraits.js": "963c41b9a5d8d6b764695339bb61e2d2afe6d1962eb18b5493d81b673d89433a",
  "src/campaign/prologue.js": "6614251addb1377482efc65e0e9d8fe456c149b11a02f2167e9b42ef3dd30a6a",
  "src/campaign/relic-view.js": "319a18cc8bc20054826552ac0468f2586795d54a4cd9789082e6e72941cbfa9c",

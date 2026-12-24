@@ -169,28 +169,19 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   if(trip||id>c.limit||root.hidden)return
   if(reduce.matches||c.developer){enter(id,options);return}
   zoom?.cancel();zoom=null;chart.hidden=true
-  // Passer du mouillage à la pleine mer avec un fondu sur la région.
-  const source=renderer.domElement,departure=document.createElement('canvas')
-  departure.width=source.width;departure.height=source.height
-  departure.getContext('2d').drawImage(source,0,0)
-  departure.className='departureView';departure.setAttribute('aria-hidden','true')
-  root.prepend(departure)
   const first=!c.data.runs[id]&&!c.data.memories[id]
-  trip={id,options,elapsed:0,cue:{elapsed:0},first,departure}
+  trip={id,options,elapsed:0,cue:{elapsed:0},first}
   $('courseLabel').textContent=first?'Vers le large':'Cap sur'
   $('courseName').textContent=first?'':chapter[id-1].name
   view('sailing')
   draw()
-  const fade=departure.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.1)'}],
-   {duration:890,easing:'ease-in-out',fill:'both'})
-  fade.onfinish=()=>departure.remove()
   $('skipPassage').focus({preventScroll:true})
   last=performance.now()
   sound()
  }
  function finish(){
   if(!trip||trip.arriving)return
-  trip.arriving=true;trip.departure.remove()
+  trip.arriving=true
   const {id,options}=trip
   // Fondu depuis la dernière image réelle de la traversée. Le moteur a
   // déjà peint la grille avant que le premier pixel de l’île apparaisse.
@@ -215,7 +206,7 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   if(!trip&&document.querySelector('dialog[open]'))return
   last=now;clock+=Math.min(.1,dt/1000)
   if(trip){
-   trip.elapsed+=Math.min(dt,500)
+   trip.elapsed+=Math.min(dt,trip.elapsed<3500?80:500)
    trip.cue.elapsed=trip.elapsed/1000
    if(trip.first&&trip.elapsed>=duration*.455){
     trip.first=false
@@ -228,7 +219,7 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   draw()
  }
  function hide(){
-  trip?.departure.remove();paper.close();zoom?.cancel();zoom=null;chart.hidden=true;trip=null
+  paper.close();zoom?.cancel();zoom=null;chart.hidden=true;trip=null
   view('region')
  }
  function back(){

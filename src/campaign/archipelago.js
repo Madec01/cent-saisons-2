@@ -344,8 +344,8 @@ export function archipelago(scene,kit){
    if(stages[i]!=='sea')island(p,i+1,stages[i],data.memories[i+1]||data.runs[i+1])
   })
  }
- function move(time,dip){
-  region.position.y=-dip
+ function move(time,dip,shift){
+  region.position.set(shift.x,-dip,shift.z)
   for(const wheel of mills)wheel.rotation.z=-time*.43
   for(const {walker,legs,axis,start,angle,id} of walkers){
    const t=time*.55+id,d=start+.44+.37*sin(t)
@@ -379,5 +379,5 @@ export function archipelago(scene,kit){
   }
   return line
  }
- return {update,move,waterline,depth:depth.texture,contact:shade.texture}
+ return {update,move,waterline,show(visible){region.visible=visible},depth:depth.texture,contact:shade.texture}
 }

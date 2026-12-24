@@ -4,6 +4,12 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis prévenir Martin quand le jeu installé sur son téléphone peut être mis à jour. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.13.1 · Dans le sillage du voilier
+
+- Au départ, la caméra reprend exactement sa position dans la région. Le voilier reste visible pendant toute la descente. Au port, il se dégage d’abord du ponton. La caméra rejoint la poupe, le sillage se forme et l’horizon entre dans le cadre. Le départ n’utilise plus de capture figée ni de fondu.
+- La destination est préparée avant la descente. Le relief du large prend le relais quand la caméra est tournée vers la coque et l’eau. La mer, le voilier et la caméra continuent sur la même trajectoire. Les douze secondes du voyage, la traversée rectiligne, la musique, le bouton **Passer** et le raccord d’arrivée sont conservés.
+- En paysage sur téléphone, le nom de l’escale passe à gauche pour dégager le bateau. Contrôle du cadrage et de la continuité sur huit formats, depuis le large et les trois mouillages vers chacune des trois îles. Cache hors connexion `031dfbdacd862a31`.
+
 ## V4.13.0 · Les trois livres du Nord
 
 - Le papier entier grandit pendant 2,4 secondes. Chaque côte est dessinée directement dans la fenêtre de la région. La même transformation emporte les îles, les sondages et la route jusqu’au raccord avec le relief. Brindelune est remontée vers le tiers nord du papier. Le nom de la région garde son ovale à la plume. En mer, un trait en pointillés et l’italique distinguent une escale nouvelle. Le liseré doré est retiré.
