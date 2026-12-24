@@ -26,7 +26,7 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   for(const [i,row] of [...$('archipelago').children].entries()){
    const p=region.points[i]
    row.style.left=p.left+'px'
-   row.style.setProperty('--shift',Math.max(85-p.left,Math.min(w-p.left-85,0))+'px')
+   row.style.setProperty('--shift',Math.max(100-p.left,Math.min(w-p.left-100,0))+'px')
    row.style.top=p.top+'px'
    row.style.setProperty('--diameter',Math.max(46,p.size)+'px')
   }
@@ -43,13 +43,12 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   $('titleScreen').hidden=!title
   hud.inert=sailing||title
   hud.hidden=title
-  $('north').setAttribute('aria-label','Explorer l’Archipel du Nord')
   $('sailing').hidden=!sailing
   $('archipelago').inert=world
   $('mapHeading').textContent=world?'Carte retrouvée':'Archipel du Nord'
   $('mapScale').querySelector('span').textContent=world?'Accueil':'Monde'
   $('mapScale').setAttribute('aria-label',world?'Menu principal':'Carte du monde')
-  $('mapHint').textContent=world?'Pince pour zoomer · Touche le Nord':'Choisis ton escale'
+  $('mapHint').textContent=world?'Pince pour zoomer · Touche le nom entouré':'Choisis ton escale'
  }
  function home(title){
   zoom?.cancel();zoom=null;paper.close()
@@ -91,7 +90,9 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
    row.classList.add(done?'complete':known?'underway':'uncharted')
    const state=n?'Reprendre · '+n+' pose'+(n>1?'s':''):done?'Rejouer · '+best[id]+' pts':'Commencer · '+c.setup(id).poses+' poses'
    const rank=done?'★'.repeat(stars[id]||0)+'☆'.repeat(3-(stars[id]||0)):''
-   b.innerHTML='<span class="islandPlate"><b>'+(known?name:'Terres inconnues')+'</b><span>'+state+'</span><i aria-hidden="true">›</i></span>'
+   b.innerHTML='<span class="islandPlate"><b>'+(known?name:'Terres inconnues')+'</b><span>'+state+'</span></span>'
+   b.querySelector('.islandPlate').insertAdjacentHTML('afterbegin',
+    '<svg class="portRing" aria-hidden="true" viewBox="0 0 162 36" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M133 5 C92 -1 13 3 4 17 S62 38 122 31 C180 24 164 1 77 3 M8 24 Q22 34 74 34"/></svg>')
    if(done)b.insertAdjacentHTML('beforeend','<span class="islandStars">'+rank+'</span>')
    b.onclick=()=>present(id)
    if(memories[id]){

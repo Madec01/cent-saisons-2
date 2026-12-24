@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='51b59a24c8bedb37'
+const version='26773ee896bbbc9f'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/registre.webp": "8380886a7419db9168d01947bf8c4d82f24c0d685fe53cde11ec9504c067deee",
@@ -74,8 +74,8 @@ const revisions={
  "assets/icons/icon-192.png": "3c5b6b18aa76dff3ffe2e6cbf431aa6098e723a9bff45d46ddad7f7e583b8710",
  "assets/icons/icon-512.png": "904702c60123bd90fcb8013fdd3adf08a08699d61647d63b45474fd92dac8fcf",
  "assets/models/models.json": "70110757a08702c5a47a0adc28b0151c64247a096b2a5ce0b8a5d5dbb7df25f1",
- "campaign.css": "ad5de8727e943d22e13ec39995eeeebf35f3791ae76049e312dbfe1bd03e3fda",
- "index.html": "42eefcb01c23d75339906a6159099bbec7990c1fb88519fa67c13c1a37a090f9",
+ "campaign.css": "bd46b67944ef39abd0d1d2bbae9ed4e759dae8df5ad23929017892bbd2cb1562",
+ "index.html": "66efc6f467174c94ed054a39ded2c46053555204c66d24de2f67f930b9e844e0",
  "manifest.webmanifest": "b20cb00995c7b379deeb0f3b2f566526253c630f6117e70dfbddc8dc632bb824",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
  "src/campaign/archipelago.js": "dd557758453c287652938523199a82a6c035355df30f50398335af606715cf5f",
@@ -83,7 +83,7 @@ const revisions={
  "src/campaign/book.js": "6a502e9afd92746cf466a1981f3d51033968f6767fb4ad7f7b58807e25868326",
  "src/campaign/brindelune.js": "24d87a5ea12ffa3d93dc38e33a46b8d7ac4df78cfcd618a751ee86bc874c5a1d",
  "src/campaign/chapter.js": "73998d8127ed225c0e489c0689b0dbc809019bfc12905914b9bb997374d60b52",
- "src/campaign/chart.js": "d81bdbca2d3202a27a37662165cccf4c25377c7fb3f788cd53c5fb908f5e93f5",
+ "src/campaign/chart.js": "611f141d7383aaf41e25eab59c88169d40d3fcf168c514d2993e443727db1060",
  "src/campaign/companions.js": "9bbaa0d6971536eee8423bb69e74975422e5bdf4e9bd8d151010118a5f2722a8",
  "src/campaign/developer.js": "a165f62f58947031462107d14183f146bf6da2621aef86d066f7268a37a2fc08",
  "src/campaign/discoveries.js": "47a81fb02b577f229bedc66d951d9698b86c50039a10afe3c9221f963e7a91ad",
@@ -98,9 +98,9 @@ const revisions={
  "src/campaign/marine-models.js": "c40419b27e74455e00840832760ecb584ccb34e8c079ff75750f9ae373618759",
  "src/campaign/marine.js": "6ed55e4a7c003517ea52a6a2b24b23f3d8130bfaffff78d7d12aed62533b81f7",
  "src/campaign/music.js": "f6eeace44cfba13918d1fa675a34062d221a291291af7051bbb8e2e4e1625658",
- "src/campaign/nautical-atlas.js": "c4633e3e3f94d5c94232fc9234440d32b9bf10669dae946e8c43a8f807c0fc2c",
+ "src/campaign/nautical-atlas.js": "bf78c947e870055cca64397d5f4c0d6caabc20859fdf5946e6af95dbd0e60ce7",
  "src/campaign/notebook.js": "0d96384db185e22f00f08ecf652551001a9fd91371fef939e6ac40f5c59359da",
- "src/campaign/paper-zoom.js": "ca22e2ed6d1ec4fabfe2643ba626f551163c6e13ac5be8c56ca8972b889fa46b",
+ "src/campaign/paper-zoom.js": "5f3caa49b6d6604e657d2ad59371fc93bfa09e9280d18a48651acc22744da67f",
  "src/campaign/passage.js": "5dadc1ea277f0c940e14fac33c0ee682b2aa640c1f1779d2cf33fe3511dc7037",
  "src/campaign/portraits.js": "963c41b9a5d8d6b764695339bb61e2d2afe6d1962eb18b5493d81b673d89433a",
  "src/campaign/prologue.js": "6614251addb1377482efc65e0e9d8fe456c149b11a02f2167e9b42ef3dd30a6a",

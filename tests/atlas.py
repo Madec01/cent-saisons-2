@@ -39,6 +39,9 @@ with sync_playwright() as p:
  t.wait_for_function('!!navigator.serviceWorker.controller')
  t.context.set_offline(True)
  boot()
+ assert t.is_visible('#north path.gilding')
+ assert '0/3 découvertes' in t.text_content('#regionCounts')
+ assert 'Nouvelle escale' in t.get_attribute('#north','aria-label')
  cdp=t.context.new_cdp_session(t)
  def gesture(kind,xs):
   cdp.send('Input.dispatchTouchEvent',dict(type='touch'+kind,touchPoints=[{'x':x,'y':245,'id':i} for i,x in enumerate(xs)]))
@@ -55,6 +58,7 @@ with sync_playwright() as p:
  t.tap('#north')
  t.wait_for_selector('#chart',state='hidden')
  assert t.locator('.island:visible').count()==1
+ assert t.locator('.portRing').count()==1 and t.is_visible('.uncharted .portRing')
  assert t.is_hidden('[data-island="2"]') and t.is_hidden('[data-island="3"]')
  assert 'Terres inconnues' in t.inner_text('#archipelago')
  assert 'Brindelune' not in t.inner_text('#voyage')
@@ -80,10 +84,13 @@ with sync_playwright() as p:
  assert t.evaluate("!JSON.parse(localStorage.getItem('cent-saisons-2.campaign.v1')).ink")
  t.wait_for_selector("#fragments")
  assert t.get_attribute("#survey","aria-label") == "Archipel du Nord"
+ assert t.is_hidden('#north path.gilding')
+ assert '1/3 découvertes' in t.text_content('#regionCounts')
+ assert '0/3 restaurées' in t.text_content('#regionCounts')
  t.tap("#fragments")
  assert t.locator("#leaves h3").count()==1 and t.is_hidden('#redrawMap')
  t.tap('#logbook form button:last-child')
- t.tap("#north")
+ t.tap("#north",position={"x":96,"y":108})
  t.wait_for_selector("#chart",state="hidden")
  assert 'Brindelune' in t.inner_text('.underway')
  t.tap('#mapMenu')

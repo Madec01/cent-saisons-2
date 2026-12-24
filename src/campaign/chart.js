@@ -45,14 +45,6 @@ function stroke(g,points,width=2,color=ink){
  for(const [x,y] of points)g.lineTo(x,y)
  g.lineWidth=width;g.strokeStyle=color;g.stroke()
 }
-function cursive(g,text,x,y,size,angle=0,fraction=1){
- g.save();g.translate(x,y);g.rotate(angle)
- g.font=size+'px Italianno, cursive';g.textAlign='center';g.fillStyle=ink
- const w=g.measureText(text).width+44
- g.beginPath();g.rect(-w/2,-size,w*clamp(fraction),size*1.6);g.clip()
- g.fillText(text,0,0)
- g.restore()
-}
 function vignette(g,x,y,f,k){
  g.save();g.translate(x,y);g.scale(k,k)
  const line=p=>stroke(g,p,1.9)
@@ -100,19 +92,14 @@ function coastline(tiles,size){
 }
 // Le sel a délavé les noms des régions lointaines. Seule l’écriture
 // situe une région, aucune ligne ne délimite son étendue.
-function placeNames(g){
- for(const [id,x,y,size,angle] of [[1,498,246,74,-.068],[2,345,867,68,-.092],[3,684,1196,63,-.09]]){
+function fadedNames(g){
+ for(const [id,x,y,size,angle] of [[2,345,867,68,-.092],[3,684,1196,63,-.09]]){
   g.save();g.translate(x,y);g.rotate(angle)
-  if(id>1){
-   const wash=g.createLinearGradient(-230,0,230,0)
-   for(const [k,a] of [[0,.09],[.19,.47],[.35,.27],[.47,.07],[.54,.20],[.81,.50],[1,.12]])
-    wash.addColorStop(k,'rgba(79,57,38,'+a+')')
-   g.fillStyle=wash;g.textAlign='center';g.font=size+'px Italianno, cursive'
-   g.fillText(STORY.archipelagos[id].name,0,0)
-  }else{
-   cursive(g,STORY.archipelagos[id].name,0,0,size)
-   stroke(g,[[-190,15],[-76,14],[157,12],[198,15]],1.3,'#72583b')
-  }
+  const wash=g.createLinearGradient(-230,0,230,0)
+  for(const [k,a] of [[0,.09],[.19,.47],[.35,.27],[.47,.07],[.54,.20],[.81,.50],[1,.12]])
+   wash.addColorStop(k,'rgba(79,57,38,'+a+')')
+  g.fillStyle=wash;g.textAlign='center';g.font=size+'px Italianno, cursive'
+  g.fillText(STORY.archipelagos[id].name,0,0)
   g.restore()
  }
 }
@@ -161,6 +148,16 @@ export function finishedCharts(data,chapter){
   return [{id,x,y,revision:data.plays[id],...coastline(survey(id,run),size)}]
  })
 }
+// Une première escale suffit. Rejouer une île terminée ne la compte pas deux fois.
+export function regionProgress({runs,memories},chapter,limit){
+ let found=0,restored=0,newRoute=false
+ for(const {def:{id}} of chapter){
+  if(memories[id])restored++
+  if(runs[id]||memories[id])found++
+  else if(id<=limit)newRoute=true
+ }
+ return {found,restored,newRoute,total:chapter.length}
+}
 export function cartographer(c,chapter,inkSound){
  const canvas=document.getElementById('survey'),g=canvas.getContext('2d')
  const leaves=document.getElementById('leaves'),button=document.getElementById('fragments')
@@ -182,6 +179,13 @@ export function cartographer(c,chapter,inkSound){
    }
   })
   const label=STORY.archipelagos[1].name
+  const {found,restored,total,newRoute}=regionProgress(c.data,chapter,c.limit)
+  const north=document.getElementById('north')
+  const note=found+'/'+total+' découvertes   ·   '+restored+'/'+total+' restaurées'
+  north.querySelector('#regionCounts').textContent=note
+  north.classList.toggle('newRoute',newRoute)
+  north.setAttribute('aria-label','Explorer l’'+label+(newRoute?' · Nouvelle escale':'')+
+   ' · Îles découvertes '+found+' sur '+total+' · Îles restaurées '+restored+' sur '+total)
   canvas.setAttribute('aria-label',count?label+' · '+count+(count>1?' îles restaurées':' île restaurée'):label)
  }
  button.onclick=()=>document.getElementById('logbook').showModal()
@@ -189,7 +193,7 @@ export function cartographer(c,chapter,inkSound){
   inkId=id;progress=t
   g.clearRect(0,0,1000,1500)
   g.lineJoin=g.lineCap='round'
-  placeNames(g)
+  fadedNames(g)
   ship(g,178,1210)
   // Anciens sondages, écueils et coups de sonde épars.
   for(const [x,y,n] of [[230,996,7],[865,685,4],[692,748,5],[179,375,3],[141,1120,4],[858,1108,5]]){
@@ -201,9 +205,9 @@ export function cartographer(c,chapter,inkSound){
   }
   g.save();g.setLineDash([9,10])
   stroke(g,[[200,1146],[278,1007],[397,930],[366,724]],1.9,'#89533290');g.restore()
-  g.save();g.translate(266,161);g.scale(.43,.43)
+  g.save();g.translate(266,227);g.scale(.43,.43)
   g.save();g.setLineDash([12,10])
-  const course=[[232,1310],[251,1172],[291,1045],[403,933]]
+  const course=[[232,1156],[261,1075],[311,1002],[403,933]]
   if(c.data.plays[2])course.push([406,832],[356,795])
   if(c.data.plays[3])course.push([168,762],[119,602],[207,466],[417,407],[567,377])
   if(records.length)stroke(g,course,2.4,'#894b32b0');g.restore()
