@@ -51,7 +51,26 @@
  <div id="chart" hidden>
   <div id="chartPaper">
    <canvas id="survey" width="1000" height="1500" aria-label="Relevés du navigateur"></canvas>
-   <button id="north" aria-label="Explorer l’Archipel du Nord"></button>
+   <button id="north" aria-label="Explorer l’Archipel du Nord">
+    <svg class="regionNote" viewBox="0 0 600 300" preserveAspectRatio="none" aria-hidden="true">
+     <defs>
+      <linearGradient id="goldLeaf" x1="0" x2="1" y1="0" y2=".3">
+       <stop stop-color="#b47b22"/><stop offset=".18" stop-color="#ffe394"/><stop offset=".38" stop-color="#b47314"/><stop offset=".62" stop-color="#f8cb59"/><stop offset=".81" stop-color="#a96c15"/><stop offset="1" stop-color="#ffe18b"/>
+      </linearGradient>
+      <path id="penLoop" d="M470 67 C385 34 162 47 83 92 C-22 151 115 207 327 187 C452 176 568 155 560 107 C552 59 364 34 197 61"/>
+     </defs>
+     <g transform="rotate(-3 300 120)">
+      <g fill="none" stroke-linecap="round">
+       <use href="#penLoop" stroke="#674427" stroke-width="3.6"/>
+       <path d="M73 105 C4 149 131 203 315 194 M531 147 Q602 92 481 71" stroke="#715338" stroke-width="1.7"/>
+       <use href="#penLoop" class="gilding" stroke="url(#goldLeaf)" stroke-width="6.8"/>
+      </g>
+      <path class="gilding" d="M548 57 Q549 91 568 92 Q548 94 548 122 Q545 94 527 92 Q546 91 548 57" fill="#ffda71" stroke="#925813" stroke-width="2.5"/>
+      <text x="298" y="146" font-size="79">Archipel du Nord</text>
+      <text id="regionCounts" x="300" y="257" font-size="58"></text>
+     </g>
+    </svg>
+   </button>
   </div>
   <div id="paperTools">
    <button id="zoomOutMap" aria-label="Dézoomer la carte">−</button>
@@ -81,7 +100,7 @@
  <div class="kicker">Cent Saisons</div><h2 id="atlasMenuTitle">Journal de bord</h2>
  <div class="mapOptions"><button id="backup">Sauvegardes</button><button id="preferences">Son et image</button><button id="installGame">Installer</button>
  <button id="devMap" class="devEntry" aria-haspopup="dialog">Développeur</button></div>
- <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.12.1</small></div>
+ <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.12.2</small></div>
  <div id="updateStatus" role="status"></div>
  <form method="dialog" class="actions"><button class="primary">Fermer</button></form>
 </dialog>
@@ -241,7 +260,7 @@
  <p id="devError" role="alert" hidden></p>
 </dialog>
 <dialog id="saves">
- <div class="kicker">Cent Saisons · V4.12.1</div><h2>Sauvegardes</h2>
+ <div class="kicker">Cent Saisons · V4.12.2</div><h2>Sauvegardes</h2>
  <p>Chaque pose est sauvegardée dans ce navigateur. La progression reste propre à cet appareil et à cette adresse web.</p>
  <p>Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil. L’import remplace la progression de la campagne après confirmation.</p>
  <input id="loadfile" type="file" accept=".json,application/json" hidden>

@@ -4,6 +4,13 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis prévenir Martin quand le jeu installé sur son téléphone peut être mis à jour. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.12.2 · Les marques du navigateur
+
+- Sur le papier, un ovale à la plume entoure le nom de la région accessible. Le liseré doré apparaît dès qu’une escale s’ouvre et s’efface au premier débarquement. Les deux autres régions gardent leur inscription délavée.
+- Les annotations manuscrites « découvertes » et « restaurées » comptent les îles distinctes sur les trois du Nord. Elles se déduisent des parties en cours et des souvenirs. Rejouer une île conserve son relevé et ne la compte qu’une fois.
+- En mer, le trait doré entoure « Terres inconnues ». Les escales connues portent un cercle clair. Les destinations fermées demeurent invisibles. Le joueur peut toucher le nom, le contour ou l’île, et le zoom sur le papier garde les annotations au même endroit.
+- Vérifications de la progression, du premier voyage hors connexion et du retour de fin d’île, avec captures en portrait et paysage. Cache hors connexion `26773ee896bbbc9f`.
+
 ## V4.12.1 · Terres inconnues
 
 - Le papier porte les noms des trois archipels. Le Nord se lit encore nettement, le Milieu et le Large s’effacent. Les régions restent ouvertes sur la mer, sans frontières.

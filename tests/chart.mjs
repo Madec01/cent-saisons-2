@@ -1,6 +1,6 @@
 import {strict as assert} from 'node:assert'
 import {miniature,visibleShores} from '../src/campaign/archipelago.js'
-import {outline,finishedCharts} from '../src/campaign/chart.js'
+import {outline,finishedCharts,regionProgress} from '../src/campaign/chart.js'
 import {survey,chapter,Campaign} from '../src/campaign/chapter.js'
 import {prepare,sandbox} from '../src/campaign/scenarios.js'
 import {route,anchor} from '../src/campaign/passage.js'
@@ -14,7 +14,16 @@ assert.deepEqual(coast([[0,0],[3,1]]),[6,6])
 const fresh=new Campaign({getItem(){},setItem(){}})
 assert.deepEqual(visibleShores(fresh.data),['sea','sea','sea'])
 assert.deepEqual(visibleShores(fresh.data,1),['landfall','sea','sea'])
+const progress=c=>regionProgress(c.data,chapter,c.limit)
+assert.deepEqual(progress(fresh),{found:0,restored:0,total:3,newRoute:true})
 fresh.open(1)
+assert.deepEqual(progress(fresh),{found:1,restored:0,total:3,newRoute:false})
+const replay=prepare({id:1,scene:'result'})
+assert.deepEqual(progress(replay),{found:1,restored:1,total:3,newRoute:true})
+replay.open(1,{restart:true})
+assert.deepEqual(progress(replay),{found:1,restored:1,total:3,newRoute:true})
+replay.open(2)
+assert.deepEqual(progress(replay),{found:2,restored:1,total:3,newRoute:false})
 fresh.place(1,0)
 assert.deepEqual(visibleShores(fresh.data),['partial','sea','sea'])
 assert.deepEqual(finishedCharts(fresh.data,chapter),[])
@@ -24,6 +33,7 @@ for(const scene of ['takeoff','result']){
  const saved=c.export()
  const maps=finishedCharts(c.data,chapter)
  assert.equal(maps.length,scene==='result'?3:2)
+ assert.deepEqual(progress(c),{found:3,restored:maps.length,total:3,newRoute:false})
  assert(maps.every(m=>!('name' in m)))
  assert.deepEqual(visibleShores(c.data),['complete','complete',scene==='result'?'complete':'partial'])
  for(let id=1;id<=3;id++){

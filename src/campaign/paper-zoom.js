@@ -19,7 +19,10 @@ export function paperZoom(view,paper){
   focus(scale,b.x+(x-a.x)*ratio,b.y+(y-a.y)*ratio)
  }
  function centre(scale,animate){
-  focus(scale,.02*paper.clientWidth*scale,.19*paper.clientHeight*scale,animate)
+  // Centrer le titre et les deux compteurs lors du relevé. Garder la
+  // côte au centre quand le joueur agrandit ensuite le dessin.
+  const offset=scale>2?.19:view.clientHeight<=540?.251:.216
+  focus(scale,-.01*paper.clientWidth*scale,offset*paper.clientHeight*scale,animate)
  }
  less.onclick=()=>focus(k/1.65,x/1.65,y/1.65,true)
  more.onclick=()=>centre(k*1.65,true)
@@ -53,6 +56,6 @@ export function paperZoom(view,paper){
  view.addEventListener('wheel',e=>{
   e.preventDefault();zoom(k*Math.exp(-e.deltaY*.0025),pos(e))
  },{passive:false})
- return {reset(detail=false){fingers.clear();moved=false;centre(detail?2.12:1,false)},
+ return {reset(detail=false){fingers.clear();moved=false;centre(detail?1.76:1,false)},
   resize(){focus(k,x,y)},get scale(){return k}}
 }
