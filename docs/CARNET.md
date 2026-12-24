@@ -12,6 +12,11 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.19.4 · Météo de saison par défaut
+
+- À l’ouverture du jeu, le ciel suit la saison, l’heure et la région. Le bouton Réinitialiser et le lancement direct d’une île en mode développeur rétablissent aussi « Selon la saison ».
+- Les choix manuels restent disponibles. Le survol final conserve sa mise en lumière et rend la main au réglage précédent à son terme.
+
 ## V4.19.3 · Les cloches de Portécume
 
 - Le coffret de Portécume fait entendre la cloche du mousse. Une ancienne cloche de bord salue la pose du monument. Une fois la volée terminée, un carillon à vent prend le relais si la caméra reste près des cinq cloches. Le vent, les embruns et la brume renforcent légèrement sa présence. La nuit l’adoucit.

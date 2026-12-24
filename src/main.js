@@ -655,7 +655,7 @@ for(let id of ['shade','surface','wind','direct','lamps'])$(id).oninput=()=>{con
 $('cycle').onchange=()=>{cancelDawn415();autoSun=$('cycle').checked;save('cycle42',autoSun);if(autoSun){paused=false;pause()}}
 $('natural').onclick=()=>{
  cancelDawn415()
- $('weather').value='clear';deposits.value.set(0,0,0,0);sheet.intensity=0;solar=+$('hour').defaultValue;autoSun=!!campaign;$('cycle').checked=autoSun;save('cycle42',autoSun)
+ $('weather').value='auto';deposits.value.set(0,0,0,0);sheet.intensity=0;solar=+$('hour').defaultValue;autoSun=!!campaign;$('cycle').checked=autoSun;save('cycle42',autoSun)
  if(campaign){$('dayLength').value=dayLength=90;save('dayLength',90)}
  if($('nightMode415')){nightMode415='manual';$('nightMode415').value=nightMode415;save('nightMode415',nightMode415)}
  for(const id of ['wind','hour','shade','surface','direct','lamps'])$(id).value=$(id).defaultValue

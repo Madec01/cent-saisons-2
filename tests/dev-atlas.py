@@ -56,12 +56,16 @@ with sync_playwright() as pw:
  def state():return p.evaluate('mapTrial()')
  p.goto(url)
  p.wait_for_function('window.mapTrial!==undefined')
+ assert p.input_value('#weather')=='auto'
+ assert p.get_attribute('#playSky','aria-label')=='Météo · Selon la saison'
  tap('#titleOptions');tap('#devMap')
  assert p.locator('#devRegion option').all_text_contents()==['Archipel du Nord','Les Brumes d’Opale']
  assert p.locator('#devIsland option').all_text_contents()==['Brindelune','Rocambre','Plumepré']
  p.select_option('#devRegion','opal')
  assert p.locator('#devIsland option').all_text_contents()==['Portécume','Selbrune','Hautvent','Encremer']
  # Jouer directement doit ignorer la scène et l'heure choisies pour l'essai précédent.
+ assert p.input_value('#devWeather')=='auto'
+ p.select_option('#devWeather','storm')
  p.select_option('#devScene','crossing')
  p.select_option('#devHour','23')
  p.emulate_media(reduced_motion='no-preference')
@@ -70,6 +74,7 @@ with sync_playwright() as pw:
  assert p.is_hidden('#voyage') and p.is_hidden('#opening') and p.is_hidden('#final')
  assert p.evaluate('playTrial()')==[4,0,44,True,False]
  assert p.inner_text('#islandTitle')=='Portécume'
+ assert p.input_value('#weather')=='auto'
  p.touchscreen.tap(*p.evaluate('firstPose()'))
  p.touchscreen.tap(*p.evaluate('firstPose()'))
  assert p.evaluate('playTrial()')[1]==1

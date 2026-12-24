@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.19.3
+# Cent Saisons 2 · V4.19.4
 
 Sur les deux régions, les dunes se prolongent d’une plage à l’autre et se fondent progressivement dans l’herbe.
 
@@ -287,7 +287,7 @@ Sur l’île terminée, balaie rapidement le paysage vers la gauche pour avancer
 
 La pause et la préférence de réduction des animations donnent un changement immédiat. Les transitions pendant les poses et le survol conservent leur rythme.
 
-L’icône du ciel, près de la saison au bilan et de l’heure en jeu, ouvre les réglages de météo. Choisis le soleil, les nuages, la pluie, l’orage, la neige, la brume ou **Selon la saison** pour laisser le temps évoluer. Ce réglage agit sur le paysage et les ambiances sonores.
+L’icône du ciel, près de la saison au bilan et de l’heure en jeu, ouvre les réglages de météo. Par défaut, **Selon la saison** fait évoluer le temps avec la saison, l’heure et la région. Tu peux aussi choisir un ciel dégagé, des nuages, de la pluie, un orage, de la neige ou de la brume. Ce réglage agit sur le paysage et les ambiances sonores.
 
 **Détails** montre ton record, les régions de l’île, les fusions et ta meilleure pose. Le bouton de relecture relance le survol et l’icône de paysage enregistre une carte postale au format JPEG. Tu peux retrouver ces commandes depuis **Revoir mon île → Bilan**.
 
