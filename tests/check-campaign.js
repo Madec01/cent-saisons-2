@@ -2,6 +2,9 @@ window.check=()=>{
  function check(cond,msg){if(!cond)throw Error(msg)}
  const results=[]
  check(onMap&&campaign.limit===1&&$('archipelago').querySelectorAll('button:disabled').length===2,'accueil')
+ $('campaignStart').click()
+ check($('voyage').dataset.view==='world','carte mondiale')
+ $('north').click()
  paused=true
  for(let id=1;id<=3;id++){
   document.querySelector('[data-island="'+id+'"]').click();$('begin').click()
@@ -106,6 +109,8 @@ window.check=()=>{
   }
   results.push([id,g.placements,g.score,g.result.stars])
   $('inspectIsland').click();$('home').click()
+  check($('voyage').dataset.view==='world','retour à la carte')
+  $('north').click()
   check(campaign.limit===min(id+1,3),'déblocage')
  }
  check(document.querySelectorAll('[data-island]').length===3,'chapitre 1')

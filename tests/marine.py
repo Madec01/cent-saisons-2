@@ -33,6 +33,7 @@ with sync_playwright() as pw:
  """
  p.route('**/src/main.js',lambda route:route.fulfill(content_type='application/javascript',body=script))
  p.goto('http://127.0.0.1:%s/'%server.server_port,timeout=240000,wait_until="domcontentloaded")
+ p.click('#campaignStart');p.click('#north')
  p.wait_for_function('window.watch!==undefined',timeout=180000,polling=100)
  print('Scène prête',flush=True)
  p.click('[data-island="1"]')

@@ -57,6 +57,7 @@ with sync_playwright() as pw:
   p.screenshot(path='captures/'+name+'.png')
   print(name,flush=True)
  p.goto(url)
+ p.tap('#campaignStart');p.tap('#north')
  p.tap('[data-island="1"]')
  p.wait_for_function('document.querySelector("#storyCount").textContent==="1/5"')
  p.evaluate('snapshot()')
@@ -164,6 +165,7 @@ with sync_playwright() as pw:
  p.tap('#taleClose')
  p.tap('#inspectIsland')
  p.tap('#home')
+ p.tap('#north')
  p.tap('#mapBook')
  p.locator('.taleRow').first.tap()
  for w,h in [(320,640),(393,852),(740,360)]:

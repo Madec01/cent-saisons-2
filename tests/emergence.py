@@ -109,6 +109,7 @@ with sync_playwright() as pw:
   return state
  p.add_init_script("document.addEventListener('DOMContentLoaded',()=>document.getElementById('skipLogo')?.click())")
  p.goto(url)
+ p.tap('#campaignStart');p.tap('#north')
  p.wait_for_function('window.original!==undefined')
  p.tap('[data-island="1"]')
  p.tap('#begin')

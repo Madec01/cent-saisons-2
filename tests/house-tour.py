@@ -61,7 +61,7 @@ with sync_playwright() as pw:
   scene='garden' if garden else 'nightWalk'
   p.goto(url)
   p.wait_for_function('window.exploreRoutes!==undefined')
-  p.tap('#mapMenu');p.tap('#devMap')
+  p.tap('#titleOptions');p.tap('#devMap')
   p.select_option('#devScene',scene)
   if garden:p.select_option('#devGarden',garden)
   p.tap('#devRun')

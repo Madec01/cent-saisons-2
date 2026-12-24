@@ -75,6 +75,7 @@ with sync_playwright() as pw:
   assert not errors,errors[:2]
   return state
  p.goto(url)
+ p.tap('#campaignStart');p.tap('#north')
  p.tap('[data-island="1"]')
  assert '64 pts' in p.inner_text('#goals')
  p.tap('#begin')
@@ -93,6 +94,7 @@ with sync_playwright() as pw:
  free=capture('plan-libre')
  assert free['span']>a['span'] and free['play']==8 and not free['later']
  p.reload()
+ p.tap('#campaignStart');p.tap('#north')
  p.tap('[data-island="1"]')
  assert p.evaluate('plan().placed===1 && !plan().target')
  free=capture('reprise-libre')

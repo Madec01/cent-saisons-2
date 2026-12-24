@@ -182,6 +182,14 @@ function decode(raw){
   if((out.best[id]||out.stars[id])&&!out.plays[id])throw Error('Record isolé')
   if(out.memories[id]&&out.memories[id].score>(out.best[id]||0))throw Error('Record invalide')
  }
+ // -1 pour le crayon, 0 pour une visite, puis le numéro de restauration.
+ for(const {def:{id}} of chapter){
+  const n=value.ink?.[id]
+  if(Number.isSafeInteger(n)&&n>=-1&&n<=(out.plays[id]||0)&&
+     (n===-1?id<=unlockedUpTo(out):out.runs[id]||out.memories[id])){
+   out.ink??={};out.ink[id]=n
+  }
+ }
  if(Number.isInteger(value.port)&&(out.runs[value.port]||out.memories[value.port]))out.port=value.port
  return out
 }

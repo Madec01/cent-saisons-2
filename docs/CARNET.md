@@ -4,6 +4,14 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis prévenir Martin quand le jeu installé sur son téléphone peut être mis à jour. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.12.0 · Le grand large
+
+- L’accueil montre le voilier au mouillage devant Brindelune. Campagne ouvre la carte du monde. Son et image et Journal de bord restent accessibles avant le départ.
+- Le Nord occupe une partie du papier. Quelques bribes de noms et de côtes indiquent les régions futures. Pincement continu de 1 à 4, déplacement au doigt, molette et boutons. Un appui sur le Nord ouvre la mer animée.
+- Vue régionale plus haute, distances accrues, trajet de douze secondes. Le bateau quitte le mouillage, la caméra descend derrière la voile et les reliefs sortent de la brume. La musique originale *Le grand large* s’efface si on passe la traversée. *Le retour des hirondelles* reste réservé au survol final.
+- Retour depuis le jeu et le bilan sur le papier. Un contour se dessine dans le bouton Carte après le survol. Le champ facultatif `ink` mémorise par île la dernière esquisse, visite ou restauration dont le tracé a abouti. Une ancienne partie présente ses découvertes à la première ouverture de la carte. La relecture volontaire ne modifie pas la progression.
+- Contrôles sur Chromium en émulation tactile, pincement, lecture hors ligne, voyage, campagne complète, bilan, deux tracés successifs, 96 itinéraires et 21 suites Node. Migration depuis la V4.11.0, mise à jour à l’ouverture et vérification de la reprise après interruption. Cache de 156 fichiers, version `410d5b83d53a0b6a`.
+
 ## V4.11.0 · La carte retrouvée
 
 - Carte du monde sur papier usé, rose des vents, vestiges de côtes et sondages. Les destinations accessibles sont esquissées au crayon. La première visite ajoute le nom à l’encre. Au retour d’une restauration, la plume suit le littoral, ajoute les signes de terrain et écrit le nom. Le frottement discret de la plume suit le réglage des effets. Les animations réduites gardent le parcours direct.

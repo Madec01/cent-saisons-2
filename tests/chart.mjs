@@ -23,13 +23,20 @@ for(const scene of ['takeoff','result']){
  c.data.port=2
  const loaded=sandbox(c.export())
  assert.equal(loaded.data.port,2)
+ loaded.data.ink={1:1,2:0,3:-1}
+ assert.deepEqual(sandbox(loaded.export()).data.ink,loaded.data.ink)
+ loaded.data.ink={1:99,2:-2,3:'3',4:0}
+ assert.equal(sandbox(loaded.export()).data.ink,undefined)
  loaded.resetCampaign()
+ assert(!loaded.data.ink)
  assert(!loaded.data.port)
  c.data.port=9
  assert(!sandbox(c.export()).data.port)
 }
 for(const [w,h] of [[320,740],[393,852],[412,915],[768,1024],[740,740],[740,360],[1280,790],[1920,1080]]){
  const area=layout(w,h)
+ assert(area.points.every(p=>p.size<Math.min(w,h)*.26))
+ assert(route(area,0,1).getLength()>9)
  for(let from=0;from<=3;from++)for(let to=1;to<=3;to++){
   const path=route(area,from,to)
   assert(path.getPointAt(0).distanceTo(anchor(area,from))<.001)
