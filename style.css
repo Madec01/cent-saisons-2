@@ -63,6 +63,7 @@ dialog{max-height:85dvh;overflow:auto}
 #settings output{float:right}
 #settings input{display:block;width:100%;accent-color:#196552}
 #settings{width:min(380px,92vw)}
+#settings small[role=status]:not(:empty){display:block;margin:6px 0;color:#695432}
 #settings form{display:flex;justify-content:space-between}
 #clock{position:absolute;top:10px;right:9px;font-size:12px;background:#102e40de;color:white;border:0;padding:8px}
 #settings select{max-width:51%}
@@ -134,4 +135,4 @@ footer{max-height:100dvh;overflow-y:auto}
 #regionTunes [aria-pressed=true]{color:#fff7db;background:#22544e}
 #regionTunes [aria-pressed=true]:before{border:5px solid currentColor;margin-right:9px}
 #regionTunes button:disabled{opacity:.5}
-#settings #playRegions{display:inline-block;width:18px;height:18px;vertical-align:middle}
+#settings #keepAwake,#settings #playRegions{display:inline-block;width:18px;height:18px;vertical-align:middle}

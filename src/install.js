@@ -1,10 +1,11 @@
+import {installed} from './screen.js'
 import {connect} from './update.js'
 const button=document.getElementById('installGame')
 const panel=document.getElementById('installInfo')
 const statusText=document.getElementById('offlineStatus')
 const promptButton=document.getElementById('confirmInstall')
 let invitation
-button.hidden=matchMedia('(display-mode: standalone)').matches || !!navigator.standalone
+button.hidden=installed
 button.onclick=()=>panel.showModal()
 window.addEventListener('beforeinstallprompt',event=>{
  event.preventDefault()

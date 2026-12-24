@@ -1,5 +1,8 @@
 <!doctype html><html lang="fr"><head><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Cent Saisons · Le réveil des îles</title>
 <link rel="manifest" href="./manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#093447">
 <link rel="icon" href="./assets/icons/icon-192.png">
 <link rel="apple-touch-icon" href="./assets/icons/icon-192.png">
@@ -118,7 +121,7 @@
  <div class="kicker">Cent Saisons</div><h2 id="atlasMenuTitle">Journal de bord</h2>
  <div class="mapOptions"><button id="backup">Sauvegardes</button><button id="preferences">Son et image</button><button id="installGame">Installer</button>
  <button id="devMap" class="devEntry" aria-haspopup="dialog">Développeur</button></div>
- <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.19.4</small></div>
+ <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.19.5</small></div>
  <div id="updateStatus" role="status"></div>
  <form method="dialog" class="actions"><button class="primary">Fermer</button></form>
 </dialog>
@@ -294,7 +297,7 @@
  <p id="devError" role="alert" hidden></p>
 </dialog>
 <dialog id="saves">
- <div class="kicker">Cent Saisons · V4.19.4</div><h2>Sauvegardes</h2>
+ <div class="kicker">Cent Saisons · V4.19.5</div><h2>Sauvegardes</h2>
  <p>Chaque pose est sauvegardée dans ce navigateur. La progression reste propre à cet appareil et à cette adresse web.</p>
  <p>Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil. L’import remplace la progression de la campagne après confirmation.</p>
  <input id="loadfile" type="file" accept=".json,application/json" hidden>
@@ -314,7 +317,12 @@
   <button id="applyReset"></button>
  </div>
 </dialog>
-<dialog id=journal33><h2>La vie de l’île</h2><p>Choisis un sujet à suivre. Glisse sur le paysage pour reprendre la main, ou touche ☰ puis ⌖ pour voir toute l’île.</p><div id=metiers38><button id=activity38>Activités</button><button id=land38>Décors et vues</button></div><p id=rest38 hidden></p><div id=discover33></div><form method=dialog><button>Fermer</button></form></dialog><dialog id=account><h2>Les points de l’île</h2><div id=balance></div><form method=dialog><button>Retour au plateau</button></form></dialog><dialog id=book><h2>Carnet de terrain</h2><p>« Suivre » accompagne les visiteurs du large. Glisse pour reprendre la main. « Voir » cadre un animal de l’île. Utilise ☰ puis ⌖ pour retrouver l’île entière.</p><div id=list></div><p>En hiver, les lacs et les rivières gèlent. Les animaux apparaissent selon les habitats créés.</p><form method=dialog><button>Fermer</button></form></dialog><dialog id=settings><h2>Lumière, matières et son</h2><p>Le soleil suit les saisons. La vitesse du cycle ne change ni les poses ni le rythme des habitants.</p><button type=button id=dark>Voir la nuit</button> <select id=weather aria-label="Météo"><option value=auto selected>Selon la saison</option><option value=clear>Dégagé</option><option value=clouds>Nuages</option><option value=rain>Pluie</option><option value=storm>Orage</option><option value=snow>Neige</option><option value=fog>Brume</option></select><label>Heure solaire<output id="hourText"></output><input type=range id=hour min=0 max=23.983333333333334 step=0.016666666666666666 value=8></label><label><input id=cycle checked type=checkbox style="display:inline;width:auto"> Défilement du jour</label>
+<dialog id=journal33><h2>La vie de l’île</h2><p>Choisis un sujet à suivre. Glisse sur le paysage pour reprendre la main, ou touche ☰ puis ⌖ pour voir toute l’île.</p><div id=metiers38><button id=activity38>Activités</button><button id=land38>Décors et vues</button></div><p id=rest38 hidden></p><div id=discover33></div><form method=dialog><button>Fermer</button></form></dialog><dialog id=account><h2>Les points de l’île</h2><div id=balance></div><form method=dialog><button>Retour au plateau</button></form></dialog><dialog id=book><h2>Carnet de terrain</h2><p>« Suivre » accompagne les visiteurs du large. Glisse pour reprendre la main. « Voir » cadre un animal de l’île. Utilise ☰ puis ⌖ pour retrouver l’île entière.</p><div id=list></div><p>En hiver, les lacs et les rivières gèlent. Les animaux apparaissent selon les habitats créés.</p><form method=dialog><button>Fermer</button></form></dialog><dialog id=settings><h2>Lumière, matières et son</h2>
+<button id="fullScreen" type="button" hidden>Plein écran</button>
+<small id="screenMessage" role="status"></small>
+<label><input id="keepAwake" type="checkbox" checked> Garder l’écran allumé</label>
+<small id="wakeMessage" role="status"></small>
+<p>Le soleil suit les saisons. La vitesse du cycle ne change ni les poses ni le rythme des habitants.</p><button type=button id=dark>Voir la nuit</button> <select id=weather aria-label="Météo"><option value=auto selected>Selon la saison</option><option value=clear>Dégagé</option><option value=clouds>Nuages</option><option value=rain>Pluie</option><option value=storm>Orage</option><option value=snow>Neige</option><option value=fog>Brume</option></select><label>Heure solaire<output id="hourText"></output><input type=range id=hour min=0 max=23.983333333333334 step=0.016666666666666666 value=8></label><label><input id=cycle checked type=checkbox style="display:inline;width:auto"> Défilement du jour</label>
 <label>Cycle jour et nuit<select id="dayLength">
 <option value="180">Lent · 3 min</option>
 <option value="90" selected>Normal · 1 min 30</option>
