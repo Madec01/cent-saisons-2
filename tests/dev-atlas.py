@@ -20,6 +20,14 @@ with sync_playwright() as pw:
  p.set_default_timeout(240000)
  # Conserver le rendu des scènes maritimes et la logique du plateau.
  script=Path('src/main.js').read_text().replace('ren.render(scene,camera)','void 0')+'''
+ window.firstPose=()=>{
+  grid.updateMatrixWorld(true)
+  const rect=cv.getBoundingClientRect()
+  const t=targets[0].userData
+  const v=new T.Vector3(t.x,-.029,t.z).project(camera)
+  return [rect.left+rect.width*(1+v.x)/2,rect.top+rect.height*(1-v.y)/2]
+ }
+ window.playTrial=()=>[campaign.id,campaign.game.placements,campaign.game.queue.remaining,autoSun,!!campaign.target]
  window.mapTrial=()=>[campaign.id,campaign.atlasTrial,campaign.data.port,campaign.limit,chapterUI.atlas.region]
  '''
  p.route('**/src/main.js',lambda route:route.fulfill(content_type='application/javascript',body=script))
@@ -53,6 +61,25 @@ with sync_playwright() as pw:
  assert p.locator('#devIsland option').all_text_contents()==['Brindelune','Rocambre','Plumepré']
  p.select_option('#devRegion','opal')
  assert p.locator('#devIsland option').all_text_contents()==['Portécume']
+ # Jouer directement doit ignorer la scène et l'heure choisies pour l'essai précédent.
+ p.select_option('#devScene','crossing')
+ p.select_option('#devHour','23')
+ p.emulate_media(reduced_motion='no-preference')
+ frame('direct')
+ tap('#devPlay')
+ assert p.is_hidden('#voyage') and p.is_hidden('#opening') and p.is_hidden('#final')
+ assert p.evaluate('playTrial()')==[4,0,44,True,False]
+ assert p.inner_text('#islandTitle')=='Portécume'
+ p.touchscreen.tap(*p.evaluate('firstPose()'))
+ tap('#place')
+ assert p.evaluate('playTrial()')[1]==1
+ check()
+ p.emulate_media(reduced_motion='reduce')
+ tap('#help');tap('#devMenu')
+ tap('#devPlay')
+ assert p.evaluate('playTrial()')==[4,0,44,True,False]
+ check()
+ tap('#help');tap('#devMenu')
  p.select_option('#devScene','ports')
  p.select_option('#devHour','23')
  frame('select')

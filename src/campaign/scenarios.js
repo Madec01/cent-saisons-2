@@ -107,6 +107,14 @@ function atlasTrial(id,scene){
 }
 
 export function prepare({id,scene,turn=0,path='standard',garden='wood'}){
+ if(scene==='play'){
+  // Même départ qu’après une traversée, sans guide ni pose simulée sur cette île.
+  const c=atlasTrial(id,'region')
+  if(!c.open(id))throw Error('Île indisponible.')
+  c.data.port=id
+  if(c.run.guide)c.skip()
+  return c
+ }
  if(Object.hasOwn(atlasScenes,scene))return atlasTrial(id,scene)
  if(islandPaths[id]&&(scene==='monument'||scene==='built'||Object.hasOwn(islandPaths[id],path)||
    volumes[id].objects.some(o=>o.id===scene)||id===4&&scene!=='takeoff'))return islandScene(id,scene,path,turn)

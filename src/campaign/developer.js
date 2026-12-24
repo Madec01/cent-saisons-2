@@ -110,6 +110,10 @@ export function developer(c,{launch,location,leave}){
  }
  $('devRestore').onclick=()=>start(()=>recall(mark))
  $('devClone').onclick=()=>start(()=>recall(original))
+ $('devPlay').onclick=()=>start(()=>{
+  const view={id:+island.value,scene:'play',hour:8,weather:'clear'}
+  return {campaign:prepare(view),view}
+ })
  $('devRun').onclick=()=>start(()=>{
   const view={id:+island.value,scene:scene.value,turn:+turn.value,
    path:$('devEndRow').hidden?'standard':$('devPath').value,

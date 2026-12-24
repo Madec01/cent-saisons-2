@@ -7022,12 +7022,12 @@ if(campaignRoot){
    $('resetFromMenu').hidden=true
    $('weather').value=view.weather
    updateSky()
-   // Garder le moment choisi tant que le testeur ne réactive pas le cycle.
-   autoSun=$('cycle').checked=false
+   // La partie libre retrouve le cycle habituel. Les scènes gardent l’heure choisie.
+   autoSun=$('cycle').checked=view.scene==='play'&&read('cycle42',true)
    deposits.value.set(0,0,0,0)
    autoFrame=true
    showBanks=view.showBanks??true
-   if(trial.atlasTrial){showMap(false,view);return}
+   if(trial.atlasTrial&&!trial.game){showMap(false,view);return}
    campaign.run.hour=view.hour
    openIsland(trial.id,{memory:trial.memory})
    if(trial.memory&&view.season!==undefined&&view.season!==season){

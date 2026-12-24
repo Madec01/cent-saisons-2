@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='86fbad06e8b074d7'
+const version='1d86bc2758637c56'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/registre.webp": "8380886a7419db9168d01947bf8c4d82f24c0d685fe53cde11ec9504c067deee",
@@ -76,8 +76,8 @@ const revisions={
  "assets/icons/icon-192.png": "3c5b6b18aa76dff3ffe2e6cbf431aa6098e723a9bff45d46ddad7f7e583b8710",
  "assets/icons/icon-512.png": "904702c60123bd90fcb8013fdd3adf08a08699d61647d63b45474fd92dac8fcf",
  "assets/models/models.json": "70110757a08702c5a47a0adc28b0151c64247a096b2a5ce0b8a5d5dbb7df25f1",
- "campaign.css": "1f9e1a4334726721e31012246e78abe90ff419427ad3d50b397a0aa1b2a73ebb",
- "index.html": "3319f093ae298204d2b3b6c40571ba49c7a1d454cb74700a27ec74ff31ad050e",
+ "campaign.css": "3d99ba51a81480b3d3ff8db6d19e9b2aff1300199ef6605c7946b79c2dd59c2a",
+ "index.html": "410bb2395f550dbddb52417b6dd207293a7b19b7c46efe1d3d274e5af0f5d628",
  "manifest.webmanifest": "b20cb00995c7b379deeb0f3b2f566526253c630f6117e70dfbddc8dc632bb824",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
  "src/campaign/archipelago.js": "9ea43863f88bf69092b08591624a8c69d563aa2d183f9c94ac9312ff441e676f",
@@ -88,7 +88,7 @@ const revisions={
  "src/campaign/chart.js": "7bdb7e46be0d1e4b516329580d2deaefad90acf0cf7fce063cbba09789cf1a89",
  "src/campaign/companions.js": "9bbaa0d6971536eee8423bb69e74975422e5bdf4e9bd8d151010118a5f2722a8",
  "src/campaign/contes.js": "dc84323eebcf730bdf383343be184f1237eafb9ebb24a201fabd6a2138de1b91",
- "src/campaign/developer.js": "063f9e6e047bb2b6917392cd293f14b8026390eda4ddaa95a5933a37229d256e",
+ "src/campaign/developer.js": "8d07d4bea5e91ef128ca50cd0178de6a5c15b47a212ec321a4c19dbceb2d967e",
  "src/campaign/discoveries.js": "47a81fb02b577f229bedc66d951d9698b86c50039a10afe3c9221f963e7a91ad",
  "src/campaign/enchantment.js": "608d9c1e43fed6f0d73cfe27fc72ec5c84e806d6e1335a9ebb9c890d5ead08c7",
  "src/campaign/free-island.js": "adad315b293973d5d714e88d4b3cb247b00b60f36e2f1cc762d8cbecd346e3b1",
@@ -116,7 +116,7 @@ const revisions={
  "src/campaign/relics.js": "7b5cf40f260f8624826362ed8b13268d2d8977b8da2027a581c9f6976e6bedc9",
  "src/campaign/residents.js": "7ea467c5cb1e06132f5b2007d516e60d35c50b76eed47094de7e968b98673b98",
  "src/campaign/roaming.js": "7ff01637a34258b80cd78c827297151eff8971bd9c817756a7eec3ef3dd20ccc",
- "src/campaign/scenarios.js": "91b26ee12c41116a8849c23404e04612559d5b57cca6db11ef44862cc27aa4e9",
+ "src/campaign/scenarios.js": "195f52fe264c671668de59e1494bf00f691478e358d617347044966be2e1c63c",
  "src/campaign/season-wave.js": "c48350ee5c92f08c39398a1fabedc581c37e05278d23687f4963efc2c54ca845",
  "src/campaign/shallows.js": "598c350f778cb301af2e21d79f2e3bcf9c1a121dd72cf7c435e1fb3d3d7caaa7",
  "src/campaign/shoreline.js": "0b4bda7861f097dceef5fd2778ba45ab2ab03dfc445e6c702ad51c318a946900",
@@ -161,7 +161,7 @@ const revisions={
  "src/game/wishes.js": "e90ee65b3dc2f0465725445866cb42bc67eb497c2d96f10e4241d777f494c725",
  "src/install.js": "584a3d40c597515832f9f41400bc8288a8c7ef541a1734adc37d01f42d240f82",
  "src/landmarks.js": "697a385b06a493302b0313df1fb4f8dd6b3169536fc141cf638481487a98c80c",
- "src/main.js": "6ce5ad5315e6ab157c00ab03142991425eafe8534a9bc88e492eca194d2b8042",
+ "src/main.js": "7745a2f7f04006823c93c6287397431aa674d6916964f7f82abd89f54fe480cb",
  "src/update.js": "a8665919e43ed7916abe4958d19e08de08d63eb5af67ef1ff0e680a69734b064",
  "src/village/celebrations.js": "a78561a6ac733c5a617da76994dad0bc02d476a77f8c5d9c762fa3bda90065bb",
  "src/village/daily.js": "5286be75afd7dbf1d954a3d56aeab16d071ec8f89f9f968e11b1db88abc2fc92",
