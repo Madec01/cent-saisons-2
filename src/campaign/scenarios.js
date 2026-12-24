@@ -1,4 +1,5 @@
 import {Campaign} from './chapter.js'
+import {homeSea} from './regions.js'
 import {volumes} from './volumes.js'
 
 // Les parcours reproduisent des parties valides, une pose à la fois.
@@ -85,7 +86,28 @@ function islandScene(id,scene,path,turn){
  return c
 }
 
+// Les ports précédents sont de vrais souvenirs rejouables, stockés en mémoire.
+export const atlasScenes={
+ chart:['Atlas · Tracé de l’île','La carte se complète après la restauration de cette île.'],
+ region:['Région · Nouvelle escale','Les ports précédents sont restaurés. L’île choisie reste à découvrir.'],
+ ports:['Région · Ports restaurés','Toutes les îles de cette région sont restaurées. Le voilier est à quai sur l’île choisie.'],
+ crossing:['Traversée vers l’île','Le bateau part vers cette île encore inconnue. Tu peux passer le voyage à tout moment.']
+}
+function atlasTrial(id,scene){
+ const last=scene==='ports'?homeSea(id).islands.at(-1):scene==='chart'?id:id-1
+ const history=last?prepare({id:last,scene:'result'}).export():null
+ const c=sandbox(history,true)
+ c.atlasTrial=true
+ if(last){
+  c.data.ink={...c.data.plays}
+  if(scene==='chart')delete c.data.ink[id]
+  c.data.port=scene==='ports'?id:last
+ }
+ return c
+}
+
 export function prepare({id,scene,turn=0,path='standard',garden='wood'}){
+ if(Object.hasOwn(atlasScenes,scene))return atlasTrial(id,scene)
  if(islandPaths[id]&&(scene==='monument'||scene==='built'||Object.hasOwn(islandPaths[id],path)||
    volumes[id].objects.some(o=>o.id===scene)||id===4&&scene!=='takeoff'))return islandScene(id,scene,path,turn)
  if(scene==='takeoff'){

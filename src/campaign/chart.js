@@ -255,7 +255,7 @@ export function cartographer(c,chapter,inkSound){
   // Les anciennes visites et esquisses (-1 ou 0) ne sont pas des relevés.
   pending=replayOnly&&latest?[latest]:records.filter(r=>r.revision>(data.ink?.[r.id]??0))
   function remember(r){
-   if(replayOnly||c.developer||data!==c.data)return
+   if(replayOnly||c.developer&&!c.atlasTrial||data!==c.data)return
    data.ink??={};data.ink[r.id]=r.revision;c.save()
   }
   if(reduce.matches){pending.forEach(remember);pending=[]}

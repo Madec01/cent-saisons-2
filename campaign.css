@@ -647,6 +647,9 @@ button.erase{background:#fff5e9;border-color:#b558464d;color:#943e2d}
 #devPanel p{font-size:13px;line-height:1.45;margin:8px 0 12px}
 #devPanel label{display:block;font-size:13px;font-weight:650;margin-top:9px;min-width:0}
 #devPanel select,#devPanel input{display:block;margin-top:4px;width:100%;max-width:none;min-height:42px}
+#devPanel #devSeaNote{padding:9px 12px;border-left:3px solid #64877d;background:#e6eee6;color:#21493e}
+#devLight:has(#devWeatherRow[hidden]){grid-template-columns:1fr}
+.testing #mapMenu:before{content:"DEV";position:absolute;top:44px;color:#ffe4a6;font:700 11px system-ui;letter-spacing:1px;text-shadow:0 1px 3px #1a251c}
 #devPanel output{float:right;font-weight:500}
 #devPanel button{min-height:42px}
 #devPanel>button{width:100%;margin-top:9px}

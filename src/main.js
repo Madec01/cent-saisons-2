@@ -6716,19 +6716,21 @@ function openIsland(id,options){
  $('voyage').hidden=true
  unlockSound();preparing=true;mode=-1;angle=.84;yaw=0
  syncCampaign(false);preparing=false;resize()
- if(!campaign.game.placements&&!(campaign.developer&&board.free))storyProgress([],true)
+ if(!campaign.game.placements&&(campaign.atlasTrial||!(campaign.developer&&board.free)))storyProgress([],true)
 }
 function mapView(){chapterUI.atlas.resize()}
-function showMap(title=false){
- storeHour()
+function showMap(title=false,trial){
+ if(!trial)storeHour()
  onMap=true;clearIsland();solar=9;mode=42
  $('voyage').hidden=false;document.body.classList.add('atlas')
  season=$('season').selectedIndex=1
  lastTurn=null;ledger=[];history=[];score=0;shown=false
  tileList=[];board=new Board(mask)
- chapterUI.atlas.home(title===true)
+ chapterUI.atlas.home(title===true,trial)
+ if(trial)chapterUI.cards()
  resize()
- chapterUI.cards()
+ if(!trial)chapterUI.cards()
+ if(trial?.scene==='crossing')chapterUI.atlas.sail(trial.id)
 }
 // L’inspection est réversible. Même une miniature en attente reste sélectionnée.
 function focusSite({q,r},built,view){
@@ -7003,14 +7005,15 @@ if(campaignRoot){
  developer(campaign,{
   leave:()=>window.location.reload(),
   location:()=>({
-   free:campaign.free,showBanks,id:onMap?null:campaign.id,turn:campaign.game?.placements,memory:campaign.memory,
+   free:campaign.free,showBanks,region:onMap?chapterUI.atlas.region:null,id:onMap?null:campaign.id,turn:campaign.game?.placements,memory:campaign.memory,
    scene:$('final').open?'result':'turn',weather:$('weather').value,hour:solar,season
   }),
   launch(trial,view){
    if($('final').open)chapterUI.leave()
    // Les modules du Livre et des vœux partagent cet objet. Remplacer aussi
    // le stockage avant le moindre appel à open, save ou storeHour.
-   Object.assign(campaign,{failed:false,blocked:false},trial)
+   Object.assign(campaign,{failed:false,blocked:false,atlasTrial:false,
+    id:undefined,run:undefined,game:undefined,turns:[],memory:false},trial)
    document.body.classList.add('testing')
    $('devEnd').hidden=false
    $('devMap').textContent='DEV · Scénarios'
@@ -7024,6 +7027,7 @@ if(campaignRoot){
    deposits.value.set(0,0,0,0)
    autoFrame=true
    showBanks=view.showBanks??true
+   if(trial.atlasTrial){showMap(false,view);return}
    campaign.run.hour=view.hour
    openIsland(trial.id,{memory:trial.memory})
    if(trial.memory&&view.season!==undefined&&view.season!==season){

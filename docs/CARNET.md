@@ -4,6 +4,12 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis prévenir Martin quand le jeu installé sur son téléphone peut être mis à jour. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.14.1 · Atlas en mode développeur
+
+- **Journal de bord → Développeur**. La liste des régions vient de la campagne et filtre les îles. Le Nord et les Brumes d’Opale sont accessibles dès le départ pour les essais. Les ajouts futurs à l’Atlas alimenteront les deux sélecteurs.
+- **Atlas et navigation**. Quatre essais pour chaque destination permettent de voir la plume tracer la côte, la prochaine escale encore inconnue, les ports restaurés ou la traversée jusqu’au débarquement. L’heure de départ permet notamment de voir les phares la nuit. Le repère DEV distingue la carte temporaire.
+- Les essais reconstituent les ports précédents en mémoire. La progression, les relevés et le mouillage de la campagne restent intacts. Contrôles sur les quatre îles et en émulation tactile, avec changement de région, voyage vers Portécume depuis une partie à Brindelune et retour à la sauvegarde originale. Cache hors connexion `86fbad06e8b074d7`.
+
 ## V4.14.0 · Les Brumes d’Opale
 
 - **La route de Jeanne**. Une lettre illustrée ouvre le journal si le joueur la touche. Chaque restauration du Nord rend un fragment à la carte. À la fin de Plumepré, la plume trace la route vers la deuxième région. Les parties antérieures récupèrent leurs feuillets sans rejouer. Les étoiles restent facultatives.
