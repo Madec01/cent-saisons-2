@@ -2,14 +2,14 @@ import assert from 'node:assert/strict'
 import {prepare,sandbox} from '../src/campaign/scenarios.js'
 import {Campaign} from '../src/campaign/chapter.js'
 
-for(const id of [1,2,3]){
+for(const id of [1,2,3,4]){
  const c=prepare({id,scene:'final'})
  assert.equal(c.game.queue.remaining,1)
  assert.equal(c.memory,false)
  const ready=prepare({id,scene:'result'})
  assert(ready.memory)
  assert(ready.wishes.every(w=>w.done))
- assert.equal(ready.game.placements,[27,31,42][id-1])
+ assert.equal(ready.game.placements,[27,31,42,44][id-1])
  assert.equal(ready.data.plays[id],1)
  assert(sandbox(ready.export()).open(id,{memory:true}))
 }
@@ -42,4 +42,22 @@ assert(copy.fuse('observatory',0,0))
 assert(copy.open(1,{restart:true}))
 assert.equal(original.game.placements,10)
 assert.equal(raw,ref.export())
-console.log('Scénarios, repères, trois îles, trois fins et cinq jardins OK')
+console.log('Scénarios, repères, quatre îles, trois fins et cinq jardins OK')
+
+import {regions} from '../src/campaign/regions.js'
+import {chapter} from '../src/campaign/chapter.js'
+import {atlasScenes} from '../src/campaign/scenarios.js'
+assert.deepEqual(regions.flatMap(s=>s.islands),chapter.map(item=>item.def.id))
+for(const sea of regions)for(const id of sea.islands){
+ for(const scene of Object.keys(atlasScenes)){
+  const c=prepare({id,scene})
+  assert(c.developer&&c.atlasTrial&&c.free)
+  assert(c.limit>=id)
+  assert.equal(c.data.plays[id],['chart','ports'].includes(scene)?1:undefined)
+  assert.equal(c.data.port,(scene==='ports'||scene==='chart'?id:id-1)||undefined)
+  if(scene==='ports')assert(sea.islands.every(n=>c.data.memories[n]))
+  if(scene==='chart')assert(!c.data.ink[id])
+  assert(sandbox(c.export(),true).open(id))
+ }
+}
+console.log('Scènes de l’Atlas et traversées sur toutes les îles OK')

@@ -24,7 +24,7 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
  const present=(id,restart=false)=>{
   if(id>c.limit)return
   const story=chapter[id-1],run=c.data.runs[id]
-  if(c.developer&&c.free&&id===1){open(id,{restart});return}
+  if(c.developer&&!c.atlasTrial&&c.free&&id===1){open(id,{restart});return}
   if((run?.moves.length||run?.house)&&!restart){atlas.sail(id);return}
   const {def,free,poses}=c.setup(id,restart)
   $('startTitle').textContent=label(id)+'  ·  '+poses+' tuiles à poser'
@@ -256,7 +256,7 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
   $('records').textContent='Record de '+c.data.best[id]+' pts  ·  '+g.stats.closed+' régions closes'
   $('memory').textContent=story.memory.join(' ')
   tales.end()
-  const fresh=!c.developer&&c.data.plays[id]>(c.data.ink?.[id]||0)
+  const fresh=(!c.developer||c.atlasTrial)&&c.data.plays[id]>(c.data.ink?.[id]||0)
   $('mapMark').toggleAttribute('hidden',!fresh)
   $('next').setAttribute('aria-label',fresh?'Carte mise à jour · Voir le tracé':'Retour à la carte')
   document.body.classList.add('review')

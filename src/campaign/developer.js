@@ -1,6 +1,7 @@
 import {volumes} from './volumes.js'
 import {chapter} from './chapter.js'
-import {sandbox,prepare} from './scenarios.js'
+import {regions,homeSea} from './regions.js'
+import {sandbox,prepare,atlasScenes} from './scenarios.js'
 
 const $=id=>document.getElementById(id)
 const scenes=[
@@ -12,10 +13,24 @@ const scenes=[
 
 export function developer(c,{launch,location,leave}){
  const panel=$('devPanel'),island=$('devIsland'),scene=$('devScene'),turn=$('devTurn')
+ const region=$('devRegion')
  let mark,original
- chapter.forEach(({name},i)=>island.add(new Option(name,i+1)))
+ for(const sea of regions)region.add(new Option(sea.name,sea.id))
+ function chooseRegion(sea,id){
+  region.value=sea.id
+  island.replaceChildren(...sea.islands.map(n=>new Option(chapter[n-1].name,n)))
+  island.value=sea.islands.includes(id)?id:sea.islands[0]
+  refresh()
+ }
+ region.onchange=()=>chooseRegion(regions.find(sea=>sea.id===region.value))
  for(const opt of $('weather').options)$('devWeather').add(opt.cloneNode(true))
  function options(){
+  const entry=atlasScenes[scene.value]
+  $('devSeaNote').hidden=!entry
+  $('devSeaNote').textContent=entry?.[1]||''
+  $('devLight').hidden=scene.value==='chart'
+  $('devWeatherRow').hidden=!!entry
+  $('devRun').textContent=({chart:'Voir le tracé',region:'Ouvrir la région',ports:'Voir les ports',crossing:'Lever l’ancre'})[scene.value]||'Lancer l’essai'
   $('devFreeNote').hidden=scene.value!=='free'
   $('devTurnRow').hidden=scene.value!=='turn'
   const garden=scene.value==='garden'
@@ -27,21 +42,24 @@ export function developer(c,{launch,location,leave}){
  function refresh(){
   const id=+island.value,previous=scene.value
   scene.replaceChildren()
-  for(const [key,name] of scenes.slice(0,id===1?scenes.length:5))scene.add(new Option(name,key))
+  const atlas=document.createElement('optgroup')
+  atlas.label='Atlas et navigation'
+  for(const [value,[name]] of Object.entries(atlasScenes))atlas.append(new Option(name,value))
+  const land=document.createElement('optgroup')
+  land.label=chapter[id-1].name
+  scene.append(land,atlas)
+  for(const [key,name] of scenes.slice(0,id===1?scenes.length:5))land.append(new Option(name,key))
   const volume=volumes[id]
   if(id>1){
-   for(const o of volume.objects)scene.add(new Option('Découverte · '+o.name,o.id))
-   scene.add(new Option(volume.action,'monument'))
-   scene.add(new Option(volume.monument+' · Bilan','built'))
+   for(const o of volume.objects)land.append(new Option('Découverte · '+o.name,o.id))
+   land.append(new Option(volume.action,'monument'))
+   land.append(new Option(volume.monument+' · Bilan','built'))
   }
   const ends=$('devPath')
   ends.replaceChildren(new Option(id===1||id===4?'Trois vœux et trois objets':'Parcours classique','standard'))
   for(const e of volume.endings)ends.add(new Option(e.label+' · '+e.name,e.id))
   if([...scene.options].some(o=>o.value===previous))scene.value=previous
-  const test=sandbox()
-  for(let n=1;n<id;n++)test.data.plays[n]=1
-  test.open(id)
-  turn.max=test.game.queue.remaining
+  turn.max=c.setup(id,true).poses
   options()
  }
  island.onchange=refresh
@@ -50,15 +68,16 @@ export function developer(c,{launch,location,leave}){
   const here=location()
   if(!c.developer){
    original={raw:c.export(),...here}
-   island.value=here.id||1
-   refresh()
+   const sea=regions.find(s=>s.id===here.region)||homeSea(here.id||c.data.port)
+   chooseRegion(sea,here.id||c.data.port)
    turn.value=here.id?here.turn:0
-   scene.value='result'
+   scene.value=here.region?'region':'result'
    $('devWeather').value=here.weather
   }
+  if(c.developer&&here.id&&here.id!==+island.value)chooseRegion(homeSea(here.id),here.id)
   $('devClone').hidden=!original.id
   $('devExit').hidden=!c.developer
-  $('devState').hidden=!c.developer
+  $('devState').hidden=!c.developer||(!here.id&&!mark)
   $('devMark').disabled=!here.id
   $('devRestore').disabled=!mark
   $('devError').hidden=true
@@ -95,6 +114,7 @@ export function developer(c,{launch,location,leave}){
   const view={id:+island.value,scene:scene.value,turn:+turn.value,
    path:$('devEndRow').hidden?'standard':$('devPath').value,
    garden:$('devGarden').value,hour:+$('devHour').value,weather:$('devWeather').value}
+  if(atlasScenes[view.scene])view.weather='auto'
   return {campaign:prepare(view),view}
  })
 }

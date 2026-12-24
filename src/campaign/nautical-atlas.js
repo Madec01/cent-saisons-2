@@ -22,7 +22,7 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
 
  function enter(id,options){
   open(id,options)
-  if(root.hidden&&!c.developer&&c.id===id&&c.data.port!==id){
+  if(root.hidden&&(!c.developer||c.atlasTrial)&&c.id===id&&c.data.port!==id){
    c.data.port=id
    c.save()
   }
@@ -67,8 +67,18 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   $('mapScale').setAttribute('aria-label',world?'Menu principal':'Carte du monde')
   $('mapHint').textContent=world?'Pince pour zoomer · Touche le nom entouré':'Choisis ton escale'
  }
- function home(title){
+ function home(title,trial){
   zoom?.cancel();zoom=null;paper.close()
+  if(trial){
+   selected=homeSea(trial.id)
+   clock=({9:4,14:14,18:22,23:34})[trial.hour]??4
+   last=performance.now()
+   if(trial.scene!=='chart'){
+    view('region')
+    chart.hidden=chart.inert=true
+    return
+   }
+  }
   if(title||!accessible(selected,c.limit))selected=regions[0]
   view(title?'title':'world')
   chart.hidden=chart.inert=title
@@ -182,7 +192,7 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
  }
  function sail(id,options={}){
   if(trip||id>c.limit||root.hidden)return
-  if(reduce.matches||c.developer){enter(id,options);return}
+  if(reduce.matches||c.developer&&!c.atlasTrial){enter(id,options);return}
   zoom?.cancel();zoom=null;chart.hidden=true
   const first=!c.data.runs[id]&&!c.data.memories[id]
   const ocean=c.data.port&&homeSea(c.data.port)!==selected

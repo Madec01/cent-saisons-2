@@ -120,7 +120,7 @@
  <div class="kicker">Cent Saisons</div><h2 id="atlasMenuTitle">Journal de bord</h2>
  <div class="mapOptions"><button id="backup">Sauvegardes</button><button id="preferences">Son et image</button><button id="installGame">Installer</button>
  <button id="devMap" class="devEntry" aria-haspopup="dialog">Développeur</button></div>
- <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.14.0</small></div>
+ <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.14.1</small></div>
  <div id="updateStatus" role="status"></div>
  <form method="dialog" class="actions"><button class="primary">Fermer</button></form>
 </dialog>
@@ -266,21 +266,23 @@
   <div class="devPair"><button id="devMark">Garder cet instant</button><button id="devRestore">Revenir au repère</button></div>
   <small id="devMarkName" role="status"></small>
  </div>
+ <label>Région<select id="devRegion"></select></label>
  <label>Île<select id="devIsland"></select></label>
  <label>Scène<select id="devScene"></select></label>
+ <p id="devSeaNote" hidden></p>
  <p id="devFreeNote" hidden>Un hameau, six points de pose sur un même haut-fond et 27 poses. Dessine la côte à ton rythme. Compare les fonds dans le menu de l’île.</p>
  <label id="devTurnRow">Tuiles déjà posées <output id="devCount"></output><input id="devTurn" type="range" min="0" value="0"></label>
  <label id="devEndRow">Fin du conte<select id="devPath"><option value="standard">Trois vœux et trois objets</option><option value="water">Eau · Le train de dessous</option><option value="wood">Forêt · L’escalier des branches</option><option value="village">Hameaux · Le treizième coup</option></select></label>
  <label id="devGardenRow">Jardin<select id="devGarden"><option value="wood">Arbres</option><option value="water">Bulles</option><option value="village">Lanternes</option><option value="rock">Cristaux</option><option value="meadow">Fleurs</option></select></label>
- <div class="devPair"><label>Heure<select id="devHour"><option value="9">Matin</option><option value="14">Après-midi</option><option value="18">Soir</option><option value="23">Nuit</option></select></label>
- <label>Météo<select id="devWeather"></select></label></div>
+ <div class="devPair" id="devLight"><label>Heure<select id="devHour"><option value="9">Matin</option><option value="14">Après-midi</option><option value="18">Soir</option><option value="23">Nuit</option></select></label>
+ <label id="devWeatherRow">Météo<select id="devWeather"></select></label></div>
  <button class="primary" id="devRun">Lancer l’essai</button>
  <button id="devClone">Tester une copie de ma partie</button>
  <button id="devExit" class="erase" hidden>Quitter et retrouver ma campagne</button>
  <p id="devError" role="alert" hidden></p>
 </dialog>
 <dialog id="saves">
- <div class="kicker">Cent Saisons · V4.14.0</div><h2>Sauvegardes</h2>
+ <div class="kicker">Cent Saisons · V4.14.1</div><h2>Sauvegardes</h2>
  <p>Chaque pose est sauvegardée dans ce navigateur. La progression reste propre à cet appareil et à cette adresse web.</p>
  <p>Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil. L’import remplace la progression de la campagne après confirmation.</p>
  <input id="loadfile" type="file" accept=".json,application/json" hidden>

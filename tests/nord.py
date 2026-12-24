@@ -46,6 +46,7 @@ with sync_playwright() as pw:
  tap('#titleOptions');tap('#devMap')
 
  for id,first,model,title in [('2','horn','beacon','Rocambre'),('3','whistle','mill','Plumepré'),('4','nacre','chime','Portécume')]:
+  p.select_option('#devRegion','opal' if id=='4' else 'north')
   p.select_option('#devIsland',id)
   p.select_option('#devScene',first)
   tap('#devRun')

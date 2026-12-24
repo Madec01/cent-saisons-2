@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.14.0
+# Cent Saisons 2 · V4.14.1
 
 Sur l’écran d’accueil, choisis **Campagne** pour déplier la carte du monde. Le papier porte les noms des régions. Tu pars dans **l’Archipel du Nord**. La lettre posée sur le papier ouvre le journal du navigateur. Les trois îles du Nord livrent chacune un fragment de la carte de Jeanne. Une fois Plumepré restaurée, une route mène aux **Brumes d’Opale**. Les anciennes sauvegardes retrouvent les fragments déjà gagnés. Son nom est entouré à la plume. Les deux annotations comptent les îles découvertes dès le premier débarquement et les îles restaurées à la fin de la partie. Touche le papier pour agrandir un détail sous ton doigt. Tu peux aussi écarter deux doigts et déplacer la carte. Touche le nom entouré ou l’une des îles dessinées pour entrer dans la région. Le zoom part du point choisi. La carte entière s’agrandit. Les dessins restent fixés au papier jusqu’à ce que leurs côtes se superposent au relief. Les boutons **−** et **+** et la molette permettent aussi de zoomer. La boussole remonte de la région à la carte, puis à l’accueil.
 
@@ -186,7 +186,16 @@ Dans **Faune**, suis la baleine, le groupe de dauphins ou le voilier. Glisse sur
 
 ## Mode développeur
 
-Ouvre **☰ → Développeur** sur la carte ou **☰ → Mode développeur** en partie. Choisis une île, une scène, une heure et une météo. **Lancer l’essai** crée une partie temporaire. Depuis le menu de l’île, tu peux aussi **Tester une copie de ma partie**.
+Ouvre **Journal de bord → Développeur** à l’accueil ou passe par **☰** sur la carte et en partie. Choisis la **Région**, puis l’**Île**, même si elle est encore verrouillée dans ta campagne. Les essais utilisent une partie temporaire. Depuis le menu de l’île, tu peux aussi **Tester une copie de ma partie**.
+
+Dans **Scène → Atlas et navigation**, tu peux tester quatre moments du voyage.
+
+- **Atlas · Tracé de l’île** ouvre la carte après la restauration de l’île sélectionnée. Choisis Plumepré pour révéler la route des Brumes d’Opale.
+- **Région · Nouvelle escale** place le voilier à la dernière étape avant cette découverte.
+- **Région · Ports restaurés** montre toute la région restaurée. Choisis **Nuit** pour observer les phares et les lanternes.
+- **Traversée vers l’île** lance le voyage et le débarquement. Comme en campagne, la préférence de réduction des animations rend le trajet instantané.
+
+Les scènes de l’île proposent aussi le choix de l’heure et de la météo.
 
 - Pour les quatre îles, choisis le nombre de poses, la dernière tuile, le survol ou le bilan. Les raccourcis rejouent les poses en suivant les règles de la campagne.
 - **Dernière vague · Île libre** ouvre une partie à une pose de la fin sur chaque île. Essaie une pose au coucher du soleil, puis une autre de très près. Si le carnet propose une dernière construction, termine ton choix pour lancer le survol.
@@ -323,6 +332,7 @@ node tests/house.mjs
 python3 tests/house.py
 node tests/developer.mjs
 python3 tests/developer.py
+python3 tests/dev-atlas.py
 python3 tests/voyage.py
 python3 tests/wave.py
 python3 tests/reset.py
