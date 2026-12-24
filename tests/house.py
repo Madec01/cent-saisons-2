@@ -126,6 +126,7 @@ with sync_playwright() as pw:
  p.reload()
  p.tap('#campaignStart');p.tap('#north')
  tap('.memory')
+ p.wait_for_selector('#voyage',state='hidden',timeout=20000)
  assert p.evaluate('houseState()')==[False,30,29,True,136]
  tap('#place')
  tap('#legend')

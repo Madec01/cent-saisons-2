@@ -19,7 +19,7 @@ Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’obje
 - L’île occupe tout l’écran. La boussole revient à la carte. Le nom manuscrit, les étoiles et la branche de saison se lisent sur la mer. Le Livre, les vœux et le Carnet restent accessibles. L’œil, la pause, la photo et la relecture restent en bas. **Vie** et **Faune** rejoignent le menu de l’île.
 - Les trois tuiles sont rendues à partir des modèles du jeu, puis mises en cache par famille et région. Un trait doré entoure la prochaine. Sur la case choisie, la coche confirme et la croix annule. Le second toucher sur la case et le toucher dans le vide conservent leurs effets. Les conseils saisonniers sont disponibles dans l’aide.
 - Pendant un geste, les commandes s’atténuent. Après 8,5 secondes sans interaction, la vue se dégage. Le premier toucher réveille les commandes sans jouer. Le guide, une prévisualisation ou un choix en cours restent visibles.
-- Contrôles de projection sur les sept îles et quatre formats, parcours hors connexion, mode développeur, reprise de sauvegarde et gestes sur Chromium mobile émulé. À comparer sur téléphone réel, notamment le premier chargement d’une grande île restaurée. Aucun changement de format de sauvegarde. Cache `1d7bedbea2945256`.
+- Contrôles de projection sur les sept îles et quatre formats, parcours hors connexion, mode développeur, reprise de sauvegarde et gestes sur Chromium mobile émulé. À comparer sur téléphone réel, notamment le premier chargement d’une grande île restaurée. Aucun changement de format de sauvegarde. Le bouton **Revoir mon île** reste sous le doigt dans le port actuel en portrait. Cache `bd14c1f65dd8b150`.
 
 ## V4.18.0 · Les quatre coffrets des Brumes d’Opale
 

@@ -913,7 +913,8 @@ body:has(#updateStatus:not(:empty)) #mapMenu:after{content:"";position:absolute;
  #bottle svg{height:27px}
 }
 @media(min-height:660px) and (orientation:portrait){
- .escale.docked .islandPlate,.escale.docked .memory{transform:translateY(22px)}
+ .escale.docked .islandPlate{translate:var(--shift) 22px}
+ .escale.docked .memory{translate:-50% 22px}
 }
 
 #knife{float:right;width:30%;max-width:122px;margin:6px 0 0 12px}

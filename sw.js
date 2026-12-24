@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='1d7bedbea2945256'
+const version='bd14c1f65dd8b150'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/registre.webp": "8380886a7419db9168d01947bf8c4d82f24c0d685fe53cde11ec9504c067deee",
@@ -76,7 +76,7 @@ const revisions={
  "assets/icons/icon-192.png": "3c5b6b18aa76dff3ffe2e6cbf431aa6098e723a9bff45d46ddad7f7e583b8710",
  "assets/icons/icon-512.png": "904702c60123bd90fcb8013fdd3adf08a08699d61647d63b45474fd92dac8fcf",
  "assets/models/models.json": "70110757a08702c5a47a0adc28b0151c64247a096b2a5ce0b8a5d5dbb7df25f1",
- "campaign.css": "a7a1e28190fe7cd35bf35aab41fd1c5d2292a69b68d0cca70ec2eefdb0d9091c",
+ "campaign.css": "edd30c145768347afbd5abe8c9597e596ad000ed1cf5c3e509d001712455e679",
  "index.html": "e2b34776a78e1772f86369fbb6d078f1cb70e163042d01248b5b04134e963201",
  "manifest.webmanifest": "b20cb00995c7b379deeb0f3b2f566526253c630f6117e70dfbddc8dc632bb824",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
