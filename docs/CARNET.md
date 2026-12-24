@@ -4,6 +4,15 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis prévenir Martin quand le jeu installé sur son téléphone peut être mis à jour. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.12.1 · Terres inconnues
+
+- Le papier porte les noms des trois archipels. Le Nord se lit encore nettement, le Milieu et le Large s’effacent. Les régions restent ouvertes sur la mer, sans frontières.
+- La carte attend la fin de chaque restauration pour dessiner les côtes et les signes de terrain à partir du souvenir du joueur. Les anciens croquis de visite restent compatibles avec les sauvegardes. Ils ne déclenchent plus de dessin.
+- Les escales fermées laissent la mer libre. Seule la prochaine s’annonce par des oiseaux, des rides sur l’eau et la mention « Terres inconnues ». Le volet de départ garde les objectifs. La brume découvre le port et son nom au cours du voyage.
+- Au retour dans la région, les placements déjà effectués forment une miniature de l’île en cours. Les îles terminées gardent leurs scènes de port animées et l’accès à « Revoir mon île ».
+- La traversée conserve ses douze secondes et sa musique. Le survol final et sa notification de relevé sont inchangés.
+- Contrôles sur écran tactile simulé en portrait et paysage, navigation hors connexion, apparition du nom à l’horizon, dessin interrompu puis repris, sauvegardes et mise à jour automatique. Les tests de géométrie couvrent 96 traversées. Cache hors connexion `51b59a24c8bedb37`.
+
 ## V4.12.0 · Le grand large
 
 - L’accueil montre le voilier au mouillage devant Brindelune. Campagne ouvre la carte du monde. Son et image et Journal de bord restent accessibles avant le départ.

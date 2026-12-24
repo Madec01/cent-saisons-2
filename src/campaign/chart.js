@@ -1,6 +1,7 @@
 import {paperZoom} from './paper-zoom.js'
 import {survey} from './chapter.js'
 import {complete} from './brindelune.js'
+import {STORY} from '../data/story.js'
 
 // Une arête partagée appartient à l’intérieur des terres. Les sommets sont
 // entiers sur cette grille, même pour les anses, chenaux et lacs fermés.
@@ -97,53 +98,68 @@ function coastline(tiles,size){
  })
  return {paths,symbols:tiles.map(({q,r,family})=>[...at((q*2+r)*Math.sqrt(3),3*r),family,Math.min(1.25,k/10)])}
 }
-// Les noms détaillés se lisent à la loupe. Les autres régions ont
-// conservé des morceaux de côte, mais le sel a effacé les noms.
-function remnants(g){
- for(const [x,y,r,seed] of [[194,849,95,12],[352,931,42,1],[144,1002,34,2],[784,1080,110,5],[611,1181,54,8],[853,916,41,11],[841,441,42,18],[105,521,22,17]]){
-  const point=i=>{
-   const a=i*Math.PI/90
-   const d=r*(1+.2*Math.sin(3*a+seed)+.16*Math.sin(5*a-seed)+.08*Math.sin(13*a)+.035*Math.cos(21*a))
-   return [x+Math.cos(a)*d,y+Math.sin(a)*d*.77]
-  }
-  g.save()
-  for(let i=0;i<180;i++){
-   const alpha=.21+.19*Math.sin(i*.18+seed)+.17*Math.sin(i*.04+seed)
-   g.globalAlpha=Math.max(0,alpha)
-   stroke(g,[point(i),point(i+1)],2.3,'#654830')
-   if(i%4===0){
-    const [u,v]=point(i)
-    stroke(g,[[u,v],[u+(x-u)*.1,v+(y-v)*.1]],1.3,'#765438')
-   }
+// Le sel a délavé les noms des régions lointaines. Seule l’écriture
+// situe une région, aucune ligne ne délimite son étendue.
+function placeNames(g){
+ for(const [id,x,y,size,angle] of [[1,498,246,74,-.068],[2,345,867,68,-.092],[3,684,1196,63,-.09]]){
+  g.save();g.translate(x,y);g.rotate(angle)
+  if(id>1){
+   const wash=g.createLinearGradient(-230,0,230,0)
+   for(const [k,a] of [[0,.09],[.19,.47],[.35,.27],[.47,.07],[.54,.20],[.81,.50],[1,.12]])
+    wash.addColorStop(k,'rgba(79,57,38,'+a+')')
+   g.fillStyle=wash;g.textAlign='center';g.font=size+'px Italianno, cursive'
+   g.fillText(STORY.archipelagos[id].name,0,0)
+  }else{
+   cursive(g,STORY.archipelagos[id].name,0,0,size)
+   stroke(g,[[-190,15],[-76,14],[157,12],[198,15]],1.3,'#72583b')
   }
   g.restore()
  }
- g.save();g.globalAlpha=.48
- cursive(g,'Terres …',228,1027,52,-.092)
- cursive(g,'… du Levant',744,1280,52,-.09)
+}
+// Le voilier du navigateur, gravé au départ de la route de sondage.
+function ship(g,x,y){
+ g.save();g.translate(x,y);g.rotate(-.08);g.globalAlpha=.72
+ const pen=pts=>stroke(g,pts,1.9,'#694631')
+ pen([[-58,0],[-13,4],[49,0],[34,15],[-34,15],[-51,4]])
+ pen([[-46,6],[1,10],[40,6]]);pen([[-6,3],[-6,-90]])
+ pen([[-6,-90],[-32,-84],[-6,-81]])
+ pen([[-11,-74],[-24,-41],[-47,-10],[-11,-5],[-11,-74]])
+ pen([[-1,-63],[16,-26],[44,-7],[0,-4],[-1,-63]])
+ for(let j=0;j<6;j++){
+  const d=j*3
+  pen([[-43+d,-11],[-32+d,-23]])
+  pen([[13+d,-7],[4+d,-19]])
+  pen([[-36+d*4,9],[-30+d*4,15]])
+ }
+ for(const [a,b,k] of [[-65,23,21],[-31,27,45],[8,21,47],[24,32,14],[-25,36,23]])
+  pen([[a,b],[a+k*.4,b-2],[a+k*.7,b+1],[a+k,b]])
  g.restore()
 }
 function drawIsland(g,record,t){
- const {x,y,size,paths,name,visited,done,symbols,id}=record
+ const {x,y,paths,symbols}=record
  g.save();g.translate(x,y)
- const end=clamp(t*1.85)
+ const end=clamp(t*1.52)
  for(const line of paths){
   const points=line.slice(0,Math.ceil(line.length*end))
   if(!points.length)continue
-  if(visited){
-   for(let i=1;i<=3;i++)stroke(g,points.map(([a,b])=>[a*(1+i*.054),b*(1+i*.054)]),1.2,'rgba(91,70,44,'+(.54-i*.13)+')')
-   for(let j=1;j<points.length;j+=4){
-    const [a,b]=points[j],[u,v]=points[j-1]
-    stroke(g,[[a,b],[a+(b-v)*1.6,b+(u-a)*1.6]],1,'#72573699')
-   }
+  for(let i=1;i<=3;i++)stroke(g,points.map(([a,b])=>[a*(1+i*.054),b*(1+i*.054)]),1.2,'rgba(91,70,44,'+(.54-i*.13)+')')
+  for(let j=1;j<points.length;j+=4){
+   const [a,b]=points[j],[u,v]=points[j-1]
+   stroke(g,[[a,b],[a+(b-v)*1.6,b+(u-a)*1.6]],1,'#72573699')
   }
-  stroke(g,points,visited?2.8:2.9,visited?ink:'#594738de')
-  if(end===1&&visited){g.fillStyle='#95682815';g.fill()}
+  stroke(g,points,2.8)
+  if(end===1){g.fillStyle='#95682815';g.fill()}
  }
- if(done)for(const [i,s] of symbols.entries())if(i/symbols.length<(t-.49)*4.7)vignette(g,...s)
- if(visited)cursive(g,name,0,size*.53+62,id===1?82:68,-.072,(t-.67)*3.1)
- else cursive(g,record.name,0,size*.53+62,id===1?82:68,-.072,(t-.6)*2.5)
+ for(const [i,s] of symbols.entries())if(i/symbols.length<(t-.62)/.38)vignette(g,...s)
  g.restore()
+}
+export function finishedCharts(data,chapter){
+ return chapter.flatMap(({def:{id}},i)=>{
+  const run=data.memories[id]
+  if(!run)return []
+  const [x,y,size]=spots[i]
+  return [{id,x,y,revision:data.plays[id],...coastline(survey(id,run),size)}]
+ })
 }
 export function cartographer(c,chapter,inkSound){
  const canvas=document.getElementById('survey'),g=canvas.getContext('2d')
@@ -153,17 +169,9 @@ export function cartographer(c,chapter,inkSound){
  let records=[],frame=0,generation=0,inkId=0,progress=1,pending=[]
  replay.onclick=()=>{lens.reset(true);reveal(true)}
  function prepare(){
-  records=[]
-  chapter.forEach(({name,def:{id}},i)=>{
-   if(id>c.limit)return
-   const [x,y,size]=spots[i],done=!!c.data.memories[id],run=c.data.memories[id]||c.data.runs[id]
-   const tiles=run?survey(id,run):[]
-   const shape=tiles.length?tiles:[[0,0],[1,0],[0,1],[-1,1],[-1,0],[1,-1],[0,-1],[1,1],[-2,1]].map(([q,r])=>({q,r}))
-   const revision=done?c.data.plays[id]:run?0:-1
-   records.push({id,x,y,size,name,revision,visited:!!run,done,...coastline(shape,size)})
-  })
-  const count=Object.keys(c.data.memories).length
-  replay.hidden=reduce.matches||!records.some(r=>r.visited)
+  records=finishedCharts(c.data,chapter)
+  const count=records.length
+  replay.hidden=reduce.matches||!count
   button.textContent='Feuillets · '+(count+1)+' / '+pages.length
   leaves.replaceChildren()
   pages.slice(0,1+count).forEach(([title,...lines])=>{
@@ -173,19 +181,16 @@ export function cartographer(c,chapter,inkSound){
     const node=document.createElement('p');node.textContent=text;leaves.append(node)
    }
   })
-  canvas.setAttribute('aria-label',records.filter(r=>r.visited).map(r=>r.name).join(', ')||'Carte incomplète du Nord')
+  const label=STORY.archipelagos[1].name
+  canvas.setAttribute('aria-label',count?label+' · '+count+(count>1?' îles restaurées':' île restaurée'):label)
  }
  button.onclick=()=>document.getElementById('logbook').showModal()
  function paint(id=0,t=1){
   inkId=id;progress=t
   g.clearRect(0,0,1000,1500)
   g.lineJoin=g.lineCap='round'
-  remnants(g)
-  g.save()
-  g.translate(266,161);g.scale(.43,.43)
-  cursive(g,'Archipel du Nord',535,193,142,-.068)
-  stroke(g,[[164,238],[459,217],[901,189],[936,190]],1.5,'#72583b')
-  g.restore()
+  placeNames(g)
+  ship(g,178,1210)
   // Anciens sondages, écueils et coups de sonde épars.
   for(const [x,y,n] of [[230,996,7],[865,685,4],[692,748,5],[179,375,3],[141,1120,4],[858,1108,5]]){
    for(let i=0;i<n;i++){
@@ -195,29 +200,26 @@ export function cartographer(c,chapter,inkSound){
    }
   }
   g.save();g.setLineDash([9,10])
-  stroke(g,[[70,1280],[233,1158],[385,910],[356,706]],1.9,'#89533290');g.restore()
-  cursive(g,'Parages incertains',507,800,48,-.07)
+  stroke(g,[[200,1146],[278,1007],[397,930],[366,724]],1.9,'#89533290');g.restore()
   g.save();g.translate(266,161);g.scale(.43,.43)
   g.save();g.setLineDash([12,10])
-  const course=[[177,1267],[251,1172],[291,1045],[403,933]]
-  if(c.data.plays[1])course.push([406,832],[356,795])
-  if(c.data.plays[2])course.push([168,762],[119,602],[207,466],[417,407],[567,377])
-  stroke(g,course,2.4,'#894b32b0');g.restore()
+  const course=[[232,1310],[251,1172],[291,1045],[403,933]]
+  if(c.data.plays[2])course.push([406,832],[356,795])
+  if(c.data.plays[3])course.push([168,762],[119,602],[207,466],[417,407],[567,377])
+  if(records.length)stroke(g,course,2.4,'#894b32b0');g.restore()
 
   const ratio=canvas.clientWidth*1.5/Math.max(1,canvas.clientHeight)
   for(const record of records){
    if(pending.includes(record)&&record.id!==id)continue
    g.save()
    g.translate(0,record.y);g.scale(1,ratio);g.translate(0,-record.y)
-   if(!record.visited)g.globalAlpha=.84
    drawIsland(g,record,id===record.id?t:1)
    g.restore()
   }
-  if(complete(c.data.book)){
+  if(c.data.memories[1]&&complete(c.data.book)){
    // La maison sur ses pattes, dans la marge du relevé de Nila.
    vignette(g,220,912,'house',3.3)
    for(let i=0;i<4;i++)stroke(g,[[198+16*i,936],[192+16*i,950],[203+16*i,953]],3)
-   cursive(g,'Vue de nuit',225,990,43,-.1)
   }
   g.restore()
  }
@@ -225,9 +227,9 @@ export function cartographer(c,chapter,inkSound){
  async function reveal(replayOnly=false,wait=0){
   close();prepare()
   const token=generation,data=c.data
-  const latest=records.find(r=>r.id===data.port&&r.visited)||records.filter(r=>r.visited).at(-1)
-  // Brindelune est déjà marquée sur la carte initiale.
-  pending=replayOnly&&latest?[latest]:records.filter(r=>r.revision>(data.ink?.[r.id]??(r.id===1?-1:-2)))
+  const latest=records.find(r=>r.id===data.port)||records.at(-1)
+  // Les anciennes visites et esquisses (-1 ou 0) ne sont pas des relevés.
+  pending=replayOnly&&latest?[latest]:records.filter(r=>r.revision>(data.ink?.[r.id]??0))
   function remember(r){
    if(replayOnly||c.developer||data!==c.data)return
    data.ink??={};data.ink[r.id]=r.revision;c.save()
@@ -247,7 +249,7 @@ export function cartographer(c,chapter,inkSound){
    else if(now>=start){
     const r=pending[0]
     if(!sounded){inkSound();sounded=true}
-    const t=clamp((now-start)/(r.visited?2870:1570))
+    const t=clamp((now-start)/2870)
     paint(r.id,t)
     if(t===1){
      remember(pending.shift())

@@ -105,11 +105,11 @@ with sync_playwright() as pw:
  assert p.is_visible('#mapMark')
  tap('#next')
  p.wait_for_selector('#chart')
- assert 'Brindelune' in p.get_attribute('#survey','aria-label')
+ assert p.get_attribute('#survey','aria-label')=='Archipel du Nord · 1 île restaurée'
  assert '2 / 4' in p.inner_text('#fragments')
- p.wait_for_function('JSON.parse(state49()).ink?.[2]===-1')
- assert p.evaluate('JSON.parse(state49()).ink[1]===1')
- frame('carte412')
+ p.wait_for_function('JSON.parse(state49()).ink?.[1]===1')
+ assert p.evaluate('JSON.parse(state49()).ink')=={'1':1}
+ frame('carte413')
  tap('#fragments')
  assert p.locator('#leaves h3').count()==2
  tap('#logbook form button:last-child')
@@ -117,7 +117,7 @@ with sync_playwright() as pw:
  p.wait_for_selector('#chart',state='hidden')
  tap('[data-island="2"]')
  p.wait_for_selector('#opening')
- assert 'Gué' in p.inner_text('#startName')
+ assert p.inner_text('#startName')=='Terres inconnues' and 'Gué' not in p.inner_text('#archipelago')
  assert not errors,errors
  print('Bilan et saisons OK')
  b.close()

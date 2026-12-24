@@ -54,31 +54,38 @@ with sync_playwright() as p:
  assert 1<t.evaluate(scale)<2
  t.tap('#north')
  t.wait_for_selector('#chart',state='hidden')
- assert t.is_disabled('.locked .island') and t.is_disabled('.unknown .island')
- assert 'Île inconnue' in t.inner_text('.unknown')
+ assert t.locator('.island:visible').count()==1
+ assert t.is_hidden('[data-island="2"]') and t.is_hidden('[data-island="3"]')
+ assert 'Terres inconnues' in t.inner_text('#archipelago')
+ assert 'Brindelune' not in t.inner_text('#voyage')
  t.tap('#mapScale')
  t.wait_for_selector('#north')
  t.tap('#north')
  t.wait_for_selector('#chart',state='hidden')
  print('Atlas hors connexion, monde, région et îles verrouillées OK')
  t.tap('[data-island="1"]')
+ assert t.inner_text('#startName')=='Terres inconnues'
+ t.tap('#departureInfo summary')
+ assert 'Brindelune' not in t.inner_text('#opening') and t.is_hidden('#intro')
  t.tap('#begin')
  t.wait_for_selector('#sailing')
- assert t.inner_text('#courseName')=='Brindelune'
+ assert t.text_content('#courseName')==''
+ t.wait_for_function("document.getElementById('courseName').textContent==='Brindelune'")
+ assert t.is_visible('#sailing')
  t.wait_for_selector('#voyage',state='hidden')
  t.wait_for_selector('#seaMist',state='hidden')
  t.tap('#home')
  assert t.evaluate("JSON.parse(localStorage.getItem('cent-saisons-2.campaign.v1')).port") == 1
  assert t.evaluate('crossings===1')
- t.wait_for_function("JSON.parse(localStorage.getItem('cent-saisons-2.campaign.v1')).ink?.[1]===0")
+ assert t.evaluate("!JSON.parse(localStorage.getItem('cent-saisons-2.campaign.v1')).ink")
  t.wait_for_selector("#fragments")
- assert t.get_attribute("#survey","aria-label") == "Brindelune"
+ assert t.get_attribute("#survey","aria-label") == "Archipel du Nord"
  t.tap("#fragments")
- assert t.locator("#leaves h3").count()==1
- t.tap("#redrawMap")
- t.wait_for_selector("#logbook",state="hidden")
+ assert t.locator("#leaves h3").count()==1 and t.is_hidden('#redrawMap')
+ t.tap('#logbook form button:last-child')
  t.tap("#north")
  t.wait_for_selector("#chart",state="hidden")
+ assert 'Brindelune' in t.inner_text('.underway')
  t.tap('#mapMenu')
  t.wait_for_selector('#atlasMenu')
  assert not errors,errors

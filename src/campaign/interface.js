@@ -29,10 +29,13 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
   const {def,free,poses}=c.setup(id,restart)
   $('startTitle').textContent=label(id)+'  ·  '+poses+' tuiles à poser'
   $('departureInfo').open=false
-  $('startName').textContent=story.name
+  const known=!!(run||c.data.memories[id])
+  $('startName').textContent=known?story.name:'Terres inconnues'
+  $('departureInfo').querySelector('summary').textContent=known?'Récit et objectifs':'Objectifs'
   if(c.data.plays[id])$('startTitle').textContent+=' · Record '+c.data.best[id]+' pts'
-  $('intro').textContent=story.intro.join(' ')
-  $('mission').textContent=story.def.intention+(id===1?' Ouvre le Livre pour suivre Nila.':'')
+  $('intro').hidden=!known
+  $('intro').textContent=known?story.intro.join(' '):''
+  $('mission').textContent=story.def.intention+(known&&id===1?' Ouvre le Livre pour suivre Nila.':'')
   const goals=free?def.starFactors.map(x=>Math.round(x*def.cells)):islandThresholds(def)
   $('goals').innerHTML=goals.slice(0,3).map((value,i)=>'<span><b>'+stars(i+1)+'</b>'+value+' pts</span>').join('')
   $('begin').onclick=()=>{$('opening').close();atlas.sail(id,{restart})}

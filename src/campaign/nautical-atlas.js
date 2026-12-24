@@ -2,7 +2,6 @@ import {cartographer} from './chart.js'
 import {seaView,layout} from './atlas-sea.js'
 
 const $=id=>document.getElementById(id)
-const lock='<svg width="13" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>'
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
 const duration=12000
 
@@ -50,7 +49,7 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   $('mapHeading').textContent=world?'Carte retrouvée':'Archipel du Nord'
   $('mapScale').querySelector('span').textContent=world?'Accueil':'Monde'
   $('mapScale').setAttribute('aria-label',world?'Menu principal':'Carte du monde')
-  $('mapHint').textContent=world?'Pince pour zoomer · Touche le Nord':'Choisis une île'
+  $('mapHint').textContent=world?'Pince pour zoomer · Touche le Nord':'Choisis ton escale'
  }
  function home(title){
   zoom?.cancel();zoom=null;paper.close()
@@ -75,19 +74,26 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   const {stars,plays,best,runs,memories}=c.data
   $('total').textContent='★ '+Object.values(stars).reduce((a,b)=>a+b,0)+' / '+chapter.length*3
   const list=$('archipelago')
+  // Une reprise ou un import peut remplacer le terrain à nombre de poses égal.
+  sea.invalidate()
   list.replaceChildren()
-  chapter.forEach(({def,name},k)=>{
-   const id=def.id,locked=id>c.limit,hidden=id>c.limit+1
+  chapter.forEach(({def,name})=>{
+   const id=def.id,locked=id>c.limit
    const n=runs[id]?.moves.length||0,done=!!plays[id]
    const row=document.createElement('div'),b=document.createElement('button')
-   row.className='escale '+(hidden?'unknown':locked?'locked':done?'complete':'ready')
+   row.className='escale'
    b.disabled=locked;b.className='island';b.dataset.island=id
-   const state=hidden?'Dans la brume':locked?'Termine l’île 0'+k:n?'Reprendre · '+n+' pose'+(n>1?'s':''):done?'Rejouer · '+best[id]+' pts':'Commencer · '+c.setup(id).poses+' poses'
+   row.append(b);list.append(row)
+   // Garder les indices de placement stables sans laisser de cible ni de
+   // nom accessible pour les escales qui ne sont pas encore ouvertes.
+   if(locked){row.hidden=true;return}
+   const known=done||!!runs[id]
+   row.classList.add(done?'complete':known?'underway':'uncharted')
+   const state=n?'Reprendre · '+n+' pose'+(n>1?'s':''):done?'Rejouer · '+best[id]+' pts':'Commencer · '+c.setup(id).poses+' poses'
    const rank=done?'★'.repeat(stars[id]||0)+'☆'.repeat(3-(stars[id]||0)):''
-   b.innerHTML='<span class="islandPlate"><b>'+(hidden?'Île inconnue':name)+'</b><span>'+state+'</span><i>'+(locked?lock:'›')+'</i></span>'
+   b.innerHTML='<span class="islandPlate"><b>'+(known?name:'Terres inconnues')+'</b><span>'+state+'</span><i aria-hidden="true">›</i></span>'
    if(done)b.insertAdjacentHTML('beforeend','<span class="islandStars">'+rank+'</span>')
    b.onclick=()=>present(id)
-   row.append(b)
    if(memories[id]){
     const visit=document.createElement('button')
     visit.className='memory'
@@ -96,7 +102,6 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
     visit.onclick=()=>sail(id,{memory:true})
     row.append(visit)
    }
-   list.append(row)
   })
   if(!root.hidden){
    if(region)resize()
@@ -107,8 +112,10 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   if(trip||id>c.limit||root.hidden)return
   if(reduce.matches||c.developer){enter(id,options);return}
   zoom?.cancel();zoom=null;chart.hidden=true
-  trip={id,options,elapsed:0,cue:{elapsed:0}}
-  $('courseName').textContent=chapter[id-1].name
+  const first=!c.data.runs[id]&&!c.data.memories[id]
+  trip={id,options,elapsed:0,cue:{elapsed:0},first}
+  $('courseLabel').textContent=first?'Vers le large':'Cap sur'
+  $('courseName').textContent=first?'':chapter[id-1].name
   view('sailing')
   $('skipPassage').focus({preventScroll:true})
   last=performance.now()
@@ -143,6 +150,12 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   if(trip){
    trip.elapsed+=Math.min(dt,500)
    trip.cue.elapsed=trip.elapsed/1000
+   if(trip.first&&trip.elapsed>=duration*.455){
+    trip.first=false
+    $('courseLabel').textContent='Terre en vue'
+    $('courseName').textContent=chapter[trip.id-1].name
+    $('courseName').parentNode.animate([{opacity:0,translate:'0 6px'},{opacity:1,translate:'0 0'}],{duration:940,easing:'ease-out'})
+   }
    if(trip.elapsed>=duration){finish();return}
   }
   draw()

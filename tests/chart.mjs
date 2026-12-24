@@ -1,6 +1,7 @@
 import {strict as assert} from 'node:assert'
-import {outline} from '../src/campaign/chart.js'
-import {survey} from '../src/campaign/chapter.js'
+import {miniature,visibleShores} from '../src/campaign/archipelago.js'
+import {outline,finishedCharts} from '../src/campaign/chart.js'
+import {survey,chapter,Campaign} from '../src/campaign/chapter.js'
 import {prepare,sandbox} from '../src/campaign/scenarios.js'
 import {route,anchor} from '../src/campaign/passage.js'
 import {layout} from '../src/campaign/atlas-sea.js'
@@ -10,9 +11,21 @@ const coast=cells=>outline(cells.map(([q,r])=>({q,r}))).map(loop=>loop.length).s
 assert.deepEqual(coast([[0,0],[1,0]]),[10])
 assert.deepEqual(coast(neighbors(0,0)),[6,18])
 assert.deepEqual(coast([[0,0],[3,1]]),[6,6])
+const fresh=new Campaign({getItem(){},setItem(){}})
+assert.deepEqual(visibleShores(fresh.data),['sea','sea','sea'])
+assert.deepEqual(visibleShores(fresh.data,1),['landfall','sea','sea'])
+fresh.open(1)
+fresh.place(1,0)
+assert.deepEqual(visibleShores(fresh.data),['partial','sea','sea'])
+assert.deepEqual(finishedCharts(fresh.data,chapter),[])
+assert.equal(miniature(survey(1,fresh.run)).length,2)
 for(const scene of ['takeoff','result']){
  const c=prepare({id:3,scene})
  const saved=c.export()
+ const maps=finishedCharts(c.data,chapter)
+ assert.equal(maps.length,scene==='result'?3:2)
+ assert(maps.every(m=>!('name' in m)))
+ assert.deepEqual(visibleShores(c.data),['complete','complete',scene==='result'?'complete':'partial'])
  for(let id=1;id<=3;id++){
   const run=c.data.memories[id]||c.data.runs[id]
   const tiles=survey(id,run)
