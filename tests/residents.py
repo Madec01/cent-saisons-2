@@ -42,6 +42,7 @@ with sync_playwright() as pw:
   dims=p.evaluate("""() => ['html','nav','#residents'].map(s=>{const e=document.querySelector(s);return [s,e.scrollWidth,e.clientWidth]})""")
   assert all(w<=v for _,w,v in dims),dims
  p.goto(url)
+ p.tap('#campaignStart');p.tap('#north')
  p.wait_for_function('!!window.prepareWishes')
  p.tap('[data-island="1"]')
  p.tap('#begin')
@@ -86,6 +87,7 @@ with sync_playwright() as pw:
  assert '3 / 3' in p.inner_text('#wishSummary')
  p.tap('#inspectIsland')
  p.tap('#home')
+ p.tap('#north')
  p.tap('.memory')
  p.tap('#wishes')
  assert p.locator('[data-reward]').count()==3

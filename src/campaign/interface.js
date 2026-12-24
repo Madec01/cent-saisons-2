@@ -166,7 +166,6 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
  })
  $('next').onclick=()=>{
   leave();home()
-  if(c.id<chapter.length)atlas.onward(c.id+1)
  }
  function changeSeason(direction){
   if(!c.memory)return
@@ -252,7 +251,9 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
   $('records').textContent='Record de '+c.data.best[id]+' pts  ·  '+g.stats.closed+' régions closes'
   $('memory').textContent=story.memory.join(' ')
   tales.end()
-  $('next').textContent=id===chapter.length?'Les îles ›':'Île suivante ›'
+  const fresh=!c.developer&&c.data.plays[id]>(c.data.ink?.[id]||0)
+  $('mapMark').toggleAttribute('hidden',!fresh)
+  $('next').setAttribute('aria-label',fresh?'Carte mise à jour · Voir le tracé':'Retour à la carte')
   document.body.classList.add('review')
   if(!panel.open)panel.show()
   frame()

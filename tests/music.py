@@ -36,7 +36,7 @@ with sync_playwright() as pw:
  script=Path('src/main.js').read_text().replace('ren.render(scene,camera)','void 0')
  p.route('**/src/main.js',lambda route:route.fulfill(content_type='application/javascript',body=script))
  p.goto(f'http://127.0.0.1:{server.server_port}/')
- p.tap('#mapMenu');p.tap('#preferences')
+ p.tap('#titleOptions');p.tap('#preferences')
  p.wait_for_function('tracks.length===1 && peak()>.001')
  first=p.inner_text('#trackTitle')
  p.locator('#nextMusic').scroll_into_view_if_needed()

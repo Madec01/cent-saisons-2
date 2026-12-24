@@ -4,13 +4,13 @@ import {seaView,layout} from './atlas-sea.js'
 const $=id=>document.getElementById(id)
 const lock='<svg width="13" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>'
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
-const duration=6850
+const duration=12000
 
 export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
  const root=$('voyage'),chart=$('chart'),hud=$('mapHud'),mist=$('seaMist'),menu=$('atlasMenu')
  let trip=null,region,last=0,clock=0,zoom=null
  const sea=seaView(renderer,kit,c),paper=cartographer(c,chapter,kit.ink)
- let lastPlays={},pendingInk=0,nextIsland=0
+
  function enter(id,options){
   open(id,options)
   if(root.hidden&&!c.developer&&c.id===id&&c.data.port!==id){
@@ -23,31 +23,39 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   const w=root.clientWidth,h=root.clientHeight
   if(!w||!h)return
   region=layout(w,h)
-  if(root.dataset.view==='world'&&!zoom)paper.redraw()
+  if(root.dataset.view==='world'&&!zoom){paper.redraw();return}
   for(const [i,row] of [...$('archipelago').children].entries()){
    const p=region.points[i]
    row.style.left=p.left+'px'
    row.style.setProperty('--shift',Math.max(85-p.left,Math.min(w-p.left-85,0))+'px')
    row.style.top=p.top+'px'
-   row.style.setProperty('--diameter',p.size+'px')
+   row.style.setProperty('--diameter',Math.max(46,p.size)+'px')
   }
   draw()
  }
  function draw(){
-  if(!region||root.hidden)return
-  sea.draw(region,clock,trip?.id,(trip?.elapsed??0)/duration)
+  if(!region||root.hidden||root.dataset.view==='world')return
+  sea.draw(region,clock,trip?.id,(trip?.elapsed??0)/duration,root.dataset.view==='title')
  }
  function view(name){
   const world=name==='world',sailing=name==='sailing'
   root.dataset.view=name
-  hud.inert=sailing
+  const title=name==='title'
+  $('titleScreen').hidden=!title
+  hud.inert=sailing||title
+  hud.hidden=title
   $('north').setAttribute('aria-label','Explorer l’Archipel du Nord')
   $('sailing').hidden=!sailing
   $('archipelago').inert=world
   $('mapHeading').textContent=world?'Carte retrouvée':'Archipel du Nord'
-  $('mapScale').querySelector('span').textContent=world?'Région':'Monde'
-  $('mapScale').setAttribute('aria-label',world?'Revenir à la région':'Carte du monde')
-  $('mapHint').textContent=world?'Touche l’archipel':'Choisis une île'
+  $('mapScale').querySelector('span').textContent=world?'Accueil':'Monde'
+  $('mapScale').setAttribute('aria-label',world?'Menu principal':'Carte du monde')
+  $('mapHint').textContent=world?'Pince pour zoomer · Touche le Nord':'Choisis une île'
+ }
+ function home(title){
+  zoom?.cancel();zoom=null;paper.close()
+  view(title?'title':'world')
+  chart.hidden=chart.inert=title
  }
  function change(world){
   if(trip||root.hidden||world===(root.dataset.view==='world'))return
@@ -55,17 +63,9 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   view(world?'world':'region')
   chart.hidden=false
   chart.inert=!world
-  if(world){
-   paper.reveal(reduce.matches?0:pendingInk,reduce.matches?0:800)
-   pendingInk=0
-  }else{paper.close();draw()}
-  const finish=()=>{
-   chart.hidden=!world;zoom=null
-   if(!world&&nextIsland){
-    const id=nextIsland;nextIsland=0
-    present(id)
-   }
-  }
+  if(world)paper.reveal(false,reduce.matches?0:900)
+  else{paper.close();resize()}
+  const finish=()=>{chart.hidden=!world;zoom=null}
   if(reduce.matches){finish();return}
   zoom=chart.animate([{transform:'scale(1)',opacity:1},{transform:'scale(1.6)',opacity:.95,offset:.46},{transform:'scale(3.2)',opacity:0}],
    {duration:890,direction:world?'reverse':'normal',easing:'cubic-bezier(.39,0,.2,1)'})
@@ -73,11 +73,6 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
  }
  function refresh(){
   const {stars,plays,best,runs,memories}=c.data
-  const finished=lastPlays.data===c.data&&c.memory&&!c.developer&&plays[c.id]>(lastPlays[c.id]||0)
-  if(lastPlays.data!==c.data){pendingInk=0;nextIsland=0}
-  if(finished)pendingInk=c.id
-  else if(c.id&&c.data.runs[c.id]&&!lastPlays.visited?.includes(String(c.id)))pendingInk=c.id
-  lastPlays={data:c.data,visited:[...Object.keys(runs),...Object.keys(memories)],...plays}
   $('total').textContent='★ '+Object.values(stars).reduce((a,b)=>a+b,0)+' / '+chapter.length*3
   const list=$('archipelago')
   list.replaceChildren()
@@ -105,15 +100,14 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   })
   if(!root.hidden){
    if(region)resize()
-   if(root.dataset.view==='world')paper.reveal(0)
-   else if(finished&&!reduce.matches)change(true)
+   if(root.dataset.view==='world')paper.reveal(false,reduce.matches?0:910)
   }
  }
  function sail(id,options={}){
   if(trip||id>c.limit||root.hidden)return
   if(reduce.matches||c.developer){enter(id,options);return}
   zoom?.cancel();zoom=null;chart.hidden=true
-  trip={id,options,elapsed:0}
+  trip={id,options,elapsed:0,cue:{elapsed:0}}
   $('courseName').textContent=chapter[id-1].name
   view('sailing')
   $('skipPassage').focus({preventScroll:true})
@@ -147,18 +141,26 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   if(!trip&&document.querySelector('dialog[open]'))return
   last=now;clock+=Math.min(.1,dt/1000)
   if(trip){
-   trip.elapsed+=Math.min(dt,230)
+   trip.elapsed+=Math.min(dt,500)
+   trip.cue.elapsed=trip.elapsed/1000
    if(trip.elapsed>=duration){finish();return}
   }
   draw()
  }
  function hide(){
-  nextIsland=0;paper.close();zoom?.cancel();zoom=null;chart.hidden=true;trip=null
+  paper.close();zoom?.cancel();zoom=null;chart.hidden=true;trip=null
   view('region')
  }
- $('mapScale').onclick=()=>change(root.dataset.view!=='world')
+ function back(){
+  if(trip)finish()
+  else if(root.dataset.view==='world'){home(true);resize()}
+  else if(root.dataset.view==='region')change(true)
+ }
+ $('campaignStart').onclick=()=>change(true)
+ $('titleSettings').onclick=()=>$('settings').showModal()
+ $('titleOptions').onclick=()=>menu.showModal()
+ $('mapScale').onclick=back
  $('north').onclick=()=>change(false)
- $('mapHint').onclick=()=>change(false)
  $('mapMenu').onclick=()=>menu.showModal()
  menu.addEventListener('click',e=>{
   if(e.target.closest('.mapOptions button'))menu.close()
@@ -166,27 +168,17 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
  $('skipPassage').onclick=finish
  document.addEventListener('keydown',e=>{
   if(root.hidden||document.querySelector('dialog[open]')||e.key!=='Escape')return
-  if(trip)finish()
-  else if(root.dataset.view==='world')change(false)
+  back()
  })
- // Pincer à deux doigts change d’échelle. Aucun geste ne dirige le bateau.
+ // Seul le dézoom régional quitte la mer. Sur papier, le geste reste continu.
  let start=0
  const span=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)
- root.addEventListener('touchstart',e=>{start=e.touches.length===2?span(e):0},{passive:true})
+ root.addEventListener('touchstart',e=>{start=root.dataset.view==='region'&&e.touches.length===2?span(e):0},{passive:true})
  root.addEventListener('touchmove',e=>{
-  if(!start||e.touches.length!==2)return
-  const diff=span(e)-start
-  if(Math.abs(diff)>36){start=0;change(diff<0)}
+  if(start&&e.touches.length===2&&start-span(e)>36){start=0;change(true)}
  },{passive:true})
  root.addEventListener('wheel',e=>{
-  if(!zoom&&Math.abs(e.deltaY)>8)change(e.deltaY>0)
+  if(!zoom&&root.dataset.view==='region'&&e.deltaY>8)change(true)
  },{passive:true})
- function onward(id){
-  if(root.dataset.view==='world'){
-   nextIsland=id
-   $('mapHint').textContent='Continuer vers '+chapter[id-1].name+' ›'
-   $('north').setAttribute('aria-label',$('mapHint').textContent)
-  }else present(id)
- }
- return {resize,refresh,tick,hide,sail,onward,get travelling(){return !!trip}}
+ return {resize,refresh,tick,hide,home,sail,get travelling(){return !!trip},get crossing(){return trip?.cue}}
 }

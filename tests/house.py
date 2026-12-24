@@ -59,6 +59,7 @@ with sync_playwright() as pw:
   assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
   print(name,flush=True)
  p.goto(url)
+ p.tap('#campaignStart');p.tap('#north')
  tap('[data-island="1"]')
  p.evaluate('hour49(10)')
  assert p.is_hidden('#playHouse')
@@ -93,6 +94,7 @@ with sync_playwright() as pw:
  tap('#pause')
  assert p.is_hidden('#playHouse')
  p.reload()
+ p.tap('#campaignStart');p.tap('#north')
  tap('[data-island="1"]')
  assert p.evaluate('houseState()')[:4]==[False,21,20,True]
  p.evaluate('finish49()')
@@ -122,6 +124,7 @@ with sync_playwright() as pw:
  tap('#inspectIsland')
  assert '30 / 30' in p.inner_text('#label')
  p.reload()
+ p.tap('#campaignStart');p.tap('#north')
  tap('.memory')
  assert p.evaluate('houseState()')==[False,30,29,True,136]
  tap('#place')

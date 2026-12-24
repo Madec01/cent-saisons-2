@@ -33,6 +33,7 @@ with sync_playwright() as p:
  def boot():
   t.goto(url,timeout=140000)
   t.wait_for_function("document.querySelectorAll('.island').length===3",polling=80)
+  button('#campaignStart');button('#north')
  def button(sel):
   t.eval_on_selector(sel,"el=>el.click()")
  boot()

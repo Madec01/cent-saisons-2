@@ -40,8 +40,9 @@ with sync_playwright() as pw:
   p.screenshot(path='captures/'+name+'.png')
   print(name,flush=True)
  tap=p.tap
- before=saved()
  p.goto(url)
+ p.tap('#campaignStart');p.tap('#north')
+ before=saved()
  tap('[data-island="1"]')
  tap('#help')
  shot('menu482')
@@ -72,6 +73,7 @@ with sync_playwright() as pw:
  assert p.locator('.island:disabled').count()==2
  assert p.evaluate("localStorage.getItem('cent-saisons-2.lab.vol31music')")=='19'
  p.reload()
+ p.tap('#campaignStart');p.tap('#north')
  p.wait_for_selector('.island')
  assert p.locator('.island:disabled').count()==2
  cleared=saved()
@@ -86,6 +88,7 @@ with sync_playwright() as pw:
  tap('#resetGame')
  tap('#applyReset')
  assert saved()==cleared
+ tap('#north')
  tap('[data-island="1"]')
  tap('#begin')
  assert p.is_visible('#skip') and p.inner_text('#storyCount')=='1/5'

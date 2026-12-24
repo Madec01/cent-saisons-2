@@ -59,6 +59,7 @@ with sync_playwright() as pw:
  module=Path('src/campaign/soundscape.js').read_text().replace('const tracks=new Map()', 'const tracks=window.tracksAudio=new Map()')
  p.route('**/src/campaign/soundscape.js',lambda route:route.fulfill(content_type='application/javascript',body=module))
  p.goto(url)
+ p.tap('#campaignStart');p.tap('#north')
  p.tap('[data-island="1"]')
  p.tap('#begin')
  assert p.evaluate('stageSound()')=='running'

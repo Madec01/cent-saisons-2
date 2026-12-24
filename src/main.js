@@ -4486,7 +4486,7 @@ function unlockSound(){
 }
 const themes=SEASONS
 const musicOrder=rotation(read('music47',[]),state=>save('music47',state))
-let scoreMusic,flightScore,lastMusicSeason=0
+let scoreMusic,flightScore,seaScore,lastMusicSeason=0
 function showMusic(title,index,available){
  if(!$('trackTitle'))return
  $('trackTitle').textContent=title
@@ -4517,7 +4517,7 @@ document.addEventListener('keydown',unlock31)
 document.addEventListener('click',()=>{if(!hasGesture||audioCtx?.state==='suspended')unlock31()})
 document.addEventListener('visibilitychange',()=>{
  stamp=performance.now()
- if(document.hidden){wave.stop();storeHour();ambiences?.pause();flightScore?.update(tour44,0);scoreMusic?.update(lastMusicSeason,0,true);for(let src of sources)src.stop()}
+ if(document.hidden){wave.stop();storeHour();ambiences?.pause();flightScore?.update(tour44,0);seaScore?.update(null,0);scoreMusic?.update(lastMusicSeason,0,true);for(let src of sources)src.stop()}
  else{mixAt=-1;mix31()}
 })
 // Courtes fenêtres espacées, légèrement différentes à chaque passage.
@@ -4563,12 +4563,15 @@ function mix31(){
  const output=audioOutput()
  ambiences??=ambiencePlayer(audioCtx,output,id=>asset('audio/soundtrack/'+id+'.mp3'))
  flightScore??=flightMusic(audioCtx,output,asset('audio/soundtrack/survol.mp3'))
- scoreMusic??=seasonalMusic(audioCtx,flightScore.seasons,{
+ seaScore??=flightMusic(audioCtx,flightScore.seasons,asset('audio/soundtrack/large.mp3'))
+ scoreMusic??=seasonalMusic(audioCtx,seaScore.seasons,{
   url:id=>asset('audio/soundtrack/'+id+'.mp3'),order:musicOrder,display:showMusic
  })
  const volume=+$('music').value/100
  if(volume&&!onMap&&campaign?.game?.queue.remaining<=1)flightScore.prepare()
  flightScore.update(tour44,volume)
+ if(onMap&&volume)seaScore.prepare()
+ seaScore.update(onMap?chapterUI.atlas.crossing:null,volume)
  // La rotation des titres ne suit pas les changements de plan du survol.
  if(!onMap&&!tour44)lastMusicSeason=season
  scoreMusic.update(lastMusicSeason,levels[themes[season]])
@@ -6662,13 +6665,14 @@ function openIsland(id,options){
  if(!campaign.game.placements&&!(campaign.developer&&board.free))storyProgress([],true)
 }
 function mapView(){chapterUI.atlas.resize()}
-function showMap(){
+function showMap(title=false){
  storeHour()
  onMap=true;clearIsland();solar=9;mode=42
  $('voyage').hidden=false;document.body.classList.add('atlas')
  season=$('season').selectedIndex=1
  lastTurn=null;ledger=[];history=[];score=0;shown=false
  tileList=[];board=new Board(mask)
+ chapterUI.atlas.home(title===true)
  resize()
  chapterUI.cards()
 }
@@ -7034,7 +7038,7 @@ if(campaignRoot){
  $('fit').onclick=()=>{autoFrame=true;fit()}
  $('season').onchange=$('preset').onchange=null
  await reportLoad('Premier regard sur l’archipel')
- configure34();window.onresize=resize;showMap();pause()
+ configure34();window.onresize=resize;showMap(true);pause()
  let lastSize=cv.clientWidth+'/'+cv.clientHeight
  new ResizeObserver(()=>{
   const size=cv.clientWidth+'/'+cv.clientHeight

@@ -10,6 +10,8 @@ Les noms emploient [Italianno](https://github.com/googlefonts/italianno) sous [S
 
 ## Son
 
+[Le grand large](assets/audio/soundtrack/large.mp3) est le thème instrumental original de la traversée, généré avec OpenAI Sound et encodé en MP3 avec FFmpeg.
+
 Le frottement de plume (`plume.ogg`) est un bruitage généré avec OpenAI Sound, ajusté en volume et encodé en mono avec FFmpeg.
 
 Les sept effets de Brindelune (`brinde_*.mp3`) sont des créations originales synthétisées sans échantillons externes avec [tools/brindelune-sounds.py](tools/brindelune-sounds.py), sous la licence du dépôt. Le script utilise NumPy, SciPy et FFmpeg. Il recrée le bruit de page, les trois signatures des objets, la phrase musicale de collecte, le retour dans le Livre et les quatre pas de la maison suivis de la réponse des étoiles.

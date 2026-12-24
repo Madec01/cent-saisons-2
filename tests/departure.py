@@ -52,6 +52,7 @@ with sync_playwright() as pw:
   c.run.hour=17.5;c.save()
  }""")
  p.goto(url)
+ p.tap('#campaignStart');p.tap('#north')
  p.tap('[data-island="1"]')
  p.tap('#skipPassage')
  p.wait_for_selector('#seaMist',state='hidden')

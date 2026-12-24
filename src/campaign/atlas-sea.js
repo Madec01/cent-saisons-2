@@ -103,10 +103,10 @@ const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const pitch=1.04
 // Déprojection des repères tactiles sur la mer pour les deux orientations.
 export function layout(w,h){
- const aspect=w/h,wide=aspect>1.06,height=wide?max(15,22/aspect):max(24.5,12.9/aspect)
+ const aspect=w/h,wide=aspect>1.06,height=wide?max(25,41/aspect):min(56,max(39,23.8/aspect))
  const distance=height/(2*Math.tan(PI/13))
- const spots=wide?[[.54,.48,2.38,-.94],[.195,.35,2.08,.22],[.805,.29,1.96,-.3]]:
-  [[.652,.593,2.78,-.54],[.285,.361,2.54,.28],[.702,.204,2.11,-.19]]
+ const spots=wide?[[.55,.50,2.38,-.94],[.195,.35,2.08,.22],[.805,.29,1.96,-.3]]:
+  [[.67,.571,2.78,-.54],[.252,.364,2.54,.28],[.71,.207,2.11,-.19]]
  function location(u,v){
   const z=(v-.5)*height/(sin(pitch)+(v-.5)*height*cos(pitch)/distance)
   const span=height*(1-z*cos(pitch)/distance)
@@ -121,11 +121,11 @@ export function layout(w,h){
   [[-.052,.798,2.77],[1.016,.388,1.48],[-.04,.105,1.65],[.986,.75,.98],[.36,.1,.51]]).map(([u,v,r])=>{
    const {x,z}=location(u,v);return {x,z,r,angle:0}
   })
- return {points,reefs,distance,aspect,wide,launch:location(wide?.316:.421,wide?.83:.817)}
+ return {points,reefs,distance,aspect,wide,launch:location(wide?.175:.262,wide?.81:.83)}
 }
 function ocean(kit,land){
  const u={detail39:kit.detail39,depthMap:{value:land.depth},contactMap:{value:land.contact},lightField:{value:land.contact},
-  time:{value:0},cloudMix:{value:.28},mistMix:{value:.035},nightMix:{value:0},lampMix:{value:0},sunPower:{value:.8},vista39:{value:.66},
+  fogStart:{value:0},fogEnd:{value:0},time:{value:0},cloudMix:{value:.28},mistMix:{value:.035},nightMix:{value:0},lampMix:{value:0},sunPower:{value:.8},vista39:{value:.66},
   warmTint:{value:V(1,.83,.62)},sideSun:{value:1},dusk:{value:0},beacons:{value:Array.from({length:4},()=>new T.Vector4())},
   mapUV:{value:V(1/64,.5,.5)},boat:{value:new T.Vector2()},heading:{value:new T.Vector2()},speed:{value:0},size:{value:1}}
  const mat=new T.ShaderMaterial({uniforms:u,vertexShader:`
@@ -135,7 +135,7 @@ function ocean(kit,land){
   gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
  }`,fragmentShader:kit.cloudCode+`
  uniform sampler2D contactMap, lightField;
- uniform vec3 warmTint; uniform float dusk,time,speed,size;
+ uniform vec3 warmTint; uniform float dusk,time,speed,size,fogStart,fogEnd;
  uniform vec2 boat,heading;
  varying vec3 p;
  `+kit.seaCode+`
@@ -151,9 +151,9 @@ function ocean(kit,land){
   float foam=clamp(wake+.3*(1.-smoothstep(.04,.44,side)),0.,1.);
   water*=1.-.44*exp(-side*side*15.-aft*aft*3.);
   water=mix(water,vec3(.85,.89,.82),speed*foam*smoothstep(-.4,.12,aft)*(1.-smoothstep(.2,3.9,aft))*(.21+.62*swell));
-  float dist=length(cameraPosition-p);
-  water=mix(water,vec3(.745,.797,.807),smoothstep(27.,81.,dist)*(1.-smoothstep(3.,13.,cameraPosition.y)));
-  water=mix(water,vec3(.77,.81,.82),smoothstep(68.,114.,dist));
+  // Même profondeur optique que le relief, y compris au ras des vagues.
+  float dist=-(viewMatrix*vec4(p,1.)).z;
+  water=mix(water,vec3(.745,.797,.807),smoothstep(fogStart,fogEnd,dist));
   gl_FragColor=vec4(water,1.);
  }`})
  const plane=new T.Mesh(new T.PlaneGeometry(340,340),mat)
@@ -200,17 +200,17 @@ export function seaView(renderer,kit,c){
    vec2 q=d.xz*.066/(max(d.y,0.)+.09)+time*.001;
    vec2 cloud=texture2D(grain,q).rg;
    float haze=smoothstep(.43,.76,cloud.x*.88+.12*cloud.y);
-   vec3 sky=mix(vec3(.77,.81,.82),vec3(.39,.61,.75),smoothstep(.0,.42,d.y));
+   vec3 sky=mix(vec3(.745,.797,.807),vec3(.39,.61,.75),smoothstep(.0,.42,d.y));
    gl_FragColor=vec4(mix(sky,vec3(.95,.94,.89),haze*.7*smoothstep(.0,.09,d.y)),1.);
   }`}))
  scene.add(sky)
- scene.background=new T.Color(0xbfccd0);scene.fog=new T.Fog(0xbfccd0,18,57)
+ scene.background=new T.Color(0xbecbce);scene.fog=new T.Fog(0xbecbce,18,57)
  scene.add(plane,ship,sun,new T.HemisphereLight(0xfffaff,0xbac6ce,1.73))
  const fog=[0,1,2].map(i=>mist(scene,kit.detail39,i))
  const birds=[gull(),gull(),gull()],dolphin=hull('Dauphin')
  scene.add(...birds,dolphin)
- let last,signature,passage,path,bearing
- function draw(area,time,id,progress){
+ let last,signature,passage,path,bearing,azimuth
+ function draw(area,time,id,progress,title=false){
   const {aspect,distance,points}=area
   const key=[area.aspect,c.limit,...Object.keys(c.data.memories)].join('/')
   if(signature!==key){
@@ -220,18 +220,22 @@ export function seaView(renderer,kit,c){
   if(travelling&&(last!==area||passage!==id)){
    path=route(area,port,id)
    const shore=points[id-1],from=path.getPointAt(.595)
-   bearing=Math.atan2(from.x-shore.x,from.z-shore.z)
+   bearing=azimuth=Math.atan2(from.x-shore.x,from.z-shore.z)
   }
   last=area;passage=id
   const p=points[(id||1)-1],destination=V(p.x,0,p.z)
   const ride=smooth((progress-.04)/.914)
   const position=travelling?path.getPointAt(ride):anchor(area,port)
   const direction=travelling?path.getTangentAt(ride):V(.52,0,-.85)
-  const close=smooth((progress-.08)/.42)*(1-smooth((progress-.713)/.28))
-  const rise=smooth((progress-.72)/.28)
+  const close=smooth((progress-.025)/.305)*(1-smooth((progress-.773)/.224))
+  const rise=smooth((progress-.77)/.23)
   const turn=Math.atan2(direction.x,direction.z)-2.59
   const heading=2.59+Math.atan2(sin(turn),cos(turn))*smooth(progress/.143)
-  const scale=mix(1.25,.78,close)
+  // Rapprocher le point de vue du voilier en haute mer. La voile
+  // garde son cadrage et la côte occupe moins de place à l’horizon.
+  const landfall=smooth((progress-.33)/.44)
+  const dolly=mix(1,.49+.51*landfall,close)
+  const scale=mix(1.94,.76,close)*dolly
   ship.scale.setScalar(scale)
   ship.rotation.set(.039*sin(2.4*time),heading,.07*sin(1.7*time)-.052*close,'YXZ')
   ship.position.copy(position);ship.position.y=.045+.029*sin(time*2.7)
@@ -239,13 +243,16 @@ export function seaView(renderer,kit,c){
   land.move(time)
   u.time.value=time;u.speed.value=smooth(progress*9)*(1-smooth((progress-.79)*6))
   u.boat.value.set(position.x,position.z);u.heading.value.set(direction.x,direction.z)
-  u.size.value=scale;u.vista39.value=.50-.41*close
+  u.size.value=scale;u.vista39.value=title?.11:.89-.8*close
   // La caméra tourne autour de la coque puis remonte au-dessus du village.
   const behind=position.clone().sub(destination).normalize()
-  const yaw=(bearing||0)+.122*close
-  const elev=mix(pitch,.188,close),range=mix(mix(distance,aspect>1?12:19,rise),aspect>1?3.9:4.15,close)
-  const centre=V().lerp(position,smooth(progress/.48)).lerp(destination,rise)
-  centre.y=.035+.57*close
+  const approach=Math.atan2(behind.x,behind.z)
+  if(travelling)azimuth+=Math.atan2(sin(approach-azimuth),cos(approach-azimuth))
+  const yaw=travelling?mix(bearing,azimuth,smooth((progress-.07)/.22))+.12*close:0
+  const elev=mix(pitch,.069+.107*landfall,close)
+  const range=mix(mix(distance,aspect>1?12:19,rise),aspect>1?3.9:4.15,close)*dolly
+  const centre=V().lerp(position,smooth(progress/.32)).lerp(destination,rise)
+  centre.y=.047+.56*close*dolly
   const rot=yaw*close
   camera.position.copy(centre).addScaledVector(V(sin(rot)*cos(elev),sin(elev),cos(rot)*cos(elev)),range)
   // Si une terre se glisse entre le bateau et la caméra, prendre de la hauteur.
@@ -255,13 +262,29 @@ export function seaView(renderer,kit,c){
    const f=min(1,max(.08,rel.dot(ray)/max(.001,ray.lengthSq())))
    const gap=rel.addScaledVector(ray,-f).length()/obstacle.r
    const lift=smooth((1.45-gap)/.77)
-   camera.position.y=max(camera.position.y,.6+lift*min(6,2.4/f))
+   camera.position.y=max(camera.position.y,lift*min(6,2.4/f))
+  }
+  // Au générique, la caméra flotte au mouillage à hauteur de pont.
+  if(title){
+   const heading=p.angle+.26
+   const shore=V(sin(heading),0,cos(heading))
+   ship.position.copy(destination).addScaledVector(shore,8.5)
+   ship.position.y=.044+.032*sin(time*2.7)
+   ship.rotation.y=heading+PI+.46
+   ship.scale.setScalar(.85)
+   u.boat.value.set(ship.position.x,ship.position.z);u.size.value=.85
+   u.heading.value.set(-shore.x,-shore.z)
+   camera.position.copy(ship.position).addScaledVector(shore,aspect>1?4.7:4.15)
+   camera.position.y=1.38+.044*sin(time*.78)
+   centre.copy(ship.position);centre.y=.4
+   centre.addScaledVector(V(shore.z,0,-shore.x),.19*sin(.14*time))
   }
   sky.position.copy(camera.position)
-  camera.aspect=aspect;camera.fov=mix(360/13,aspect>1?35:47,close)
+  camera.aspect=aspect;camera.fov=title?43:mix(360/13,aspect>1?35:47,close)
   camera.lookAt(centre);camera.updateProjectionMatrix();camera.updateMatrixWorld()
-  scene.fog.near=mix(distance+6,7,close);scene.fog.far=mix(distance+42,28,close)
-  for(const [i,cloud] of fog.entries())cloud(camera,points[i],time,(i<c.limit?0:i===c.limit?.55:1)*(1-close))
+  u.fogStart.value=scene.fog.near=title?9:mix(distance+8,2.4+5.6*landfall,close)
+  u.fogEnd.value=scene.fog.far=title?32:mix(distance+44,14+15*landfall,close)
+  for(const [i,cloud] of fog.entries())cloud(camera,points[i],time,(i<c.limit?0:i===c.limit?.55:1)*(title?0:1-close))
   for(const [i,bird] of birds.entries()){
    const t=time*.36+i*.51
    bird.position.set(1.8*cos(t)+.61*i,1.48+.38*sin(3*t),3.1*sin(t)-1.4)

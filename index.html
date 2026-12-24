@@ -11,7 +11,7 @@
 <body class="atlas">
 <main>
 <header>
- <button id="home" aria-label="Retour aux îles" title="Retour aux îles">‹</button>
+ <button id="home" aria-label="Retour à la carte" title="Retour à la carte">‹</button>
  <div class="heading"><small id="number"></small><h1 id="islandTitle"></h1></div>
  <button id="storyButton" hidden aria-haspopup="dialog"><svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 5Q8 1 1 3V17Q8 15 12 19Q16 15 23 17V3Q16 1 12 5V19"/></svg><span>Livre <b id="storyCount"></b></span></button>
  <button id="stats" aria-label="Points et étoiles"></button>
@@ -39,12 +39,24 @@
  <div><button id="houseCancel">Autre case</button><button id="housePlace" class="primary">Poser ici</button></div>
 </dialog>
 <canvas id="effects" aria-hidden="true"></canvas>
-<div id="voyage" aria-label="Atlas maritime" data-view="region">
+<div id="voyage" aria-label="Atlas maritime" data-view="title">
+ <div id="titleScreen">
+  <div class="gameTitle"><h2>Cent Saisons</h2><span>Le réveil des îles</span></div>
+  <div class="titleActions">
+   <button id="campaignStart">Campagne</button>
+   <button id="titleSettings">Son et image</button>
+   <button id="titleOptions">Journal de bord</button>
+  </div>
+ </div>
  <div id="chart" hidden>
   <div id="chartPaper">
    <canvas id="survey" width="1000" height="1500" aria-label="Relevés du navigateur"></canvas>
    <button id="north" aria-label="Explorer l’Archipel du Nord"></button>
+  </div>
+  <div id="paperTools">
+   <button id="zoomOutMap" aria-label="Dézoomer la carte">−</button>
    <button id="fragments" aria-haspopup="dialog">Notes de bord</button>
+   <button id="zoomInMap" aria-label="Zoomer sur le Nord">+</button>
   </div>
  </div>
  <div id="mapHud">
@@ -69,9 +81,9 @@
  <div class="kicker">Cent Saisons</div><h2 id="atlasMenuTitle">Journal de bord</h2>
  <div class="mapOptions"><button id="backup">Sauvegardes</button><button id="preferences">Son et image</button><button id="installGame">Installer</button>
  <button id="devMap" class="devEntry" aria-haspopup="dialog">Développeur</button></div>
- <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.11.0</small></div>
+ <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.12.0</small></div>
  <div id="updateStatus" role="status"></div>
- <form method="dialog" class="actions"><button class="primary">Retour à l’atlas</button></form>
+ <form method="dialog" class="actions"><button class="primary">Fermer</button></form>
 </dialog>
 <dialog id="installInfo" aria-labelledby="installTitle">
  <img src="./assets/icons/icon-192.png" width="64" height="64" alt="" style="border-radius:16px">
@@ -171,7 +183,7 @@
     <button id="replayFlight" aria-label="Revoir le survol" title="Revoir le survol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9a9 9 0 1 1 0 6M3 3v6h6"/><path d="m10 8 6 4-6 4z" fill="currentColor"/></svg></button>
     <button id="saveCard" aria-label="Enregistrer une carte postale" title="Carte postale"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 5-4 3 2 5-6 6 7"/></svg></button>
     <button id="moreEnd" aria-controls="endDetails" aria-expanded="false">Détails</button>
-    <button id="next"></button>
+    <button id="next"><svg id="mapMark" viewBox="0 0 32 26" aria-hidden="true" hidden><path pathLength="100" d="M2 19Q3 14 7 15T10 10Q8 5 15 6L20 3Q23 3 23 9T28 14Q32 17 26 18L18 22L15 20Q11 18 9 21T2 19Z M5 24H24"/></svg>Carte ›</button>
    </div>
   </div>
   <div id="houseVisit" hidden>
@@ -229,7 +241,7 @@
  <p id="devError" role="alert" hidden></p>
 </dialog>
 <dialog id="saves">
- <div class="kicker">Cent Saisons · V4.11.0</div><h2>Sauvegardes</h2>
+ <div class="kicker">Cent Saisons · V4.12.0</div><h2>Sauvegardes</h2>
  <p>Chaque pose est sauvegardée dans ce navigateur. La progression reste propre à cet appareil et à cette adresse web.</p>
  <p>Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil. L’import remplace la progression de la campagne après confirmation.</p>
  <input id="loadfile" type="file" accept=".json,application/json" hidden>
