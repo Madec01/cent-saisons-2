@@ -2,9 +2,10 @@ window.check=()=>{
  function check(cond,msg){if(!cond)throw Error(msg)}
  // Un lac en hiver, puis la dernière case qui l’ouvre sur la mer.
  mode=presets.length
- presets.push([[1,0,4],[2,0,4],[1,-1,3],[1,1,3],[2,-1,3],[2,1,3],[3,-1,3]])
+ presets.push([[0,0,9],[1,0,4],[2,0,4],[1,-1,3],[1,1,3],[2,-1,3],[2,1,3],[3,-1,3]])
  history=[];paused=false;season=$('season').selectedIndex=3;replay()
  const water=()=>tileList.filter(t=>t.f===4)
+ const lagoon=()=>tileList.find(t=>t.f===9)
  const surface=(t,limit)=>{
   const {start,end,geo}=t.bank
   if(!geo.attributes.uv)return false // Aucune surface d’eau douce dans ce lot.
@@ -12,12 +13,14 @@ window.check=()=>{
   return false
  }
  check(water().every(t=>!t.inlet&&surface(t,-.5)),'lac intérieur gelé')
+ check(lagoon().lagoon37===water()[0]&&surface(lagoon(),-.5),'lagon intérieur gelé')
  choice=4;ghost={q:3,r:0}
  const pts=preview(board,3,0,spec(4),SEASONS[3]).total
  $('place').onclick()
  check(drop&&score===pts&&water().length===3,'pose et score')
  check(water().every(t=>t.inlet?.name==='Bras de mer'),'ouverture du lac')
  check(water().filter(t=>t.flood43&&surface(t,-2.5)).length===2,'fondu des deux cases du lac')
+ check(lagoon().flood43&&surface(lagoon(),-2.5),'fondu de la glace sur la plage')
  const end=drop.tile
  for(const j of end.inlet.sides){
   const pt=end.border[5-j].samples[9]
@@ -32,7 +35,12 @@ window.check=()=>{
  }
  finishPose();draw()
  check(water().every(t=>t.inlet&&!surface(t,-.5)),'mer sans glace ni surface superposée')
+ check(!surface(lagoon(),-.5),'aucune nappe sombre sur le lagon marin')
+ check(!lagoon().inlet&&lagoon().lagoon37.inlet,'la plage reste une plage')
+ const mid=water()[0].x/2
+ check(ctx.getImageData(floor(768+mid*48),768,1,1).data[0]<160,'aucune ligne d’écume en travers du lagon')
  $('undo').onclick()
+ check(surface(lagoon(),-.5)&&!lagoon().flood43,'retour à l’eau douce sur la plage')
  check(score===0&&water().every(t=>!t.inlet&&surface(t,-.5)),'restauration du lac')
  for(const family of ['rock','forest','hamlet','meadow','water','field','hill','pasture']){
   const piece=makeToken(family,lib)

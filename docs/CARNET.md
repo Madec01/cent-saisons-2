@@ -4,6 +4,12 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis prévenir Martin quand le jeu installé sur son téléphone peut être mis à jour. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.16.1 · Le lagon de Selbrune
+
+- Une plage reliée à un bras de mer affichait une seconde surface d’eau douce. Une diagonale sombre coupait les reflets au crépuscule et la moitié du lagon gelait en hiver.
+- La plage prolonge désormais la mer et son écume jusqu’au fond du lagon. Quand une pose ouvre un lac sur la mer, le fondu gagne aussi les plages qui le bordent. Les lacs fermés gardent leur eau douce. Aucun changement de score ou de sauvegarde.
+- Reproduction sur Selbrune en été à 20 h 28, à midi en inversant l’ordre de pose et en hiver. Capture témoin d’un lac fermé identique avant et après correction. Le test des bras de mer vérifie aussi le dégel du lagon, l’absence d’écume en travers de la passe et le retour à l’eau douce après annulation. Cache hors ligne `7aa9037b046ff342`.
+
 ## V4.16.0 · Les villages des Brumes d’Opale
 
 - Portécume, Selbrune et Hautvent partagent un bâti de pierre et d’ardoise. Les maisons de pêcheurs, les longères, les auberges, le clocher à deux baies, les fermes, les bergeries, les moulins, le phare et le quai ont des modèles régionaux. Les équipements secondaires conservent leur silhouette avec la palette de la côte. Les maisons de paludiers ont des volets rouges, les maisons du cap des pignons hauts.
