@@ -148,3 +148,75 @@ for j in range(2):
     bpy.data.objects['signalArm'+str(j)].rotation_euler.y=-a
     parts.append(('signalArm'+str(j),0,.554,.089,a))
 compose('signal',parts)
+
+# Encremer. Encrier en verre soufflé, plume d’oie et motif d’écume.
+lathe((0,0,0),[(-.515,.274),(-.49,.403),(-.35,.443),(-.121,.42),(-.028,.24),(.08,.229)],'334575',12)
+for y,r,c in [(-.48,.424,brass),(-.161,.441,teal),(.032,.27,brass)]:
+    lathe((0,y,0),[(0,r),(.042,r)],c)
+lathe((0,.074,0),[(0,.224),(.008,.22)],ink)
+for x in [-.222,0,.222]:
+    arc(x,-.307,.423-abs(x)*.29,.075,.016,gold,0,pi)
+path([(-.08,0,0),(.09,.31,0),(.28,.55,0),(.51,.731,0)],[.017,.02,.018,.006],gold)
+for k in range(10):
+    t=k/10
+    x=.045+.355*t;y=.225+.452*t
+    for s in [-1,1]:
+        a=(.144 if s<0 else .19)*sin(pi*(t+.08))
+        face([(x,y,0),(x+.034,y+.046,0),(x+.117-s*a,y+.142+.64*s*a,.008),(x+.069-s*a,y+.091+.64*s*a,.023)],linen if s>0 else '87bad7')
+finish('inkpot',(-2.2,-6.2,0))
+
+# Caractère mobile. La face de plomb porte un J en miroir.
+block((0,0,-.076),.81,1.08,.54,ink)
+block((0,0,.195),.773,1.047,.082,'9193a2')
+for s in [-1,1]:
+    block((0,.456*s,.242),.72,.026,.032,brass)
+    block((.352*s,0,.242),.021,.916,.029,brass)
+block((-.067,.318,.288),.433,.09,.13,linen)
+path([(-.086,.31,.29),(-.086,-.191,.29),(-.023,-.302,.29),(.121,-.332,.29),(.217,-.262,.29),(.216,-.155,.29)],.071,linen,8)
+turn(.18)
+finish('type',(0,-6.2,0))
+
+# Miroir de poche. Reflets bleus biseautés et poignée nervurée.
+pole((0,-.287,0),(0,-.767,0),[.064,.083],wood)
+for i in range(6):
+    pole((0,-.41-i*.066,0),(0,-.431-i*.066,0),.087,gold)
+blob((0,-.772,0),.092,.076,.092,brass)
+for r,z,c in [(.51,-.04,brass),(.465,.012,ink),(.414,.046,'85c9da')]:
+    pole((0,.168,z-.094),(0,.168,z),r,c,24)
+arc(0,.168,.026,.441,.027,light,n=24)
+for x,y,k in [(-.174,.245,.164),(.15,.16,.134)]:
+    face([(x-k,y-k,.05),(x+k,y+k,.05),(x+k+.059,y+k-.025,.05),(x-k+.052,y-k-.028,.05)],'e5fcf6')
+for j in range(8):
+    a=j*tau/8
+    blob((.503*cos(a),.168+.503*sin(a),.008),.049,.049,.043,teal,6)
+arc(0,.729,0,.084,.026,brass)
+finish('mirror',(2.2,-6.2,0))
+
+# Presse des marées. Les montants, la platine et le cadran sont séparés.
+for y,w,d,h,c in [(-.732,1.22,.92,.162,granite),(-.582,1.11,.79,.162,grey),(-.43,1.22,.83,.146,oak),(-.34,.968,.691,.035,linen),(.194,1.218,.624,.153,wood)]:
+    block((0,y,0),w,h,d,c)
+for s in [-1,1]:
+    for z in [-.25,.25]:
+        block((.495*s,-.073,z),.133,.739,.146,wood)
+        for y in [-.294,.096,.244]:block((.495*s,y,z),.163,.044,.166,brass)
+    heather(.51*s,-.79,.396,.88)
+    pole((.563*s,.23,0),(.17*s,.575,0),.052,teal)
+for j in range(9):block((0,-.481+j*.016,.325),.63,.011,.293,linen if j%2 else 'b2996d')
+block((0,-.461,.493),.375,.036,.032,teal)
+pole((0,.475,-.084),(0,.475,.072),.361,sea,24)
+arc(0,.485,.066,.354,.034,gold,n=24)
+finish('press',(-5.4,-5,0))
+block((0,-.254,0),.823,.115,.62,teal)
+block((0,-.296,0),.849,.046,.64,brass)
+pole((0,-.213,0),(0,.153,0),.078,dark)
+for j in range(6):pole((0,-.182+.056*j,0),(0,-.16+.056*j,0),.094,oak)
+finish('platen',(-5.4,-4.88,0))
+for i in range(6):
+    a=i*tau/6
+    pole((0,0,0),(.228*cos(a),.228*sin(a),0),.012,brass)
+    blob((.248*cos(a),.248*sin(a),.037),.031,.031,.038,light,5)
+arc(0,0,0,.183,.017,copper)
+blob((0,0,.035),.094,.094,.069,gold)
+blob((.262,.136,.047),.093,.093,.069,copper)
+finish('moonDial',(-5.4,-4.515,.078))
+compose('orrery',[('press',0,0,0,0),('platen',0,.12,0,0),('moonDial',0,.485,.078,0)])

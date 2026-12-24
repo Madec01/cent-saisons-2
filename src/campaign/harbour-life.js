@@ -109,13 +109,13 @@ function wake(){
 export function harbourLife(scene,kit){
  const traffic=new T.Group()
  scene.add(traffic)
- const fleet=['a54228','377184'].map((tint,i)=>{
+ const fleet=['a54228','377184','6e507a'].map((tint,i)=>{
   const boat=new T.Mesh(boatGeometry(tint),new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,transparent:true}))
   const trail=wake(),root=new T.Group()
   const lantern=new T.Mesh(new T.SphereGeometry(.06,6,4),new T.MeshBasicMaterial({color:0xffe6a3,transparent:true}))
   lantern.position.set(0,.39,-.105)
   boat.add(lantern);root.add(boat,trail);traffic.add(root)
-  root.name=i?'Courrier bleu':'Pêche côtière'
+  root.name=['Pêche côtière','Courrier bleu','Navette des graveurs'][i]
   return {boat,trail,root,lantern}
  })
  const whale=new T.Mesh(whaleGeometry(),new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,transparent:true}))
@@ -136,6 +136,7 @@ export function harbourLife(scene,kit){
    const complete=area.points.filter(p=>data.memories[p.id])
    paths=[route(complete[0],complete[1]||complete[0],area.points)]
    if(complete.length>2)paths.push(route(complete[area.wide?0:1],complete[2],area.points))
+   if(complete.length>3)paths.push(route(complete[1],complete[3],area.points))
   }
   fleet.forEach(({boat,trail,root,lantern},i)=>{
    const path=paths[i]

@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.16.2
+# Cent Saisons 2 · V4.17.0
 
 Sur l’écran d’accueil, choisis **Campagne** pour déplier la carte du monde. Le papier porte les noms des régions. Les caps gravés sur les bords, les courants et les sondes en brasses servent de repères. Seules les îles restaurées sont dessinées à la plume. Tu pars dans **l’Archipel du Nord**. La lettre posée sur le papier ouvre le journal du navigateur. Les trois îles du Nord livrent chacune un fragment de la carte de Jeanne. Une fois Plumepré restaurée, une route mène aux **Brumes d’Opale**. Les anciennes sauvegardes retrouvent les fragments déjà gagnés. Son nom est entouré à la plume. Les deux annotations comptent les îles découvertes dès le premier débarquement et les îles restaurées à la fin de la partie. Touche le papier pour agrandir un détail sous ton doigt. Tu peux aussi écarter deux doigts et déplacer la carte. Touche le nom entouré ou l’une des îles dessinées pour entrer dans la région. Le zoom part du point choisi. La carte entière s’agrandit. Les dessins restent fixés au papier jusqu’à ce que leurs côtes se superposent au relief. Les boutons **−** et **+** et la molette permettent aussi de zoomer. La boussole remonte de la région à la carte, puis à l’accueil.
 
@@ -14,7 +14,7 @@ Touche **Feuillets** pour lire le journal du navigateur. Un feuillet est présen
 
 Quand tu poses de l’eau devant le village, le phare, le ponton et le chantier naval restent sur leur rive tant que le port communique avec la mer. Le courant suit les courbes de la rivière jusqu’à son embouchure.
 
-**Les six îles de la campagne prennent forme au fil des poses.** Chaque nouvelle terre ouvre les hauts-fonds voisins. Touche un point pour voir le terrain en reflet dans l’eau. La côte s’étire et le sable se fond dans la nouvelle terre au passage de la vague. Les nouveaux fonds remontent sous la surface tandis que la vague poursuit sa course et s’atténue au large.
+**Les sept îles de la campagne prennent forme au fil des poses.** Chaque nouvelle terre ouvre les hauts-fonds voisins. Touche un point pour voir le terrain en reflet dans l’eau. La côte s’étire et le sable se fond dans la nouvelle terre au passage de la vague. Les nouveaux fonds remontent sous la surface tandis que la vague poursuit sa course et s’atténue au large.
 
 Les parties déjà entamées gardent leurs cases, leur score et leurs seuils, avec les nouveaux effets. Pour dessiner une nouvelle côte, commence une île ou utilise **☰ → Recommencer l’île**. Recommencer remplace la tentative en cours sur cette île. Les souvenirs, les records et le Livre restent disponibles.
 
@@ -24,7 +24,7 @@ Dans le menu de l’île, **Masquer les fonds immergés** conserve les contours 
 
 ![Brindelune, un chapitre et la découverte de la clé](docs/brindelune.jpg)
 
-Le premier chapitre réunit les trois îles de l’Archipel du Nord. Il suffit de terminer une île pour ouvrir la suivante. Les étoiles indiquent la qualité du score. Le deuxième chapitre relie Portécume, Selbrune et Hautvent dans cet ordre. Aucun seuil d’étoiles ne bloque la traversée.
+Le premier chapitre réunit les trois îles de l’Archipel du Nord. Il suffit de terminer une île pour ouvrir la suivante. Les étoiles indiquent la qualité du score. Le deuxième chapitre relie Portécume, Selbrune, Hautvent et Encremer dans cet ordre. Chaque région compte une île de plus que la précédente. Aucun seuil d’étoiles ne bloque la traversée.
 
 | Île | Terrains au départ | Tuiles à poser | Saison | Seuils des étoiles |
 | --- | --- | ---: | ---: | --- |
@@ -34,6 +34,7 @@ Le premier chapitre réunit les trois îles de l’Archipel du Nord. Il suffit d
 | Portécume | Hameau, montagne et ruines | 44 | 10 poses | 150 · 216 · 268 |
 | Selbrune | Hameau, marais et eau | 46 | 11 poses | 152 · 211 · 265 |
 | Hautvent | Hameau, montagne et forêt | 48 | 11 poses | 153 · 209 · 265 |
+| Encremer | Hameau, forêt et plage | 50 | 12 poses | 164 · 225 · 281 |
 
 ## Jouer
 
@@ -63,18 +64,19 @@ En partie, **Livre** rassemble les chapitres de cette tentative, les trois objet
 | Portécume | 0, 10, 20, 30, 40 | Eau, montagne, hameau | Carillon des brumes |
 | Selbrune | 0, 11, 22, 33, 44 | Marais, verger, eau | Girouette de Monsieur Pince |
 | Hautvent | 0, 11, 22, 33, 44 | Montagne, forêt, prairie | Sémaphore des nuages |
+| Encremer | 0, 12, 24, 36, 48 | Plage, forêt, hameau | Presse des marées |
 
 La plus grande région d’un seul tenant décide de la fin. En cas d’égalité, le premier groupe à égalité dans le tableau gagne. Sans paire, le dernier groupe gagne. Réunir les trois objets d’une même île permet d’y poser son monument hors tour et de lire son épilogue après une première fin. La collection reste acquise quand tu recommences. Les anciens souvenirs sont relus à partir des poses enregistrées.
 
 ### Paysages des Brumes d’Opale
 
-Sur les trois îles, pose une montagne côté mer pour former un cap de granit rose. Les pins poussent de travers, les oyats s’accrochent aux dunes et la salicorne rougit les bords du marais. Deux pâturages voisins ouvrent leurs murets l’un vers l’autre. Les maisons de pêcheurs, les longères et la chapelle à double cloche partagent des toits en ardoise. Une île déjà commencée prend ces couleurs à la reprise.
+Sur les quatre îles, pose une montagne côté mer pour former un cap de granit rose. Les pins poussent de travers, les oyats s’accrochent aux dunes et la salicorne rougit les bords du marais. Deux pâturages voisins ouvrent leurs murets l’un vers l’autre. Les maisons de pêcheurs, les longères et la chapelle à double cloche partagent des toits en ardoise. Une île déjà commencée prend ces couleurs à la reprise.
 
 ### Portécume · La voix du petit mousse
 
 Les pêcheurs rentrent au port. Dans le brouillard, Maëlle entend son père l’appeler. Il a huit ans.
 
-Une tuile d’eau posée à la fois contre une montagne et un hameau rapporte trois points d’écho. Les cinq cloches du carillon oscillent davantage sous la pluie et dans la brume. La météo **Selon la saison** apporte des bancs de brume au petit matin et des éclaircies l’après-midi.
+Une tuile d’eau posée à la fois contre une montagne et un hameau ajoute trois points d’écho au score de la pose. Le bonus compte une fois, même si plusieurs hameaux bordent la même tuile. Ajouter le hameau ou la montagne après l’eau ne déclenche pas l’écho. Les cinq cloches du carillon oscillent davantage sous la pluie et dans la brume. La météo **Selon la saison** apporte des bancs de brume au petit matin et des éclaircies l’après-midi.
 
 <details><summary>Agencements des trois objets de Portécume</summary>
 
@@ -105,6 +107,20 @@ Yuna suit le sillage d’un navire qui passe au-dessus des toits. Les maisons de
 - La boussole couchée apparaît entre une forêt et une prairie ou un pâturage.
 - L’ancre de nuage se trouve entre une montagne et de l’eau douce.
 - La navette de la voilière attend sur une plage voisine d’un hameau.
+
+</details>
+
+### Encremer · La carte de demain
+
+Chaque matin, la marée dépose douze exemplaires du plan du lendemain. Un jour, Iris, l’imprimeuse, découvre que toutes les maisons de sa rue ont disparu du dessin.
+
+Pose de l’eau au contact d’une plage et d’une forêt pour gagner trois points d’encre. Tu peux tenter cet agencement dès la première pose. La nuit, les étoiles du cadran de la presse s’allument autour d’une lune de cuivre.
+
+<details><summary>Agencements des trois objets d’Encremer</summary>
+
+- L’encrier de seiche se trouve entre la forêt et l’eau.
+- La lettre de plomb attend dans un champ voisin d’un hameau.
+- Le miroir des marges apparaît sur une plage au pied d’une montagne.
 
 </details>
 
@@ -231,9 +247,9 @@ Dans **Ou tester une scène → Atlas et navigation**, tu peux tester quatre mom
 
 Les scènes de l’île proposent aussi le choix de l’heure et de la météo.
 
-- Pour les six îles, choisis le nombre de poses, la dernière tuile, le survol ou le bilan. Les raccourcis rejouent les poses en suivant les règles de la campagne.
+- Pour les sept îles, choisis le nombre de poses, la dernière tuile, le survol ou le bilan. Les raccourcis rejouent les poses en suivant les règles de la campagne.
 - **Dernière vague · Île libre** ouvre une partie à une pose de la fin sur chaque île. Essaie une pose au coucher du soleil, puis une autre de très près. Si le carnet propose une dernière construction, termine ton choix pour lancer le survol.
-- Sur Rocambre, Plumepré et les trois îles des Brumes d’Opale, choisis une découverte, la pose du monument ou sa visite au bilan. Les scénarios de fin permettent de sélectionner chacun des trois dénouements.
+- Sur Rocambre, Plumepré et les quatre îles des Brumes d’Opale, choisis une découverte, la pose du monument ou sa visite au bilan. Les scénarios de fin permettent de sélectionner chacun des trois dénouements.
 - Sur Brindelune, **Maison à poser** ouvre une partie avec les trois objets et neuf poses restantes. **Maison déjà posée** permet de comparer les cinq jardins. **Maison vagabonde · une nuit** lance le trajet du soir au matin. Tu peux aussi retrouver chaque objet et choisir une fin du conte.
 - Pendant un essai, ouvre **DEV · Scénarios** au bilan ou le menu de l’île. **Garder cet instant** mémorise un repère de partie. **Revenir au repère** restaure le plateau, le Livre, la saison, l’heure et la météo, même après un autre essai.
 - **Quitter et retrouver ma campagne** ou un rechargement efface les essais et le repère. La campagne et les records restent sur l’appareil.
@@ -346,7 +362,7 @@ La [branche archive/labo-v3.11](https://github.com/Madec01/cent-saisons-2/tree/a
 
 ### Vérifications
 
-Les neuf objets des Brumes d’Opale, le carillon, la girouette, le sémaphore, la longère et le menhir sont dans [kit/Opale.blend](kit/Opale.blend). La commande `blender -b --factory-startup --python-exit-code 1 -P kit/opale.py` régénère le fichier et les géométries de `src/campaign/opale-models.js`.
+Les douze objets des Brumes d’Opale, le carillon, la girouette, le sémaphore, la presse, la longère et le menhir sont dans [kit/Opale.blend](kit/Opale.blend). La commande `blender -b --factory-startup --python-exit-code 1 -P kit/opale.py` régénère le fichier et les géométries de `src/campaign/opale-models.js`.
 
 Les six objets, la tour et le moulin de Rocambre et Plumepré sont dans [kit/Nord.blend](kit/Nord.blend). Depuis la racine, `blender -b --factory-startup --python-exit-code 1 -P kit/nord.py` régénère les modèles et `src/campaign/nord-models.js`. Les ailes du moulin sont exportées séparément pour l’animation.
 

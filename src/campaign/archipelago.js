@@ -228,7 +228,7 @@ export function archipelago(scene,kit){
    const homes=[]
    for(const {u,v,family,k} of cells){
     const size=min(1.42,max(.6,k*2.7))
-    if(family==='beacon'||family==='mill'||family==='chime'||family==='crabTower'||family==='signal'){
+    if(family==='beacon'||family==='mill'||family==='chime'||family==='crabTower'||family==='signal'||family==='orrery'){
      const marker=new T.Mesh(shape(family),material)
      const k=size*.36
      marker.position.set(u,height(u,v)+.79*k,v)
@@ -370,7 +370,7 @@ export function archipelago(scene,kit){
       const u=d*cos(a),v=d*sin(a)
       put('Bloc39Opale'+i%3,u,v,.95+.36*cos(i*2.7),i,level(u,v)-.033)
      }
-     for(const [u,v,k] of [[.67,-1.23,.69],[1.14,-1.12,.53],[1.5,-.83,.38]])put(id===5?'SalineOpale':id===6?'Bois35PinMaritimeOpale#far':'menhir',u,v,id===4?k:k*1.94,.4)
+     for(const [u,v,k] of [[.67,-1.23,.69],[1.14,-1.12,.53],[1.5,-.83,.38]])put(id===5?'SalineOpale':id===6?'Bois35PinMaritimeOpale#far':id===7?'MaisonEncre':'menhir',u,v,id===4?k:k*1.94,.4)
     }
     if(id===3)put('Ruines',1.31,-1.12,1.4,1)
     const start=pier-.45

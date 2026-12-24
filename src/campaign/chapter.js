@@ -131,7 +131,8 @@ function decode(raw){
    const run=value[k][id]
    if(!run)continue
    if(run.free!==undefined&&run.free!==true||chapter[id-1].def.free&&!run.free)throw Error('Forme d’île invalide')
-   if(!unlocked||!Array.isArray(run.moves)||run.moves.length>48||typeof run.guide!=='boolean')throw Error('Île invalide')
+   const def=definition(id,!!run.free)
+   if(!unlocked||!Array.isArray(run.moves)||run.moves.length>Math.round(def.cells*def.tilesRatio)-def.start.length||typeof run.guide!=='boolean')throw Error('Île invalide')
    if(run.guide&&(id!==1||run.moves.slice(0,steps.length).some(([q,r],i)=>steps[i][0]!==q||steps[i][1]!==r)))throw Error('Parcours invalide')
    const {game,fusions}=rebuild(id,run)
    // Un dernier choix en attente n'a encore rapporté aucune récompense.

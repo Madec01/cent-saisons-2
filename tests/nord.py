@@ -45,7 +45,7 @@ with sync_playwright() as pw:
  p.wait_for_function('window.snapshot!==undefined')
  tap('#titleOptions');tap('#devMap')
 
- for id,first,model,title in [('2','horn','beacon','Rocambre'),('3','whistle','mill','Plumepré'),('4','nacre','chime','Portécume'),('5','saltCup','crabTower','Selbrune'),('6','skyCompass','signal','Hautvent')]:
+ for id,first,model,title in [('2','horn','beacon','Rocambre'),('3','whistle','mill','Plumepré'),('4','nacre','chime','Portécume'),('5','saltCup','crabTower','Selbrune'),('6','skyCompass','signal','Hautvent'),('7','inkpot','orrery','Encremer')]:
   p.select_option('#devRegion','opal' if int(id)>=4 else 'north')
   p.select_option('#devIsland',id)
   p.select_option('#devScene',first)
@@ -90,6 +90,6 @@ with sync_playwright() as pw:
   tap('#devExit')
  p.wait_for_selector('#campaignStart')
  check()
- print('Cinq livres, collectes, monuments, détails et épilogues OK')
+ print('Six livres, collectes, monuments, détails et épilogues OK')
  b.close()
 server.shutdown()

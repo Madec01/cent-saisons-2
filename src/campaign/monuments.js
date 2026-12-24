@@ -69,7 +69,22 @@ export function monument({kind,tile,preview,night,lamps,glowTex,rain,mist=()=>0,
   return mesh
  }
  let animate
- if(kind==='crabTower'){
+ if(kind==='orrery'){
+  part('press')
+  const dial=part('moonDial'),platen=part('platen')
+  dial.position.set(0,.485,.078)
+  dew.map=glowTex
+  for(let i=0;i<6;i++){
+   const a=Math.PI*i/3,glint=new T.Sprite(dew)
+   glint.position.set(.248*Math.cos(a),.248*Math.sin(a),.05)
+   glint.scale.setScalar(.29);dial.add(glint)
+  }
+  animate=time=>{
+   dial.rotation.z=-time*.26
+   platen.position.y=.095*(1+Math.cos(time*1.52))
+   dew.opacity=night.value*lamps.value*(.72+.23*Math.cos(time*2.7))
+  }
+ }else if(kind==='crabTower'){
   part('saltHouse')
   const crab=part('crab')
   crab.position.y=.54

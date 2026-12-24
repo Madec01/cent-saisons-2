@@ -25,6 +25,7 @@ export function shape(id){
 }
 const material=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.65,emissive:0x976726})
 const lightsByItem={
+ inkpot:[0x66ccff,0xd7b7ff],type:[0xffbd61,0xffeee0],mirror:[0x74ede5,0xffe6a3],
  saltCup:[0x7dffd9,0xfffcab],lid:[0xff9a5b,0xffe379],ladle:[0x94efda,0xffc48a],
  skyCompass:[0x5cd1de,0xffbc53],skyAnchor:[0x91ceff,0xffffed],needle:[0xff928d,0xf5dfaa],
  nacre:[0xb0f9f2,0xffdbec],ribbon:[0x91dbf7,0xfff9d1],bell:[0xffdc77,0x93f1d4],

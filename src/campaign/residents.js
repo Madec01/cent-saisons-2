@@ -9,7 +9,8 @@ const islands=[
  {pair:['forest','hamlet'],crop:['forest','orchard','field']},
  {pair:['marsh','water'],crop:['sand','water','orchard']},
  {pair:['sand','marsh'],crop:['orchard','field','water']},
- {pair:['meadow','forest'],crop:['rock','forest','hamlet']}
+ {pair:['meadow','forest'],crop:['rock','forest','hamlet']},
+ {pair:['water','forest'],crop:['water','sand','orchard']}
 ]
 const parties={meadow:'flowers',orchard:'flowers',forest:'lights',rock:'lights'}
 

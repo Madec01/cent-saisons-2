@@ -1,6 +1,7 @@
 import {title,pages,objects,endings,secret} from './brindelune.js'
 import {coastal} from './coastal-tales.js'
 import {contes} from './contes.js'
+import {encremer} from './encremer.js'
 
 // Les identifiants de campagne restent stables même si une île change de nom.
 export const volumes={
@@ -26,5 +27,9 @@ export const volumes={
  6:{...coastal[6],cover:'signal',hero:'Yuna',action:'Poser le sémaphore',short:'le sémaphore',
   monument:'Le sémaphore des nuages',effect:'Les bras du sémaphore guident les équipages. À la nuit tombée, deux feux prennent le relais.',
   patterns:[['meadow','forest'],['water','rock'],['sand','hamlet']],
-  layouts:[[3,1],[4,0],[9,2]],places:['Dans la prairie sous les pins','Au pied de la montagne','Sur la plage du hameau']}
+  layouts:[[3,1],[4,0],[9,2]],places:['Dans la prairie sous les pins','Au pied de la montagne','Sur la plage du hameau']},
+ 7:{...encremer,cover:'orrery',hero:'Iris',action:'Poser la presse',short:'la presse',
+  monument:'La presse des marées',effect:'Une lune de cuivre tourne au-dessus de la presse. À la nuit tombée, les étoiles de son cadran s’allument.',
+  patterns:[['water','forest'],['field','hamlet'],['sand','rock']],
+  layouts:[[4,1],[5,2],[9,0]],places:['Sous les pins au bord de l’eau','Dans le champ du hameau','Au pied du cap sur la plage']}
 }
