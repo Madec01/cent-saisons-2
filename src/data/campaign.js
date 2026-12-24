@@ -37,7 +37,7 @@ export function campaignMechanics(n = 99) { const set = new Set(); for (const [k
 // île générée (sa graine, sa saison de départ, son texte et sa signature en dépendent).
 export const CHAPTERS = [
   { id: 1, name: 'Prise en main', sub: 'Trois petites îles pour apprendre', climate: 'temperate', islands: [{ hand: 1 }, { hand: 2 }, { hand: 4, memory: true }] },
-  { id: 2, name: 'Les Brumes d’Opale', sub: 'Les voix de la côte', climate: 'temperate', islands: [{ story: 'portecume' }, { hand: 3 }, { hand: 5, memory: true }] },
+  { id: 2, name: 'Les Brumes d’Opale', sub: 'Les voix de la côte', climate: 'temperate', islands: [{ story: 'portecume' }, { story: 'selbrune' }, { story: 'hautvent' }] },
   { id: 3, name: 'Le ciel', sub: 'Surprises de saison, collines, nouvelles rares', climate: 'temperate', islands: [{ from: 11, cells: 60, w: 'balanced' }, { from: 12, cells: 64, w: 'hills' }, { hand: 7, memory: true }] },
   { id: 4, name: 'Bâtir', sub: 'Landes, puis les tuiles montent de niveau', climate: 'temperate', islands: [{ from: 14, cells: 68, w: 'moor' }, { from: 16, cells: 66, w: 'all' }, { hand: 6, memory: true }] },
   { id: 5, name: 'Archipel du Sud', sub: 'Climat chaud, fusions', climate: 'hot', islands: [{ from: 21, cells: 72, w: 'coastAll' }, { from: 23, cells: 78, w: 'hills' }, { hand: 9, memory: true }] },
@@ -105,8 +105,29 @@ export function campaignIsland(n) {
   const mech = campaignMechanics(n);
   const climate = slot.climate || (ch.climate === 'mixed' ? 'temperate' : ch.climate);
   const stars = CAMPAIGN_STARS[n];
-  // Première escale des Brumes d’Opale. La côte reste libre et les trois
+  // Dans les Brumes d’Opale, la côte reste libre et les trois
   // vœux sont suivis par les habitants, comme dans l’archipel du Nord.
+  if (slot.story === 'selbrune' || slot.story === 'hautvent') {
+    const salt = slot.story === 'selbrune';
+    return {
+      id: n, story: slot.story, chapter: ch.id, arch: ch.id, climate, free: true,
+      cells: salt ? 49 : 51, tilesRatio: 1, seasonLength: 11, startSeason: 'spring', seed: salt ? 7243 : 8655,
+      start: [{q: 0,r: 0,family:'hamlet'}, {q:-1,r:0,family:salt?'marsh':'rock'}, {q:0,r:-1,family:salt?'water':'forest'}],
+      weights: salt
+        ? {meadow:10,forest:7,field:7,hamlet:13,orchard:12,water:15,marsh:19,rock:4,sand:13}
+        : {meadow:15,forest:17,field:7,hamlet:14,orchard:6,water:10,marsh:3,rock:20,sand:8},
+      opening: salt
+        ? ['sand','hamlet','orchard','marsh','meadow','water','forest','field','orchard','sand','marsh']
+        : ['meadow','hamlet','rock','water','forest','field','orchard','rock','sand','forest','meadow'],
+      localBonus: salt
+        ? {tile:'marsh',pair:['sand','water'],label:'saline',pts:3}
+        : {tile:'forest',pair:['rock','meadow'],label:'brise-vent',pts:3},
+      intention: salt
+        ? 'Pose un marais contre du sable et de l’eau douce pour gagner 3 points de saline.'
+        : 'Pose une forêt contre une montagne et une prairie pour gagner 3 points de brise-vent.',
+      wishes: [], mechanics: [], mech: campaignMechanics(3), starFactors: stars
+    };
+  }
   if (slot.story === 'portecume') {
     return {
       id: n, story: slot.story, chapter: ch.id, arch: ch.id, climate, free: true,

@@ -56,7 +56,7 @@ export function developer(c,{launch,location,leave}){
    land.append(new Option(volume.monument+' · Bilan','built'))
   }
   const ends=$('devPath')
-  ends.replaceChildren(new Option(id===1||id===4?'Trois vœux et trois objets':'Parcours classique','standard'))
+  ends.replaceChildren(new Option(id===1||id>=4?'Trois vœux et trois objets':'Parcours classique','standard'))
   for(const e of volume.endings)ends.add(new Option(e.label+' · '+e.name,e.id))
   if([...scene.options].some(o=>o.value===previous))scene.value=previous
   turn.max=c.setup(id,true).poses

@@ -21,6 +21,16 @@ export const STORY = {
   },
 
   islands: {
+    selbrune: {
+      name:'Selbrune',
+      intro:['À la veille du concours de soupe, tout le sel de Selbrune a disparu.', 'Le seul témoin est un crabe. Il exige un avocat.'],
+      memory:['Dans la cuisine des paludiers, on laisse toujours un couvert à hauteur de plinthe.'],tutorial:[]
+    },
+    hautvent: {
+      name:'Hautvent',
+      intro:['Au-dessus des pins passe un navire, la quille en l’air.', 'Il reste quatre saisons à Yuna pour le faire accoster avant le retour de la tempête.'],
+      memory:['Le sémaphore de Hautvent garde un œil sur les navires du ciel.'],tutorial:[]
+    },
     portecume: {
       name: 'Portécume',
       intro: [

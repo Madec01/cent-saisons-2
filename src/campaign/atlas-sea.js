@@ -106,7 +106,9 @@ const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 export function layout(w,h,sea=regions[0]){
  const aspect=w/h,wide=aspect>1.06,height=wide?max(25,41/aspect):min(56,max(39,23.8/aspect))
  const distance=height/(2*Math.tan(PI/13))
- const spots=sea.id==='opal'?[[wide?.58:.57,wide?.385:.394,wide?2.54:3.24,wide?-.74:-.38]]:wide?[[.55,.50,2.38,-.94],[.195,.35,2.08,.22],[.805,.29,1.96,-.3]]:
+ const spots=sea.id==='opal'?(wide?
+  [[.47,.53,2.38,-.46],[.78,.31,2.15,.28],[.19,.28,2.02,-.64]]:
+  [[.62,.572,2.72,.23],[.25,.354,2.33,-.28],[.71,.205,2.1,-.28]]):wide?[[.55,.50,2.38,-.94],[.195,.35,2.08,.22],[.805,.29,1.96,-.3]]:
   [[.67,.571,2.78,-.54],[.252,.364,2.54,.28],[.71,.207,2.11,-.19]]
  function location(u,v){
   const z=(v-.5)*height/(sin(pitch)+(v-.5)*height*cos(pitch)/distance)

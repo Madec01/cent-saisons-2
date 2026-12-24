@@ -11,7 +11,9 @@ const pages=[
  ['Le dé de Nila','À Brindelune, la petite du quai m’a prêté son dé pour tracer le rond du puits. En le lui rendant, j’ai remarqué un bout de papier coincé au fond. Les déchirures épousent celles de ma carte.','Fragment I   ·   « Je suis passée… »'],
  ['Le fil rouge','À Rocambre, sept coques amarrées bord à bord. Sur la dernière, un petit garçon en ciré jaune m’a tendu un fil rouge. Au bout pendait un morceau de carte de la taille d’un timbre.','Fragment II   ·   « …de l’autre côté… »'],
  ['Les pattes de Berthe','À Plumepré, une oie a marché sur ma carte. En séchant, les empreintes ont révélé un troisième fragment collé sous une reprise de la toile.','Fragment III   ·   « …du papier. »','J’ai retourné la carte contre la vitre. Une route traversait le papier par transparence, jusqu’aux Brumes d’Opale. Au départ du trait, un minuscule bateau. Le mien. Jeanne était donc là quand j’ai mis à la voile.'],
- ['La voix de l’autre rive','À Portécume, Maëlle m’a laissé le clocher pour la nuit. J’avais préparé cent questions. Quand j’ai entendu ma sœur, je lui ai simplement demandé si elle allait bien.','« Tu écris trop fort, m’a-t-elle répondu. Ça traverse. »','Ce matin, deux tasses dessinées au dos de la carte. Sous la mienne, un cercle encore humide. J’ai posé le doigt dessus. De l’autre côté, quelqu’un a tapé deux fois.']
+ ['La voix de l’autre rive','À Portécume, Maëlle m’a laissé le clocher pour la nuit. J’avais préparé cent questions. Quand j’ai entendu ma sœur, je lui ai simplement demandé si elle allait bien.','« Tu écris trop fort, m’a-t-elle répondu. Ça traverse. »','Ce matin, deux tasses dessinées au dos de la carte. Sous la mienne, un cercle encore humide. J’ai posé le doigt dessus. De l’autre côté, quelqu’un a tapé deux fois.'],
+ ['Le buvard','À Selbrune, Roz a frotté le papier de sel fin pour le sécher. Sous les grains, des creux de plume. J’ai ombré la feuille au crayon comme on faisait, petits, avec les pièces de monnaie.','Un mot de Jeanne. « Retourne-toi. » Derrière moi, par la fenêtre de la cuisine, un bateau filait au-dessus des pins.'],
+ ['La couture','Du sémaphore de Hautvent, on voit la couture de la mer et du ciel. J’ai glissé mon couteau sous le premier point. Une main m’a pris la lame, l’a tournée du bon côté et me l’a rendue.','Jeanne a toujours eu peur que je me coupe. Nous avons défait trois points ensemble avant la nuit. Par la fente, je vois ses étoiles.']
 ]
 function frameFor(sea,w,h,aspect){
  const frame=northFrame(w,h,aspect)
@@ -35,7 +37,12 @@ function stroke(g,points,width=2,color=ink){
 function vignette(g,x,y,f,k){
  g.save();g.translate(x,y);g.scale(k,k)
  const line=p=>stroke(g,p,1.9)
- if(f==='mill'||f==='beacon'||f==='chime'){
+ if(f==='signal'||f==='crabTower'){
+  line([[-7,10],[-5,-4],[5,-4],[7,10],[-7,10]])
+  line([[0,-4],[0,-17]])
+  if(f==='signal')line([[-12,-5],[0,-13],[11,-19]])
+  else line([[-9,-16],[-6,-10],[6,-10],[9,-16]])
+ }else if(f==='mill'||f==='beacon'||f==='chime'){
   line([[-9,9],[-6,-7],[6,-7],[9,9],[-9,9]])
   line([[-8,-7],[0,-14],[8,-7]])
   if(f==='mill'){line([[-12,-14],[12,8]]);line([[-12,8],[12,-14]])}
@@ -172,7 +179,7 @@ export function cartographer(c,chapter,inkSound){
   }
   const label=regions[0].name+(open()?' · Brumes d’Opale':'')
   canvas.setAttribute('aria-label',count?label+' · '+count+(count>1?' îles restaurées':' île restaurée'):label)
-  bottle.querySelector('span').textContent=['Une lettre de Jeanne','Premier fragment','Deuxième fragment','Une route retrouvée','Une réponse'][count]
+  bottle.querySelector('span').textContent=['Une lettre de Jeanne','Premier fragment','Deuxième fragment','Une route retrouvée','Une réponse','Le buvard','La couture'][count]
   bottle.hidden=false
  }
  function read(latest){
@@ -259,7 +266,7 @@ export function cartographer(c,chapter,inkSound){
    data.ink??={};data.ink[r.id]=r.revision;c.save()
   }
   if(reduce.matches){pending.forEach(remember);pending=[]}
-  lens.reset(pending.length===1&&pending[0].id!==3,pending[0]?.id===4)
+  lens.reset(pending.length===1&&pending[0].id!==3,homeSea(pending[0]?.id).id==='opal')
   paint(pending[0]?.id,0)
   await document.fonts.load('68px Italianno').catch(()=>{})
   if(token!==generation)return

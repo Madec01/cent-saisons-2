@@ -125,7 +125,7 @@ function decode(raw){
   for(const k of ['plays','best','stars']){
    const n=value[k][id]??0
    if(!Number.isSafeInteger(n)||n<0||k==='stars'&&n>3)throw Error('Résultat invalide')
-   if(n)out[k][id]=n
+   if(n||Object.hasOwn(value[k],id))out[k][id]=n
   }
   for(const k of ['runs','memories']){
    const run=value[k][id]

@@ -157,6 +157,14 @@ export function preview(board, q, r, tile, season, mods = {}) {
     if (mods.brumeMauvais && pts < 0) pts *= 2;   // la carte « Mauvais voisinage » : les mauvaises paires comptent double
     if (pts !== 0) { edges.push({ d, q: q + dq, r: r + dr, pts, label: mul > 1 ? `${e.label ? e.label + " " : ""}×${mul}` : e.label }); total += pts; }
   });
+  const bonus = mods.localBonus;
+  if (bonus && tile.family === bonus.tile) {
+    const around = neighbors(q,r).map(([x,y])=>board.get(x,y)?.family);
+    if (bonus.pair.every(f=>around.includes(f))) {
+      base.push({pts:bonus.pts,label:bonus.label});
+      total += bonus.pts;
+    }
+  }
   // le bord de mer : la mer est de l'eau aussi (retour du commanditaire : « un marais posé en bord de mer ne rapportait rien »).
   // Une tuile qui touche la mer gagne une fois sa bonne paire avec l'eau (marais et sable +2, hameau et roche +1) — une fois,
   // pas par bord, sinon la côte vaudrait plus que n'importe quelle rivière. L'eau elle-même a déjà son embouchure.

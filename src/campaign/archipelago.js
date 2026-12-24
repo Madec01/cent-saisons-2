@@ -1,3 +1,4 @@
+import {localHome,opalBuilding} from './opal-homes.js'
 import {isOpal} from './regions.js'
 import {coastline,wildCoast,shoreDistance} from './shoreline.js'
 import {shape} from './relic-view.js'
@@ -130,7 +131,8 @@ export function archipelago(scene,kit){
    return min(flat,(opal?1.82:.86)*(1-s)+(done?.085:.023))
   }
   function put(name,u,v,k,turn=0,y=level(u,v)-.012){
-   const geo=(name==='bretonHouse'||name==='menhir')?shape(name):lib[name]||lib[name.split('#')[0]]
+   const asset=opal?opalBuilding(name):name
+   const geo=(name==='bretonHouse'||name==='menhir')?shape(name):lib[asset]||lib[asset.split('#')[0]]
    if(!geo)throw Error('Modèle de l’archipel manquant '+name)
    const m=new T.Matrix4().makeRotationY(turn)
    m.scale(new T.Vector3(k,k,k));m.setPosition(u,y,v)
@@ -226,7 +228,7 @@ export function archipelago(scene,kit){
    const homes=[]
    for(const {u,v,family,k} of cells){
     const size=min(1.42,max(.6,k*2.7))
-    if(family==='beacon'||family==='mill'||family==='chime'){
+    if(family==='beacon'||family==='mill'||family==='chime'||family==='crabTower'||family==='signal'){
      const marker=new T.Mesh(shape(family),material)
      const k=size*.36
      marker.position.set(u,height(u,v)+.79*k,v)
@@ -235,7 +237,7 @@ export function archipelago(scene,kit){
     }
     let model=({hamlet:'Colombages',house:'Chalet-03',rock:'Aiguille390',ruins:'Ruines',forest:'Sapin-01',orchard:'Sakura',marsh:'Fougere',meadow:'Fleurs',field:'Cloture',hill:'Bloc391'})[family]
     if(family==='hamlet'){
-     if(opal)model='bretonHouse'
+     if(opal)model=localHome(id,homes.length?.3:.9)
      else if(id===3&&!homes.length&&done&&!run.house)model='Moulin'
      else if(homes.length)model=homes.length%2?'Pecheur':'Chalet-01'
      homes.push([u,v])
@@ -245,7 +247,7 @@ export function archipelago(scene,kit){
     if(!model)continue
     const y=height(u,v)-.016
     if(opal&&family==='ruins')model='menhir'
-    const kModel=model==='menhir'||model==='bretonHouse'?.43:opal&&family==='rock'?.68:1
+    const kModel=model==='menhir'?.43:opal&&family==='hamlet'?1.68:opal&&family==='rock'?.68:1
     put(model,u,v,size*kModel,angle,y)
     if(model==='Moulin'){
      const wheel=new T.Mesh(lib.Ailes,material)
@@ -339,17 +341,17 @@ export function archipelago(scene,kit){
     const a=rng()*TAU,d=2.5*coast(a,id)*(.82+rng()*.36),u=cos(a)*d,v=sin(a)*d
     if(reserved(u,v))continue
     const rocky=v<-.35||cos(a*3+id)>.36
-    if(rocky||rng()<.34)put('Bloc39'+j%4,u,v,(rocky?1.12:.45)*(.24+rng()*1.23),a,max(-.09,level(u,v)-.067))
+    if(rocky||rng()<.34)put(opal?'Bloc39Opale'+j%3:'Bloc39'+j%4,u,v,(rocky?1.12:.45)*(.24+rng()*1.23),a,max(-.09,level(u,v)-.067))
    }
    const houses=[]
    if(id===2)for(let i=0;i<4;i++)put('Aiguille39'+i%3,i*.59-.71,-1.23,1.1+.84*sin(i),i)
    {
-    const row=opal?['bretonHouse','bretonHouse','Pecheur','Longere']:id===1?['Colombages','Chalet-03','Pecheur','Chalet-01']:id===2?['Alpage','Chalet-01','Longere','Tour']:['Bergerie37','Moulin','Pecheur','Chalet-03']
+    const row=opal?[localHome(id,.94),'LongereOpale','PecheurOpale','Bretonne']:id===1?['Colombages','Chalet-03','Pecheur','Chalet-01']:id===2?['Alpage','Chalet-01','Longere','Tour']:['Bergerie37','Moulin','Pecheur','Chalet-03']
     for(const [j,[u,v]] of [[.28,.25],[-.6,-.52],[.96,-.24],[.31,1.31]].entries()){
      if(j>1&&!done||reserved(u,v)&&j)continue
      houses.push([u,v])
      const turn=angle+.36+.14*j
-     put(row[j],u,v,opal?(j?.58:.76):j?1.3:1.75,turn)
+     put(row[j],u,v,opal?(j?1.52:1.88):j?1.3:1.75,turn)
      if(row[j]==='Moulin'){
       const wheel=new T.Mesh(lib.Ailes,material)
       wheel.position.set(u+.29*sin(turn),level(u,v)+.66,v+.29*cos(turn))
@@ -366,9 +368,9 @@ export function archipelago(scene,kit){
      for(let i=0;i<17;i++){
       const a=PI*(1.025+.83*i/16),d=2.28*coast(a,id)
       const u=d*cos(a),v=d*sin(a)
-      put('Bloc39'+i%4,u,v,1.33+.53*cos(i*2.7),i,level(u,v)-.033)
+      put('Bloc39Opale'+i%3,u,v,.95+.36*cos(i*2.7),i,level(u,v)-.033)
      }
-     for(const [u,v,k] of [[.67,-1.23,.69],[1.14,-1.12,.53],[1.5,-.83,.38]])put('menhir',u,v,k,.4)
+     for(const [u,v,k] of [[.67,-1.23,.69],[1.14,-1.12,.53],[1.5,-.83,.38]])put(id===5?'SalineOpale':id===6?'Bois35PinMaritimeOpale#far':'menhir',u,v,id===4?k:k*1.94,.4)
     }
     if(id===3)put('Ruines',1.31,-1.12,1.4,1)
     const start=pier-.45
@@ -378,7 +380,7 @@ export function archipelago(scene,kit){
     houses.push([u,v])
     for(let j=0;j<13;j++){
      const d=.31+j*.155
-     put('Bloc39'+j%4,d*axis.x,d*axis.y,.61,angle,level(d*axis.x,d*axis.y)-.102)
+     put(opal?'Bloc39Opale'+j%3:'Bloc39'+j%4,d*axis.x,d*axis.y,.61,angle,level(d*axis.x,d*axis.y)-.102)
     }
     walkerAt(root,axis,start)
    }

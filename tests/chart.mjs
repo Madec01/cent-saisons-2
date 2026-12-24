@@ -129,7 +129,7 @@ const opal=regions[1]
 assert.equal(homeSea(4),opal)
 assert(!accessible(opal,3)&&accessible(opal,4))
 const restored=prepare({id:4,scene:'built'})
-assert.deepEqual(regionProgress(restored.data,chapter,4,opal),{found:1,restored:1,total:1,newRoute:false})
+assert.deepEqual(regionProgress(restored.data,chapter,4,opal),{found:1,restored:1,total:3,newRoute:false})
 for(const [w,h] of [[320,740],[393,852],[740,360],[1920,1080]]){
  const area=layout(w,h,opal)
  assert.deepEqual(finishedCharts(restored.data,chapter,area).map(record=>record.id),[4])

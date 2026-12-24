@@ -60,7 +60,7 @@ with sync_playwright() as pw:
  assert p.locator('#devRegion option').all_text_contents()==['Archipel du Nord','Les Brumes d’Opale']
  assert p.locator('#devIsland option').all_text_contents()==['Brindelune','Rocambre','Plumepré']
  p.select_option('#devRegion','opal')
- assert p.locator('#devIsland option').all_text_contents()==['Portécume']
+ assert p.locator('#devIsland option').all_text_contents()==['Portécume','Selbrune','Hautvent']
  # Jouer directement doit ignorer la scène et l'heure choisies pour l'essai précédent.
  p.select_option('#devScene','crossing')
  p.select_option('#devHour','23')
@@ -80,15 +80,23 @@ with sync_playwright() as pw:
  assert p.evaluate('playTrial()')==[4,0,44,True,False]
  check()
  tap('#help');tap('#devMenu')
+ for nr,name,tiles in [('5','Selbrune',46),('6','Hautvent',48)]:
+  p.select_option('#devIsland',nr)
+  tap('#devPlay')
+  assert p.evaluate('playTrial()')==[int(nr),0,tiles,True,False]
+  assert p.inner_text('#islandTitle')==name
+  check()
+  tap('#help');tap('#devMenu')
+ p.select_option('#devIsland','4')
  p.select_option('#devScene','ports')
  p.select_option('#devHour','23')
  frame('select')
  scene('ports')
- assert state()==[None,True,4,4,'opal'],state()
+ assert state()==[None,True,4,6,'opal'],state()
  assert p.is_visible('.memory') and 'Portécume' in p.inner_text('.island')
  frame('opal')
  tap('#mapScale')
- assert p.is_visible('#opal') and '5 / 5' in p.inner_text('#fragments')
+ assert p.is_visible('#opal') and '7 / 7' in p.inner_text('#fragments')
  tap('#mapMenu');tap('#devMap')
  p.select_option('#devRegion','north')
  p.select_option('#devIsland','2')
@@ -103,7 +111,7 @@ with sync_playwright() as pw:
  assert p.locator('.memory').count()==0 and 'Terres inconnues' in p.inner_text('.island')
  tap('#mapMenu');tap('#devMap')
  scene('chart')
- assert p.is_visible('#opal') and '5 / 5' in p.inner_text('#fragments')
+ assert p.is_visible('#opal') and '5 / 7' in p.inner_text('#fragments')
  tap('#mapMenu');tap('#devMap')
  p.emulate_media(reduced_motion='no-preference')
  scene('crossing')

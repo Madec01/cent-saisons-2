@@ -91,7 +91,7 @@ for(const [path,route] of Object.entries(opalPaths)){
  assert.deepEqual(c.data.book,legacy.book)
  assert.deepEqual(c.data.books[2],legacy.books[2])
  assert.deepEqual(c.data.books[3],legacy.books[3])
- assert.equal(c.limit,4)
+ assert.equal(c.limit,5)
  const replay=sandbox(c.export(),true)
  assert(replay.open(id,{memory:true}))
  assert.equal(replay.game.score,c.game.score)
@@ -110,7 +110,7 @@ for(const change of [
  x=>x.books[4].mail=[],
  x=>delete x.memories[4].free,
  x=>x.memories[4].score-=3,
- x=>x.books[5]=emptyBook()
+ x=>x.books[7]=emptyBook()
 ]){
  const invalid=JSON.parse(saved)
  change(invalid)
