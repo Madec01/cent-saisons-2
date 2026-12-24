@@ -6,7 +6,7 @@
   "id": "./",
   "scope": "./",
   "start_url": "./",
-  "display": "standalone",
+  "display": "fullscreen",
   "background_color": "#093447",
   "theme_color": "#093447",
   "categories": ["games"],

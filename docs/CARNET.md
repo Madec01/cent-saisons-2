@@ -12,6 +12,11 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.19.5 · Plein écran et veille du téléphone
+
+- Le manifeste demande le plein écran. Sur une ancienne installation autonome, le premier toucher demande au navigateur de masquer les barres système. Sur navigateur tactile, la demande accompagne le lancement de la campagne ou d’un essai. Une sortie volontaire est respectée.
+- Dans Son et image, le bouton Plein écran est disponible si le navigateur permet de le contrôler. Garder l’écran allumé est activé par défaut et le choix est mémorisé. La demande de maintien de l’écran est libérée en arrière-plan et renouvelée au retour. Un message signale une restriction du système.
+
 ## V4.19.4 · Météo de saison par défaut
 
 - À l’ouverture du jeu, le ciel suit la saison, l’heure et la région. Le bouton Réinitialiser et le lancement direct d’une île en mode développeur rétablissent aussi « Selon la saison ».

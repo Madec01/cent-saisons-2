@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.19.4
+# Cent Saisons 2 · V4.19.5
 
 Sur les deux régions, les dunes se prolongent d’une plage à l’autre et se fondent progressivement dans l’herbe.
 
@@ -328,6 +328,10 @@ Dans **Son et image**, règle **Ambiances des lieux** pour la nature, les troupe
 ## Installer le jeu
 
 Après publication sur GitHub Pages, ouvre [Cent Saisons](https://madec01.github.io/cent-saisons-2/) en HTTPS. Choisis **☰ → Installer** sur la carte des îles et suis les indications du navigateur. Attends que « Prêt hors connexion » apparaisse avant de couper le réseau. La première visite télécharge environ 50 Mo avec les musiques, les ambiances et les bruitages. Si le navigateur libère du stockage, il faudra rouvrir le jeu en ligne.
+
+L’application installée demande le plein écran. Sur une ancienne installation Android, touche **Campagne** pour masquer les barres du téléphone. Si le navigateur le permet, **Son et image → Plein écran** donne aussi accès à cette commande.
+
+**Garder l’écran allumé** est activé par défaut dans **Son et image**. Le jeu suspend cette demande en arrière-plan et la reprend au retour. Désactive cette option pour économiser la batterie. Le téléphone peut refuser la demande, notamment en mode économie d’énergie.
 
 ## Sauvegarder et transférer
 
