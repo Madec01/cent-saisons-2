@@ -65,15 +65,27 @@ export function approachView(tiles,area,port,id,time,t,frame){
  return {ship,eye,focus,depth,span,rise,heading,flight,forward,shore:distance}
 }
 
+// Les deux mers n'ont pas la même origine. Au raccord, les petites
+// vagues sont repérées par rapport à la coque dans les deux scènes.
+export const openWaterShader=`
+ vec3 openWater(vec2 rel,float time,float opal){
+  vec2 uv=rel*vec2(.19,.32)+time*vec2(.012,.036);
+  vec3 swell=texture2D(detail39,uv).rgb;
+  float crest=smoothstep(.71,.95,swell.g+.18*swell.b);
+  return mix(vec3(.13,.46,.54),vec3(.15,.43,.54),opal)
+   +vec3(.06,.12,.13)*(swell.r-.5)+.058*crest;
+ }`
 export const surfUniforms={
- bow419:{value:new T.Vector4()},course419:{value:new T.Vector4()},horizon419:{value:vector()}
+ offshore419:{value:new T.Vector2()},bow419:{value:new T.Vector4()},course419:{value:new T.Vector4()},horizon419:{value:vector()}
 }
-export const surfShader=`
+export const surfShader=openWaterShader+`
+ uniform vec2 offshore419;
  uniform vec4 bow419,course419;
  uniform vec3 horizon419;
  vec3 crossing419(vec3 water){
   if(bow419.w<=0.)return water;
   vec2 rel=(p.xz-bow419.xy)/max(.02,bow419.z);
+  if(offshore419.x>0.)water=mix(water,openWater(rel,time,offshore419.y),offshore419.x);
   float aft=dot(rel,course419.xy);
   float side=abs(dot(rel,vec2(course419.y,-course419.x)));
   float swell=texture2D(detail39,p.xz*.78+time*.052).g;
@@ -117,6 +129,7 @@ export function crossingStage(scene,water){
   boat.rotation.set(.039*sin(2.4*time),heading+PI,.07*sin(1.7*time)-.052*flight.close,'YXZ')
   boat.position.copy(ship);boat.position.y=.045+.026*sin(time*2.7)
   boat.userData.wave(time)
+  surfUniforms.offshore419.value.set(1-ease(t,handover,.283),area.sea.id==='opal'?1:0)
   bow419.value.set(ship.x,ship.z,scale,max(.0001,flight.speed))
   course419.value.set(forward.x,forward.z,fog.near,fog.far)
   for(const [i,bird] of birds.entries()){

@@ -52,11 +52,6 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   if(!region||root.hidden||root.dataset.view==='world')return
   const progress=trip?trip.elapsed/trip.duration:0
   if(trip&&progress>=handover){
-   if(!trip.playing){
-    if(!kit.prepare(trip.id,trip.options)){trip=null;view('region');return}
-    trip.playing=true
-    last=performance.now()
-   }
    kit.approach(sea.deck,region,trip.port,trip.id,clock,progress)
    return
   }
@@ -220,20 +215,31 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
  function finish(complete=false){
   if(!trip||trip.arriving)return
   trip.arriving=true
-  const {id,options,playing}=trip
-  if(playing){
+  const {id,options,prepared}=trip
+  if(prepared){
    kit.release()
    sea.restore()
   }
-  enter(id,{...options,prepared:playing,arrival:complete})
+  enter(id,{...options,prepared,arrival:complete})
  }
  function tick(now){
   if(root.hidden||trip?.arriving||root.dataset.view==='world'&&!zoom||reduce.matches&&!trip)return
   const dt=now-last
-  if(dt<(trip?16:32))return
+  if(dt<(trip?8:32))return
   if(!trip&&document.querySelector('dialog[open]'))return
   last=now;clock+=Math.min(.1,dt/1000)
   if(trip){
+   // Garder le bateau au mouillage pendant la construction de l'île.
+   // Le premier rendu charge aussi les textures et les programmes WebGL.
+   if(!trip.prepared){
+    if(!kit.prepare(trip.id,trip.options)){trip=null;view('region');draw();return}
+    trip.prepared=true
+    try{kit.prime(sea.deck,region,trip.port,trip.id,clock)}
+    finally{sea.restore()}
+    draw()
+    last=performance.now()
+    return
+   }
    trip.elapsed+=Math.min(dt,trip.elapsed<3500?80:500)
    trip.cue.elapsed=Math.max(0,trip.elapsed-(trip.duration-duration))/1000
    if(trip.first&&trip.elapsed>=trip.duration*.455){
@@ -281,6 +287,6 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
  root.addEventListener('wheel',e=>{
   if(!zoom&&root.dataset.view==='region'&&e.deltaY>8)change(true)
  },{passive:true})
- return {resize,refresh,tick,hide,home,sail,get travelling(){return !!trip},get crossing(){return trip&&trip.elapsed>=trip.duration-duration?trip.cue:null},
+ return {resize,refresh,tick,hide,home,sail,get travelling(){return !!trip},get crossing(){return trip?.prepared&&trip.elapsed>=trip.duration-duration?trip.cue:null},
   get region(){return root.dataset.view==='region'||trip?selected.id:null}}
 }

@@ -59,12 +59,12 @@ with sync_playwright() as pw:
  a=capture('hameau')
  assert a['free'] and not a['later'] and a['size']==7 and a['banks']==1 and len(a['targets'])==6
  p.touchscreen.tap(*a['first'])
- assert not p.is_disabled('#place')
+ assert p.is_hidden('#place') and p.is_hidden('#undo') and p.locator('body.previewing').count()
  assert p.evaluate('state496().vision===1 && !state496().wood')
- p.tap('#undo')
+ p.touchscreen.tap(180,180)
  assert p.evaluate('state496().size===7 && !state496().vision')
  p.touchscreen.tap(*a['first'])
- p.tap('#place')
+ p.touchscreen.tap(*a['first'])
  b1=capture('prairie')
  assert b1['placed']==1 and len(b1['targets'])==8
  p.tap('#help')
@@ -86,8 +86,8 @@ with sync_playwright() as pw:
  line=capture('cap')
  assert line['placed']==9 and len(line['targets'])==24
  p.touchscreen.tap(*line['last'])
- assert not p.is_disabled('#place')
- p.tap('#place')
+ assert p.is_hidden('#place') and p.is_hidden('#undo') and p.locator('body.previewing').count()
+ p.touchscreen.tap(*line['last'])
  p.evaluate('line496(27)')
  assert not capture('pointe')['banks']
  assert not errors,errors
