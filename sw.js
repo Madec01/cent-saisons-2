@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='bd14c1f65dd8b150'
+const version='fbb0146a30cc04ac'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/registre.webp": "8380886a7419db9168d01947bf8c4d82f24c0d685fe53cde11ec9504c067deee",
@@ -77,12 +77,13 @@ const revisions={
  "assets/icons/icon-512.png": "904702c60123bd90fcb8013fdd3adf08a08699d61647d63b45474fd92dac8fcf",
  "assets/models/models.json": "70110757a08702c5a47a0adc28b0151c64247a096b2a5ce0b8a5d5dbb7df25f1",
  "campaign.css": "edd30c145768347afbd5abe8c9597e596ad000ed1cf5c3e509d001712455e679",
- "index.html": "e2b34776a78e1772f86369fbb6d078f1cb70e163042d01248b5b04134e963201",
+ "index.html": "3bb1a264089e475b8e238a6e48d5751d8c17d456cc92d55d8e6f18835a539031",
  "manifest.webmanifest": "b20cb00995c7b379deeb0f3b2f566526253c630f6117e70dfbddc8dc632bb824",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
  "src/campaign/archipelago.js": "a137cd3c2f6c41693a7a745e8c9ec4ca2cb6935a4bfef06545d6299288b29c63",
  "src/campaign/arrival.js": "38184e83822858a9d7724c7e84a30574214ae50ac35cba64ab499bb3fd795ec3",
  "src/campaign/atlas-sea.js": "91e77de387a97b2d28fcb342c1be1b7bf245be5a3e6a5d0eb7482ce6773d1fa2",
+ "src/campaign/beach.js": "a5ec32c40e368fdce8313a295a169f24d4be05d7293c4500ebe7471813fb5a32",
  "src/campaign/book.js": "2d2e5c3bdfbd6e586710f5fcd94a21dc360219e74bed76948f5c9331e65c7f88",
  "src/campaign/brindelune.js": "50eba29312927ff6fc2562b2303e54438536219df40aa2432bb22a42673e205e",
  "src/campaign/chapter.js": "50be4f98de097b06173400e726bac3dcc273f4d598b00c3bff324756a1542f77",
@@ -171,7 +172,7 @@ const revisions={
  "src/game/wishes.js": "e90ee65b3dc2f0465725445866cb42bc67eb497c2d96f10e4241d777f494c725",
  "src/install.js": "584a3d40c597515832f9f41400bc8288a8c7ef541a1734adc37d01f42d240f82",
  "src/landmarks.js": "697a385b06a493302b0313df1fb4f8dd6b3169536fc141cf638481487a98c80c",
- "src/main.js": "9a96ea578e3c570ce4d67f6ef793c8c49a290f43ee5afebdfe32eeb681107578",
+ "src/main.js": "c277be92af2d2b8546c16b47840746b97933d892cb3403e8e114dc5f1c45abf5",
  "src/update.js": "a8665919e43ed7916abe4958d19e08de08d63eb5af67ef1ff0e680a69734b064",
  "src/village/celebrations.js": "a78561a6ac733c5a617da76994dad0bc02d476a77f8c5d9c762fa3bda90065bb",
  "src/village/daily.js": "3a748121cbcfc04e0b08ce49b7bc663b5824eaffb9b6019fbf22bc989eabdb3c",

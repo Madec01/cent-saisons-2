@@ -1,3 +1,4 @@
+import {beachCover} from './campaign/beach.js'
 import {immersion,miniatures} from './campaign/immersion.js'
 import {crossingStage,surfUniforms,surfShader,handover} from './campaign/arrival.js'
 import {opalBuilding,localHome,buildOpal} from './campaign/opal-homes.js'
@@ -2324,7 +2325,7 @@ function grade37(t,x,z,h){
   }
   return h
  }
- if(t.f<7)return h
+ if(t.f<7||t.f===9)return h
  let w=mixLand37(t,x,z)
  if(t.f===7){
   const d=fen37(t,x,z)
@@ -2333,11 +2334,6 @@ function grade37(t,x,z,h){
  if(t.f===8){
   return h+w*(.101+.132*noise(x*1.18,z*1.18)+.039*sin(x*2+z*2.7))
  }
- if(t.f===9){
-  const sand=t.opal?.08+.27*smooth01(.37+.47*sin(4.63*x+1.85*z+2.35*noise(x,z))+.36*noise(x*2,z*2)):.072+.029*noise(x*2,z*2)+.133*smooth01(.46+.44*sin(3.42*x+1.94*z+1.49*noise(x,z))+.36*noise(x*2,z*2))
-  h=h+(sand-h)*w
-  if(t.lagoon37)h=min(h,-.141+.29*smooth01((bay37(t,x,z)+.146)/.4))
- }
  if(t.f===11)h+=(t.opal?.082:.039)*w*(1+sin(x*1.23+z*1.17))
  return h
 }
@@ -2345,17 +2341,18 @@ const soil37=[
  ['79934f','879e4d','999047','b6cbcc'],['889746','919248','a17646','c4d2d2'],
  ['e9c987','f5d399','e7bf81','deceac'],['93c850','8ba942','c29d4b','d6e5ec'],
  ['9ccc57','9bbc4b','bcab52','d6e3e3']]
-function shadeLand37(t,a,d,b,season){
- const color=rgb((t.opal?opalSoils:soil37)[t.f-7][season]),pale=rgb(season===3?'d8e6e5':t.opal?'fff0d2':'ffdfa3')
- const moss=rgb(season===3?'bed5d7':t.f===7?'637e45':t.f===9?'bd994d':'7b9239')
+function shadeLand37(t,a,d,b,season,f=t.f){
+ const color=rgb((t.opal?opalSoils:soil37)[f-7][season]),pale=rgb(season===3?'d8e6e5':t.opal?'fff0d2':'ffdfa3')
+ const moss=rgb(season===3?'bed5d7':f===7?'637e45':f===9?'bd994d':'7b9239')
  for(let [i,v] of [a,d,b].entries()){
   const [x,y,z]=v
-  const w=t.f===9&&(v[3]>.3||y<.075)?1:.15+.85*mixLand37(t,x,z)
+  const w=f===9?v[5]*smooth01((.62-y)/.26):.15+.85*mixLand37(t,x,z)
+  if(!w)continue
   const local=noise(x*1.36,z*1.36),patch=.5+.5*sin(x*1.96+z*2.47+3*local)
-  let k=t.f===9?.19*(1-patch):.26*patch
+  let k=f===9?.19*(1-patch):.26*patch
   for(let n=0;n<3;n++){
    const j=c.length-9+i*3+n,channel='rgb'[n]
-   const sand=t.f===9?.3+.57*smooth01((.18-y)/.179):0
+   const sand=f===9?.3+.57*smooth01((.18-y)/.179):0
    const goal=(color[channel]*(1-k)+moss[channel]*k)*(1-sand)+pale[channel]*sand
    c[j]+=(goal*(1+.133*local+.048*noise(x*8,z*8))-c[j])*w
   }
@@ -2509,7 +2506,7 @@ function flecks39(){
   m.instanceMatrix.needsUpdate=true
  })
 }
-function habitat37(t,map,hash,onPath,trees,win){
+function habitat37(t,map,hash,onPath,trees,win,cover){
  const {x:X,z:Z,f,H}=t
  const place=(id,x,z,k,r=0,offset=-.01)=>obj(id,x,H(x,z)+offset,z,k,r)
  const sample=i=>[X+(hash(i*7+1057)-.5)*D,Z+(hash(i*7+3125)-.5)*4]
@@ -2605,11 +2602,12 @@ function habitat37(t,map,hash,onPath,trees,win){
  if(f===9){
   for(let i=0;i<233;i++){
    const [x,z]=sample(i)
-   if(margin(x-X,z-Z)<.06||H(x,z)<.019||H(x,z)>.47)continue
-   let y=H(x,z)
+   if(margin(x-X,z-Z)<.06)continue
+   const w=cover(x,z),y=H(x,z,w)
+   if(w<.18||y<.019||y>.47)continue
    if(y>.118&&noise(x*1.23,z*1.23)>.017)place('Oyat37',x,z,.58+hash(744+i),i)
-   else if(y<.103&&i<76)place(i%6?'Conque37':'Etoile37',x,z,.69+.42*hash(i+55),i,.002)
-   if(y<.121&&i%57===0)place('BoisFlotte37',x,z,.73+.38*hash(i+12),i)
+   else if(w>.45&&y<.103&&i<76)place(i%6?'Conque37':'Etoile37',x,z,.69+.42*hash(i+55),i,.002)
+   if(w>.45&&y<.121&&i%57===0)place('BoisFlotte37',x,z,.73+.38*hash(i+12),i)
    if(y>.143&&t.near37.some(v=>v.f===1)&&i<21&&trees.every(([u,v])=>hypot(x-u,z-v)>.51)){
     place(t.opal?'Bois35PinMaritimeOpale':'Bois35PinMaritime',x,z,.87+.51*hash(740+i),.34+.31*sin(i),-.029);trees.push([x,z])
    }
@@ -2684,6 +2682,8 @@ function marineSurface(t){
 function terrain(t,map){
  const {x:X,z:Z,f,q,r}=t,win=season===3,seed=(q+4)*317+53*(r+4),hash=(i)=>rnd(i,seed);
  let adj=DIRS.map(([u,v])=>map.get(key(q+u,r+v))),near=[t,...adj.filter(Boolean)],mount=near.filter(a=>a.f===0),wet=near.filter(a=>a.f===4),forest=near.filter(a=>a.f===1);
+ const beaches=near.filter(a=>a.f===9)
+ const cover=(x,z)=>beaches.length?beachCover(beaches,x,z,noise):0
  const links=map.ridges41.filter(link=>mount.includes(link.a)&&mount.includes(link.b))
  const hills=tileList.filter(a=>a.f===6&&hypot(a.x-X,a.z-Z)<5.2)
  let body=waterMap.get(key(q,r)),river=body?.kind==='river'&&!t.inlet
@@ -2776,7 +2776,7 @@ function terrain(t,map){
  let u=(x-X)*ca+(z-Z)*sa,v=(z-Z)*ca-(x-X)*sa
  return (abs(u+.12*sin(v*2)+.09*v)/1.31)**3+(abs(v+.14*sin(2*u))/.99)**3+.41*noise(x*2,z*2)<1}
  
- function H(x,z){
+ function H(x,z,w=cover(x,z)){
  let h=.12+.09*noise(x*1.6,z*1.6);
  if(f===3||f===8||f===11||f===6)h+=.041*noise(x*4.12,z*4.12)*smooth01(margin(x-X,z-Z)/.37)
  if(hills.length){
@@ -2813,7 +2813,15 @@ function terrain(t,map){
    const ridge=smooth01((1.05-edge)/.62)*smooth01((along-.43)/.66)*smooth01((3.45-along)/1.62)
    h=max(h,ridge*(.93+.49*noise(x*2,z*2)+.18*noise(x*6,z*6)))
   }
-  h=shoreLevel(t,x,z,grade37(t,x,z,h))
+  h=grade37(t,x,z,h)
+  // Même empreinte pour les dunes et le sable. Creuser ensuite les passes
+  // et le lagon pour ne jamais élever un seuil dans le lit de l'eau.
+  if(w&&h>0&&h<.62){
+   const sand=t.opal?.08+.27*smooth01(.37+.47*sin(4.63*x+1.85*z+2.35*noise(x,z))+.36*noise(x*2,z*2)):.072+.029*noise(x*2,z*2)+.133*smooth01(.46+.44*sin(3.42*x+1.94*z+1.49*noise(x,z))+.36*noise(x*2,z*2))
+   h+=(sand-h)*w*smooth01(h/.08)*smooth01((.62-h)/.26)
+  }
+  if(t.lagoon37)h=min(h,-.141+.29*smooth01((bay37(t,x,z)+.146)/.4))
+  h=shoreLevel(t,x,z,h)
   if(t.aprons||t.berths)for(const a of t.aprons||t.berths)h=min(h,.038+.56*max(0,slipway(a,x,z)))
   // Laisser intact le raccord à la côte et aplanir uniquement le seuil.
   if(t.legend){
@@ -2887,7 +2895,7 @@ function terrain(t,map){
  if(t.opal)h=opalSurface(x,y,z,slope,j,season,h,noise)
  const col=rgb(h)
  for(let i=0;i<3;i++)c.push(col.r,col.g,col.b)
- if(f>=7&&y<.63)shadeLand37(t,a,d,b,season)
+ if(f>=7&&f!==9&&y<.63)shadeLand37(t,a,d,b,season)
  if(f===5&&!win&&y>.078&&y<.495){
   const garden=t.crop36==='maraichage',hay=t.crop36==='foin'
   const soil=rgb(garden?(season===0?'735337':season===2?'997447':'795237'):hay?(season===2?'9aae47':'92b741'):t.crop36==='vigne'?'98903f':season===0?'99603a':crops36[t.crop36][6])
@@ -2923,6 +2931,7 @@ function terrain(t,map){
    }
   }
  }
+ if(a[5]||d[5]||b[5])shadeLand37(t,a,d,b,season,9)
  return (f===4||f===7||t.lagoon37)&&min(a[1],b[1],d[1])<-.007?water(x,z):10
  }
  function land(a,b,d){
@@ -2944,14 +2953,14 @@ function terrain(t,map){
  for(let i=0;i<=n;i++){L[i]=[];for(let j=0;j<=n-i;j++){
  let x=X+2*(i*cos(a)+j*cos(b))/n,z=Z+2*(i*sin(a)+j*sin(b))/n;
  if(i*j&&i+j<n){const jitter=river?.036:.09;x+=jitter*(hash(712*k+51*i+j)-.5);z+=jitter*(hash(73*k+90*i+j)-.5)}
- let [u,v,e,rock]=tide(t,x,z),height=H(u,v)
+ let [u,v,e,rock]=tide(t,x,z),sand=cover(u,v),height=H(u,v,sand)
  if(i+j===n){
   const id=cid(x,z)
   if(map.joints.has(id))[u,height,v]=map.joints.get(id)
   else map.joints.set(id,[u,height,v])
  }
  
- L[i][j]=[u,height,v,e,rock]}}
+ L[i][j]=[u,height,v,e,rock,sand]}}
  for(let i=0;i<n;i++)for(let j=0;j<n-i;j++){
  land(L[i][j],L[i+1][j],L[i][j+1]);if(i+j<n-1)land(L[i+1][j],L[i+1][j+1],L[i][j+1])}
  if(t.rim)for(let i=0;i<n;i++)t.rim.push(L[n-i][i])
@@ -3267,7 +3276,7 @@ function terrain(t,map){
   }
   return
  }
- habitat37(t,map,hash,onPath,trees,win)
+ habitat37(t,map,hash,onPath,trees,win,cover)
  meadow39(t,hash,(x,z)=>onPath(x,z)||f===2&&hypot(x-center.x,z-center.z)<(t.market||t.church?.505:.325))
  if(f>=7)return
  if(f===1&&forest.length>=4&&((q===0&&r===0)||hash(843)<.093)&&!onPath(X,Z)&&H(X,Z)>.067&&H(X,Z)<.28){
