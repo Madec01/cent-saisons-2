@@ -2653,6 +2653,10 @@ function ridges41(map){
  }
  return ridges
 }
+// Un lagon creusé dans une plage prolonge la surface du plan d’eau qui l’alimente.
+function marineSurface(t){
+ return t.inlet||t.lagoon37?.inlet
+}
 function terrain(t,map){
  const {x:X,z:Z,f,q,r}=t,win=season===3,seed=(q+4)*317+53*(r+4),hash=(i)=>rnd(i,seed);
  let adj=DIRS.map(([u,v])=>map.get(key(q+u,r+v))),near=[t,...adj.filter(Boolean)],mount=near.filter(a=>a.f===0),wet=near.filter(a=>a.f===4),forest=near.filter(a=>a.f===1);
@@ -2722,13 +2726,14 @@ function terrain(t,map){
   d=min(d,seam-.15*smooth01(margin(x-X,z-Z)/.94))
  }
  return min(d+.104*noise(4*x,4*z),hypot(x-X,z-Z)-.24)}
- if(t.inlet){
+ const marine=marineSurface(t)
+ if(marine){
   for(const a of t.edges)for(const point of a.samples)point.carved43=true
   coast43.overlays.push(()=>{
    // Les hauts-fonds abrités amortissent les vagues vers le fond de la baie.
    const x=768+48*X,z=768+48*Z,r=48*2.35
    const gradient=ctx.createRadialGradient(x,z,0,x,z,r)
-   gradient.addColorStop(0,'rgba(0,255,0,'+(t.inlet.steps?.66:.43)+')')
+   gradient.addColorStop(0,'rgba(0,255,0,'+(marine.steps?.66:.43)+')')
    gradient.addColorStop(1,'rgba(0,255,0,0)')
    ctx.save();ctx.globalCompositeOperation='lighter';ctx.fillStyle=gradient
    ctx.fillRect(x-r,z-r,2*r,2*r);ctx.restore()
@@ -2899,7 +2904,7 @@ function terrain(t,map){
  function land(a,b,d){
  if(geoInfo.faces)geoInfo.faces.push(p.length)
  else if(f===4)t.bed36.push(p.length)
- if(t.inlet)contour43(a,b,d)
+ if(marine)contour43(a,b,d)
  p.push(a[0],a[1],a[2],d[0],d[1],d[2],b[0],b[1],b[2])
  if(outgoing){
   paintFace(a,b,d,seasonSource.season,grassThen)
@@ -2907,7 +2912,7 @@ function terrain(t,map){
   c.length-=9
  }
  const waterDistance=paintFace(a,b,d,season,grassNow)
- if(waterDistance<.18&&(!t.inlet||t.flood43))surface415(a,d,b)
+ if(waterDistance<.18&&(!marine||t.flood43))surface415(a,d,b)
  }
  for(let k=0;k<6;k++){
  let a=PI/6+k*PI/3,b=a+PI/3,L=[];
@@ -4380,7 +4385,9 @@ function draw(arrival=false){
  populate();ren.shadowMap.needsUpdate=true;let map=new Map(tileList.map(t=>[key(t.q,t.r),t]));
  map.joints=new Map();connectDistricts(map);farms36(map);shores=outline(map);estuaries35(map);ecology37(map);planSites(map);linkVillages(map);map.ridges41=ridges41(map);let last=action&&!paused?history.at(-1):null
  if(last&&action.f===4){
-  for(const t of tileList)if(t.inlet)t.flood43=prev36.some(old=>old.f===4&&!old.inlet&&old.q===t.q&&old.r===t.r)
+  for(const t of tileList)if(marineSurface(t)){
+   t.flood43=prev36.some(old=>old.q===t.q&&old.r===t.r&&(old.f===4||old.lagoon37)&&!marineSurface(old))
+  }
  }
  for(let t of tileList)if(!last||last[0]!==t.q||last[1]!==t.r)terrain(t,map)
  if(last){

@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='8f5e0b4884c3ffae'
+const version='7aa9037b046ff342'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/registre.webp": "8380886a7419db9168d01947bf8c4d82f24c0d685fe53cde11ec9504c067deee",
@@ -77,7 +77,7 @@ const revisions={
  "assets/icons/icon-512.png": "904702c60123bd90fcb8013fdd3adf08a08699d61647d63b45474fd92dac8fcf",
  "assets/models/models.json": "70110757a08702c5a47a0adc28b0151c64247a096b2a5ce0b8a5d5dbb7df25f1",
  "campaign.css": "3d99ba51a81480b3d3ff8db6d19e9b2aff1300199ef6605c7946b79c2dd59c2a",
- "index.html": "e3a746f1826d1791663f9d9247cc77a4c605cb0d3f6f56a08afade74b9ae6637",
+ "index.html": "35b9746ad87cdc68f6ceb0583c45a0824f4c87209f3fb27ec4043aafaaf1bf38",
  "manifest.webmanifest": "b20cb00995c7b379deeb0f3b2f566526253c630f6117e70dfbddc8dc632bb824",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
  "src/campaign/archipelago.js": "9043c726ee4a9b70d4e5b12a24f381f6490af5fdf1b0bc2a41d80cfb0674bb50",
@@ -164,7 +164,7 @@ const revisions={
  "src/game/wishes.js": "e90ee65b3dc2f0465725445866cb42bc67eb497c2d96f10e4241d777f494c725",
  "src/install.js": "584a3d40c597515832f9f41400bc8288a8c7ef541a1734adc37d01f42d240f82",
  "src/landmarks.js": "697a385b06a493302b0313df1fb4f8dd6b3169536fc141cf638481487a98c80c",
- "src/main.js": "6907e6719e55feba117d4e920fcc8aa9eded73ac07531aafdb0d5b82ae742ffd",
+ "src/main.js": "c795babd67e6ffe667611de6c888142cf824d37d6e9effca7b6ddb1ccff4de30",
  "src/update.js": "a8665919e43ed7916abe4958d19e08de08d63eb5af67ef1ff0e680a69734b064",
  "src/village/celebrations.js": "a78561a6ac733c5a617da76994dad0bc02d476a77f8c5d9c762fa3bda90065bb",
  "src/village/daily.js": "3a748121cbcfc04e0b08ce49b7bc663b5824eaffb9b6019fbf22bc989eabdb3c",
