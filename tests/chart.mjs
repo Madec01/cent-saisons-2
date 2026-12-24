@@ -4,7 +4,8 @@ import {outline,coastline,wildCoast,shoreDistance} from '../src/campaign/shoreli
 import {finishedCharts,regionProgress} from '../src/campaign/chart.js'
 import {survey,chapter,Campaign} from '../src/campaign/chapter.js'
 import {prepare,sandbox} from '../src/campaign/scenarios.js'
-import {approach,anchor} from '../src/campaign/passage.js'
+import {Vector3,PerspectiveCamera} from '../vendor/three.module.min.js'
+import {approach,anchor,passage,pitch,offshore} from '../src/campaign/passage.js'
 import {layout} from '../src/campaign/atlas-sea.js'
 import {neighbors} from '../src/game/hex.js'
 
@@ -89,6 +90,36 @@ for(const [w,h] of [[320,740],[393,852],[412,915],[768,1024],[740,740],[740,360]
    distance=position.distanceTo(end)
   }
   assert.equal(distance,0)
+  for(const port of [0,1,2,3]){
+   const id=index+1,camera=new PerspectiveCamera(360/13,area.aspect,.04,190)
+   const frame=t=>passage(area,port,id,t,12*t)
+   const start=frame(0),origin=anchor(area,port)
+   assert(start.position.distanceTo(origin)<1e-10)
+   const eye=new Vector3(0,.047+area.distance*Math.sin(pitch),area.distance*Math.cos(pitch))
+   assert(start.camera.distanceTo(eye)<1e-9)
+   assert(Math.abs(start.yaw+Math.PI-2.59)<1e-10&&start.speed===0&&start.scale===1.94)
+   assert(frame(1).position.distanceTo(end.clone().add(frame(1).offset))<1e-9)
+   let prev
+   for(let j=0;j<=360;j++){
+    const t=j/360,f=frame(t)
+    camera.position.copy(f.camera);camera.fov=f.fov
+    camera.lookAt(f.centre);camera.updateProjectionMatrix();camera.updateMatrixWorld()
+    const screen=f.position.clone().project(camera)
+    assert(Math.abs(screen.x)<.8 && Math.abs(screen.y)<.8)
+    if(prev)assert(screen.distanceTo(prev)<.035)
+    prev=screen
+    if(t>=.29&&t<=.62){
+     const forward=f.position.clone().sub(f.camera).setY(0).normalize()
+     assert(forward.dot(f.direction)>.999999)
+     assert(f.camera.y>1&&f.camera.y<1.6)
+    }
+   }
+   for(const t of [offshore,.14,.187,.27,.288,.63,.967]){
+    const a=frame(t-1e-7),b=frame(t+1e-7)
+    assert(a.camera.distanceTo(b.camera)<.0002)
+    assert(a.position.distanceTo(b.position)<.0001)
+   }
+  }
  }
 }
-console.log('Relevés, anses, sauvegardes et 24 approches rectilignes vérifiés')
+console.log('Relevés, anses, sauvegardes, 24 approches rectilignes et 96 descentes de caméra vérifiés')
