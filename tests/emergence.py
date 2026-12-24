@@ -12,14 +12,15 @@ threading.Thread(target=server.serve_forever,daemon=True).start()
 url=f'http://127.0.0.1:{server.server_port}/'
 Path('captures').mkdir(exist_ok=True)
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--disable-gpu-rasterization','--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
+ b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--disable-accelerated-2d-canvas','--disable-gpu-rasterization','--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
  p=b.new_page(viewport={'width':360,'height':740},service_workers='block',reduced_motion='no-preference',is_mobile=True,has_touch=True)
  errors=[]
  p.on('pageerror',lambda e: (errors.append(str(e)),print(e,flush=True)))
  p.on('console',lambda msg:(errors.append(msg.text),print(msg.text,flush=True)) if msg.type=='error' else None)
  p.set_default_timeout(240000)
  script=Path('src/main.js').read_text().replace('requestAnimationFrame(animate)','void 0').replace('ren.render(scene,camera)','if(window.takeShot)ren.render(scene,camera)')+'''
- window.snapshot=()=>{window.takeShot=true;paint();window.takeShot=false}
+ window.snapshot=render=>{window.takeShot=render;paint();window.takeShot=false}
+ window.wakeHUD=()=>hud419.wake()
  window.state496=()=>{
   grid.updateMatrixWorld(true)
   const rect=cv.getBoundingClientRect()
@@ -102,8 +103,11 @@ with sync_playwright() as pw:
  def capture(name):
   state=p.evaluate('state496()')
   print(name,state['placed'],state['banks'],len(state['targets']),state['hud'],flush=True)
-  p.evaluate('snapshot()')
-  p.screenshot(path='captures/'+name+'497.png')
+  render=os.getenv('CAPTURES','1')!='0'
+  p.evaluate('render=>snapshot(render)',render)
+  if render:p.screenshot(path='captures/'+name+'497.png')
+  # Une capture en rendu logiciel peut durer plus que la veille du HUD.
+  p.evaluate('wakeHUD()')
   assert not errors,errors[:2]
   assert p.evaluate('JSON.parse(original()).runs[1].moves.length')==state['placed']
   return state
@@ -126,7 +130,7 @@ with sync_playwright() as pw:
  assert not view['wood'] and view['count']==1 and view['turn']==0 and view['choices']==6
  assert view['sound'] and 0<view['levels'][0]<1
  capture('onde')
- target=next(t for t in a['targets'] if abs(t[0]-a['first'][0])>25)
+ target=min(a['targets'],key=lambda t:t[0])  # À l’opposé des boutons flottants.
  p.touchscreen.tap(*target)
  moved=p.evaluate('reflect496(.18)')
  assert moved['count']==2 and moved['levels'][1]<view['levels'][0]
