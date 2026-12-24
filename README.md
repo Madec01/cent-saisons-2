@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.14.1
+# Cent Saisons 2 · V4.14.2
 
 Sur l’écran d’accueil, choisis **Campagne** pour déplier la carte du monde. Le papier porte les noms des régions. Tu pars dans **l’Archipel du Nord**. La lettre posée sur le papier ouvre le journal du navigateur. Les trois îles du Nord livrent chacune un fragment de la carte de Jeanne. Une fois Plumepré restaurée, une route mène aux **Brumes d’Opale**. Les anciennes sauvegardes retrouvent les fragments déjà gagnés. Son nom est entouré à la plume. Les deux annotations comptent les îles découvertes dès le premier débarquement et les îles restaurées à la fin de la partie. Touche le papier pour agrandir un détail sous ton doigt. Tu peux aussi écarter deux doigts et déplacer la carte. Touche le nom entouré ou l’une des îles dessinées pour entrer dans la région. Le zoom part du point choisi. La carte entière s’agrandit. Les dessins restent fixés au papier jusqu’à ce que leurs côtes se superposent au relief. Les boutons **−** et **+** et la molette permettent aussi de zoomer. La boussole remonte de la région à la carte, puis à l’accueil.
 
@@ -188,7 +188,9 @@ Dans **Faune**, suis la baleine, le groupe de dauphins ou le voilier. Glisse sur
 
 Ouvre **Journal de bord → Développeur** à l’accueil ou passe par **☰** sur la carte et en partie. Choisis la **Région**, puis l’**Île**, même si elle est encore verrouillée dans ta campagne. Les essais utilisent une partie temporaire. Depuis le menu de l’île, tu peux aussi **Tester une copie de ma partie**.
 
-Dans **Scène → Atlas et navigation**, tu peux tester quatre moments du voyage.
+Pour jouer normalement, touche **Jouer dès le début** juste sous le nom de l’île. Tu arrives directement au premier tour avec toutes les tuiles en réserve et la liberté de choisir ta première pose, même sur Brindelune. La scène sélectionnée plus bas reste disponible pour un autre essai.
+
+Dans **Ou tester une scène → Atlas et navigation**, tu peux tester quatre moments du voyage.
 
 - **Atlas · Tracé de l’île** ouvre la carte après la restauration de l’île sélectionnée. Choisis Plumepré pour révéler la route des Brumes d’Opale.
 - **Région · Nouvelle escale** place le voilier à la dernière étape avant cette découverte.

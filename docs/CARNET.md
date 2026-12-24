@@ -4,6 +4,12 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis prévenir Martin quand le jeu installé sur son téléphone peut être mis à jour. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.14.2 · Jouer une île dès le début
+
+- Un bouton **Jouer dès le début** sous le choix de l’île ouvre directement une partie temporaire au premier tour. Toutes les îles sont disponibles, même celles que la campagne n’a pas encore débloquées. Le guide de Brindelune est désactivé pour ce raccourci.
+- Le bouton ignore les réglages de scène et de traversée. Les essais ciblés gardent leurs propres commandes plus bas. Les conditions de départ, le premier chapitre et la réserve de tuiles sont ceux d’une nouvelle île.
+- Vérification des quatre départs et de la première pose. Sur Chromium tactile simulé, essai de Portécume avec la traversée sélectionnée, pose d’une tuile puis nouveau départ avec 44 tuiles. Cache hors connexion `1d86bc2758637c56`.
+
 ## V4.14.1 · Atlas en mode développeur
 
 - **Journal de bord → Développeur**. La liste des régions vient de la campagne et filtre les îles. Le Nord et les Brumes d’Opale sont accessibles dès le départ pour les essais. Les ajouts futurs à l’Atlas alimenteront les deux sélecteurs.

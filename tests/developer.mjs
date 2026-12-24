@@ -49,6 +49,21 @@ import {chapter} from '../src/campaign/chapter.js'
 import {atlasScenes} from '../src/campaign/scenarios.js'
 assert.deepEqual(regions.flatMap(s=>s.islands),chapter.map(item=>item.def.id))
 for(const sea of regions)for(const id of sea.islands){
+ const game=prepare({id,scene:'play'})
+ assert(game.developer&&game.game.board.free&&!game.memory)
+ assert.equal(game.data.port,id)
+ assert.equal(game.game.placements,0)
+ assert.equal(game.game.queue.remaining,[27,31,42,44][id-1])
+ assert.equal(game.game.score,0)
+ assert.equal(game.target,null)
+ assert.equal(game.data.memories[id],undefined)
+ assert.deepEqual(game.book.items,[])
+ assert.equal(game.book.count,1)
+ assert.equal(game.book.ends.length,0)
+ const cells=game.game.board.legalCells(game.game.current)
+ assert(cells.length>=6&&cells.every(({q,r})=>game.allowed(q,r)))
+ assert(game.place(cells[0].q,cells[0].r))
+ assert(sandbox(game.export(),true).open(id))
  for(const scene of Object.keys(atlasScenes)){
   const c=prepare({id,scene})
   assert(c.developer&&c.atlasTrial&&c.free)
