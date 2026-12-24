@@ -17,7 +17,7 @@ Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’obje
 - La coche et la croix flottantes ont été retirées. Un toucher montre le terrain, un second au même endroit confirme. Toucher une autre case déplace l’aperçu et toucher le vide l’annule. Le guide rappelle le geste. Les commandes de la tuile légendaire, de la vue libre et du bilan restent disponibles.
 - Le passage de la carte au pont reconstruisait la partie en pleine descente, à 18,7 % du voyage. L’île est maintenant préparée une seule fois au mouillage. Une première vue 3D de faible taille prépare les modèles, les ombres et les textures avant le mouvement et le début du thème. Sur les gros souvenirs, un délai peut subsister avant le départ.
 - La mer de la région et celle de l’île partagent les mêmes petites vagues au raccord. L’éclairage des voiles passe progressivement de celui du port à celui de la sauvegarde.
-- Contrôles sur écran tactile simulé avec le guide, le déplacement de l’aperçu, l’annulation, la pose, la relecture et la reprise. Comparaison WebGL à Brindelune et sur une sauvegarde de Portécume après 20 poses. La première vue depuis le voilier réutilise les programmes et textures déjà chargés. Fluidité à confirmer sur le téléphone de Martin.
+- Contrôles sur écran tactile simulé avec le guide, le déplacement de l’aperçu, l’annulation, la pose, la relecture et la reprise. Comparaison WebGL à Brindelune et sur une sauvegarde de Portécume après 20 poses. La première vue depuis le voilier réutilise les programmes et textures déjà chargés. La traversée hors connexion, le retour à l’atlas et les vœux sont vérifiés. Fluidité à confirmer sur le téléphone de Martin.
 
 ## V4.19.1 · Plages et dunes sans contour hexagonal
 

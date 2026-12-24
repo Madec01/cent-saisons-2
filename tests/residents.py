@@ -12,7 +12,7 @@ threading.Thread(target=server.serve_forever,daemon=True).start()
 url=f'http://127.0.0.1:{server.server_port}/'
 Path('captures').mkdir(exist_ok=True)
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
+ b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--disable-gpu-rasterization','--disable-accelerated-2d-canvas','--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
  p=b.new_page(viewport={'width':360,'height':740},service_workers='block',reduced_motion='reduce',is_mobile=True,has_touch=True)
  errors=[]
  p.on('pageerror',lambda e: (errors.append(str(e)),print(e,flush=True)))
@@ -28,7 +28,7 @@ with sync_playwright() as pw:
   }
   syncCampaign(false);fit()
  }
- window.previewWish=(q,r)=>{ghost=cell(q,r,choice);refreshPreview()}
+ window.previewWish=(q,r)=>{hud419.wake();ghost=cell(q,r,choice);refreshPreview()}
  window.wishPoint=()=>{
   grid.updateMatrixWorld(true)
   const v=new T.Vector3(ghost.x,-.029,ghost.z).project(camera)
