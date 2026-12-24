@@ -4,6 +4,14 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis prévenir Martin quand le jeu installé sur son téléphone peut être mis à jour. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.15.0 · Les terres d’Opale
+
+- La région détermine les paysages de toutes ses îles. Le relief de Portécume suit les poses existantes, y compris dans les sauvegardes. Aucun changement de pioche, de règle de score ou de condition de découverte.
+- Les montagnes forment de larges crêtes de granit rose. Les falaises s’abaissent vers les pins, les landes et les prés puis rejoignent le sable. Les blocs au pied des caps utilisent le système de récifs et d’écume.
+- Les prés vallonnés ont des murets de pierre sèche ouverts sur les chemins et les prés voisins. Les pins maritimes penchent dans le vent. Arméries, salicornes et dunes de sable clair repèrent les différents milieux.
+- Les aperçus de pose, les pictogrammes de montagne, de forêt et de hameau, ainsi que l’atlas régional suivent la direction artistique de l’île.
+- Contrôles sur Portécume et Rocambre, avec comparaison des mêmes poses avant et après. Tests des raccords du relief, des quatre palettes, des ouvertures des murets et des essais temporaires sur Chromium tactile simulé. Cache hors connexion `062e09dd7cd7dfbf`.
+
 ## V4.14.2 · Jouer une île dès le début
 
 - Un bouton **Jouer dès le début** sous le choix de l’île ouvre directement une partie temporaire au premier tour. Toutes les îles sont disponibles, même celles que la campagne n’a pas encore débloquées. Le guide de Brindelune est désactivé pour ce raccourci.

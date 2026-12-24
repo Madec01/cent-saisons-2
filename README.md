@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.14.2
+# Cent Saisons 2 · V4.15.0
 
 Sur l’écran d’accueil, choisis **Campagne** pour déplier la carte du monde. Le papier porte les noms des régions. Tu pars dans **l’Archipel du Nord**. La lettre posée sur le papier ouvre le journal du navigateur. Les trois îles du Nord livrent chacune un fragment de la carte de Jeanne. Une fois Plumepré restaurée, une route mène aux **Brumes d’Opale**. Les anciennes sauvegardes retrouvent les fragments déjà gagnés. Son nom est entouré à la plume. Les deux annotations comptent les îles découvertes dès le premier débarquement et les îles restaurées à la fin de la partie. Touche le papier pour agrandir un détail sous ton doigt. Tu peux aussi écarter deux doigts et déplacer la carte. Touche le nom entouré ou l’une des îles dessinées pour entrer dans la région. Le zoom part du point choisi. La carte entière s’agrandit. Les dessins restent fixés au papier jusqu’à ce que leurs côtes se superposent au relief. Les boutons **−** et **+** et la molette permettent aussi de zoomer. La boussole remonte de la région à la carte, puis à l’accueil.
 
@@ -61,6 +61,10 @@ En partie, **Livre** rassemble les chapitres de cette tentative, les trois objet
 | Portécume | 0, 10, 20, 30, 40 | Eau, montagne, hameau | Carillon des brumes |
 
 La plus grande région d’un seul tenant décide de la fin. En cas d’égalité, le premier groupe à égalité dans le tableau gagne. Sans paire, le dernier groupe gagne. Réunir les trois objets d’une même île permet d’y poser son monument hors tour et de lire son épilogue après une première fin. La collection reste acquise quand tu recommences. Les anciens souvenirs sont relus à partir des poses enregistrées.
+
+### Paysages des Brumes d’Opale
+
+À Portécume, pose une montagne côté mer pour former un cap de granit rose. Les pins poussent de travers, les oyats s’accrochent aux dunes et la salicorne rougit les bords du marais. Deux pâturages voisins ouvrent leurs murets l’un vers l’autre. Les vœux et les points suivent les mêmes règles que dans le Nord. Une île déjà commencée prend ces couleurs à la reprise.
 
 ### Portécume · La voix du petit mousse
 
