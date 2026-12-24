@@ -69,6 +69,7 @@ export function archipelago(scene,kit){
   seed=id*30217+112
   const root=new T.Group(),batches=new Map()
   root.position.set(x,0,z);root.scale.setScalar(r/2.5)
+  root.userData.id=id
   region.add(root)
   const pen=shade.g
   function footprint(u,v,k,ring){
@@ -313,6 +314,7 @@ export function archipelago(scene,kit){
   mesh.setAttribute('color',new T.Float32BufferAttribute(col,3));mesh.computeVertexNormals()
   const soil=new T.Mesh(mesh,relief)
   soil.receiveShadow=true;root.add(soil)
+  root.userData.ground=soil
   for(const [geometry,matrices] of batches){
    const group=new T.InstancedMesh(geometry,material,matrices.length)
    matrices.forEach((m,i)=>group.setMatrixAt(i,m))
@@ -334,7 +336,8 @@ export function archipelago(scene,kit){
    if(stages[i]!=='sea')island(p,i+1,stages[i],data.memories[i+1]||data.runs[i+1])
   })
  }
- function move(time){
+ function move(time,dip){
+  region.position.y=-dip
   for(const wheel of mills)wheel.rotation.z=-time*.43
   for(const {walker,legs,axis,start,angle,id} of walkers){
    const t=time*.55+id,d=start+.44+.37*sin(t)
@@ -343,5 +346,30 @@ export function archipelago(scene,kit){
    legs[0].rotation.x=.47*sin(8*time)*cos(t);legs[1].rotation.x=-legs[0].rotation.x
   }
  }
- return {update,move,depth:depth.texture,contact:shade.texture}
+ // Les deux extrémités de chaque segment sont les intersections
+ // du triangle rendu avec le plan de la mer, y compris dans les lagunes.
+ function waterline(id,camera,w,h){
+  const soil=region.children.find(o=>o.userData.id===id).userData.ground
+  const vertices=soil.geometry.attributes.position
+  const transform=new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
+  transform.multiply(soil.matrixWorld)
+  const point=new T.Vector3(),line=new Path2D()
+  for(let i=0;i<vertices.count;i+=3){
+   if(vertices.getY(i)>0&&vertices.getY(i+1)>0&&vertices.getY(i+2)>0)continue
+   let start=true
+   for(let j=0;j<3;j++){
+    const a=i+j,b=i+(j+1)%3,ya=vertices.getY(a),yb=vertices.getY(b)
+    if((ya>0)===(yb>0))continue
+    const t=ya/(ya-yb)
+    point.set((1-t)*vertices.getX(a)+t*vertices.getX(b),0,
+              (1-t)*vertices.getZ(a)+t*vertices.getZ(b)).applyMatrix4(transform)
+    const x=(1+point.x)*w/2,y=(1-point.y)*h/2
+    if(start)line.moveTo(x,y)
+    else line.lineTo(x,y)
+    start=false
+   }
+  }
+  return line
+ }
+ return {update,move,waterline,depth:depth.texture,contact:shade.texture}
 }

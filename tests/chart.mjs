@@ -4,7 +4,7 @@ import {outline,coastline,wildCoast,shoreDistance} from '../src/campaign/shoreli
 import {finishedCharts,regionProgress} from '../src/campaign/chart.js'
 import {survey,chapter,Campaign} from '../src/campaign/chapter.js'
 import {prepare,sandbox} from '../src/campaign/scenarios.js'
-import {route,anchor} from '../src/campaign/passage.js'
+import {approach,anchor} from '../src/campaign/passage.js'
 import {layout} from '../src/campaign/atlas-sea.js'
 import {neighbors} from '../src/game/hex.js'
 
@@ -74,14 +74,21 @@ for(const scene of ['takeoff','result']){
 for(const [w,h] of [[320,740],[393,852],[412,915],[768,1024],[740,740],[740,360],[1280,790],[1920,1080]]){
  const area=layout(w,h)
  assert(area.points.every(p=>p.size<Math.min(w,h)*.26))
- assert(route(area,0,1).getLength()>9)
- for(let from=0;from<=3;from++)for(let to=1;to<=3;to++){
-  const path=route(area,from,to)
-  assert(path.getPointAt(0).distanceTo(anchor(area,from))<.001)
-  assert(path.getPointAt(1).distanceTo(anchor(area,to))<.001)
-  for(const v of path.getSpacedPoints(90))for(const p of [...area.points,...area.reefs]){
-   assert(Math.hypot(p.x-v.x,p.z-v.z)>1.1*p.r)
+ assert(anchor(area,0).equals(area.launch))
+ for(const [index,p] of area.points.entries()){
+  const start=approach(p,0),end=anchor(area,index+1)
+  let distance=start.position.distanceTo(end)
+  assert(distance>25*p.r)
+  for(let i=0;i<=120;i++){
+   const {position,direction}=approach(p,i/120)
+   const left=end.clone().sub(position)
+   assert(left.length()<=distance+1e-10)
+   assert(left.dot(direction)>=-1e-10)
+   assert(left.cross(direction).length()<1e-10)
+   assert(direction.equals(start.direction))
+   distance=position.distanceTo(end)
   }
+  assert.equal(distance,0)
  }
 }
-console.log('Relevés, anses, sauvegardes et 96 traversées vérifiés')
+console.log('Relevés, anses, sauvegardes et 24 approches rectilignes vérifiés')

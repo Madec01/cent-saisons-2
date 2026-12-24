@@ -751,11 +751,14 @@ body.trackingHouse #rover{top:9px}
 
 #chartPaper{position:absolute;inset:0;margin:auto;width:min(100%,64dvh);height:min(95%,167vw);background:url('./assets/atlas/registre.webp') center/100% 100%;box-shadow:0 0 38px #25140999}
 #survey{mix-blend-mode:multiply}
+.departureView{position:absolute;inset:0;pointer-events:none}
 .coastTransfer{position:absolute;left:0;top:0;pointer-events:none;transform-origin:center;z-index:1}
 #mapHint{pointer-events:none}
 #voyage[data-view=world] #mapHint{font-size:12px;color:#fff4d8;text-shadow:0 1px 5px #271908,0 1px 2px #271908}
 @media(prefers-reduced-motion:no-preference){
- #voyage[data-view=world] #chartPaper{animation:unfold .92s ease-out}
+ #voyage[data-view=world] #chartPaper.unfold{animation:unfold .92s ease-out}
+ #voyage[data-view=sailing] #sailing{animation:revealCourse .44s .28s both}
+ @keyframes revealCourse{from{opacity:0}to{opacity:1}}
  @keyframes unfold{from{clip-path:inset(0 0 90% 0);filter:brightness(.7)}to{clip-path:inset(0);filter:none}}
 }
 #north{position:absolute;left:21%;top:4.7%;width:60%;height:43%;padding:0;background:none;border:none;touch-action:none}

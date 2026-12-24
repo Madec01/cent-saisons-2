@@ -4,6 +4,12 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis prévenir Martin quand le jeu installé sur son téléphone peut être mis à jour. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.12.4 · Ligne d’horizon
+
+- La perspective du dessin évolue en douceur pendant le zoom. Avant le fondu, le trait d’encre rejoint la ligne d’eau du terrain. Le calcul coupe les triangles du relief au niveau de la mer et projette les segments avec la caméra régionale, y compris au fond des anses. Les arbres, les pontons et les bâtiments peuvent dépasser du trait.
+- La carte conserve le dernier mouillage. Au départ, un fondu emmène le joueur au large, derrière le voilier. L’île se découvre dans la brume, face au bateau. Le cap reste fixe jusque dans les dernières secondes, quand la caméra prend de la hauteur. Même approche lors d’une revisite. Le thème *Le grand large*, les douze secondes et le bouton **Passer** sont conservés.
+- Contrôles sur trois destinations et huit formats d’écran, avec vérification de la direction, de la distance restante et du point d’arrivée. Captures en portrait de la transition sur trois îles restaurées et du voyage vers Brindelune. Retour au papier et nouvel aller après zoom vérifiés. Cache hors connexion `7e4ecdda1fb206db`.
+
 ## V4.12.3 · Du papier à la mer
 
 - Un appui sur le papier agrandit le détail touché. Un appui dans le Nord lance la transition depuis les coordonnées du doigt, y compris après un pincement ou un déplacement.

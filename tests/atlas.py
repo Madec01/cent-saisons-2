@@ -75,7 +75,7 @@ with sync_playwright() as p:
  assert 'Brindelune' not in t.inner_text('#voyage')
  t.tap('#mapScale')
  t.wait_for_selector('#north')
- t.wait_for_timeout(1120)
+ t.wait_for_function("document.getElementById('chart').getAnimations().length===0")
  t.evaluate('''()=>{
  const el=document.getElementById('chart'),animate=el.animate.bind(el)
  el.animate=(frames,opts)=>{window.zoomOrigin=frames[0].transformOrigin;return animate(frames,opts)}
