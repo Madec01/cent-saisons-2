@@ -4,6 +4,12 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis prévenir Martin quand le jeu installé sur son téléphone peut être mis à jour. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.16.2 · Les passes du marais et la carte marine
+
+- À Selbrune, la couleur de la mer s’arrêtait à l’entrée du marais. Les reflets et les petits fonds suivent maintenant chaque passe entre les roseaux. Le mélange s’atténue vers les mares et les sorties directes sur le large sont adoucies. Les lacs fermés gardent leur eau douce.
+- Sur la carte du monde, le papier d’origine porte des côtes gravées en marge, des lignes de navigation, des bancs, des courants, des sondes en brasses et une échelle en lieues. Un seul calque fixe accompagne le papier au zoom. Les îles restaurées se dessinent encore à leur emplacement réel, avec un lavis plus marqué. En paysage large les commandes rejoignent la marge.
+- Essais du marais dans les six directions, à la fermeture du bras de mer et sur Selbrune à midi, au crépuscule et en hiver. Contrôles de l’eau, des ports, des rives, du zoom tactile, de l’atlas hors connexion et du retour de traversée sous Chromium. Captures de la carte vierge et des six îles restaurées. Cache hors ligne `43b4fcc21b65fe73`.
+
 ## V4.16.1 · Le lagon de Selbrune
 
 - Une plage reliée à un bras de mer affichait une seconde surface d’eau douce. Une diagonale sombre coupait les reflets au crépuscule et la moitié du lagon gelait en hiver.

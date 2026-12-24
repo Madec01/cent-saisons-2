@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='7aa9037b046ff342'
+const version='43b4fcc21b65fe73'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/registre.webp": "8380886a7419db9168d01947bf8c4d82f24c0d685fe53cde11ec9504c067deee",
@@ -76,8 +76,8 @@ const revisions={
  "assets/icons/icon-192.png": "3c5b6b18aa76dff3ffe2e6cbf431aa6098e723a9bff45d46ddad7f7e583b8710",
  "assets/icons/icon-512.png": "904702c60123bd90fcb8013fdd3adf08a08699d61647d63b45474fd92dac8fcf",
  "assets/models/models.json": "70110757a08702c5a47a0adc28b0151c64247a096b2a5ce0b8a5d5dbb7df25f1",
- "campaign.css": "3d99ba51a81480b3d3ff8db6d19e9b2aff1300199ef6605c7946b79c2dd59c2a",
- "index.html": "35b9746ad87cdc68f6ceb0583c45a0824f4c87209f3fb27ec4043aafaaf1bf38",
+ "campaign.css": "8ddbd87280e695597d58b221d885bebf129e176ccfe3a276534f2716ac667ef4",
+ "index.html": "2f423cd617b53423a368d271bf13b88d2f2bcba3966c3b0877a7b62618939afb",
  "manifest.webmanifest": "b20cb00995c7b379deeb0f3b2f566526253c630f6117e70dfbddc8dc632bb824",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
  "src/campaign/archipelago.js": "9043c726ee4a9b70d4e5b12a24f381f6490af5fdf1b0bc2a41d80cfb0674bb50",
@@ -85,7 +85,7 @@ const revisions={
  "src/campaign/book.js": "040d462a7ea639d4af6d2804a0df280fbd2fe2dcd98fe92c72b751d96844a5c0",
  "src/campaign/brindelune.js": "64221b078828c8d2a61bad816690589f10d880a72514fe95c3afc59a2abb94a7",
  "src/campaign/chapter.js": "567acd5f3466b5fb3fed0fb55b462c7a871556531d0675b07e6de4d81c605da5",
- "src/campaign/chart.js": "e14d854757f3b032be5a8fbbdc55d2f7da9d9d1b548a42043c06937ecfa2e471",
+ "src/campaign/chart.js": "20f258b80f278ccd994cfc03e417e534dca272a92968b8924758a9e1ea7aebdc",
  "src/campaign/coastal-tales.js": "8209d158dea269cf18545f315c60078336a64ee3db90930662a94ff087d12a1a",
  "src/campaign/companions.js": "9bbaa0d6971536eee8423bb69e74975422e5bdf4e9bd8d151010118a5f2722a8",
  "src/campaign/contes.js": "dc84323eebcf730bdf383343be184f1237eafb9ebb24a201fabd6a2138de1b91",
@@ -112,6 +112,7 @@ const revisions={
  "src/campaign/opale-models.js": "82d5f9826b9be0bfeaf9b24291a779bd6fbe088a295fef03def55337c90e896e",
  "src/campaign/paper-zoom.js": "e718ea7d24b4d273b9d7e1e8b8f041e227b2cc3b24805ba438ddd19fb8fa86e5",
  "src/campaign/passage.js": "71b2ee551ed50646653192f8e2d3ad0e5153c573a4925cb23d3fc31337255df4",
+ "src/campaign/portolan.js": "64e0c29ee0cd9aed11eff4b17b52a344234085674ce7ff9286ca21ca5f91a437",
  "src/campaign/portraits.js": "963c41b9a5d8d6b764695339bb61e2d2afe6d1962eb18b5493d81b673d89433a",
  "src/campaign/prologue.js": "6614251addb1377482efc65e0e9d8fe456c149b11a02f2167e9b42ef3dd30a6a",
  "src/campaign/regions.js": "84635eee285b9df9d46d4592c93ed88eb54354a975205c3ec6e48e73a7812d71",
@@ -164,7 +165,7 @@ const revisions={
  "src/game/wishes.js": "e90ee65b3dc2f0465725445866cb42bc67eb497c2d96f10e4241d777f494c725",
  "src/install.js": "584a3d40c597515832f9f41400bc8288a8c7ef541a1734adc37d01f42d240f82",
  "src/landmarks.js": "697a385b06a493302b0313df1fb4f8dd6b3169536fc141cf638481487a98c80c",
- "src/main.js": "c795babd67e6ffe667611de6c888142cf824d37d6e9effca7b6ddb1ccff4de30",
+ "src/main.js": "841a25c73707e6ac6de5cd1875c4f69d0ececb8300b12c50eea6c0e9deb6426c",
  "src/update.js": "a8665919e43ed7916abe4958d19e08de08d63eb5af67ef1ff0e680a69734b064",
  "src/village/celebrations.js": "a78561a6ac733c5a617da76994dad0bc02d476a77f8c5d9c762fa3bda90065bb",
  "src/village/daily.js": "3a748121cbcfc04e0b08ce49b7bc663b5824eaffb9b6019fbf22bc989eabdb3c",

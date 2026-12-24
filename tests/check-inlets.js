@@ -42,6 +42,22 @@ window.check=()=>{
  $('undo').onclick()
  check(surface(lagoon(),-.5)&&!lagoon().flood43,'retour à l’eau douce sur la plage')
  check(score===0&&water().every(t=>!t.inlet&&surface(t,-.5)),'restauration du lac')
+ // Le bras de mer entre par une passe intérieure, sans bord de pleine mer sur le marais.
+ for(const [u,v] of DIRS){
+  const cells=DIRS.map(([x,z])=>[x,z,x===u&&z===v?4:3])
+  cells.push([0,0,7],[2*u,2*v,4],[3*u,3*v,4])
+  if(u<0||!u&&v<0)cells.reverse()
+  presets[mode]=cells
+  paused=true;replay()
+  const fen=tileList.find(t=>t.f===7)
+  const green=k=>ctx.getImageData(floor(768+48*D*(u+v/2)*k),floor(768+48*3*v*k),1,1).data[1]
+  check(!fen.edges.length&&surface(fen,-.5),'eau du marais conservée')
+  check(green(.5)>245&&green(.4)>235,'reflets à la jointure')
+  check(green(.26)>green(.12)&&green(.12)>green(0)&&green(0)<10,'marée atténuée dans les roseaux')
+  presets[mode]=cells.filter(([x,z])=>x!==3*u||z!==3*v)
+  replay()
+  check(green(.5)===0,'aucune marée entre marais et lac fermé')
+ }
  for(const family of ['rock','forest','hamlet','meadow','water','field','hill','pasture']){
   const piece=makeToken(family,lib)
   check(piece.isMesh&&!piece.children.length,'un seul maillage par aperçu')

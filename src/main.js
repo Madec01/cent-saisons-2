@@ -2220,6 +2220,7 @@ function ecology37(map){
   if(t.f===4||t.f===7){
    t.channels415=near.filter(a=>a.f===7||t.f===7&&a.f===4)
    t.fens415=[t,...near].filter(a=>a.f===7)
+   if(t.f===7)t.tidalMouths=t.channels415.filter(a=>a.inlet)
   }
   if(t.f===8)t.stones37=find(0)||find(6)
   if(t.f===10)t.hive37=find(3)||find(11)||find(5)
@@ -2266,11 +2267,26 @@ function fen37(t,x,z){
  const bank=.26*(1-mixLand37(t,x,z))
  return min(.74*cove+bank,.56*beds+.141+bank,reeds415(t,x,z))
 }
-// Le masque vert existant coupe l’écume de mer aux sorties du marais.
-// Une seule série de traits par rive, lors du recalcul du terrain.
+// Le vert du masque sert à la fois au mélange des reflets, au niveau
+// de la surface et à la disparition de l’écume entre les roseaux.
 function brackish415(t,water){
- if(!t.edges.length)return
+ const mouths=t.tidalMouths||[]
+ if(!t.edges.length&&!mouths.length)return
  ctx.save();ctx.globalCompositeOperation='lighter'
+ for(const a of mouths){
+  // La passe traverse le milieu du bord commun. Prolonger la marée
+  // dans son axe sans teinter les mares isolées de part et d’autre.
+  ctx.save()
+  ctx.translate(768+24*(t.x+a.x),768+24*(t.z+a.z))
+  ctx.rotate(Math.atan2(t.z-a.z,t.x-a.x))
+  ctx.scale(48*1.72,48*.94)
+  const tide=ctx.createRadialGradient(0,0,0,0,0,1)
+  tide.addColorStop(0,'#00ff00')
+  tide.addColorStop(.44,'#00ff00')
+  tide.addColorStop(.74,'rgba(0,255,0,.49)')
+  tide.addColorStop(1,'rgba(0,255,0,0)')
+  ctx.fillStyle=tide;ctx.fillRect(-1,-1,2,2);ctx.restore()
+ }
  ctx.beginPath()
  let open=false
  for(const edge of t.edges)for(const a of edge.samples){
@@ -2281,7 +2297,8 @@ function brackish415(t,water){
   ctx.lineTo(768+48*(b.x+b.dx),768+48*(b.z+b.dz))
  }
  if(open)for(let i=9;i>0;i--){
-  ctx.lineWidth=i*8;ctx.strokeStyle='rgba(0,255,0,.135)';ctx.stroke()
+  ctx.lineWidth=t.f===7?12*i+8:i*8
+  ctx.strokeStyle='rgba(0,255,0,.135)';ctx.stroke()
  }
  ctx.restore()
 }
@@ -2904,7 +2921,8 @@ function terrain(t,map){
  function land(a,b,d){
  if(geoInfo.faces)geoInfo.faces.push(p.length)
  else if(f===4)t.bed36.push(p.length)
- if(marine)contour43(a,b,d)
+ // Prolonger la couleur des petits fonds dans les passes du marais.
+ if(marine||t.tidalMouths?.length)contour43(a,b,d)
  p.push(a[0],a[1],a[2],d[0],d[1],d[2],b[0],b[1],b[2])
  if(outgoing){
   paintFace(a,b,d,seasonSource.season,grassThen)

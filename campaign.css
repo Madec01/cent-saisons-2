@@ -751,7 +751,8 @@ body.trackingHouse #rover{top:9px}
 #chart{background:repeating-linear-gradient(3deg,#3a302a33 0 1px,transparent 1px 5px),radial-gradient(ellipse,#614939,#291f18)}
 
 #chartPaper{position:absolute;inset:0;margin:auto;width:min(100%,64dvh);height:min(95%,167vw);background:url('./assets/atlas/registre.webp') center/100% 100%;box-shadow:0 0 38px #25140999}
-#survey{mix-blend-mode:multiply}
+#portolan{position:absolute;inset:0;pointer-events:none}
+#portolan,#survey{mix-blend-mode:multiply}
 .coastTransfer{position:absolute;left:0;top:0;pointer-events:none;transform-origin:center;z-index:1}
 #mapHint{pointer-events:none}
 #voyage[data-view=world] #mapHint{font-size:12px;color:#fff4d8;text-shadow:0 1px 5px #271908,0 1px 2px #271908}
@@ -878,6 +879,11 @@ body:has(#updateStatus:not(:empty)) #mapMenu:after{content:"";position:absolute;
 .shelf{display:flex;justify-content:center;gap:4px;padding:12px 6px 0}
 .shelf button{padding:7px 5px;font:italic clamp(14px,4vw,17px) Georgia;background:none;border:0;color:#715435}
 .shelf button[aria-pressed=true]{color:#204f47;text-decoration:underline;text-underline-offset:5px}
+
+@media(orientation:landscape) and (min-aspect-ratio:3/2){
+ #paperTools{left:auto;right:2.5%;bottom:5%;translate:none;flex-direction:column-reverse;gap:8px}
+ #paperTools #fragments{white-space:nowrap;width:auto;padding:7px 5px;font-size:clamp(11px,1.8vw,15px);line-height:1.15;order:1}
+}
 
 /* Un nom à demi effacé se recompose à l’encre sur l’autre pli du papier. */
 #opal{position:absolute;left:4.5%;top:43.7%;width:60%;height:34%;padding:0;background:none;border:none;touch-action:none}

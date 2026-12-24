@@ -1,3 +1,4 @@
+import {engrave} from './portolan.js'
 import {regions,homeSea,accessible} from './regions.js'
 import {layout} from './atlas-sea.js'
 import {paperZoom} from './paper-zoom.js'
@@ -107,13 +108,13 @@ function drawIsland(g,record,t){
  for(const line of paths){
   const points=line.slice(0,Math.ceil(line.length*end))
   if(!points.length)continue
-  for(let i=1;i<=3;i++)stroke(g,points.map(([a,b])=>[a*(1+i*.054),b*(1+i*.054)]),1.2,'rgba(91,70,44,'+(.54-i*.13)+')')
+  for(let i=1;i<=3;i++)stroke(g,points.map(([a,b])=>[a*(1+i*.054),b*(1+i*.054)]),2.2,'rgba(47,83,74,'+(.7-i*.14)+')')
   for(let j=1;j<points.length;j+=4){
    const [a,b]=points[j],[u,v]=points[j-1]
    stroke(g,[[a,b],[a+(b-v)*1.6,b+(u-a)*1.6]],1,'#72573699')
   }
-  stroke(g,points,2.8)
-  if(end===1){g.fillStyle='#95682815';g.fill()}
+  stroke(g,points,3.8)
+  if(end===1){g.fillStyle='#99733840';g.fill()}
  }
  for(const [i,s] of symbols.entries())if(i/symbols.length<(t-.62)/.38)vignette(g,s[0],s[1],s[2],Math.min(1.25,s[3]/10))
  g.restore()
@@ -196,16 +197,10 @@ export function cartographer(c,chapter,inkSound){
   g.lineJoin=g.lineCap='round'
   fadedNames(g,open())
   ship(g,178,1210)
-  // Anciens sondages, écueils et coups de sonde épars.
-  for(const [x,y,n] of [[230,996,7],[865,685,4],[692,748,5],[179,375,3],[141,1120,4],[858,1108,5]]){
-   for(let i=0;i<n;i++){
-    const a=x+i*22,b=y+Math.sin(i*1.5)*35
-    g.fillStyle='#5e4735a1';g.font='italic 21px Georgia';g.fillText(String(3+Math.round(9*Math.abs(Math.sin(i+x)))),a,b)
-    for(let j=0;j<6;j++)g.fillRect(a+14*Math.sin(j+5*i),b-34+14*Math.sin(i+3*j),2,2)
-   }
-  }
   g.save();g.setLineDash([9,10])
-  stroke(g,[[200,1146],[278,1007],[397,930],[366,724]],1.9,'#89533290');g.restore()
+  g.beginPath();g.moveTo(200,1146);g.bezierCurveTo(430,1215,736,943,758,840)
+  g.bezierCurveTo(805,627,570,689,501,592)
+  g.lineWidth=2.3;g.strokeStyle='#8c402eb8';g.stroke();g.restore()
   const w=canvas.clientWidth,h=canvas.clientHeight
   if(!w||!h)return
   if(open()){
@@ -256,6 +251,7 @@ export function cartographer(c,chapter,inkSound){
  }
  function close(){generation++;cancelAnimationFrame(frame)}
  async function reveal(replayOnly=false,wait=0){
+  engrave(canvas.parentElement)
   close();prepare()
   const token=generation,data=c.data
   const latest=records.find(r=>r.id===data.port)||records.at(-1)
