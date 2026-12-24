@@ -12,7 +12,7 @@ threading.Thread(target=server.serve_forever,daemon=True).start()
 url=f'http://127.0.0.1:{server.server_port}/'
 Path('captures').mkdir(exist_ok=True)
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--disable-gpu-rasterization','--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
+ b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--disable-accelerated-2d-canvas','--disable-gpu-rasterization','--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
  p=b.new_page(viewport={'width':360,'height':740},service_workers='block',reduced_motion='reduce',is_mobile=True,has_touch=True)
  errors=[]
  p.on('pageerror',lambda e: (errors.append(str(e)),print(e,flush=True)))
@@ -77,7 +77,8 @@ with sync_playwright() as pw:
  p.goto(url)
  p.tap('#campaignStart');p.tap('#north')
  p.tap('[data-island="1"]')
- assert '64 pts' in p.inner_text('#goals')
+ p.wait_for_selector('#opening[open]')
+ assert '64 pts' in p.text_content('#goals')
  p.tap('#begin')
  p.eval_on_selector('#cycle','el=>{if(el.checked)el.click()}')
  a=capture('plan-guide')
@@ -98,6 +99,12 @@ with sync_playwright() as pw:
  p.tap('[data-island="1"]')
  assert p.evaluate('plan().placed===1 && !plan().target')
  free=capture('reprise-libre')
+ assert p.locator('#tray img:visible').count()==3
+ assert p.evaluate("document.querySelector('main canvas').clientHeight===innerHeight")
+ # La première pression après la contemplation doit seulement réveiller les commandes.
+ p.wait_for_selector('body.quiet',state='attached',timeout=20000)
+ p.touchscreen.tap(*free['first'])
+ assert p.is_disabled('#place') and not p.evaluate("document.body.classList.contains('quiet')")
  p.touchscreen.tap(*free['first'])
  assert not p.is_disabled('#place')
  p.tap('#undo')

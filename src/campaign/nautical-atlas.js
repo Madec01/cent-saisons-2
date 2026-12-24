@@ -1,3 +1,4 @@
+import {handover} from './arrival.js'
 import {regions,homeSea,accessible} from './regions.js'
 import {cartographer} from './chart.js'
 import {seaView,layout} from './atlas-sea.js'
@@ -15,7 +16,7 @@ function ease(t,a,b){
 const frames=sample=>Array.from({length:61},(_,i)=>sample(i/60))
 
 export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
- const root=$('voyage'),chart=$('chart'),hud=$('mapHud'),mist=$('seaMist'),menu=$('atlasMenu')
+ const root=$('voyage'),chart=$('chart'),hud=$('mapHud'),menu=$('atlasMenu')
  let selected=regions[0]
  let trip=null,region,last=0,clock=0,zoom=null
  const sea=seaView(renderer,kit,c),paper=cartographer(c,chapter,kit.ink)
@@ -49,7 +50,17 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
  }
  function draw(){
   if(!region||root.hidden||root.dataset.view==='world')return
-  sea.draw(region,clock,trip?.id,trip?trip.elapsed/trip.duration:0,root.dataset.view==='title')
+  const progress=trip?trip.elapsed/trip.duration:0
+  if(trip&&progress>=handover){
+   if(!trip.playing){
+    if(!kit.prepare(trip.id,trip.options)){trip=null;view('region');return}
+    trip.playing=true
+    last=performance.now()
+   }
+   kit.approach(sea.deck,region,trip.port,trip.id,clock,progress)
+   return
+  }
+  sea.draw(region,clock,trip?.id,progress,root.dataset.view==='title')
  }
  function view(name){
   const world=name==='world',sailing=name==='sailing'
@@ -196,7 +207,8 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   zoom?.cancel();zoom=null;chart.hidden=true
   const first=!c.data.runs[id]&&!c.data.memories[id]
   const ocean=c.data.port&&homeSea(c.data.port)!==selected
-  trip={id,options,elapsed:0,duration:ocean?16000:duration,cue:{elapsed:0},first}
+  trip={id,options,port:selected.islands.includes(c.data.port)?c.data.port:0,elapsed:0,duration:ocean?16000:duration,cue:{elapsed:0},first}
+  $('courseName').parentNode.style.opacity=''
   $('courseLabel').textContent=first?'Vers le large':'Cap sur'
   $('courseName').textContent=first?'':chapter[id-1].name
   view('sailing')
@@ -205,25 +217,15 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   last=performance.now()
   sound()
  }
- function finish(){
+ function finish(complete=false){
   if(!trip||trip.arriving)return
   trip.arriving=true
-  const {id,options}=trip
-  // Fondu depuis la dernière image réelle de la traversée. Le moteur a
-  // déjà peint la grille avant que le premier pixel de l’île apparaisse.
-  const source=renderer.domElement
-  mist.width=source.width;mist.height=source.height
-  mist.getContext('2d').drawImage(source,0,0)
-  mist.hidden=false
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-   try{enter(id,options)}
-   finally{
-    trip=null
-    if(!root.hidden)view('region')
-    const fade=mist.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.13)'}],{duration:760,easing:'ease-in-out'})
-    fade.onfinish=()=>{mist.hidden=true;mist.width=mist.height=1}
-   }
-  }))
+  const {id,options,playing}=trip
+  if(playing){
+   kit.release()
+   sea.restore()
+  }
+  enter(id,{...options,prepared:playing,arrival:complete})
  }
  function tick(now){
   if(root.hidden||trip?.arriving||root.dataset.view==='world'&&!zoom||reduce.matches&&!trip)return
@@ -240,7 +242,9 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
     $('courseName').textContent=chapter[trip.id-1].name
     $('courseName').parentNode.animate([{opacity:0,translate:'0 6px'},{opacity:1,translate:'0 0'}],{duration:940,easing:'ease-out'})
    }
-   if(trip.elapsed>=trip.duration){finish();return}
+   const t=trip.elapsed/trip.duration
+   $('courseName').parentNode.style.opacity=String(1-ease(t,.68,.82))
+   if(t>=1){finish(true);return}
   }
   draw()
  }
@@ -262,7 +266,7 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
  menu.addEventListener('click',e=>{
   if(e.target.closest('.mapOptions button'))menu.close()
  },true)
- $('skipPassage').onclick=finish
+ $('skipPassage').onclick=()=>finish()
  document.addEventListener('keydown',e=>{
   if(root.hidden||document.querySelector('dialog[open]')||e.key!=='Escape')return
   back()

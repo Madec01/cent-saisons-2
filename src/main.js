@@ -1,3 +1,5 @@
+import {immersion,miniatures} from './campaign/immersion.js'
+import {crossingStage,surfUniforms,surfShader,handover} from './campaign/arrival.js'
 import {opalBuilding,localHome,buildOpal} from './campaign/opal-homes.js'
 import {isOpal} from './campaign/regions.js'
 import {registerOpal,graniteRelief,headland,cliffProfile,cliffColors,opalGrass,opalSoils,opalSurface,bocage} from './campaign/opal-land.js'
@@ -591,7 +593,10 @@ function refreshClock(){
   if(autoSun||dawn415)$('hour').value=minutes/60
  }
  let label=$('hourText').textContent+' · '+profiles[weatherType].name+(front?'…':'')
- if($('clock').textContent!==label)$('clock').textContent=label
+ const dial=$('clock')
+ const time=$('voyage')?$('hourText').textContent:label
+ if(dial.textContent!==time)dial.textContent=time
+ if(dial.title!==label)dial.title=label
 }
 const moonTint=new T.Color(0x9fbeff),nightSky=new T.Color(0x829edb),nightGround=new T.Color(0x575576)
 const sunsetSky=new T.Color(0xf9a4a1),sunsetGround=new T.Color(0xce6754),twilight=new T.Color(0x9098da)
@@ -3516,7 +3521,7 @@ function animate(now){
  moveBanks36();if(seasonFade)moveSeason();nextSeason36()
  paint()
 }
-function pause(){ if(paused&&wave.active){wave.stop();paint()}if(paused)relicBirths.clear();if(paused&&banks36.length){moveBanks36(true);paint()}mixAt=-1;mix31();if(paused&&front){light();mixAt=-1;mix31();paint()}if(paused&&seasonFade){finishSeason();paint()} $('pause').textContent=paused?'Animer':'Pause';if(paused&&drop){finishPose();paint();if(showEnd)finishChapter()}
+function pause(){ if(paused&&wave.active){wave.stop();paint()}if(paused)relicBirths.clear();if(paused&&banks36.length){moveBanks36(true);paint()}mixAt=-1;mix31();if(paused&&front){light();mixAt=-1;mix31();paint()}if(paused&&seasonFade){finishSeason();paint()} $('pause').classList.toggle('stopped',paused);$('pause').textContent=paused?'Animer':'Pause';if(paused&&drop){finishPose();paint();if(showEnd)finishChapter()}
  if(paused&&hasShoals())paint()
  $('again').hidden=paused||!lastTurn||!!ghost||!!campaign?.game?.ended
 }
@@ -3845,9 +3850,9 @@ const seaCode35=(shelf=false)=>`
  water=mix(water,mix(vec3(.76,.82,.86),vec3(.18,.24,.34),nightMix),veil29(p.xz,time));
  return mix(water,vec3(.92,.99,.90),foam*(1.-nightMix*.81))+(.064-.047*nightMix)*smoothstep(.88,1.,w);
  }`
-Object.assign(sea.material.uniforms,banks.uniforms,reflections.uniforms,emergence,{mapUV})
+Object.assign(sea.material.uniforms,surfUniforms,banks.uniforms,reflections.uniforms,emergence,{mapUV})
 sea.material.fragmentShader=cloudCode+wakeUniforms+`uniform sampler2D banks496;uniform vec2 tide496;uniform sampler2D contactMap;uniform float time;uniform sampler2D lightField;uniform float dusk;uniform vec3 warmTint;varying vec3 p;
- `+seaCode35(true)+`void main(){gl_FragColor=vec4(seaSurface35(p,time),1.);}`
+ `+seaCode35(true)+surfShader+`void main(){gl_FragColor=vec4(crossing419(seaSurface35(p,time)),1.);}`
 // Au premier plan, dégager la vue juste autour du perron en suivi rapproché.
 const houseSight={value:new T.Vector4()}
 const aisle38={value:new T.Vector4(0,0,0,0)}
@@ -4056,7 +4061,7 @@ function paint(){
  camera.far=max(140,distance*2.5)
  sea.scale.setScalar(board?.free?max(2,distance/30):1)
  camera.position.set(cx+sin(yaw)*cos(pitch)*distance,cy+distance*sin(pitch),cz+cos(yaw)*cos(pitch)*distance);
- camera.lookAt(cx,cy,cz);camera.updateProjectionMatrix();camera.updateMatrixWorld();atmosphere();prepare34();vista39.value=smooth01((span/max(1,cv.width)-.021)/.021);ren.render(scene,camera)
+ camera.lookAt(cx,cy,cz);camera.updateProjectionMatrix();camera.updateMatrixWorld();hud419?.track(camera,ghost,span<overviewSpan*.68);atmosphere();prepare34();vista39.value=smooth01((span/max(1,cv.width)-.021)/.021);ren.render(scene,camera)
  wave.render(camera,clock)
  if(drop)drawEffects()
 }
@@ -4075,7 +4080,7 @@ function fit(glide=false){
  if(reviewFrame)span=max((x1-x0+5.7)*cv.clientWidth/reviewFrame.w,(max(...Y)-min(...Y)+2)*cv.clientWidth/reviewFrame.h)
  if(plan){
   const h=cv.clientHeight
-  const gap=min(h*.24,$('toolbar').offsetHeight+10)
+  const gap=min(h*.24,h<520?64:126)
   span=max(x1-x0+5.3,(max(...Y)-min(...Y)+.6)*cv.clientWidth/max(1,h-2*gap))
  }
  overviewSpan=span
@@ -4660,7 +4665,7 @@ function mixLevels(seconds=clock){
  const volume=paused&&!(stillStart&&campaign)?0:+$('ambience').value/100
  // La vue d’ensemble appartient à toute l’île. Déplacer la caméra ne
  // change ni la brise ni les passages des oiseaux et des grillons.
- if(onMap)return {sea:volume*(chapterUI.atlas.travelling?.26:.13),wind:volume*.045,[themes[season]]:+$('music').value/100*.65}
+ if(onMap||sailing419)return {sea:volume*(chapterUI.atlas.travelling?.26:.13),wind:volume*.045,[themes[season]]:+$('music').value/100*.65}
  const gate=(period,duration,offset,k)=>interval33(seconds,period,duration,offset,k)
  const rest=1-smooth01(((seconds%51)-37)/2)*smooth01((51-seconds%51)/2)
  const bed=volume*rest
@@ -4685,6 +4690,7 @@ function mixLevels(seconds=clock){
  return targets
 }
 function mix31(){
+ if(sailing419&&!onMap)return
  if(!hasGesture||!audioCtx||document.hidden||(!waterMap&&!onMap)||audioCtx.currentTime-mixAt<.09)return
  mixAt=audioCtx.currentTime
  const levels=mixLevels()
@@ -4701,7 +4707,7 @@ function mix31(){
  if(volume&&!onMap&&campaign?.game?.queue.remaining<=1)flightScore.prepare()
  flightScore.update(tour44,volume)
  if(onMap&&volume)seaScore.prepare()
- seaScore.update(onMap?chapterUI.atlas.crossing:null,volume)
+ seaScore.update(onMap||sailing419?chapterUI.atlas.crossing:null,volume)
  for(const button of tuneButtons)if(button.disabled!==!volume)button.disabled=!volume
  regionScore.update(onMap?chapterUI.atlas.region:undefined,volume*.78,!!(onMap&&chapterUI.atlas.crossing),playRegions?.checked)
  // La rotation des titres ne suit pas les changements de plan du survol.
@@ -6248,6 +6254,7 @@ function updateActors34(){
 }
 let cam34
 function inView34(x,y,z,margin){
+ if(sailing419)return true
  const e=cam34
  return abs(x*e[0]+y*e[4]+z*e[8]+e[12])<camera.right+margin&&abs(x*e[1]+y*e[5]+z*e[9]+e[13])<camera.top+margin
 }
@@ -6283,7 +6290,7 @@ function subset34(m){
 }
 function prepare34(){
  const glow=wanderer?.pose
- if(glow&&!onMap)houseLight.value.set(glow.x,glow.y,glow.z,1)
+ if(glow&&(!onMap||sailing419))houseLight.value.set(glow.x,glow.y,glow.z,1)
  else houseLight.value.w=0
  houseSight.value.set(cx,cy,cz,(trackingHouse||visitingHouse)&&wanderer&&!tour44?1:0)
  if(follow?.role38===2)aisle38.value.set(cx,cz,sin(yaw),cos(yaw));else aisle38.value.set(0,0,0,0)
@@ -6301,7 +6308,7 @@ function prepare34(){
   }
   if(m.userData.detailShadow===undefined)m.userData.detailShadow=/^(Corolles39|Bouquet|Boutons-or|Fleurs|Touffe39|Roseaux|Oyat37|Fougere|Bloc39|Jardin|Massette37)/.test(m.name)
   if(m.userData.detailShadow)m.castShadow=!profile34.far||pixels>profile34.far*.87
-  if(span<9.5&&!refresh&&m.count>=10&&!drop&&!seasonFade)subset34(m)
+  if(!sailing419&&span<9.5&&!refresh&&m.count>=10&&!drop&&!seasonFade)subset34(m)
   else{
    m.layers.enable(0)
    if(m.userData.view34)m.userData.view34.visible=false
@@ -6376,6 +6383,7 @@ cv.onpointermove=e=>{
  const prev=[...fingers.values()]
  fingers.set(e.pointerId,e)
  if(fingers.size>1){
+  hud419?.move()
   if(trackingHouse)unfollowHouse()
   const next=[...fingers.values()],l=distance(next)
   if(l>12&&distance(prev)>12){
@@ -6393,6 +6401,7 @@ cv.onpointermove=e=>{
  }
  if(hypot(e.clientX-origin.clientX,e.clientY-origin.clientY)>7)moved=true
  if(!moved)return
+ hud419?.move()
  if(trackingHouse)unfollowHouse()
  autoFrame=false
  const k=span/cv.clientWidth,x=(old.clientX-e.clientX)*k,z=(old.clientY-e.clientY)*k/sin(angle)
@@ -6408,11 +6417,11 @@ cv.onpointerup=e=>{
    return
   }
  }
- if(!moved&&!fingers.size&&e.button===0&&distance([origin,e])<=7)
+ if(!hud419?.consumed(e)&&!moved&&!fingers.size&&e.button===0&&distance([origin,e])<=7)
   tap(e.clientX,e.clientY)
 }
 cv.onpointercancel=e=>{fingers.delete(e.pointerId);moved=true;swipe=false}
-cv.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?.89:1.12,true)}
+cv.onwheel=e=>{e.preventDefault();hud419?.move();zoom(e.deltaY<0?.89:1.12,true)}
 // Réserver les deux lisières du bilan sans rogner l’île ni bloquer les gestes.
 let reviewFrame=null,landing=null
 function finishLanding(){
@@ -6806,19 +6815,82 @@ function clearIsland(){
  finishPose();finishSeason();seasonSource=null;follow=null;ghost=null
  fauna=[];tracks=[];queued=null;farmAges36.clear();bankMode36=-1
 }
-function openIsland(id,options){
- if(!campaign.open(id,options))return
+// Le modèle de campagne est reconstruit une seule fois. L’atlas conserve
+// l’horloge de la traversée et le bouton Passer jusqu’au dernier plan.
+const hud419=campaignRoot&&immersion(cv,()=>!onMap&&!ghost&&!choosingHouse&&!campaign.target&&
+ !campaign.pending&&!campaign.game.ended&&!tour44&&!fingers.size&&$('playHouse').hidden)
+const stage419=crossingStage(scene,sea)
+let aspect419,marks419,light419
+let sailing419=false,last419=0
+function prepare419(id,options){
+ if(!campaign.open(id,options))return false
  clearIsland()
  $('hour').value=solar=campaign.run.hour??8
+ preparing=true;mode=-1;angle=.84;yaw=0
+ const atlas=onMap
+ sailing419=atlas
+ try{
+  onMap=false
+  syncCampaign(false)
+  fit()
+ }finally{onMap=atlas;preparing=false}
+ sailing419=true;last419=0
+ aspect419=cv.clientWidth/cv.clientHeight
+ light419=lightSnapshot()
+ marks419=grid.children.map(o=>[o.material,o.material.opacity])
+ for(const o of relicViews)o.parent.visible=false
+ return true
+}
+function approach419(kit,area,port,id,time,t){
+ if(aspect419!==area.aspect){
+  aspect419=area.aspect
+  preparing=true;onMap=false
+  try{fit()}finally{onMap=true;preparing=false}
+ }
+ const dt=last419?max(0,min(.1,time-last419)):0
+ last419=time
+ clock+=dt;grainTime.value=clock
+ // Retrouver la lumière de la sauvegarde en quittant les eaux régionales.
+ const dawn=smooth01((t-handover)/.181)
+ night.value=light419.night*dawn
+ blush.value=light419.blush*dawn
+ sun.intensity=2.02+(light419.strength-2.02)*dawn
+ sky.intensity=1.73+(light419.skyStrength-1.73)*dawn
+ if(!paused){climate(dt);moveLife(dt);for(const a of fauna)a.update(clock,dt)}
+ tick33();atmosphere();prepare34()
+ const tide=smooth01((t-.895)/.095)
+ grid.visible=shown&&tide>0
+ for(const [m,opacity] of marks419)m.opacity=opacity*tide
+ banks.tick(clock,(shown||campaign.pending)&&showBanks,true)
+ banks.uniforms.tide496.value.x*=tide
+ reflections.tick(clock,false,true)
+ vista39.value=smooth01((span/max(1,cv.width)-.021)/.021)*smooth01((t-.58)/.36)
+ stage419.draw(ren,kit,tileList,area,port,id,time,t,{cx,cy,cz,width:span,pitch:angle,free:board.free},night.value,blush.value)
+}
+function release419(){
+ stage419.end();sailing419=false
+ blendSky(light419,light419,1)
+ for(const [m,opacity] of marks419)m.opacity=opacity
+ marks419=null
+ for(const o of relicViews)o.parent.visible=true
+ grid.visible=shown
+}
+function openIsland(id,options={}){
+ if(!options.prepared){
+  if(!prepare419(id,options))return
+  release419()
+ }
  stamp=performance.now()
- onMap=false;chapterUI.atlas.hide();document.body.classList.remove('atlas')
+ onMap=false;chapterUI.atlas.hide();document.body.classList.remove('atlas','quiet')
  $('voyage').hidden=true
- unlockSound();preparing=true;mode=-1;angle=.84;yaw=0
- syncCampaign(false);preparing=false;resize()
+ unlockSound();resize();hud419.wake()
+ if(options.arrival)document.body.classList.add('landed419')
+ else document.body.classList.remove('landed419')
  if(!campaign.game.placements&&(campaign.atlasTrial||!(campaign.developer&&board.free)))storyProgress([],true)
 }
 function mapView(){chapterUI.atlas.resize()}
 function showMap(title=false,trial){
+ document.body.classList.remove('landed419','quiet','looking')
  if(!trial)storeHour()
  onMap=true;clearIsland();solar=9;mode=42
  $('voyage').hidden=false;document.body.classList.add('atlas')
@@ -7069,7 +7141,7 @@ if(campaignRoot){
  $('saveCard').onclick=sendCard
  document.addEventListener('keydown',e=>{if(tour44&&e.key==='Escape'){e.preventDefault();endTour()}})
  chapterUI=campaignUI(campaign,{
-  renderer:ren,atlasKit:{lib,detail39,cloudCode,seaCode:seaCode35(),noise,
+  renderer:ren,atlasKit:{keys,icon:miniatures(ren,lib),prepare:prepare419,approach:approach419,release:release419,lib,detail39,cloudCode,seaCode:seaCode35(),noise,
    ink:()=>{if(bank.plume)playSound('plume',.49)}},
   onSail:()=>playSound('shoal',.18),
   sound:storySound,collect:collectRelic,coffer,
@@ -7196,14 +7268,6 @@ if(campaignRoot){
  $('help').onclick=()=>menu.showModal()
  menu.addEventListener('click',e=>{if(e.target.closest('.tools42 button'))menu.close()},true)
  $('howTo').onclick=()=>$('guide').showModal()
- let dimTimer
- function wake(){
-  document.body.classList.remove('quiet')
-  clearTimeout(dimTimer)
-  if(!onMap)dimTimer=setTimeout(()=>document.body.classList.add('quiet'),5500)
- }
- for(const event of ['pointerdown','pointermove','keydown','wheel','click'])
-  document.addEventListener(event,wake,{passive:true})
  $('fit').onclick=()=>{autoFrame=true;fit()}
  $('season').onchange=$('preset').onchange=null
  await reportLoad('Premier regard sur l’archipel')

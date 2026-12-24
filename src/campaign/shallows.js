@@ -132,7 +132,7 @@ export const shelfShader=/*glsl*/`
   ring+=.46*(1.-smoothstep(.0,.061,abs(crest+.27)));
   ripple496+=ring*(1.-smoothstep(.45,.94,v.w))*min(1.,v.z*3.);
  }
- if(tide496.x>.5||focus>.001){
+ if(tide496.x>.001||focus>.001){
   // Les trois sommets du triangle qui contient le fragment. Les contributions
   // s’éteignent à 3 unités (hauteur du triangle), avant le triangle suivant.
   vec2 st=p.xz-.065*shoreDir+.039*(surf.rg-.5)+.013*vec2(wave,w);
@@ -233,8 +233,8 @@ export const shelfNight=/*glsl*/`
   water=mix(water,vec3(.64,1.,.92),min(.68,ripple496*(.38+.38*foamy)));
   water+=focus*(vec3(.065,.092,.057)+nightMix*vec3(.086,.29,.26));
  }
- if(tide496.x>.5&&nightMix>.0){
-  water+=vec3(.035,.21,.23)*nightMix*bankLight496;
+ if(tide496.x>.001&&nightMix>.0){
+  water+=vec3(.035,.21,.23)*nightMix*bankLight496*tide496.x;
  }`
 
 // Un petit extrait de l’ancienne carte d’écume suffit, même lorsque le
