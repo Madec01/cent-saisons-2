@@ -42,8 +42,9 @@
 <div id="voyage" aria-label="Atlas maritime" data-view="region">
  <div id="chart" hidden>
   <div id="chartPaper">
-   <i class="legendNorth">Mer des Glaces</i><i class="legendEast">Îles de Cendre</i><i class="legendWest">Îles du Levant</i>
-   <button id="north"><span>Archipel du Nord <b>›</b></span></button>
+   <canvas id="survey" width="1000" height="1500" aria-label="Relevés du navigateur"></canvas>
+   <button id="north" aria-label="Explorer l’Archipel du Nord"></button>
+   <button id="fragments" aria-haspopup="dialog">Notes de bord</button>
   </div>
  </div>
  <div id="mapHud">
@@ -58,12 +59,17 @@
  </div>
  <div id="sailing" hidden><div><span>Cap sur</span><strong id="courseName"></strong></div><button id="skipPassage">Passer ›</button></div>
 </div>
-<div id="seaMist" hidden></div>
+<canvas id="seaMist" hidden aria-hidden="true"></canvas>
+<dialog id="logbook" aria-labelledby="logTitle">
+ <div class="kicker">Feuillets retrouvés</div><h2 id="logTitle">Notes de bord</h2>
+ <div id="leaves"></div>
+ <form method="dialog" class="actions"><button id="redrawMap" hidden>Revoir le tracé</button><button>Fermer</button></form>
+</dialog>
 <dialog id="atlasMenu" aria-labelledby="atlasMenuTitle">
  <div class="kicker">Cent Saisons</div><h2 id="atlasMenuTitle">Journal de bord</h2>
  <div class="mapOptions"><button id="backup">Sauvegardes</button><button id="preferences">Son et image</button><button id="installGame">Installer</button>
  <button id="devMap" class="devEntry" aria-haspopup="dialog">Développeur</button></div>
- <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.10.0</small></div>
+ <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.11.0</small></div>
  <div id="updateStatus" role="status"></div>
  <form method="dialog" class="actions"><button class="primary">Retour à l’atlas</button></form>
 </dialog>
@@ -131,8 +137,8 @@
 </dialog>
 <dialog id="opening">
  <div class="kicker" id="startTitle"></div><h2 id="startName"></h2>
- <p class="story" id="intro"></p><p id="mission"></p>
- <div class="targets" id="goals"></div>
+ <details id="departureInfo"><summary>Récit et objectifs</summary><p class="story" id="intro"></p><p id="mission"></p>
+ <div class="targets" id="goals"></div></details>
  <div class="actions"><button id="cancelStart">Retour</button><button class="primary" id="begin">Lever l’ancre</button></div>
 </dialog>
 <div id="flight" hidden>
@@ -223,7 +229,7 @@
  <p id="devError" role="alert" hidden></p>
 </dialog>
 <dialog id="saves">
- <div class="kicker">Cent Saisons · V4.10.0</div><h2>Sauvegardes</h2>
+ <div class="kicker">Cent Saisons · V4.11.0</div><h2>Sauvegardes</h2>
  <p>Chaque pose est sauvegardée dans ce navigateur. La progression reste propre à cet appareil et à cette adresse web.</p>
  <p>Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil. L’import remplace la progression de la campagne après confirmation.</p>
  <input id="loadfile" type="file" accept=".json,application/json" hidden>

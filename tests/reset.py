@@ -49,7 +49,7 @@ with sync_playwright() as pw:
  assert '7 poses' in p.inner_text('#resetDetail')
  shot('island482')
  tap('#cancelReset')
- assert p.is_visible('#islandMenu') and saved()==before
+ assert p.is_visible('#islandMenu') and saved()==dict(before,port=1)
  tap('#restartIsland')
  tap('#applyReset')
  assert '27 tuiles' in p.inner_text('#reserve')

@@ -43,6 +43,16 @@ with sync_playwright() as p:
  t.wait_for_selector('#voyage',state='hidden')
  t.wait_for_selector('#seaMist',state='hidden')
  t.tap('#home')
+ assert t.evaluate("JSON.parse(localStorage.getItem('cent-saisons-2.campaign.v1')).port") == 1
+ t.tap("#mapScale")
+ t.wait_for_selector("#fragments")
+ assert t.get_attribute("#survey","aria-label") == "Brindelune"
+ t.tap("#fragments")
+ assert t.locator("#leaves h3").count()==1
+ t.tap("#redrawMap")
+ t.wait_for_selector("#logbook",state="hidden")
+ t.tap("#north")
+ t.wait_for_selector("#chart",state="hidden")
  t.tap('#mapMenu')
  t.wait_for_selector('#atlasMenu')
  assert not errors,errors

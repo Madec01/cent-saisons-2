@@ -6669,8 +6669,8 @@ function showMap(){
  season=$('season').selectedIndex=1
  lastTurn=null;ledger=[];history=[];score=0;shown=false
  tileList=[];board=new Board(mask)
- chapterUI.cards()
  resize()
+ chapterUI.cards()
 }
 // L’inspection est réversible. Même une miniature en attente reste sélectionnée.
 function focusSite({q,r},built,view){
@@ -6899,7 +6899,9 @@ if(campaignRoot){
  $('saveCard').onclick=sendCard
  document.addEventListener('keydown',e=>{if(tour44&&e.key==='Escape'){e.preventDefault();endTour()}})
  chapterUI=campaignUI(campaign,{
-  renderer:ren,onSail:()=>playSound('shoal',.18),
+  renderer:ren,atlasKit:{lib,detail39,cloudCode,seaCode:seaCode35(),noise,
+   ink:()=>{if(bank.plume)playSound('plume',.49)}},
+  onSail:()=>playSound('shoal',.18),
   sound:storySound,collect:collectRelic,
   frame:frameReview,viewSeason,visitHouse,
   visit(w,object=false){

@@ -277,5 +277,14 @@
       "brindelune"
     ],
     "note": "quatre pas sur le bois et réponse des étoiles"
+  },
+  "plume": {
+    "file": "sfx/plume.ogg",
+    "duration": 3.2,
+    "loop": false,
+    "source": "Sound",
+    "author": "OpenAI Sound",
+    "license": "Sound",
+    "note": "Plume sur le papier de la carte marine"
   }
 }

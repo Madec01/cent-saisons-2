@@ -1,21 +1,11 @@
 import * as T from '../../vendor/three.module.min.js'
+import {archipelago} from './archipelago.js'
+import {anchor,route} from './passage.js'
 import {marineModels} from './marine-models.js'
 
 const {sin,cos,min,max,PI}=Math
 const smooth=x=>{x=max(0,min(1,x));return x*x*(3-2*x)}
 const mix=(a,b,t)=>a+(b-a)*t
-
-// Position en pixels, mesurée depuis le coin supérieur gauche, partagée
-// entre la mer, les îles et leurs zones tactiles.
-export function layout(w,h){
- const wide=w/h>1.06,short=h<540
- const scale=wide?min(w*.225,h*.38):min(w*.44,h*.228)
- const spots=wide?[[.56,.405],[.248,.335],[.82,.26]]:[[.65,.578],[.29,.35],[.727,.203]]
- const points=spots.map(([x,y],i)=>({
-  x:w*x,y:h*y+(short?7:0),size:scale*[1,.90,.70][i]
- }))
- return {points,launch:{x:w*(wide?.44:.28),y:h*(wide?.775:.765)},scale,wide}
-}
 
 // Bateau de la faune marine, vu de dos au ras de la houle à l’approche.
 function hull(name){
@@ -54,7 +44,7 @@ function sailboat(){
  }
  for(let i=0;i<5;i++)rod([-.102,.092-i*.03,-.419],[.102,.092-i*.03,-.419],.012)
  // Deux voiles bordées de toile, gonflées et orientées de part et d’autre du mât.
- const canvas=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:1,emissive:0x7d4409})
+ const canvas=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:1,emissive:0x412b16})
  for(const side of [-1,1]){
   const sail=new T.PlaneGeometry(1,1,18,16),pos=sail.attributes.position,colors=[]
   const edge=[],foot=[]
@@ -66,7 +56,7 @@ function sailboat(){
    const z=.078+side*(reach*.86+billow+.016)
    const y=.23+h*(side===1?.65:.59)+.043*u*(1-h)-.024*sin(PI*u)*(1-h)
    pos.setXYZ(i,x,y,z)
-   const color=new T.Color(i%19===0||i%19===18||i>=304?0xbf671d:side===1?0xffba39:0xffe6a3)
+   const color=new T.Color(i%19===0||i%19===18||i>=304?0xbf671d:side===1?0xd6ac6c:0xf0dfbb)
    color.multiplyScalar(.91+.09*cos(u*PI*8))
    colors.push(color.r,color.g,color.b)
    if(i%19===18)edge.push([x,y,z])
@@ -109,162 +99,185 @@ function gull(){
  return bird
 }
 
-const fragment=/* glsl */`
- varying vec2 uv0;
- uniform sampler2D rocks,sky;
- uniform vec2 size,boat,heading;
- uniform vec3 land[5];
- uniform float time,zoom,lengthBoat,speed,limit,run;
- float hash(vec2 p){
-  vec3 q=fract(p.xyx*.1031);q+=dot(q,q.yzx+33.33);
-  return fract((q.x+q.y)*q.z);
+const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
+const pitch=1.04
+// Déprojection des repères tactiles sur la mer pour les deux orientations.
+export function layout(w,h){
+ const aspect=w/h,wide=aspect>1.06,height=wide?max(15,22/aspect):max(24.5,12.9/aspect)
+ const distance=height/(2*Math.tan(PI/13))
+ const spots=wide?[[.54,.48,2.38,-.94],[.195,.35,2.08,.22],[.805,.29,1.96,-.3]]:
+  [[.652,.593,2.78,-.54],[.285,.361,2.54,.28],[.702,.204,2.11,-.19]]
+ function location(u,v){
+  const z=(v-.5)*height/(sin(pitch)+(v-.5)*height*cos(pitch)/distance)
+  const span=height*(1-z*cos(pitch)/distance)
+  return V((u-.5)*span*aspect,0,z)
  }
- float n(vec2 p){
-  vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f);
-  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
- }
- float sq(float x){return x*x;}
+ const points=spots.map(([u,v,r,angle])=>{
+  const {x,z}=location(u,v)
+  const size=2*r*h/(height*(1-z*cos(pitch)/distance))
+  return {x,z,r,angle,size,left:u*w,top:v*h}
+ })
+ const reefs=(wide?[[-.005,.74,2.6],[.98,.65,2.2],[.45,.053,1.08],[.1,.07,.61]]:
+  [[-.052,.798,2.77],[1.016,.388,1.48],[-.04,.105,1.65],[.986,.75,.98],[.36,.1,.51]]).map(([u,v,r])=>{
+   const {x,z}=location(u,v);return {x,z,r,angle:0}
+  })
+ return {points,reefs,distance,aspect,wide,launch:location(wide?.316:.421,wide?.83:.817)}
+}
+function ocean(kit,land){
+ const u={detail39:kit.detail39,depthMap:{value:land.depth},contactMap:{value:land.contact},lightField:{value:land.contact},
+  time:{value:0},cloudMix:{value:.28},mistMix:{value:.035},nightMix:{value:0},lampMix:{value:0},sunPower:{value:.8},vista39:{value:.66},
+  warmTint:{value:V(1,.83,.62)},sideSun:{value:1},dusk:{value:0},beacons:{value:Array.from({length:4},()=>new T.Vector4())},
+  mapUV:{value:V(1/64,.5,.5)},boat:{value:new T.Vector2()},heading:{value:new T.Vector2()},speed:{value:0},size:{value:1}}
+ const mat=new T.ShaderMaterial({uniforms:u,vertexShader:`
+ varying vec3 p;
  void main(){
-  vec2 st=vec2(uv0.x,1.-uv0.y),p=st*size;
-  float horizon=mix(-.03,.345,smoothstep(.35,1.,zoom));
-  float depth=max(.001,st.y-horizon);
-  float aspect=size.x/size.y;
-  vec2 q=vec2((st.x-.5)*aspect,st.y);
-  vec2 sea=vec2(q.x*6.,q.y*6.-3.2)/max(.18,1.+zoom*(q.y*2.7-1.6));
-  float t=time;
-  sea.y-=t*.018+run;
-  float slow=n(sea*1.35+vec2(t*.042,0.));
-  float swell=n(sea*vec2(5.,11.)+vec2(0.,2.*slow+t*.38));
-  vec2 flow=sea*vec2(21.,66.)+vec2(1.7*swell,t*.64+slow*3.);
-  float ripples=n(flow)+.44*n(flow*2.7-t*.85);
-  float glint=smoothstep(1.09,1.49,ripples+.12*swell);
-  float shelf=0.,ring=0.;
-  for(int i=0;i<5;i++){
-   vec3 l=land[i];
-   vec2 v=(p-l.xy)/l.z;
-   float radius=length(vec2(v.x,v.y*1.9-.18))+.09*slow+.038*swell;
-   shelf=max(shelf,1.-smoothstep(.38,.96,radius));
-   ring=max(ring,(1.-smoothstep(.44,.67,radius))*smoothstep(.33,.48,radius));
-  }
-  vec3 base=mix(vec3(.026,.206,.32),vec3(.025,.508,.55),.18+.64*slow+.22*st.y);
-  base=mix(base,vec3(.16,.78,.70),shelf*.82);
-  base+=vec3(.035,.09,.087)*(swell+.48*ripples-.76);
-  base+=vec3(.21,.30,.30)*glint+ring*vec3(.19,.28,.21)*(.6+.4*sin(24.*swell+t));
-  float sun=exp(-sq((st.x-.235)*aspect/(.025+.185*depth)));
-  base+=vec3(1.,.87,.52)*sun*(.08+glint*.92)*(.11+.89*zoom);
-  base=mix(base,vec3(.86,.91,.90),zoom*exp(-depth*7.)*.88);
-  vec2 skyUV=vec2((st.x-.5)*min(1.,aspect*1.72)+.5-.055*(1.-smoothstep(.46,.59,aspect)),1.-(st.y-horizon+.345)/.345);
-  vec3 clouds=texture2D(sky,vec2(skyUV.x,.995-skyUV.y*.99)).rgb;
-  base=mix(base,clouds,1.-smoothstep(horizon-.004,horizon+.007,st.y));
-  // Sillage ouvert en V, petite onde au mouillage, ombre de la coque.
-  vec2 rel=(p-boat)/lengthBoat;
-  vec2 a=vec2(dot(rel,vec2(heading.y,-heading.x)),dot(rel,heading));
-  float trail=max(0.,-a.y);
-  float spread=.14+trail*.39+.065*(swell-.5);
-  float froth=(1.-smoothstep(.0,.08+.18*trail,abs(abs(a.x)-spread)))*smoothstep(-.4,.1,-a.y);
-  float crest=froth*(1.-smoothstep(.1,2.4,trail))*(.2+.67*speed);
-  base*=1.-.4*exp(-sq(a.x*4.)-sq(a.y*2.));
-  base=mix(base,vec3(.93,1.,.96),clamp(crest*(.28+1.12*ripples),0.,1.));
-  for(int i=4;i>=0;i--){
-   vec3 l=land[i];
-   vec2 v=(p-l.xy)/l.z+vec2(.5,.57);
-   if(min(v.x,v.y)>.003&&max(v.x,v.y)<.997){
-    int j=min(i,3);
-    vec2 origin=vec2(float(j%2),float(j/2));
-    vec4 island=texture2D(rocks,(origin+v)*.5);
-    float fog=i<3?step(limit,float(i)):0.;
-    vec3 col=mix(island.rgb,vec3(.58,.68,.67),.60*fog);
-    base=mix(base,col,island.a*(i>=3?1.:step(float(i),limit)));
-   }
-  }
-  for(int i=1;i<3;i++){
-   if(float(i)<limit)continue;
-   vec2 v=(p-land[i].xy)/land[i].z;
-   if(abs(v.x)>.95||abs(v.y)>.62)continue;
-   vec2 drift=vec2(.047*t,.016*t);
-   float cloud=n(v*vec2(4.,6.)-drift)+.56*n(v*vec2(8.,14.)+drift)+.22*n(v*vec2(20.,40.)-drift*2.);
-   float radius=length(v*vec2(.86,1.43)+vec2(0.,-.045))+.25*(.84-cloud);
-   float veil=(1.-smoothstep(.14,.66,radius))*smoothstep(.24,1.29,cloud);
-   if(float(i)>limit)veil=max(veil,.60*(1.-smoothstep(.2,.48,radius)));
-   base=mix(base,vec3(.90,.95,.97),veil*.89);
-  }
-  gl_FragColor=vec4(base,1.);
- }`
-
-export function seaView(renderer,redraw){
- const scene=new T.Scene(),camera=new T.OrthographicCamera(0,1,1,0,.1,6000)
- camera.position.z=3000
- const loader=new T.TextureLoader()
- function texture(file){
-  const map=loader.load(new URL('../../assets/atlas/'+file+'.webp',import.meta.url).href,redraw)
-  map.flipY=false
-  return {value:map}
+  p=(modelMatrix*vec4(position,1.)).xyz;
+  gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
+ }`,fragmentShader:kit.cloudCode+`
+ uniform sampler2D contactMap, lightField;
+ uniform vec3 warmTint; uniform float dusk,time,speed,size;
+ uniform vec2 boat,heading;
+ varying vec3 p;
+ `+kit.seaCode+`
+ void main(){
+  vec3 water=seaSurface35(p,time);
+  float grey=dot(water,vec3(.3,.55,.15));
+  water=mix(water,vec3(grey),.17);
+  vec2 rel=(p.xz-boat)/size;
+  float aft=-dot(rel,heading);
+  float side=abs(dot(rel,vec2(heading.y,-heading.x)));
+  float swell=texture2D(detail39,p.xz*.78+time*.052).g;
+  float wake=1.-smoothstep(.0,.13+.06*max(0.,aft),abs(side-.18-.27*aft+.1*(swell-.5)));
+  float foam=clamp(wake+.3*(1.-smoothstep(.04,.44,side)),0.,1.);
+  water*=1.-.44*exp(-side*side*15.-aft*aft*3.);
+  water=mix(water,vec3(.85,.89,.82),speed*foam*smoothstep(-.4,.12,aft)*(1.-smoothstep(.2,3.9,aft))*(.21+.62*swell));
+  float dist=length(cameraPosition-p);
+  water=mix(water,vec3(.745,.797,.807),smoothstep(27.,81.,dist)*(1.-smoothstep(3.,13.,cameraPosition.y)));
+  water=mix(water,vec3(.77,.81,.82),smoothstep(68.,114.,dist));
+  gl_FragColor=vec4(water,1.);
+ }`})
+ const plane=new T.Mesh(new T.PlaneGeometry(340,340),mat)
+ plane.rotation.x=-PI/2
+ return {plane,u}
+}
+// Bancs de brume orientés vers la caméra.
+function mist(scene,detail39,index){
+ const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{detail39,t:{value:0},opacity:{value:0}},
+ vertexShader:'varying vec2 v;void main(){v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:`varying vec2 v;uniform sampler2D detail39;uniform float t,opacity;
+ void main(){
+ vec2 a=v-.5;
+ float m=texture2D(detail39,v*.86+vec2(t*.012,t*.004)).r;
+ float n=texture2D(detail39,v*.54+vec2(-t*.01,t*.017)).g;
+ float rim=length(a)+.21*(m-.5)+.07*(n-.5);
+ gl_FragColor=vec4(.81+m*.11,.847+m*.1,.86+m*.1,(1.-smoothstep(.13,.46,rim))*opacity*(.56+.62*n));
+ }`})
+ const cloud=new T.Mesh(new T.PlaneGeometry(1,1),mat)
+ scene.add(cloud)
+ return (camera,pos,time,opacity)=>{
+  cloud.visible=opacity>0
+  if(!cloud.visible)return
+  cloud.quaternion.copy(camera.quaternion)
+  cloud.position.set(pos.x+pos.r*.15*sin(index+time*.2),pos.r*.83,pos.z+.58)
+  cloud.scale.set(pos.r*4.85,pos.r*3.44,1)
+  mat.uniforms.t.value=time+index*71;mat.uniforms.opacity.value=opacity
  }
- const u={rocks:texture('escales'),sky:texture('aube'),time:{value:0},zoom:{value:0},
-  run:{value:0},speed:{value:0},lengthBoat:{value:0},limit:{value:1},size:{value:new T.Vector2()},
-  heading:{value:new T.Vector2()},boat:{value:new T.Vector2()},
-  land:{value:Array.from({length:5},()=>new T.Vector3())}}
- const sea=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
-  uniforms:u,vertexShader:'varying vec2 uv0; void main(){uv0=uv; gl_Position=vec4(position.xy,0.,1.);}',
-  fragmentShader:fragment,depthWrite:false,depthTest:false
- }))
- sea.frustumCulled=false;sea.renderOrder=-10
- scene.add(sea)
- const ship=sailboat(),pivot=new T.Group(),sun=new T.DirectionalLight(0xffedc2,2.45)
- sun.position.set(-2,4,2)
- pivot.add(ship);scene.add(pivot,sun,new T.HemisphereLight(0xfff6e5,0xaedfec,1.97))
- const dolphins=[hull('Dauphin'),hull('Dauphin')]
- dolphins[1].material=dolphins[0].material
- scene.add(...dolphins)
- const birds=[gull(),gull(),gull()]
- scene.add(...birds)
- function draw(layout,w,h,time,limit,id=1,progress=0){
-  const {points,launch,scale}=layout,dest=points[id-1]
-  camera.right=w;camera.top=h;camera.updateProjectionMatrix()
-  const ride=smooth(progress/.62),zoom=smooth((progress-.17)/.46),approach=smooth((progress-.49)/.51)
-  const span=min(w,h),turn=sin(ride*PI)*scale*.31
-  const dx=dest.x-launch.x,dz=dest.y-launch.y
-  let x=launch.x+dx*ride*.72+turn,y=launch.y+dz*ride*.72
-  // La caméra descend dans l’axe du bateau, le décor lointain glisse moins vite.
-  const length=mix(scale*.41,span*.43,zoom)
-  const bx=mix(x,w*(.45+.016*sin(time*1.7)),zoom)
-  const by=mix(y,h*(.78-.04*approach),zoom)
-  const initial=Math.atan2((points[0].x-launch.x)*.72+scale*.31*PI,(launch.y-points[0].y)*.72)
-  const bearing=Math.atan2(dx*.72+cos(PI*ride)*scale*.31*PI,-dz*.72)
-  const theta=mix(mix(initial,bearing,smooth(progress/.18)),.16+.065*sin(time*1.5),zoom)
-  const destinations=[...points,{x:w*.002,y:h*.87,size:scale*.96},{x:w*.97,y:h*.403,size:scale*.30}]
-  for(const [i,l] of destinations.entries()){
-   const goal=i===id-1
-   const fx=goal?w*(.60-.053*approach):(l.x>dest.x?1.38:-.38)*w
-   const fy=goal?h*(.36+.069*approach):h*.365
-   const size=goal?span*(.16+.30*approach):span*.19
-   const drift=1+zoom*(1-zoom)*1.3
-   u.land.value[i].set(mix(bx+(l.x-x)*drift,fx,zoom),mix(by+(l.y-y)*drift,fy,zoom),mix(l.size*drift,size,zoom))
+}
+export function seaView(renderer,kit,c){
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(360/13,1,.04,190)
+ const land=archipelago(scene,kit),{plane,u}=ocean(kit,land)
+ const ship=sailboat(),sun=new T.DirectionalLight(0xffedcb,2.02)
+ ship.scale.setScalar(1.13)
+ sun.position.set(-11,21,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024)
+ Object.assign(sun.shadow.camera,{left:-19,right:19,top:19,bottom:-19,near:.1,far:57})
+ sun.shadow.bias=-.00032;sun.shadow.normalBias=.021
+ const sky=new T.Mesh(new T.SphereGeometry(130,24,12),new T.ShaderMaterial({
+  uniforms:{time:u.time,grain:kit.detail39},side:T.BackSide,depthWrite:false,
+  vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`varying vec3 v;uniform sampler2D grain;uniform float time;
+  void main(){
+   vec3 d=normalize(v);
+   vec2 q=d.xz*.066/(max(d.y,0.)+.09)+time*.001;
+   vec2 cloud=texture2D(grain,q).rg;
+   float haze=smoothstep(.43,.76,cloud.x*.88+.12*cloud.y);
+   vec3 sky=mix(vec3(.77,.81,.82),vec3(.39,.61,.75),smoothstep(.0,.42,d.y));
+   gl_FragColor=vec4(mix(sky,vec3(.95,.94,.89),haze*.7*smoothstep(.0,.09,d.y)),1.);
+  }`}))
+ scene.add(sky)
+ scene.background=new T.Color(0xbfccd0);scene.fog=new T.Fog(0xbfccd0,18,57)
+ scene.add(plane,ship,sun,new T.HemisphereLight(0xfffaff,0xbac6ce,1.73))
+ const fog=[0,1,2].map(i=>mist(scene,kit.detail39,i))
+ const birds=[gull(),gull(),gull()],dolphin=hull('Dauphin')
+ scene.add(...birds,dolphin)
+ let last,signature,passage,path,bearing
+ function draw(area,time,id,progress){
+  const {aspect,distance,points}=area
+  const key=[area.aspect,c.limit,...Object.keys(c.data.memories)].join('/')
+  if(signature!==key){
+   signature=key;land.update(area,c.data,c.limit);renderer.shadowMap.needsUpdate=true
   }
-  u.run.value=progress*1.9;u.size.value.set(w,h);u.time.value=time;u.zoom.value=zoom;u.limit.value=limit
-  u.boat.value.set(bx,by);u.heading.value.set(sin(theta),-cos(theta))
-  u.lengthBoat.value=length;u.speed.value=smooth(progress*9)
-  pivot.position.set(bx,h-by+sin(2.4*time)*length*.014,0)
-  pivot.scale.setScalar(length)
-  pivot.rotation.x=mix(.85,.21,zoom)
-  ship.rotation.set(.022*sin(2*time),PI-theta,.044*cos(1.8*time),'YXZ')
+  const travelling=!!id,port=c.data.port||0
+  if(travelling&&(last!==area||passage!==id)){
+   path=route(area,port,id)
+   const shore=points[id-1],from=path.getPointAt(.595)
+   bearing=Math.atan2(from.x-shore.x,from.z-shore.z)
+  }
+  last=area;passage=id
+  const p=points[(id||1)-1],destination=V(p.x,0,p.z)
+  const ride=smooth((progress-.04)/.914)
+  const position=travelling?path.getPointAt(ride):anchor(area,port)
+  const direction=travelling?path.getTangentAt(ride):V(.52,0,-.85)
+  const close=smooth((progress-.08)/.42)*(1-smooth((progress-.713)/.28))
+  const rise=smooth((progress-.72)/.28)
+  const turn=Math.atan2(direction.x,direction.z)-2.59
+  const heading=2.59+Math.atan2(sin(turn),cos(turn))*smooth(progress/.143)
+  const scale=mix(1.25,.78,close)
+  ship.scale.setScalar(scale)
+  ship.rotation.set(.039*sin(2.4*time),heading,.07*sin(1.7*time)-.052*close,'YXZ')
+  ship.position.copy(position);ship.position.y=.045+.029*sin(time*2.7)
   ship.userData.wave(time)
+  land.move(time)
+  u.time.value=time;u.speed.value=smooth(progress*9)*(1-smooth((progress-.79)*6))
+  u.boat.value.set(position.x,position.z);u.heading.value.set(direction.x,direction.z)
+  u.size.value=scale;u.vista39.value=.50-.41*close
+  // La caméra tourne autour de la coque puis remonte au-dessus du village.
+  const behind=position.clone().sub(destination).normalize()
+  const yaw=(bearing||0)+.122*close
+  const elev=mix(pitch,.188,close),range=mix(mix(distance,aspect>1?12:19,rise),aspect>1?3.9:4.15,close)
+  const centre=V().lerp(position,smooth(progress/.48)).lerp(destination,rise)
+  centre.y=.035+.57*close
+  const rot=yaw*close
+  camera.position.copy(centre).addScaledVector(V(sin(rot)*cos(elev),sin(elev),cos(rot)*cos(elev)),range)
+  // Si une terre se glisse entre le bateau et la caméra, prendre de la hauteur.
+  for(const obstacle of [...area.points,...area.reefs]){
+   const ray=camera.position.clone().sub(centre);ray.y=0
+   const rel=V(obstacle.x-centre.x,0,obstacle.z-centre.z)
+   const f=min(1,max(.08,rel.dot(ray)/max(.001,ray.lengthSq())))
+   const gap=rel.addScaledVector(ray,-f).length()/obstacle.r
+   const lift=smooth((1.45-gap)/.77)
+   camera.position.y=max(camera.position.y,.6+lift*min(6,2.4/f))
+  }
+  sky.position.copy(camera.position)
+  camera.aspect=aspect;camera.fov=mix(360/13,aspect>1?35:47,close)
+  camera.lookAt(centre);camera.updateProjectionMatrix();camera.updateMatrixWorld()
+  scene.fog.near=mix(distance+6,7,close);scene.fog.far=mix(distance+42,28,close)
+  for(const [i,cloud] of fog.entries())cloud(camera,points[i],time,(i<c.limit?0:i===c.limit?.55:1)*(1-close))
   for(const [i,bird] of birds.entries()){
-   const t=time*.43+i*1.8
-   bird.position.set(w*(.48+.38*sin(t*.60)+i*.04),h*(1-mix(.44+.088*sin(t),.127+.06*sin(t),zoom)),span)
-   bird.scale.setScalar(mix(.044,.109,zoom)*span*(i===0?1:.73))
-   bird.rotation.z=.14*cos(t)
+   const t=time*.36+i*.51
+   bird.position.set(1.8*cos(t)+.61*i,1.48+.38*sin(3*t),3.1*sin(t)-1.4)
+   bird.scale.setScalar(.41-.036*i)
+   bird.rotation.y=.72*sin(t);bird.rotation.z=.16*cos(t)
    bird.children[0].rotation.z=.15+.22*sin(t*7.)
    bird.children[1].rotation.z=-bird.children[0].rotation.z
   }
-  // Un saut décalé à tribord. Les dauphins plongent avant l’arrivée.
-  for(const [i,dolphin] of dolphins.entries()){
-   const k=(progress-.747-i*.066)/.114,leap=1-k*k
-   dolphin.visible=leap>0
-   if(!dolphin.visible)continue
-   dolphin.scale.setScalar(span*(.21-i*.042)*smooth(leap*3))
-   dolphin.position.set(w*.5+span*(.34-.066*k+.068*i),h*.36+span*(.09*leap+.032*k-.07*i),0)
-   dolphin.rotation.set(-.83*k,-1.96,.14,'YXZ')
+  const leap=travelling?(progress-.57)/.12:((time%18)-7)/1.21
+  dolphin.visible=Math.abs(leap)<1
+  if(dolphin.visible){
+   dolphin.position.copy(travelling?position:V(-4,0,1))
+   dolphin.position.addScaledVector(travelling?behind:V(1,0,0),-leap*1.2)
+   dolphin.position.addScaledVector(V(behind.z,0,-behind.x),1.04)
+   dolphin.position.y=.32-.65*leap*leap
+   dolphin.rotation.set(-leap*.87,yaw+PI,0,'YXZ');dolphin.scale.setScalar(.71)
   }
   renderer.render(scene,camera)
  }

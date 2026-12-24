@@ -1,8 +1,10 @@
-# Cent Saisons 2 · V4.10.0
+# Cent Saisons 2 · V4.11.0
 
-**L’atlas maritime** s’ouvre sur l’Archipel du Nord. Pince la mer à deux doigts ou touche la boussole **Monde** pour déplier la carte ancienne. Touche **Archipel du Nord** ou écarte les doigts pour revenir aux trois îles. Les autres régions dessinées sur le parchemin annoncent la suite de la campagne.
+**La carte retrouvée** se déplie en pinçant la mer de l’Archipel du Nord ou en touchant la boussole **Monde**. Le papier porte encore des sondages et des traits effacés. Une île accessible apparaît au crayon. Dès que tu la visites, son nom s’inscrit à l’encre. Les îles encore inconnues restent hors du relevé. Touche le dessin ou écarte les doigts pour revenir à la région.
 
-Touche une île et choisis **Lever l’ancre**. La caméra suit le voilier jusqu’à la côte. Tu peux toucher **Passer** à tout moment. La reprise et les souvenirs lancent directement le voyage. Si ton appareil réduit les animations, tu arrives immédiatement sur l’île. Le menu **☰** de l’atlas regroupe les sauvegardes, le son, le mode développeur et la mise à jour.
+Après la restauration, la plume dessine les contours de ton île, avec les criques, les maisons, les champs et les reliefs. Le dernier souvenir reste sur la carte si tu recommences une île. Touche **Feuillets** pour lire le journal du navigateur. Un feuillet est présent dès le départ et chaque île terminée en révèle un autre. **Revoir le tracé** rejoue le dessin de la dernière escale visitée si les animations sont activées.
+
+La vue régionale présente trois décors en relief. Touche une île, puis **Récit et objectifs** pour voir les seuils des étoiles ou **Lever l’ancre** pour partir. Le voilier rejoint le ponton depuis la dernière escale. **Passer** permet d’arriver directement. Avec les animations réduites, les traversées et les tracés sont instantanés. Les sauvegardes, le son, le mode développeur et la mise à jour restent dans **☰**.
 
 ## Restaurer une île
 

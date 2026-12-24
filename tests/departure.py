@@ -53,6 +53,8 @@ with sync_playwright() as pw:
  }""")
  p.goto(url)
  p.tap('[data-island="1"]')
+ p.tap('#skipPassage')
+ p.wait_for_selector('#seaMist',state='hidden')
  for t in ['preview','pose',.8,1.9,'before','flight',3.6,4.6,5.6]:
   state=p.evaluate('t=>stage(t)',t)
   print(t,state,flush=True)
