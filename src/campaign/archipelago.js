@@ -1,3 +1,4 @@
+import {isOpal} from './regions.js'
 import {coastline,wildCoast,shoreDistance} from './shoreline.js'
 import {shape} from './relic-view.js'
 import {survey} from './chapter.js'
@@ -98,7 +99,7 @@ export function archipelago(scene,kit){
  let seed
  const rng=()=>{seed=Math.imul(seed,1664525)+1013904223|0;return (seed>>>0)/4294967296}
  function island({x,z,r,angle},id,stage,run){
-  const opal=id===4
+  const opal=isOpal(id)
   const grass=opal?['#73885d','#798960','#8f9b71','#a3a87a','#797c53']:meadow
   const done=stage==='complete',built=done||stage==='partial'
   const wild=!built&&stage!=='title'&&stage!=='landfall'
@@ -185,7 +186,7 @@ export function archipelago(scene,kit){
     }
     map.fillStyle=contact?'#626262':'red';map.fill('evenodd');map.restore()
    }
-   const colors={water:'#509fac',field:'#c1a34f',sand:'#d5b378',marsh:'#7d9761',rock:'#8b925e',forest:'#698946',orchard:'#89a54c'}
+   const colors={water:'#509fac',field:'#c1a34f',sand:'#d5b378',marsh:'#7d9761',rock:opal?'#b98a79':'#8b925e',forest:opal?'#457457':'#698946',orchard:'#89a54c'}
    function vertex(u,v){
     const d=distance(u,v)
     return {u,v,d,p:[u,elevation(u,v,d,nearest(u,v)),v]}
@@ -204,7 +205,7 @@ export function archipelago(scene,kit){
     const u=(a.u+b.u+c.u)/3,v=(a.v+b.v+c.v)/3
     const type=nearest(u,v)?.family
     const shore=(a.d+b.d+c.d)/3<.116
-    const color=shore&&opal&&v<.5?['#86827d','#979892','#a4a39e'][floor(rng()*3)]:shore?['#cfb37f','#e3c991','#dcc08f'][floor(rng()*3)]:
+    const color=shore&&opal&&v<.5?['#95726a','#ba9482','#a1887a'][floor(rng()*3)]:shore?['#cfb37f','#e3c991','#dcc08f'][floor(rng()*3)]:
      colors[type]||grass[floor(rng()*3)]
     for(let i=2;i<pts.length;i++)face(pts[0],pts[i-1],pts[i],color)
    }
@@ -239,6 +240,8 @@ export function archipelago(scene,kit){
      else if(homes.length)model=homes.length%2?'Pecheur':'Chalet-01'
      homes.push([u,v])
     }
+    if(opal&&family==='forest')model='Bois35PinMaritimeOpale#far'
+    if(opal&&family==='rock')model='Bloc39Opale2'
     if(!model)continue
     const y=height(u,v)-.016
     if(opal&&family==='ruins')model='menhir'
@@ -283,11 +286,11 @@ export function archipelago(scene,kit){
     if(y<-.06||homes.some(([a,b])=>hypot(a-u,b-v)<.36)||pier&&hypot(u-pier[0],v-pier[1])<.49)continue
     const type=nearest(u,v)?.family
     if(y<.075){
-     if(type!=='water'&&rng()<.66)put('Bloc39'+i%4,u,v,.24+rng()*.69,i,y-.055)
+     if(type!=='water'&&rng()<.66)put(opal?'Bloc39Opale'+i%3:'Bloc39'+i%4,u,v,.24+rng()*(opal?.41:.69),i,y-.055)
     }else if(opal&&type!=='forest'&&type!=='field'){
      put(i%7===0?'Ajonc37':i%3?'BruyereViolette37':'BruyereRose37',u,v,.82+.45*rng(),i,y-.021)
     }else if(type!=='field'&&(type==='forest'||rng()<(wild?.64:.29))){
-     put(trees[i%trees.length],u,v,.66+rng()*.99,i,y-.034)
+     put(opal?'Bois35PinMaritimeOpale#far':trees[i%trees.length],u,v,.66+rng()*.99,opal?.31:i,y-.034)
     }else put(i%2?'Fleurs':'Ajonc37',u,v,.55+rng()*.55,i,y-.015)
    }
   }
@@ -323,7 +326,7 @@ export function archipelago(scene,kit){
     if(last)for(let i=0;i<n;i++){
      const a=last[i],b=ring[i],c=ring[(i+1)%n],d=last[(i+1)%n]
      const sand=(b[1]<.084&&b[2]>-.73||b[1]<.047)
-     const tint=opal&&b[2]<-.31&&b[1]<.29?'#888784':sand?['#dbc499','#d4b989','#decba1'][floor(rng()*3)]:
+     const tint=opal&&b[2]<-.31&&b[1]<.29?'#ac8a7a':sand?['#dbc499','#d4b989','#decba1'][floor(rng()*3)]:
       b[1]>.55?'#978c77':grass[1+Math.round(1.7*noise(a[0]*2,a[2]*2))+(done?0:1)]
      face(a,c,b,tint);if(j>1)face(a,d,c,tint)
     }
@@ -383,7 +386,7 @@ export function archipelago(scene,kit){
     const u=rng()*4.6-2.3,v=rng()*4.4-2.2,y=level(u,v)
     if(y<.091||reserved(u,v)||houses.some(([a,b])=>hypot(a-u,b-v)<.44))continue
     if((v<-.37||Math.abs(u)>1.21)&&rng()<(opal?.24:.83)){
-     put(trees[floor(rng()*trees.length)],u,v,(.75+.92*rng())*(v>0?.73:1),j)
+     put(opal?'Bois35PinMaritimeOpale#far':trees[floor(rng()*trees.length)],u,v,(.75+.92*rng())*(v>0?.73:1),opal?.31:j)
     }else put(['BruyereRose37','Ajonc37','Fleurs','Fougere','Boutons-or'][j%5],u,v,.54+rng(),j)
    }
    for(let i=0;i<200;i++){

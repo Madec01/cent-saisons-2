@@ -6,3 +6,4 @@ export const regions=[
 ]
 export const homeSea=id=>regions.find(r=>r.islands.includes(id))||regions[0]
 export const accessible=(sea,limit)=>sea.islands[0]<=limit
+export const isOpal=id=>homeSea(id).id==='opal'

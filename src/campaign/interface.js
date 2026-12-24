@@ -1,3 +1,4 @@
+import {isOpal} from './regions.js'
 import {nauticalAtlas} from './nautical-atlas.js'
 import {gardens} from './house.js'
 import {volumes} from './volumes.js'
@@ -17,9 +18,14 @@ const advice=[
  'En hiver, les hameaux au bord de la même eau gelée se retrouvent pour une veillée.'
 ]
 
+const opalIcons={
+ 0:'<path fill="#916456" d="M1 30 8 15 15 14 18 5 31 3 35 16 41 18 45 30Z"/><path fill="#cf937b" d="M18 5 31 3 27 15 14 17ZM4 24 8 15 15 14 20 21ZM22 30 25 21 41 18 37 29Z"/><path fill="#648443" d="M1 31 9 25 23 30 45 27 46 33H1"/><path stroke="#f8d3ad" stroke-width="2" d="M14 17 30 14"/>',
+ 1:'<path fill="none" stroke="#674333" stroke-width="4" d="M10 33 14 20 27 10M13 21 29 18"/><path fill="#225442" d="M3 14Q9 0 23 5Q37 0 45 11L24 15Q43 10 43 20L19 22 22 14Z"/><path fill="#50874e" d="M4 13Q7 1 19 5Q29-4 39 7L26 10Z"/>',
+ 2:'<path fill="#fff1d2" d="M6 17 17 5 40 14V31H6"/><path fill="#485669" d="M1 18 15 3H36L45 18H22L15 10 8 18Z"/><path fill="#387a89" d="M12 20h6v11h-6zM26 20h9v7h-9z"/>'
+}
 export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,index,names,seasons,visit,sound,collect,frame,viewSeason,visitHouse}){
  const wishes=wishPanel(c,visit),tales=storyBook(c,{sound,collect,icons,names})
- const art=(i)=>'<svg viewBox="0 0 46 34" aria-hidden="true">'+icons[i]+'</svg>'
+ const art=(i)=>'<svg viewBox="0 0 46 34" aria-hidden="true">'+((isOpal(c.id)&&opalIcons[i])||icons[i])+'</svg>'
  const atlas=nauticalAtlas(renderer,c,chapter,(...args)=>present(...args),open,onSail,atlasKit)
  const present=(id,restart=false)=>{
   if(id>c.limit)return

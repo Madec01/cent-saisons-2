@@ -1,3 +1,5 @@
+import {isOpal} from './campaign/regions.js'
+import {registerOpal,graniteRelief,headland,cliffProfile,cliffColors,opalGrass,opalSoils,opalSurface,bocage} from './campaign/opal-land.js'
 import {planHarbour,streamBed,slipway,harbourBed} from './campaign/waterfront.js'
 import {shallows,wakeUniforms,shelfShader,shelfNight,raiseCoast,emergence,rememberCoast,blendDepth} from './campaign/shallows.js'
 import {seasonWave} from './campaign/season-wave.js'
@@ -505,7 +507,7 @@ let front=null
 function smooth01(t){t=min(1,max(0,t));return t*t*(3-2*t)}
 function updateWeather(dt,dawn,instant=false){
  const choice=$('weather').value,auto=choice==='auto'
- const weather=campaign?.id===4&&!onMap?opalForecast:forecast
+ const weather=isOpal(campaign?.id)&&!onMap?opalForecast:forecast
  const next=auto?(abs(solar-dawn)<1?'fog':weather[season][floor(solar/6)]):choice
  if(instant||next!==weatherType){
   weatherType=next
@@ -844,7 +846,7 @@ function shoreLevel(t,x,z,h){
  // Les caps font partie du versant. Le pied des combes rejoint le niveau de la mer.
  if(coast.isCliff39){
   const u=smooth01(sqrt(d)/.8)
-  const foot=-.032+coast.bluff41*(.29+.52*min(h,.88)+.16*noise(x*3,z*3))
+  const foot=-.032+coast.bluff41*((coast.cap?.73:.29)+.52*min(h,.88)+.16*noise(x*3,z*3))
   return foot+(h-foot)*u
  }
  let c=max(0,min(1,(rock-.58)*3.3)),w=.44-.46*habitat(x,z)+.69*noise(x*.83,z*.83)+.115*noise(3*x,3*z)
@@ -863,14 +865,14 @@ function outline(map){
  for(let k=0;k<6;k++){
  let [u,v]=DIRS[(11-k)%6]
  if(map.has(key(t.q+u,t.r+v)))continue
- let a=node(t,k),b=node(t,k+1);a.next=b;b.prev=a;a.type=t.f;t.edges.push(a);t.border[k]=a
+ let a=node(t,k),b=node(t,k+1);a.next=b;b.prev=a;a.type=t.f;a.cap=t.opal?headland(t.f):0;t.edges.push(a);t.border[k]=a
  }}
  for(let a of points.values()){
  let b=a.next
  a.samples=[]
  for(let i=0;i<18;i++){
  let h=i/18,x=a.x+(b.x-a.x)*h,z=a.z+(b.z-a.z)*h
- a.samples.push({x,z,u:x,v:z,isCliff39:a.type===0,cliff:a.type===0?1:a.type===1?.36:0})}}
+ a.samples.push({x,z,u:x,v:z,cap:a.cap,isCliff39:a.type===0||!!a.cap,cliff:a.cap||(a.type===0?1:a.type===1?.36:0)})}}
  let all=[]
  for(let a of points.values())for(let [i,p] of a.samples.entries()){
  p.before=i?a.samples[i-1]:a.prev.samples[17];p.after=i<17?a.samples[i+1]:a.next.samples[0];all.push(p)}
@@ -888,7 +890,8 @@ function outline(map){
   for(let i=1,b=p.before,c=p.after;i<=6;i++,b=b.before,c=c.after){
    if(!b.isCliff39||!c.isCliff39){taper=smooth01((i-1)/6);break}
   }
-  p.bluff41=taper*smooth01((noise(p.u*.88+11,p.v*.88)+.25*noise(p.u*2,p.v*2)+.055)/.29)
+  const variation=smooth01((noise(p.u*.88+11,p.v*.88)+.25*noise(p.u*2,p.v*2)+.055)/.29)
+  p.bluff41=taper*(p.cap?(.6+.4*variation)*(.62*p.cap+.38*p.cliff):variation)
  }
  index.set(cid(p.x,p.z),p)
  }
@@ -915,6 +918,7 @@ function geology(t){
  const seed=(t.q+12)*251+t.r+10,rand=i=>rnd(i,seed)
  const angle=.31+rand(1)*2.65
  let peak=t.q===0&&t.r===0?2.84:1.88+rand(2)*.94
+ if(t.opal)peak=1.04+.39*rand(2)
  let root={x:t.x+(rand(3)-.5)*.51,z:t.z+(rand(4)-.5)*.49}
  let spurs=[]
  for(let i=0;i<5;i++){
@@ -2007,6 +2011,7 @@ function shape37(put,col,x,y,z,w,h,d,yaw=0,tilt=0,detail=false){
  const g=detail?new T.DodecahedronGeometry(1):new T.IcosahedronGeometry(1)
  g.scale(w,h,d);put(g,col,x,y,z,0,yaw,tilt)
 }
+registerOpal(model,shape37,timber35,T)
 model('BoisMort415',(b,c,r,put)=>{
  timber35(put,[-.29,.032,0],[.28,.071,.036],.055,.046,'715539',6)
  timber35(put,[.08,.05,.016],[.18,.154,-.027],.022,.013,'887254',5)
@@ -2139,15 +2144,28 @@ function wall39(a){
  }
  return [[x,h,z],bed(.24,.044),bed(.32,.083),bed(.61,.091),bed(.72,.15),bed(.82,.138),bed(1,.21)]
 }
-function cliff41(a,b,seed,hash){
- const u=wall39(a),v=wall39(b),[x,h,z]=u[0]
+function cliff41(a,b,seed,hash,opal){
+ const u=opal?cliffProfile(a,noise):wall39(a),v=opal?cliffProfile(b,noise):wall39(b),[x,h,z]=u[0]
  if(max(h,v[0][1])>-.032){
-  const palette=['8c8071','a3957e','827970','716a62','605b56','514e48']
+  const palette=opal?cliffColors(x,z,noise):['8c8071','a3957e','827970','716a62','605b56','514e48']
   for(let j=0;j<palette.length;j++){
    quad(u[j],v[j],v[j+1],u[j+1],palette[j])
    const k=.96+.22*noise(4*x,4*z)+.09*(hash(seed+j)-.5)
    for(let i=c.length-18;i<c.length;i++)c[i]*=k
   }
+ }
+ if(opal){
+  if(h>.11&&hash(seed+712)<.18+.16*a.bluff41){
+   const d=.12+.34*hash(seed+15),size=.28+hash(seed+21)*(.24+.54*h)
+   const x1=x+a.nx*d,z1=z+a.nz*d
+   obj('Bloc39Opale'+seed%3,x1,-.093*size,z1,size,seed*.67)
+   if(h>.39&&hash(712+seed)<.13){
+    const scale=.62+h*.69
+    obj('Bloc39Opale'+(seed+2)%3,x+a.nx*.083,-.065,z+a.nz*.083,scale,.17+seed*.39)
+   }
+   if(size>.52)reef37(x1,z1,.32*size)
+  }
+  return
  }
  const mass=(a.bluff41||0)*.42+noise(x*1.6,z*1.6)+.14
  if(hash(seed+712)>mass)return
@@ -2290,11 +2308,11 @@ function grade37(t,x,z,h){
   return h+w*(.101+.132*noise(x*1.18,z*1.18)+.039*sin(x*2+z*2.7))
  }
  if(t.f===9){
-  const sand=.072+.029*noise(x*2,z*2)+.133*smooth01(.46+.44*sin(3.42*x+1.94*z+1.49*noise(x,z))+.36*noise(x*2,z*2))
+  const sand=t.opal?.08+.27*smooth01(.37+.47*sin(4.63*x+1.85*z+2.35*noise(x,z))+.36*noise(x*2,z*2)):.072+.029*noise(x*2,z*2)+.133*smooth01(.46+.44*sin(3.42*x+1.94*z+1.49*noise(x,z))+.36*noise(x*2,z*2))
   h=h+(sand-h)*w
   if(t.lagoon37)h=min(h,-.141+.29*smooth01((bay37(t,x,z)+.146)/.4))
  }
- if(t.f===11)h+=.039*w*(1+sin(x*1.23+z*1.17))
+ if(t.f===11)h+=(t.opal?.082:.039)*w*(1+sin(x*1.23+z*1.17))
  return h
 }
 const soil37=[
@@ -2302,7 +2320,7 @@ const soil37=[
  ['e9c987','f5d399','e7bf81','deceac'],['93c850','8ba942','c29d4b','d6e5ec'],
  ['9ccc57','9bbc4b','bcab52','d6e3e3']]
 function shadeLand37(t,a,d,b,season){
- const color=rgb(soil37[t.f-7][season]),pale=rgb(season===3?'d8e6e5':'ffdfa3')
+ const color=rgb((t.opal?opalSoils:soil37)[t.f-7][season]),pale=rgb(season===3?'d8e6e5':t.opal?'fff0d2':'ffdfa3')
  const moss=rgb(season===3?'bed5d7':t.f===7?'637e45':t.f===9?'bd994d':'7b9239')
  for(let [i,v] of [a,d,b].entries()){
   const [x,y,z]=v
@@ -2337,7 +2355,7 @@ function rocks37(t,map,hash){
  let hasBeach=t.near37.some(v=>v.f===9),step=0
  let best=[...t.edges].sort((a,b)=>b.samples[9].nz-a.samples[9].nz)[0]
  const pt=best.samples[9],x=pt.x+pt.dx,z=pt.z+pt.dz,angle=Math.atan2(pt.nx,pt.nz)
- closeup35('Falaises calcaires',x,.33,z,5.25,angle+.51)
+ closeup35(t.opal?'Falaises de granit rose':'Falaises calcaires',x,t.opal?.58:.33,z,5.25,angle+.51)
  if(!hasBeach&&!t.near37.some(v=>v.f===8))return
  for(let i=0;i<13;i++){
   const d=.87+1.49*hash(540+i),side=(i-6)*.356+.32*hash(i+245)
@@ -2347,7 +2365,8 @@ function rocks37(t,map,hash){
   obj('Ecueil37'+(i%3),u,-.069,v,size,i*2.49)
   reef37(u,v,.24*size+.161)
   if(i===6||i===7){
-   obj('Aiguille39'+(i%3),u,-.062,v,i===6?1.13:.66,i)
+   if(t.opal)obj('Bloc39Opale'+i%3,u,-.065,v,i===6?1.68:.93,i)
+   else obj('Aiguille39'+(i%3),u,-.062,v,i===6?1.13:.66,i)
    for(let j=0;j<6;j++)obj('Bloc39'+j%4,u+.28*cos(j*2.4),-.099,v+.29*sin(j*2.4),.6+hash(i*11+j),j)
   }
   closeup35('Récifs',x+pt.nx*1.09,.088,z+pt.nz*1.09,5.12,angle-.44)
@@ -2469,15 +2488,27 @@ function habitat37(t,map,hash,onPath,trees,win){
  const place=(id,x,z,k,r=0,offset=-.01)=>obj(id,x,H(x,z)+offset,z,k,r)
  const sample=i=>[X+(hash(i*7+1057)-.5)*D,Z+(hash(i*7+3125)-.5)*4]
  if(f===0)rocks37(t,map,hash)
- if(campaign?.id===4&&[0,3,8,9,11,12].includes(f)){
+ if(t.opal&&[0,3,6,8,9].includes(f)&&!t.ruin){
+  if(f===0){
+   const {root,spurs}=t.geo
+   const dir=Math.atan2(spurs[0].dz,spurs[0].dx)
+   for(let i=-3;i<=3;i++){
+    const x=root.x+.32*i*cos(dir)+.26*(hash(620+i)-.5),z=root.z+.32*i*sin(dir)+.35*(hash(711+i)-.5)
+    const k=(1.01+.54*hash(i+377))*(1-.16*abs(i))
+    if(H(x,z)>.42&&!onPath(x,z))place('Bloc39Opale'+(i+3)%3,x,z,k,-dir+hash(59+i)*.44,-k*.199)
+   }
+  }
   let stones=0
-  for(let i=0;i<115;i++){
+  for(let i=0;i<(f===0?175:87);i++){
    const [x,z]=sample(i)
    const h=H(x,z)
-   if(h<.085||h>.56||margin(x-X,z-Z)<.19||onPath(x,z)||noise(x*.92,z*.92)<.02)continue
+   if(h<.085||h>(f===0?.97:.56)||margin(x-X,z-Z)<.19||onPath(x,z)||noise(x*.92,z*.92)<.02)continue
    if((f===3||f===8)&&stones===0&&hypot(x-X,z-Z)>1.02){
     place('MenhirOpale',x,z,.37+.12*hash(i+8),i,-.043);stones++
-   }else if(!win)place(i%6===0?'Ajonc37':i%3?'BruyereViolette37':'BruyereRose37',x,z,.86+.53*hash(i+4),i,-.024)
+   }else if(f===9){
+    if(i%5===0)place('Bloc39Opale'+i%3,x,z,.29+.36*hash(i+4),i,-.091)
+    else if(!win&&h>.19)place('ArmerieOpale',x,z,.78+.54*hash(i+4),i)
+   }else if(!win)place(i%5===0?'Ajonc37':i%3?'BruyereViolette37':'ArmerieOpale',x,z,.72+.52*hash(i+4),i,-.024)
   }
  }
  if(f<7)return
@@ -2495,7 +2526,8 @@ function habitat37(t,map,hash,onPath,trees,win){
    if(d<.005||d>.46||y<.004||y>.215)continue
    const patch=noise(2.14*x,2.14*z)+.27*noise(x*5,z*5)
    if(!win&&i<405&&d>.049&&patch>-.19){
-    place('Touffe39'+(season===2?2:patch<.08?0:1),x,z,.88+1.23*v,i,-.009)
+    if(t.opal&&d<.23&&patch>.015)place('SalicorneOpale',x,z,.54+.65*v,i)
+    else place('Touffe39'+(season===2?2:patch<.08?0:1),x,z,.88+1.23*v,i,-.009)
    }
    if(!logs&&i<185&&y<.059&&margin(x-X,z-Z)>.36&&v>.66){
     place('BoisMort415',x,z,.58+.35*v,5*v,-.014);logs++
@@ -2542,7 +2574,7 @@ function habitat37(t,map,hash,onPath,trees,win){
    else if(y<.103&&i<76)place(i%6?'Conque37':'Etoile37',x,z,.69+.42*hash(i+55),i,.002)
    if(y<.121&&i%57===0)place('BoisFlotte37',x,z,.73+.38*hash(i+12),i)
    if(y>.143&&t.near37.some(v=>v.f===1)&&i<21&&trees.every(([u,v])=>hypot(x-u,z-v)>.51)){
-    place('Bois35PinMaritime',x,z,.87+.51*hash(740+i),.34+.31*sin(i),-.029);trees.push([x,z])
+    place(t.opal?'Bois35PinMaritimeOpale':'Bois35PinMaritime',x,z,.87+.51*hash(740+i),.34+.31*sin(i),-.029);trees.push([x,z])
    }
   }
   if(t.lagoon37)closeup35('Lagon',X,.035,Z,5.08,.41)
@@ -2572,7 +2604,8 @@ function habitat37(t,map,hash,onPath,trees,win){
   closeup35('Verger',X,.297,Z,4.11,.61)
  }
  if(f===11){
-  fence37(t,map,hash)
+  if(t.opal)bocage(t,hash,onPath,place,win)
+  else fence37(t,map,hash)
   for(let i=0;i<89;i++){
    let [x,z]=sample(i)
    if(margin(x-X,z-Z)<.22||H(x,z)<.08||win)continue
@@ -2589,7 +2622,7 @@ function habitat37(t,map,hash,onPath,trees,win){
    const x=X+[-.78,-.32,.19,.63,.41][i],z=Z+[.09,.45,.06,.36,-.383][i]
    ;(t.animals??=[]).push({species:'sheep',index:i,x,z})
   }
-  closeup35('Pâturages',X,.253,Z,4.16,.33)
+  closeup35(t.opal?'Pâturages du bocage':'Pâturages',X,.253,Z,4.16,.33)
  }
 }
 
@@ -2712,7 +2745,8 @@ function terrain(t,map){
   }
   h+=min(.64,swell)*(f===2||f===5||f===4?smooth01(1-margin(x-X,z-Z)*1.24):1)
  }
- if(mount.length){
+ if(t.opal&&mount.length)h=graniteRelief(mount,links,x,z,h,noise)
+ else if(mount.length){
  let u=x+.27*noise(x*1.35,z*1.35),v=z+.29*noise(x+3,z)
  for(let a of mount){
  let {root,peak,spurs}=a.geo,dx=u-root.x,dz=v-root.z
@@ -2778,7 +2812,7 @@ function terrain(t,map){
  // Calculer les deux palettes sur les mêmes sommets, sans reconstruire le plateau.
  const affected=seasonSource?.placed
  const outgoing=seasonSource&&(t.rim||affected&&near.some(n=>n.q===affected.q&&n.r===affected.r))?[]:null
- const grassFor=s=>s===1&&board.get(q,r)?.dry?['c7aa66','ceb270','c5b362']:ground[s]
+ const grassFor=s=>s===1&&board.get(q,r)?.dry?['c7aa66','ceb270','c5b362']:(t.opal?opalGrass:ground)[s]
  const grassNow=grassFor(season),grassThen=outgoing&&grassFor(seasonSource.season)
  function paintFace(a,b,d,season,grass){
  const win=season===3
@@ -2808,6 +2842,7 @@ function terrain(t,map){
   if(max(grade(a,b),grade(b,d),grade(d,a))>.81+.27*noise(x,z))
    h=['807a71','968b7e','787574','8f8577'][floor(j*4)]
  }
+ if(t.opal)h=opalSurface(x,y,z,slope,j,season,h,noise)
  const col=rgb(h)
  for(let i=0;i<3;i++)c.push(col.r,col.g,col.b)
  if(f>=7&&y<.63)shadeLand37(t,a,d,b,season)
@@ -2881,9 +2916,9 @@ function terrain(t,map){
  let u=L[n-i][i],v=L[n-i-1][i+1],low=(a,h)=>[a[0],h,a[2]];
  
  let edge=t.border[k],left=edge.samples[i],right=left.after
- if(f===0){
+ if(left.isCliff39){
   left.land41=u;right.land41=v
-  cliff41(left,right,k*91+i,hash)
+  cliff41(left,right,k*91+i,hash,t.opal)
   continue
  }
  let cliff=(left.cliff+right.cliff)*.5
@@ -3102,7 +3137,7 @@ function terrain(t,map){
  if(track.some(b=>lots.some(a=>hypot(b.x-a.x,b.z-a.z)<a.rad+.028)))continue
  alleys310.push(...track);lots.push({x,z,rad});road(track,.031,win?'c8bdb0':'d7b87d',.01)
  let style=hash(i+2609),house=mount.length&&style<.66?'Alpage':t.port&&style<.49?'Pecheur':style<.24?'Longere':style<.46?'Colombages':style<.64?'Brique':'Chalet-0'+type
- if(campaign?.id===4&&style<.78)house='Bretonne'
+ if(t.opal&&style<.78)house='Bretonne'
  if(t.market&&!homes.some(v=>v.house==='Auberge')){house='Auberge';monuments.push({id:house,x,z})}
  stain310(x,z,.44*size,.385*size,angle)
  homes.push({x,z,angle,house,y:H(x,z)-.024,size:size*(house==='Longere'?.84:1)})
@@ -3205,13 +3240,14 @@ function terrain(t,map){
  if(edge<.32&&!adj.some(a=>a&&a.f===f&&margin(x-a.x,z-a.z)>-.33))continue;
  let y=H(x,z),v=hash(i*9+2),w=hash(i*9+3);
  if(y<.08){if(y>0&&!win&&i<120)obj('Roseaux',x,y-.025,z,1.25,w*6);continue}
- if(y>.33&&y<1.38&&i<184&&(f!==6||noise(x*1.9,z*1.9)>.19))obj('Roc-0'+(1+i%3),x,y-.048,z,.32+.44*v,w*6)
+ if(t.opal&&y>.31&&y<1.26&&i<64&&noise(x*2,z*2)>.067)obj('Bloc39Opale'+i%3,x,y-.131,z,.49+.67*v,w*6)
+ if(!t.opal&&y>.33&&y<1.38&&i<184&&(f!==6||noise(x*1.9,z*1.9)>.19))obj('Roc-0'+(1+i%3),x,y-.048,z,.32+.44*v,w*6)
  if(y>.68)continue;
  if(f===0&&hypot(H(x+.054,z)-H(x-.054,z),H(x,z+.054)-H(x,z-.054))>.084)continue
  let dense=f===1||forest.some(a=>hypot(x-a.x,z-a.z)<2.21+.4*noise(x,z));
  if(y<.3&&i<85&&f!==5&&!win&&f!==2)obj(i%2?'Fleurs':'Boutons-or',x,y-.016,z,.38+.39*v,w*6)
  if(f===6&&!dense&&i>33||f===5||f===4||f===2&&edge>.53||!dense&&f===3&&noise(x*.83,z*.83)<.29)continue;
- if(i>(dense?590:207)||noise(x*1.48,z*1.48)<(dense?-.25:.05)||trees.some(([u,b])=>hypot(u-x,b-z)<(dense?.2:.27)))continue;
+ if(i>(dense?590:207)||noise(x*1.48,z*1.48)<(dense?-.25:.05)||trees.some(([u,b])=>hypot(u-x,b-z)<(t.opal?.325:dense?.2:.27)))continue;
  trees.push([x,z]);let id='Sapin-0'+(1+i%3);
  let patch=noise(x*.81,z*.81)+.38*noise(x*2,z*2)
  let leaf=dense&&y<.49&&w+patch>.59
@@ -3219,10 +3255,12 @@ function terrain(t,map){
  if(f===1&&hash(i+2391)<.083)id='Peuplier'
  id=f===0&&y>.28?'Sapin-0'+(1+i%3):species35(t,x,z,id,hash(i+3266),w,near,edge)
  let scale=((dense?.65:.52)+v*.58+.16*patch)*(blossoms.includes(id)?.87:1)
- let rot35=id==='Bois35PinMaritime'?.27+.44*noise(x,z):w*6
+ if(t.opal&&(f===0||f===1&&v>.19||id==='Bois35PinMaritime'||id.startsWith('Sapin-')))id='Bois35PinMaritimeOpale'
+ if(id==='Bois35PinMaritimeOpale')scale*=.87+.22*w
+ let rot35=id==='Bois35PinMaritimeOpale'?.23+.64*noise(x,z)+.51*(v-.5):id.startsWith('Bois35PinMaritime')?.27+.44*noise(x,z):w*6
  obj(id,x,y-.032,z,scale,rot35)
  if(scale>.96&&id==='Bois35Meleze')closeup35('Mélèzes',x,y+.32,z,3.54,.48)
- if(scale>.85&&id==='Bois35PinMaritime')closeup35('Pins du rivage',x,y+.24,z,3.45,Math.atan2(x-X,z-Z)+.42)
+ if(scale>.85&&id.startsWith('Bois35PinMaritime'))closeup35(t.opal?'Pins du vent':'Pins du rivage',x,y+.24,z,3.45,Math.atan2(x-X,z-Z)+.42)
  if(scale>.86&&id==='Bois35Erable')closeup35('Érables',x,y+.29,z,3.45,.42)
  if(dense&&hash(i+739)<.22)obj('Oak',x+.08,y-.035,z-.063,.27+.13*v,w*4)
  }
@@ -4014,7 +4052,7 @@ function hasShoals(){
  return !!campaign&&!onMap&&(board?.free||!campaign.developer)
 }
 function preview42(t){
- const family=choice===11?'pasture':keys[choice]
+ const family=(isOpal(campaign.id)?'opal:':'')+(choice===11?'pasture':keys[choice])
  const edges=campaign.game.preview(t.q,t.r).edges
  if(hasShoals()){
   reflections.select(t,family,edges.map(edge=>{
@@ -4320,6 +4358,7 @@ function draw(arrival=false){
  const legend=!onMap&&campaign?.legend
  if(legend?.placed)tileList.push({...cell(legend.q,legend.r,3),legend:true})
  if(ghost&&!campaign)tileList.push(cell(ghost.q,ghost.r,choice));
+ if(isOpal(campaign?.id))for(const t of tileList)t.opal=true
  islandMaps();resetPlan310();atlasLayer(ink,1536,'#fff')
  indexTerrain()
  for(const [q,r,f,v] of presets[mode]||[])if(v&&f===5)tileList.find(t=>t.q===q&&t.r===r).variety36=v
@@ -4705,7 +4744,8 @@ for(const [id,g] of Object.entries(lib)){
    autumn=rgb(wood[6]).clone().multiplyScalar(l*(.60+.62*c.g))
 
   }
-  let winter=(pine?c.clone():rgb('607471').clone()).lerp(rgb('edf6ff'),.09+.87*smooth01((ny+.32)*.92))
+  const snow=species==='Bois35PinMaritimeOpale'?.04+.82*smooth01((ny-.36)*1.9):.09+.87*smooth01((ny+.32)*.92)
+  let winter=(pine?c.clone():rgb('607471').clone()).lerp(rgb('edf6ff'),snow)
   for(let j=i;j<i+3;j++){
    summer.toArray(tones[1],3*j);autumn.toArray(tones[2],3*j);winter.toArray(tones[3],3*j)
    delay[j]=.53-.31*ny+.19*rnd(i,62)

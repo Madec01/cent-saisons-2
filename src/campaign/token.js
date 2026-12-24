@@ -2,6 +2,8 @@
 import * as T from '../../vendor/three.module.min.js'
 
 function tokenGeometry(family,lib,water){
+ const opal=family.startsWith('opal:')
+ if(opal)family=family.slice(5)
  const pos=[],colors=[],fade=[]
  function add(geo,hex,x,y,z,rz=0){
   const c=new T.Color(hex)
@@ -79,7 +81,18 @@ function tokenGeometry(family,lib,water){
    point(i,1,rim,1);point(i+1,.72,shallows,0);point(i+1,1,rim,1)
   }
  }
- if(family==='rock'){
+ if(opal&&family==='rock'){
+  model('Bloc39Opale2',-.24,-.11,1.21,.12)
+  model('Bloc39Opale0',.41,.03,.87,-.37)
+  model('ArmerieOpale',-.25,.36,.46)
+ }else if(opal&&family==='forest'){
+  model('Bois35PinMaritimeOpale',-.23,-.17,1.22,.13)
+  model('Bois35PinMaritimeOpale',.35,.17,.92,.4)
+  model('Ajonc37',-.36,.23,.47)
+ }else if(opal&&family==='hamlet'){
+  model('Bretonne',-.13,0,1.24,-.31)
+  model('ArmerieOpale',.46,.24,.46)
+ }else if(family==='rock'){
   summit(-.26,-.1,.68,1.14);summit(.35,.07,.55,.83)
   model('Sapin-02',-.43,.32,.45)
  }else if(family==='forest'){
@@ -101,7 +114,7 @@ function tokenGeometry(family,lib,water){
   }
   if(water&&family==='marsh'){
    model('Massette37',-.19,-.22,.96)
-   model('Roseaux',.07,.23,.7,.5)
+   model(opal?'SalicorneOpale':'Roseaux',.07,.23,.7,.5)
   }
   model('Massette37',.36,-.16,.83,.3)
   model('Roc-01',.51,.14,.35)
@@ -116,6 +129,7 @@ function tokenGeometry(family,lib,water){
  }else if(family==='sand'){
   pebble(0xdac392,0,top,0,.86,.12,.58)
   model('Oyat37',-.19,-.12,.64)
+  if(opal)model('Bloc39Opale0',.33,.16,.46)
  }else if(family==='orchard'){
   model('Pommier',0,0,1.17)
  }else if(family==='meadow'||family==='heath'){
@@ -128,6 +142,7 @@ function tokenGeometry(family,lib,water){
   }
   model('Boutons-or',.36,.18,.57)
  }else{
+  if(opal)for(const x of [-.33,.33])model('Muret310Opale',x,-.4,.66)
   for(const x of [-.32,.2])for(const z of [-.13,.13])
    add(new T.CylinderGeometry(.05,.06,.3,5),0x6a4834,x,top+.15,z)
   pebble(0xece6d5,-.09,.716,0,.61,.39,.42)
