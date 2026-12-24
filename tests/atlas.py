@@ -42,6 +42,18 @@ with sync_playwright() as p:
  assert t.is_visible('#north path.gilding')
  assert '0/3 découvertes' in t.text_content('#regionCounts')
  assert 'Nouvelle escale' in t.get_attribute('#north','aria-label')
+ # L’endroit touché reste sous le doigt, y compris loin du centre.
+ def point():
+  return t.evaluate('''()=>{const r=document.getElementById("chartPaper").getBoundingClientRect()
+   return [(61-r.left)/r.width,(481-r.top)/r.height]}''')
+ scale='new DOMMatrix(getComputedStyle(document.getElementById("chartPaper")).transform).a'
+ t.wait_for_function("document.elementFromPoint(61,481)?.id==='survey'")
+ initial=point()
+ t.touchscreen.tap(61,481)
+ t.wait_for_function(scale+'>1.64')
+ assert max(abs(a-b) for a,b in zip(initial,point()))<.005
+ t.tap('#zoomOutMap')
+ t.wait_for_function(scale+'<1.002')
  cdp=t.context.new_cdp_session(t)
  def gesture(kind,xs):
   cdp.send('Input.dispatchTouchEvent',dict(type='touch'+kind,touchPoints=[{'x':x,'y':245,'id':i} for i,x in enumerate(xs)]))
@@ -49,11 +61,10 @@ with sync_playwright() as p:
  gesture('Move',[115,245])
  gesture('Move',[94,266])
  gesture('End',[])
- scale='new DOMMatrix(getComputedStyle(document.getElementById("chartPaper")).transform).a'
  t.wait_for_function(scale+'>2')
  assert t.is_visible('#chart')
  t.tap('#zoomOutMap')
- t.wait_for_timeout(570)
+ t.wait_for_function(scale+'<1.7')
  assert 1<t.evaluate(scale)<2
  t.tap('#north')
  t.wait_for_selector('#chart',state='hidden')
@@ -64,8 +75,16 @@ with sync_playwright() as p:
  assert 'Brindelune' not in t.inner_text('#voyage')
  t.tap('#mapScale')
  t.wait_for_selector('#north')
- t.tap('#north')
+ t.wait_for_timeout(1120)
+ t.evaluate('''()=>{
+ const el=document.getElementById('chart'),animate=el.animate.bind(el)
+ el.animate=(frames,opts)=>{window.zoomOrigin=frames[0].transformOrigin;return animate(frames,opts)}
+ }''')
+ t.touchscreen.tap(109,186)
+ t.wait_for_function('!!window.zoomOrigin')
+ assert all(abs(n-ref)<2 for n,ref in zip(map(float,t.evaluate('zoomOrigin').replace('px','').split()),[109,186]))
  t.wait_for_selector('#chart',state='hidden')
+ assert t.locator('.coastTransfer').count()==0
  print('Atlas hors connexion, monde, région et îles verrouillées OK')
  t.tap('[data-island="1"]')
  assert t.inner_text('#startName')=='Terres inconnues'

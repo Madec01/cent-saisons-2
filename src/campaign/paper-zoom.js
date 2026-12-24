@@ -51,7 +51,11 @@ export function paperZoom(view,paper){
  }
  for(const type of ['pointerup','pointercancel','lostpointercapture'])view.addEventListener(type,release)
  view.addEventListener('click',e=>{
-  if(moved&&e.detail&&!e.target.closest('#paperTools')){e.preventDefault();e.stopPropagation()}
+  if(e.target.closest('#paperTools'))return
+  if(moved&&e.detail){e.preventDefault();e.stopPropagation();return}
+  if(!e.detail||!paper.contains(e.target)||e.target.closest('#north'))return
+  const p=pos(e),scale=Math.min(4,k*1.65),ratio=scale/k
+  focus(scale,p.x+(x-p.x)*ratio,p.y+(y-p.y)*ratio,true)
  },true)
  view.addEventListener('wheel',e=>{
   e.preventDefault();zoom(k*Math.exp(-e.deltaY*.0025),pos(e))
