@@ -100,8 +100,19 @@ with sync_playwright() as pw:
  assert 'Printemps' in p.inner_text('#exploreSeason')
  tap('#place')
  assert p.evaluate('state49()')==saved
+ p.emulate_media(reduced_motion='no-preference')
  tap('#next')
- assert p.is_visible('#opening')
+ p.wait_for_selector('#chart')
+ assert 'Brindelune' in p.get_attribute('#survey','aria-label')
+ assert '2 / 4' in p.inner_text('#fragments')
+ p.wait_for_timeout(4130)
+ frame('carte411')
+ tap('#fragments')
+ assert p.locator('#leaves h3').count()==2
+ tap('#logbook form button:last-child')
+ tap('#north')
+ p.wait_for_selector('#opening')
+ assert 'Gué' in p.inner_text('#startName')
  assert not errors,errors
  print('Bilan et saisons OK')
  b.close()

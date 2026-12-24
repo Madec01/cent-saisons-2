@@ -182,7 +182,15 @@ function decode(raw){
   if((out.best[id]||out.stars[id])&&!out.plays[id])throw Error('Record isolé')
   if(out.memories[id]&&out.memories[id].score>(out.best[id]||0))throw Error('Record invalide')
  }
+ if(Number.isInteger(value.port)&&(out.runs[value.port]||out.memories[value.port]))out.port=value.port
  return out
+}
+// Rejouer uniquement le relevé demandé, sans toucher à la partie courante.
+export function survey(id,run){
+ const {game}=rebuild(id,run)
+ const tiles=[...game.board.tiles.values()].map(({q,r,family})=>({q,r,family}))
+ if(run.house)tiles.push({q:run.house.q,r:run.house.r,family:'house'})
+ return tiles
 }
 function canCompleteCollection(book,game){
  return new Set([...book.items,...tale(game,false).items.map(o=>o.id)]).size===objects.length

@@ -4,7 +4,13 @@ Le code reprend le laboratoire Cent Saisons et les modules du jeu [Madec01/claud
 
 Le dépôt contient [Three.js](https://threejs.org/) r170 sous [licence MIT](vendor/LICENSE-three.txt). Le kit Blender et les modèles GLB du labo sont dans le dossier `kit`. Le moteur combine les géométries exportées avec les modèles procéduraux de la scène.
 
+## Carte retrouvée
+
+Les noms emploient [Italianno](https://github.com/googlefonts/italianno) sous [SIL Open Font License 1.1](assets/atlas/OFL.txt). Le fond de papier et les anciens relevés de la carte fictive ont été générés avec OpenAI ImageGen. Les côtes et les signes de terrain sont tracés par le jeu selon les sauvegardes. La région et le voyage sont rendus avec Three.js et les modèles du jeu.
+
 ## Son
+
+Le frottement de plume (`plume.ogg`) est un bruitage généré avec OpenAI Sound, ajusté en volume et encodé en mono avec FFmpeg.
 
 Les sept effets de Brindelune (`brinde_*.mp3`) sont des créations originales synthétisées sans échantillons externes avec [tools/brindelune-sounds.py](tools/brindelune-sounds.py), sous la licence du dépôt. Le script utilise NumPy, SciPy et FFmpeg. Il recrée le bruit de page, les trois signatures des objets, la phrase musicale de collecte, le retour dans le Livre et les quatre pas de la maison suivis de la réponse des étoiles.
 

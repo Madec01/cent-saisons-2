@@ -17,10 +17,10 @@ const advice=[
  'En hiver, les hameaux au bord de la même eau gelée se retrouvent pour une veillée.'
 ]
 
-export function campaignUI(c,{renderer,onSail,open,home,skip,icons,index,names,seasons,visit,sound,collect,frame,viewSeason,visitHouse}){
+export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,index,names,seasons,visit,sound,collect,frame,viewSeason,visitHouse}){
  const wishes=wishPanel(c,visit),tales=storyBook(c,{sound,collect,icons,names})
  const art=(i)=>'<svg viewBox="0 0 46 34" aria-hidden="true">'+icons[i]+'</svg>'
- const atlas=nauticalAtlas(renderer,c,chapter,(...args)=>present(...args),open,onSail)
+ const atlas=nauticalAtlas(renderer,c,chapter,(...args)=>present(...args),open,onSail,atlasKit)
  const present=(id,restart=false)=>{
   if(id>c.limit)return
   const story=chapter[id-1],run=c.data.runs[id]
@@ -28,7 +28,9 @@ export function campaignUI(c,{renderer,onSail,open,home,skip,icons,index,names,s
   if((run?.moves.length||run?.house)&&!restart){atlas.sail(id);return}
   const {def,free,poses}=c.setup(id,restart)
   $('startTitle').textContent=label(id)+'  ·  '+poses+' tuiles à poser'
+  $('departureInfo').open=false
   $('startName').textContent=story.name
+  if(c.data.plays[id])$('startTitle').textContent+=' · Record '+c.data.best[id]+' pts'
   $('intro').textContent=story.intro.join(' ')
   $('mission').textContent=story.def.intention+(id===1?' Ouvre le Livre pour suivre Nila.':'')
   const goals=free?def.starFactors.map(x=>Math.round(x*def.cells)):islandThresholds(def)
@@ -164,7 +166,7 @@ export function campaignUI(c,{renderer,onSail,open,home,skip,icons,index,names,s
  })
  $('next').onclick=()=>{
   leave();home()
-  if(c.id<chapter.length)present(c.id+1)
+  if(c.id<chapter.length)atlas.onward(c.id+1)
  }
  function changeSeason(direction){
   if(!c.memory)return

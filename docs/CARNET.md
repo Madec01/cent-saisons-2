@@ -4,6 +4,14 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis prévenir Martin quand le jeu installé sur son téléphone peut être mis à jour. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## V4.11.0 · La carte retrouvée
+
+- Carte du monde sur papier usé, rose des vents, vestiges de côtes et sondages. Les destinations accessibles sont esquissées au crayon. La première visite ajoute le nom à l’encre. Au retour d’une restauration, la plume suit le littoral, ajoute les signes de terrain et écrit le nom. Le frottement discret de la plume suit le réglage des effets. Les animations réduites gardent le parcours direct.
+- Le relevé part des poses sauvegardées et du jardin éventuel de la Maison. Les côtés partagés disparaissent, les boucles de côte restent distinctes. Les anciens plateaux sont relus selon leurs propres règles. Le dernier souvenir achevé reste prioritaire pendant une nouvelle tentative. Les symboles sont des conventions de cartographie. Les décors 3D régionaux restent propres à chaque destination.
+- Un premier feuillet accompagne le papier. Chacune des trois restaurations ajoute une note du navigateur. Le Livre de Brindelune complété laisse un croquis de la Maison dans la marge. Lecture facultative et relecture du tracé depuis **Feuillets**. La piste des fragments à ramasser dans les futures régions reste ouverte.
+- La mer de la région reprend le rendu de la partie. Les décors utilisent les modèles du village. Le voilier navigue automatiquement entre les récifs depuis la dernière escale, enregistrée dans le champ facultatif `port`. La caméra descend auprès de la coque puis remonte avant un fondu vers la grille de jeu. **Passer** et **Revoir mon île** restent accessibles. *Le retour des hirondelles* accompagne toujours le survol final.
+- Vérifications de la campagne, des sauvegardes libres et classiques, des 96 trajets sur huit formats et des 21 suites Node. Essais Chromium en émulation tactile, en portrait et paysage. Cache hors connexion de 154 fichiers, version `487713a9e29bceb2`.
+
 ## V4.10.0 · L’atlas et la traversée
 
 - L’accueil ouvre l’Archipel du Nord. Au dézoom, une carte marine ancienne situe l’archipel parmi les futures régions. Seul le Nord est jouable. Le pincement, la boussole et la molette changent d’échelle.

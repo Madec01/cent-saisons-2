@@ -320,8 +320,8 @@ nav{padding:3px 4px;flex-wrap:nowrap}
 .recipe b{font-size:12px;color:#865407;white-space:nowrap}
 .recipe span{font-size:12px;color:#705236}
 .recipe button{margin-left:auto;min-width:60px}
-.ready span{color:#196553;font-weight:700}
-.ready button{background:var(--pine);color:white}
+.recipe.ready span{color:#196553;font-weight:700}
+.recipe.ready button{background:var(--pine);color:white}
 #notebook.visiting{margin:auto auto max(8px,env(safe-area-inset-bottom));padding:12px 16px}
 #notebook.visiting::backdrop{background:transparent}
 #bookSite .row{text-align:center;justify-content:center;font-size:13px}
@@ -712,7 +712,7 @@ body.trackingHouse #rover{top:9px}
 #voyage{position:fixed;inset:0;width:100%;height:100dvh;display:block;overflow:hidden;background:none;border:0;border-radius:0;box-shadow:none;isolation:isolate;color:#fff4d8;touch-action:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #mapHud,#chart,#archipelago,#sailing{position:absolute;inset:0}
 #mapHud{background:linear-gradient(#032339a6,transparent 21%,transparent 77%,#03283d99);transition:opacity .28s}
-#mapHud:before{content:"";position:absolute;inset:9px;border:1px solid #ffe4a940;border-radius:22px;pointer-events:none}
+
 #mapHud button,#chart button,#sailing button{transition:filter .2s,opacity .2s}
 #mapHud button:active,#chart button:active,#sailing button:active{filter:brightness(.91);transform:none}
 #archipelago{display:block;pointer-events:none}
@@ -723,20 +723,21 @@ body.trackingHouse #rover{top:9px}
 .atlasTitle,#sailing>div{position:absolute;top:max(22px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap;text-shadow:0 2px 6px #002d3a}
 #mapKicker,#sailing span{display:block;color:#ffdd97;letter-spacing:3.6px;text-transform:uppercase;font:650 10px system-ui}
 #mapHeading,#sailing strong{font:normal clamp(21px,6.1vw,38px)/1.2 Georgia,serif;letter-spacing:-.4px;margin:6px 0}
-.escale{position:absolute;width:0;height:0;display:grid;place-content:center;justify-items:center}
-#archipelago .island{position:absolute;left:calc(-.50 * var(--diameter));top:calc(-.53 * var(--diameter));width:var(--diameter);height:calc(var(--diameter) * .88 + 50px);display:flex;align-items:flex-end;justify-content:center;pointer-events:auto;background:none;border:0;box-shadow:none;color:#183d37;padding:0;opacity:1;min-height:0}
-.islandPlate{position:relative;display:grid;flex:none;width:max-content;gap:2px;white-space:nowrap;border:1px solid #fff3cc;outline:1px solid #8a6437a3;box-shadow:0 4px 12px #00212d70,inset 0 0 0 2px #bd914849;min-width:132px;background:linear-gradient(#fff9e5,#f7e5bf);border-radius:11px;padding:7px 38px 7px 13px;text-align:left;line-height:1.15}
-.islandPlate b{font:normal clamp(16px,4.6vw,22px)/1.1 Georgia,serif}
-.islandPlate span{font:600 10.5px system-ui;color:#5a644c}
-.islandPlate i{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:26px;height:28px;display:grid;place-content:center;background:#114a40;color:#fff2cc;border-radius:7px;font:26px/1 Georgia}
-.locked .islandPlate,.unknown .islandPlate{background:#123d4cda;color:#ffefd0;outline:none;border:1px solid #fff1c94d;box-shadow:0 3px 9px #00354450;min-width:0;padding:7px 29px 7px 10px}
-.locked .islandPlate b,.unknown .islandPlate b{font-size:clamp(14px,3.8vw,18px)}
-.locked .islandPlate span,.unknown .islandPlate span{color:#d4e4e0}
-.locked .islandPlate i,.unknown .islandPlate i{background:none;right:3px}
-.unknown .islandPlate{opacity:.94}
-.islandStars,.escale .memory{position:absolute;white-space:nowrap;background:#092f38e8;border:1px solid #f8d58f99;color:#fff3d3;text-decoration:none;padding:6px 12px;border-radius:20px;font-size:12px}
-.islandStars{top:0;color:#ffdc88;letter-spacing:2px}
-.escale .memory{top:calc(var(--diameter) * .35 + 55px);pointer-events:auto;min-height:34px}
+.escale{position:absolute;width:0;height:0}
+#archipelago .island{position:absolute;left:calc(-.5 * var(--diameter));top:calc(-.5 * var(--diameter));width:var(--diameter);height:var(--diameter);display:grid;place-items:end center;pointer-events:auto;background:none;border:0;box-shadow:none;padding:0;opacity:1}
+.islandPlate{position:absolute;translate:var(--shift) 0;top:100%;display:flex;justify-content:center;align-items:center;gap:6px;white-space:nowrap;color:#fff9e6;text-shadow:0 1px 3px #0f2f36,0 1px 7px #031823,0 0 16px #16394e}
+.islandPlate b{font:normal clamp(17px,4.7vw,23px) Georgia,serif}
+.islandPlate i{font:22px Georgia;color:#ffe4ae}
+.islandPlate span,.unknown .islandPlate b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.locked .islandPlate b{font-size:clamp(14px,3.8vw,18px)}
+.locked .islandPlate{opacity:.9}
+.locked .islandPlate i,.unknown .islandPlate i{display:flex;align-items:center;filter:drop-shadow(0 1px 3px #244)}
+.unknown .islandPlate{top:46%}
+.unknown .islandPlate i:before{content:'?';font:italic 30px Georgia;margin-right:5px}
+.unknown .islandPlate i svg{display:none}
+.islandStars,.escale .memory{position:absolute;white-space:nowrap;text-shadow:0 1px 5px #0a393e,0 1px 3px #0a393e;color:#ffe5a2;letter-spacing:1px}
+.islandStars{top:-1%;font-size:14px}
+.escale .memory{top:calc(var(--diameter) * .50 + 22px);left:0;translate:-50%;background:none;color:#fff8e6;font:600 12px system-ui;min-height:32px;text-decoration:underline;text-underline-offset:3px;letter-spacing:0;border:0;pointer-events:auto;padding:3px 6px}
 #mapFoot{position:absolute;bottom:max(19px,env(safe-area-inset-bottom));width:min(90%,420px);left:50%;transform:translateX(-50%)}
 #mapLegend{display:flex;align-items:center;justify-content:center;gap:16px;text-shadow:0 1px 4px #053347;font-size:13px;font-weight:600}
 #mapLegend #total{color:#ffe09f;border-left:1px solid #fbe0ad69;padding-left:16px}
@@ -744,14 +745,31 @@ body.trackingHouse #rover{top:9px}
 #mapProgress{font-size:10px}
 #mapBook span:first-child{font-size:15px}
 #welcome:not(:empty){position:absolute;bottom:15%;left:10%;width:80%;background:#fffaed;color:#173c36;padding:10px;border-radius:10px}
-#chart{background:#163b3b}
-#chartPaper{position:absolute;inset:0;margin:auto;width:min(100%,69dvh);height:min(100%,174vw);background:url('./assets/atlas/monde.webp') center/100% 100% no-repeat;box-shadow:0 0 35px #0f292b9e,0 0 0 1px #e6c982}
-#chartPaper i{position:absolute;transform:translateX(-50%) rotate(-7deg);color:#4b6252;text-shadow:0 1px 3px #fff3c9;font:italic clamp(11px,3vw,16px) Georgia;white-space:nowrap}
-.legendNorth{left:71%;top:23%}.legendWest{left:24%;top:89%}.legendEast{left:80%;top:76%}
-#north{position:absolute;left:22%;top:32%;width:56%;height:34%;display:flex;align-items:flex-end;justify-content:center;padding:0;border:none;background:none;white-space:nowrap}
-#north span{padding:10px 13px;background:#10473f;color:#fff3d6;border:1px solid #ffefbf;outline:1px solid #957349;box-shadow:0 5px 16px #2b3c3880;font:clamp(17px,4vw,25px) Georgia;border-radius:12px}
-#north b{margin-left:7px;color:#ffdc93}
-#voyage[data-view=world] #mapHud{pointer-events:none;background:linear-gradient(#183a4188,transparent 17%,transparent 80%,#183a4199)}
+@font-face{font-family:Italianno;src:url('./assets/atlas/Italianno.ttf') format('truetype');font-display:swap}
+#chart{background:repeating-linear-gradient(3deg,#3a302a33 0 1px,transparent 1px 5px),radial-gradient(ellipse,#614939,#291f18)}
+
+#chartPaper{position:absolute;inset:0;margin:auto;width:min(100%,66.667dvh);height:min(100%,184vw);background:url('./assets/atlas/registre.webp') center/100% 100%;box-shadow:0 0 38px #25140999}
+#survey{mix-blend-mode:multiply}
+#mapHint{pointer-events:none}
+#voyage[data-view=world] #mapHint{pointer-events:auto;cursor:pointer}
+@media(prefers-reduced-motion:no-preference){
+ #voyage[data-view=world] #chartPaper{animation:unfold .92s ease-out}
+ @keyframes unfold{from{clip-path:inset(0 0 90% 0);filter:brightness(.7)}to{clip-path:inset(0);filter:none}}
+}
+#north{position:absolute;inset:7% 7% 23%;width:86%;background:none;border:none}
+#fragments{position:absolute;bottom:5%;left:50%;translate:-50%;border:1px solid #6f553c66;box-shadow:0 2px 6px #58412733;border-radius:3px;background:#f1ddba99;color:#4f3525;font:italic 17px Georgia;white-space:nowrap;padding:11px 22px}
+#logbook{background:#f8ecd6;color:#4f3525;max-height:80dvh}
+#leaves p{font:17px/1.45 Georgia}
+#voyage[data-view=world] #mapHud{pointer-events:none;background:linear-gradient(#251b1266,transparent 11%,transparent 90%,#251b1288)}
+#voyage[data-view=world] .atlasTitle{display:none}
+#voyage[data-view=world] #mapScale,#voyage[data-view=world] #mapMenu{background:#463828b8}
+#voyage[data-view=world] #mapFoot{bottom:10px;width:100%;right:auto;left:50%;transform:translateX(-50%)}
+#voyage[data-view=world] #total{display:none}
+#opening{margin:auto auto max(16px,env(safe-area-inset-bottom));width:min(456px,94vw);padding:18px 22px;border-radius:19px;max-height:86dvh}
+#opening::backdrop{background:linear-gradient(transparent 46%,#0d2b3690)}
+#opening h2{margin-block:4px 8px}
+#departureInfo summary{cursor:pointer;font:italic 16px Georgia;padding:5px 0}
+#opening .actions{margin-top:12px}
 #voyage[data-view=world] #mapHud button{pointer-events:auto}
 #voyage[data-view=world] #archipelago{display:none}
 #chart:not([hidden]) ~ #mapHud #archipelago{visibility:hidden}
@@ -764,7 +782,7 @@ body.trackingHouse #rover{top:9px}
 #sailing>div{top:auto;bottom:max(35px,env(safe-area-inset-bottom))}
 #sailing strong{display:block}
 #skipPassage{border-radius:30px;width:auto;height:39px;padding:0 16px}
-#seaMist{position:fixed;inset:0;background:#fff8e6;z-index:110;pointer-events:all}
+#seaMist{position:fixed;inset:0;z-index:110;pointer-events:all}
 .mapOptions{display:grid;gap:8px;margin-block:16px}
 #atlasMenu .mapOptions button{font-size:14px;text-align:left;padding:13px}
 #atlasMenu form{justify-content:flex-end}
@@ -783,7 +801,6 @@ body:has(#updateStatus:not(:empty)) #mapMenu:after{content:"";position:absolute;
  #voyage #mapBook{margin-bottom:4px;padding:6px}
  #mapProgress{display:none}
  #mapHeading{margin-top:2px}
- .islandPlate{padding-block:5px}
  #sailing>div{bottom:15px}
 }
 @media(prefers-reduced-motion:reduce){#mapHud{transition:none}}
@@ -792,7 +809,6 @@ body:has(#updateStatus:not(:empty)) #mapMenu:after{content:"";position:absolute;
 #mapFoot{pointer-events:none}
 #mapFoot button{pointer-events:auto}
 #voyage[data-view=world] #mapBook{display:none}
-#chart:before{content:"";position:absolute;inset:-14px;background:url('./assets/atlas/monde.webp') center/cover;filter:blur(16px);opacity:.2}
 #mapHud{pointer-events:none}
 #mapHud button{pointer-events:auto}
 @media(max-height:540px) and (orientation:landscape){
@@ -800,5 +816,10 @@ body:has(#updateStatus:not(:empty)) #mapMenu:after{content:"";position:absolute;
  #mapLegend{margin-left:auto}
  #voyage #mapBook{margin:0;width:auto}
  .islandPlate b{font-size:15px}
- .escale .memory{top:calc(var(--diameter) * .35 + 51px)}
+}
+
+@media(max-height:540px){
+ #voyage[data-view=world] #mapFoot{width:29%;font-size:12px;right:4px;left:auto;transform:none;text-align:center}
+ #fragments{padding:7px 10px;font-size:14px;bottom:5%}
+ .escale .memory{top:calc(var(--diameter)*.50 + 18px);font-size:11px}
 }
