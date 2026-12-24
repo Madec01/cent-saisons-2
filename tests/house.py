@@ -125,13 +125,18 @@ with sync_playwright() as pw:
  assert '30 / 30' in p.inner_text('#label')
  p.reload()
  p.tap('#campaignStart');p.tap('#north')
+ # La première ouverture de la carte enregistre le tracé de l’île terminée.
+ # Relire ensuite son souvenir ne doit plus rien changer.
+ expected=json.loads(saved)
+ expected.setdefault('ink',{})['1']=expected['plays']['1']
+ assert json.loads(p.evaluate('state49()'))==expected
  tap('.memory')
  p.wait_for_selector('#voyage',state='hidden',timeout=20000)
  assert p.evaluate('houseState()')==[False,30,29,True,136]
  tap('#place')
  tap('#legend')
  assert p.is_hidden('#housePlace')
- assert json.loads(p.evaluate('state49()'))==json.loads(saved)
+ assert json.loads(p.evaluate('state49()'))==expected
  assert not errors,errors
  print('Maison, aperçu, pose, saisons et reprise OK')
  b.close()
