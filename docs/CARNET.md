@@ -12,6 +12,14 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.19.1 · Plages et dunes sans contour hexagonal
+
+- Martin a repéré à Portécume, en automne, des hexagones de sable dans les terres et des angles nets du côté des prés sur une longue plage.
+- Le sable et le relief des dunes suivent désormais une même forme irrégulière calculée à l’échelle de l’île. Les plages voisines se rejoignent et la lisière s’estompe dans les terrains alentour. Les coquillages, étoiles de mer et bois flottés restent sur le sable. Les passes et les lagons sont creusés après les dunes.
+- Les deux régions utilisent ce rendu, y compris à la réouverture d’une île. Aucun changement de sauvegarde, de grille de pose ni de score.
+- Contrôles de raccord dans `tests/beaches.mjs` aux bords, au point de rencontre de trois cases et avec un bruit défavorable. Comparaison WebGL à Portécume au 43ᵉ tour du scénario roche en automne et scènes de contrôle en hiver et au printemps.
+- Les 28 suites Node passent. Le test tactile `CAPTURES=0 python tests/emergence.py` vérifie la pose, le raccord du rivage, la relecture et le passage de saison. Le test réveille les commandes après les captures lentes et choisit une case à l’écart des boutons flottants.
+
 ## V4.19.0 · Du pont du voilier à la vue de jeu
 
 - L’atlas conserve ses miniatures régionales. Pendant le zoom derrière le bateau, le moteur prépare une seule fois le plateau de destination. C’est ce plateau qui apparaît dans la brume, avec les terrains initiaux pour une nouvelle partie, les constructions sauvegardées en reprise et le paysage restauré pour un souvenir.
