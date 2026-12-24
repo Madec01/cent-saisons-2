@@ -74,6 +74,7 @@ with sync_playwright() as pw:
  swipe(x+19,int(box['y']+20),x+90)
  assert state()[2]==3,state()
  tap('#reviewSky')
+ assert p.get_attribute('#skies [value=auto]','aria-pressed')=='true'
  frame('meteo')
  tap('#skies [value=snow]')
  assert state()[4]=='snow'
@@ -87,6 +88,9 @@ with sync_playwright() as pw:
  assert state()[2]==0 and view!=p.evaluate('cameraState()')
  tap('#playSky');frame('skyPlay');tap('#skies [value=clear]')
  assert state()[4]=='clear'
+ p.eval_on_selector('#natural','button=>button.click()')
+ assert p.input_value('#weather')=='auto'
+ assert p.get_attribute('#reviewSky','aria-label')=='Météo · Selon la saison'
  tap('#help');tap('#devMenu')
  tap('#devMark')
  p.select_option('#devScene','shutter')
