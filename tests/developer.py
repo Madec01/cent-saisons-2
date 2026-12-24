@@ -1,6 +1,6 @@
 """Gestes, météo et essais temporaires sur un écran tactile."""
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
-import os,threading
+import json,os,threading,time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -45,8 +45,11 @@ with sync_playwright() as pw:
   print(name,flush=True)
  def state():return p.evaluate('testState()')
  def swipe(x,y,end):
+  # Balayage de 225 ms, y compris si le rendu logiciel ralentit les appels CDP.
+  start=time.time()
   for kind,pos in [('touchStart',x),('touchMove',(x+end)//2),('touchMove',end),('touchEnd',None)]:
-   cdp.send('Input.dispatchTouchEvent',{'type':kind,'touchPoints':[] if pos is None else [{'x':pos,'y':y}]})
+   cdp.send('Input.dispatchTouchEvent',{'type':kind,'timestamp':start,'touchPoints':[] if pos is None else [{'x':pos,'y':y}]})
+   start+=.075
   p.wait_for_timeout(700)
  cdp=p.context.new_cdp_session(p)
  p.goto(url)
@@ -106,6 +109,10 @@ with sync_playwright() as pw:
  assert not p.is_enabled('[data-island="2"]')
  tap('[data-island="1"]')
  assert state()[1]==1 and not state()[-1]
+ # Le premier trajet réel enregistre le mouillage avant de cloner la partie.
+ previous=json.loads(saved)
+ saved=p.evaluate("localStorage.getItem('cent-saisons-2.campaign.v1')")
+ assert json.loads(saved)==dict(previous,port=1)
  tap('#help');tap('#devMenu');tap('#devClone')
  assert state()[1]==1 and state()[-1]
  check()
