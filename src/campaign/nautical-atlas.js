@@ -4,6 +4,14 @@ import {seaView,layout} from './atlas-sea.js'
 const $=id=>document.getElementById(id)
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
 const duration=12000
+const mix=(a,b,t)=>a+(b-a)*t
+// Accélération et vitesse nulles aux raccords. Le navigateur interpole
+// ces images clés sur sa propre horloge, même pendant le rendu WebGL.
+function ease(t,a,b){
+ const u=Math.min(1,Math.max(0,(t-a)/(b-a)))
+ return u*u*u*(10+u*(6*u-15))
+}
+const frames=sample=>Array.from({length:61},(_,i)=>sample(i/60))
 
 export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
  const root=$('voyage'),chart=$('chart'),hud=$('mapHud'),mist=$('seaMist'),menu=$('atlasMenu')
@@ -41,6 +49,7 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
  }
  function view(name){
   const world=name==='world',sailing=name==='sailing'
+  $('chartPaper').classList.toggle('unfold',world&&root.dataset.view!=='region')
   root.dataset.view=name
   const title=name==='title'
   $('titleScreen').hidden=!title
@@ -68,7 +77,8 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   view(world?'world':'region')
   chart.hidden=false
   chart.inert=!world
-  if(world)paper.reveal(false,reduce.matches?0:900)
+  const length=world?1200:1800
+  if(world)paper.reveal(false,reduce.matches?0:fromTitle?900:length)
   else{paper.close();resize()}
   const finish=()=>{chart.hidden=!world;zoom=null}
   if(reduce.matches){finish();return}
@@ -77,45 +87,47 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
    zoom.onfinish=finish
    return
   }
-  // Le premier mouvement part du doigt. Les relevés suivent d’abord le
-  // papier, puis chacun rejoint sa position dans la perspective marine.
-  const length=world?890:1280
-  const options={duration:length,direction:world?'reverse':'normal',easing:'cubic-bezier(.36,0,.28,1)',fill:'both'}
-  const drawings=paper.lift()
-  const animations=[]
-  const origin=world?'50% 30%':x+'px '+y+'px'
-  const layer=chart.animate([
-   {transform:'scale(1)',opacity:1,transformOrigin:origin},
-   {transform:'scale(1.21)',opacity:1,transformOrigin:origin,offset:.2},
-   {transform:'scale(1.58)',opacity:.99,transformOrigin:origin,offset:.5},
-   {transform:'scale(1.93)',opacity:0,transformOrigin:origin,offset:.9},
-   {transform:'scale(2)',opacity:0,transformOrigin:origin}
-  ],options)
-  animations.push(layer,hud.animate([{opacity:0},{opacity:0,offset:.86},{opacity:1}],options))
+  const options={duration:length,direction:world?'reverse':'normal',fill:'both'}
+  const px=world?root.clientWidth*.5:x,py=world?root.clientHeight*.3:y
+  const origin=px+'px '+py+'px'
+  const drawings=paper.lift(),overlays=[]
+  const magnify=t=>1+ease(t,0,.95)
+  // Les côtes se calent sur le relief avant que le papier devienne translucide.
+  const layer=chart.animate(frames(t=>({
+   transform:'scale('+magnify(t)+')',transformOrigin:origin,opacity:1-ease(t,.55,.95)
+  })),options)
+  const animations=[layer,hud.animate(frames(t=>({opacity:ease(t,.78,1)})),options)]
   for(const node of [$('north'),$('paperTools')]){
-   animations.push(node.animate([{opacity:1},{opacity:0,offset:.39},{opacity:0}],options))
+   animations.push(node.animate(frames(t=>({opacity:1-ease(t,0,.32)})),options))
   }
   for(const {sheet,id,x:a,y:b,diameter} of drawings){
-   const dest=region.points[id-1],px=world?root.clientWidth*.5:x,py=world?root.clientHeight*.3:y
-   const d=diameter*1.36
-   sheet.style.width=sheet.style.height=d+'px'
-   root.append(sheet)
-   const start='translate('+(a-d/2)+'px,'+(b-d/2)+'px) scale(1)'
-   const target='translate('+(dest.left-d/2)+'px,'+(dest.top-d/2)+'px) scale('+
-    dest.size/diameter+','+dest.size*dest.foreshortening/diameter+')'
-   animations.push(sheet.animate([
-    {transform:start,opacity:1},
-    {transform:'translate('+(a-d/2+(a-px)*.21)+'px,'+(b-d/2+(b-py)*.21)+'px) scale(1.21)',opacity:1,offset:.2},
-    {transform:target,opacity:1,offset:.56},
-    {transform:target,opacity:.83,offset:.67},
-    {transform:target,opacity:0,offset:.96},
-    {transform:target,opacity:0}
-   ],options))
+   const dest=region.points[id-1],d=diameter*1.36
+   const target=dest.size/diameter,ratio=dest.foreshortening
+   // Calque de la côte réelle, exprimé dans le repère du dessin détaché.
+   const coast=sheet.cloneNode(),g=coast.getContext('2d')
+   const scale=coast.width/(d*target)
+   g.translate(coast.width/2,coast.height/2)
+   g.scale(scale,scale/ratio);g.translate(-dest.left,-dest.top)
+   g.strokeStyle='#473529';g.lineCap='round';g.lineWidth=1.15
+   g.stroke(sea.waterline(id))
+   for(const node of [sheet,coast]){
+    node.style.width=node.style.height=d+'px'
+    overlays.push(node);root.append(node)
+    animations.push(node.animate(frames(t=>{
+     const z=magnify(t),move=ease(t,.04,.57)
+     const left=mix(px+(a-px)*z,dest.left,move)-d/2
+     const top=mix(py+(b-py)*z,dest.top,move)-d/2
+     const sx=mix(z,target,move),sy=mix(z,target*ratio,move)
+     const ink=ease(t,.36,.63)
+     return {transform:'translate('+left+'px,'+top+'px) scale('+sx+','+sy+')',
+      opacity:node===sheet?1-ink:ink*(1-ease(t,.68,.95))}
+    }),options))
+   }
   }
   function clean(){
    layer.onfinish=null
    for(const a of animations)a.cancel()
-   for(const {sheet} of drawings)sheet.remove()
+   for(const node of overlays)node.remove()
    if(world)paper.redraw()
   }
   zoom={cancel:clean}
@@ -165,18 +177,28 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   if(trip||id>c.limit||root.hidden)return
   if(reduce.matches||c.developer){enter(id,options);return}
   zoom?.cancel();zoom=null;chart.hidden=true
+  // Passer du mouillage à la pleine mer avec un fondu sur la région.
+  const source=renderer.domElement,departure=document.createElement('canvas')
+  departure.width=source.width;departure.height=source.height
+  departure.getContext('2d').drawImage(source,0,0)
+  departure.className='departureView';departure.setAttribute('aria-hidden','true')
+  root.prepend(departure)
   const first=!c.data.runs[id]&&!c.data.memories[id]
-  trip={id,options,elapsed:0,cue:{elapsed:0},first}
+  trip={id,options,elapsed:0,cue:{elapsed:0},first,departure}
   $('courseLabel').textContent=first?'Vers le large':'Cap sur'
   $('courseName').textContent=first?'':chapter[id-1].name
   view('sailing')
+  draw()
+  const fade=departure.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(1.1)'}],
+   {duration:890,easing:'ease-in-out',fill:'both'})
+  fade.onfinish=()=>departure.remove()
   $('skipPassage').focus({preventScroll:true})
   last=performance.now()
   sound()
  }
  function finish(){
   if(!trip||trip.arriving)return
-  trip.arriving=true
+  trip.arriving=true;trip.departure.remove()
   const {id,options}=trip
   // Fondu depuis la dernière image réelle de la traversée. Le moteur a
   // déjà peint la grille avant que le premier pixel de l’île apparaisse.
@@ -214,7 +236,7 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   draw()
  }
  function hide(){
-  paper.close();zoom?.cancel();zoom=null;chart.hidden=true;trip=null
+  trip?.departure.remove();paper.close();zoom?.cancel();zoom=null;chart.hidden=true;trip=null
   view('region')
  }
  function back(){
