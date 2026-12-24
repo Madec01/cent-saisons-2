@@ -5,6 +5,7 @@ const deep='2c3c45',bronze='b97942',wood='714a37',foam='f7efd3'
 const ocean='237986',red='a94330',green='508467'
 export const homesOpal={
  PecheurOpale:[.278,.206,lime,ocean],LongereOpale:[.324,.19,ash,green],
+ MaisonEncre:[.312,.228,'e5d6c3','535182'],
  MaisonSel:[.289,.233,'f6ecda',red],MaisonCap:[.277,.265,'c3b4a1',blue],
  AubergeOpale:[.332,.273,lime,red]
 }
@@ -12,7 +13,7 @@ export function localHome(id,v){
  if(v<.18)return 'Bretonne'
  if(v<.36)return 'LongereOpale'
  if(v<.53)return 'PecheurOpale'
- return id===5?'MaisonSel':id===6?'MaisonCap':'PecheurOpale'
+ return id===7?'MaisonEncre':id===5?'MaisonSel':id===6?'MaisonCap':'PecheurOpale'
 }
 const civic=['Port','Phare','Eglise','Ferme','Bergerie37','Moulin','Hydro','Tour','Chantier','Lavoir','Etal','Halle310','Puits','Fontaine','Cidrerie','Observatoire','Chateau','Ruines']
 export const opalBuilding=id=>civic.includes(id)?id+'Opale':id
@@ -68,6 +69,17 @@ export function buildOpal({model,shape,timber,T,lib,widths,shutters,flues}){
     if(h>.25)window(b,s*w*.29,h-.036,.117,trim)
     if(id==='LongereOpale'||id==='MaisonCap'){
      for(let j=0;j<3;j++)shape(put,j%2?'9297ce':'507955',s*(w*.32+.024*j),.054+.012*j,.147,.038,.03,.03,j)
+    }
+   }
+   if(id==='MaisonEncre'){
+    // Les imprimeurs font sécher les feuillets sous l’auvent.
+    b(slate,0,.209,.162,w+.022,.014,.101)
+    b(wood,0,.173,-.167,w+.033,.007,.007)
+    for(const s of [-1,1])b(wood,s*w*.46,.163,-.137,.01,.04,.08)
+    for(let i=0;i<4;i++){
+     const x=(i-1.5)*.064
+     b(foam,x,.136,-.17,.052,.072,.005)
+     for(let j=0;j<3;j++)b(blue,x,.143-j*.009,-.174,.032-j*.003,.003,.003)
     }
    }
    if(id==='AubergeOpale'||id==='MaisonSel'){

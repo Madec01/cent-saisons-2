@@ -11,18 +11,29 @@ const introductions=[
  'Les jeunes plants ont besoin d’ombre près de nos maisons.',
  'Les iris des marais me manquent. Il leur faudrait de l’eau juste à côté.',
  'Une grève de sable au bord du marais abriterait mes petits œillets de mer.',
- 'Je voudrais une prairie à la lisière des pins, à l’abri du vent.'
+ 'Je voudrais une prairie à la lisière des pins, à l’abri du vent.',
+ 'Il me faudrait de l’eau sous les pins pour faire tremper mes fleurs à encre.'
 ]
-const pairs=['Un champ contre un hameau','De l’eau contre une montagne','Une forêt contre un hameau','Un marais contre une tuile d’eau','Du sable contre un marais','Une prairie contre une forêt']
+const pairs=['Un champ contre un hameau','De l’eau contre une montagne','Une forêt contre un hameau','Un marais contre une tuile d’eau','Du sable contre un marais','Une prairie contre une forêt','De l’eau contre une forêt']
 const crops=[
  ['Un champ','Un verger contre un champ','Une prairie'],
  ['Une prairie','Un champ contre une prairie','Un verger'],
  ['Une forêt','Un verger contre une forêt','Un champ'],
  ['Du sable','Une tuile d’eau contre du sable','Un verger'],
  ['Un verger','Un champ contre un verger','Une tuile d’eau'],
- ['Une montagne','Une forêt contre une montagne','Un hameau']
+ ['Une montagne','Une forêt contre une montagne','Un hameau'],
+ ['Une tuile d’eau','Du sable contre l’eau','Un verger']
 ]
 function quote(w,i){
+ if(i===6&&w.id==='season')return [
+  'Pour faire du papier, il faut d’abord de l’eau claire.',
+  'La saison prochaine, étalons nos feuilles sur le sable au bord de l’eau.',
+  'Il nous reste à planter les pommiers. Leur bois fera de belles gravures.',
+  'Ta première carte sèche déjà sur le fil !'
+ ][w.progress]
+ if(i===6&&w.id==='story'&&!w.done)return w.progress?
+  'Des fleurs à presser ou des lampions pour imprimer toute la nuit ?':
+  'Les graveurs cherchent un toit. Construisons un deuxième hameau.'
  if(i>=4&&w.id==='season')return (i===4?[
   'Du cidre dans la soupe ? Il va falloir des pommes.',
   'La saison prochaine, je sèmerai les oignons au bord du verger.',

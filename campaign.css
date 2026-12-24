@@ -898,6 +898,7 @@ body:has(#updateStatus:not(:empty)) #mapMenu:after{content:"";position:absolute;
 #leaves h3{margin-top:24px;color:#684324;font:normal 30px/1 Italianno,cursive}
 #leaves p:last-child{padding-bottom:10px}
 #logbook{background:linear-gradient(#fff5dfbe,#f8ebd3d9),url('./assets/atlas/registre.webp') center/cover}
+#tale[data-island="7"] .taleCover{background:linear-gradient(145deg,#172e47,#56507a 68%,#9a6954)}
 #tale[data-island="4"] .taleCover{background:radial-gradient(ellipse at 87% 90%,#8ca5ab,transparent 58%),linear-gradient(145deg,#22293e,#375b68)}
 .shelf{flex-wrap:wrap}
 .shelf:has(button:nth-child(4)) button{flex:0 0 42%;min-height:32px;padding:3px}

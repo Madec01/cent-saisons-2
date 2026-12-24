@@ -72,12 +72,17 @@ for(const scene of ['takeoff','result']){
  c.data.port=9
  assert(!sandbox(c.export()).data.port)
 }
-for(const [w,h] of [[320,740],[393,852],[412,915],[768,1024],[740,740],[740,360],[1280,790],[1920,1080]]){
- const area=layout(w,h)
+import {chapterIslands} from '../src/data/campaign.js'
+assert.deepEqual(regionIslands(3),[8,9,10,11,12])
+assert.deepEqual(regionIslands(4),[13,14,15,16,17,18])
+assert.deepEqual(regions.flatMap(s=>s.islands),chapter.map(s=>s.def.id))
+regions.forEach((sea,i)=>assert.deepEqual(sea.islands,chapterIslands(i+1)))
+for(const sea of regions)for(const [w,h] of [[320,740],[393,852],[412,915],[768,1024],[740,740],[740,360],[1280,790],[1920,1080]]){
+ const area=layout(w,h,sea)
  assert(area.points.every(p=>p.size<Math.min(w,h)*.26))
  assert(anchor(area,0).equals(area.launch))
- for(const [index,p] of area.points.entries()){
-  const start=approach(p,0),end=anchor(area,index+1)
+ for(const p of area.points){
+  const start=approach(p,0),end=anchor(area,p.id)
   let distance=start.position.distanceTo(end)
   assert(distance>25*p.r)
   for(let i=0;i<=120;i++){
@@ -90,8 +95,8 @@ for(const [w,h] of [[320,740],[393,852],[412,915],[768,1024],[740,740],[740,360]
    distance=position.distanceTo(end)
   }
   assert.equal(distance,0)
-  for(const port of [0,1,2,3]){
-   const id=index+1,camera=new PerspectiveCamera(360/13,area.aspect,.04,190)
+  for(const port of [0,...sea.islands]){
+   const id=p.id,camera=new PerspectiveCamera(360/13,area.aspect,.04,190)
    const frame=t=>passage(area,port,id,t,12*t)
    const start=frame(0),origin=anchor(area,port)
    assert(start.position.distanceTo(origin)<1e-10)
@@ -122,14 +127,14 @@ for(const [w,h] of [[320,740],[393,852],[412,915],[768,1024],[740,740],[740,360]
   }
  }
 }
-console.log('Relevés, anses, sauvegardes, 24 approches rectilignes et 96 descentes de caméra vérifiés')
+console.log('Relevés, anses, sauvegardes, 56 approches rectilignes et 256 descentes de caméra vérifiés')
 
-import {regions,homeSea,accessible} from '../src/campaign/regions.js'
+import {regions,homeSea,accessible,regionIslands} from '../src/campaign/regions.js'
 const opal=regions[1]
 assert.equal(homeSea(4),opal)
 assert(!accessible(opal,3)&&accessible(opal,4))
 const restored=prepare({id:4,scene:'built'})
-assert.deepEqual(regionProgress(restored.data,chapter,4,opal),{found:1,restored:1,total:3,newRoute:false})
+assert.deepEqual(regionProgress(restored.data,chapter,4,opal),{found:1,restored:1,total:4,newRoute:false})
 for(const [w,h] of [[320,740],[393,852],[740,360],[1920,1080]]){
  const area=layout(w,h,opal)
  assert.deepEqual(finishedCharts(restored.data,chapter,area).map(record=>record.id),[4])

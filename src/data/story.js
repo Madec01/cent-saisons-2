@@ -21,6 +21,11 @@ export const STORY = {
   },
 
   islands: {
+    encremer: {
+      name:'Encremer',
+      intro:['À chaque marée, une imprimerie dépose sur la grève un plan de l’île du lendemain.', 'Ce matin, le plan est signé de ta sœur. Il manque toutes les maisons.'],
+      memory:['Sur le quai d’Encremer, on laisse une page blanche pour celui qui arrive.'],tutorial:[]
+    },
     selbrune: {
       name:'Selbrune',
       intro:['À la veille du concours de soupe, tout le sel de Selbrune a disparu.', 'Le seul témoin est un crabe. Il exige un avocat.'],

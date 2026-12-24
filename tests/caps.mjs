@@ -12,14 +12,24 @@ import {preview} from '../src/game/rules.js'
 
 const previous=prepare({id:4,scene:'result'})
 const old=JSON.parse(previous.export())
-delete old.books[5];delete old.books[6]
+delete old.books[5];delete old.books[6];delete old.books[7]
 const migrated=sandbox(JSON.stringify(old),true)
 assert.equal(migrated.limit,5)
 assert.equal(migrated.open(6),false)
 assert.deepEqual(migrated.data.memories[4],old.memories[4])
-for(const id of [5,6]){
+// Une sauvegarde de la V4.16.2 s’ouvre sur le septième départ, même sans étoile.
+const six=JSON.parse(prepare({id:6,scene:'result'}).export())
+delete six.books[7]
+six.stars={}
+const resume=sandbox(JSON.stringify(six),true)
+assert.equal(resume.limit,7)
+assert.deepEqual(resume.data.memories,six.memories)
+assert(resume.open(7))
+assert.equal(resume.game.queue.remaining,50)
+assert.equal(resume.game.preview(-1,-1).base.filter(b=>b.label==='encre').length,1)
+for(const id of [5,6,7]){
  const v=volumes[id]
- assert.deepEqual(v.pages.map(p=>p.at),[0,11,22,33,44])
+ assert.deepEqual(v.pages.map(p=>p.at),id===7?[0,12,24,36,48]:[0,11,22,33,44])
  assert(v.pages.slice(0,3).every(p=>p.text.at(-1).split('**').length===3))
  const b=new FreeBoard(51)
  const first=prepare({id,scene:'play'})
@@ -48,7 +58,7 @@ for(const id of [5,6]){
   assert(copy.open(id,{memory:true}))
   assert.equal(copy.tale.ending.id,e.id)
   assert(copy.legend.placed)
-  assert.equal(copy.limit,6)
+  assert.equal(copy.limit,Math.min(7,id+1))
  }
  const anim=monument({kind:v.cover,tile:{x:0,z:0,H:()=>.1},night:{value:1},lamps:{value:1},rain:()=>1})
  for(const time of [0,.5,4,125]){
@@ -58,11 +68,11 @@ for(const id of [5,6]){
  anim.dispose()
  console.log(chapter[id-1].name,'· trois fins, trois vœux, trois objets et monument OK')
 }
-const region=homeSea(6),full=prepare({id:6,scene:'ports'})
-assert.deepEqual(regionProgress(full.data,chapter,6,region),{found:3,restored:3,total:3,newRoute:false})
+const region=homeSea(7),full=prepare({id:7,scene:'ports'})
+assert.deepEqual(regionProgress(full.data,chapter,7,region),{found:4,restored:4,total:4,newRoute:false})
 for(const [w,h] of [[360,740],[800,390]]){
  const area=layout(w,h,region)
- assert.deepEqual(finishedCharts(full.data,chapter,area).map(r=>r.id),[4,5,6])
+ assert.deepEqual(finishedCharts(full.data,chapter,area).map(r=>r.id),[4,5,6,7])
  for(const p of area.points)for(const q of area.points)if(q!==p)
   assert(Math.hypot(q.x-p.x,q.z-p.z)>q.r+p.r)
 }

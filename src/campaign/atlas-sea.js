@@ -107,8 +107,8 @@ export function layout(w,h,sea=regions[0]){
  const aspect=w/h,wide=aspect>1.06,height=wide?max(25,41/aspect):min(56,max(39,23.8/aspect))
  const distance=height/(2*Math.tan(PI/13))
  const spots=sea.id==='opal'?(wide?
-  [[.47,.53,2.38,-.46],[.78,.31,2.15,.28],[.19,.28,2.02,-.64]]:
-  [[.62,.572,2.72,.23],[.25,.354,2.33,-.28],[.71,.205,2.1,-.28]]):wide?[[.55,.50,2.38,-.94],[.195,.35,2.08,.22],[.805,.29,1.96,-.3]]:
+  [[.39,.51,2.16,-.46],[.84,.438,2.12,.28],[.166,.29,1.98,-.64],[.614,.281,1.94,1.07]]:
+  [[.69,.526,2.34,.23],[.235,.393,2.18,-.28],[.683,.186,2.03,-.28],[.255,.632,2.04,1.04]]):wide?[[.55,.50,2.38,-.94],[.195,.35,2.08,.22],[.805,.29,1.96,-.3]]:
   [[.67,.571,2.78,-.54],[.252,.364,2.54,.28],[.71,.207,2.11,-.19]]
  function location(u,v){
   const z=(v-.5)*height/(sin(pitch)+(v-.5)*height*cos(pitch)/distance)
@@ -223,7 +223,7 @@ export function seaView(renderer,kit,c){
  scene.add(plane,ship,sun,air)
  const life=harbourLife(scene,kit)
  // Un voile local cache les détails de chaque terre encore inconnue.
- const veils=[0,1,2].map(i=>[mist(scene,kit.detail39,4+i),mist(scene,kit.detail39,9+i)])
+ const veils=Array.from({length:max(...regions.map(r=>r.islands.length))},(_,i)=>[mist(scene,kit.detail39,4+i),mist(scene,kit.detail39,9+i)])
  const fog=[0,1,2].map(i=>mist(scene,kit.detail39,i))
  const birds=[gull(),gull(),gull()],dolphin=hull('Dauphin')
  scene.add(...birds,dolphin)

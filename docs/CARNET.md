@@ -4,6 +4,18 @@
 
 À partir de la V4.5, publier chaque nouvelle version du jeu sur [GitHub Pages](https://madec01.github.io/cent-saisons-2/) après les contrôles, puis prévenir Martin quand le jeu installé sur son téléphone peut être mis à jour. Vérifier la version affichée et le cache hors connexion sur le site public. Conserver cette procédure sauf consigne contraire de Martin.
 
+## Taille des régions
+
+Chaque région comporte une île de plus que la précédente. Le Nord compte trois îles et les Brumes d’Opale quatre. La troisième région en aura cinq (îles 8 à 12), la quatrième six (13 à 18), puis sept et ainsi de suite. Seules les deux premières régions sont jouables. La numérotation de l’atlas est calculée dans `src/campaign/regions.js` et vérifiée contre les livres publiés.
+
+## V4.17.0 · Encremer, quatrième île des Brumes d’Opale
+
+- Encremer s’ouvre après Hautvent, même sur une sauvegarde antérieure sans étoile. Elle compte 50 poses, trois vœux et des ateliers d’imprimeurs aux toits bleus. Poser de l’eau contre une forêt et une plage rapporte trois points d’encre.
+- Dans *La carte de demain*, Iris reçoit un plan sur lequel les maisons ont disparu. Cinq chapitres, trois objets, trois fins et un épilogue. La presse des marées se pose pendant la partie. Les quatre nouveaux modèles figurent dans `kit/Opale.blend`.
+- Quatrième escale sur la mer et le papier, navigation des bateaux entre les îles restaurées, nouveau feuillet de Jeanne, livre et scénarios développeur. La reprise utilise le nombre de poses de chaque île au lieu d’un plafond de 48.
+- À Portécume, l’écho ajoute trois points au score quand on pose de l’eau contre un hameau et une montagne déjà présents. Le bonus compte une seule fois par pose.
+- Vérification des sept îles sur 288 poses avec reprise, transfert, relecture et sauvegarde de la V4.16.2. Contrôle de 56 approches et 256 trajets de caméra sur huit formats. Essais tactiles simulés de l’atlas, du livre, des découvertes et du bilan. Cache `4f1effb6efc28c2d`.
+
 ## V4.16.2 · Les passes du marais et la carte marine
 
 - À Selbrune, la couleur de la mer s’arrêtait à l’entrée du marais. Les reflets et les petits fonds suivent maintenant chaque passe entre les roseaux. Le mélange s’atténue vers les mares et les sorties directes sur le large sont adoucies. Les lacs fermés gardent leur eau douce.

@@ -14,7 +14,8 @@ const pages=[
  ['Les pattes de Berthe','À Plumepré, une oie a marché sur ma carte. En séchant, les empreintes ont révélé un troisième fragment collé sous une reprise de la toile.','Fragment III   ·   « …du papier. »','J’ai retourné la carte contre la vitre. Une route traversait le papier par transparence, jusqu’aux Brumes d’Opale. Au départ du trait, un minuscule bateau. Le mien. Jeanne était donc là quand j’ai mis à la voile.'],
  ['La voix de l’autre rive','À Portécume, Maëlle m’a laissé le clocher pour la nuit. J’avais préparé cent questions. Quand j’ai entendu ma sœur, je lui ai simplement demandé si elle allait bien.','« Tu écris trop fort, m’a-t-elle répondu. Ça traverse. »','Ce matin, deux tasses dessinées au dos de la carte. Sous la mienne, un cercle encore humide. J’ai posé le doigt dessus. De l’autre côté, quelqu’un a tapé deux fois.'],
  ['Le buvard','À Selbrune, Roz a frotté le papier de sel fin pour le sécher. Sous les grains, des creux de plume. J’ai ombré la feuille au crayon comme on faisait, petits, avec les pièces de monnaie.','Un mot de Jeanne. « Retourne-toi. » Derrière moi, par la fenêtre de la cuisine, un bateau filait au-dessus des pins.'],
- ['La couture','Du sémaphore de Hautvent, on voit la couture de la mer et du ciel. J’ai glissé mon couteau sous le premier point. Une main m’a pris la lame, l’a tournée du bon côté et me l’a rendue.','Jeanne a toujours eu peur que je me coupe. Nous avons défait trois points ensemble avant la nuit. Par la fente, je vois ses étoiles.']
+ ['La couture','Du sémaphore de Hautvent, on voit la couture de la mer et du ciel. J’ai glissé mon couteau sous le premier point. Une main m’a pris la lame, l’a tournée du bon côté et me l’a rendue.','Jeanne a toujours eu peur que je me coupe. Nous avons défait trois points ensemble avant la nuit. Par la fente, je vois ses étoiles.'],
+ ['Le bon côté du papier','À Encremer, Iris m’a appris à écrire à l’envers. J’ai couvert une page de questions pour Jeanne. En la retournant, j’ai trouvé sa réponse sur chaque ligne.','« Suis les baleines. »','La dernière avait traversé la marge. Sur le bois de la table, un petit jet d’encre est retombé en pluie.']
 ]
 function frameFor(sea,w,h,aspect){
  const frame=northFrame(w,h,aspect)
@@ -38,7 +39,11 @@ function stroke(g,points,width=2,color=ink){
 function vignette(g,x,y,f,k){
  g.save();g.translate(x,y);g.scale(k,k)
  const line=p=>stroke(g,p,1.9)
- if(f==='signal'||f==='crabTower'){
+ if(f==='orrery'){
+  line([[-10,9],[-10,-4],[10,-4],[10,9],[-10,9]])
+  line([[-5,-4],[0,-14],[5,-4]])
+  line([[-6,2],[6,2]])
+ }else if(f==='signal'||f==='crabTower'){
   line([[-7,10],[-5,-4],[5,-4],[7,10],[-7,10]])
   line([[0,-4],[0,-17]])
   if(f==='signal')line([[-12,-5],[0,-13],[11,-19]])
@@ -180,7 +185,7 @@ export function cartographer(c,chapter,inkSound){
   }
   const label=regions[0].name+(open()?' · Brumes d’Opale':'')
   canvas.setAttribute('aria-label',count?label+' · '+count+(count>1?' îles restaurées':' île restaurée'):label)
-  bottle.querySelector('span').textContent=['Une lettre de Jeanne','Premier fragment','Deuxième fragment','Une route retrouvée','Une réponse','Le buvard','La couture'][count]
+  bottle.querySelector('span').textContent=['Une lettre de Jeanne','Premier fragment','Deuxième fragment','Une route retrouvée','Une réponse','Le buvard','La couture','Un nouveau cap'][count]
   bottle.hidden=false
  }
  function read(latest){
