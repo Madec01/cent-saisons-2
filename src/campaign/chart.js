@@ -1,3 +1,4 @@
+import {layout} from './atlas-sea.js'
 import {paperZoom} from './paper-zoom.js'
 import {survey} from './chapter.js'
 import {complete} from './brindelune.js'
@@ -7,11 +8,15 @@ import {coastline} from './shoreline.js'
 const pages=[
  ['Sur la garde','Carte repêchée dans les filets, pliée en huit. Le sel a mangé la date et presque toute la signature. Au dos, cette phrase d’une autre main…','« Si la côte te donne tort, corrige la carte. »'],
  ['Un coin de toile','Brindelune. La petite du quai m’a prêté son dé pour tracer le rond du puits. Le temps de le lui rendre, une des maisons avait changé de place. Je lui ai fait une croix au crayon.','Au matin la croix avait bougé.'],
- ['Le relevé des fonds','Au gué, j’ai laissé filer trente brasses de ligne. Quand je l’ai remontée, le plomb avait disparu. À sa place, une clef en cuivre et une étiquette à mon nom.','Je n’avais encore dit mon nom à personne.'],
- ['Le troisième feuillet','J’ai reconnu dans les prés les trois plis du papier. Jusque dans la manière dont le sentier se casse au bord de la déchirure.','J’ai refermé ma carte. Au loin, toutes les fenêtres se sont éteintes.']
+ ['Le relevé des fonds','À Rocambre, le long du quai, j’ai compté sept bateaux amarrés bord à bord. Sur le dernier, un petit garçon en ciré jaune m’a tendu un fil rouge.','« Attache-le bien, cette fois. »'],
+ ['Le troisième feuillet','À Plumepré, j’ai dû laisser ma carte à sécher près du moulin. Une oie a marché dessus. On retrouve ses pas jusque dans le grand large.','Lison m’a défendu d’y toucher. C’est le sceau de la présidente.']
 ]
-const inset={x:266,y:227,scale:.43}
-const spots=[[610,881,268],[297,644,242],[702,393,202]]
+// Une seule fenêtre du papier pour toutes les îles. Le relief et la
+// plume utilisent les mêmes positions dans cette fenêtre, même en paysage.
+export function northFrame(w,h,aspect){
+ const width=Math.min(.57*w,.34*h*aspect),height=width/aspect
+ return {x:w*.51-width*.5,y:h*.29-height*.39,width,height}
+}
 const ink='#473529'
 const clamp=x=>Math.max(0,Math.min(x,1))
 function stroke(g,points,width=2,color=ink){
@@ -22,7 +27,12 @@ function stroke(g,points,width=2,color=ink){
 function vignette(g,x,y,f,k){
  g.save();g.translate(x,y);g.scale(k,k)
  const line=p=>stroke(g,p,1.9)
- if(f==='hamlet'||f==='house'||f==='ruins'){
+ if(f==='mill'||f==='beacon'){
+  line([[-9,9],[-6,-7],[6,-7],[9,9],[-9,9]])
+  line([[-8,-7],[0,-14],[8,-7]])
+  if(f==='mill'){line([[-12,-14],[12,8]]);line([[-12,8],[12,-14]])}
+  else{line([[-14,-3],[-24,-8]]);line([[14,-3],[24,-8]])}
+ }else if(f==='hamlet'||f==='house'||f==='ruins'){
   line([[-10,7],[-10,-4],[-3,-11],[7,-10],[12,-3],[12,7],[-10,7]])
   line([[-3,-11],[2,-3],[2,7]]);line([[-6,6],[-6,1],[-3,1],[-3,6]])
   for(let i=0;i<5;i++)line([[-2+i*2,-10],[3+i*2,-3]])
@@ -91,12 +101,12 @@ function drawIsland(g,record,t){
  for(const [i,s] of symbols.entries())if(i/symbols.length<(t-.62)/.38)vignette(g,s[0],s[1],s[2],Math.min(1.25,s[3]/10))
  g.restore()
 }
-export function finishedCharts(data,chapter){
+export function finishedCharts(data,chapter,region=layout(390,844)){
  return chapter.flatMap(({def:{id}},i)=>{
   const run=data.memories[id]
   if(!run)return []
-  const [x,y,size]=spots[i]
-  return [{id,x,y,revision:data.plays[id],...coastline(survey(id,run),size)}]
+  const {left:x,top:y,size}=region.points[i]
+  return [{id,x,y,size,revision:data.plays[id],...coastline(survey(id,run),240)}]
  })
 }
 // Une première escale suffit. Rejouer une île terminée ne la compte pas deux fois.
@@ -114,10 +124,11 @@ export function cartographer(c,chapter,inkSound){
  const leaves=document.getElementById('leaves'),button=document.getElementById('fragments')
  const replay=document.getElementById('redrawMap'),reduce=matchMedia('(prefers-reduced-motion: reduce)')
  const lens=paperZoom(document.getElementById('chart'),document.getElementById('chartPaper'))
- let detached=false,records=[],frame=0,generation=0,inkId=0,progress=1,pending=[]
+ let projection,records=[],frame=0,generation=0,inkId=0,progress=1,pending=[]
  replay.onclick=()=>{lens.reset(true);reveal(true)}
  function prepare(){
-  records=finishedCharts(c.data,chapter)
+  projection=layout(innerWidth,innerHeight)
+  records=finishedCharts(c.data,chapter,projection)
   const count=records.length
   replay.hidden=reduce.matches||!count
   button.textContent='Feuillets · '+(count+1)+' / '+pages.length
@@ -142,6 +153,7 @@ export function cartographer(c,chapter,inkSound){
  button.onclick=()=>document.getElementById('logbook').showModal()
  function paint(id=0,t=1){
   inkId=id;progress=t
+  g.setTransform(canvas.width/1000,0,0,canvas.height/1500,0,0)
   g.clearRect(0,0,1000,1500)
   g.lineJoin=g.lineCap='round'
   fadedNames(g)
@@ -156,29 +168,39 @@ export function cartographer(c,chapter,inkSound){
   }
   g.save();g.setLineDash([9,10])
   stroke(g,[[200,1146],[278,1007],[397,930],[366,724]],1.9,'#89533290');g.restore()
-  g.save();g.translate(inset.x,inset.y);g.scale(inset.scale,inset.scale)
-  g.save();g.setLineDash([12,10])
-  const course=[[232,1156],[261,1075],[311,1002],[403,933]]
-  if(c.data.plays[2])course.push([406,832],[356,795])
-  if(c.data.plays[3])course.push([168,762],[119,602],[207,466],[417,407],[567,377])
-  if(records.length)stroke(g,course,2.4,'#894b32b0');g.restore()
-
-  const ratio=canvas.clientWidth*1.5/Math.max(1,canvas.clientHeight)
-  if(!detached)for(const record of records){
+  const w=canvas.clientWidth,h=canvas.clientHeight
+  if(!w||!h)return
+  const frame=northFrame(w,h,innerWidth/innerHeight)
+  g.save()
+  g.scale(1000/w,1500/h)
+  g.translate(frame.x,frame.y)
+  const k=frame.width/innerWidth
+  g.scale(k,k)
+  if(records.length){
+   // La route s’arrête au large de chaque relevé.
+   g.save();g.setLineDash([2/k,2/k])
+   let a=.12*innerWidth,b=.82*innerHeight
+   g.beginPath();g.moveTo(a,b)
+   for(const {x,y,size} of records){
+    const u=x-.73*size
+    g.bezierCurveTo(a,b+(y-b)*.42,u-.48*size,y+.37*size,u,y)
+    a=u;b=y
+   }
+   g.lineWidth=.48/k;g.strokeStyle='#894b3290';g.stroke();g.restore()
+  }
+  for(const record of records){
    if(pending.includes(record)&&record.id!==id)continue
-   g.save()
-   g.translate(0,record.y);g.scale(1,ratio);g.translate(0,-record.y)
-   drawIsland(g,record,id===record.id?t:1)
+   const size=record.size
+   g.save();g.translate(record.x,record.y)
+   const scale=size/240
+   g.scale(scale,scale)
+   drawIsland(g,{...record,x:0,y:0},id===record.id?t:1)
    g.restore()
   }
-  if(c.data.memories[1]&&complete(c.data.book)){
-   // La maison sur ses pattes, dans la marge du relevé de Nila.
-   vignette(g,220,912,'house',3.3)
-   for(let i=0;i<4;i++)stroke(g,[[198+16*i,936],[192+16*i,950],[203+16*i,953]],3)
-  }
+  if(c.data.memories[1]&&complete(c.data.book))vignette(g,.25*innerWidth,.61*innerHeight,'house',1.45)
   g.restore()
  }
- function close(){detached=false;generation++;cancelAnimationFrame(frame)}
+ function close(){generation++;cancelAnimationFrame(frame)}
  async function reveal(replayOnly=false,wait=0){
   close();prepare()
   const token=generation,data=c.data
@@ -216,28 +238,23 @@ export function cartographer(c,chapter,inkSound){
   }
   frame=requestAnimationFrame(tick)
  }
- // Détacher chaque dessin du papier dans ses coordonnées à l’écran.
- // La taille réelle du canevas inclut le pincement et le déplacement.
- function lift(){
-  const rect=canvas.getBoundingClientRect(),unit=inset.scale*rect.width/1000
-  const drawings=[]
-  for(const r of records){
-   if(pending.includes(r)&&r.id!==inkId)continue
-   const size=spots[r.id-1][2],side=size*1.36
-   const sheet=document.createElement('canvas')
-   sheet.width=sheet.height=448
-   sheet.className='coastTransfer'
-   sheet.setAttribute('aria-hidden','true')
-   const ctx=sheet.getContext('2d')
-   ctx.translate(224,224);ctx.scale(448/side,448/side)
-   ctx.lineJoin=ctx.lineCap='round'
-   drawIsland(ctx,{...r,x:0,y:0},inkId===r.id?progress:1)
-   drawings.push({sheet,id:r.id,diameter:size*unit,
-    x:rect.left+(inset.x+inset.scale*r.x)*rect.width/1000,
-    y:rect.top+(inset.y+inset.scale*r.y)*rect.height/1500})
-  }
-  if(drawings.length){detached=true;paint(inkId,progress)}
-  return drawings
+ function windowOnPaper(){
+  const rect=canvas.getBoundingClientRect()
+  const {x,y,width}=northFrame(canvas.clientWidth,canvas.clientHeight,innerWidth/innerHeight)
+  const k=rect.width/canvas.clientWidth
+  return {x:rect.left+x*k,y:rect.top+y*k,width:width*k,
+   ids:records.filter(r=>!pending.includes(r)||r.id===inkId).map(r=>r.id)}
  }
- return {reveal,close,lift,redraw(){detached=false;lens.resize();paint(inkId,progress)}}
+ function redraw(){
+  lens.resize()
+  if(projection){
+   projection=layout(innerWidth,innerHeight)
+   for(const r of records){
+    const p=projection.points[r.id-1]
+    Object.assign(r,{x:p.left,y:p.top,size:p.size})
+   }
+  }
+  paint(inkId,progress)
+ }
+ return {reveal,close,windowOnPaper,redraw}
 }

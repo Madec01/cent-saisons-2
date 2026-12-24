@@ -74,6 +74,7 @@ export function notebook(c,{focus,build,settle}){
    }
    $('recipes').append(row)
   }
+  $('bookHouse').textContent='✦ '+c.volume.action+' avant de terminer'
   $('bookHouse').hidden=!(c.pending&&c.canBuildHouse)
   $('settle').hidden=!c.pending
   if(!book.open)book.showModal()

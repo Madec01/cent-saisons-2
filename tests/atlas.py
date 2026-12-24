@@ -39,7 +39,7 @@ with sync_playwright() as p:
  t.wait_for_function('!!navigator.serviceWorker.controller')
  t.context.set_offline(True)
  boot()
- assert t.is_visible('#north path.gilding')
+ assert t.locator('.gilding').count()==0 and t.is_visible('#north.newRoute')
  assert '0/3 découvertes' in t.text_content('#regionCounts')
  assert 'Nouvelle escale' in t.get_attribute('#north','aria-label')
  # L’endroit touché reste sous le doigt, y compris loin du centre.
@@ -103,7 +103,7 @@ with sync_playwright() as p:
  assert t.evaluate("!JSON.parse(localStorage.getItem('cent-saisons-2.campaign.v1')).ink")
  t.wait_for_selector("#fragments")
  assert t.get_attribute("#survey","aria-label") == "Archipel du Nord"
- assert t.is_hidden('#north path.gilding')
+ assert not t.is_visible('#north.newRoute')
  assert '1/3 découvertes' in t.text_content('#regionCounts')
  assert '0/3 restaurées' in t.text_content('#regionCounts')
  t.tap("#fragments")

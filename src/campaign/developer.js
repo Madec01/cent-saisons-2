@@ -1,3 +1,4 @@
+import {volumes} from './volumes.js'
 import {chapter} from './chapter.js'
 import {sandbox,prepare} from './scenarios.js'
 
@@ -20,13 +21,22 @@ export function developer(c,{launch,location,leave}){
   const garden=scene.value==='garden'
   $('devGardenRow').hidden=!garden
   $('devHour').disabled=scene.value==='nightWalk'
-  $('devEndRow').hidden=island.value!=='1'||!['flight','result','final'].includes(scene.value)
+  $('devEndRow').hidden=!['flight','result','final'].includes(scene.value)
   $('devCount').textContent=turn.value+' / '+turn.max
  }
  function refresh(){
   const id=+island.value,previous=scene.value
   scene.replaceChildren()
   for(const [key,name] of scenes.slice(0,id===1?scenes.length:5))scene.add(new Option(name,key))
+  const volume=volumes[id]
+  if(id>1){
+   for(const o of volume.objects)scene.add(new Option('Découverte · '+o.name,o.id))
+   scene.add(new Option(volume.action,'monument'))
+   scene.add(new Option(volume.monument+' · Bilan','built'))
+  }
+  const ends=$('devPath')
+  ends.replaceChildren(new Option(id===1?'Trois vœux et trois objets':'Parcours classique','standard'))
+  for(const e of volume.endings)ends.add(new Option(e.label+' · '+e.name,e.id))
   if([...scene.options].some(o=>o.value===previous))scene.value=previous
   const test=sandbox()
   for(let n=1;n<id;n++)test.data.plays[n]=1

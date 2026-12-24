@@ -1,8 +1,8 @@
-# Cent Saisons 2 · V4.12.4
+# Cent Saisons 2 · V4.13.0
 
-Sur l’écran d’accueil, choisis **Campagne** pour déplier la carte du monde. Le papier porte les noms des régions. L’encre du Milieu et du Large a presque disparu. Seul **l’Archipel du Nord** est accessible. Son nom est entouré à la plume. Un liseré doré indique qu’une nouvelle escale est ouverte. Les deux annotations comptent les îles découvertes dès le premier débarquement et les îles restaurées à la fin de la partie. Touche le papier pour agrandir un détail sous ton doigt. Tu peux aussi écarter deux doigts et déplacer la carte. Touche le nom entouré ou l’une des îles dessinées pour entrer dans la région. Le zoom part du point choisi. Chaque dessin se cale sur le rivage de ton île avant que le papier laisse apparaître la mer. Les boutons **−** et **+** et la molette permettent aussi de zoomer. La boussole remonte de la région à la carte, puis à l’accueil.
+Sur l’écran d’accueil, choisis **Campagne** pour déplier la carte du monde. Le papier porte les noms des régions. L’encre du Milieu et du Large a presque disparu. Seul **l’Archipel du Nord** est accessible. Son nom est entouré à la plume. Les deux annotations comptent les îles découvertes dès le premier débarquement et les îles restaurées à la fin de la partie. Touche le papier pour agrandir un détail sous ton doigt. Tu peux aussi écarter deux doigts et déplacer la carte. Touche le nom entouré ou l’une des îles dessinées pour entrer dans la région. Le zoom part du point choisi. La carte entière s’agrandit. Les dessins restent fixés au papier jusqu’à ce que leurs côtes se superposent au relief. Les boutons **−** et **+** et la molette permettent aussi de zoomer. La boussole remonte de la région à la carte, puis à l’accueil.
 
-En mer, les terres encore fermées se devinent dans la brume. Un voile plus léger et un cercle doré indiquent la prochaine escale. Un trait clair entoure le nom des îles déjà visitées. Touche **Terres inconnues** pour consulter les objectifs ou **Lever l’ancre** pour partir. En vue régionale, le voilier reste à sa dernière escale. La traversée commence au large, face à l’horizon. Le bateau avance tout droit vers l’île. À la première visite, son nom apparaît quand la côte sort de la brume. Le thème *Le grand large* accompagne les douze secondes du voyage. **Passer** permet d’arriver directement. Le **Journal de bord** donne accès aux sauvegardes, au mode développeur et à la mise à jour.
+En mer, les terres encore fermées se devinent dans la brume. Un voile plus léger, un nom en italique et un trait en pointillés indiquent la prochaine escale. Un trait clair entoure le nom des îles déjà visitées. Touche **Terres inconnues** pour consulter les objectifs ou **Lever l’ancre** pour partir. En vue régionale, le voilier reste à sa dernière escale. La traversée commence au large, face à l’horizon. Le bateau avance tout droit vers l’île. À la première visite, son nom apparaît quand la côte sort de la brume. Le thème *Le grand large* accompagne les douze secondes du voyage. **Passer** permet d’arriver directement. Le **Journal de bord** donne accès aux sauvegardes, au mode développeur et à la mise à jour.
 
 Avant la première pose, l’île a un rivage sauvage généré sur ton appareil. Ensuite, le relief de la miniature suit les tuiles posées. À la fin du survol, un trait de plume sur le bouton **Carte** signale un nouveau relevé. Au retour sur le papier, la plume suit tes côtes et ajoute les signes de terrain. Le dernier souvenir reste sur la carte si tu recommences une île. Les noms des îles se lisent dans la vue régionale.
 
@@ -22,13 +22,13 @@ Dans le menu de l’île, **Masquer les fonds immergés** conserve les contours 
 
 ![Brindelune, un chapitre et la découverte de la clé](docs/brindelune.jpg)
 
-Ce premier chapitre reprend les trois premières îles de la campagne originale dans le moteur 3D de Cent Saisons 2. Il suffit de terminer une île pour ouvrir la suivante. Les étoiles indiquent la qualité du score. Les chapitres suivants restent de côté pour cette version.
+Le premier chapitre réunit les trois îles de l’Archipel du Nord. Il suffit de terminer une île pour ouvrir la suivante. Les étoiles indiquent la qualité du score. Les chapitres suivants restent de côté pour cette version.
 
 | Île | Terrains au départ | Tuiles à poser | Saison | Seuils des étoiles |
 | --- | --- | ---: | ---: | --- |
 | Brindelune | Hameau | 27 | 6 poses | 64 · 92 · 120 |
-| Le Gué des Roches | Hameau et montagne | 31 | 7 poses | 73 · 102 · 135 |
-| Les Trois Prés | Hameau et ruines | 42 | 9 poses | 110 · 158 · 202 |
+| Rocambre | Hameau et montagne | 31 | 7 poses | 73 · 102 · 135 |
+| Plumepré | Hameau et ruines | 42 | 9 poses | 110 · 158 · 202 |
 
 ## Jouer
 
@@ -45,6 +45,39 @@ La flèche en haut à gauche revient à la sélection des îles. Utilise **☰ �
 Les chemins de terre relient les bourgs sur les terres praticables et empruntent les ponts existants. Ils évoluent avec les poses. Le tracé visuel ne change pas les règles de points. Lors du changement de saison, la dernière tuile et les rives remodelées changent de couleur avec le reste de l’île.
 
 Près de l’eau, les champs deviennent des jardins irrigués. Les maraîchers y plantent des choux et des bettes au printemps et les récoltent en automne. Des rigoles bordées d’herbe séparent les rangs. Les chemins peuvent traverser ces parcelles.
+
+## Les livres de l’Archipel du Nord
+
+En partie, **Livre** rassemble les chapitres de cette tentative, les trois objets et les fins que tu as déjà découverts. Dans la vue régionale, **Livres des îles** permet de passer d’une île visitée à l’autre et de relire toutes les pages. Le premier chapitre s’ouvre à l’arrivée. Les autres se dévoilent au fil des poses. Le parchemin te laisse choisir quand lire.
+
+| Île | Chapitres aux poses | Groupes qui orientent la fin | Tuile légendaire |
+| --- | --- | --- | --- |
+| Brindelune | 0, 6, 12, 18, 24 | Eau, forêt, hameau | Maison vagabonde |
+| Rocambre | 0, 7, 14, 21, 28 | Eau, forêt, prairie | Tour à feu |
+| Plumepré | 0, 9, 18, 27, 36 | Forêt, montagne, hameau | Moulin des oies |
+
+La plus grande région d’un seul tenant décide de la fin. En cas d’égalité, le premier groupe à égalité dans le tableau gagne. Sans paire, le dernier groupe gagne. Réunir les trois objets d’une même île permet d’y poser son monument hors tour et de lire son épilogue après une première fin. La collection reste acquise quand tu recommences. Les anciens souvenirs sont relus à partir des poses enregistrées.
+
+### Rocambre · La nuit où le pont prit la mer
+
+Le pont a rompu ses amarres avec douze enfants à son bord. Sève aperçoit le cartable de son frère dans la crue. La tour à feu se dresse sur pilotis et son faisceau tourne à la nuit tombée.
+
+### Plumepré · Madame la Présidente
+
+Lison hérite d’un moulin et d’un comité des fêtes dont une oie réclame la présidence. Les ailes du moulin tournent avec le vent et les pétales s’envolent au-dessus du jardin.
+
+<details><summary>Agencements des six objets de Rocambre et Plumepré</summary>
+
+| Objet | Tuiles voisines |
+| --- | --- |
+| Cor des veilleurs | Eau et montagne |
+| Bobine du cordier | Forêt et hameau |
+| Lanterne des joncs | Marais et eau |
+| Sifflet à plumes | Forêt et ruines de départ |
+| Capeline de Rose | Plage et eau |
+| Tourte du soleil | Verger et hameau |
+
+</details>
 
 ## Le livre de Brindelune
 
@@ -139,6 +172,7 @@ Ouvre **☰ → Développeur** sur la carte ou **☰ → Mode développeur** en 
 
 - Pour les trois îles, choisis le nombre de poses, la dernière tuile, le survol ou le bilan. Les raccourcis rejouent les poses en suivant les règles de la campagne.
 - **Dernière vague · Île libre** ouvre une partie à une pose de la fin sur chaque île. Essaie une pose au coucher du soleil, puis une autre de très près. Si le carnet propose une dernière construction, termine ton choix pour lancer le survol.
+- Sur Rocambre et Plumepré, choisis une découverte, la pose du monument ou sa visite au bilan. Les scénarios de fin permettent de sélectionner chacun des trois dénouements.
 - Sur Brindelune, **Maison à poser** ouvre une partie avec les trois objets et neuf poses restantes. **Maison déjà posée** permet de comparer les cinq jardins. **Maison vagabonde · une nuit** lance le trajet du soir au matin. Tu peux aussi retrouver chaque objet et choisir une fin du conte.
 - Pendant un essai, ouvre **DEV · Scénarios** au bilan ou le menu de l’île. **Garder cet instant** mémorise un repère de partie. **Revenir au repère** restaure le plateau, le Livre, la saison, l’heure et la météo, même après un autre essai.
 - **Quitter et retrouver ma campagne** ou un rechargement efface les essais et le repère. La campagne et les records restent sur l’appareil.
@@ -147,11 +181,11 @@ Ouvre **☰ → Développeur** sur la carte ou **☰ → Mode développeur** en 
 
 L’arbre de MaDeC Games traverse les saisons en 7,5 secondes. Un voilier prend ensuite le relais pendant le chargement du paysage. La barre suit les étapes de préparation du moteur et de la carte. La traversée reste visible au moins 3,2 secondes en lecture normale. **Passer l’introduction** ou la préférence de réduction des animations supprime cette attente. **Entrer** ouvre directement la carte dès qu’elle est prête.
 
-La dernière terre émerge à l’endroit où tu regardes. Si tu as encore une fusion ou la maison à choisir, le survol attend ta décision. Une vague de lumière parcourt les hauts-fonds, qui s’enfoncent sous la mer. Les commandes s’effacent et la caméra s’élève avec les hirondelles.
+La dernière terre émerge à l’endroit où tu regardes. Si tu as encore une fusion ou une tuile légendaire à choisir, le survol attend ta décision. Une vague de lumière parcourt les hauts-fonds, qui s’enfoncent sous la mer. Les commandes s’effacent et la caméra s’élève avec les hirondelles.
 
 Ton île est enregistrée avant le survol. La caméra fait un tour complet en 23 secondes, du printemps à l’hiver. Les étapes dépendent des régions de ta partie. Après la nuit, les points et les étoiles apparaissent à l’aube. **Passer le survol** mène directement au bilan. Si les animations sont en pause ou si ton appareil demande de réduire les mouvements, le bilan s’ouvre directement.
 
-Le bilan se pose sur la mer autour de l’île. Fais glisser ou pince le paysage pour le regarder de plus près. Touche un portrait pour retrouver le vœu exaucé chez son habitant. À Brindelune, touche un objet trouvé pendant cette partie pour retrouver son lieu et relire son histoire. Nila inclut ceux qu’elle a récupérés à la fin. Pour les anciennes sauvegardes, **Objets de l’île** montre les objets correspondant au paysage conservé.
+Le bilan se pose sur la mer autour de l’île. Fais glisser ou pince le paysage pour le regarder de plus près. Touche un portrait pour retrouver le vœu exaucé chez son habitant. Touche un objet trouvé pendant cette partie pour retrouver son lieu et relire son histoire. Les objets encore visibles sont recueillis au bilan. Pour les anciennes sauvegardes, **Objets de l’île** montre les objets correspondant au paysage conservé.
 
 Sur l’île terminée, balaie rapidement le paysage vers la gauche pour avancer d’une saison ou vers la droite pour revenir en arrière. Une vague lumineuse traverse l’île dans le sens du doigt. Les arbres, le sol et les eaux changent à son passage. Les pétales du printemps laissent place aux étincelles d’été, aux feuilles d’automne puis aux flocons. Après un zoom, glisser déplace le paysage. Tu peux toujours balayer le nom de la saison ou toucher ses chevrons, y compris dans **Explorer** ou **Revoir mon île**. Le score, les vœux et la sauvegarde restent identiques. La saison choisie reste visible pendant ta visite et sur la carte postale.
 
@@ -246,6 +280,8 @@ Voir le [carnet de développement](docs/CARNET.md) pour les décisions, les cont
 La [branche archive/labo-v3.11](https://github.com/Madec01/cent-saisons-2/tree/archive/labo-v3.11) conserve le laboratoire complet, ses 44 scènes et ses outils. Les tests de régression du laboratoire chargent leur propre page de test depuis Playwright. La page publique démarre uniquement la campagne. Les modes du jeu initial restent dans [les sources originales](https://github.com/Madec01/claude/tree/graphismes/canvas-saisons).
 
 ### Vérifications
+
+Les six objets, la tour et le moulin des deux autres îles sont dans [kit/Nord.blend](kit/Nord.blend). Depuis la racine, `blender -b --factory-startup --python-exit-code 1 -P kit/nord.py` régénère les modèles et `src/campaign/nord-models.js`. Les ailes du moulin sont exportées séparément pour l’animation.
 
 Les trois objets et la maison de couverture sont dans [kit/Brindelune.blend](kit/Brindelune.blend). La commande `blender -b --factory-startup --python-exit-code 1 -P kit/brindelune.py` régénère ce fichier et les maillages du jeu dans `src/campaign/relics.js` à partir du script. Sauvegarder les éventuelles retouches manuelles à part avant de relancer la commande.
 

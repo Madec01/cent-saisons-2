@@ -36,16 +36,12 @@ export const STORY = {
       ],
     },
     2: {
-      name: 'Le Gué des Roches',
+      name: 'Rocambre',
       intro: [
-        'Ici, l’eau descendait de la roche et cherchait la mer. Elle ne la cherche plus : elle attend qu’on lui redonne un chemin.',
-        'Il y a une différence entre une rivière et une mare. Nous l’avons oubliée. Pas toi.',
+        'La crue a emporté le pont de Rocambre avec douze écoliers à son bord.',
+        'Du haut de la tour à feu, Sève aperçoit le cartable de son frère dans le courant.'
       ],
-      memory: [
-        'Le gué. Des pierres plates posées de la roche à l’anse, et une rivière qui les mouillait au printemps.',
-        'Les enfants passaient en sautant, les vieux en râlant, les bêtes en buvant. La rivière savait où aller : elle allait à la mer.',
-        'Nous entendons de nouveau l’eau. C’est le premier son qui revient.',
-      ],
+      memory: ['Sous le toit de cuivre, treize crochets gardent le souvenir de la grande crue.'],
       tutorial: [
         { id: 'river', text: 'Une chaîne d’eau qui touche la mer ou une roche est une rivière : +2 par tuile. Une eau isolée n’est qu’une mare.' },
         { id: 'wish', text: 'Les habitants formulent des vœux (à droite), avec une échéance en poses ou en saisons. Un vœu exaucé rapporte des points, des souffles et une tuile rare.' },
@@ -67,16 +63,12 @@ export const STORY = {
       ],
     },
     4: {
-      name: 'Les Trois Prés',
+      name: 'Plumepré',
       intro: [
-        'Trois prés, trois haies, et sous chaque haie quelque chose qui respirait. Nous ne sommes pas sûres de quoi.',
-        'Fais-leur de la place. Ils sauront revenir.',
+        'Lison vient d’hériter du moulin de sa grand-mère et de trois cent douze moules à tarte.',
+        'Pour la présidence du comité des fêtes, il faudra compter avec une oie.'
       ],
-      memory: [
-        'Les lapins, d’abord. Puis les canards sur la mare, puis un élan qu’on ne voyait qu’au petit matin, entre les troncs.',
-        'Une vieille femme laissait des pommes au bord du bois. Elle disait que ce n’était pas pour les bêtes. Personne ne la croyait.',
-        'Nous avons compris ceci : les bêtes ne viennent pas parce qu’on les appelle. Elles viennent parce qu’il y a de la place.',
-      ],
+      memory: ['Au moulin, on garde toujours un peu de pâte pour la neuvième part.'],
       tutorial: [
         { id: 'fauna', text: 'Les animaux viennent quand leur habitat existe et partent s’il se brise. À chaque saison, chaque animal présent donne des souffles.' },
       ],

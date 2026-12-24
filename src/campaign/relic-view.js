@@ -1,11 +1,12 @@
 import * as T from '../../vendor/three.module.min.js'
 import {relics} from './relics.js'
+import {northModels} from './nord-models.js'
 
 // Un même maillage sert pour le paysage et les planches du livre.
 const geometries=new Map()
 export function shape(id){
  if(!geometries.has(id)){
-  const [points,groups]=relics[id],verts=[],colors=[]
+  const [points,groups]=relics[id]||northModels[id],verts=[],colors=[]
   for(const [hex,indices] of groups){
    const color=new T.Color('#'+hex)
    for(const i of indices){
@@ -22,7 +23,9 @@ export function shape(id){
  return geometries.get(id)
 }
 const material=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.65,emissive:0x976726})
-const lightsByItem={key:[0xffe28a,0xffbb39],shutter:[0x91e1b5,0xe5f6ff],seed:[0xc3ebff,0xffffee]}
+const lightsByItem={
+ horn:[0xffe6a8,0xff9458],spool:[0xff8870,0xffea96],lantern:[0x60edfa,0xd7ffff],
+ whistle:[0xfffce5,0xf5c764],bonnet:[0xffb6d5,0xffef99],pie:[0xffca53,0xfffa9d],key:[0xffe28a,0xffbb39],shutter:[0x91e1b5,0xe5f6ff],seed:[0xc3ebff,0xffffee]}
 const glows=Object.fromEntries(Object.entries(lightsByItem).map(([id,colors])=>[id,colors.map(color=>new T.MeshBasicMaterial({color,side:T.DoubleSide}))]))
 const leaf=new T.SphereGeometry(.062,5,4)
 const ripple=new T.RingGeometry(.24,.27,24)
@@ -32,7 +35,7 @@ export function placeRelics(items,{theatre,cell,motion,riseAt,view,born}){
  for(const item of items){
   const pos=cell(item.q,item.r,0)
   const o=new T.Mesh(shape(item.id),material)
-  o.name='Brindelune · '+item.id
+  o.name='Trouvaille · '+item.id
   o.userData.item=item
   const base=item.id==='key'?1.68:item.id==='seed'?1.06:1.73
   o.position.set(pos.x,base,pos.z)

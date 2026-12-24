@@ -28,11 +28,12 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
  function resize(){
   if(root.hidden)return
   const w=root.clientWidth,h=root.clientHeight
-  if(zoom&&region&&region.aspect!==w/h){
+  if(zoom&&region&&(region.aspect!==w/h||region.height!==h)){
    zoom.cancel();zoom=null;chart.hidden=root.dataset.view!=='world'
   }
   if(!w||!h)return
   region=layout(w,h)
+  region.height=h
   if(root.dataset.view==='world'&&!zoom){paper.redraw();return}
   for(const [i,row] of [...$('archipelago').children].entries()){
    const p=region.points[i]
@@ -77,7 +78,7 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   view(world?'world':'region')
   chart.hidden=false
   chart.inert=!world
-  const length=world?1200:1800
+  const length=world?1560:2400
   if(world)paper.reveal(false,reduce.matches?0:fromTitle?900:length)
   else{paper.close();resize()}
   const finish=()=>{chart.hidden=!world;zoom=null}
@@ -90,44 +91,35 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   const options={duration:length,direction:world?'reverse':'normal',fill:'both'}
   const px=world?root.clientWidth*.5:x,py=world?root.clientHeight*.3:y
   const origin=px+'px '+py+'px'
-  const drawings=paper.lift(),overlays=[]
-  const magnify=t=>1+ease(t,0,.95)
-  // Les côtes se calent sur le relief avant que le papier devienne translucide.
-  const layer=chart.animate(frames(t=>({
-   transform:'scale('+magnify(t)+')',transformOrigin:origin,opacity:1-ease(t,.55,.95)
-  })),options)
-  const animations=[layer,hud.animate(frames(t=>({opacity:ease(t,.78,1)})),options)]
+  // Le papier entier reste sous une transformation commune. Le point
+  // touché guide l’approche, puis la fenêtre nord occupe exactement l’écran.
+  const frame=paper.windowOnPaper(),target=root.clientWidth/frame.width
+  const dx=(target-1)*px-frame.x*target,dy=(target-1)*py-frame.y*target
+  const layer=chart.animate(frames(t=>{
+   const focus=ease(t,0,.68),pan=ease(t,.06,.68)
+   return {transform:'translate('+dx*pan+'px,'+dy*pan+'px) scale('+mix(1,target,focus)+')',
+    transformOrigin:origin,opacity:1-ease(t,.66,.95)}
+  }),options)
+  const animations=[layer,hud.animate(frames(t=>({opacity:ease(t,.84,1)})),options)]
   for(const node of [$('north'),$('paperTools')]){
-   animations.push(node.animate(frames(t=>({opacity:1-ease(t,0,.32)})),options))
+   animations.push(node.animate(frames(t=>({opacity:1-ease(t,0,.28)})),options))
   }
-  for(const {sheet,id,x:a,y:b,diameter} of drawings){
-   const dest=region.points[id-1],d=diameter*1.36
-   const target=dest.size/diameter,ratio=dest.foreshortening
-   // Calque de la côte réelle, exprimé dans le repère du dessin détaché.
-   const coast=sheet.cloneNode(),g=coast.getContext('2d')
-   const scale=coast.width/(d*target)
-   g.translate(coast.width/2,coast.height/2)
-   g.scale(scale,scale/ratio);g.translate(-dest.left,-dest.top)
-   g.strokeStyle='#473529';g.lineCap='round';g.lineWidth=1.15
-   g.stroke(sea.waterline(id))
-   for(const node of [sheet,coast]){
-    node.style.width=node.style.height=d+'px'
-    overlays.push(node);root.append(node)
-    animations.push(node.animate(frames(t=>{
-     const z=magnify(t),move=ease(t,.04,.57)
-     const left=mix(px+(a-px)*z,dest.left,move)-d/2
-     const top=mix(py+(b-py)*z,dest.top,move)-d/2
-     const sx=mix(z,target,move),sy=mix(z,target*ratio,move)
-     const ink=ease(t,.36,.63)
-     return {transform:'translate('+left+'px,'+top+'px) scale('+sx+','+sy+')',
-      opacity:node===sheet?1-ink:ink*(1-ease(t,.68,.95))}
-    }),options))
-   }
+  // Une seule empreinte immobile de la ligne d’eau sur le dernier cadre.
+  const coast=document.createElement('canvas')
+  if(frame.ids.length){
+   coast.width=renderer.domElement.width;coast.height=renderer.domElement.height
+   coast.className='coastTransfer';coast.setAttribute('aria-hidden','true')
+   const g=coast.getContext('2d')
+   g.scale(coast.width/root.clientWidth,coast.height/root.clientHeight)
+   g.strokeStyle='#473529';g.lineCap='round';g.lineWidth=1.1
+   for(const id of frame.ids)g.stroke(sea.waterline(id))
+   root.append(coast)
+   animations.push(coast.animate(frames(t=>({opacity:ease(t,.68,.81)*(1-ease(t,.81,.97))})),options))
   }
   function clean(){
    layer.onfinish=null
    for(const a of animations)a.cancel()
-   for(const node of overlays)node.remove()
+   coast.remove()
    if(world)paper.redraw()
   }
   zoom={cancel:clean}

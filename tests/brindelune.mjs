@@ -111,7 +111,8 @@ for(const bad of [{read:[0,0]},{read:[6]},{items:['key','key']},{ends:['other']}
  assert.equal(raw,before)
 }
 assert.ok(copy.open(2))
-assert.equal(copy.tale,null)
+assert.equal(copy.tale.count,1)
+assert.notEqual(copy.book,copy.data.book)
 assert.ok(copy.place(0,1))
 assert.deepEqual(copy.data.book,c.data.book)
 // Recommencer au milieu d’une partie conserve seulement les objets ramassés.

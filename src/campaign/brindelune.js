@@ -102,20 +102,26 @@ function firstPair(board){
   seen.add(key(t.q,t.r))
  }
 }
-export function landscape(board){
- const groups=endings.map(e=>board.regions(e.family))
+export function landscape(board,choices=endings,patterns){
+ const groups=choices.map(e=>board.regions(e.family))
  const sizes=groups.map(list=>Math.max(0,...list.map(r=>r.size)))
  const best=Math.max(...sizes)
  // À égalité, les eaux passent avant les bois, puis les toits.
  const path=best<2?2:sizes.indexOf(best)
  const tiles=[...board.tiles.values()]
+ if(patterns){
+  // L’objet flotte sur la première tuile du couple qui répond à l’indice.
+  const sites=patterns.map(([a,b])=>tiles.find(t=>t.family===a&&adjacent(board,t,b)))
+  return {sizes,path,sites}
+ }
  const orchard=tiles.find(t=>t.family==='orchard'&&adjacent(board,t,'forest'))
  // La même tuile d’eau doit toucher une deuxième eau et une montagne.
  const spring=tiles.find(t=>t.family==='water'&&adjacent(board,t,'water')&&adjacent(board,t,'rock'))
  return {sizes,path,sites:[firstPair(board),orchard,spring]}
 }
-export function tale(game,finished){
- const n=game.placements,view=landscape(game.board)
+const original={pages,objects,endings}
+export function tale(game,finished,{pages,objects,endings,patterns}=original){
+ const n=game.placements,view=landscape(game.board,endings,patterns)
  const items=objects.flatMap((o,i)=>{
   const t=view.sites[i]
   return t?[{id:o.id,q:t.q,r:t.r}]:[]
@@ -128,16 +134,16 @@ export function checkedPicks(picked,state){
  if(!Array.isArray(picked)||new Set(picked).size!==picked.length||picked.some(id=>!state.items.some(o=>o.id===id)))throw Error('Collecte invalide')
  return [...picked]
 }
-export function readBook(book){
+export function readBook(book,{pages,objects,endings,patterns}=original){
  if(book===undefined)return emptyBook()
  const valid=(ids,list)=>Array.isArray(ids)&&ids.length<=list.length&&new Set(ids).size===ids.length&&ids.every(id=>list.some(o=>o.id===id))
  if(!Number.isInteger(book?.count)||book.count<0||book.count>pages.length||!valid(book.items,objects)||!valid(book.ends,endings)||
- (book.ends.length&&book.count!==pages.length)||objects.some((o,i)=>book.items.includes(o.id)&&book.count<i+1))throw Error('Livre de Brindelune invalide')
+ (book.ends.length&&book.count!==pages.length)||(!book.count&&book.items.length)||!patterns&&objects.some((o,i)=>book.items.includes(o.id)&&book.count<i+1))throw Error('Livre invalide')
  const read=book.read===undefined?[]:book.read
  if(!Array.isArray(read)||new Set(read).size!==read.length||read.some(i=>!Number.isInteger(i)||i<0||i>=book.count))throw Error('Lecture invalide')
  const out={count:book.count,items:[...book.items],ends:[...book.ends],read:[...read]}
  if(book.mail!==undefined){
-  if(book.items.length!==objects.length||!valid(book.mail,letters))throw Error('Courrier de Brindelune invalide')
+  if(patterns||book.items.length!==objects.length||!valid(book.mail,letters))throw Error('Courrier de Brindelune invalide')
   out.mail=[...book.mail]
  }
  return out

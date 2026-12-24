@@ -35,7 +35,50 @@ function routeFor(id,path,garden){
  return route
 }
 
+// Parcours du Nord sur la côte libre. Chaque parcours permet aussi
+// les trois découvertes et les trois vœux, sans modifier la file.
+export const northPaths={
+ 2:{
+  water:[[-1,1],[0,-1],[0,1],[1,0],[1,-1],[-2,1],[-1,2],[2,-2],[-1,-1],[1,-2],[-2,2],[2,-1],[-2,0],[1,1],[-3,1],[0,2],[-2,-1],[-2,3],[2,0],[0,-2],[-1,-2],[2,1],[-1,3],[0,-3],[1,-3],[-3,2],[-3,3],[-4,3],[2,-3],[3,-3],[3,-2]],
+  forest:[[-1,1],[0,-1],[1,-1],[1,0],[0,1],[-2,1],[-1,2],[2,-2],[1,1],[2,-1],[2,0],[3,-2],[1,-2],[-2,2],[0,-2],[3,-1],[4,-2],[4,-3],[-1,-1],[0,2],[-3,2],[3,-3],[-2,0],[4,-1],[1,-3],[2,-3],[-3,1],[-2,-1],[-1,-2],[3,0],[1,2]],
+  meadow:[[-1,1],[0,-1],[1,-1],[-1,-1],[1,0],[0,-2],[1,-2],[1,-3],[-1,-2],[0,1],[1,1],[2,-1],[2,-2],[-1,2],[2,-3],[-2,1],[0,-3],[-2,-1],[-2,0],[0,2],[2,0],[2,1],[-3,1],[-1,3],[1,-4],[3,-1],[-3,2],[-3,0],[-2,2],[-3,3],[1,2]],
+ },
+ 3:{
+  forest:[[1,0],[2,-1],[0,-1],[0,1],[-1,1],[2,0],[1,1],[2,1],[-1,0],[-2,1],[-1,2],[0,2],[1,-2],[3,-1],[2,-2],[3,0],[3,-2],[-2,2],[0,-2],[-1,-1],[1,2],[-2,0],[-3,2],[4,-1],[-3,1],[1,-3],[2,-3],[-1,3],[0,-3],[4,-2],[3,1],[-2,3],[-1,-2],[-2,-1],[4,0],[-3,0],[5,-2],[3,-3],[0,3],[-3,3],[5,-1],[-2,4]],
+  rock:[[1,0],[1,-2],[0,-1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-2],[2,-1],[-1,2],[-2,1],[2,-2],[1,1],[0,2],[2,0],[-2,2],[-2,0],[-1,-2],[-2,-1],[1,-3],[2,-3],[0,-3],[2,1],[-3,1],[1,2],[-3,2],[-1,-3],[-2,-2],[-2,-3],[3,-2],[0,-4],[-2,3],[0,3],[3,-1],[3,0],[-1,3],[2,-4],[-3,3],[-3,0],[3,-3],[-3,-1],[1,-4]],
+  hamlet:[[1,0],[0,-1],[-1,0],[-1,1],[0,1],[1,-2],[0,-2],[-1,-1],[2,-1],[2,-2],[3,-2],[-2,1],[3,-3],[3,-1],[2,0],[-2,2],[2,-3],[-1,2],[1,1],[0,2],[-2,0],[-3,1],[-2,-1],[-3,0],[1,-3],[-1,-2],[1,2],[3,0],[3,-4],[2,1],[-2,-2],[-2,3],[2,-4],[-3,2],[-1,3],[0,-3],[1,-4],[0,3],[-3,3],[-2,4],[-1,-3],[4,-3]],
+ },
+}
+
+function northernScene(id,scene,path){
+ const c=prepare({id:id-1,scene:'result'})
+ c.free=true;c.open(id)
+ const paths=northPaths[id]
+ const route=paths[path]||paths[id===2?'meadow':'forest']
+ const target=c.volume.objects.some(o=>o.id===scene)
+ const ready=scene==='monument'||scene==='built'
+ for(const [q,r] of route){
+  if(scene==='final'&&c.game.queue.remaining===1)break
+  if(!c.place(q,r))throw Error('Pose de test impossible.')
+  for(const item of c.waitingItems){
+   if(item.id===scene)return c
+   c.collect(item.id)
+  }
+  if(ready&&c.canBuildHouse){
+   if(scene==='monument')return c
+   const plot=c.game.board.legalCells().find(p=>!route.some(([q,r])=>q===p.q&&r===p.r))
+   if(!plot)continue
+   if(!c.placeHouse(plot.q,plot.r))throw Error('Monument indisponible.')
+  }
+ }
+ if(target)throw Error('Objet indisponible.')
+ if(c.pending)c.finish()
+ return c
+}
+
 export function prepare({id,scene,turn=0,path='standard',garden='wood'}){
+ if(id>1&&(scene==='monument'||scene==='built'||path in northPaths[id]||
+   ['horn','spool','lantern','whistle','bonnet','pie'].includes(scene)))return northernScene(id,scene,path)
  if(scene==='takeoff'){
   const c=sandbox(null,true)
   for(let n=1;n<=id;n++){
