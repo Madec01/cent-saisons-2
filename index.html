@@ -120,8 +120,40 @@
  </div>
  <div id="sailing" hidden><div><span id="courseLabel">Cap sur</span><strong id="courseName" aria-live="polite"></strong></div><button id="skipPassage" aria-label="Passer la traversée">Passer ›</button></div>
 </div>
+<dialog id="memoryFilm" aria-label="Ce dont la mer se souvient">
+ <div class="tideVeil" aria-hidden="true"></div>
+ <div class="cabin">
+  <div class="desk">
+   <div class="manuscript">
+    <span>Mon frère,</span>
+    <span>Il reste un bout de terre</span>
+    <span>sur chaque île.</span>
+    <span>Rapproche les morceaux,</span>
+    <span>comme les carreaux</span>
+    <span>de notre cuisine.</span>
+    <span>Quand les gens rentreront</span>
+    <span>chez eux, la carte te dira</span>
+    <span>où je suis.</span>
+    <span>Jeanne</span>
+   </div>
+  </div>
+ </div>
+ <div class="vignetteFilm" aria-hidden="true"></div>
+ <div class="chapterZero" aria-hidden="true">
+  <svg width="124" height="29" viewBox="0 0 124 29" fill="none" stroke="currentColor">
+   <path d="M1 22q20-6 39-2t40 0q25-4 43 2M29 26q18-3 32-1t34-1M53 15q6-1 9-12v13zM64 5l8 10-8-1zM49 18l26-1-4 4-17 1z"/>
+  </svg>
+  <div>Ce dont la mer<br>se souvient</div>
+ </div>
+ <p class="voiceLine" aria-live="polite" aria-atomic="true"></p>
+ <div class="filmControls">
+  <button id="holdFilm" aria-label="Pause"><svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M5 3h3v14H5zM12 3h3v14h-3z"/></svg></button>
+  <button id="skipFilm">Passer ›</button>
+ </div>
+</dialog>
 <dialog id="logbook" aria-labelledby="logTitle">
  <div class="kicker">Feuillets retrouvés</div><h2 id="logTitle">La route de Jeanne</h2>
+ <button id="readFilm">▷ Ce dont la mer se souvient</button>
  <p id="scraps"></p>
  <svg id="knife" aria-hidden="true" viewBox="0 0 142 86" fill="none" stroke="#755739" stroke-linecap="round" stroke-linejoin="round">
  <path d="M3 73q16 4 25-2m-11 7 28-2m56-20 27-4m-33 10 20-3" stroke-opacity=".6"/>
@@ -141,9 +173,9 @@
 </dialog>
 <dialog id="atlasMenu" aria-labelledby="atlasMenuTitle">
  <div class="kicker">Cent Saisons</div><h2 id="atlasMenuTitle">Journal de bord</h2>
- <div class="mapOptions"><button id="readJournal" aria-haspopup="dialog">La route de Jeanne</button><button id="backup">Sauvegardes</button><button id="preferences">Son et image</button><button id="installGame">Installer</button>
+ <div class="mapOptions"><button id="readJournal" aria-haspopup="dialog">La route de Jeanne</button><button id="replayFilm">▷ Revoir le prologue</button><button id="backup">Sauvegardes</button><button id="preferences">Son et image</button><button id="installGame">Installer</button>
  <button id="devMap" class="devEntry" aria-haspopup="dialog">Développeur</button></div>
- <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.25.1</small></div>
+ <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.26.0</small></div>
  <div id="updateStatus" role="status"></div>
  <form method="dialog" class="actions"><button class="primary">Fermer</button></form>
 </dialog>
@@ -319,7 +351,7 @@
  <p id="devError" role="alert" hidden></p>
 </dialog>
 <dialog id="saves">
- <div class="kicker">Cent Saisons · V4.25.1</div><h2>Sauvegardes</h2>
+ <div class="kicker">Cent Saisons · V4.26.0</div><h2>Sauvegardes</h2>
  <p>Chaque pose est sauvegardée dans ce navigateur. La progression reste propre à cet appareil et à cette adresse web.</p>
  <p>Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil. L’import remplace la progression de la campagne après confirmation.</p>
  <input id="loadfile" type="file" accept=".json,application/json" hidden>
@@ -364,6 +396,7 @@
  <button type="button" data-tune="wind" aria-pressed="false">Hautes-Voiles</button>
  <label><input id="playRegions" type="checkbox"> Jouer ces thèmes à l’entrée des régions</label>
 </details>
+<label>Voix du prologue<output id=narrationText></output><input type=range id=narration min=0 max=100></label>
 <label>Ambiances des lieux<output id=ambienceText></output><input type=range id=ambience min=0 max=100></label><label>Bruitages de jeu<output id=effectsVolumeText></output><input type=range id=effectsVolume min=0 max=100></label><label><input id=sound type=checkbox style="display:inline;width:auto"> Sons de pose et de score</label><label><input id=vibrate type=checkbox style="display:inline;width:auto"> Vibrer à la pose</label><label>Vent<output id=windText></output><input id=wind type=range min=0 max=100 value=65></label><label>Ombres de contact<output id="shadeText"></output><input type=range id=shade min=0 max=100 value=83></label><label>Textures<output id="surfaceText"></output><input type=range id=surface min=0 max=100 value=76></label><form method=dialog><button type=button id=natural>Réinitialiser</button><button>Fermer</button></form></dialog><dialog id=atlas><h2>Les bâtiments</h2><p>« Voir » centre la caméra. Le bouton ☰ puis ⌖ revient à la vue générale.</p><button id=visit>Maison suivante</button><div id=indexSites></div><form method=dialog><button>Fermer</button></form></dialog>
 
 <div id="prologue" aria-label="Ouverture de Cent Saisons">

@@ -29,9 +29,9 @@ export function developer(c,{launch,location,leave}){
   const entry=atlasScenes[scene.value]
   $('devSeaNote').hidden=!entry
   $('devSeaNote').textContent=entry?.[1]||''
-  $('devLight').hidden=scene.value==='chart'
+  $('devLight').hidden=scene.value==='chart'||scene.value==='prologue'
   $('devWeatherRow').hidden=!!entry
-  $('devRun').textContent=({chart:'Voir le tracé',region:'Ouvrir la région',ports:'Voir les ports',crossing:'Lever l’ancre'})[scene.value]||'Lancer l’essai'
+  $('devRun').textContent=({prologue:'Voir le prologue',chart:'Voir le tracé',region:'Ouvrir la région',ports:'Voir les ports',crossing:'Lever l’ancre'})[scene.value]||'Lancer l’essai'
   $('devFreeNote').hidden=scene.value!=='free'
   $('devTurnRow').hidden=scene.value!=='turn'
   const garden=scene.value==='garden'

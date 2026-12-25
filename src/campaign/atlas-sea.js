@@ -128,7 +128,7 @@ export function layout(w,h,sea=regions[0]){
  return {sea,points,reefs:[],distance,aspect,wide,launch:location(wide?.175:.262,wide?.81:.83)}
 }
 function ocean(kit,land){
- const u={detail39:kit.detail39,depthMap:{value:land.depth},contactMap:{value:land.contact},lightField:{value:land.contact},
+ const u={horizon:{value:V(.745,.797,.807)},detail39:kit.detail39,depthMap:{value:land.depth},contactMap:{value:land.contact},lightField:{value:land.contact},
   offshore:{value:0},alpine:{value:0},opal:{value:0},fogStart:{value:0},fogEnd:{value:0},time:{value:0},cloudMix:{value:.28},mistMix:{value:.035},nightMix:{value:0},lampMix:{value:0},sunPower:{value:.8},vista39:{value:.66},
   warmTint:{value:V(1,.83,.62)},sideSun:{value:1},dusk:{value:0},beacons:{value:Array.from({length:4},()=>new T.Vector4())},
   mapUV:{value:V(1/64,.5,.5)},boat:{value:new T.Vector2()},heading:{value:new T.Vector2()},speed:{value:0},size:{value:1}}
@@ -139,7 +139,7 @@ function ocean(kit,land){
   gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
  }`,fragmentShader:kit.cloudCode+`
  uniform sampler2D contactMap, lightField;
- uniform float offshore,opal,alpine;uniform vec3 warmTint; uniform float dusk,time,speed,size,fogStart,fogEnd;
+ uniform vec3 horizon;uniform float offshore,opal,alpine;uniform vec3 warmTint; uniform float dusk,time,speed,size,fogStart,fogEnd;
  uniform vec2 boat,heading;
  varying vec3 p;
  `+kit.seaCode+openWaterShader+`
@@ -160,7 +160,7 @@ function ocean(kit,land){
   water=mix(water,vec3(.85,.89,.82),speed*foam*smoothstep(-.4,.12,aft)*(1.-smoothstep(.2,3.9,aft))*(.21+.62*swell));
   // Même profondeur optique que le relief, y compris au ras des vagues.
   float dist=-(viewMatrix*vec4(p,1.)).z;
-  water=mix(water,vec3(.745,.797,.807),smoothstep(fogStart,fogEnd,dist));
+  water=mix(water,horizon,smoothstep(fogStart,fogEnd,dist));
   gl_FragColor=vec4(water,1.);
  }`})
  const plane=new T.Mesh(new T.PlaneGeometry(340,340),mat)
@@ -222,7 +222,8 @@ export function seaView(renderer,kit,c){
  const birds=[gull(),gull(),gull()],dolphin=hull('Dauphin')
  scene.add(...birds,dolphin)
  let signature,departureShores
- function draw(area,time,id,progress,title=false){
+ function draw(area,time,id,progress,castOff=null){
+  const title=castOff!==null
   const {aspect,distance,points}=area
   const travelling=!!id,port=area.sea.islands.includes(c.data.port)?c.data.port:0
   const p=points.find(p=>p.id===id)||points[0]
@@ -230,7 +231,7 @@ export function seaView(renderer,kit,c){
   // Ouvrir la sauvegarde peut modifier l'état de la destination. Le
   // paysage de départ reste celui que le joueur vient de sélectionner.
   if(!travelling)departureShores=null
-  const stages=departureShores||(title?['title','sea','sea']:visibleShores(c.data,0,c.limit,area.sea.islands))
+  const stages=departureShores||(title?area.points.map(()=>'sea'):visibleShores(c.data,0,c.limit,area.sea.islands))
   if(travelling)departureShores=stages
   const key=[area.sea.id,area.aspect,...stages].join('/')
   if(signature!==key){
@@ -268,28 +269,30 @@ export function seaView(renderer,kit,c){
    camera.position.copy(flight.camera)
    centre.copy(flight.centre)
   }else camera.position.copy(centre).addScaledVector(V(0,sin(pitch),cos(pitch)),distance)
-  // Au générique, la caméra flotte au mouillage à hauteur de pont.
+  // Le sillage mène au bateau gravé en bas à gauche du papier.
+  // Le plan débute au ras des voiles, puis le mât s’aligne sur la gravure.
   if(title){
-   const heading=p.angle+.26
-   const shore=V(sin(heading),0,cos(heading))
-   ship.position.set(p.x,0,p.z).addScaledVector(shore,8.5)
-   ship.position.y=.044+.032*sin(time*2.7)
-   ship.rotation.y=heading+PI+.46
-   ship.scale.setScalar(.85)
-   u.boat.value.set(ship.position.x,ship.position.z);u.size.value=.85
-   u.heading.value.set(-shore.x,-shore.z)
-   camera.position.copy(ship.position).addScaledVector(shore,aspect>1?4.7:4.15)
-   camera.position.y=1.38+.044*sin(time*.78)
-   centre.copy(ship.position);centre.y=.4
-   centre.addScaledVector(V(shore.z,0,-shore.x),.19*sin(.14*time))
+   const rise=smooth((castOff-2.6)/7.6),distance=(aspect<1?3.48:3.1)*(1+rise*4.8)
+   const turn=.62-.76*smooth(castOff/7),pitch=.106+1.29*rise
+   const x=-1.9+.38*castOff,z=5-castOff*.92
+   ship.position.set(x,.04+.024*sin(time*2.7),z)
+   ship.rotation.y=PI-.39
+   ship.scale.setScalar(1)
+   u.boat.value.set(x,z);u.size.value=1;u.offshore.value=.68
+   u.heading.value.set(.38,-.925);u.speed.value=.94
+   centre.set(x,.54*(1-rise),z)
+   camera.position.copy(centre).addScaledVector(V(sin(turn)*cos(pitch),sin(pitch),cos(turn)*cos(pitch)),distance)
+   camera.position.y+=.028*sin(time*.78)
+   sky.material.uniforms.atmosphere.value.set(.97,.78,.62)
   }
+  u.horizon.value.copy(sky.material.uniforms.atmosphere.value)
   sky.position.copy(camera.position)
-  camera.aspect=aspect;camera.fov=title?43:flight?.fov??360/13
+  camera.aspect=aspect;camera.fov=title?Math.min(65,46/Math.min(1,aspect*2.05)):flight?.fov??360/13
   camera.lookAt(centre);camera.updateProjectionMatrix();camera.updateMatrixWorld()
   const reveal=smooth((progress-.28)/.29)
   const focus=flight?.zoom??0
-  u.fogStart.value=scene.fog.near=title?9:mix(distance+8,mix(9,17,reveal),focus)
-  u.fogEnd.value=scene.fog.far=title?32:mix(distance+44,mix(49,62,reveal),focus)
+  u.fogStart.value=scene.fog.near=title?20:mix(distance+8,mix(9,17,reveal),focus)
+  u.fogEnd.value=scene.fog.far=title?50:mix(distance+44,mix(49,62,reveal),focus)
   for(const [i,cloud] of fog.entries()){
    const t=time*.039+i*2.35
    cloud(camera,{x:cos(t)*area.aspect*distance*.21,z:sin(t)*distance*.17,r:3.4},time,title?0:(opal?.36:.18)*coast*(1-.64*night))
@@ -304,7 +307,11 @@ export function seaView(renderer,kit,c){
   const clue=points[stages.indexOf('unseen')],unseen=!!clue
   for(const [i,bird] of birds.entries()){
    const t=time*.36+i*.51
-   if(unseen){
+   if(title){
+    const a=castOff*.75+i*.52
+    bird.position.copy(ship.position).add(V(1.3*sin(a*.67)-.53+i*.29,1.52+.22*cos(a*2),-4.3-.67*i))
+    bird.scale.setScalar(.32-i*.034)
+   }else if(unseen){
     bird.position.set(clue.x+1.24*cos(t)+.47*(i-1),1.63+.4*sin(3*t),clue.z+.85*sin(t)-.44*i)
     bird.scale.setScalar((.89-.08*i)*coast)
    }else{
@@ -316,7 +323,7 @@ export function seaView(renderer,kit,c){
    bird.children[1].rotation.z=-bird.children[0].rotation.z
   }
   const leap=((time%18)-7)/1.21
-  dolphin.visible=Math.abs(leap)<1
+  dolphin.visible=!title&&Math.abs(leap)<1
   if(dolphin.visible){
    dolphin.position.copy(V(-4,0,1))
    dolphin.position.addScaledVector(V(1,0,0),-leap*1.2)

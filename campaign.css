@@ -1139,3 +1139,63 @@ body:has(#updateStatus:not(:empty)) #mapMenu:after{content:"";position:absolute;
 #voyage[data-sea=wind] #mapHeading{font-size:clamp(18px,5.6vw,32px)}
 #voyage[data-sea=wind] .islandPlate b{font-size:clamp(15px,4.35vw,22px)}
 .marginSketch{float:right;rotate:-9deg;margin:5px 0 5px 12px;color:#8f4932}
+
+/* Le récit laisse le paysage WebGL visible sous le dialogue modal. */
+#memoryFilm{
+ position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;
+ margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:none;overflow:hidden;
+ color:#fff6dd;isolation:isolate;touch-action:none;user-select:none;--lamp:0
+}
+#memoryFilm::backdrop{background:none}
+#memoryFilm :is(.vignetteFilm,.cabin,.tideVeil){position:absolute;inset:0;pointer-events:none}
+#memoryFilm .tideVeil{background:
+ radial-gradient(ellipse at 68% 28%,#ffb76580,transparent 58%),
+ linear-gradient(#ffe5b9aa 0%,transparent 55%);opacity:0}
+#memoryFilm .vignetteFilm{background:linear-gradient(#04172880,transparent 16%,transparent 55%,#061724b3 85%,#061724df),
+ radial-gradient(ellipse at 50% 44%,transparent 37%,#02111e57 91%)}
+#memoryFilm .cabin{display:grid;place-items:center;opacity:0;overflow:hidden;background:radial-gradient(#38200f,#130f0a 78%)}
+#memoryFilm .desk{
+ flex:none;position:absolute;aspect-ratio:1;width:min(192vw,137dvh);
+ background:center/cover url(./assets/studio/cabine.webp);
+ font-size:min(1.92vw,1.37dvh);transform-origin:center
+}
+#memoryFilm .desk::after{
+ content:'';position:absolute;inset:-1%;background:
+ radial-gradient(ellipse at 27% 20%,rgba(255,172,54,var(--lamp)),transparent 45%),
+ radial-gradient(closest-side,transparent 66%,#150e0bf2 99%),linear-gradient(transparent 68%,#120c08a8);
+ pointer-events:none
+}
+#memoryFilm .manuscript{position:absolute;inset:29.65% 30.5% auto;
+ transform:rotate(-4.3deg);font:normal 4.42em/.956 Italianno,cursive;color:#422817}
+.manuscript span{display:block;white-space:nowrap;clip-path:inset(-50% 100% -50% -10%)}
+.manuscript span:first-child{margin:0 0 .23em 7%}
+.manuscript span:last-child{text-align:right;font-size:1.26em;padding-right:9%;margin-top:-.46em}
+#memoryFilm .chapterZero,#memoryFilm .voiceLine{
+ position:absolute;left:50%;transform:translateX(-50%);margin:0;text-align:center;
+ width:92%;opacity:0;text-shadow:0 1px 5px #05121d,0 1px 16px #0f1721,0 1px 2px #042833;
+}
+#memoryFilm .chapterZero{top:12%;font:normal min(13.7vw,8dvh,84px)/.86 Italianno,cursive}
+@media (prefers-reduced-motion:no-preference){
+ #memoryFilm[open] .chapterZero{animation:appearAtSea .95s ease-out}
+}
+@keyframes appearAtSea{from{opacity:0}to{opacity:1}}
+.chapterZero svg{color:#ffdfa3;margin-bottom:.17em}
+#memoryFilm .voiceLine{bottom:max(12%,env(safe-area-inset-bottom));max-width:29em;
+ font:normal clamp(17px, min(5.15vw,3.8dvh),30px)/1.4 Georgia,serif;text-wrap:balance;
+ white-space:pre-line}
+#memoryFilm .filmControls{position:absolute;display:flex;justify-content:space-between;align-items:center;
+ top:max(10px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right))}
+#memoryFilm button{font:normal 16px Georgia,serif;min-height:44px;min-width:44px;border:0;
+ background:transparent;color:#fff4d7d9;text-shadow:0 1px 5px #031726,0 1px 2px #041e2a;box-shadow:none}
+#memoryFilm button svg{vertical-align:middle;filter:drop-shadow(0 1px 3px #041e2a)}
+#memoryFilm.paused .filmControls{background:#071d2b88;border-radius:24px}
+#readFilm{font:italic 16px Georgia,serif;color:#693f24;background:#805b2812;border-color:#805b2844}
+@media(min-aspect-ratio:4/5){
+ #memoryFilm .desk{width:157dvh;font-size:1.57dvh}
+ #memoryFilm .voiceLine{bottom:6%}
+ #memoryFilm .chapterZero{top:8%}
+}
+
+#voyage[data-view=film] #paperTools{visibility:hidden}
+#memoryFilm button:focus:not(:focus-visible){outline:none}
+#memoryFilm button:active{transform:none}

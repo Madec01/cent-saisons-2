@@ -207,6 +207,7 @@ function decode(raw){
    out.ink??={};out.ink[id]=n
   }
  }
+ if(value.prologue===true)out.prologue=true
  if(Number.isInteger(value.port)&&(out.runs[value.port]||out.memories[value.port]))out.port=value.port
  return out
 }

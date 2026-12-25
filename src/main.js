@@ -36,7 +36,8 @@ import { Campaign } from './campaign/chapter.js'
 import { campaignUI } from './campaign/interface.js'
 import * as T from '../vendor/three.module.min.js';
 import { opening,islandSeconds,transition as approachSeconds,titleProgress } from './campaign/opening.js'
-import { titleIsland } from './campaign/title-island.js'
+import {memoryFrame} from './campaign/remembrance.js'
+import { titleIsland,rememberedIsland } from './campaign/title-island.js'
 import { villageLife } from './village/daily.js';
 const asset = path => new URL('../assets/'+path,import.meta.url).href
 function reportLoad(detail){
@@ -534,6 +535,13 @@ const weatherNow={cloud:0,haze:0,rain:0,snow:0,storm:0}
 let front=null
 function smooth01(t){t=min(1,max(0,t));return t*t*(3-2*t)}
 function updateWeather(dt,dawn,instant=false){
+ if(foyer?.story){
+  const {ice=0,thaw=0,tide=0}=foyer.frame||{}
+  const snow=ice*(1-thaw)
+  Object.assign(weatherNow,{haze:.075+.78*tide,cloud:.1+.22*snow+.39*tide,snow,rain:0,storm:0})
+  cloud.value=weatherNow.cloud
+  return
+ }
  const choice=$('weather').value,auto=choice==='auto'
  const region=foyer?foyer.demo.id:onMap?null:campaign?.id
  const weather=isWind(region)?windForecast:isOpal(region)?opalForecast:forecast
@@ -3911,6 +3919,7 @@ const seaCode35=(shelf=false)=>`
  bay+=vec3(.033,.087,.07)*(caustic*shallows+chop+.3*roll*tide39+(.26-.16*farWater)*wave);
  water+=((bay-mix(mix(vec3(.085,.325,.45),vec3(.27,.63,.69),t),vec3(.34,.77,.73),depth*.60))*(1.-dusk*.82));
  ${shelf?'float bankRelief496=0.;'+shelfShader:''}
+ ${shelf?'reflection*=smoothstep(.2,.8,sprout.w);':''}
  water*=1.-.51*reflection;
  float sparkle=mix(smoothstep(.75,.99,w+.19*chop),.66*smoothstep(.75,.92,.6*wakes39.g+.4*surf.g),farRipples);
  water+=vec3(.36,.51,.51)*sunPower*sparkle*(.05+.76*smoothstep(.41,.78,wakes39.r))*(1.-cloudMix)*(.75-.71*dusk);
@@ -4715,8 +4724,10 @@ function showMusic(title,index,available){
 }
 if($('nextMusic'))$('nextMusic').onclick=()=>activeTune?regionScore.stop():scoreMusic?.next()
 let mixAt=-1,hasGesture=false
-for(let [id,val] of [['music',37],['ambience',23],['effectsVolume',27]]){
+for(let [id,val] of [['music',37],['ambience',23],['effectsVolume',27],['narration',61]]){
  const slider=$(id)
+ if(!slider)continue
+ if(id==='narration'&&(!soundEnabled||!+$('effectsVolume').value))val=0
  const key=id==='music'?'vol31music':'vol33'+id
  slider.value=read(key,id==='ambience'?min(val,read('vol31ambience',val)):val)
  function volume(){ $(id+'Text').textContent=slider.value+' %' }
@@ -4753,6 +4764,7 @@ function mixLevels(seconds=clock){
  const volume=paused&&!(stillStart&&campaign)?0:+$('ambience').value/100
  // La vue d’ensemble appartient à toute l’île. Déplacer la caméra ne
  // change ni la brise ni les passages des oiseaux et des grillons.
+ if($('memoryFilm')?.open)return {sea:0,wind:0,birds:0,[themes[season]]:0}
  if(foyer)return {sea:volume*.12,wind:volume*.036,birds:win?0:volume*.10*(1-n)*interval33(seconds,28,8,2,1),[themes[season]]:0}
  if(onMap||sailing419)return {sea:volume*(chapterUI.atlas.travelling?.26:.13),wind:volume*.045,[themes[season]]:+$('music').value/100*.65}
  const gate=(period,duration,offset,k)=>interval33(seconds,period,duration,offset,k)
@@ -4796,7 +4808,7 @@ function mix31(){
  const volume=+$('music').value/100
  if(volume&&!onMap&&campaign?.game?.queue.remaining<=1)flightScore.prepare()
  flightScore.update(tour44,volume)
- const area=onMap?chapterUI.atlas.region:undefined
+ const area=$('memoryFilm')?.open?null:onMap?chapterUI.atlas.region:undefined
  if(onMap&&volume&&area)seaScore.prepare(asset('audio/soundtrack/'+(area==='wind'?'voiles':'large')+'.mp3'))
  seaScore.update(onMap||sailing419?chapterUI.atlas.crossing:null,volume)
  for(const button of tuneButtons)if(button.disabled!==!volume)button.disabled=!volume
@@ -6815,6 +6827,21 @@ function launchTour(){
  light();paint()
  stamp=performance.now()
 }
+function travelPalette(trip,palette,elapsed,start){
+ if(palette!==season){
+  // Le récit et le survol conservent la géométrie
+  // et on interpole les palettes en mémoire, sans régénérer le terrain.
+  const leaves=new Map([...canopies].map(([id,m])=>[id,m.tones[season]]))
+  leaves.needles=larch35[0].size
+  trip.fade={leaves,crops:cropShapes36.map(({stages})=>stages[season]),start,light:lightSnapshot()}
+  season=palette
+ }
+ if(trip.fade){
+  const age=elapsed-trip.fade.start
+  tintLeaves(trip.fade.leaves,age);tintCrop36(trip.fade.crops,age)
+  if(age>=3.5)trip.fade=null
+ }
+}
 function moveTour(dt){
  const trip=tour44
  trip.elapsed+=dt
@@ -6822,19 +6849,7 @@ function moveTour(dt){
  if(shot.done){endTour(true);return}
  solar=shot.solar
  const palette=trip.saved.season===0&&trip.elapsed>=19.75?0:shot.season
- if(palette!==season){
-  // Les trois îles se terminent au printemps. On conserve leur géométrie
-  // et on interpole les palettes en mémoire, sans régénérer le terrain.
-  const leaves=new Map([...canopies].map(([id,m])=>[id,m.tones[season]]))
-  leaves.needles=larch35[0].size
-  trip.fade={leaves,crops:cropShapes36.map(({stages})=>stages[season]),start:palette===0&&shot.season===3?19.75:shot.start,light:lightSnapshot()}
-  season=palette
- }
- if(trip.fade){
-  const age=trip.elapsed-trip.fade.start
-  tintLeaves(trip.fade.leaves,age);tintCrop36(trip.fade.crops,age)
-  if(age>=3.5)trip.fade=null
- }
+ travelPalette(trip,palette,trip.elapsed,palette===0&&shot.season===3?19.75:shot.start)
  const {summer,fall,frost}=shot
  // La neige fond au dernier lever du jour avant la visite du printemps.
  const morning=trip.saved.season===0?smooth01((trip.elapsed-19.75)/3.2):0
@@ -7273,6 +7288,7 @@ function leaveTitle(){
   layer.position.y=0;layer.visible=true
  }
  sprout.value.w=1
+ travelTint.value.set(0,0,0);thaw.value=1
  const weather=foyer.weather
  Object.assign(weatherNow,weather.now)
  weatherType=weather.type;front=weather.front
@@ -7283,17 +7299,18 @@ function leaveTitle(){
  solar=9;season=$('season').selectedIndex=1
  mixAt=-1
 }
-function drawTitle(){
+function drawTitle(elapsed){
+ const film=elapsed!==undefined
  const now=performance.now(),a=cv.clientWidth/cv.clientHeight,wide=a>1
  if(!a||!Number.isFinite(a))return
  if(!foyer){
-  foyer=titleIsland(campaign.data)
+  foyer=film?rememberedIsland():titleIsland(campaign.data)
   foyer.weather={now:{...weatherNow},type:weatherType,front,deposit:deposits.value.clone(),flash:sheet.intensity}
   deposits.value.set(0,0,0,0)
   front=null
   const surprise=Math.random()
   const skyEvent=foyer.walk?'meteor':foyer.season!==3&&surprise<.13?'rainbow':''
-  if(skyEvent&&!reducedHouse.matches)$('titleScreen').classList.add(skyEvent)
+  if(!film&&skyEvent&&!reducedHouse.matches)$('titleScreen').classList.add(skyEvent)
   const real=campaign
   // Les fonctions de construction lisent la région et les monuments sur la campagne.
   try{
@@ -7311,10 +7328,10 @@ function drawTitle(){
   }
   cx=middle('x');cz=middle('z');cy=.42
   foyer.radius=max(...tileList.map(t=>Math.hypot(t.x-cx,t.z-cz)))+2
-  foyer.last=performance.now();foyer.elapsed=0
+  foyer.last=performance.now();foyer.elapsed=0;foyer.origin={x:cx,z:cz}
  }
  const still=reducedHouse.matches
- if(foyer.size===cv.width+','+cv.height){
+ if(!film&&foyer.size===cv.width+','+cv.height){
   if(still||opening.phase==='studio')return
   if(tier34==='lean'&&now-foyer.last<profile34.interval)return
  }
@@ -7323,18 +7340,30 @@ function drawTitle(){
  foyer.last=now
  if(opening.phase==='menu')foyer.elapsed+=dt
  const t=still?islandSeconds+approachSeconds:opening.age
- const {growth,life,approach}=titleProgress(t),join=smooth01(approach)
- sprout.value.set(cx,cz,foyer.radius,growth)
+ const shot=film?memoryFrame(elapsed,a,still):null
+ const {growth,life,approach}=shot||titleProgress(t),join=film?1:smooth01(approach)
+ sprout.value.set(foyer.origin.x,foyer.origin.z,foyer.radius,growth)
  for(const layer of [live,theatre,rapids]){
   layer.visible=life>0
   layer.position.y=-3.2*(1-smooth01(life))
  }
  clock+=dt;grainTime.value=clock
- if(foyer.walk){
+ if(shot){
+  foyer.frame=shot
+  solar=shot.hour
+  const {summer,fall,ice,thaw:melt}=shot
+  const frost=ice*(1-melt)
+  travelTint.value.set(summer-fall+melt,fall-ice,frost)
+  thaw.value=1-frost
+  deposits.value.y=.64*frost
+  travelPalette(foyer,shot.season,elapsed,shot.start)
+ }else if(foyer.walk){
   solar=(foyer.hour+(t+foyer.elapsed)*.13)%24
   wanderer?.advance(solar,clock)
  }else solar=foyer.hour-1.6*(1-smooth01(t/7))
- light(dt);climate(dt);moveLife(dt)
+ light(dt)
+ if(shot&&foyer.fade)blendSky(foyer.fade.light,lightSnapshot(),smooth01((elapsed-shot.start)/1.6))
+ climate(dt);moveLife(dt)
  for(const m of wheels)m.rotation.z=-clock*.63
  for(const m of rotors)m.rotation.z=clock*.83
  for(const animal of fauna)animal.update(clock,dt)
@@ -7342,7 +7371,10 @@ function drawTitle(){
  const diameter=foyer.radius*2
  span=diameter*(wide?max(1.82,a*1.03):max(1.12,a*2.28))*(1.17-.17*join)
  angle=.76+.08*(1-join);yaw=.08+.29*t/(islandSeconds+approachSeconds)+.017*foyer.elapsed
- const dx=wide?-.19*span:0,dy=wide?0:-.08*span/a
+ if(shot){
+  cx=shot.cx;cz=shot.cz;angle=shot.pitch;span=shot.span;yaw=shot.yaw
+ }
+ const dx=wide&&!film?-.19*span:0,dy=film?-.045*span/a:wide?0:-.08*span/a
  camera.left=dx-span/2;camera.right=dx+span/2
  camera.top=dy+span/(2*a);camera.bottom=dy-span/(2*a)
  const distance=max(55,span*1.6*max(1,1/a))
@@ -7363,7 +7395,7 @@ if(campaignRoot){
  const icon=miniatures(ren,lib)
  const tileNames=new Proxy(names,{get:(base,key)=>isWind(campaign.id)?windNames[key]??base[key]:base[key]})
  chapterUI=campaignUI(campaign,{
-  renderer:ren,atlasKit:{title:drawTitle,leaveTitle,keys,icon:f=>icon(isWind(campaign.id)?'wind:'+f:f),prepare:prepare419,prime:prime419,approach:approach419,release:release419,lib,detail39,cloudCode,seaCode:seaCode35(),noise,
+  renderer:ren,atlasKit:{title:drawTitle,leaveTitle,context:()=>{unlock31();return audioCtx},keys,icon:f=>icon(isWind(campaign.id)?'wind:'+f:f),prepare:prepare419,prime:prime419,approach:approach419,release:release419,lib,detail39,cloudCode,seaCode:seaCode35(),noise,
    ink:()=>{if(bank.plume)playSound('plume',.49)}},
   onSail:()=>playSound('shoal',.18),
   sound:storySound,collect:collectRelic,coffer,

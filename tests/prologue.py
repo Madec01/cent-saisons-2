@@ -1,0 +1,100 @@
+"""Parcours tactile, horloge déterministe du récit et conservation de la campagne."""
+from pathlib import Path
+import os,threading
+from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
+from playwright.sync_api import sync_playwright
+os.chdir(Path(__file__).resolve().parents[1])
+class Quiet(SimpleHTTPRequestHandler):
+ def log_message(self,*a):pass
+ def copyfile(self,s,o):
+  try:super().copyfile(s,o)
+  except (BrokenPipeError,ConnectionResetError):pass
+server=ThreadingHTTPServer(('127.0.0.1',0),Quiet)
+threading.Thread(target=server.serve_forever,daemon=True).start()
+url=f'http://127.0.0.1:{server.server_port}/'
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--disable-gpu-rasterization','--disable-accelerated-2d-canvas','--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
+ p=b.new_page(viewport={'width':360,'height':740},service_workers='block',has_touch=True,is_mobile=True)
+ p.set_default_timeout(120000)
+ errors=[]
+ p.on('pageerror',lambda e: (errors.append(e.stack),print(e.stack,flush=True)))
+ p.on('console',lambda msg:errors.append(msg.text[:600]) if msg.type=='error' else None)
+ p.add_init_script("""window.saveData=()=>localStorage.getItem('cent-saisons-2.campaign.v1')
+ document.addEventListener('DOMContentLoaded',()=>{skipLogo.click();skipLogo.click()})
+ window.musicCues=[]
+ const start=AudioBufferSourceNode.prototype.start
+ AudioBufferSourceNode.prototype.start=function(at,from){
+  if(this.buffer.duration>59&&this.buffer.duration<65)musicCues.push([this.buffer.duration,from])
+  return start.apply(this,arguments)
+ }""")
+ script=Path('src/main.js').read_text().replace('ren.render(scene,camera)','void 0')
+ p.route('**/src/main.js',lambda route:route.fulfill(content_type='application/javascript',body=script))
+ ocean=Path('src/campaign/atlas-sea.js').read_text().replace('renderer.render(scene,camera)','void 0')
+ p.route('**/src/campaign/atlas-sea.js',lambda route:route.fulfill(content_type='application/javascript',body=ocean))
+ movie=Path('src/campaign/first-voyage.js').read_text().replace('render(music.position())','render(window.cue??music.position())').replace('render(music.position(),true)','render(window.cue??music.position(),true)')
+ p.route('**/src/campaign/first-voyage.js',lambda route:route.fulfill(content_type='application/javascript',body=movie))
+ def boot():
+  p.goto(url)
+  p.wait_for_selector('#prologue',state='detached')
+ def cue(t):
+  p.evaluate('t=>window.cue=t',t)
+  p.wait_for_timeout(175)
+  assert not errors,errors[:2]
+ def shot(name):
+  if os.getenv('CAPTURES'):
+   p.screenshot(path=os.environ['CAPTURES']+'/'+name+'.png')
+ boot()
+ p.tap('#campaignStart')
+ p.wait_for_selector('#memoryFilm[open]')
+ p.wait_for_function('musicCues.length===3')
+ print('Trois pistes',p.evaluate('musicCues'),flush=True)
+ assert p.evaluate('musicCues.every(([,offset])=>offset===0)')
+ cue(4)
+ assert 'Chez nous' in p.inner_text('.voiceLine')
+ shot('titre')
+ p.tap('#holdFilm')
+ cue(16)
+ assert 'Chez nous' in p.inner_text('.voiceLine')
+ p.tap('#holdFilm')
+ p.wait_for_function("document.querySelector('.voiceLine').textContent.includes('automne')")
+ assert not p.evaluate('saveData()')
+ p.evaluate("Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'))")
+ cue(30)
+ assert 'automne' in p.inner_text('.voiceLine')
+ p.evaluate("delete document.hidden;document.dispatchEvent(new Event('visibilitychange'))")
+ p.wait_for_function("document.querySelector('.voiceLine').textContent.includes('oublié')")
+ cue(38);shot('table')
+ cue(49.8);shot('lettre')
+ assert 'Jeanne' in p.inner_text('.manuscript')
+ p.set_viewport_size({'width':740,'height':360})
+ cue(50);shot('large')
+ p.set_viewport_size({'width':360,'height':740})
+ cue(55)
+ assert 'pris la mer' in p.inner_text('.voiceLine')
+ cue(60.5);shot('raccord')
+ cue(63.3)
+ p.wait_for_selector('#north')
+ assert p.evaluate('JSON.parse(saveData()).prologue')
+ saved=p.evaluate('saveData()')
+ print('Carte active, campagne vierge',flush=True)
+ p.evaluate('window.cue=1')
+ boot()
+ p.tap('#campaignStart');p.wait_for_selector('#north')
+ assert p.is_hidden('#memoryFilm')
+ p.tap('#mapMenu');p.tap('#replayFilm');p.tap('#skipFilm')
+ assert p.evaluate('saveData()')==saved and p.is_visible('#north')
+ p.tap('#mapMenu');p.tap('#readJournal');p.tap('#readFilm')
+ p.keyboard.press('Escape')
+ assert p.evaluate('saveData()')==saved and p.is_visible('#north')
+ p.tap('#mapMenu');p.tap('#devMap');p.select_option('#devScene','prologue');p.tap('#devRun')
+ p.wait_for_selector('#memoryFilm[open]')
+ p.tap('#skipFilm')
+ assert p.evaluate('saveData()')==saved and p.is_visible('#north')
+ p.evaluate("localStorage.removeItem('cent-saisons-2.campaign.v1')")
+ boot()
+ p.tap('#collections');p.tap('#startCollection');p.tap('#skipFilm')
+ assert p.evaluate('JSON.parse(saveData()).prologue')
+ assert not errors,errors[:2]
+ print('Pause, sous-titres, rotation, carte, relectures, dev, collections et passage OK')
+ b.close()
+server.shutdown()

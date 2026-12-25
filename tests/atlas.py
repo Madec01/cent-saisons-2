@@ -32,6 +32,7 @@ with sync_playwright() as p:
   t.wait_for_selector('#campaignStart')
   assert t.is_hidden('#chart') and t.is_hidden('#archipelago')
   t.tap('#campaignStart')
+  if t.is_visible('#skipFilm'):t.tap('#skipFilm')
   t.wait_for_selector('#north')
   t.wait_for_timeout(1100)
  boot()
