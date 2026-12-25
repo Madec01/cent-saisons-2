@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='c6fecc377ef586f8'
+const version='f965e8f007cd2618'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/registre.webp": "8380886a7419db9168d01947bf8c4d82f24c0d685fe53cde11ec9504c067deee",
@@ -130,7 +130,7 @@ const revisions={
  "src/campaign/passage.js": "71b2ee551ed50646653192f8e2d3ad0e5153c573a4925cb23d3fc31337255df4",
  "src/campaign/portolan.js": "64e0c29ee0cd9aed11eff4b17b52a344234085674ce7ff9286ca21ca5f91a437",
  "src/campaign/portraits.js": "963c41b9a5d8d6b764695339bb61e2d2afe6d1962eb18b5493d81b673d89433a",
- "src/campaign/prologue.js": "88572284e632e1c2a0dc4f271685564594175b782bd25f80ee094c6c63833aac",
+ "src/campaign/prologue.js": "3ec534cc78a9a26bac9c2d97fc9b0ac084898cb1ff28f3acb688cc10e28c01d6",
  "src/campaign/regions.js": "1aac96a51c1f5256ef260c71e78489a3334c644b313685a0e749091a336493ec",
  "src/campaign/relic-view.js": "5f39bb67f8383f66768e89d9e4a87854a634410086a8d3518a14d19fc578f037",
  "src/campaign/relics.js": "7b5cf40f260f8624826362ed8b13268d2d8977b8da2027a581c9f6976e6bedc9",

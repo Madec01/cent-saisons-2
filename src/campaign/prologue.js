@@ -13,7 +13,7 @@ const tips=[
 const stages=['La terre émerge…','Les arbres prennent racine…','Les villages s’éveillent…','L’île reprend vie…']
 const studioSeconds=9
 let ready=false,waiting=false,failed=false,started=false
-let age=0,last=performance.now(),stage=-1
+let age=0,last=performance.now(),stage=-1,position=0,stalled=0
 atlas.inert=main.inert=true
 $('bootTip').textContent=tips[Math.floor(Math.random()*tips.length)]
 
@@ -52,7 +52,7 @@ function play(){
  if(!setting('audio3',true))volumes[1]=0
  tracks.forEach((track,i)=>{
   const logo=i!==2
-  if(logo&&(opening.phase!=='studio'||age>(i===0?8.2:6.5)))return
+  if(logo&&(opening.phase!=='studio'||(movie.src?movie.currentTime:age)>(i===0?8.2:6.5)))return
   track.volume=volumes[i]/100
   if(!volumes[i]){track.pause();return}
   if(!track.paused)return
@@ -124,7 +124,13 @@ async function studio(){
  try{
   // Le film est encodé en faststart. Le cache accepte aussi les lectures partielles.
   movie.src='./assets/studio/aube.mp4'
-  movie.onplaying=()=>begin()
+  movie.onwaiting=()=>{
+   if(opening.phase==='studio')tracks.slice(0,2).forEach(track=>track.pause())
+  }
+  movie.onplaying=()=>{
+   if(!started)begin()
+   else if(opening.phase==='studio'&&!movie.ended)play()
+  }
   await movie.play()
  }catch{begin(true)}
 }
@@ -157,8 +163,10 @@ function dismiss(){
  atlas.inert=main.inert=false
  cover.remove()
 }
-function tick(now){
+function tick(){
  if(failed||opening.phase==='menu')return
+ // L'horodatage de la frame peut précéder la fin du premier rendu WebGL.
+ const now=performance.now()
  const dt=document.hidden?0:Math.max(0,(now-last)/1000)
  last=now
  if(opening.phase==='studio'){
@@ -169,11 +177,21 @@ function tick(now){
    return requestAnimationFrame(tick)
   }
   if(movie.currentTime>=4.37&&!cover.classList.contains('signed'))cover.classList.add('signed')
-  if(age>=studioSeconds&&(movie.ended||!movie.src||age>=studioSeconds+1))crossing()
+  // Un décodeur en retard doit pouvoir finir le film. Ne déclencher le
+  // secours que si la tête de lecture reste immobile ou signale une erreur.
+  if(movie.src&&!movie.ended){
+   stalled=movie.currentTime===position?stalled+dt:0
+   position=movie.currentTime
+   if(movie.error||stalled>=5){
+    movie.pause();movie.removeAttribute('src');movie.poster='./assets/studio/aube.webp';movie.load()
+    cover.classList.add('signed')
+    age=Math.min(age,studioSeconds-2)
+   }
+  }
+  if(age>=studioSeconds&&(movie.ended||!movie.src))crossing()
  }else if(ready){
-  // Garder le temps écoulé même si le GPU manque des images. Le temps en
-  // arrière-plan est exclu par visible() et document.hidden.
-  age+=dt;opening.age=Math.min(age,islandSeconds+transition)
+  // Même après un long blocage, ne jamais sauter plusieurs étapes d’un coup.
+  age+=Math.min(dt,1);opening.age=Math.min(age,islandSeconds+transition)
   const i=titleProgress(age).stage
   if(i!==stage){stage=i;$('bootStage').textContent=stages[i]}
   progress.value=Math.min(100,age*100/islandSeconds)

@@ -55,6 +55,8 @@ with sync_playwright() as pw:
   if mode=='normal':
    p.wait_for_function('document.getElementById("dawn").currentTime>0')
    assert p.evaluate('dawn.videoWidth===720 && dawn.videoHeight===1200 && Math.abs(dawn.duration-9)<.02')
+   # Un lecteur en retard ne doit pas être coupé par le temps mural.
+   p.evaluate('dawn.playbackRate=.75')
    p.touchscreen.tap(22,120)
    p.wait_for_function('media.slice(0,2).every(t=>!t.paused && t.currentTime>0)')
 
@@ -66,7 +68,7 @@ with sync_playwright() as pw:
    p.wait_for_function("getComputedStyle(document.querySelector('.emblem')).opacity==='0'")
    p.wait_for_function('document.getElementById("bootBar")?.value===100')
    if mode=='normal':
-    assert p.evaluate('window.started>=crossingStart-30')
+    assert p.evaluate('window.started>=crossingStart-30 && crossingStart>10500')
    p.wait_for_selector('#prologue',state='detached')
    assert p.evaluate('endTime-crossingStart>=9970 && performance.now()-endTime>=1950')
   elif mode=='early':
