@@ -7,6 +7,22 @@ from playwright.sync_api import sync_playwright
 os.chdir(Path(__file__).resolve().parents[1])
 class Quiet(SimpleHTTPRequestHandler):
  def log_message(self,*args):pass
+ # Simuler les lectures partielles de Pages et du cache pour avancer dans le morceau.
+ def do_GET(self):
+  if self.path.endswith('/matin.mp3') and 'Range' in self.headers:
+   data=Path('assets/studio/matin.mp3').read_bytes()
+   start,end=self.headers['Range'].removeprefix('bytes=').split('-')
+   first,last=int(start),min(int(end or len(data)-1),len(data)-1)
+   self.send_response(206)
+   self.send_header('Content-Type','audio/mpeg')
+   self.send_header('Accept-Ranges','bytes')
+   self.send_header('Content-Range',f'bytes {first}-{last}/{len(data)}')
+   self.send_header('Content-Length',str(last-first+1))
+   self.end_headers()
+   try:self.wfile.write(data[first:last+1])
+   except (ConnectionResetError,BrokenPipeError):pass
+   return
+  super().do_GET()
 server=ThreadingHTTPServer(('127.0.0.1',0),Quiet)
 threading.Thread(target=server.serve_forever,daemon=True).start()
 url='http://127.0.0.1:%s/'%server.server_port
@@ -57,8 +73,26 @@ with sync_playwright() as pw:
    assert p.inner_text('#skipLogo')=='Réessayer'
   if mode=='normal':
    assert p.evaluate('!media[2].paused && media[2].currentTime>8')
+   assert p.evaluate('Math.abs(media[2].duration-276)<0.1')
+   p.evaluate('media[2].currentTime=205')
+   p.wait_for_function('media[2].currentTime>205.05')
+   p.evaluate('''async()=>{const {opening}=await import('./src/campaign/opening.js')
+    opening.preview(true)
+    window.previewEnd=()=>opening.preview(false)
+   }''')
+   assert p.evaluate('media[2].paused')
+   p.evaluate('previewEnd()')
+   p.wait_for_function('!media[2].paused && media[2].currentTime>205')
    p.evaluate('document.getElementById("voyage").dataset.view="world"')
    p.wait_for_function('media.every(t=>t.paused)',timeout=3000)
+   p.evaluate('document.getElementById("voyage").dataset.view="title"')
+   p.wait_for_function('!media[2].paused && media[2].currentTime>205')
+   p.evaluate('media[2].currentTime=275.75')
+   p.wait_for_function('media[2].ended')
+   assert p.inner_text('#trackTitle')=='Pause musicale'
+   p.touchscreen.tap(22,120)
+   assert p.evaluate('media[2].paused')
+   p.wait_for_function('!media[2].paused && media[2].currentTime<4',timeout=25000)
   if mode!='error':
    assert p.evaluate('window.started && !document.querySelector("#voyage").inert && !document.querySelector("main").inert')
   assert not errors,errors

@@ -25,17 +25,37 @@ function setting(key,fallback){
 // Le thème garde sa position quand le menu apparaît.
 const tracks=['madec','onde','matin'].map(name=>new Audio('./assets/studio/'+name+'.mp3'))
 const levels=()=>[setting('vol31music',37),setting('vol33effectsVolume',27),setting('vol31music',37)]
-let leaving=false
+const theme=tracks[2]
+let leaving=false,preview=false,rest=false,fadeFrame
+function titleLabel(){
+ if(leaving||preview||opening.phase==='studio')return
+ $('trackTitle').textContent=!+$('music').value?'Musique coupée':rest?'Pause musicale':'Le premier matin'
+ $('trackSeason').textContent='Menu'
+ $('nextMusic').disabled=true
+}
+theme.onended=()=>{
+ rest=true;titleLabel()
+ setTimeout(()=>{
+  rest=false;theme.currentTime=0
+  titleLabel();play()
+ },20000)
+}
+opening.preview=active=>{
+ preview=active
+ if(active)theme.pause()
+ else if(!leaving){titleLabel();play()}
+}
+opening.titleLabel=titleLabel
 function play(){
- if(leaving||document.hidden)return
+ if(leaving||preview||rest||document.hidden)return
  const volumes=levels()
  if(!setting('audio3',true))volumes[1]=0
  tracks.forEach((track,i)=>{
   const logo=i!==2
   if(logo&&(opening.phase!=='studio'||age>6.5))return
   track.volume=volumes[i]/100
-  if(!volumes[i])return
-  if(!track.paused||track.ended)return
+  if(!volumes[i]){track.pause();return}
+  if(!track.paused)return
   if(logo&&started)track.currentTime=age
   if((logo&&!started)||(!logo&&opening.phase==='studio')){
    if(navigator.userActivation?.isActive){
@@ -54,7 +74,10 @@ function fade(track){
  function next(){
   const k=Math.max(0,1-(performance.now()-start)/580)
   track.volume=from*k
-  if(k&&!track.paused)requestAnimationFrame(next)
+  if(k&&!track.paused){
+   const frame=requestAnimationFrame(next)
+   if(track===theme)fadeFrame=frame
+  }
   else track.pause()
  }
  next()
@@ -67,18 +90,23 @@ function visible(){
   play()
  }
 }
-const listen=new AbortController()
-for(const event of ['pointerdown','touchend','click','keydown'])document.addEventListener(event,play,{capture:true,signal:listen.signal})
-document.addEventListener('visibilitychange',visible,{signal:listen.signal})
+for(const event of ['pointerdown','touchend','click','keydown'])document.addEventListener(event,play,true)
+document.addEventListener('visibilitychange',visible)
 document.addEventListener('input',e=>{
- if(e.target.id==='music'){tracks[2].volume=+e.target.value/100;play()}
-},{signal:listen.signal})
-const exit=new MutationObserver(()=>{
- if(!atlas.hidden&&atlas.dataset.view==='title')return
- leaving=true;listen.abort();exit.disconnect()
- tracks.forEach(fade)
+ if(e.target.id==='music'){titleLabel();play()}
 })
-exit.observe(atlas,{attributes:true,attributeFilter:['hidden','data-view']})
+// L’accueil peut être rouvert depuis l’atlas sans recharger le jeu.
+const screenChange=new MutationObserver(()=>{
+ const away=atlas.hidden||atlas.dataset.view!=='title'
+ if(away===leaving)return
+ leaving=away
+ if(away)fade(theme)
+ else{
+  cancelAnimationFrame(fadeFrame)
+  titleLabel();play()
+ }
+})
+screenChange.observe(atlas,{attributes:true,attributeFilter:['hidden','data-view']})
 
 function begin(poster=false){
  if(started||opening.phase!=='studio')return
@@ -109,6 +137,7 @@ function crossing(){
  },600)
  tracks.slice(0,2).forEach(fade)
  cover.classList.add('loading')
+ titleLabel()
  if(ready)cover.classList.add('ready')
  play()
 }

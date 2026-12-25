@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='dad4da690cf216aa'
+const version='02f0532a2e8899d8'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/registre.webp": "8380886a7419db9168d01947bf8c4d82f24c0d685fe53cde11ec9504c067deee",
@@ -82,10 +82,10 @@ const revisions={
  "assets/studio/aube.mp4": "0018b5f2f664764b5f3a85c4a3b5744b654e7035dce33f300bd5af5e1e6d63ab",
  "assets/studio/aube.webp": "17bd8e315d54ee27e1facacacb96606e01b6aaf280a3d22b7a8142e147efc70a",
  "assets/studio/madec.mp3": "05421ff672735c7fb80d9f1975a8932aff52eed4cadfcceae1e0507de786a4c5",
- "assets/studio/matin.mp3": "f968d0c2627d1d1854c8e586c69a19e54f99621080820399f7892f20e2f905e9",
+ "assets/studio/matin.mp3": "ef1a032d7895af3dd9e99154290d51e600dfc17518e8785a8bb8697231ac854e",
  "assets/studio/onde.mp3": "b9d1a8b53d2ac9daa3bff3596056cf0eb25d6c614a5249fceb43ae1e8b62ce5d",
  "campaign.css": "569062cd69cdc48b595f5c747a6b15351c68d5b0d9a8bc5ad43f04100be21444",
- "index.html": "bf71f22c8ed7eb9d66c3095c231df7f20b8bb1144518c754c9f0de98399bc1b0",
+ "index.html": "3ae6003c1d329f0e398e12c751a963784d5d494b2e01e22574691bd4da8ec33c",
  "manifest.webmanifest": "18808d08d8bae351a287878e9000f6c15f3e3a61d90677965b60168313b37612",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
  "src/campaign/archipelago.js": "a137cd3c2f6c41693a7a745e8c9ec4ca2cb6935a4bfef06545d6299288b29c63",
@@ -130,7 +130,7 @@ const revisions={
  "src/campaign/passage.js": "71b2ee551ed50646653192f8e2d3ad0e5153c573a4925cb23d3fc31337255df4",
  "src/campaign/portolan.js": "64e0c29ee0cd9aed11eff4b17b52a344234085674ce7ff9286ca21ca5f91a437",
  "src/campaign/portraits.js": "963c41b9a5d8d6b764695339bb61e2d2afe6d1962eb18b5493d81b673d89433a",
- "src/campaign/prologue.js": "5adba1b9f1c9e4a366165a0dbaa0f9c063016bae766769b3df3940ddac868641",
+ "src/campaign/prologue.js": "e91140d3d57a253f4a3edbc78501ff4cb5e2a7d774065271a9b36c651f86e60f",
  "src/campaign/regions.js": "1aac96a51c1f5256ef260c71e78489a3334c644b313685a0e749091a336493ec",
  "src/campaign/relic-view.js": "5f39bb67f8383f66768e89d9e4a87854a634410086a8d3518a14d19fc578f037",
  "src/campaign/relics.js": "7b5cf40f260f8624826362ed8b13268d2d8977b8da2027a581c9f6976e6bedc9",
@@ -182,7 +182,7 @@ const revisions={
  "src/game/wishes.js": "e90ee65b3dc2f0465725445866cb42bc67eb497c2d96f10e4241d777f494c725",
  "src/install.js": "4c299c9eaf3f6340f26b0c22887c533021cc7d8ac6ab905edb6e6155478b5731",
  "src/landmarks.js": "697a385b06a493302b0313df1fb4f8dd6b3169536fc141cf638481487a98c80c",
- "src/main.js": "ee79208d42dd956fd90b8994c992b355bb09c48e9eb0a1f9f430981a700dec29",
+ "src/main.js": "d120411073e324d0b86bf0dcd08dd4338513126b8cf1c1d1785609f634a56d94",
  "src/screen.js": "d86f3f071123a55d035b734607ff87635a2cad13de19ac217d0bb31fc4a47959",
  "src/update.js": "a8665919e43ed7916abe4958d19e08de08d63eb5af67ef1ff0e680a69734b064",
  "src/village/celebrations.js": "a78561a6ac733c5a617da76994dad0bc02d476a77f8c5d9c762fa3bda90065bb",

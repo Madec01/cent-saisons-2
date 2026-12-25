@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.20.1 · Le premier matin, version longue
+
+- Le thème d’accueil passe de 38 secondes à 4 min 36 s. La flûte et les cordes pincées de l’ouverture laissent peu à peu entrer les cordes frottées, les bois et le cor. Les passages les plus forts sont atténués pour préserver les sons de l’île.
+- La musique continue du chargement au menu. Écouter un extrait régional, partir sur la carte ou quitter l’application suspend la lecture. Le retour au menu reprend la phrase, puis la fin naturelle laisse vingt secondes aux ambiances avant une nouvelle écoute.
+- Le logo MaDeC Games et sa signature musicale restent ceux de la V4.20. La nouvelle version du morceau est incluse dans le cache hors connexion.
+
 ## V4.20 · Le premier matin
 
 - Une goutte touche la mer, un îlot se soulève, un arbre pousse et des oiseaux s’envolent devant le soleil. Le plan du studio est rendu à l’avance en 3D. La signature de MaDeC Games et Le premier matin ont été écoutés et validés par Martin.

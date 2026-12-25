@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.20
+# Cent Saisons 2 · V4.20.1
 
 Sur les deux régions, les dunes se prolongent d’une plage à l’autre et se fondent progressivement dans l’herbe.
 
@@ -274,6 +274,8 @@ Les scènes de l’île proposent aussi le choix de l’heure et de la météo.
 ## Ouverture et survol de fin de partie
 
 La signature de MaDeC Games dure sept secondes. Une île émerge ensuite dans le moteur du jeu pendant au moins huit secondes avant un rapprochement de deux secondes vers le menu. **Passer** permet de sauter chaque séquence séparément. Si ton appareil demande un geste pour jouer la musique, touche **Son**. Le mode de réduction des animations conserve ces durées avec un décor fixe.
+
+*Le premier matin* accompagne le chargement et le menu pendant 4 min 36 s. Les instruments entrent progressivement avant de laisser vingt secondes aux bruits de l’île. Si tu écoutes un extrait régional ou quittes le menu, le morceau reprend là où tu l’as laissé à ton retour.
 
 **Continuer l’aventure** reprend une île en cours. **Campagne** déplie la carte, et **Collections** donne accès aux livres, aux découvertes et aux fins déjà trouvées. L’île du menu est une création éphémère ou le souvenir d’une de tes restaurations, à une saison tirée au sort. Elle ne modifie pas ta progression.
 
