@@ -126,19 +126,20 @@ nav>*{padding:0}
 #prologue{position:fixed;inset:0;z-index:2000;color:#ffefd0;text-align:center;background:#061823;transition:background .95s,opacity .75s;touch-action:manipulation}
 #prologue.ready{background:transparent}
 #prologue.away{opacity:0}
-.emblem{position:absolute;inset:0;--size:min(110vw,83dvh);opacity:1;transition:opacity .55s}
-#dawn{position:absolute;left:50%;top:42%;translate:-50% -50%;width:var(--size);height:var(--size);mask-image:radial-gradient(closest-side,#000 67%,transparent 100%)}
-.wordmark{position:absolute;top:calc(42% + .26 * var(--size));width:100%;opacity:0;transition:opacity 1.4s}
-.signed .wordmark{opacity:1}
-.rolling .wordmark{animation:firstTide 1.15s 3.5s both}
+.emblem{position:absolute;inset:0;--frame:min(123vw,60dvh);opacity:1;transition:opacity .94s ease-in-out;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#344957 0%,#0a1f2c 46%,#040e17 83%)}
+#dawn{position:absolute;left:50%;top:50%;translate:-50% -50%;width:var(--frame);height:auto;aspect-ratio:3/5;mask-image:linear-gradient(90deg,transparent,#000 11%,#000 89%,transparent),linear-gradient(transparent,#000 8%,#000 92%,transparent);mask-composite:intersect}
+.wordmark{position:absolute;left:50%;top:calc(50% + .255 * var(--frame));width:calc(.584 * var(--frame));height:auto;translate:-50% 7px;filter:drop-shadow(0 2px 6px #00121d);opacity:0;transition:opacity 1.35s,translate 1.65s ease-out}
+.signed .wordmark{opacity:1;translate:-50% 0}
 .instantTitle :is(.titleActions,.gameTitle){transition:none!important}
-.wordmark b{display:block;font:normal min(13.5vw,9dvh) Georgia,serif;letter-spacing:.115em;text-indent:.115em;color:#fff4db}
-.wordmark span{display:flex;align-items:center;justify-content:center;gap:14px;letter-spacing:.58em;text-indent:.58em;margin-top:8px;font:500 min(3vw,2.4dvh) system-ui;color:#edcc92}
-.wordmark span:before,.wordmark span:after{content:"";height:1px;width:44px;background:linear-gradient(to right,transparent,#e9c079)}
-.wordmark span:after{rotate:180deg}
-.loading .emblem{opacity:0;pointer-events:none}
+.loading .emblem{opacity:0}
+@media(orientation:landscape) and (min-aspect-ratio:6/5){
+ .emblem{--frame: min(57vw,85dvh);background:radial-gradient(ellipse at 33% 44%,#355260,#0c212d 46%,#040e17 95%)}
+ #dawn{left:32%;top:56%;mask-image:linear-gradient(90deg,transparent,#000 15%,#000 84%,transparent)}
+ .wordmark{left:72%;width:min(35vw,58dvh);top:45%}
+}
+@media(prefers-reduced-motion:reduce){.wordmark{transition:none}}
 #crossing{display:none;position:absolute;bottom:max(13%,60px);left:50%;translate:-50%;width:min(82vw,345px);text-shadow:0 2px 6px #032433}
-#prologue.loading #crossing{display:block;animation:firstTide .85s both}
+#prologue.loading #crossing{display:block;animation:firstTide .85s .42s both}
 #bootStage{font:italic 21px Georgia,serif}
 #bootTip{font:15px/1.45 Georgia,serif;margin:0;color:#fff6e3;min-height:3em;text-wrap:balance}
 .goldLine{width:72%;margin:20px auto;position:relative}

@@ -12,6 +12,14 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.20.2 · Le chêne des quatre saisons
+
+- Une goutte dorée touche l’eau à l’aube. La caméra s’élève autour de l’îlot tandis que le chêne pousse, fleurit, verdit et roussit. La neige se dépose et une dernière feuille d’or s’envole. Un seul plan de neuf secondes.
+- Le lettrage MaDeC Games apparaît au-dessus du reflet en portrait et à droite de l’arbre en paysage. Le film est rendu à l’avance à partir du modèle Blender. En mode de réduction des animations, on voit le chêne en été.
+- La signature musicale accompagne la croissance de l’arbre. Le bruit de la goutte, le thème de 4 min 36 s du menu et les réglages séparés de musique et d’effets sont conservés.
+- **Passer** reste disponible séparément pour le studio et le chargement. Le film et l’image fixe font partie de la mise à jour hors connexion.
+- Contrôles sur Chromium mobile émulé en portrait et paysage, ouverture automatique, passage manuel, réduction des animations, erreur de chargement et continuité du thème. Mise à jour locale depuis la V4.20.1 et lecture du film hors ligne. Cache `621f1920ef49ce03`.
+
 ## V4.20.1 · Le premier matin, version longue
 
 - Le thème d’accueil passe de 38 secondes à 4 min 36 s. La flûte et les cordes pincées de l’ouverture laissent peu à peu entrer les cordes frottées, les bois et le cor. Les passages les plus forts sont atténués pour préserver les sons de l’île.

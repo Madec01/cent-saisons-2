@@ -11,8 +11,8 @@ const tips=[
  'Une prairie près d’une forêt résiste à la sécheresse de l’été.'
 ]
 const stages=['La terre émerge…','Les arbres prennent racine…','Les villages s’éveillent…','L’île reprend vie…']
-const studioSeconds=7,islandSeconds=8,transition=2
-let ready=false,waiting=false,failed=false,filmURL,started=false
+const studioSeconds=9,islandSeconds=8,transition=2
+let ready=false,waiting=false,failed=false,started=false
 let age=0,last=performance.now(),stage=-1
 atlas.inert=main.inert=true
 $('bootTip').textContent=tips[Math.floor(Math.random()*tips.length)]
@@ -52,11 +52,11 @@ function play(){
  if(!setting('audio3',true))volumes[1]=0
  tracks.forEach((track,i)=>{
   const logo=i!==2
-  if(logo&&(opening.phase!=='studio'||age>6.5))return
+  if(logo&&(opening.phase!=='studio'||age>(i===0?8.2:6.5)))return
   track.volume=volumes[i]/100
   if(!volumes[i]){track.pause();return}
   if(!track.paused)return
-  if(logo&&started)track.currentTime=age
+  if(logo&&started)track.currentTime=movie.currentTime||age
   if((logo&&!started)||(!logo&&opening.phase==='studio')){
    if(navigator.userActivation?.isActive){
     track.volume=0
@@ -111,18 +111,14 @@ screenChange.observe(atlas,{attributes:true,attributeFilter:['hidden','data-view
 function begin(poster=false){
  if(started||opening.phase!=='studio')return
  started=true;last=performance.now();age=0
- if(!poster)cover.classList.add('rolling')
  if(poster){movie.pause();movie.removeAttribute('src');movie.load();movie.poster='./assets/studio/aube.webp';cover.classList.add('signed')}
  play()
 }
 async function studio(){
  if(reduce)return begin(true)
  try{
-  const file=await fetch('./assets/studio/aube.mp4')
-  if(!file.ok)throw Error()
-  const blob=await file.blob()
-  if(started||opening.phase!=='studio')return
-  movie.src=filmURL=URL.createObjectURL(blob)
+  // Le film est encodé en faststart. Le cache accepte aussi les lectures partielles.
+  movie.src='./assets/studio/aube.mp4'
   movie.onplaying=()=>begin()
   await movie.play()
  }catch{begin(true)}
@@ -133,8 +129,7 @@ function crossing(){
  movie.pause()
  setTimeout(()=>{
   movie.removeAttribute('src');movie.load()
-  if(filmURL)URL.revokeObjectURL(filmURL)
- },600)
+ },1050)
  tracks.slice(0,2).forEach(fade)
  cover.classList.add('loading')
  titleLabel()
@@ -156,8 +151,12 @@ function tick(now){
  last=now
  if(opening.phase==='studio'){
   age+=dt
-  if(!started&&age>2)begin(true)
-  if(age>=3.55&&!cover.classList.contains('signed'))cover.classList.add('signed')
+  if(!started){
+   if(movie.currentTime>0)begin()
+   else if(age>6)begin(true)
+   return requestAnimationFrame(tick)
+  }
+  if(movie.currentTime>=4.37&&!cover.classList.contains('signed'))cover.classList.add('signed')
   if(age>=studioSeconds&&(movie.ended||!movie.src||age>=studioSeconds+1))crossing()
  }else if(ready){
   age+=Math.min(.25,dt);opening.age=age

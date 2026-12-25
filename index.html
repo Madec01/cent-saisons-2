@@ -128,7 +128,7 @@
  <div class="kicker">Cent Saisons</div><h2 id="atlasMenuTitle">Journal de bord</h2>
  <div class="mapOptions"><button id="backup">Sauvegardes</button><button id="preferences">Son et image</button><button id="installGame">Installer</button>
  <button id="devMap" class="devEntry" aria-haspopup="dialog">Développeur</button></div>
- <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.20.1</small></div>
+ <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.20.2</small></div>
  <div id="updateStatus" role="status"></div>
  <form method="dialog" class="actions"><button class="primary">Fermer</button></form>
 </dialog>
@@ -304,7 +304,7 @@
  <p id="devError" role="alert" hidden></p>
 </dialog>
 <dialog id="saves">
- <div class="kicker">Cent Saisons · V4.20.1</div><h2>Sauvegardes</h2>
+ <div class="kicker">Cent Saisons · V4.20.2</div><h2>Sauvegardes</h2>
  <p>Chaque pose est sauvegardée dans ce navigateur. La progression reste propre à cet appareil et à cette adresse web.</p>
  <p>Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil. L’import remplace la progression de la campagne après confirmation.</p>
  <input id="loadfile" type="file" accept=".json,application/json" hidden>
@@ -353,7 +353,24 @@
 <div id="prologue" aria-label="Ouverture de Cent Saisons">
  <div class="emblem">
   <video id="dawn" muted playsinline disablepictureinpicture aria-hidden="true"></video>
-  <div class="wordmark"><b>MaDeC</b><span>GAMES</span></div>
+  <svg class="wordmark" role="img" aria-label="MaDeC Games" viewBox="0 0 400 148" xmlns="http://www.w3.org/2000/svg">
+   <defs>
+    <linearGradient id="goldDawn" x2="0" y2="1">
+     <stop stop-color="#f8c677"/><stop offset=".34" stop-color="#fff5ce"/><stop offset=".56" stop-color="#ffebba"/><stop offset=".89" stop-color="#d89c51"/><stop offset="1" stop-color="#fff3cd"/>
+    </linearGradient>
+   </defs>
+   <g fill="url(#goldDawn)" fill-rule="evenodd">
+    <path d="M6 97v-2c11-1 14-4 15-15l6-55q1-9-13-10v-2h24l33 65 31-65h24v2q-14 1-13 12l5 56q1 11 14 12v2H94v-2q13-1 12-10l-5-60-34 74h-1L32 29l-6 52q-1 13 14 14v2z"/>
+    <path d="M181 90q-10 15-19 2-17 13-27 4c-9-9-1-18 10-22l16-6V58c0-15-17-12-17-2 0 10-11 9-10 2 2-10 28-23 36-8q2 3 2 10v26q0 11 8 3zM161 72c-35 9-17 34 0 16z"/>
+    <path d="M182 13h38c32 0 53 16 53 42 0 25-18 42-51 42h-40v-2q12-1 12-10V26q0-10-12-11zM206 18v65c0 11 6 11 17 10 24-1 36-14 36-37 0-27-19-43-53-38z"/>
+    <path d="M320 83l2 1c-10 21-40 20-45-5-6-36 37-51 44-16l-1 3h-33c-3 26 21 34 33 17zM287 63l23-1c0-20-20-20-23 1z"/>
+    <path d="M392 37h-2c-7-31-53-32-53 17 0 43 41 59 55 18h2l-4 20c-18 12-67 13-67-36 0-29 24-53 66-41z"/>
+   </g>
+   <g fill="#f3d9a1" stroke="#f3d9a1" stroke-width="1">
+    <path d="M65 129h59m152 0h59M118 129l6-2 6 2-6 2zM270 129l6-2 6 2-6 2z"/>
+    <path d="M150 123a6 6 0 1 0 1 9v-4h-4m16 7 5-12 5 12m-8-4h6m16 4v-12l5 9 5-9v12m23-12h-8v12h8m-8-6h6m23-5c-6-4-10 2-5 4l3 2c5 2 0 8-6 4" fill="none" stroke-width="1.55" transform="translate(6 0)"/>
+   </g>
+  </svg>
  </div>
  <div id="crossing">
   <div id="bootStage" role="status">Préparation du paysage…</div>

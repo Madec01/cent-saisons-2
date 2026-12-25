@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='02f0532a2e8899d8'
+const version='621f1920ef49ce03'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/registre.webp": "8380886a7419db9168d01947bf8c4d82f24c0d685fe53cde11ec9504c067deee",
@@ -79,13 +79,13 @@ const revisions={
  "assets/icons/icon-192.png": "3c5b6b18aa76dff3ffe2e6cbf431aa6098e723a9bff45d46ddad7f7e583b8710",
  "assets/icons/icon-512.png": "904702c60123bd90fcb8013fdd3adf08a08699d61647d63b45474fd92dac8fcf",
  "assets/models/models.json": "70110757a08702c5a47a0adc28b0151c64247a096b2a5ce0b8a5d5dbb7df25f1",
- "assets/studio/aube.mp4": "0018b5f2f664764b5f3a85c4a3b5744b654e7035dce33f300bd5af5e1e6d63ab",
- "assets/studio/aube.webp": "17bd8e315d54ee27e1facacacb96606e01b6aaf280a3d22b7a8142e147efc70a",
- "assets/studio/madec.mp3": "05421ff672735c7fb80d9f1975a8932aff52eed4cadfcceae1e0507de786a4c5",
+ "assets/studio/aube.mp4": "4e27357ee784213388d2c689afc4d1e1d74460292d00672b785409aac0e9d91b",
+ "assets/studio/aube.webp": "9b482393ad2378d631e84984ab1894ec08df49ce7f20636c07ffcf3b9a1c488e",
+ "assets/studio/madec.mp3": "412f7cbca04e25aa2f135a1cb84e6404cf9d53c0b93e9c8fe8b3dd63227a70ec",
  "assets/studio/matin.mp3": "ef1a032d7895af3dd9e99154290d51e600dfc17518e8785a8bb8697231ac854e",
  "assets/studio/onde.mp3": "b9d1a8b53d2ac9daa3bff3596056cf0eb25d6c614a5249fceb43ae1e8b62ce5d",
- "campaign.css": "569062cd69cdc48b595f5c747a6b15351c68d5b0d9a8bc5ad43f04100be21444",
- "index.html": "3ae6003c1d329f0e398e12c751a963784d5d494b2e01e22574691bd4da8ec33c",
+ "campaign.css": "e9333ef9a85b4882a1c48fc859dbd9916f8744851200b92a0fe2181e337b46e2",
+ "index.html": "4c0a692ffbd730fd4d53381f888e6f8153304cbd32128d814f576769d3f84f0f",
  "manifest.webmanifest": "18808d08d8bae351a287878e9000f6c15f3e3a61d90677965b60168313b37612",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
  "src/campaign/archipelago.js": "a137cd3c2f6c41693a7a745e8c9ec4ca2cb6935a4bfef06545d6299288b29c63",
@@ -130,7 +130,7 @@ const revisions={
  "src/campaign/passage.js": "71b2ee551ed50646653192f8e2d3ad0e5153c573a4925cb23d3fc31337255df4",
  "src/campaign/portolan.js": "64e0c29ee0cd9aed11eff4b17b52a344234085674ce7ff9286ca21ca5f91a437",
  "src/campaign/portraits.js": "963c41b9a5d8d6b764695339bb61e2d2afe6d1962eb18b5493d81b673d89433a",
- "src/campaign/prologue.js": "e91140d3d57a253f4a3edbc78501ff4cb5e2a7d774065271a9b36c651f86e60f",
+ "src/campaign/prologue.js": "a81a6398509cf503f0364d48d40bbc552173128081a19f8b985d3c025e3c1aab",
  "src/campaign/regions.js": "1aac96a51c1f5256ef260c71e78489a3334c644b313685a0e749091a336493ec",
  "src/campaign/relic-view.js": "5f39bb67f8383f66768e89d9e4a87854a634410086a8d3518a14d19fc578f037",
  "src/campaign/relics.js": "7b5cf40f260f8624826362ed8b13268d2d8977b8da2027a581c9f6976e6bedc9",

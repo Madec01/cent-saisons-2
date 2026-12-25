@@ -10,11 +10,11 @@ Les noms emploient [Italianno](https://github.com/googlefonts/italianno) sous [S
 
 ## Ouverture
 
-La scène 3D du studio a été créée avec Three.js dans [tools/dawn.js](tools/dawn.js). Le script [tools/render-dawn.py](tools/render-dawn.py) génère le film muet et son image fixe avec Chromium et FFmpeg.
+Le [chêne et son îlot](kit/Studio.blend) sont modélisés dans Blender avec [dawn-model.py](tools/dawn-model.py). [dawn-render.py](tools/dawn-render.py) anime la scène et calcule les reflets, les ombres et les saisons avec OpenGL via ModernGL. [render-dawn.py](tools/render-dawn.py) pilote la création du modèle et du film muet encodé avec FFmpeg. Le lettrage MaDeC Games est dessiné en SVG dans le jeu.
 
 ## Son
 
-La [signature de MaDeC Games](assets/studio/madec.mp3), [Le premier matin](assets/studio/matin.mp3) et le [bruitage de la goutte](assets/studio/onde.mp3) ont été générés avec OpenAI Sound pour cette ouverture et encodés en MP3 avec FFmpeg. La version longue du Premier matin prolonge l’enregistrement original de 38 secondes en trois parties générées avec Sound. Les raccords et le niveau des passages orchestraux ont été ajustés au mixage.
+La [signature de MaDeC Games](assets/studio/madec.mp3), [Le premier matin](assets/studio/matin.mp3) et le [bruitage de la goutte](assets/studio/onde.mp3) ont été générés avec OpenAI Sound pour cette ouverture et encodés en MP3 avec FFmpeg. Le tempo de la signature a été ajusté avec le filtre Rubber Band de FFmpeg pour accompagner la croissance du chêne sans modifier la hauteur des notes. La version longue du Premier matin prolonge l’enregistrement original de 38 secondes en trois parties générées avec Sound. Les raccords et le niveau des passages orchestraux ont été ajustés au mixage.
 
 [Le vent dans les haubans](assets/audio/soundtrack/nord.mp3) et [Par-delà les brumes](assets/audio/soundtrack/opale.mp3) sont les thèmes régionaux originaux de la V4.14.0. Génération avec OpenAI Sound, ajustement des niveaux, fondu de fin et encodage MP3 avec FFmpeg.
 
