@@ -26,7 +26,7 @@ with sync_playwright() as pw:
  window.musicCues=[]
  const start=AudioBufferSourceNode.prototype.start
  AudioBufferSourceNode.prototype.start=function(at,from){
-  if(this.buffer.duration>59&&this.buffer.duration<65)musicCues.push([this.buffer.duration,from])
+  if(Math.abs(this.buffer.duration-63)<.1)musicCues.push([this.buffer.duration,from])
   return start.apply(this,arguments)
  }""")
  script=Path('src/main.js').read_text().replace('ren.render(scene,camera)','void 0')
@@ -54,6 +54,7 @@ with sync_playwright() as pw:
  assert p.evaluate('musicCues.every(([,offset])=>offset===0)')
  assert p.locator('#narration').count()==0
  cue(4)
+ p.wait_for_function("document.querySelector('.journalLine').textContent.includes('Chez nous')")
  assert 'Chez nous' in p.inner_text('.journalLine')
  shot('titre')
  p.tap('#holdFilm')
