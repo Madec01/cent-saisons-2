@@ -76,7 +76,7 @@ export const openWaterShader=`
    +vec3(.06,.12,.13)*(swell.r-.5)+.058*crest;
  }`
 export const surfUniforms={
- offshore419:{value:new T.Vector2()},bow419:{value:new T.Vector4()},course419:{value:new T.Vector4()},horizon419:{value:vector()}
+ offshore419:{value:new T.Vector2()},bow419:{value:new T.Vector4(0,0,0,0)},course419:{value:new T.Vector4()},horizon419:{value:vector()}
 }
 export const surfShader=openWaterShader+`
  uniform vec2 offshore419;

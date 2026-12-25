@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.19.5
+# Cent Saisons 2 · V4.20
 
 Sur les deux régions, les dunes se prolongent d’une plage à l’autre et se fondent progressivement dans l’herbe.
 
@@ -273,7 +273,9 @@ Les scènes de l’île proposent aussi le choix de l’heure et de la météo.
 
 ## Ouverture et survol de fin de partie
 
-L’arbre de MaDeC Games traverse les saisons en 7,5 secondes. Un voilier prend ensuite le relais pendant le chargement du paysage. La barre suit les étapes de préparation du moteur et de la carte. La traversée reste visible au moins 3,2 secondes en lecture normale. **Passer l’introduction** ou la préférence de réduction des animations supprime cette attente. **Entrer** ouvre directement la carte dès qu’elle est prête.
+La signature de MaDeC Games dure sept secondes. Une île émerge ensuite dans le moteur du jeu pendant au moins huit secondes avant un rapprochement de deux secondes vers le menu. **Passer** permet de sauter chaque séquence séparément. Si ton appareil demande un geste pour jouer la musique, touche **Son**. Le mode de réduction des animations conserve ces durées avec un décor fixe.
+
+**Continuer l’aventure** reprend une île en cours. **Campagne** déplie la carte, et **Collections** donne accès aux livres, aux découvertes et aux fins déjà trouvées. L’île du menu est une création éphémère ou le souvenir d’une de tes restaurations, à une saison tirée au sort. Elle ne modifie pas ta progression.
 
 La dernière terre émerge à l’endroit où tu regardes. Si tu as encore une fusion ou une tuile légendaire à choisir, le survol attend ta décision. Une vague de lumière parcourt les hauts-fonds, qui s’enfoncent sous la mer. Les commandes s’effacent et la caméra s’élève avec les hirondelles.
 

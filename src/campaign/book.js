@@ -211,7 +211,8 @@ export function storyBook(c,{sound,icons,names,collect,coffer}){
     }
    })
    if(b.items.length===objects.length){
-    if(island!==1)note('✦ '+(local&&c.run.house?'':'En partie, touche « '+action+' » pour une pose offerte. ')+effect)
+    if(!local)note('✦ '+volumes[island].monument+' · '+(effect||'Elle change de jardin pendant la nuit.'))
+    else if(island!==1)note('✦ '+(local&&c.run.house?'':'En partie, touche « '+action+' » pour une pose offerte. ')+effect)
     else note(local&&c.run.house?'✦ La nuit, la maison quitte son jardin. Où Nila la retrouvera-t-elle au matin ? Touche « Maison » pour la suivre, puis sa cheminée pour la faire éternuer. Le merle et Nila aussi répondent aux gestes.':'✦ Pendant une partie sur Brindelune, touche « Poser la maison » pour choisir sa case. Cette pose est offerte.')
    }else note('✦ Réunis les trois objets pour poser la tuile légendaire pendant la partie.')
   }else{

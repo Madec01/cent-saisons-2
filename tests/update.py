@@ -57,7 +57,7 @@ with tempfile.TemporaryDirectory() as work,sync_playwright() as pw:
  t.wait_for_function('!!navigator.serviceWorker.controller')
  saved=t.evaluate('localStorage.getItem("cent-saisons-2.campaign.v1")')
  assert saved and '"moves":[[1,0]]' in saved
- oldAudio={f.relative_to(site).as_posix():f.read_bytes() for f in (site/'assets/audio').rglob('*') if f.suffix in ('.mp3','.ogg')}
+ oldAudio={f.relative_to(site).as_posix():f.read_bytes() for f in (site/'assets').rglob('*') if f.suffix in ('.mp3','.ogg')}
  publish(root);build('A')
  requests.clear()
  t.goto(url+'mise-a-jour.html')
@@ -66,7 +66,7 @@ with tempfile.TemporaryDirectory() as work,sync_playwright() as pw:
  t.click('#updateGame')
  t.wait_for_function("document.querySelector('.release small')?.textContent==='A' && window.run")
  assert t.evaluate("run.game.placements===1")
- changed={f.relative_to(site).as_posix() for f in (site/'assets/audio').rglob('*') if f.suffix in ('.mp3','.ogg') and oldAudio.get(f.relative_to(site).as_posix())!=f.read_bytes()}
+ changed={f.relative_to(site).as_posix() for f in (site/'assets').rglob('*') if f.suffix in ('.mp3','.ogg') and oldAudio.get(f.relative_to(site).as_posix())!=f.read_bytes()}
  fetched={path.split('?')[0].removeprefix('/cent-saisons-2/') for path in requests if path.split('?')[0].endswith(('.ogg','.mp3'))}
  assert changed==fetched,(changed,fetched)
  print('Migration depuis le lien, réutilisation audio et reprise OK')
@@ -107,6 +107,7 @@ with tempfile.TemporaryDirectory() as work,sync_playwright() as pw:
    window.run&&!document.getElementById('updateGame').disabled""",arg=label)
   assert t.evaluate('localStorage.getItem("cent-saisons-2.campaign.v1")')==saved
   assert t.evaluate('run.game.placements===1')
+  t.evaluate("document.getElementById('skipLogo')?.click();document.getElementById('skipLogo')?.click()")
   t.wait_for_selector('#prologue',state='detached')
  def resume():
   t.evaluate("document.dispatchEvent(new Event('visibilitychange'))")

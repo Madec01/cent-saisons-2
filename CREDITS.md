@@ -8,7 +8,13 @@ Le dépôt contient [Three.js](https://threejs.org/) r170 sous [licence MIT](ven
 
 Les noms emploient [Italianno](https://github.com/googlefonts/italianno) sous [SIL Open Font License 1.1](assets/atlas/OFL.txt). Le fond de papier et les anciens relevés de la carte fictive ont été générés avec OpenAI ImageGen. Les côtes et les signes de terrain sont tracés par le jeu selon les sauvegardes. La région et le voyage sont rendus avec Three.js et les modèles du jeu.
 
+## Ouverture
+
+La scène 3D du studio a été créée avec Three.js dans [tools/dawn.js](tools/dawn.js). Le script [tools/render-dawn.py](tools/render-dawn.py) génère le film muet et son image fixe avec Chromium et FFmpeg.
+
 ## Son
+
+La [signature de MaDeC Games](assets/studio/madec.mp3), [Le premier matin](assets/studio/matin.mp3) et le [bruitage de la goutte](assets/studio/onde.mp3) ont été générés avec OpenAI Sound pour cette ouverture et encodés en MP3 avec FFmpeg.
 
 [Le vent dans les haubans](assets/audio/soundtrack/nord.mp3) et [Par-delà les brumes](assets/audio/soundtrack/opale.mp3) sont les thèmes régionaux originaux de la V4.14.0. Génération avec OpenAI Sound, ajustement des niveaux, fondu de fin et encodage MP3 avec FFmpeg.
 

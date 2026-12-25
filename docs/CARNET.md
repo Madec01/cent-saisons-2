@@ -12,6 +12,14 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.20 · Le premier matin
+
+- Une goutte touche la mer, un îlot se soulève, un arbre pousse et des oiseaux s’envolent devant le soleil. Le plan du studio est rendu à l’avance en 3D. La signature de MaDeC Games et Le premier matin ont été écoutés et validés par Martin.
+- Le logo dure sept secondes. Quand le moteur est prêt, le paysage se découvre pendant au moins huit secondes. Un rapprochement de deux secondes conduit au menu sur le même plan. Chaque séquence a son propre bouton Passer. Ni le cache chaud ni une mise à jour automatique ne raccourcissent la présentation. Le mode de réduction des animations conserve une image fixe.
+- À chaque accueil, le jeu construit une petite île ou reprend une restauration terminée (70 % de chances si une restauration existe). Le tirage des saisons et le cycle météo restent indépendants de la sauvegarde. La Maison peut sortir de nuit. Les passages des animaux marins, les étoiles filantes et les arcs-en-ciel ponctuent la scène.
+- Continuer l’aventure reprend directement une partie en cours. Campagne ouvre la carte. Collections retrouve le livre des îles, ses objets, ses coffrets et ses fins. Son et image et Journal de bord restent accessibles.
+- Contrôles sous Chromium tactile et avec les scénarios des sept îles. Reprise, écran fixe, passage manuel, mise à jour automatique et mode hors connexion. Sur téléphone, le navigateur peut attendre un geste avant de lancer les sons.
+
 ## V4.19.5 · Plein écran et veille du téléphone
 
 - Le manifeste demande le plein écran. Sur une ancienne installation autonome, le premier toucher demande au navigateur de masquer les barres système. Sur navigateur tactile, la demande accompagne le lancement de la campagne ou d’un essai. Une sortie volontaire est respectée.

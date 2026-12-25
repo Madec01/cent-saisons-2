@@ -50,14 +50,24 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
  }
  function draw(){
   if(!region||root.hidden||root.dataset.view==='world')return
+  if(root.dataset.view==='title'){kit.title();return}
   const progress=trip?trip.elapsed/trip.duration:0
   if(trip&&progress>=handover){
    kit.approach(sea.deck,region,trip.port,trip.id,clock,progress)
    return
   }
-  sea.draw(region,clock,trip?.id,progress,root.dataset.view==='title')
+  sea.draw(region,clock,trip?.id,progress,false)
+ }
+ function updateContinue(){
+  const {port,runs}=c.data
+  const id=runs[port]?port:Object.keys(runs).map(Number).filter(n=>n<=c.limit).at(-1)
+  const button=$('continueGame')
+  button.hidden=!id
+  button.onclick=id?()=>enter(id,{}):null
  }
  function view(name){
+  if(name==='title')updateContinue()
+  else if(root.dataset.view==='title')kit.leaveTitle()
   const world=name==='world',sailing=name==='sailing'
   $('chartPaper').classList.toggle('unfold',world&&root.dataset.view!=='region')
   root.dataset.view=name
@@ -185,6 +195,7 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   })
  }
  function refresh(){
+  updateContinue()
   sea.invalidate()
   if(!accessible(selected,c.limit)){
    selected=regions[0]
@@ -223,7 +234,7 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   enter(id,{...options,prepared,arrival:complete})
  }
  function tick(now){
-  if(root.hidden||trip?.arriving||root.dataset.view==='world'&&!zoom||reduce.matches&&!trip)return
+  if(root.hidden||trip?.arriving||root.dataset.view==='world'&&!zoom||reduce.matches&&!trip&&root.dataset.view!=='title')return
   const dt=now-last
   if(dt<(trip?8:32))return
   if(!trip&&document.querySelector('dialog[open]'))return
@@ -264,6 +275,11 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   else if(root.dataset.view==='region')change(true)
  }
  $('campaignStart').onclick=()=>change(true)
+ $('collections').onclick=()=>{
+  if(!$('mapBook').hidden)$('mapBook').click()
+  else $('emptyCollection').showModal()
+ }
+ $('startCollection').onclick=()=>{$('emptyCollection').close();change(true)}
  $('titleSettings').onclick=()=>$('settings').showModal()
  $('titleOptions').onclick=()=>menu.showModal()
  $('mapScale').onclick=back

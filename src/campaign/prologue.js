@@ -1,6 +1,8 @@
-// Ce petit théâtre vectoriel démarre avant le chargement de Three.js.
-const byId=id=>document.getElementById(id)
-const cover=byId('prologue'),atlas=byId('voyage'),skip=byId('skipLogo')
+import {opening} from './opening.js'
+
+const $=id=>document.getElementById(id)
+const cover=$('prologue'),atlas=$('voyage'),main=document.querySelector('main')
+const skip=$('skipLogo'),sound=$('introSound'),movie=$('dawn'),progress=$('bootBar')
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 const tips=[
  'Touche à nouveau la même case pour poser, à ton rythme.',
@@ -8,93 +10,159 @@ const tips=[
  'Les chemins se dessinent entre les villages au fil des poses.',
  'Une prairie près d’une forêt résiste à la sécheresse de l’été.'
 ]
-function illustration(){
- const tree=byId('canopy'),stars=byId('sparks')
- const leaves=[[128,139,27],[186,92,28],[232,133,29],[145,106,32],[215,104,30],[174,126,37],[203,148,23],[161,74,24],[196,61,19],[121,116,18],[244,111,15],[151,144,17],[180,91,23],[214,82,17],[151,95,16]]
- tree.innerHTML=leaves.map(([x,y,r],i)=>{
-  const points=Array.from({length:9},(_,j)=>{
-   const a=j*2*Math.PI/9+i,b=r*(1+.11*Math.sin(13*i+j*4))
-   return (x+b*Math.cos(a)).toFixed(1)+','+(y+b*Math.sin(a)).toFixed(1)
-  })
-  return '<g style="--wait:'+(1.46+i*.056)+'s;--tone:'+(.73+(i%5)*.084)+'"><polygon points="'+points.join(' ')+'"/><path fill="#fff2b0" opacity=".21" d="M'+[points[4],points[5],points[6],points[7],points[8],x+' '+y].join(' ')+'Z"/><circle fill="#fff2d6" r="3" cx="'+(x-5)+'" cy="'+(y-3)+'"/><circle fill="#fff3cf" r="2" cx="'+(x+3)+'" cy="'+(y-9)+'"/></g>'
- }).join('')
- stars.innerHTML=Array.from({length:36},(_,i)=>{
-  const x=180+Math.sin(2.4*i)*(105+44*Math.sin(i*17)),y=126+100*Math.cos(i*2.4)
-  return '<circle r="'+(i%4===0?1.8:.94)+'" cx="'+x+'" cy="'+y+'" style="animation-delay:-'+i*.27+'s"/>'
- }).join('')
-}
-illustration()
-const main=document.querySelector('main')
+const stages=['La terre émerge…','Les arbres prennent racine…','Les villages s’éveillent…','L’île reprend vie…']
+const studioSeconds=7,islandSeconds=8,transition=2
+let ready=false,waiting=false,failed=false,filmURL,started=false
+let age=0,last=performance.now(),stage=-1
 atlas.inert=main.inert=true
-byId('bootTip').textContent=tips[Math.floor(Math.random()*tips.length)]
-const progress=byId('bootBar')
-let loading=false,ready=false,failed=false,fast=reduce||document.body.dataset.autoUpdated==='1',closing=false
-let firstPaint=0,hold
-function dismiss(){
- if(!ready||failed||closing)return
- clearTimeout(hold)
- const rest=fast?0:Math.max(0,3200-(performance.now()-firstPaint))
- if(rest>0){hold=setTimeout(dismiss,rest+10);return}
- closing=true
- cover.classList.add('away')
- atlas.inert=main.inert=false
- if(fast)cover.remove()
- else setTimeout(()=>cover.remove(),550)
+$('bootTip').textContent=tips[Math.floor(Math.random()*tips.length)]
+
+function setting(key,fallback){
+ try{return JSON.parse(localStorage.getItem('cent-saisons-2.lab.'+key))??fallback}
+ catch{return fallback}
 }
-function stage(label){
- progress.value=Math.min(progress.max,progress.value+1)
- byId('bootStage').textContent=label
-}
-function painted(){
- // Deux images laissent le navigateur afficher le voilier avant la création
- // du contexte WebGL. La temporisation couvre aussi un onglet en arrière-plan.
- return new Promise(resolve=>{
-  const fallback=setTimeout(resolve,240)
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{
-   clearTimeout(fallback)
-   resolve()
-  }))
+// Les touches de l’ouverture déverrouillent les trois pistes sur mobile.
+// Le thème garde sa position quand le menu apparaît.
+const tracks=['madec','onde','matin'].map(name=>new Audio('./assets/studio/'+name+'.mp3'))
+const levels=()=>[setting('vol31music',37),setting('vol33effectsVolume',27),setting('vol31music',37)]
+let leaving=false
+function play(){
+ if(leaving||document.hidden)return
+ const volumes=levels()
+ if(!setting('audio3',true))volumes[1]=0
+ tracks.forEach((track,i)=>{
+  const logo=i!==2
+  if(logo&&(opening.phase!=='studio'||age>6.5))return
+  track.volume=volumes[i]/100
+  if(!volumes[i])return
+  if(!track.paused||track.ended)return
+  if(logo&&started)track.currentTime=age
+  if((logo&&!started)||(!logo&&opening.phase==='studio')){
+   if(navigator.userActivation?.isActive){
+    track.volume=0
+    track.play().then(()=>{if(started===false&&logo||!logo&&opening.phase==='studio'){track.pause();track.currentTime=0}}).catch(()=>{})
+   }
+   return
+  }
+  track.play().then(()=>{sound.hidden=true}).catch(e=>{
+   if(e.name==='NotAllowedError'&&volumes[i])sound.hidden=false
+  })
  })
 }
-async function showLoad(){
- if(loading)return
- loading=true
- clearTimeout(logo)
- cover.classList.add('loading')
- cover.classList.toggle('paced',!fast)
- skip.hidden=true
- stage('Ouverture de l’atlas')
- await painted()
- firstPaint=performance.now()
- if(!fast)await new Promise(resolve=>setTimeout(resolve,460))
- const milestone=e=>stage(e.detail)
- document.addEventListener('island-load',milestone)
- try{
-  await import('../main.js')
-  stage('Les îles sont prêtes')
-  ready=true
-  skip.textContent='Entrer'
-  skip.hidden=false
-  // Garder le résultat visible après un premier rendu coûteux.
-  if(!fast)await new Promise(resolve=>setTimeout(resolve,560))
-  dismiss()
- }catch(error){
-  console.error(error)
-  failed=true
-  cover.classList.add('failed')
-  byId('bootStage').textContent='Le paysage n’a pas pu être chargé.'
-  byId('bootTip').textContent='Vérifie ta connexion et la disponibilité de WebGL.'
-  skip.hidden=false;skip.textContent='Réessayer'
- }finally{
-  document.removeEventListener('island-load',milestone)
+function fade(track){
+ const from=track.volume,start=performance.now()
+ function next(){
+  const k=Math.max(0,1-(performance.now()-start)/580)
+  track.volume=from*k
+  if(k&&!track.paused)requestAnimationFrame(next)
+  else track.pause()
+ }
+ next()
+}
+function visible(){
+ last=performance.now()
+ if(document.hidden){movie.pause();tracks.forEach(track=>track.pause())}
+ else{
+  if(opening.phase==='studio'&&movie.src&&!movie.ended)movie.play().catch(()=>{})
+  play()
  }
 }
-const logo=setTimeout(showLoad,8200)
-cover.querySelector('.wordmark').addEventListener('animationend',showLoad,{once:true})
+const listen=new AbortController()
+for(const event of ['pointerdown','touchend','click','keydown'])document.addEventListener(event,play,{capture:true,signal:listen.signal})
+document.addEventListener('visibilitychange',visible,{signal:listen.signal})
+document.addEventListener('input',e=>{
+ if(e.target.id==='music'){tracks[2].volume=+e.target.value/100;play()}
+},{signal:listen.signal})
+const exit=new MutationObserver(()=>{
+ if(!atlas.hidden&&atlas.dataset.view==='title')return
+ leaving=true;listen.abort();exit.disconnect()
+ tracks.forEach(fade)
+})
+exit.observe(atlas,{attributes:true,attributeFilter:['hidden','data-view']})
+
+function begin(poster=false){
+ if(started||opening.phase!=='studio')return
+ started=true;last=performance.now();age=0
+ if(!poster)cover.classList.add('rolling')
+ if(poster){movie.pause();movie.removeAttribute('src');movie.load();movie.poster='./assets/studio/aube.webp';cover.classList.add('signed')}
+ play()
+}
+async function studio(){
+ if(reduce)return begin(true)
+ try{
+  const file=await fetch('./assets/studio/aube.mp4')
+  if(!file.ok)throw Error()
+  const blob=await file.blob()
+  if(started||opening.phase!=='studio')return
+  movie.src=filmURL=URL.createObjectURL(blob)
+  movie.onplaying=()=>begin()
+  await movie.play()
+ }catch{begin(true)}
+}
+function crossing(){
+ if(opening.phase!=='studio')return
+ opening.phase='loading';age=0;last=performance.now()
+ movie.pause()
+ setTimeout(()=>{
+  movie.removeAttribute('src');movie.load()
+  if(filmURL)URL.revokeObjectURL(filmURL)
+ },600)
+ tracks.slice(0,2).forEach(fade)
+ cover.classList.add('loading')
+ if(ready)cover.classList.add('ready')
+ play()
+}
+function dismiss(){
+ if(!cover.classList.contains('away')){
+  atlas.classList.add('instantTitle')
+  requestAnimationFrame(()=>requestAnimationFrame(()=>atlas.classList.remove('instantTitle')))
+ }
+ opening.age=islandSeconds+transition;opening.phase='menu'
+ atlas.inert=main.inert=false
+ cover.remove()
+}
+function tick(now){
+ if(failed||opening.phase==='menu')return
+ const dt=document.hidden?0:Math.max(0,(now-last)/1000)
+ last=now
+ if(opening.phase==='studio'){
+  age+=dt
+  if(!started&&age>2)begin(true)
+  if(age>=3.55&&!cover.classList.contains('signed'))cover.classList.add('signed')
+  if(age>=studioSeconds&&(movie.ended||!movie.src||age>=studioSeconds+1))crossing()
+ }else if(ready){
+  age+=Math.min(.25,dt);opening.age=age
+  const i=Math.min(3,Math.floor(age/2))
+  if(i!==stage){stage=i;$('bootStage').textContent=stages[i]}
+  progress.value=Math.min(100,age*100/islandSeconds)
+  progress.parentNode.style.setProperty('--tide',progress.value+'%')
+  if(age>=islandSeconds&&!cover.classList.contains('away')){
+   cover.classList.add('away')
+   skip.disabled=true
+  }
+  if(age>=islandSeconds+transition)return dismiss()
+ }
+ requestAnimationFrame(tick)
+}
 skip.onclick=()=>{
  if(failed){location.reload();return}
- fast=true
- if(ready)dismiss()
- else showLoad()
+ if(opening.phase==='studio')return crossing()
+ if(ready)return dismiss()
+ waiting=true;skip.disabled=true;skip.textContent='Ouverture…'
 }
-if(fast)showLoad()
+studio()
+requestAnimationFrame(tick)
+const milestone=e=>{$('bootStage').textContent=e.detail+'…'}
+document.addEventListener('island-load',milestone)
+import('../main.js').then(()=>{
+ ready=true
+ if(waiting)dismiss()
+ else if(opening.phase==='loading'){cover.classList.add('ready');last=performance.now()}
+}).catch(error=>{
+ console.error(error)
+ crossing();failed=true
+ cover.classList.add('failed')
+ $('bootStage').textContent='Le paysage n’a pas pu être chargé.'
+ $('bootTip').textContent='Vérifie ta connexion et la disponibilité de WebGL.'
+ skip.disabled=false;skip.textContent='Réessayer'
+}).finally(()=>document.removeEventListener('island-load',milestone))
