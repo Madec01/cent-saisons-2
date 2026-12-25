@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import {titleProgress,islandSeconds,transition} from '../src/campaign/opening.js'
 import {prepare} from '../src/campaign/scenarios.js'
 import {titleIsland} from '../src/campaign/title-island.js'
 import {surfUniforms} from '../src/campaign/arrival.js'
@@ -25,3 +26,13 @@ for(let id=1;id<=7;id++){
  assert.equal(c.export(),original)
 }
 console.log('Accueil sur une île nouvelle ou restaurée, sept îles et quatre saisons OK')
+
+assert.deepEqual(titleProgress(0),{growth:0,life:0,approach:0,stage:0})
+assert.deepEqual([1,3,6,8].map(t=>titleProgress(t).stage),[0,1,2,3])
+assert(titleProgress(5.6).growth<.6)
+assert.equal(titleProgress(7).life,0)
+assert(titleProgress(8).life>0 && titleProgress(8).life<1)
+assert.equal(islandSeconds,10)
+assert.deepEqual(titleProgress(islandSeconds),{growth:1,life:1,approach:0,stage:3})
+assert.equal(titleProgress(islandSeconds+transition).approach,1)
+console.log('Émergence, arrivée des habitants et rapprochement vers le menu OK')

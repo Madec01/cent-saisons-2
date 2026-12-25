@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image
 import moderngl as gl
 out=Path(sys.argv[1])
-W=int(os.environ.get('SIZE',864))
+W=int(os.environ.get('SIZE',792))
 H=W*5//3
 ctx=gl.create_standalone_context(backend='egl')
 header='''#version 330
@@ -97,14 +97,14 @@ void main(){
   snow*=smoothstep(.13,.75,normal.z+soil-.31);
  }else{
   float a=smoothstep(5.05,6.05,t+.23*sin(p.z*3.+seed*4.));
-  vec3 petal=mix(vec3(.92,.33,.41),vec3(1.,.92,.8),seed);
-  base=mix(petal,c,smoothstep(3.66,4.78,t-.27*sin(p.x*2.+p.z)));
-  base=mix(base,mix(vec3(.82,.18,.04),vec3(1.,.79,.075),seed),a);
+  vec3 petal=mix(vec3(.98,.13,.42),vec3(1.,.91,.92),seed);
+  base=mix(petal,c*vec3(.79,1.14,1.12),smoothstep(3.66,4.78,t-.27*sin(p.x*2.+p.z)));
+  base=mix(base,mix(vec3(.96,.078,.034),vec3(1.,.82,.044),seed),a);
   facing=.46+.54*abs(dot(normal,light));
   snow=frost;
  }
  base=mix(base,vec3(.715,.803,.94),snow);
- vec3 ambient=mix(vec3(.28,.42,.49),vec3(.52,.56,.58),day);
+ vec3 ambient=mix(vec3(.28,.42,.49),vec3(.57,.64,.65),day);
  vec3 direct=s*(.19+facing)*sunColor()*(1.07-.43*frost);
  vec3 col=base*(ambient+direct);
  col+=vec3(.055,.078,.115)*(.32+.5*frost);
@@ -141,14 +141,15 @@ float height(vec2 p){
 vec3 sky(vec3 d){
  vec2 a=vec2(dot(d,rightV),d.z);
  float f=dawn(),w=winter();
- vec3 low=mix(vec3(.36,.43,.48),vec3(1.,.708,.451),f);
- vec3 high=mix(vec3(.022,.077,.162),vec3(.081,.314,.427),f);
- low=mix(low,vec3(.9,.747,.694),w);
- high=mix(high,vec3(.098,.215,.37),w);
- vec3 c=mix(low,high,smoothstep(-.10,.59,d.z));
+ vec3 low=mix(vec3(1.,.517,.422),vec3(1.,.755,.461),f);
+ vec3 high=mix(vec3(.14,.143,.44),vec3(.036,.55,.88),f);
+ low=mix(low,vec3(1.,.666,.74),w);
+ high=mix(high,vec3(.167,.375,.807),w);
+ vec3 c=mix(low,high,smoothstep(.0,.44,d.z));
  vec2 u=(a+vec2(t*.004,0))*vec2(5.,17.);
  float cloudy=fbm(u*1.47+fbm(u*.89)*2.);
- c+=vec3(.45,.278,.215)*(smoothstep(.43,.69,cloudy)-.4)*smoothstep(.04,.22,d.z);
+ float veil=smoothstep(.43,.72,cloudy)*smoothstep(.04,.25,d.z);
+ c=mix(c,mix(vec3(1.,.55,.61),vec3(1.,.879,.752),f),veil*.67);
  vec3 sun=sunDir();
  float ds=length(d-sun);
  c+=vec3(1.,.76,.46)*(.33*exp(-5.*ds)+.35*exp(-14.*ds)+.55*(1.-smoothstep(.059,.061,ds)))*f;
@@ -158,9 +159,9 @@ vec3 sky(vec3 d){
   float fi=float(i);
   float ridge=fbm(vec2(a.x*6.+fi*39.+t*.21,fi*5.))*.21-.048-fi*.018;
   ridge-=.081*exp(-a.x*a.x*28.);
-  c=mix(c,mix(vec3(.12,.21,.294),low,.57-.15*fi),smoothstep(ridge-.008,ridge+.001,-d.z+2.*ridge)*.81);
+  c=mix(c,mix(vec3(.15,.256,.502),low,.52-.15*fi),smoothstep(ridge-.008,ridge+.001,-d.z+2.*ridge)*.81);
  }
- return mix(c,mix(vec3(.24,.32,.40),vec3(.91,.70,.54),f),.88*exp(-abs(d.z)*46.));
+ return mix(c,mix(vec3(.95,.573,.53),vec3(1.,.79,.59),f),.88*exp(-abs(d.z)*46.));
 }
 void main(){
  vec2 screen=(uv*2.-vec2(1.,1.122))*vec2(1.,1.66667);
@@ -177,15 +178,16 @@ void main(){
   vec2 slope=(vec2(height(p+vec2(.018,0)),height(p+vec2(0,.018)))-a);
   float h=(a-.68);
   vec2 offset=vec2(slope.x*1.1+h*.094,slope.y*.77+h*.128);
+  offset*=1.-.78*smoothstep(12.,37.,dist);
   float shoreD=shore(p)-ramp(1.1,2.49);
   float shallow=exp(-max(0.,shoreD)*2.9)*ramp(1.21,2.33);
   float fog=smoothstep(13.,62.,dist);
-  vec3 water=mix(vec3(.011,.086,.146),vec3(.044,.276,.346),day);
-  water=mix(water,vec3(.10,.62,.56),shallow*.84);
-  water=mix(water,vec3(.065,.236,.34),win*.56);
+  vec3 water=mix(vec3(.027,.237,.435),vec3(.012,.43,.574),day);
+  water=mix(water,vec3(.04,.88,.737),shallow*.91);
+  water=mix(water,vec3(.036,.329,.647),win*.61);
   vec3 refl=normalize(vec3(d.xy+offset.x*rightV.xy,-d.z+offset.y));
   float power=clamp(.17+pow(1.+d.z,3.)*.92+.43*h,0.,1.);
-  vec3 reflected=mix(vec3(.11,.37,.49),mix(vec3(.53,.58,.64),vec3(1.,.743,.538),day),(1.-smoothstep(0.,.33,refl.z)));
+  vec3 reflected=mix(vec3(.077,.508,.68),mix(vec3(.967,.53,.515),vec3(1.,.796,.56),day),(1.-smoothstep(0.,.33,refl.z)));
   float streak=abs(dot(refl-sunDir(),rightV));
   float flare=exp(-streak*14.)*smoothstep(.08,.51,.51-abs(refl.z-sunDir().z));
   reflected+=sunColor()*flare*(.32+smoothstep(.009,.058,offset.y)*1.12)*day;
@@ -197,16 +199,17 @@ void main(){
   float ring=abs(ripple(r,t-.97))*(1.-ramp(1.77,3.18));
   col+=ring*vec3(.29,.215,.132);
   col+=vec3(.87,.64,.34)*exp(-1.78*r)*(1.94*ramp(.70,.99))*(1.-ramp(.97,1.97));
-  col=mix(col,mix(vec3(.24,.32,.40),vec3(.91,.70,.54),day),fog*.74);
+  col=mix(col,mix(vec3(.95,.573,.53),vec3(1.,.79,.59),day),fog*.74);
  }
  vec4 obj=texture(island,uv);
  col=mix(col,obj.rgb,obj.a);
  col+=vec3(1.,.57,.22)*(.28*exp(-5.4*ds)+.16*exp(-22.*ds))*day;
  float mist=exp(-abs(d.z)*24.);
- col+=mist*(1.-obj.a)*(.08+.17*fbm(8.*d.xy+t*.12))*mix(vec3(.31,.43,.55),vec3(1.,.80,.61),day);
- col*=max(.29,1.-.289*screen.x*screen.x-.19*screen.y*screen.y);
- col=mix(vec3(.013,.062,.1),col,smoothstep(.02,.31,uv.y)*(1.-smoothstep(.825,1.,uv.y)));
- col*=.59+.41*smoothstep(.05,.46,uv.y);
+ col+=mist*(1.-obj.a)*(.08+.17*fbm(8.*d.xy+t*.12))*mix(vec3(.94,.43,.56),vec3(1.,.80,.61),day);
+ col*=max(.47,1.-.135*screen.x*screen.x-.10*screen.y*screen.y);
+ col=mix(vec3(dot(col,vec3(.23,.66,.11))),col,1.095);
+ col=mix(vec3(.016,.09,.16),col,smoothstep(.0,.32,uv.y)*(1.-smoothstep(.92,1.,uv.y)));
+ col*=.58+.42*smoothstep(.19,.42,uv.y);
  frag=vec4(col,1.);
 }
 '''
@@ -342,18 +345,19 @@ if __name__=='__main__':
  if len(sys.argv)==2:
   stamp=time.time()
   destination=Path('assets/studio')
-  cmd=['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r','24','-i','-','-vf','scale=720:1200:flags=lanczos,format=yuv420p','-c:v','libx264','-preset','fast','-threads','2','-crf','18','-movflags','+faststart','-an',str(out/'master.mp4')]
+  fps=60
+  cmd=['ffmpeg','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',f'{W}x{H}','-r',str(fps),'-i','-','-vf','scale=720:1200:flags=lanczos,format=yuv420p','-c:v','libx264','-preset','fast','-threads','2','-crf','18','-movflags','+faststart','-an',str(out/'master.mp4')]
   writer=subprocess.Popen(cmd,stdin=subprocess.PIPE)
-  for i in range(216):
-   frame=draw(i/24)
-   if i==117:frame.save(out/'aube.webp',quality=93)
+  for i in range(9*fps):
+   frame=draw(i/fps)
+   if i==round(4.875*fps):frame.save(out/'aube.webp',quality=93)
    writer.stdin.write(frame.tobytes())
    if i%12==0:print(i,round(time.time()-stamp,1),flush=True)
   writer.stdin.close()
   if writer.wait():raise RuntimeError('Encodage interrompu')
   # Garder le master séparé pour le montage sonore. Alléger la copie mobile.
   subprocess.run(['ffmpeg','-v','error','-y','-i',str(out/'master.mp4'),'-an','-c:v','libx264',
-                  '-preset','slow','-threads','3','-crf','23','-movflags','+faststart',str(out/'aube.mp4')],check=True)
+                  '-preset','medium','-threads','3','-crf','23','-maxrate','8M','-bufsize','12M','-movflags','+faststart',str(out/'aube.mp4')],check=True)
   for name in ['aube.mp4','aube.webp']:(destination/name).write_bytes((out/name).read_bytes())
  for arg in sys.argv[2:]:
   stamp=time.time()

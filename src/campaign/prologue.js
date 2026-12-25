@@ -1,4 +1,4 @@
-import {opening} from './opening.js'
+import {opening,islandSeconds,transition,titleProgress} from './opening.js'
 
 const $=id=>document.getElementById(id)
 const cover=$('prologue'),atlas=$('voyage'),main=document.querySelector('main')
@@ -11,9 +11,9 @@ const tips=[
  'Une prairie près d’une forêt résiste à la sécheresse de l’été.'
 ]
 const stages=['La terre émerge…','Les arbres prennent racine…','Les villages s’éveillent…','L’île reprend vie…']
-const studioSeconds=9,islandSeconds=8,transition=2
+const studioSeconds=9
 let ready=false,waiting=false,failed=false,started=false
-let age=0,last=performance.now(),stage=-1
+let age=0,last=performance.now(),stage=-1,position=0,stalled=0
 atlas.inert=main.inert=true
 $('bootTip').textContent=tips[Math.floor(Math.random()*tips.length)]
 
@@ -52,7 +52,7 @@ function play(){
  if(!setting('audio3',true))volumes[1]=0
  tracks.forEach((track,i)=>{
   const logo=i!==2
-  if(logo&&(opening.phase!=='studio'||age>(i===0?8.2:6.5)))return
+  if(logo&&(opening.phase!=='studio'||(movie.src?movie.currentTime:age)>(i===0?8.2:6.5)))return
   track.volume=volumes[i]/100
   if(!volumes[i]){track.pause();return}
   if(!track.paused)return
@@ -108,38 +108,50 @@ const screenChange=new MutationObserver(()=>{
 })
 screenChange.observe(atlas,{attributes:true,attributeFilter:['hidden','data-view']})
 
-// Laisser le décodeur démarrer avant les calculs 3D. Passer lance aussi
-// le moteur si le joueur touche le bouton avant la première image.
+// Les modules et les modèles peuvent arriver pendant le film. Réserver la
+// compilation WebGL et la création du monde à la fin du film ou à « Passer ».
 let startEngine
-const studioReady=new Promise(resolve=>{startEngine=resolve})
+opening.beforeGraphics=new Promise(resolve=>{startEngine=resolve})
 function begin(poster=false){
  if(started||opening.phase!=='studio')return
  started=true;last=performance.now();age=0
  if(poster){movie.pause();movie.removeAttribute('src');movie.load();movie.poster='./assets/studio/aube.webp';cover.classList.add('signed')}
  play()
- startEngine()
+ if(poster)startEngine()
 }
 async function studio(){
  if(reduce)return begin(true)
  try{
   // Le film est encodé en faststart. Le cache accepte aussi les lectures partielles.
   movie.src='./assets/studio/aube.mp4'
-  movie.onplaying=()=>begin()
+  movie.onwaiting=()=>{
+   if(opening.phase==='studio')tracks.slice(0,2).forEach(track=>track.pause())
+  }
+  movie.onplaying=()=>{
+   if(!started)begin()
+   else if(opening.phase==='studio'&&!movie.ended)play()
+  }
   await movie.play()
  }catch{begin(true)}
+}
+function reveal(){
+ cover.classList.add('ready')
+ setTimeout(()=>{
+  movie.removeAttribute('src');movie.load()
+ },1050)
 }
 function crossing(){
  if(opening.phase!=='studio')return
  startEngine()
  opening.phase='loading';age=0;last=performance.now()
  movie.pause()
- setTimeout(()=>{
-  movie.removeAttribute('src');movie.load()
- },1050)
+ if(!movie.ended&&!ready){
+  movie.removeAttribute('src');movie.poster='./assets/studio/aube.webp';movie.load()
+ }
  tracks.slice(0,2).forEach(fade)
  cover.classList.add('loading')
  titleLabel()
- if(ready)cover.classList.add('ready')
+ if(ready)reveal()
  play()
 }
 function dismiss(){
@@ -151,8 +163,10 @@ function dismiss(){
  atlas.inert=main.inert=false
  cover.remove()
 }
-function tick(now){
+function tick(){
  if(failed||opening.phase==='menu')return
+ // L'horodatage de la frame peut précéder la fin du premier rendu WebGL.
+ const now=performance.now()
  const dt=document.hidden?0:Math.max(0,(now-last)/1000)
  last=now
  if(opening.phase==='studio'){
@@ -163,10 +177,22 @@ function tick(now){
    return requestAnimationFrame(tick)
   }
   if(movie.currentTime>=4.37&&!cover.classList.contains('signed'))cover.classList.add('signed')
-  if(age>=studioSeconds&&(movie.ended||!movie.src||age>=studioSeconds+1))crossing()
+  // Un décodeur en retard doit pouvoir finir le film. Ne déclencher le
+  // secours que si la tête de lecture reste immobile ou signale une erreur.
+  if(movie.src&&!movie.ended){
+   stalled=movie.currentTime===position?stalled+dt:0
+   position=movie.currentTime
+   if(movie.error||stalled>=5){
+    movie.pause();movie.removeAttribute('src');movie.poster='./assets/studio/aube.webp';movie.load()
+    cover.classList.add('signed')
+    age=Math.min(age,studioSeconds-2)
+   }
+  }
+  if(age>=studioSeconds&&(movie.ended||!movie.src))crossing()
  }else if(ready){
-  age+=Math.min(.25,dt);opening.age=age
-  const i=Math.min(3,Math.floor(age/2))
+  // Même après un long blocage, ne jamais sauter plusieurs étapes d’un coup.
+  age+=Math.min(dt,1);opening.age=Math.min(age,islandSeconds+transition)
+  const i=titleProgress(age).stage
   if(i!==stage){stage=i;$('bootStage').textContent=stages[i]}
   progress.value=Math.min(100,age*100/islandSeconds)
   progress.parentNode.style.setProperty('--tide',progress.value+'%')
@@ -188,10 +214,10 @@ studio()
 requestAnimationFrame(tick)
 const milestone=e=>{$('bootStage').textContent=e.detail+'…'}
 document.addEventListener('island-load',milestone)
-studioReady.then(()=>import('../main.js')).then(()=>{
+import('../main.js').then(()=>{
  ready=true
  if(waiting)dismiss()
- else if(opening.phase==='loading'){cover.classList.add('ready');last=performance.now()}
+ else if(opening.phase==='loading'){reveal();last=performance.now()}
 }).catch(error=>{
  console.error(error)
  crossing();failed=true
