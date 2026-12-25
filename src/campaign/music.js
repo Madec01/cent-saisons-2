@@ -6,16 +6,24 @@ export const albums=[
  {H1:'Pas dans la neige',H2:'Sous la glace',H3:'La veillée',winter:'Gymnopédie n° 1'}
 ]
 
+export const windAlbums=[
+ {V1:'Le courrier des fleurs',V2:'Papiers de soie',V3:'Le retour des grues'},
+ {V4:'Les terrasses d’eau',V5:'Le grand cerf-volant',V6:'La sieste du passeur'},
+ {V7:'La récolte des lanternes',V8:'Deux rives',V9:'Sur le pont de cuivre'},
+ {VA:'Neige sur les marches',VB:'La chambre du veilleur',VC:'Le dégel des cloches'}
+]
+const playlists=[...albums,...windAlbums]
+
 // On ne retire un titre de la réserve qu’au démarrage réel de la lecture.
 export function rotation(saved,save,random=Math.random){
- const bags=albums.map((album,i)=>{
+ const bags=playlists.map((album,i)=>{
   const old=saved?.[i],ids=Object.keys(album)
   if(!ids.includes(old?.last)||!Array.isArray(old.left)||old.left.includes(old.last)||
    new Set(old.left).size!==old.left.length||old.left.some(id=>!ids.includes(id)))return {last:null,left:[]}
   return {last:old.last,left:[...old.left]}
  })
  function pick(i,unavailable){
-  const bag=bags[i],ids=Object.keys(albums[i])
+  const bag=bags[i],ids=Object.keys(playlists[i])
   if(!bag.left.length)bag.left=ids
   let choices=bag.left.filter(id=>!unavailable.has(id))
   if(!choices.length)choices=ids.filter(id=>!unavailable.has(id)&&id!==bag.last)
@@ -42,8 +50,8 @@ export function seasonalMusic(ctx,output,{url,order,display,random=Math.random})
  const now=()=>ctx.currentTime
  const enabled=()=>!hidden&&volume>0
  function label(){
-  display(!volume?'Musique coupée':restUntil?'Pause musicale':current?albums[current.season][current.id]:
-   failed.size&&!pending?'Reprise dans un instant…':'Chargement…',current?.season??season,!!volume&&!pending&&!outgoing)
+  display(!volume?'Musique coupée':restUntil?'Pause musicale':current?playlists[current.season][current.id]:
+   failed.size&&!pending?'Reprise dans un instant…':'Chargement…',(current?.season??season)%4,!!volume&&!pending&&!outgoing)
  }
  function release(track){
   if(!track?.node)return
@@ -175,12 +183,16 @@ export function seasonalMusic(ctx,output,{url,order,display,random=Math.random})
 export function flightMusic(ctx,output,url){
  const seasons=ctx.createGain()
  seasons.connect(output)
- let buffer,loading,node,flight,level,cue
- function prepare(){
-  if(!loading)loading=fetch(url).then(r=>{
+ let buffer,loading,node,flight,level,cue,source=url
+ function prepare(next=source){
+  if(source!==next){
+   stop(false)
+   source=next;buffer=loading=null
+  }
+  if(!loading)loading=fetch(next).then(r=>{
    if(!r.ok)throw Error(r.status)
    return r.arrayBuffer()
-  }).then(bytes=>ctx.decodeAudioData(bytes)).then(decoded=>{buffer=decoded})
+  }).then(bytes=>ctx.decodeAudioData(bytes)).then(decoded=>{if(source===next)buffer=decoded})
    .catch(()=>{console.warn('Musique du survol indisponible')})
  }
  function stop(immediate){

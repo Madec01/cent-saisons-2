@@ -59,8 +59,10 @@ with sync_playwright() as pw:
  assert p.input_value('#weather')=='auto'
  assert p.get_attribute('#playSky','aria-label')=='Météo · Selon la saison'
  tap('#titleOptions');tap('#devMap')
- assert p.locator('#devRegion option').all_text_contents()==['Archipel du Nord','Les Brumes d’Opale']
+ assert p.locator('#devRegion option').all_text_contents()==['Archipel du Nord','Les Brumes d’Opale','Les Hautes-Voiles']
  assert p.locator('#devIsland option').all_text_contents()==['Brindelune','Rocambre','Plumepré']
+ p.select_option('#devRegion','wind')
+ assert p.locator('#devIsland option').all_text_contents()==['Séliane','Hautes-Ronces','Miralys','Oréane','Célestève']
  p.select_option('#devRegion','opal')
  assert p.locator('#devIsland option').all_text_contents()==['Portécume','Selbrune','Hautvent','Encremer']
  # Jouer directement doit ignorer la scène et l'heure choisies pour l'essai précédent.
@@ -97,11 +99,11 @@ with sync_playwright() as pw:
  p.select_option('#devHour','23')
  frame('select')
  scene('ports')
- assert state()==[None,True,4,7,'opal'],state()
+ assert state()==[None,True,4,8,'opal'],state()
  assert p.is_visible('.memory') and 'Portécume' in p.inner_text('.island')
  frame('opal')
  tap('#mapScale')
- assert p.is_visible('#opal') and '8 / 8' in p.inner_text('#fragments')
+ assert p.is_visible('#opal') and '8 / 13' in p.inner_text('#fragments')
  tap('#mapMenu');tap('#devMap')
  p.select_option('#devRegion','north')
  p.select_option('#devIsland','2')
@@ -116,7 +118,7 @@ with sync_playwright() as pw:
  assert p.locator('.memory').count()==0 and 'Terres inconnues' in p.inner_text('.island')
  tap('#mapMenu');tap('#devMap')
  scene('chart')
- assert p.is_visible('#opal') and '5 / 8' in p.inner_text('#fragments')
+ assert p.is_visible('#opal') and '5 / 13' in p.inner_text('#fragments')
  tap('#mapMenu');tap('#devMap')
  p.emulate_media(reduced_motion='no-preference')
  scene('crossing')

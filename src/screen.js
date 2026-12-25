@@ -28,15 +28,15 @@ document.addEventListener('fullscreenchange',refresh)
 fullscreen.addEventListener('change',refresh)
 toggle.addEventListener('click',switchScreen)
 
-// Une seule tentative au premier geste. Respecter ensuite une sortie volontaire.
-if(document.fullscreenEnabled&&!nativeFull()&&(standalone||matchMedia('(pointer: coarse)').matches)){
- function enter(event){
-  if(!event.isTrusted)return
-  if(!standalone&&!event.target.closest('#campaignStart,#continueGame,#startCollection,#devPlay,#devRun,#fullScreen'))return
-  document.removeEventListener('click',enter,true)
-  if(!event.target.closest('#fullScreen')&&!fullscreen.matches&&!document.fullscreenElement)switchScreen()
- }
- document.addEventListener('click',enter,true)
+// Seule une demande explicite doit activer le mode immersif du navigateur.
+// Android signale chaque entrée par un bandeau système.
+const intro=document.getElementById('introFull')
+if(intro){
+ const show=()=>{intro.hidden=!document.fullscreenEnabled||fullscreen.matches||!!document.fullscreenElement}
+ intro.onclick=switchScreen
+ document.addEventListener('fullscreenchange',show)
+ fullscreen.addEventListener('change',show)
+ show()
 }
 
 const keep=document.getElementById('keepAwake')

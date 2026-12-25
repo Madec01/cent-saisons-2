@@ -1,3 +1,4 @@
+import {windPaths} from './wind-paths.js'
 import {locks} from './locks.js'
 import {Campaign} from './chapter.js'
 import {homeSea} from './regions.js'
@@ -59,7 +60,7 @@ export const opalPaths={
  hamlet:[[0,-1],[1,0],[2,-1],[-1,1],[0,1],[-2,1],[1,1],[2,-2],[0,2],[-1,2],[-2,2],[-3,2],[1,2],[2,0],[1,-2],[2,1],[2,2],[-2,0],[-1,-1],[3,-2],[3,-3],[-2,-1],[0,3],[1,3],[2,-3],[0,-2],[-1,3],[3,1],[3,-1],[3,0],[-3,1],[-2,3],[-3,3],[-1,-2],[-3,0],[-2,4],[-3,4],[-1,4],[0,-3],[3,2],[1,-3],[-1,-3],[-2,-2],[0,4]],
 }
 
-const islandPaths={...northPaths,4:opalPaths,
+const islandPaths={...windPaths,...northPaths,4:opalPaths,
  5:{
   marsh:[[-1,1],[1,-1],[0,1],[-2,1],[1,0],[-1,2],[-2,2],[1,-2],[2,-1],[2,-2],[-2,0],[-1,-1],[0,-2],[1,1],[2,0],[0,2],[-2,3],[3,-2],[2,-3],[-1,3],[-3,2],[1,-3],[-3,1],[-3,3],[-2,-1],[-1,-2],[-3,0],[3,-1],[-3,-1],[3,-3],[-2,-2],[0,-3],[-1,-3],[1,2],[-4,1],[0,3],[-4,2],[-4,0],[2,1],[-2,4],[3,0],[-3,-2],[-4,-1],[-3,4],[-2,-3],[2,-4]],
   orchard:[[-1,1],[1,-1],[0,1],[-1,2],[1,0],[-2,1],[-2,2],[1,-2],[2,-1],[2,-2],[1,1],[0,2],[2,0],[-1,-1],[-2,3],[0,-2],[-2,0],[-1,3],[2,-3],[3,-2],[3,-1],[1,-3],[3,-3],[1,2],[0,3],[2,1],[3,0],[-3,2],[-3,1],[-3,3],[-1,-2],[-2,-1],[0,-3],[4,-2],[4,-3],[-3,0],[4,-1],[-2,4],[-3,4],[-1,4],[2,-4],[3,-4],[1,-4],[2,2],[1,3],[4,0]],
@@ -76,11 +77,22 @@ const islandPaths={...northPaths,4:opalPaths,
   meadow:[[1,-1],[-1,1],[0,1],[1,0],[-1,2],[1,-2],[-1,-1],[-2,2],[-2,1],[-2,0],[2,-1],[0,-2],[2,-2],[1,1],[0,2],[2,-3],[2,0],[1,-3],[-1,3],[-1,-2],[-2,3],[-2,-1],[0,-3],[-3,2],[-3,1],[-3,3],[3,-2],[3,-1],[-3,0],[3,-3],[1,2],[2,1],[2,-4],[0,3],[3,0],[3,-4],[-2,4],[1,-4],[-1,4],[-3,4],[-2,-2],[-1,-3],[4,-2],[-3,-1],[4,-1],[4,-3],[0,-4],[4,-4]]
  }
 }
+// Les escales déjà simulées restent des instantanés privés. Chaque essai
+// reçoit une copie et ne rejoue que les îles manquantes, sans stockage réel.
+const ports=new Map()
+function restoredThrough(id){
+ const copy=sandbox(null,true)
+ if(id){
+  if(!ports.has(id))ports.set(id,prepare({id,scene:'result'}).data)
+  copy.data=structuredClone(ports.get(id))
+ }
+ return copy
+}
 function islandScene(id,scene,path,turn){
- const c=prepare({id:id-1,scene:'result'})
+ const c=restoredThrough(id-1)
  c.free=true;c.open(id)
  const paths=islandPaths[id]
- const route=paths[path]||paths[({2:'meadow',3:'forest',4:'water',5:'marsh',6:'rock',7:'sand'})[id]]
+ const route=paths[path]||paths[({2:'meadow',3:'forest',4:'water',5:'marsh',6:'rock',7:'sand'})[id]]||Object.values(paths)[0]
  const target=c.volume.objects.some(o=>o.id===scene)
  const ready=scene==='monument'||scene==='built'
  for(const [q,r] of route){
@@ -91,7 +103,7 @@ function islandScene(id,scene,path,turn){
    if(target&&c.book.items.includes(scene)||scene==='casket'&&c.puzzleReady)return c
    if((ready||scene==='result'||scene==='flight')&&c.puzzleReady){
     const gestures={4:[0,0,0,1,2,2],5:[0,0,0,0,0,1,1],6:[0,1,2,2],7:[0,0,0,1,2]}
-    for(const key of gestures[id])c.movePiece(id,key)
+    for(const key of gestures[id]||locks[id].solution)c.movePiece(id,key)
     if(!c.canBuildHouse)throw Error('Coffret de test fermé.')
    }
   }
@@ -120,8 +132,7 @@ export const atlasScenes={
 }
 function atlasTrial(id,scene){
  const last=scene==='ports'?homeSea(id).islands.at(-1):scene==='chart'?id:id-1
- const history=last?prepare({id:last,scene:'result'}).export():null
- const c=sandbox(history,true)
+ const c=restoredThrough(last)
  c.atlasTrial=true
  if(last){
   c.data.ink={...c.data.plays}

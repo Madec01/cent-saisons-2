@@ -60,7 +60,7 @@ for(const id of [5,6,7]){
   assert(copy.open(id,{memory:true}))
   assert.equal(copy.tale.ending.id,e.id)
   assert(copy.legend.placed)
-  assert.equal(copy.limit,Math.min(7,id+1))
+  assert.equal(copy.limit,Math.min(12,id+1))
  }
  const anim=monument({kind:v.cover,tile:{x:0,z:0,H:()=>.1},night:{value:1},lamps:{value:1},rain:()=>1})
  for(const time of [0,.5,4,125]){

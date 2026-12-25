@@ -1,4 +1,5 @@
-import {portrait} from './portraits.js'
+import {windCast,windRewards,windQuote,windSteps} from './wind-wishes.js'
+import {portrait as drawPortrait} from './portraits.js'
 
 const $=id=>document.getElementById(id)
 const who={simple:'Lison',season:'Basile',story:'Alba'}
@@ -25,6 +26,7 @@ const crops=[
  ['Une tuile d’eau','Du sable contre l’eau','Un verger']
 ]
 function quote(w,i){
+ if(i>=7)return windQuote(i+1,w)
  if(i===6&&w.id==='season')return [
   'Pour faire du papier, il faut d’abord de l’eau claire.',
   'La saison prochaine, étalons nos feuilles sur le sable au bord de l’eau.',
@@ -77,17 +79,22 @@ function steps(w,items){
   (i<w.progress?'✓':i+1)+'</i>'+s+'</li>').join('')+'</ol>'
 }
 function instructions(w,i){
- if(w.id==='simple')return steps(w,[pairs[i]])
- if(w.id==='season')return steps(w,crops[i])+'<small>Une étape par saison. Les pâturages comptent comme prairies.</small>'
- return steps(w,['Pose un deuxième hameau',w.done?party[w.outcome]:'Dès la 8ᵉ pose, contre un hameau'])+
+ if(w.id==='simple')return steps(w,i>=7?windSteps(i+1,w.id):[pairs[i]])
+ if(w.id==='season')return steps(w,i>=7?windSteps(i+1,w.id):crops[i])+'<small>Une étape par saison. Les pâturages comptent comme prairies.</small>'
+ const village=i>=7?'village suspendu':'hameau'
+ return steps(w,['Pose un deuxième '+village,w.done?party[w.outcome]:'Dès la 8ᵉ pose, contre un '+village])+
   (w.done?'':'<div class="choices">'+[
-    ['flowers','Prairie, pâturage ou verger → fleurs'],['lights','Forêt ou montagne → lampions']
+    ['flowers',i>=7?'Prairie, pâturage ou cerisiers → fleurs':'Prairie, pâturage ou verger → fleurs'],
+    ['lights',i>=7?'Bambouseraie ou pic de jade → lampions':'Forêt ou montagne → lampions']
    ].map(([k,s])=>w.options.includes(k)?s:'<s>'+s+'</s>').join('<br>')+'</div>')
 }
-function progress(w){
- return who[w.id]+' · '+(w.outcome?party[w.outcome]:w.done?'Vœu exaucé':w.progress+'/'+w.total)
-}
 export function wishPanel(c,visit){
+ const person=id=>c.id>=8?windCast[id]:who[id]
+ const reward=id=>c.id>=8&&windRewards[id]||titles[id]
+ const portrait=id=>drawPortrait(id,c.id)
+ function progress(w){
+  return person(w.id)+' · '+(w.outcome?party[w.outcome]:w.done?'Vœu exaucé':w.progress+'/'+w.total)
+ }
  const dialog=$('residents'),news=$('wishNews'),button=$('wishes')
  let restore,timer
  function clearNews(){clearTimeout(timer);news.hidden=true}
@@ -102,7 +109,7 @@ export function wishPanel(c,visit){
  function inspect(w){
   $('wishesList').hidden=true
   $('wishVisit').hidden=false
-  $('wishPlace').textContent=titles[w.outcome||w.id]
+  $('wishPlace').textContent=reward(w.outcome||w.id)
   dialog.classList.add('visiting')
   restore=visit(w)
   $('backWishes').focus()
@@ -118,13 +125,13 @@ export function wishPanel(c,visit){
    el.className='wish'+(w.done?' fulfilled':'')
    const note=!w.possible?(c.game.ended?'Vœu inachevé':'Impossible avec les tuiles et les cases restantes.'):
     w.waiting?'Suite à la prochaine saison':''
-   el.innerHTML='<div class="row">'+portrait(w.id)+'<div><strong>'+who[w.id]+'</strong><small>'+kind[w.id]+'</small></div>'+
+   el.innerHTML='<div class="row">'+portrait(w.id)+'<div><strong>'+person(w.id)+'</strong><small>'+kind[w.id]+'</small></div>'+
     '<b>'+(w.done?'✓ Exaucé':w.progress+' / '+w.total)+'</b></div><p>« '+quote(w,i)+' »</p>'+
     instructions(w,i)+(note?'<div class="wishNote">'+note+'</div>':'')
    if(w.done){
     const show=document.createElement('button')
     show.dataset.reward=w.id
-    show.textContent='Voir '+titles[w.outcome||w.id].replace(/^La /,'la ')+' ›'
+    show.textContent='Voir '+reward(w.outcome||w.id).replace(/^La /,'la ')+' ›'
     show.onclick=()=>inspect(w)
     el.append(show)
    }
@@ -145,10 +152,11 @@ export function wishPanel(c,visit){
   button.classList.toggle('promising',!!advances.length)
   if(ghost)clearNews()
   const {offer,options}=wishes.find(w=>w.id==='story')
+  const village=c.id>=8?'village suspendu':'hameau'
   if(!ghost&&offer)$('tip').textContent=options.length===1?
-   'Alba · '+party[offer]+' si tu poses cette tuile contre un hameau.':offer==='flowers'?
-   'Alba · Pose contre un hameau pour la fête des fleurs, ou ailleurs pour attendre les lampions.':
-   'Alba · Pose contre un hameau pour la veillée des lampions, ou ailleurs pour attendre les fleurs.'
+   person('story')+' · '+party[offer]+' si tu poses cette tuile contre un '+village+'.':offer==='flowers'?
+   person('story')+' · Pose contre un '+village+' pour la fête des fleurs, ou ailleurs pour attendre les lampions.':
+   person('story')+' · Pose contre un '+village+' pour la veillée des lampions, ou ailleurs pour attendre les fleurs.'
   if(advances.length)$('tip').textContent=advances.map(progress).join('  ·  ')+' · Retouche la case pour poser.'
   return ghost?advances.length>0:!!offer
  }
@@ -164,11 +172,11 @@ export function wishPanel(c,visit){
   const done=c.wishes.filter(w=>w.done),box=$('wishSummary')
   box.innerHTML='<span>Vœux exaucés · '+done.length+' / 3</span>'
   for(const w of done){
-   const b=document.createElement('button'),title=titles[w.outcome||w.id]
+   const b=document.createElement('button'),title=reward(w.outcome||w.id)
    b.innerHTML=portrait(w.id)
-   b.title=who[w.id]+' · '+title
+   b.title=person(w.id)+' · '+title
    b.setAttribute('aria-label',b.title)
-   b.onclick=()=>show(b,w,who[w.id],title)
+   b.onclick=()=>show(b,w,person(w.id),title)
    box.append(b)
   }
   if(!done.length)box.append('Une autre fois')

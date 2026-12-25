@@ -1,4 +1,5 @@
 import * as T from '../../vendor/three.module.min.js'
+import {windCovers,windMonument} from './wind-monuments.js'
 import {bellMounts} from './opale-models.js'
 import {shape} from './relic-view.js'
 
@@ -69,7 +70,9 @@ export function monument({kind,tile,preview,night,lamps,glowTex,rain,mist=()=>0,
   return mesh
  }
  let animate
- if(kind==='orrery'){
+ if(windCovers.includes(kind)){
+  animate=windMonument(kind,body,part,night,lamps,glowTex,rain)
+ }else if(kind==='orrery'){
   part('press')
   const dial=part('moonDial'),platen=part('platen')
   dial.position.set(0,.485,.078)

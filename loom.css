@@ -1,0 +1,8 @@
+/* Le métier des Hautes-Voiles */
+#lockPanel.loom{background:radial-gradient(ellipse at 50% 40%,#65444677,#2c1f37ca 58%,#120f1ef5)}
+#lockPanel.loom::backdrop{background:#1b1929df}
+#lockPanel.loom #lockStatus,#lockPanel.loom #lockGesture{color:#f1dfd4}
+#lockPanel.loom #lockKeys button{background:#422f3bac;border-color:color-mix(in srgb,var(--thread) 38%, transparent)}
+#lockPanel.loom #lockKeys b{color:var(--thread);font-variant-numeric:tabular-nums}
+#lockPanel.loom #lockKeys .aligned{background:color-mix(in srgb,var(--thread) 16%, #422f3b);border-color:var(--thread)}
+#lockPanel.loom #lockClose{color:#3f2834}

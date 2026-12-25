@@ -2,6 +2,8 @@
 import * as T from '../../vendor/three.module.min.js'
 
 function tokenGeometry(family,lib,water){
+ const wind=family.startsWith('wind:')
+ if(wind)family=family.slice(5)
  const opal=family.startsWith('opal:')
  if(opal)family=family.slice(5)
  const pos=[],colors=[],fade=[]
@@ -81,7 +83,31 @@ function tokenGeometry(family,lib,water){
    point(i,1,rim,1);point(i+1,.72,shallows,0);point(i+1,1,rim,1)
   }
  }
- if(opal&&family==='rock'){
+ if(wind&&family==='rock'){
+  model('AiguilleVent',-.26,-.1,1.3,-.12)
+  model('AiguilleVent',.36,.1,.79,.53)
+  model('MousseVent',-.33,.34,.48)
+ }else if(wind&&family==='forest'){
+  model('Bois35Bambou',-.29,-.09,1.22,.56)
+  model('Bois35Bambou',.25,.04,1.51,-.24)
+  model('MousseVent',-.17,.27,.54)
+ }else if(wind&&family==='hamlet'){
+  model('MaisonVent1',-.13,0,1.21,-.37)
+  model('Sakura',.47,-.28,.71)
+ }else if(wind&&family==='field'){
+  for(let i=0;i<3;i++){
+   const h=i*.135,z=.34-i*.34
+   pebble(0x779647,0,top+h,z,.84-i*.09,.134,.33)
+   pebble(0x56b6ad,0,top+h+.098,z,.71-i*.09,.061,.266)
+   for(let j=-1;j<2;j++)model('Touffe39Riz',j*.255,z,.278,j,h+.126)
+  }
+ }else if(wind&&family==='meadow'){
+  model('Touffe39HautesHerbes',-.18,0,.89)
+  model('Touffe39Epis',.25,0,.77,1)
+ }else if(wind&&family==='sand'){
+  model('GaletsVent',-.23,.16,.81)
+  model('MousseVent',.23,-.16,.83)
+ }else if(opal&&family==='rock'){
   model('Bloc39Opale2',-.24,-.11,1.21,.12)
   model('Bloc39Opale0',.41,.03,.87,-.37)
   model('ArmerieOpale',-.25,.36,.46)
@@ -112,12 +138,13 @@ function tokenGeometry(family,lib,water){
    pebble(0x348b98,0,top+.011,0,.92,.106,.61)
    pebble(0x76beb9,-.17,top+.075,.065,.63,.054,.36)
   }
-  if(water&&family==='marsh'){
+  if(wind&&family==='marsh')model('Nenuphar37Lotus',-.15,.077,.99,.42,.061)
+  else if(water&&family==='marsh'){
    model('Massette37',-.19,-.22,.96)
    model(opal?'SalicorneOpale':'Roseaux',.07,.23,.7,.5)
   }
   model('Massette37',.36,-.16,.83,.3)
-  model('Roc-01',.51,.14,.35)
+  model(wind?'MousseVent':'Roc-01',.51,.14,wind?.53:.35)
   model('Roc-02',-.52,-.14,.26)
  }else if(family==='field'){
   model('Wheat',-.28,.06,.86,.37)
@@ -131,7 +158,7 @@ function tokenGeometry(family,lib,water){
   model('Oyat37',-.19,-.12,.64)
   if(opal)model('Bloc39Opale0',.33,.16,.46)
  }else if(family==='orchard'){
-  model('Pommier',0,0,1.17)
+  model(wind?'Sakura':'Pommier',0,0,1.17)
  }else if(family==='meadow'||family==='heath'){
   if(water&&family==='heath'){
    model('BruyereRose37',-.25,.07,.87)

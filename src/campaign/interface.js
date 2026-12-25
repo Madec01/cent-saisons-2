@@ -1,5 +1,5 @@
 import {locks} from './locks.js'
-import {isOpal,homeSea,regions} from './regions.js'
+import {isWind,isOpal,homeSea,regions} from './regions.js'
 import {nauticalAtlas} from './nautical-atlas.js'
 import {gardens} from './house.js'
 import {volumes} from './volumes.js'
@@ -10,7 +10,8 @@ import { chapter } from './chapter.js'
 import { islandThresholds } from '../data/campaign.js'
 const $=id=>document.getElementById(id)
 const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n)
-const label=n=>'Île 0'+n
+const label=n=>'Île '+String(n).padStart(2,'0')
+const windHand=['Pic de jade','Bambous','Village','Herbes','Bassin','Rizière','Colline','Lotus','Lande','Galets','Cerisiers','Pâturage']
 const warn='Sauvegarde locale indisponible. Exporte ta progression avant de quitter.'
 const advice=[
  'Au printemps, rapproche l’eau des montagnes et des champs.',
@@ -19,8 +20,8 @@ const advice=[
  'En hiver, les hameaux au bord de la même eau gelée se retrouvent pour une veillée.'
 ]
 
-export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,index,names,seasons,visit,sound,collect,coffer,frame,viewSeason,visitHouse}){
- const wishes=wishPanel(c,visit),tales=storyBook(c,{sound,collect,coffer,icons,names})
+export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,index,names,bookNames,seasons,visit,sound,collect,coffer,frame,viewSeason,visitHouse}){
+ const wishes=wishPanel(c,visit),tales=storyBook(c,{sound,collect,coffer,icons,names,bookNames})
  const art=i=>'<img alt="" src="'+atlasKit.icon((isOpal(c.id)?'opal:':'')+(i===11?'pasture':atlasKit.keys[i]))+'">'
  const atlas=nauticalAtlas(renderer,c,chapter,(...args)=>present(...args),open,onSail,atlasKit)
  const present=(id,restart=false)=>{
@@ -234,9 +235,9 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
   box.hidden=false
   if(locks[c.id]){
    const b=document.createElement('button')
-   box.innerHTML='<span>Sceaux · '+c.book.items.length+' / 3</span>'
+   box.innerHTML='<span>'+(locks[c.id].loom?'Fils':'Sceaux')+' · '+c.book.items.length+' / 3</span>'
    b.className='endCoffer'
-   b.textContent=c.book.lock.open?'✦ Rejouer':c.book.items.length===3?'Ouvrir le coffret':'Voir les indices'
+   b.textContent=c.book.lock.open?'✦ Rejouer':c.book.items.length===3?(locks[c.id].loom?'Tisser':'Ouvrir le coffret'):'Voir les indices'
    b.onclick=()=>c.book.items.length===3?coffer(c.id,endCoffer):tales.machine(c.id)
    function endCoffer(){treasures();tales.end()}
    box.append(b)
@@ -305,8 +306,8 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
   const offer=(c.canBuildHouse||c.puzzleReady)&&!choosing&&!ghost
   $('playHouse').hidden=!offer
   if(offer){
-   $('playHouse').firstChild.textContent='✦ '+(c.puzzleReady?'Ouvrir le coffret':c.volume.action)+' '
-   $('playHouse').lastElementChild.textContent=c.puzzleReady?'3 sceaux':'Hors tour'
+   $('playHouse').firstChild.textContent='✦ '+(c.puzzleReady?(locks[c.id].loom?'Tisser':'Ouvrir le coffret'):c.volume.action)+' '
+   $('playHouse').lastElementChild.textContent=c.puzzleReady?(locks[c.id].loom?'3 fils':'3 sceaux'):'Hors tour'
   }
   $('advice').classList.toggle('freeCoast',wet)
   $('tip').textContent=ghost?'Touche à nouveau la même case pour poser.':t?t[2]:id===1&&g.placements===7&&c.run.guide?'À toi de jouer. Chaque point blanc ouvre de nouvelles rives.':g.inSeason===0&&id>1&&!g.placements?story.def.intention:advice[s.index]
@@ -325,7 +326,9 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
   else for(const [i,tile] of g.queue.list.entries()){
    const el=document.createElement('div'),f=index(tile)
    el.className=i?'waiting':'current'
-   el.innerHTML=art(f)+'<div><em>'+(i?'Puis':'À poser')+'</em>'+names[f]+'</div>'
+   const label=isWind(c.id)?windHand[f]??names[f]:names[f]
+   el.title=names[f]
+   el.innerHTML=art(f)+'<div><em>'+(i?'Puis':'À poser')+'</em>'+label+'</div>'
    $('tray').append(el)
   }
   // Les actions hors pose restent accessibles dans le bandeau.

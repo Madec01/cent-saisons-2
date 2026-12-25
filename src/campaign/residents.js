@@ -1,3 +1,4 @@
+import {highSails} from '../data/high-sails.js'
 import {key,neighbors} from '../game/hex.js'
 import {TileQueue} from '../game/queue.js'
 
@@ -10,7 +11,8 @@ const islands=[
  {pair:['marsh','water'],crop:['sand','water','orchard']},
  {pair:['sand','marsh'],crop:['orchard','field','water']},
  {pair:['meadow','forest'],crop:['rock','forest','hamlet']},
- {pair:['water','forest'],crop:['water','sand','orchard']}
+ {pair:['water','forest'],crop:['water','sand','orchard']},
+ ...Object.values(highSails)
 ]
 const parties={meadow:'flowers',orchard:'flowers',forest:'lights',rock:'lights'}
 

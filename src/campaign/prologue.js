@@ -142,6 +142,8 @@ function reveal(){
 }
 function crossing(){
  if(opening.phase!=='studio')return
+ cover.dataset.phase='loading'
+ document.dispatchEvent(new Event('studio-end'))
  startEngine()
  opening.phase='loading';age=0;last=performance.now()
  movie.pause()
@@ -192,6 +194,7 @@ function tick(){
  }else if(ready){
   // Même après un long blocage, ne jamais sauter plusieurs étapes d’un coup.
   age+=Math.min(dt,1);opening.age=Math.min(age,islandSeconds+transition)
+  cover.dataset.age=String(age)
   const i=titleProgress(age).stage
   if(i!==stage){stage=i;$('bootStage').textContent=stages[i]}
   progress.value=Math.min(100,age*100/islandSeconds)
@@ -210,7 +213,17 @@ skip.onclick=()=>{
  if(ready)return dismiss()
  waiting=true;skip.disabled=true;skip.textContent='Ouverture…'
 }
-studio()
+const resume=document.body.dataset.updateStep
+if(resume!==undefined){
+ // Une ancienne installation ne transmet que le drapeau de mise à jour.
+ cover.classList.add('resuming')
+ crossing()
+ if(resume==='menu')waiting=true
+ else opening.age=age=Math.max(0,Math.min(islandSeconds,Number(resume)||0))
+}else{
+ cover.dataset.phase='studio'
+ studio()
+}
 requestAnimationFrame(tick)
 const milestone=e=>{$('bootStage').textContent=e.detail+'…'}
 document.addEventListener('island-load',milestone)

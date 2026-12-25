@@ -2,7 +2,10 @@ import {beachCover} from './campaign/beach.js'
 import {immersion,miniatures} from './campaign/immersion.js'
 import {crossingStage,surfUniforms,surfShader,handover} from './campaign/arrival.js'
 import {opalBuilding,localHome,buildOpal} from './campaign/opal-homes.js'
-import {isOpal} from './campaign/regions.js'
+import {isOpal,isWind} from './campaign/regions.js'
+import {windLife} from './campaign/wind-life.js'
+import {windModels} from './campaign/wind-models.js'
+import {registerWind,windNames,windGrass,windSoils,windBuilding,windForecast,karst,windSurface,windHabitat,rice,riceHeight} from './campaign/wind-land.js'
 import {registerOpal,graniteRelief,headland,cliffProfile,cliffColors,opalGrass,opalSoils,opalSurface,bocage} from './campaign/opal-land.js'
 import {planHarbour,streamBed,slipway,harbourBed} from './campaign/waterfront.js'
 import {shallows,wakeUniforms,shelfShader,shelfNight,raiseCoast,emergence,rememberCoast,blendDepth} from './campaign/shallows.js'
@@ -92,7 +95,7 @@ sea.renderOrder=3;sea.rotation.x=-PI/2;sea.position.y=-.035;scene.add(sea)
 const palette=new Map();
 function rgb(h){if(!palette.has(h))palette.set(h,new T.Color('#'+h));return palette.get(h)}
 function geometry(P,C){let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.computeVertexNormals();return g}
-Object.assign(models,landmarks)
+Object.assign(models,landmarks,windModels)
 const lib={};for(const [id,parts] of Object.entries(models)){let p=[],c=[];for(let [h,verts] of parts){p.push(...verts);let col=rgb(h);for(let i=0;i<verts.length;i+=3)c.push(col.r,col.g,col.b)}lib[id]=geometry(p,c)}
 await reportLoad('Création des villages')
 const solid=new T.MeshStandardMaterial({vertexColors:true,roughness:1,side:T.DoubleSide});
@@ -160,9 +163,9 @@ const detail39=(()=>{
  return {value:tex}
 })()
 function imprint(id,x,z,k,r){
- const house=/^(MaisonEncre|MaisonSel|MaisonCap|Bretonne|Chalet|Longere|Colombages|Pecheur|Alpage|Brique|Cidrerie|Observatoire|Chateau|Eglise|Phare|Moulin|Ferme|Auberge|Etal|Halle310|Puits|Fontaine|Tour|Ruines|Bergerie|Lavoir|Chantier)/.test(id)
+ const house=/^(MaisonVent|MaisonEncre|MaisonSel|MaisonCap|Bretonne|Chalet|Longere|Colombages|Pecheur|Alpage|Brique|Cidrerie|Observatoire|Chateau|Eglise|Phare|Moulin|Ferme|Auberge|Etal|Halle310|Puits|Fontaine|Tour|Ruines|Bergerie|Lavoir|Chantier)/.test(id)
  const tree=/^(Bois35|Sakura|Pommier|Peuplier|Saule|Couronne|Sapin|Meleze|Oak|Birch|Haie|Ajonc|Bruyere)/.test(id)
- const rock=/^(Roc|Bloc39|Aiguille39|Menhir|Ruche|Muret310|Banc310|Tonneaux310|Jardin|Abreuvoir|Cagette|Charrette|Souche35|Piquet37|Ecueil)/.test(id)
+ const rock=/^(MousseVent|GaletsVent|Roc|Bloc39|Aiguille39|Menhir|Ruche|Muret310|Banc310|Tonneaux310|Jardin|Abreuvoir|Cagette|Charrette|Souche35|Piquet37|Ecueil)/.test(id)
  if(!house&&!tree&&!rock)return
  const g=lib[id]
  if(!g.boundingBox)g.computeBoundingBox()
@@ -200,10 +203,19 @@ function habitat(x,z){
 const sky=scene.children.find(o=>o.isHemisphereLight)
 const breeze={value:1},blush={value:0},tint={value:new T.Color()},sunSide={value:1}
 let paths28=[],walkers=[],chimneys=[],mist,autoSun=false,solar=9
+// À la fermeture du métier, une onde de vent parcourt les cultures et la canopée.
+const loomGust={value:new T.Vector3(-100,0,0)}
 const windCode=`uniform float gust;
+uniform vec3 loomGust;
 float windAt(vec2 q,float t){
  float phase=t*1.65-q.x*1.83-q.y*.7;
- return gust*(.49+.38*sin(phase)+.23*sin(phase*1.93+q.y*2.)+.105*sin(phase*4.1));}`
+ float loomTime=(t-loomGust.x)*.36;
+ float pulse=0.;
+ if(loomTime>=0.&&loomTime<=1.){
+   float d=abs(q.x-mix(loomGust.y,loomGust.z,loomTime));
+   pulse=1.-smoothstep(.6,4.,d);
+ }
+ return gust*(pulse+.49+.38*sin(phase)+.23*sin(phase*1.93+q.y*2.)+.105*sin(phase*4.1));}`
 function gustAt(x,z,t){
  let p=t*1.65-x*1.83-z*.7
  return breeze.value*(.49+.38*sin(p)+.23*sin(p*1.93+z*2)+.105*sin(p*4.1))
@@ -523,7 +535,8 @@ let front=null
 function smooth01(t){t=min(1,max(0,t));return t*t*(3-2*t)}
 function updateWeather(dt,dawn,instant=false){
  const choice=$('weather').value,auto=choice==='auto'
- const weather=(foyer?isOpal(foyer.demo.id):isOpal(campaign?.id)&&!onMap)?opalForecast:forecast
+ const region=foyer?foyer.demo.id:onMap?null:campaign?.id
+ const weather=isWind(region)?windForecast:isOpal(region)?opalForecast:forecast
  const next=auto?(abs(solar-dawn)<1?'fog':weather[season][floor(solar/6)]):choice
  if(instant||next!==weatherType){
   weatherType=next
@@ -937,6 +950,7 @@ function geology(t){
  const seed=(t.q+12)*251+t.r+10,rand=i=>rnd(i,seed)
  const angle=.31+rand(1)*2.65
  let peak=t.q===0&&t.r===0?2.84:1.88+rand(2)*.94
+ if(t.wind)peak=1.89+.61*rand(2)
  if(t.opal)peak=1.04+.39*rand(2)
  let root={x:t.x+(rand(3)-.5)*.51,z:t.z+(rand(4)-.5)*.49}
  let spurs=[]
@@ -1086,7 +1100,7 @@ const woods35={
  Poirier:[.56,.158,'dome','e6e9a4','fff9e0','86ab36','cf7b24'],
  Ancetre:[.96,.52,'fork','4d7832','9bb039','47722d','b4511e']
 }
-const evergreen35=/PinMaritime|Cypres|Olivier/
+const evergreen35=/PinMaritime|Cypres|Olivier|Bambou/
 const larch35=[]
 function timber35(put,a,b,ra,rb,color='654632',n=5){
  let start=new T.Vector3(...a),end=new T.Vector3(...b)
@@ -1241,7 +1255,7 @@ function farms36(map){
    if(!farmAges36.has(k)&&!(ghost&&ghost.q===t.q&&ghost.r===t.r))farmAges36.set(k,now+(seasonSource?3.6:0))
    t.farmStart=farmAges36.get(k)??now
   }
-  closeup35(info[0]+' · '+info[2+season],a.x,.184,a.z,4.29,.58)
+  closeup35(a.wind?windNames[5]+' · '+['Repiquage','Croissance','Moisson','Repos'][season]:info[0]+' · '+info[2+season],a.x,.184,a.z,4.29,.58)
  }
 }
 function nextSeason36(){
@@ -1996,9 +2010,10 @@ model('Tablier',(b,c)=>{
 })
 let monuments=[],rotors=[]
 function mark(id,x,y,z,k,a=0){
- obj(isOpal(campaign?.id)?opalBuilding(id):id,x,y,z,k,a);monuments.push({id,x,y,z,k,a})
+ const wind=isWind(campaign?.id)
+ obj(wind?windBuilding(id):isOpal(campaign?.id)?opalBuilding(id):id,x,y,z,k,a);monuments.push({id,x,y,z,k,a})
  if(id==='Phare')beaconSites.push({x,y:y+.86*k,z});if(id==='Moulin'){
- let m=new T.Mesh(lib.Ailes,solid);m.position.set(x+sin(a)*.247*k,y+.492*k,z+cos(a)*.247*k)
+ let m=new T.Mesh(wind?lib.Roue:lib.Ailes,solid);m.position.set(x+sin(a)*.247*k,y+(wind?.126:.492)*k,z+cos(a)*.247*k)
  m.rotation.order='YXZ';m.rotation.y=a;live.add(m);rotors.push(m)}
 }
 function planSites(map){
@@ -2224,6 +2239,7 @@ for(let k=0;k<3;k++)model('Aiguille39'+k,(b,c,r,put)=>{
 })
 const reefs37=[]
 buildOpal({model,shape:shape37,timber:timber35,T,lib,widths:widths310,shutters:shutterPaint311,flues})
+registerWind({model,shape:shape37,T,widths:widths310,shutters:shutterPaint311})
 function ecology37(map){
  reefs37.length=0
  for(const t of map.values()){
@@ -2352,7 +2368,7 @@ const soil37=[
  ['e9c987','f5d399','e7bf81','deceac'],['93c850','8ba942','c29d4b','d6e5ec'],
  ['9ccc57','9bbc4b','bcab52','d6e3e3']]
 function shadeLand37(t,a,d,b,season,f=t.f){
- const color=rgb((t.opal?opalSoils:soil37)[f-7][season]),pale=rgb(season===3?'d8e6e5':t.opal?'fff0d2':'ffdfa3')
+ const color=rgb((t.wind?windSoils:t.opal?opalSoils:soil37)[f-7][season]),pale=rgb(season===3?'d8e6e5':t.wind?'c2c5bd':t.opal?'fff0d2':'ffdfa3')
  const moss=rgb(season===3?'bed5d7':f===7?'637e45':f===9?'bd994d':'7b9239')
  for(let [i,v] of [a,d,b].entries()){
   const [x,y,z]=v
@@ -2520,7 +2536,9 @@ function habitat37(t,map,hash,onPath,trees,win,cover){
  const {x:X,z:Z,f,H}=t
  const place=(id,x,z,k,r=0,offset=-.01)=>obj(id,x,H(x,z)+offset,z,k,r)
  const sample=i=>[X+(hash(i*7+1057)-.5)*D,Z+(hash(i*7+3125)-.5)*4]
- if(f===0)rocks37(t,map,hash)
+ if(t.wind)windHabitat(t,{hash,sample,margin,onPath,place,trees,closeup:closeup35,season,noise,cover})
+ else if(f===0)rocks37(t,map,hash)
+ if(t.wind&&f===9)return
  if(t.opal&&[0,3,6,8,9].includes(f)&&!t.ruin){
   if(f===0){
    const {root,spurs}=t.geo
@@ -2564,8 +2582,8 @@ function habitat37(t,map,hash,onPath,trees,win,cover){
    const y=H(x,z),d=t.water(x,z),v=hash(1620+i)
    if(saline&&hypot(saline.x-x,saline.z-z)<.36)continue
    if(!win&&d<-.074&&y<-.049&&i<250&&(lilies===0||noise(x*1.12,z*1.12)>.087)&&lilies<12){
-    obj('Nenuphar37',x,-.004,z,.58+.59*v,i)
-    if(!lilies++)closeup35('Nénuphars',x,0,z,2.52,.38)
+    obj(t.wind?'Nenuphar37Lotus':'Nenuphar37',x,-.004,z,.58+.59*v,i)
+    if(!lilies++)closeup35(t.wind?'Lotus en fleurs':'Nénuphars',x,0,z,2.52,.38)
    }
    if(d<.005||d>.46||y<.004||y>.215)continue
    const patch=noise(2.14*x,2.14*z)+.27*noise(x*5,z*5)
@@ -2588,7 +2606,7 @@ function habitat37(t,map,hash,onPath,trees,win,cover){
    t.pier38={x:X+.15*dx,z:Z+.15*dz,dx,dz};obj('Ponton37',X+.15*dx,.157,Z+.15*dz,1.08,Math.atan2(dx,dz))
    closeup35('Ponton du marais',X+.6*dx,.129,Z+.6*dz,3.98,Math.atan2(-dx,-dz)+.54)
   }
-  closeup35('Marais',X,.11,Z,4.87,.36)
+  closeup35(t.wind?windNames[7]:'Marais',X,.11,Z,4.87,.36)
  }
  if(f===8){
   for(let i=0;i<266;i++){
@@ -2632,9 +2650,9 @@ function habitat37(t,map,hash,onPath,trees,win,cover){
    if(margin(x-X,z-Z)<.009||H(x,z)<.088||H(x,z)>.41||onPath(x,z))continue
    if(t.hive37&&hypot(x-X,z-Z)<.66)continue
    let k=.89+.29*rnd(i,j+27),r=2.14*i+j
-   const id=(i+18)%3===0?'Bois35Poirier':(i+18)%3===1?'Pommier':'Bois35Prunier'
+   const id=t.wind?'Sakura':(i+18)%3===0?'Bois35Poirier':(i+18)%3===1?'Pommier':'Bois35Prunier'
    place(id,x,z,k,r,-.024);trees.push([x,z]);(t.orchard38??=[]).push({x,z,k,r,id})
-   if(!win&&season>0)place('Fruits37',x,z,k*(id==='Pommier'?1:.86),r,-.025)
+   if(!t.wind&&!win&&season>0)place('Fruits37',x,z,k*(id==='Pommier'?1:.86),r,-.025)
    if(!win&&i%2===0)place('Bouquet'+(abs(j)%5),x+.18,z,.83,i)
   }
   if(t.hive37){
@@ -2645,8 +2663,8 @@ function habitat37(t,map,hash,onPath,trees,win,cover){
    }
    closeup35('Rucher',X,.267,Z,2.68,.37)
   }
-  if(season===2)for(let j=0;j<3;j++)place('Pommes37',X+.208*(j-1),Z+.29+.041*sin(j),.92,j*.23)
-  closeup35('Verger',X,.297,Z,4.11,.61)
+  if(!t.wind&&season===2)for(let j=0;j<3;j++)place('Pommes37',X+.208*(j-1),Z+.29+.041*sin(j),.92,j*.23)
+  closeup35(t.wind?windNames[10]:'Verger',X,.297,Z,4.11,.61)
  }
  if(f===11){
   if(t.opal)bocage(t,hash,onPath,place,win)
@@ -2658,7 +2676,7 @@ function habitat37(t,map,hash,onPath,trees,win,cover){
   }
   if(t.shed37){
    const x=X-.57,z=Z-.59
-   place(t.opal?'Bergerie37Opale':'Bergerie37',x,z,1.02,.16,-.034);trees.push([x,z])
+   place(t.wind?'Bergerie37Vent':t.opal?'Bergerie37Opale':'Bergerie37',x,z,1.02,.16,-.034);trees.push([x,z])
    place('Abreuvoir37',X+.256,Z-.78,1.13,.19)
    if(!win)for(let i=0;i<3;i++)place('Botte36',x-.151+i*.16,z+.365,.94,0)
    closeup35('Bergerie',x+.31,H(x,z)+.254,z+.4,3.25,.25)
@@ -2797,7 +2815,8 @@ function terrain(t,map){
   }
   h+=min(.64,swell)*(f===2||f===5||f===4?smooth01(1-margin(x-X,z-Z)*1.24):1)
  }
- if(t.opal&&mount.length)h=graniteRelief(mount,links,x,z,h,noise)
+ if(t.wind&&mount.length)h=karst(mount,x,z,h,noise)
+ else if(t.opal&&mount.length)h=graniteRelief(mount,links,x,z,h,noise)
  else if(mount.length){
  let u=x+.27*noise(x*1.35,z*1.35),v=z+.29*noise(x+3,z)
  for(let a of mount){
@@ -2814,7 +2833,8 @@ function terrain(t,map){
   const height=saddle+((1-f)*a.geo.peak+f*b.geo.peak-saddle)*(1-arch)
   h=max(h,(height+.19*noise(2*u,2*v))*max(0,1-d/(1.17+.34*arch))**1.18)}
  h+=min(1,max(0,(h-.16)*3))*(.21*noise(x*3,z*3)+.14*noise(x*6,z*6)+.052*sin(13*x+5*z))}
-  if(f===5&&t.crop36==='vigne')h+=.133*smooth01(margin(x-X,z-Z))*(1+.64*sin(x*.93+z*.51))
+  if(t.wind&&f===5)h=riceHeight((x-X)*ca+(z-Z)*sa,(z-Z)*ca-(x-X)*sa,h)
+  else if(f===5&&t.crop36==='vigne')h+=.133*smooth01(margin(x-X,z-Z))*(1+.64*sin(x*.93+z*.51))
   // Un même éperon des deux côtés de la jointure montagne / fjord.
   for(const [inlet,peak] of walls){
    const dx=(peak.x-inlet.x)/D,dz=(peak.z-inlet.z)/D
@@ -2858,7 +2878,8 @@ function terrain(t,map){
      silt=max(silt,smooth01((2.61-r)/1.52))
     }
     v.silt415=-1-silt
-    v.depth415=smooth01((.032-h)/.20)
+    // L’eau des reliefs reste plus claire que les estuaires et les tourbières.
+    v.depth415=smooth01((.032-h)/.20)*(t.wind&&!marine&&f===4?.72:1)
    }
    geoInfo.waterUV.push(2*j++,t.flood43?-3:v.silt415,v.depth415)
   }
@@ -2872,12 +2893,12 @@ function terrain(t,map){
  // Calculer les deux palettes sur les mêmes sommets, sans reconstruire le plateau.
  const affected=seasonSource?.placed
  const outgoing=seasonSource&&(t.rim||affected&&near.some(n=>n.q===affected.q&&n.r===affected.r))?[]:null
- const grassFor=s=>s===1&&board.get(q,r)?.dry?['c7aa66','ceb270','c5b362']:(t.opal?opalGrass:ground)[s]
+ const grassFor=s=>s===1&&board.get(q,r)?.dry?['c7aa66','ceb270','c5b362']:(t.wind?windGrass:t.opal?opalGrass:ground)[s]
  const grassNow=grassFor(season),grassThen=outgoing&&grassFor(seasonSource.season)
  function paintFace(a,b,d,season,grass){
  const win=season===3
  let x=(a[0]+b[0]+d[0])/3,y=(a[1]+b[1]+d[1])/3,z=(a[2]+b[2]+d[2])/3,j=rnd(floor(x*70),floor(z*70)),h=grass[floor(j*3)];
- if(f===5&&!win&&crop(x,z)){
+ if(!t.wind&&f===5&&!win&&crop(x,z)){
    const soil=crops36[t.crop36][6]
    h=season===0?'99603a':soil
    if(t.crop36==='foin')h=season===2?'9aae47':'92b741'
@@ -2902,11 +2923,12 @@ function terrain(t,map){
   if(max(grade(a,b),grade(b,d),grade(d,a))>.81+.27*noise(x,z))
    h=['807a71','968b7e','787574','8f8577'][floor(j*4)]
  }
+ if(t.wind)h=windSurface(x,y,z,slope,j,season,h,noise)
  if(t.opal)h=opalSurface(x,y,z,slope,j,season,h,noise)
  const col=rgb(h)
  for(let i=0;i<3;i++)c.push(col.r,col.g,col.b)
  if(f>=7&&f!==9&&y<.63)shadeLand37(t,a,d,b,season)
- if(f===5&&!win&&y>.078&&y<.495){
+ if(!t.wind&&f===5&&!win&&y>.078&&y<.495){
   const garden=t.crop36==='maraichage',hay=t.crop36==='foin'
   const soil=rgb(garden?(season===0?'735337':season===2?'997447':'795237'):hay?(season===2?'9aae47':'92b741'):t.crop36==='vigne'?'98903f':season===0?'99603a':crops36[t.crop36][6])
   for(let i=p.length-9;i<p.length;i+=3){
@@ -2931,7 +2953,7 @@ function terrain(t,map){
   for(let i=p.length-9;i<p.length;i+=3){c[i]=stone.r;c[i+1]=stone.g;c[i+2]=stone.b}
  }else if(f===4&&y<.178&&water(x,z)<.39){
   // Dégradé par sommet entre la terre humide, le sable et l'herbe.
-  const grass36=rgb(win?'d5e0df':season===2?'ad943e':'8eb44d'),silt=rgb(win?'a2bdcf':'a49463'),pale=rgb(win?'dfeaed':'dcc182')
+  const grass36=rgb(win?'d5e0df':t.wind?windGrass[season][1]:season===2?'ad943e':'8eb44d'),silt=rgb(win?'a2bdcf':t.wind?'88907b':'a49463'),pale=rgb(win?'dfeaed':t.wind?'bcc3a9':'dcc182')
   for(let i=p.length-9;i<p.length;i+=3){
    const h=p[i+1]+.025*noise(p[i]*4.1,p[i+2]*4.1)
    const f=smooth01((h-.018)/.083),g=smooth01((h+.03)/.079)
@@ -3181,7 +3203,7 @@ function terrain(t,map){
  let x=center.x+k*.277,z=center.z-.061
  if(k<0)mark('Etal',x,H(x,z)+.007,z,.94,-k*.42)
  else{
-  obj(t.opal?'Halle310Opale':'Halle310',x,H(x,z)+.007,z,.94,-k*.42)
+  obj(t.wind?'Halle310Vent':t.opal?'Halle310Opale':'Halle310',x,H(x,z)+.007,z,.94,-k*.42)
   monuments.push({id:'Etal',x,y:H(x,z)+.007,z,k:.94,a:-k*.42})
  }
  }}
@@ -3199,13 +3221,14 @@ function terrain(t,map){
  if(track.some(b=>lots.some(a=>hypot(b.x-a.x,b.z-a.z)<a.rad+.028)))continue
  alleys310.push(...track);lots.push({x,z,rad});road(track,.031,win?'c8bdb0':'d7b87d',.01)
  let style=hash(i+2609),house=mount.length&&style<.66?'Alpage':t.port&&style<.49?'Pecheur':style<.24?'Longere':style<.46?'Colombages':style<.64?'Brique':'Chalet-0'+type
+ if(t.wind)house='MaisonVent'+floor(style*3)
  if(t.opal)house=localHome(campaign.id,style)
- if(t.market&&!homes.some(v=>v.house.startsWith('Auberge'))){house=t.opal?'AubergeOpale':'Auberge';monuments.push({id:'Auberge',x,z})}
+ if(t.market&&!homes.some(v=>v.house.startsWith('Auberge'))){house=t.wind?'AubergeVent':t.opal?'AubergeOpale':'Auberge';monuments.push({id:'Auberge',x,z})}
  stain310(x,z,.44*size,.385*size,angle)
  homes.push({x,z,angle,house,y:H(x,z)-.024,size:size*(house==='Longere'?.84:1)})
  if(house==='Alpage'&&!monuments.some(a=>a.id==='Chalets'))monuments.push({id:'Chalets',x,z})
  obj(house,x,H(x,z)-.024,z,size*(house==='Longere'?.84:1),angle)
- if(!win&&!t.opal)fleurir310(x,H(x,z)-.024,z,angle,homes.at(-1).size,widths310[house],house,hash(i+672))
+ if(!win&&!t.opal&&!t.wind)fleurir310(x,H(x,z)-.024,z,angle,homes.at(-1).size,widths310[house],house,hash(i+672))
  let bx=x-sin(angle)*(rad+.065),bz=z-cos(angle)*(rad+.065)
  if(hash(800+i)>.53&&margin(bx-X,bz-Z)>.24&&!lanes.some(a=>hypot(a.x-bx,a.z-bz)<.18)&&!lots.some(a=>hypot(a.x-bx,a.z-bz)<a.rad+.05)&&H(bx,bz)>.075){
  if(!win)obj('Jardin',bx,H(bx,bz)-.008,bz,.88,angle);lots.push({x:bx,z:bz,rad:.146})
@@ -3219,9 +3242,12 @@ function terrain(t,map){
  else if(!win)obj(i%2?'Fleurs':'Boutons-or',x,H(x,z)-.01,z,.65,i)
  }
  }
- workRow33(t,merged,rot,crop,onPath)
+ if(!t.wind)workRow33(t,merged,rot,crop,onPath)
  let ix=merged?Math.round((X*ca+Z*sa)/.174):0,iz=merged?Math.round((Z*ca-X*sa)/.103):0
- if(f===5)for(let i=ix-13;i<=ix+13;i++)for(let j=iz-21;j<=iz+21;j++){
+ if(f===5&&t.wind)rice(t,{quad,season,obj,onPath,ca,sa,water(){
+  for(let k=0;k<6;k++)geoInfo.waterUV.push(2*(p.length/3+k),0,3)
+ }})
+ else if(f===5)for(let i=ix-13;i<=ix+13;i++)for(let j=iz-21;j<=iz+21;j++){
  let x=(merged?.017:X)+i*.174*ca-j*.103*sa,z=(merged?.011:Z)+j*.103*ca+i*.174*sa;if(margin(x-X,z-Z)<0||!crop(x,z)||onPath(x,z)||H(x,z)<.078)continue;
  const type=t.crop36,wide=['vigne','lavande','jardin','maraichage'].includes(type)
  if(type==='maraichage'&&i%6===0){
@@ -3289,7 +3315,7 @@ function terrain(t,map){
  habitat37(t,map,hash,onPath,trees,win,cover)
  meadow39(t,hash,(x,z)=>onPath(x,z)||f===2&&hypot(x-center.x,z-center.z)<(t.market||t.church?.505:.325))
  if(f>=7)return
- if(f===1&&forest.length>=4&&((q===0&&r===0)||hash(843)<.093)&&!onPath(X,Z)&&H(X,Z)>.067&&H(X,Z)<.28){
+ if(!t.wind&&f===1&&forest.length>=4&&((q===0&&r===0)||hash(843)<.093)&&!onPath(X,Z)&&H(X,Z)>.067&&H(X,Z)<.28){
   obj('Bois35Ancetre',X,H(X,Z)-.029,Z,1.15,.47)
   trees.push([X,Z])
   closeup35('Chêne centenaire',X,H(X,Z)+.411,Z,3.65,.42)
@@ -3303,7 +3329,7 @@ function terrain(t,map){
  let y=H(x,z),v=hash(i*9+2),w=hash(i*9+3);
  if(y<.08){if(y>0&&!win&&i<120)obj('Roseaux',x,y-.025,z,1.25,w*6);continue}
  if(t.opal&&y>.31&&y<1.26&&i<64&&noise(x*2,z*2)>.067)obj('Bloc39Opale'+i%3,x,y-.131,z,.49+.67*v,w*6)
- if(!t.opal&&y>.33&&y<1.38&&i<184&&(f!==6||noise(x*1.9,z*1.9)>.19))obj('Roc-0'+(1+i%3),x,y-.048,z,.32+.44*v,w*6)
+ if(!t.wind&&!t.opal&&y>.33&&y<1.38&&i<184&&(f!==6||noise(x*1.9,z*1.9)>.19))obj('Roc-0'+(1+i%3),x,y-.048,z,.32+.44*v,w*6)
  if(y>.68)continue;
  if(f===0&&hypot(H(x+.054,z)-H(x-.054,z),H(x,z+.054)-H(x,z-.054))>.084)continue
  let dense=f===1||forest.some(a=>hypot(x-a.x,z-a.z)<2.21+.4*noise(x,z));
@@ -3317,6 +3343,11 @@ function terrain(t,map){
  if(f===1&&hash(i+2391)<.083)id='Peuplier'
  id=f===0&&y>.28?'Sapin-0'+(1+i%3):species35(t,x,z,id,hash(i+3266),w,near,edge)
  let scale=((dense?.65:.52)+v*.58+.16*patch)*(blossoms.includes(id)?.87:1)
+ if(t.wind){
+  if(f===1)id=v>.07?'Bois35Bambou':'Bois35Erable'
+  else if(f===0)id='Bois35PinMaritime'
+  else if(id.startsWith('Sapin-')||id==='Bois35Olivier')id='Bois35Bambou'
+ }
  if(t.opal&&(f===0||f===1&&v>.19||id==='Bois35PinMaritime'||id.startsWith('Sapin-')))id='Bois35PinMaritimeOpale'
  if(id==='Bois35PinMaritimeOpale')scale*=.87+.22*w
  let rot35=id==='Bois35PinMaritimeOpale'?.23+.64*noise(x,z)+.51*(v-.5):id.startsWith('Bois35PinMaritime')?.27+.44*noise(x,z):w*6
@@ -3324,7 +3355,7 @@ function terrain(t,map){
  if(scale>.96&&id==='Bois35Meleze')closeup35('Mélèzes',x,y+.32,z,3.54,.48)
  if(scale>.85&&id.startsWith('Bois35PinMaritime'))closeup35(t.opal?'Pins du vent':'Pins du rivage',x,y+.24,z,3.45,Math.atan2(x-X,z-Z)+.42)
  if(scale>.86&&id==='Bois35Erable')closeup35('Érables',x,y+.29,z,3.45,.42)
- if(dense&&hash(i+739)<.22)obj('Oak',x+.08,y-.035,z-.063,.27+.13*v,w*4)
+ if(!t.wind&&dense&&hash(i+739)<.22)obj('Oak',x+.08,y-.035,z-.063,.27+.13*v,w*4)
  }
  understory(t,hash,onPath,crop,trees)
  springGarden(t,hash,onPath,trees,(x,z)=>margin(x-X,z-Z),center,crop)
@@ -3913,7 +3944,7 @@ const straw=solid.clone(),foliage=solid.clone()
 for(let mat of [straw,foliage]){
  mat.customProgramCacheKey=()=>mat===straw?'crops':'trees'
  mat.onBeforeCompile=shader=>{
- solid.onBeforeCompile(shader);shader.uniforms.gust=breeze;shader.uniforms.aisle38=aisle38;shader.uniforms.houseSight=houseSight
+ solid.onBeforeCompile(shader);shader.uniforms.gust=breeze;shader.uniforms.loomGust=loomGust;shader.uniforms.aisle38=aisle38;shader.uniforms.houseSight=houseSight
  shader.fragmentShader=shader.fragmentShader.replace('if(groundFace<.5&&vColor.r>','if(false&&vColor.r>')
  if(mat===straw)shader.vertexShader=shader.vertexShader.replace('#include <color_vertex>','vColor.xyz=color.xyz;')
  shader.vertexShader='uniform vec4 aisle38,houseSight;\n'+windCode+shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -4149,7 +4180,7 @@ function hasShoals(){
  return !!campaign&&!onMap&&(board?.free||!campaign.developer)
 }
 function preview42(t){
- const family=(isOpal(campaign.id)?'opal:':'')+(choice===11?'pasture':keys[choice])
+ const family=(isWind(campaign.id)?'wind:':isOpal(campaign.id)?'opal:':'')+(choice===11?'pasture':keys[choice])
  const edges=campaign.game.preview(t.q,t.r).edges
  if(hasShoals()){
   reflections.select(t,family,edges.map(edge=>{
@@ -4314,7 +4345,7 @@ function riverRoute(map){
     }
    }
    descent.push([x,h,z,.112+.055*(1-f)+.017*sin(f*16),smooth01(f*7)])
-   if(h>(m.f===6?.37:.89)&&i>17)break
+   if(h>(m.f===6?.37:m.wind?m.geo.peak*.83:.89)&&i>17)break
   }
   for(const a of descent.reverse())append(...a)
   const pool=path.at(-1).len; springs.push(path.at(-1))
@@ -4456,6 +4487,7 @@ function draw(arrival=false){
  if(legend?.placed)tileList.push({...cell(legend.q,legend.r,3),legend:true,chime:campaign.volume.cover==='chime'})
  if(ghost&&!campaign)tileList.push(cell(ghost.q,ghost.r,choice));
  if(isOpal(campaign?.id))for(const t of tileList)t.opal=true
+ if(isWind(campaign?.id))for(const t of tileList)t.wind=campaign.id
  islandMaps();resetPlan310();atlasLayer(ink,1536,'#fff')
  indexTerrain()
  for(const [q,r,f,v] of presets[mode]||[])if(v&&f===5)tileList.find(t=>t.q===q&&t.r===r).variety36=v
@@ -4483,7 +4515,7 @@ function draw(arrival=false){
  
  flush();riverRoute(map);flush();shadowField.needsUpdate=true;light();buildLife();gather33()
  wishViews=campaign&&!onMap?celebrate({theatre,figure,part,block:block38,stone,tiles:tileList,night,breeze,motion,groundAt,rise:riseAt},campaign.wishes):[]
- relicViews=campaign&&!onMap?placeRelics(campaign.markers,{theatre,cell,motion,riseAt,born:relicBirths,view:()=>({yaw,span})}):[]
+ relicViews=campaign&&!onMap?placeRelics(campaign.markers,{theatre,cell,motion,riseAt,groundAt,wind:gustAt,born:relicBirths,view:()=>({yaw,span})}):[]
  lanterns()
  if(legend?.placed)bringHouse(legend,arrival===true)
  else wanderer=null
@@ -4669,7 +4701,7 @@ function showTune(track){
  opening.preview?.(!!track?.preview)
  for(const button of tuneButtons)button.setAttribute('aria-pressed',String(track?.area===button.dataset.tune))
  if(!track){if(seasonLabel)showMusic(...seasonLabel);return}
- $('trackTitle').textContent=track.area==='north'?'Le vent dans les haubans':'Par-delà les brumes'
+ $('trackTitle').textContent=track.area==='wind'?'Carte des cimes':track.area==='north'?'Le vent dans les haubans':'Par-delà les brumes'
  $('trackSeason').textContent=track.preview?'Écoute · Région':'Thème régional'
  $('nextMusic').disabled=false
 }
@@ -4757,19 +4789,20 @@ function mix31(){
  flightScore??=flightMusic(audioCtx,output,asset('audio/soundtrack/survol.mp3'))
  seaScore??=flightMusic(audioCtx,flightScore.seasons,asset('audio/soundtrack/large.mp3'))
  regionScore??=regionalMusic(audioCtx,seaScore.seasons,
-  area=>asset('audio/soundtrack/'+(area==='north'?'nord':'opale')+'.mp3'),showTune)
+  area=>asset('audio/soundtrack/'+(area==='wind'?'cimes':area==='north'?'nord':'opale')+'.mp3'),showTune)
  scoreMusic??=seasonalMusic(audioCtx,regionScore.seasons,{
   url:id=>asset('audio/soundtrack/'+id+'.mp3'),order:musicOrder,display:showMusic
  })
  const volume=+$('music').value/100
  if(volume&&!onMap&&campaign?.game?.queue.remaining<=1)flightScore.prepare()
  flightScore.update(tour44,volume)
- if(onMap&&volume)seaScore.prepare()
+ const area=onMap?chapterUI.atlas.region:undefined
+ if(onMap&&volume&&area)seaScore.prepare(asset('audio/soundtrack/'+(area==='wind'?'voiles':'large')+'.mp3'))
  seaScore.update(onMap||sailing419?chapterUI.atlas.crossing:null,volume)
  for(const button of tuneButtons)if(button.disabled!==!volume)button.disabled=!volume
- regionScore.update(onMap?chapterUI.atlas.region:undefined,volume*.78,!!(onMap&&chapterUI.atlas.crossing),playRegions?.checked)
+ regionScore.update(area,volume*.78,!!(onMap&&chapterUI.atlas.crossing),playRegions?.checked)
  // La rotation des titres ne suit pas les changements de plan du survol.
- if(!onMap&&!tour44)lastMusicSeason=season
+ if(!onMap&&!tour44)lastMusicSeason=season+(isWind(campaign?.id)?4:0)
  scoreMusic.update(lastMusicSeason,levels[themes[season]])
  delete levels[themes[season]]
  ambiences.update(levels)
@@ -5617,7 +5650,8 @@ function launch33(t){
   while(length>.69&&!Array.from({length:72},(_,i)=>route(i/72)).every(safe))length-=.32
   if(length<=.69)continue
   let hull=figure(),boat=figure(hull),sail=cast33(boat,'Voile'+k)
-  cast33(boat,'Coque'+k)
+  if(t.wind)sail.visible=false
+  cast33(boat,t.wind?'BarqueVent':'Coque'+k)
   let shadow=new T.Mesh(contact,oarShadow);shadow.rotation.x=-PI/2;shadow.scale.set(.115,.268,1);hull.add(shadow)
   let wake=batch33(stone,froth,36)
   const period=k?26:23,travel=period-5
@@ -6136,6 +6170,8 @@ function gather33(){
   }
  for(let p of springs)spray33(p)
  birdsOver33();insects33();leafStorm33();village38();flecks39();jets310()
+ if(tileList[0]?.wind)windLife({tiles:tileList,homes,lib,batch:batch33,stamp:stamp33,motion,rise:riseAt,
+  gust:gustAt,feature,figure,part,bench,stone,painted,night,weather:weatherNow,mist:mist33,plume:plumeGeo,closeup:closeup35})
  villageLife({theatre,homes,monuments,tiles:tileList,paths:paths28,season,night,breeze,light:workLight38,
    figure,part,block:block38,person:person38,job:job38,basket:basket38,stick:stick38,offset:offset38,groundAt,
    batch:batch33,stamp:stamp33,motion,rise:riseAt,smooth:smooth01,rnd,wind:gustAt,widths:widths310,stone,bench,
@@ -6144,7 +6180,7 @@ function gather33(){
   let a=homes.filter(h=>['Colombages','Longere','Auberge','Pecheur'].includes(h.house)).sort((a,b)=>a.z-b.z).at(-1)||homes[0]
   for(let [id,label,w,y,rot] of [['Fontaine','Place du marché',1.73,.21,-.57],['Eglise','Parvis de l’église',2.76,.46,.12],['Puits','Place du puits',1.9,.215,.41]]){
    const b=monuments.find(v=>v.id===id)
-   if(b){closeup35(label,b.x,y,b.z,w,rot);views.at(-1).pitch=.57}
+   if(b){closeup35(tileList[0]?.wind&&id==='Eglise'?'Parvis du sanctuaire':label,b.x,y,b.z,w,rot);views.at(-1).pitch=.57}
   }
   let inn=homes.find(v=>v.house.startsWith('Auberge'))
   if(inn){
@@ -6366,7 +6402,7 @@ function prepare34(){
  const refresh=ren.shadowMap.needsUpdate
  const pixels=cv.width/span
  for(let m of world.children)if(m.isInstancedMesh){
-  const home=/^(MaisonEncre|MaisonSel|MaisonCap|Bretonne|Chalet|Longere|Alpage|Colombages|Brique|Pecheur|Auberge)/.test(m.name)
+  const home=/^(MaisonVent|MaisonEncre|MaisonSel|MaisonCap|Bretonne|Chalet|Longere|Alpage|Colombages|Brique|Pecheur|Auberge)/.test(m.name)
   if(home&&!lib[m.name+'#far']&&pixels<55&&profile34.far)facade415(m.name)
   const small=lib[m.name+'#far']
   if(small){
@@ -6555,17 +6591,23 @@ function storySound(id,delay=0){
  playSound(name,storyLevels[id],delay)
 }
 function coffer(id,after){
+ let woven=false
  chapterUI.tales.clear()
  inspectLock(campaign,id,storySound,({solved,closed})=>{
   if(solved&&campaign.id===id&&!onMap){
+   woven=locks[id].loom
    for(const node of relicViews)node.parent.visible=false
    relicViews=[];ui();paint()
+  }
+  if(closed&&woven&&!paused&&!onMap&&tileList.length){
+   const xs=tileList.map(t=>t.x)
+   loomGust.value.set(clock,min(...xs)-4,max(...xs)+4)
   }
   if(closed)after?.()
  })
 }
 function collectRelic(id){
- if(id==='casket'){
+ if(id==='casket'||locks[campaign.id]?.loom){
   if(campaign.puzzleReady)coffer(campaign.id)
   else chapterUI.tales.machine(campaign.id)
   return
@@ -6597,6 +6639,7 @@ function storyProgress(found,first=false){
 let campaign,chapterUI,bookUI,onMap=false,showEnd=false,tour44=null
 const visualTile=t=>t.family==='ruins'?3:t.family==='meadow'&&t.variant===3?11:keys.indexOf(t.family)
 function syncCampaign(placed){
+ if(!placed)loomGust.value.x=-100
  const g=campaign.game
  board=g.board;score=g.score;choice=g.current?visualTile(g.current):0
  ledger=campaign.turns
@@ -6616,7 +6659,7 @@ function syncCampaign(placed){
  const found=placed?items.filter(o=>!priorRelics.includes(o.id)):[]
  priorRelics=items.map(o=>o.id)
  for(const o of found)if(!paused){
-  if(!locks[campaign.id])relicBirths.set(o.id,clock+.48)
+  if(!locks[campaign.id]||locks[campaign.id].loom)relicBirths.set(o.id,clock+.48)
   else if(found.length===items.length)relicBirths.set('casket',clock+.48)
  }
  showEnd=placed&&g.ended
@@ -7317,8 +7360,10 @@ if(campaignRoot){
  $('replayFlight').onclick=launchTour
  $('saveCard').onclick=sendCard
  document.addEventListener('keydown',e=>{if(tour44&&e.key==='Escape'){e.preventDefault();endTour()}})
+ const icon=miniatures(ren,lib)
+ const tileNames=new Proxy(names,{get:(base,key)=>isWind(campaign.id)?windNames[key]??base[key]:base[key]})
  chapterUI=campaignUI(campaign,{
-  renderer:ren,atlasKit:{title:drawTitle,leaveTitle,keys,icon:miniatures(ren,lib),prepare:prepare419,prime:prime419,approach:approach419,release:release419,lib,detail39,cloudCode,seaCode:seaCode35(),noise,
+  renderer:ren,atlasKit:{title:drawTitle,leaveTitle,keys,icon:f=>icon(isWind(campaign.id)?'wind:'+f:f),prepare:prepare419,prime:prime419,approach:approach419,release:release419,lib,detail39,cloudCode,seaCode:seaCode35(),noise,
    ink:()=>{if(bank.plume)playSound('plume',.49)}},
   onSail:()=>playSound('shoal',.18),
   sound:storySound,collect:collectRelic,coffer,
@@ -7330,7 +7375,7 @@ if(campaignRoot){
   },
   open:(...args)=>{autoFrame=true;openIsland(...args)},home:showMap,
   skip:()=>{campaign.skip();ghost=null;draw();fit()},
-  icons,index:visualTile,names,seasons:Object.fromEntries(SEASONS.map((s,index)=>[s,{name:seasonNames[index],index}]))
+  icons,index:visualTile,names:tileNames,bookNames:id=>isWind(id)?windNames:names,seasons:Object.fromEntries(SEASONS.map((s,index)=>[s,{name:seasonNames[index],index}]))
  })
  bookUI=notebook(campaign,{
   focus:focusSite,

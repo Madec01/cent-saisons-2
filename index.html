@@ -3,13 +3,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#093447">
+<meta name="theme-color" content="#061823">
 <link rel="icon" href="./assets/icons/icon-192.png">
 <link rel="apple-touch-icon" href="./assets/icons/icon-192.png">
 <link rel="modulepreload" href="./src/main.js">
 <link rel="modulepreload" href="./vendor/three.module.min.js">
 <script type="module" src="./src/install.js"></script>
-<link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./campaign.css"></head>
+<link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./campaign.css"><link rel="stylesheet" href="./loom.css"></head>
 
 <body class="atlas navigator">
 <main>
@@ -85,6 +85,21 @@
      </g>
     </svg>
    </button>
+   <button id="windSea" hidden aria-label="Explorer les Hautes-Voiles">
+    <svg class="regionNote" viewBox="0 0 600 300" preserveAspectRatio="none" aria-hidden="true">
+     <defs>
+      <path id="windLoop" d="M470 67 C385 34 162 47 83 92 C-22 151 115 207 327 187 C452 176 568 155 560 107 C552 59 364 34 197 61"/>
+     </defs>
+     <g transform="rotate(2 300 120)">
+      <g fill="none" stroke-linecap="round">
+       <use href="#windLoop" stroke="#674427" stroke-width="3.6"/>
+       <path d="M73 105 C4 149 131 203 315 194 M531 147 Q602 92 481 71" stroke="#715338" stroke-width="1.7"/>
+      </g>
+      <text x="298" y="146" font-size="79">Hautes-Voiles</text>
+      <text id="windCounts" x="300" y="257" font-size="58"></text>
+     </g>
+    </svg>
+   </button>
    <button id="bottle" hidden aria-haspopup="dialog"><svg viewBox="0 0 42 46" width="38" height="42" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"><path d="M3 31l8-21 26 6-7 21z" fill="#ecd7ad"/><path d="M3 31l14-7m13 13-9-12M11 10l7 18 19-12M7 39l7 1m-3 3 19-2"/><circle cx="19" cy="26" r="4" fill="#95452b"/></svg><span></span></button>
   </div>
   <div id="paperTools">
@@ -126,9 +141,9 @@
 </dialog>
 <dialog id="atlasMenu" aria-labelledby="atlasMenuTitle">
  <div class="kicker">Cent Saisons</div><h2 id="atlasMenuTitle">Journal de bord</h2>
- <div class="mapOptions"><button id="backup">Sauvegardes</button><button id="preferences">Son et image</button><button id="installGame">Installer</button>
+ <div class="mapOptions"><button id="readJournal" aria-haspopup="dialog">La route de Jeanne</button><button id="backup">Sauvegardes</button><button id="preferences">Son et image</button><button id="installGame">Installer</button>
  <button id="devMap" class="devEntry" aria-haspopup="dialog">Développeur</button></div>
- <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.20.4</small></div>
+ <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.25.0</small></div>
  <div id="updateStatus" role="status"></div>
  <form method="dialog" class="actions"><button class="primary">Fermer</button></form>
 </dialog>
@@ -304,7 +319,7 @@
  <p id="devError" role="alert" hidden></p>
 </dialog>
 <dialog id="saves">
- <div class="kicker">Cent Saisons · V4.20.4</div><h2>Sauvegardes</h2>
+ <div class="kicker">Cent Saisons · V4.25.0</div><h2>Sauvegardes</h2>
  <p>Chaque pose est sauvegardée dans ce navigateur. La progression reste propre à cet appareil et à cette adresse web.</p>
  <p>Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil. L’import remplace la progression de la campagne après confirmation.</p>
  <input id="loadfile" type="file" accept=".json,application/json" hidden>
@@ -346,6 +361,7 @@
  <summary>Musiques des régions</summary>
  <button type="button" data-tune="north" aria-pressed="false">Archipel du Nord</button>
  <button type="button" data-tune="opal" aria-pressed="false">Brumes d’Opale</button>
+ <button type="button" data-tune="wind" aria-pressed="false">Hautes-Voiles</button>
  <label><input id="playRegions" type="checkbox"> Jouer ces thèmes à l’entrée des régions</label>
 </details>
 <label>Ambiances des lieux<output id=ambienceText></output><input type=range id=ambience min=0 max=100></label><label>Bruitages de jeu<output id=effectsVolumeText></output><input type=range id=effectsVolume min=0 max=100></label><label><input id=sound type=checkbox style="display:inline;width:auto"> Sons de pose et de score</label><label><input id=vibrate type=checkbox style="display:inline;width:auto"> Vibrer à la pose</label><label>Vent<output id=windText></output><input id=wind type=range min=0 max=100 value=65></label><label>Ombres de contact<output id="shadeText"></output><input type=range id=shade min=0 max=100 value=83></label><label>Textures<output id="surfaceText"></output><input type=range id=surface min=0 max=100 value=76></label><form method=dialog><button type=button id=natural>Réinitialiser</button><button>Fermer</button></form></dialog><dialog id=atlas><h2>Les bâtiments</h2><p>« Voir » centre la caméra. Le bouton ☰ puis ⌖ revient à la vue générale.</p><button id=visit>Maison suivante</button><div id=indexSites></div><form method=dialog><button>Fermer</button></form></dialog>
@@ -377,6 +393,9 @@
   <div class="goldLine"><progress id="bootBar" max="100" value="0" aria-label="Ouverture de l’île"></progress></div>
   <p id="bootTip"></p>
  </div>
+ <button id="introFull" aria-label="Plein écran" hidden>
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+ </button>
  <button id="introSound" aria-label="Activer le son" hidden>
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z M16 9q3 3 0 6 M19 6q6 6 0 12"/></svg> Son
  </button>

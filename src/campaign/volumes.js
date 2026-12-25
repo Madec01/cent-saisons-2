@@ -1,3 +1,4 @@
+import {windTales} from './wind-tales.js'
 import {title,pages,objects,endings,secret} from './brindelune.js'
 import {coastal} from './coastal-tales.js'
 import {contes} from './contes.js'
@@ -5,6 +6,7 @@ import {encremer} from './encremer.js'
 
 // Les identifiants de campagne restent stables même si une île change de nom.
 export const volumes={
+ ...windTales,
  1:{title,pages,objects,endings,secret,cover:'house',hero:'Nila',action:'Poser la maison',
   monument:'La maison aux volets bleus',short:'la maison',
   layouts:[[2,2],[1,10],[0,4,4]],places:['Entre deux hameaux','Entre forêt et verger','Dans l’eau au pied du mont']},

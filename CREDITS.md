@@ -12,7 +12,21 @@ Les noms emploient [Italianno](https://github.com/googlefonts/italianno) sous [S
 
 Le [chêne et son îlot](kit/Studio.blend) sont modélisés dans Blender avec [dawn-model.py](tools/dawn-model.py). [dawn-render.py](tools/dawn-render.py) anime la scène et calcule les reflets, les ombres et les saisons avec OpenGL via ModernGL. [render-dawn.py](tools/render-dawn.py) pilote la création du modèle et du film muet encodé avec FFmpeg. Le lettrage MaDeC Games est dessiné en SVG dans le jeu.
 
+## Les Hautes-Voiles
+
+Les paysages et bâtiments sont modélisés dans [Hautes-Voiles.blend](kit/Hautes-Voiles.blend) avec [le générateur régional](kit/hautes-voiles.py). Le [métier et les monuments](kit/Metier.blend) sont produits avec [metier.py](kit/metier.py).
+
 ## Son
+
+Les quatorze instrumentaux originaux des Hautes-Voiles sont générés avec OpenAI Sound, puis mixés pour le jeu et encodés en MP3 à 112 kbit/s.
+
+| Moment | Titres |
+| --- | --- |
+| Atlas et voyage | Carte des cimes · Au vent des voiles |
+| Printemps | Le courrier des fleurs · Papiers de soie · Le retour des grues |
+| Été | Les terrasses d’eau · Le grand cerf-volant · La sieste du passeur |
+| Automne | La récolte des lanternes · Deux rives · Sur le pont de cuivre |
+| Hiver | Neige sur les marches · La chambre du veilleur · Le dégel des cloches |
 
 La [signature de MaDeC Games](assets/studio/madec.mp3), [Le premier matin](assets/studio/matin.mp3) et le [bruitage de la goutte](assets/studio/onde.mp3) ont été générés avec OpenAI Sound pour cette ouverture et encodés en MP3 avec FFmpeg. Le tempo de la signature a été ajusté avec le filtre Rubber Band de FFmpeg pour accompagner la croissance du chêne sans modifier la hauteur des notes. La version longue du Premier matin prolonge l’enregistrement original de 38 secondes en trois parties générées avec Sound. Les raccords et le niveau des passages orchestraux ont été ajustés au mixage.
 

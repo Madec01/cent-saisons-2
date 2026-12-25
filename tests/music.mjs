@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {existsSync,readFileSync} from 'node:fs'
-import {albums,rotation,seasonalMusic,flightMusic} from '../src/campaign/music.js'
+import {windAlbums,albums,rotation,seasonalMusic,flightMusic} from '../src/campaign/music.js'
 
 const ids=albums.flatMap(Object.keys)
 assert.equal(new Set(ids).size,18)
@@ -25,7 +25,18 @@ for(let i=0;i<4;i++){
   }
  }
 }
-console.log('18 titres disponibles, 48 rotations avec redémarrages OK')
+assert.deepEqual(windAlbums.map(a=>Object.keys(a).length),[3,3,3,3])
+for(const [i,album] of windAlbums.entries()){
+ const heard=new Set()
+ for(let n=0;n<3;n++){
+  const order=rotation(state,v=>state=structuredClone(v))
+  const id=order.pick(i+4,new Set())
+  assert(id in album&&sw.includes('assets/audio/soundtrack/'+id+'.mp3'))
+  heard.add(id);order.played(i+4,id)
+ }
+ assert.equal(heard.size,3)
+}
+console.log('30 titres disponibles, rotations avec redémarrages OK')
 
 const ctx={currentTime:0,createGain:()=>({connect(){},disconnect(){},gain:{
  setTargetAtTime(){},setValueAtTime(v){this.value=v},cancelScheduledValues(){},
@@ -130,10 +141,16 @@ flight.update({elapsed:0},.37)
 assert.equal(started.at(-1).offset,0)
 flight.update(null,.37)
 assert.equal(active.size,0)
+flight.prepare('voiles')
+await flush()
+flight.update({elapsed:3},.37)
+assert.equal(started.at(-1).buffer.id,'voiles')
+assert.equal(started.at(-1).offset,3)
+flight.update(null,.37)
 console.log('Thème du survol, veille, interruption et relecture OK')
 
 import {regionalMusic} from '../src/campaign/music.js'
-for(const id of ['nord','opale'])assert(sw.includes('assets/audio/soundtrack/'+id+'.mp3'))
+for(const id of ['nord','opale','cimes','voiles'])assert(sw.includes('assets/audio/soundtrack/'+id+'.mp3'))
 const map=regionalMusic(ctx,{},id=>id,track=>title=track?.area)
 map.update('north',.4,false,false)
 await flush()

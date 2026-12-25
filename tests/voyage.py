@@ -108,7 +108,7 @@ with sync_playwright() as pw:
  assert p.get_attribute('#survey','aria-label')=='Archipel du Nord · 1 île restaurée'
  assert p.is_visible('#north.newRoute') and not p.locator('.gilding').count()
  assert '1/3 découvertes' in p.text_content('#regionCounts') and '1/3 restaurées' in p.text_content('#regionCounts')
- assert '2 / 8' in p.inner_text('#fragments')
+ assert '2 / 13' in p.inner_text('#fragments')
  p.wait_for_function('JSON.parse(state49()).ink?.[1]===1')
  assert p.evaluate('JSON.parse(state49()).ink')=={'1':1}
  frame('carte413')

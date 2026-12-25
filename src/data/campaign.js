@@ -3,6 +3,7 @@
 import { ISLANDS, WEIGHTS, generateMask, enclosedHoles } from './islands.js';
 import { CAMPAIGN_TEXTS, INTENTIONS, TEXTES_LIVRE2 } from './campaign_texts.js';
 import { archipelMask, coteMask, poidsArchipel } from './archipel.js';
+import { highSails } from './high-sails.js';
 import { CAMPAIGN_STARS } from './campaign_stars.js';
 import { SIGNATURE_OF, FORME_OF, applySignature } from './signatures.js';
 import { FORMES } from './islands.js';
@@ -34,8 +35,7 @@ export function campaignMechanics(n = 99) { const set = new Set(); for (const [k
 export const CHAPTERS = [
   { id: 1, name: 'Prise en main', sub: 'Trois petites îles pour apprendre', climate: 'temperate', islands: [{ hand: 1 }, { hand: 2 }, { hand: 4, memory: true }] },
   { id: 2, name: 'Les Brumes d’Opale', sub: 'Les voix de la côte', climate: 'temperate', islands: [{ story: 'portecume' }, { story: 'selbrune' }, { story: 'hautvent' }, { story: 'encremer' }] },
-  { id: 3, name: 'Le ciel', sub: 'Surprises de saison, collines, nouvelles rares', climate: 'temperate', islands: [{ from: 12, cells: 64, w: 'hills' }, { hand: 7, memory: true }] },
-  { id: 4, name: 'Bâtir', sub: 'Landes, puis les tuiles montent de niveau', climate: 'temperate', islands: [{ from: 14, cells: 68, w: 'moor' }, { from: 16, cells: 66, w: 'all' }, { hand: 6, memory: true }] },
+  { id: 3, name: 'Les Hautes-Voiles', sub: 'Les fils du vent', climate: 'temperate', islands: Object.values(highSails).map(({story})=>({story})) },
   { id: 5, name: 'Archipel du Sud', sub: 'Climat chaud, fusions', climate: 'hot', islands: [{ from: 21, cells: 72, w: 'coastAll' }, { from: 23, cells: 78, w: 'hills' }, { hand: 9, memory: true }] },
   { id: 6, name: 'Archipel des Pluies', sub: 'Climat humide, grandes pluies', climate: 'humid', islands: [{ from: 26, cells: 76, w: 'rivers' }, { from: 29, cells: 88, w: 'moorFarm' }, { hand: 10, memory: true }] },
   { id: 7, name: 'Archipel du Nord', sub: 'Climat froid, niveau 3', climate: 'cold', islands: [{ from: 31, cells: 82, w: 'ridges' }, { hand: 8 }, { hand: 11, memory: true }] },
@@ -102,6 +102,17 @@ export function campaignIsland(n) {
   const mech = campaignMechanics(n);
   const climate = slot.climate || (ch.climate === 'mixed' ? 'temperate' : ch.climate);
   const stars = CAMPAIGN_STARS[n];
+  if (highSails[n]) {
+    const {start,seasonLength,seed,weights,opening,localBonus,intention}=highSails[n];
+    const sites=[[0,0],[-1,0],[0,-1]];
+    return {
+      id:n, story:slot.story, chapter:ch.id, arch:ch.id, climate, free:true,
+      cells:start.length+seasonLength*4, tilesRatio:1, seasonLength, startSeason:'spring', seed,
+      start:start.map((family,i)=>({family,q:sites[i][0],r:sites[i][1]})),
+      weights, opening, localBonus, intention,
+      wishes:[], mechanics:[], mech:campaignMechanics(3), starFactors:stars
+    };
+  }
   // Dans les Brumes d’Opale, la côte reste libre et les trois
   // vœux sont suivis par les habitants, comme dans l’archipel du Nord.
   if (slot.story === 'encremer') {
@@ -277,7 +288,7 @@ export function chapterDone(campaign, k) { for (const n of chapterIslands(k)) if
  */
 export function gateOpen(campaign, k) {
   // La première traversée s’ouvre dès que toutes les îles du Nord sont restaurées.
-  if (k <= 2) return chapterDone(campaign, k);
+  if (k <= 3) return chapterDone(campaign, k);
   return gateStars(campaign, k) >= CHAPTER_GATE || (chapterDone(campaign, k) && chapterPlays(campaign, k) >= CHAPTER_PATIENCE);
 }
 
@@ -342,7 +353,8 @@ export function restarFromBest(campaign) {
 export function gateText(campaign, k) {
   if (gateOpen(campaign, k)) return null;
   if (k === 1) return 'Termine les trois îles du Nord pour découvrir les Brumes d’Opale.';
-  if (k === 2) return 'Termine les quatre îles des Brumes d’Opale.';
+  if (k === 2) return 'Termine les quatre îles des Brumes d’Opale pour découvrir les Hautes-Voiles.';
+  if (k === 3) return 'Termine les cinq îles des Hautes-Voiles.';
   const st = gateStars(campaign, k), pl = chapterPlays(campaign, k);
   return `${st} / ${CHAPTER_GATE} étoiles pour ouvrir le chapitre suivant — ou ${pl} / ${CHAPTER_PATIENCE} parties terminées dans ce chapitre, les trois îles comprises. Rejouer une île déjà faite compte des deux côtés.`;
 }
