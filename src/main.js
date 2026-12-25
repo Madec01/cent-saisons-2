@@ -32,14 +32,14 @@ import {makeToken,waterPreview} from './campaign/token.js'
 import { Campaign } from './campaign/chapter.js'
 import { campaignUI } from './campaign/interface.js'
 import * as T from '../vendor/three.module.min.js';
+import { opening } from './campaign/opening.js'
+import { titleIsland } from './campaign/title-island.js'
 import { villageLife } from './village/daily.js';
 const asset = path => new URL('../assets/'+path,import.meta.url).href
 function reportLoad(detail){
  document.dispatchEvent(new CustomEvent('island-load',{detail}))
  // Donner une image à la barre avant chaque étape synchrone coûteuse.
- if(document.getElementById('prologue')?.classList.contains('paced')){
-  return new Promise(resolve=>setTimeout(resolve,180))
- }
+ if(opening.phase==='loading')return new Promise(resolve=>setTimeout(resolve,16))
 }
 await reportLoad('Préparation du paysage')
 async function readAsset(path){
@@ -460,7 +460,7 @@ function atmosphere(){
   const wet=kind===0
   if(!(wet?rain:snow).visible)continue
   const buffer=wet?drops:flakes,travel=(clock*(wet?5:.81))%6
-  const n=Math.round(N*profile34.particles*min(1,.4+span*.045))
+  const n=Math.round(N*(foyer ? .34 : 1)*profile34.particles*min(1,.4+span*.045))
   ;(wet?rainGeo:snowGeo).setDrawRange(0,n*(wet?2:1))
   for(let i=0;i<n;i++){
    let h=(rnd(i,6)*6+6-travel)%6
@@ -513,7 +513,7 @@ let front=null
 function smooth01(t){t=min(1,max(0,t));return t*t*(3-2*t)}
 function updateWeather(dt,dawn,instant=false){
  const choice=$('weather').value,auto=choice==='auto'
- const weather=isOpal(campaign?.id)&&!onMap?opalForecast:forecast
+ const weather=(foyer?isOpal(foyer.demo.id):isOpal(campaign?.id)&&!onMap)?opalForecast:forecast
  const next=auto?(abs(solar-dawn)<1?'fog':weather[season][floor(solar/6)]):choice
  if(instant||next!==weatherType){
   weatherType=next
@@ -3547,7 +3547,9 @@ const freshWater42=`
  }`
 const houseLight={value:new T.Vector4()}
 const travelTint={value:new T.Vector3()}
+const sprout={value:new T.Vector4(0,0,1,1)}
 solid.onBeforeCompile=shader=>{
+ shader.uniforms.sprout=sprout
  shader.uniforms.mapUV=mapUV
  shader.uniforms.repair496=emergence.repair496
  shader.uniforms.houseLight=houseLight
@@ -3763,7 +3765,22 @@ solid.onBeforeCompile=shader=>{
  outgoingLight=mix(outgoingLight,mix(vec3(.69,.76,.82),vec3(.127,.175,.273),nightMix),veil29(world29.xz,seconds)*clamp(1.-world29.y*.6,0.,1.));
  #include <opaque_fragment>`)
  Object.assign(shader.uniforms,{depthMap:{value:depthMap},beacons:{value:beaconRays},sideSun:sunSide})
- shader.vertexShader='uniform vec3 mapUV;uniform float sideSun;uniform sampler2D depthMap;\n'+shader.vertexShader.replace('#include <project_vertex>',`
+ shader.vertexShader='uniform vec4 sprout;uniform vec3 mapUV;uniform float sideSun;uniform sampler2D depthMap;\n'+shader.vertexShader.replace('#include <project_vertex>',`
+ if(sprout.w<1.){
+   vec2 root=world29.xz;
+   #ifdef USE_INSTANCING
+   root=instanceMatrix[3].xz;
+   #endif
+   float r=length(root-sprout.xy)/sprout.z+.027*sin(root.x*1.7+root.y);
+   float age=sprout.w*1.5-r*.83;
+   #ifdef USE_INSTANCING
+   float bud=smoothstep(.22,.52,age);
+   transformed*=bud;
+   transformed.y-=(1.-bud)*(instanceMatrix[3].y+.45);
+   #else
+   transformed.y=mix(-.35,transformed.y,smoothstep(.0,.30,age));
+   #endif
+ }
  #ifndef USE_INSTANCING
  if(id39.x<-.5){
    float sea35=texture2D(depthMap,site.xz*mapUV.x+mapUV.yz).g;
@@ -3802,7 +3819,7 @@ const seaCode35=(shelf=false)=>`
  w=mix(w,(distant.g-.5)*.8+(wakes39.r-.5)*.42,vista39);
  float t=clamp(.54+.073*sin(v.x*1.1+sin(v.y*1.8))+.045*sin(v.y*2.+v.x)+.024*v.y-.012*v.x+.02*w,0.,1.);
  vec3 depth35=texture2D(depthMap,p.xz*mapUV.x+mapUV.yz).rgb;
- ${shelf?blendDepth:''}
+ ${shelf?blendDepth+`if(sprout.w<1.)depth35*=smoothstep(-.05,.14,sprout.w*1.5-length(p.xz-sprout.xy)*.83/sprout.z);`:''}
  float d=depth35.r;
  float shelter=smoothstep(.04,.7,depth35.g);
  w*=1.-.52*shelter;
@@ -3859,8 +3876,8 @@ const seaCode35=(shelf=false)=>`
  water=mix(water,mix(vec3(.76,.82,.86),vec3(.18,.24,.34),nightMix),veil29(p.xz,time));
  return mix(water,vec3(.92,.99,.90),foam*(1.-nightMix*.81))+(.064-.047*nightMix)*smoothstep(.88,1.,w);
  }`
-Object.assign(sea.material.uniforms,surfUniforms,banks.uniforms,reflections.uniforms,emergence,{mapUV})
-sea.material.fragmentShader=cloudCode+wakeUniforms+`uniform sampler2D banks496;uniform vec2 tide496;uniform sampler2D contactMap;uniform float time;uniform sampler2D lightField;uniform float dusk;uniform vec3 warmTint;varying vec3 p;
+Object.assign(sea.material.uniforms,surfUniforms,banks.uniforms,reflections.uniforms,emergence,{mapUV,sprout})
+sea.material.fragmentShader=cloudCode+wakeUniforms+`uniform vec4 sprout;uniform sampler2D banks496;uniform vec2 tide496;uniform sampler2D contactMap;uniform float time;uniform sampler2D lightField;uniform float dusk;uniform vec3 warmTint;varying vec3 p;
  `+seaCode35(true)+surfShader+`void main(){gl_FragColor=vec4(crossing419(seaSurface35(p,time)),1.);}`
 // Au premier plan, dégager la vue juste autour du perron en suivi rapproché.
 const houseSight={value:new T.Vector4()}
@@ -4408,7 +4425,7 @@ function draw(arrival=false){
 
  tileList=[...board.tiles.values()].map(t=>({...cell(t.q,t.r,visualTile(t)),family:t.family,ruin:t.family==='ruins',discovery:t.discovery}));
  // Étendre le terrain rendu, sans modifier le plateau qui certifie la partie.
- const legend=!onMap&&campaign?.legend
+ const legend=(!onMap||foyer)&&campaign?.legend
  if(legend?.placed)tileList.push({...cell(legend.q,legend.r,3),legend:true,chime:campaign.volume.cover==='chime'})
  if(ghost&&!campaign)tileList.push(cell(ghost.q,ghost.r,choice));
  if(isOpal(campaign?.id))for(const t of tileList)t.opal=true
@@ -4675,6 +4692,7 @@ function mixLevels(seconds=clock){
  const volume=paused&&!(stillStart&&campaign)?0:+$('ambience').value/100
  // La vue d’ensemble appartient à toute l’île. Déplacer la caméra ne
  // change ni la brise ni les passages des oiseaux et des grillons.
+ if(foyer)return {sea:volume*.12,wind:volume*.036,birds:win?0:volume*.10*(1-n)*interval33(seconds,28,8,2,1),[themes[season]]:0}
  if(onMap||sailing419)return {sea:volume*(chapterUI.atlas.travelling?.26:.13),wind:volume*.045,[themes[season]]:+$('music').value/100*.65}
  const gate=(period,duration,offset,k)=>interval33(seconds,period,duration,offset,k)
  const rest=1-smooth01(((seconds%51)-37)/2)*smooth01((51-seconds%51)/2)
@@ -5464,7 +5482,7 @@ swimmers45.onBeforeCompile=shader=>{
  `)
 }
 function launch45(){
- const cells=tileList.concat(board.legalCells().filter(p=>campaign.allowed(p.q,p.r)).map(p=>cell(p.q,p.r,1)))
+ const cells=foyer?tileList:tileList.concat(board.legalCells().filter(p=>campaign.allowed(p.q,p.r)).map(p=>cell(p.q,p.r,1)))
  const lane=seaLane(cells,reefs37)
  const specs=[
   ['Baleine','Elle souffle et replonge.',3.1,.04],
@@ -6070,7 +6088,7 @@ function pondLife415(){
 }
 function gather33(){
  visitors45.length=0
- if(campaign&&!onMap){
+ if(campaign&&(!onMap||foyer)){
   launch45()
   $('animals').textContent='Faune · '+(fauna.length+4)
  }
@@ -6310,7 +6328,7 @@ function subset34(m){
 }
 function prepare34(){
  const glow=wanderer?.pose
- if(glow&&(!onMap||sailing419))houseLight.value.set(glow.x,glow.y,glow.z,1)
+ if(glow&&(!onMap||sailing419||foyer))houseLight.value.set(glow.x,glow.y,glow.z,1)
  else houseLight.value.w=0
  houseSight.value.set(cx,cy,cz,(trackingHouse||visitingHouse)&&wanderer&&!tour44?1:0)
  if(follow?.role38===2)aisle38.value.set(cx,cz,sin(yaw),cos(yaw));else aisle38.value.set(0,0,0,0)
@@ -6843,6 +6861,7 @@ const stage419=crossingStage(scene,sea)
 let aspect419,marks419,light419
 let sailing419=false,last419=0
 function prepare419(id,options){
+ leaveTitle()
  if(!campaign.open(id,options))return false
  clearIsland()
  $('hour').value=solar=campaign.run.hour??8
@@ -6928,6 +6947,7 @@ function openIsland(id,options={}){
 }
 function mapView(){chapterUI.atlas.resize()}
 function showMap(title=false,trial){
+ leaveTitle()
  document.body.classList.remove('landed419','quiet','looking')
  if(!trial)storeHour()
  onMap=true;clearIsland();solar=9;mode=42
@@ -6979,6 +6999,7 @@ function bringHouse(legend,arrival){
   props:[...posts.map(o=>({...o.position,r:.05})),...fires.map(o=>({...o.glow.position,r:.18}))],groundAt,rise:dawn,set:sets415[season],
   hour:solar,time:clock,arrival:arrival&&!paused&&!reducedHouse.matches,
   settle(record,hour){
+   if(foyer)return
    const count=campaign.data.book.mail?.length||0
    campaign.settleHouse(record,hour)
    if(!campaign.failed&&(trackingHouse||visitingHouse)&&campaign.data.book.mail?.length>count)showLetter()
@@ -7170,6 +7191,90 @@ function submitCampaign(){
  // Ne pas perdre la prochaine case du guide si le joueur a changé le zoom.
  if(!g.ended&&(campaign.target||autoFrame))fit(board.free&&!reducedHouse.matches)
 }
+// Un seul plateau et un seul rendu du relief pour toute l'ouverture.
+// Seuls les uniformes, la lumière, la caméra et les habitants évoluent.
+let foyer=null
+function leaveTitle(){
+ if(!foyer)return
+ for(const layer of [live,theatre,rapids]){
+  layer.position.y=0;layer.visible=true
+ }
+ sprout.value.w=1
+ const weather=foyer.weather
+ Object.assign(weatherNow,weather.now)
+ weatherType=weather.type;front=weather.front
+ cloud.value=weatherNow.cloud;deposits.value.copy(weather.deposit);sheet.intensity=weather.flash
+ $('titleScreen').classList.remove('meteor','rainbow')
+ wanderer=null;foyer=null
+ tileList=[];board=new Board(mask);mode=42
+ solar=9;season=$('season').selectedIndex=1
+ mixAt=-1
+}
+function drawTitle(){
+ const now=performance.now(),a=cv.clientWidth/cv.clientHeight,wide=a>1
+ if(!a||!Number.isFinite(a))return
+ if(!foyer){
+  foyer=titleIsland(campaign.data)
+  foyer.weather={now:{...weatherNow},type:weatherType,front,deposit:deposits.value.clone(),flash:sheet.intensity}
+  deposits.value.set(0,0,0,0)
+  front=null
+  const surprise=Math.random()
+  const skyEvent=foyer.walk?'meteor':foyer.season!==3&&surprise<.13?'rainbow':''
+  if(skyEvent&&!reducedHouse.matches)$('titleScreen').classList.add(skyEvent)
+  const real=campaign
+  // Les fonctions de construction lisent la région et les monuments sur la campagne.
+  try{
+   campaign=foyer.demo
+   preparing=true;board=campaign.game.board;mode=-1;shown=false
+   banks.refresh([],clock,false,[])
+   banks.tick(clock,false,true);reflections.tick(clock,false,true)
+   solar=foyer.hour;season=$('season').selectedIndex=foyer.season
+   updateWeather(0,rises415[season],true)
+   draw()
+  }finally{campaign=real;preparing=false}
+  const middle=axis=>{
+   const values=tileList.map(t=>t[axis])
+   return (min(...values)+max(...values))*.5
+  }
+  cx=middle('x');cz=middle('z');cy=.42
+  foyer.radius=max(...tileList.map(t=>Math.hypot(t.x-cx,t.z-cz)))+2
+  foyer.last=performance.now();foyer.elapsed=0
+ }
+ const still=reducedHouse.matches
+ if(foyer.size===cv.width+','+cv.height&&(still||opening.phase==='studio'))return
+ foyer.size=cv.width+','+cv.height
+ const dt=max(0,min(.1,(now-foyer.last)*.001))
+ foyer.last=now
+ if(opening.phase==='menu')foyer.elapsed+=dt
+ const t=still?10:opening.age,join=smooth01((t-8)/2)
+ sprout.value.set(cx,cz,foyer.radius,smooth01(t/5.6))
+ for(const layer of [live,theatre,rapids]){
+  layer.visible=t>3.9
+  layer.position.y=-3.2*(1-smooth01((t-3.9)/1.8))
+ }
+ clock+=dt;grainTime.value=clock
+ if(foyer.walk){
+  solar=(foyer.hour+(t+foyer.elapsed)*.13)%24
+  wanderer?.advance(solar,clock)
+ }else solar=foyer.hour-1.6*(1-smooth01(t/7))
+ light(dt);climate(dt);moveLife(dt)
+ for(const m of wheels)m.rotation.z=-clock*.63
+ for(const m of rotors)m.rotation.z=clock*.83
+ for(const animal of fauna)animal.update(clock,dt)
+ tick33()
+ const diameter=foyer.radius*2
+ span=diameter*(wide?max(1.82,a*1.03):max(1.12,a*2.28))*(1.17-.17*join)
+ angle=.76+.08*(1-join);yaw=.08+.029*t+.017*foyer.elapsed
+ const dx=wide?-.19*span:0,dy=wide?0:-.08*span/a
+ camera.left=dx-span/2;camera.right=dx+span/2
+ camera.top=dy+span/(2*a);camera.bottom=dy-span/(2*a)
+ const distance=max(55,span*1.6*max(1,1/a))
+ camera.far=max(140,distance*2.5);sea.scale.setScalar(max(2,distance/30))
+ camera.position.set(cx+sin(yaw)*cos(angle)*distance,cy+distance*sin(angle),cz+cos(yaw)*cos(angle)*distance)
+ camera.lookAt(cx,cy,cz);camera.updateProjectionMatrix();camera.updateMatrixWorld()
+ atmosphere();prepare34();vista39.value=.48
+ ren.render(scene,camera)
+}
 let autoFrame=true
 if(campaignRoot){
  campaign=new Campaign()
@@ -7179,7 +7284,7 @@ if(campaignRoot){
  $('saveCard').onclick=sendCard
  document.addEventListener('keydown',e=>{if(tour44&&e.key==='Escape'){e.preventDefault();endTour()}})
  chapterUI=campaignUI(campaign,{
-  renderer:ren,atlasKit:{keys,icon:miniatures(ren,lib),prepare:prepare419,prime:prime419,approach:approach419,release:release419,lib,detail39,cloudCode,seaCode:seaCode35(),noise,
+  renderer:ren,atlasKit:{title:drawTitle,leaveTitle,keys,icon:miniatures(ren,lib),prepare:prepare419,prime:prime419,approach:approach419,release:release419,lib,detail39,cloudCode,seaCode:seaCode35(),noise,
    ink:()=>{if(bank.plume)playSound('plume',.49)}},
   onSail:()=>playSound('shoal',.18),
   sound:storySound,collect:collectRelic,coffer,
@@ -7218,6 +7323,7 @@ if(campaignRoot){
    scene:$('final').open?'result':'turn',weather:$('weather').value,hour:solar,season
   }),
   launch(trial,view){
+   leaveTitle()
    if($('final').open)chapterUI.leave()
    // Les modules du Livre et des vœux partagent cet objet. Remplacer aussi
    // le stockage avant le moindre appel à open, save ou storeHour.

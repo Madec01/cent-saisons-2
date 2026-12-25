@@ -32,7 +32,7 @@ toggle.addEventListener('click',switchScreen)
 if(document.fullscreenEnabled&&!nativeFull()&&(standalone||matchMedia('(pointer: coarse)').matches)){
  function enter(event){
   if(!event.isTrusted)return
-  if(!standalone&&!event.target.closest('#campaignStart,#devPlay,#devRun,#fullScreen'))return
+  if(!standalone&&!event.target.closest('#campaignStart,#continueGame,#startCollection,#devPlay,#devRun,#fullScreen'))return
   document.removeEventListener('click',enter,true)
   if(!event.target.closest('#fullScreen')&&!fullscreen.matches&&!document.fullscreenElement)switchScreen()
  }
