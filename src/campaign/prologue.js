@@ -1,4 +1,4 @@
-import {opening} from './opening.js'
+import {opening,islandSeconds,transition,titleProgress} from './opening.js'
 
 const $=id=>document.getElementById(id)
 const cover=$('prologue'),atlas=$('voyage'),main=document.querySelector('main')
@@ -11,7 +11,7 @@ const tips=[
  'Une prairie près d’une forêt résiste à la sécheresse de l’été.'
 ]
 const stages=['La terre émerge…','Les arbres prennent racine…','Les villages s’éveillent…','L’île reprend vie…']
-const studioSeconds=9,islandSeconds=8,transition=2
+const studioSeconds=9
 let ready=false,waiting=false,failed=false,started=false
 let age=0,last=performance.now(),stage=-1
 atlas.inert=main.inert=true
@@ -108,16 +108,16 @@ const screenChange=new MutationObserver(()=>{
 })
 screenChange.observe(atlas,{attributes:true,attributeFilter:['hidden','data-view']})
 
-// Laisser le décodeur démarrer avant les calculs 3D. Passer lance aussi
-// le moteur si le joueur touche le bouton avant la première image.
+// Les modules et les modèles peuvent arriver pendant le film. Réserver la
+// compilation WebGL et la création du monde à la fin du film ou à « Passer ».
 let startEngine
-const studioReady=new Promise(resolve=>{startEngine=resolve})
+opening.beforeGraphics=new Promise(resolve=>{startEngine=resolve})
 function begin(poster=false){
  if(started||opening.phase!=='studio')return
  started=true;last=performance.now();age=0
  if(poster){movie.pause();movie.removeAttribute('src');movie.load();movie.poster='./assets/studio/aube.webp';cover.classList.add('signed')}
  play()
- startEngine()
+ if(poster)startEngine()
 }
 async function studio(){
  if(reduce)return begin(true)
@@ -128,18 +128,24 @@ async function studio(){
   await movie.play()
  }catch{begin(true)}
 }
+function reveal(){
+ cover.classList.add('ready')
+ setTimeout(()=>{
+  movie.removeAttribute('src');movie.load()
+ },1050)
+}
 function crossing(){
  if(opening.phase!=='studio')return
  startEngine()
  opening.phase='loading';age=0;last=performance.now()
  movie.pause()
- setTimeout(()=>{
-  movie.removeAttribute('src');movie.load()
- },1050)
+ if(!movie.ended&&!ready){
+  movie.removeAttribute('src');movie.poster='./assets/studio/aube.webp';movie.load()
+ }
  tracks.slice(0,2).forEach(fade)
  cover.classList.add('loading')
  titleLabel()
- if(ready)cover.classList.add('ready')
+ if(ready)reveal()
  play()
 }
 function dismiss(){
@@ -165,8 +171,10 @@ function tick(now){
   if(movie.currentTime>=4.37&&!cover.classList.contains('signed'))cover.classList.add('signed')
   if(age>=studioSeconds&&(movie.ended||!movie.src||age>=studioSeconds+1))crossing()
  }else if(ready){
-  age+=Math.min(.25,dt);opening.age=age
-  const i=Math.min(3,Math.floor(age/2))
+  // Garder le temps écoulé même si le GPU manque des images. Le temps en
+  // arrière-plan est exclu par visible() et document.hidden.
+  age+=dt;opening.age=Math.min(age,islandSeconds+transition)
+  const i=titleProgress(age).stage
   if(i!==stage){stage=i;$('bootStage').textContent=stages[i]}
   progress.value=Math.min(100,age*100/islandSeconds)
   progress.parentNode.style.setProperty('--tide',progress.value+'%')
@@ -188,10 +196,10 @@ studio()
 requestAnimationFrame(tick)
 const milestone=e=>{$('bootStage').textContent=e.detail+'…'}
 document.addEventListener('island-load',milestone)
-studioReady.then(()=>import('../main.js')).then(()=>{
+import('../main.js').then(()=>{
  ready=true
  if(waiting)dismiss()
- else if(opening.phase==='loading'){cover.classList.add('ready');last=performance.now()}
+ else if(opening.phase==='loading'){reveal();last=performance.now()}
 }).catch(error=>{
  console.error(error)
  crossing();failed=true

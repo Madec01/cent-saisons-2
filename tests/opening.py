@@ -27,12 +27,14 @@ server=ThreadingHTTPServer(('127.0.0.1',0),Quiet)
 threading.Thread(target=server.serve_forever,daemon=True).start()
 url='http://127.0.0.1:%s/'%server.server_port
 # Un moteur instantané permet de tester le cas où l'écran était imperceptible.
-stub="""window.started=performance.now()
+stub="""import {opening} from './campaign/opening.js'
+await opening.beforeGraphics
+window.started=performance.now()
 for (const detail of ['a','b','c','d']) document.dispatchEvent(new CustomEvent('island-load',{detail}))
 """
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox'])
- for mode,(w,h) in [('normal',(393,852)),('skip',(812,393)),('reduce',(360,740)),('error',(393,852))]:
+ for mode,(w,h) in [('normal',(393,852)),('skip',(812,393)),('early',(360,740)),('reduce',(360,740)),('error',(393,852))]:
   p=b.new_page(viewport={'width':w,'height':h},is_mobile=True,has_touch=True,service_workers='block',
    reduced_motion='reduce' if mode=='reduce' else 'no-preference')
   errors=[]
@@ -57,14 +59,19 @@ with sync_playwright() as pw:
    p.wait_for_function('media.slice(0,2).every(t=>!t.paused && t.currentTime>0)')
 
    p.wait_for_function("document.getElementById('prologue').classList.contains('signed')")
-   assert p.evaluate("dawn.currentTime>=4.3 && !dawn.ended")
+   assert p.evaluate("dawn.currentTime>=4.3 && !dawn.ended && !window.started")
   if mode in ('normal','reduce'):
    p.wait_for_selector('#crossing')
    assert p.evaluate('crossingStart>=8970 && document.querySelector("#voyage").inert')
    p.wait_for_function("getComputedStyle(document.querySelector('.emblem')).opacity==='0'")
    p.wait_for_function('document.getElementById("bootBar")?.value===100')
+   if mode=='normal':
+    assert p.evaluate('window.started>=crossingStart-30')
    p.wait_for_selector('#prologue',state='detached')
-   assert p.evaluate('endTime-crossingStart>=7970 && performance.now()-endTime>=1950')
+   assert p.evaluate('endTime-crossingStart>=9970 && performance.now()-endTime>=1950')
+  elif mode=='early':
+   p.evaluate('skipLogo.click();skipLogo.click()')
+   p.wait_for_selector('#prologue',state='detached',timeout=4000)
   elif mode=='skip':
    p.tap('#skipLogo')
    p.wait_for_selector('#crossing')
@@ -75,7 +82,7 @@ with sync_playwright() as pw:
    p.wait_for_selector('#prologue.failed')
    assert p.inner_text('#skipLogo')=='Réessayer'
   if mode=='normal':
-   assert p.evaluate('!media[2].paused && media[2].currentTime>8')
+   assert p.evaluate('!media[2].paused && media[2].currentTime>10')
    assert p.evaluate('Math.abs(media[2].duration-276)<0.1')
    p.evaluate('media[2].currentTime=205')
    p.wait_for_function('media[2].currentTime>205.05')

@@ -12,6 +12,14 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.20.3 · Un matin en couleurs
+
+- Le film MaDeC Games passe de 24 à 60 images par seconde. La scène 3D est recalculée à chaque image. L’aube est corail, les eaux peu profondes sont turquoise et les saisons passent des fleurs roses aux feuillages verts et cuivrés avant la neige sous un ciel mauve. Les reflets s’adoucissent près de l’horizon.
+- Pendant le film, le jeu télécharge les modules et les modèles. Il attend la fin de la signature ou le bouton **Passer** pour initialiser WebGL. L’image du chêne reste visible jusqu’au fondu vers l’île. Les pistes audio sont inchangées.
+- La formation de l’île dure dix secondes. La terre émerge du centre vers les rives, les arbres prennent racine, puis les maisons se dressent et les habitants apparaissent. La caméra rejoint ensuite le menu en deux secondes. L’animation de chargement peut utiliser la cadence de l’écran jusqu’à 60 images par seconde selon le profil graphique. Le menu retrouve ensuite sa cadence habituelle.
+- Le temps de chargement visible n’est plus allongé par les images manquées sur les appareils lents. Le jeu en arrière-plan reste en pause. Le bouton **Passer** fonctionne aussi pendant la préparation de la scène et la réduction des animations conserve une image fixe.
+- Contrôles sur Chromium mobile émulé, ouverture automatique, double appui immédiat, passage en paysage, réduction des animations et erreur de chargement. Mise à jour locale depuis la V4.20.2 et lecture hors ligne. Film de 4,97 Mo, 540 images sans doublon consécutif. Cache `c6fecc377ef586f8`.
+
 ## V4.20.2 · Le chêne des quatre saisons
 
 - Une goutte dorée touche l’eau à l’aube. La caméra s’élève autour de l’îlot tandis que le chêne pousse, fleurit, verdit et roussit. La neige se dépose et une dernière feuille d’or s’envole. Un seul plan de neuf secondes.

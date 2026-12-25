@@ -32,7 +32,7 @@ import {makeToken,waterPreview} from './campaign/token.js'
 import { Campaign } from './campaign/chapter.js'
 import { campaignUI } from './campaign/interface.js'
 import * as T from '../vendor/three.module.min.js';
-import { opening } from './campaign/opening.js'
+import { opening,islandSeconds,transition as approachSeconds,titleProgress } from './campaign/opening.js'
 import { titleIsland } from './campaign/title-island.js'
 import { villageLife } from './village/daily.js';
 const asset = path => new URL('../assets/'+path,import.meta.url).href
@@ -79,6 +79,7 @@ icons.push(
 // Icône réservée à l’indice des ruines de départ.
 names.push('Ruines')
 icons.push('<path fill="#927e64" d="M5 32V9H16V2H24V15H33V9H40V32H29V22Q22 13 16 22V32Z"/><path stroke="#d7bb8e" d="M6 17H17M29 22H40M10 24H16M16 9H24"/>')
+await opening.beforeGraphics
 await reportLoad('Préparation de la lumière')
 let ren;
 try{ren=new T.WebGLRenderer({canvas:cv,antialias:true,preserveDrawingBuffer:true})}catch(e){$('label').textContent='WebGL 2 requis · ouvrir dans Chrome avec accélération graphique.';throw e}
@@ -3772,13 +3773,17 @@ solid.onBeforeCompile=shader=>{
    root=instanceMatrix[3].xz;
    #endif
    float r=length(root-sprout.xy)/sprout.z+.027*sin(root.x*1.7+root.y);
-   float age=sprout.w*1.5-r*.83;
+   float radius=clamp(r,0.,1.);
    #ifdef USE_INSTANCING
-   float bud=smoothstep(.22,.52,age);
+   // Les bâtiments (uv.x = 1) suivent la végétation, même au centre de l’île.
+   float village=1.-step(.1,abs(id39.x-1.));
+   float start=mix(.19+.45*radius,.52+.21*radius,village);
+   float bud=smoothstep(start,start+.25,sprout.w);
    transformed*=bud;
-   transformed.y-=(1.-bud)*(instanceMatrix[3].y+.45);
+   transformed.y-=(1.-bud)*(instanceMatrix[3].y+.45)/max(.001,length(instanceMatrix[1].xyz));
    #else
-   transformed.y=mix(-.35,transformed.y,smoothstep(.0,.30,age));
+   float age=sprout.w-.45*radius;
+   transformed.y=mix(-.35,transformed.y,smoothstep(.0,.23,age));
    #endif
  }
  #ifndef USE_INSTANCING
@@ -3819,7 +3824,7 @@ const seaCode35=(shelf=false)=>`
  w=mix(w,(distant.g-.5)*.8+(wakes39.r-.5)*.42,vista39);
  float t=clamp(.54+.073*sin(v.x*1.1+sin(v.y*1.8))+.045*sin(v.y*2.+v.x)+.024*v.y-.012*v.x+.02*w,0.,1.);
  vec3 depth35=texture2D(depthMap,p.xz*mapUV.x+mapUV.yz).rgb;
- ${shelf?blendDepth+`if(sprout.w<1.)depth35*=smoothstep(-.05,.14,sprout.w*1.5-length(p.xz-sprout.xy)*.83/sprout.z);`:''}
+ ${shelf?blendDepth+`if(sprout.w<1.)depth35*=smoothstep(.0,.2,sprout.w-length(p.xz-sprout.xy)*.45/sprout.z);`:''}
  float d=depth35.r;
  float shelter=smoothstep(.04,.7,depth35.g);
  w*=1.-.52*shelter;
@@ -7243,16 +7248,20 @@ function drawTitle(){
   foyer.last=performance.now();foyer.elapsed=0
  }
  const still=reducedHouse.matches
- if(foyer.size===cv.width+','+cv.height&&(still||opening.phase==='studio'))return
+ if(foyer.size===cv.width+','+cv.height){
+  if(still||opening.phase==='studio')return
+  if(tier34==='lean'&&now-foyer.last<profile34.interval)return
+ }
  foyer.size=cv.width+','+cv.height
  const dt=max(0,min(.1,(now-foyer.last)*.001))
  foyer.last=now
  if(opening.phase==='menu')foyer.elapsed+=dt
- const t=still?10:opening.age,join=smooth01((t-8)/2)
- sprout.value.set(cx,cz,foyer.radius,smooth01(t/5.6))
+ const t=still?islandSeconds+approachSeconds:opening.age
+ const {growth,life,approach}=titleProgress(t),join=smooth01(approach)
+ sprout.value.set(cx,cz,foyer.radius,growth)
  for(const layer of [live,theatre,rapids]){
-  layer.visible=t>3.9
-  layer.position.y=-3.2*(1-smooth01((t-3.9)/1.8))
+  layer.visible=life>0
+  layer.position.y=-3.2*(1-smooth01(life))
  }
  clock+=dt;grainTime.value=clock
  if(foyer.walk){
@@ -7266,7 +7275,7 @@ function drawTitle(){
  tick33()
  const diameter=foyer.radius*2
  span=diameter*(wide?max(1.82,a*1.03):max(1.12,a*2.28))*(1.17-.17*join)
- angle=.76+.08*(1-join);yaw=.08+.029*t+.017*foyer.elapsed
+ angle=.76+.08*(1-join);yaw=.08+.29*t/(islandSeconds+approachSeconds)+.017*foyer.elapsed
  const dx=wide?-.19*span:0,dy=wide?0:-.08*span/a
  camera.left=dx-span/2;camera.right=dx+span/2
  camera.top=dy+span/(2*a);camera.bottom=dy-span/(2*a)

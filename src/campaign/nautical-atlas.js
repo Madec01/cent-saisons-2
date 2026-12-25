@@ -1,3 +1,4 @@
+import {opening} from './opening.js'
 import {handover} from './arrival.js'
 import {regions,homeSea,accessible} from './regions.js'
 import {cartographer} from './chart.js'
@@ -236,7 +237,8 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
  function tick(now){
   if(root.hidden||trip?.arriving||root.dataset.view==='world'&&!zoom||reduce.matches&&!trip&&root.dataset.view!=='title')return
   const dt=now-last
-  if(dt<(trip?8:32))return
+  const growing=root.dataset.view==='title'&&opening.phase==='loading'
+  if(dt<(trip?8:growing?15:32))return
   if(!trip&&document.querySelector('dialog[open]'))return
   last=now;clock+=Math.min(.1,dt/1000)
   if(trip){
