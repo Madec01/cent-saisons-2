@@ -4639,6 +4639,7 @@ if(playRegions){
 }
 function showTune(track){
  activeTune=track
+ opening.preview?.(!!track?.preview)
  for(const button of tuneButtons)button.setAttribute('aria-pressed',String(track?.area===button.dataset.tune))
  if(!track){if(seasonLabel)showMusic(...seasonLabel);return}
  $('trackTitle').textContent=track.area==='north'?'Le vent dans les haubans':'Par-delà les brumes'
@@ -4648,6 +4649,7 @@ function showTune(track){
 function showMusic(title,index,available){
  seasonLabel=[title,index,available]
  if(activeTune||!$('trackTitle'))return
+ if(foyer)return opening.titleLabel?.()
  $('trackTitle').textContent=title
  $('trackSeason').textContent=seasonNames[index]
  $('nextMusic').disabled=!available
