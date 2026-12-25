@@ -108,11 +108,16 @@ const screenChange=new MutationObserver(()=>{
 })
 screenChange.observe(atlas,{attributes:true,attributeFilter:['hidden','data-view']})
 
+// Laisser le décodeur démarrer avant les calculs 3D. Passer lance aussi
+// le moteur si le joueur touche le bouton avant la première image.
+let startEngine
+const studioReady=new Promise(resolve=>{startEngine=resolve})
 function begin(poster=false){
  if(started||opening.phase!=='studio')return
  started=true;last=performance.now();age=0
  if(poster){movie.pause();movie.removeAttribute('src');movie.load();movie.poster='./assets/studio/aube.webp';cover.classList.add('signed')}
  play()
+ startEngine()
 }
 async function studio(){
  if(reduce)return begin(true)
@@ -125,6 +130,7 @@ async function studio(){
 }
 function crossing(){
  if(opening.phase!=='studio')return
+ startEngine()
  opening.phase='loading';age=0;last=performance.now()
  movie.pause()
  setTimeout(()=>{
@@ -182,7 +188,7 @@ studio()
 requestAnimationFrame(tick)
 const milestone=e=>{$('bootStage').textContent=e.detail+'…'}
 document.addEventListener('island-load',milestone)
-import('../main.js').then(()=>{
+studioReady.then(()=>import('../main.js')).then(()=>{
  ready=true
  if(waiting)dismiss()
  else if(opening.phase==='loading'){cover.classList.add('ready');last=performance.now()}

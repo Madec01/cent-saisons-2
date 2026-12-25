@@ -18,7 +18,7 @@ Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’obje
 - Le lettrage MaDeC Games apparaît au-dessus du reflet en portrait et à droite de l’arbre en paysage. Le film est rendu à l’avance à partir du modèle Blender. En mode de réduction des animations, on voit le chêne en été.
 - La signature musicale accompagne la croissance de l’arbre. Le bruit de la goutte, le thème de 4 min 36 s du menu et les réglages séparés de musique et d’effets sont conservés.
 - **Passer** reste disponible séparément pour le studio et le chargement. Le film et l’image fixe font partie de la mise à jour hors connexion.
-- Contrôles sur Chromium mobile émulé en portrait et paysage, ouverture automatique, passage manuel, réduction des animations, erreur de chargement et continuité du thème. Mise à jour locale depuis la V4.20.1 et lecture du film hors ligne. Cache `621f1920ef49ce03`.
+- Contrôles sur Chromium mobile émulé en portrait et paysage, ouverture automatique, passage manuel, réduction des animations, erreur de chargement et continuité du thème. Mise à jour locale depuis la V4.20.1 et lecture du film hors ligne. Cache `88b5950746867abc`.
 
 ## V4.20.1 · Le premier matin, version longue
 
