@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.25.0
+# Cent Saisons 2 · V4.25.1
 
 Un cartographe qui ne se souvient plus de son port d’attache suit la piste de sa sœur Jeanne. Pour que les îles tiennent au-dessus de l’eau, quelqu’un doit se souvenir d’elles. **Journal de bord → La route de Jeanne** permet de relire le voyage, même depuis l’accueil.
 
