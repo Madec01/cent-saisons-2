@@ -1,5 +1,6 @@
 import * as T from '../../vendor/three.module.min.js'
 import {shape} from './relic-view.js'
+import {loomView} from './loom-view.js'
 import {locks} from './locks.js'
 
 // Repère du cadran en XY, sur le couvercle. Toutes les pièces suivent la charnière.
@@ -11,6 +12,7 @@ let renderer
 export function lockView(canvas,id,cover,stages){
  const cfg=locks[id],color=new T.Color(cfg.color)
  renderer??=new T.WebGLRenderer({canvas,alpha:true,antialias:true})
+ if(cfg.loom)return loomView(renderer,canvas,id,cover,stages)
  const ren=renderer,scene=new T.Scene(),camera=new T.OrthographicCamera(-3,3,3,-3,.1,40)
  camera.position.z=12
  const materials=new Map(),geos=new Set(),motion=[]

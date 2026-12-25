@@ -1,5 +1,7 @@
 import {localHome,opalBuilding} from './opal-homes.js'
-import {isOpal} from './regions.js'
+import {isOpal,isWind} from './regions.js'
+import {windBuilding} from './wind-land.js'
+import {windCovers} from './wind-monuments.js'
 import {coastline,wildCoast,shoreDistance} from './shoreline.js'
 import {shape} from './relic-view.js'
 import {survey} from './chapter.js'
@@ -100,8 +102,8 @@ export function archipelago(scene,kit){
  let seed
  const rng=()=>{seed=Math.imul(seed,1664525)+1013904223|0;return (seed>>>0)/4294967296}
  function island({x,z,r,angle},id,stage,run){
-  const opal=isOpal(id)
-  const grass=opal?['#73885d','#798960','#8f9b71','#a3a87a','#797c53']:meadow
+  const opal=isOpal(id),wind=isWind(id)
+  const grass=wind?['#719a60','#94a856','#87ad60','#799665','#87ae79']:opal?['#73885d','#798960','#8f9b71','#a3a87a','#797c53']:meadow
   const done=stage==='complete',built=done||stage==='partial'
   const wild=!built&&stage!=='title'&&stage!=='landfall'
   seed=id*30217+112
@@ -125,13 +127,13 @@ export function archipelago(scene,kit){
   }
   const level=(u,v)=>{
    const a=Math.atan2(v,u),s=hypot(u,v)/(2.5*coast(a,id))
-   const rise=id===2?.8:id===3?.24:opal?.86:.33
+   const rise=wind?.95:id===2?.8:id===3?.24:opal?.86:.33
    const hill=Math.exp(-((u-.38)**2+(v+1)**2)*1.32)*rise
    const flat=.172+hill+.11*noise(u*1.4,v*1.4)+.034*noise(u*4,v*4)
    return min(flat,(opal?1.82:.86)*(1-s)+(done?.085:.023))
   }
   function put(name,u,v,k,turn=0,y=level(u,v)-.012){
-   const asset=opal?opalBuilding(name):name
+   const asset=wind?windBuilding(name):opal?opalBuilding(name):name
    const geo=(name==='bretonHouse'||name==='menhir')?shape(name):lib[asset]||lib[asset.split('#')[0]]
    if(!geo)throw Error('Modèle de l’archipel manquant '+name)
    const m=new T.Matrix4().makeRotationY(turn)
@@ -165,9 +167,9 @@ export function archipelago(scene,kit){
     return cell
    }
    const elevation=(u,v,d,cell)=>{
-    const rise=cell?.family==='rock'?.39:cell?.family==='hill'?.26:.14
+    const rise=cell?.family==='rock'?(wind?.68:.39):cell?.family==='hill'?.26:.14
     const base=cell?.family==='water'?.058:.084+rise*(.83+.28*cos(3*u+id)+.23*sin(4*v))+.06*noise(4*u,4*v)
-    return min(base+(opal&&v<-.65?.27*min(1,-v-.65):0),.014+(opal?1.62:.64)*d)
+    return min(base+(opal&&v<-.65?.27*min(1,-v-.65):0),.014+(wind?1.39:opal?1.62:.64)*d)
    }
    const height=(u,v)=>elevation(u,v,distance(u,v),nearest(u,v))
    const scale=r/2.5
@@ -188,7 +190,7 @@ export function archipelago(scene,kit){
     }
     map.fillStyle=contact?'#626262':'red';map.fill('evenodd');map.restore()
    }
-   const colors={water:'#509fac',field:'#c1a34f',sand:'#d5b378',marsh:'#7d9761',rock:opal?'#b98a79':'#8b925e',forest:opal?'#457457':'#698946',orchard:'#89a54c'}
+   const colors=wind?{water:'#4b9f95',field:'#93ac60',sand:'#afa99d',marsh:'#729d75',rock:'#627e71',forest:'#428359',orchard:'#db928b'}:{water:'#509fac',field:'#c1a34f',sand:'#d5b378',marsh:'#7d9761',rock:opal?'#b98a79':'#8b925e',forest:opal?'#457457':'#698946',orchard:'#89a54c'}
    function vertex(u,v){
     const d=distance(u,v)
     return {u,v,d,p:[u,elevation(u,v,d,nearest(u,v)),v]}
@@ -228,7 +230,7 @@ export function archipelago(scene,kit){
    const homes=[]
    for(const {u,v,family,k} of cells){
     const size=min(1.42,max(.6,k*2.7))
-    if(family==='beacon'||family==='mill'||family==='chime'||family==='crabTower'||family==='signal'||family==='orrery'){
+    if(family==='beacon'||family==='mill'||family==='chime'||family==='crabTower'||family==='signal'||family==='orrery'||windCovers.includes(family)){
      const marker=new T.Mesh(shape(family),material)
      const k=size*.36
      marker.position.set(u,height(u,v)+.79*k,v)
@@ -237,17 +239,20 @@ export function archipelago(scene,kit){
     }
     let model=({hamlet:'Colombages',house:'Chalet-03',rock:'Aiguille390',ruins:'Ruines',forest:'Sapin-01',orchard:'Sakura',marsh:'Fougere',meadow:'Fleurs',field:'Cloture',hill:'Bloc391'})[family]
     if(family==='hamlet'){
-     if(opal)model=localHome(id,homes.length?.3:.9)
+     if(wind)model='MaisonVent'+homes.length%3
+     else if(opal)model=localHome(id,homes.length?.3:.9)
      else if(id===3&&!homes.length&&done&&!run.house)model='Moulin'
      else if(homes.length)model=homes.length%2?'Pecheur':'Chalet-01'
      homes.push([u,v])
     }
+    if(wind)model=({forest:'Bois35Bambou#far',hill:'MousseVent',rock:'AiguilleVent',marsh:'Nenuphar37Lotus',
+     meadow:'Touffe39HautesHerbes',field:'Touffe39Riz',house:'EgliseVent',sand:'GaletsVent'})[family]||model
     if(opal&&family==='forest')model='Bois35PinMaritimeOpale#far'
     if(opal&&family==='rock')model='Bloc39Opale2'
     if(!model)continue
     const y=height(u,v)-.016
     if(opal&&family==='ruins')model='menhir'
-    const kModel=model==='menhir'?.43:opal&&family==='hamlet'?1.68:opal&&family==='rock'?.68:1
+    const kModel=model==='menhir'?.43:(wind||opal)&&family==='hamlet'?1.68:opal&&family==='rock'?.68:1
     put(model,u,v,size*kModel,angle,y)
     if(model==='Moulin'){
      const wheel=new T.Mesh(lib.Ailes,material)
@@ -288,11 +293,11 @@ export function archipelago(scene,kit){
     if(y<-.06||homes.some(([a,b])=>hypot(a-u,b-v)<.36)||pier&&hypot(u-pier[0],v-pier[1])<.49)continue
     const type=nearest(u,v)?.family
     if(y<.075){
-     if(type!=='water'&&rng()<.66)put(opal?'Bloc39Opale'+i%3:'Bloc39'+i%4,u,v,.24+rng()*(opal?.41:.69),i,y-.055)
+     if(type!=='water'&&rng()<.66)put(wind?'MousseVent':opal?'Bloc39Opale'+i%3:'Bloc39'+i%4,u,v,.24+rng()*(opal?.41:.69),i,y-.055)
     }else if(opal&&type!=='forest'&&type!=='field'){
      put(i%7===0?'Ajonc37':i%3?'BruyereViolette37':'BruyereRose37',u,v,.82+.45*rng(),i,y-.021)
     }else if(type!=='field'&&(type==='forest'||rng()<(wild?.64:.29))){
-     put(opal?'Bois35PinMaritimeOpale#far':trees[i%trees.length],u,v,.66+rng()*.99,opal?.31:i,y-.034)
+     put(wind?'Bois35Bambou#far':opal?'Bois35PinMaritimeOpale#far':trees[i%trees.length],u,v,.66+rng()*.99,opal?.31:i,y-.034)
     }else put(i%2?'Fleurs':'Ajonc37',u,v,.55+rng()*.55,i,y-.015)
    }
   }
@@ -341,12 +346,13 @@ export function archipelago(scene,kit){
     const a=rng()*TAU,d=2.5*coast(a,id)*(.82+rng()*.36),u=cos(a)*d,v=sin(a)*d
     if(reserved(u,v))continue
     const rocky=v<-.35||cos(a*3+id)>.36
-    if(rocky||rng()<.34)put(opal?'Bloc39Opale'+j%3:'Bloc39'+j%4,u,v,(rocky?1.12:.45)*(.24+rng()*1.23),a,max(-.09,level(u,v)-.067))
+    if(rocky||rng()<.34)put(wind?'MousseVent':opal?'Bloc39Opale'+j%3:'Bloc39'+j%4,u,v,(rocky?1.12:.45)*(.24+rng()*1.23),a,max(-.09,level(u,v)-.067))
    }
    const houses=[]
+   if(wind)for(let i=0;i<3;i++)put('AiguilleVent',i*.66-.85,-1.15,.85+.72*sin(i+id),i)
    if(id===2)for(let i=0;i<4;i++)put('Aiguille39'+i%3,i*.59-.71,-1.23,1.1+.84*sin(i),i)
    {
-    const row=opal?[localHome(id,.94),'LongereOpale','PecheurOpale','Bretonne']:id===1?['Colombages','Chalet-03','Pecheur','Chalet-01']:id===2?['Alpage','Chalet-01','Longere','Tour']:['Bergerie37','Moulin','Pecheur','Chalet-03']
+    const row=wind?['MaisonVent0','MaisonVent1','TourVent','AubergeVent']:opal?[localHome(id,.94),'LongereOpale','PecheurOpale','Bretonne']:id===1?['Colombages','Chalet-03','Pecheur','Chalet-01']:id===2?['Alpage','Chalet-01','Longere','Tour']:['Bergerie37','Moulin','Pecheur','Chalet-03']
     for(const [j,[u,v]] of [[.28,.25],[-.6,-.52],[.96,-.24],[.31,1.31]].entries()){
      if(j>1&&!done||reserved(u,v)&&j)continue
      houses.push([u,v])
@@ -376,11 +382,11 @@ export function archipelago(scene,kit){
     const start=pier-.45
     put('Port',axis.x*start,axis.y*start,1.18,angle,.115)
     const u=axis.x*1.65+axis.y*.81,v=axis.y*1.65-axis.x*.81
-    if(id===1||done||opal)put('Phare',u,v,.92,angle)
+    if(id===1||done||opal||wind)put('Phare',u,v,.92,angle)
     houses.push([u,v])
     for(let j=0;j<13;j++){
      const d=.31+j*.155
-     put(opal?'Bloc39Opale'+j%3:'Bloc39'+j%4,d*axis.x,d*axis.y,.61,angle,level(d*axis.x,d*axis.y)-.102)
+     put(wind?'MousseVent':opal?'Bloc39Opale'+j%3:'Bloc39'+j%4,d*axis.x,d*axis.y,.61,angle,level(d*axis.x,d*axis.y)-.102)
     }
     walkerAt(root,axis,start)
    }
@@ -388,7 +394,7 @@ export function archipelago(scene,kit){
     const u=rng()*4.6-2.3,v=rng()*4.4-2.2,y=level(u,v)
     if(y<.091||reserved(u,v)||houses.some(([a,b])=>hypot(a-u,b-v)<.44))continue
     if((v<-.37||Math.abs(u)>1.21)&&rng()<(opal?.24:.83)){
-     put(opal?'Bois35PinMaritimeOpale#far':trees[floor(rng()*trees.length)],u,v,(.75+.92*rng())*(v>0?.73:1),opal?.31:j)
+     put(wind?'Bois35Bambou#far':opal?'Bois35PinMaritimeOpale#far':trees[floor(rng()*trees.length)],u,v,(.75+.92*rng())*(v>0?.73:1),opal?.31:j)
     }else put(['BruyereRose37','Ajonc37','Fleurs','Fougere','Boutons-or'][j%5],u,v,.54+rng(),j)
    }
    for(let i=0;i<200;i++){

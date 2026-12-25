@@ -6,11 +6,22 @@
 
 ## Taille des régions
 
-Chaque région comporte une île de plus que la précédente. Le Nord compte trois îles et les Brumes d’Opale quatre. La troisième région en aura cinq (îles 8 à 12), la quatrième six (13 à 18), puis sept et ainsi de suite. Seules les deux premières régions sont jouables. La numérotation de l’atlas est calculée dans `src/campaign/regions.js` et vérifiée contre les livres publiés.
+Chaque région comporte une île de plus que la précédente. Le Nord compte trois îles et les Brumes d’Opale quatre. Les Hautes-Voiles en comptent cinq (îles 8 à 12). La quatrième en comptera six (13 à 18), puis sept et ainsi de suite. Les trois premières régions sont jouables. La numérotation de l’atlas est calculée dans `src/campaign/regions.js` et vérifiée contre les livres publiés.
 
 ## Déblocage des tuiles légendaires
 
-Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
+Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
+
+## V4.25.0 · Les Hautes-Voiles et la route de Jeanne
+
+- Après Encremer, le tracé du troisième archipel apparaît. Séliane, Hautes-Ronces, Miralys, Oréane et Célestève ont chacune une mission, trois vœux, cinq chapitres, trois fins et un épilogue. Les scénarios du mode développeur permettent d’ouvrir directement une île ou son métier, sans toucher à la campagne.
+- Les treize feuillets du cartographe se lisent depuis le journal de bord et la carte. Chaque restauration rend un souvenir. Le printemps rappelle, l’été donne vie, l’automne transmet et l’hiver préserve. Le récit de Célestève et le dernier feuillet éclairent le jour que l’on voulut garder.
+- Pics de jade, rizières, bambous, galets, lotus, cerisiers, bassins, villages et hautes herbes remplacent les paysages habituels. Vingt-trois modèles régionaux issus de Blender. Les ponts ordinaires entre les pics sont décoratifs. Les grues ne modifient pas le score de faune.
+- Trois voisinages révèlent des rubans. Le métier 3D accepte les glissements dans les deux sens et les touches simples. Un indice calcule le prochain geste. Les cinq motifs libèrent l’Arbre aux mille lettres, le Pont des géants, le Pavillon des murmures, le Jardin des retrouvailles et le Temple des cent vents. Les fils et la position des bandes sont conservés.
+- Quatorze morceaux validés après écoute. Un thème de carte, douze airs saisonniers et une traversée de douze secondes. Le réglage des thèmes régionaux est conservé. Le survol garde *Le retour des hirondelles*.
+- Plein écran demandé par le manifeste dès le démarrage. Suppression de la demande au premier geste qui provoquait le bandeau Android. Bouton de secours à l’ouverture et commande dans les réglages. La mise à jour reprend le chargement ou le menu sans rejouer la signature. Le contrôle automatique attend la fin de la signature si elle est en cours.
+- Les relevés d’îles déjà reconstruits lors de la validation des sauvegardes sont réutilisés pour l’atlas. Les essais développeur repartent de copies des escales précédentes. Aucun nouveau format d’export.
+- Essais sur Chromium en émulation mobile et sous Node. Reprise depuis une campagne à sept îles, quinze parcours de fin, cinq métiers de 64 états, commandes tactiles, atlas, reprise de mise à jour et lecture hors connexion. Migration du cache `299fcb7bcb0ceddd` vers `15b2c94534d9a806`. À vérifier sur téléphone physique, notamment le plein écran, la fluidité et l’équilibre des étoiles.
 
 ## V4.20.4 · Les bancs de brume
 

@@ -1,5 +1,7 @@
 import * as T from '../../vendor/three.module.min.js'
 import {relics} from './relics.js'
+import {loomModels} from './loom-models.js'
+import {ribbon,threadDye} from './wind-ribbons.js'
 import {opaleModels} from './opale-models.js'
 import {northModels} from './nord-models.js'
 
@@ -7,9 +9,10 @@ import {northModels} from './nord-models.js'
 const geometries=new Map()
 export function shape(id){
  if(!geometries.has(id)){
-  const [points,groups]=relics[id]||northModels[id]||opaleModels[id],verts=[],colors=[]
+  const dye=threadDye(id)
+  const [points,groups]=relics[id]||northModels[id]||opaleModels[id]||loomModels[dye?'bobbin':id],verts=[],colors=[]
   for(const [hex,indices] of groups){
-   const color=new T.Color('#'+hex)
+   const color=new T.Color(dye&&hex==='61ddc1'?dye:'#'+hex)
    for(const i of indices){
     verts.push(points[3*i]/1000,points[3*i+1]/1000,points[3*i+2]/1000)
     colors.push(color.r,color.g,color.b)
@@ -36,9 +39,11 @@ const glows=Object.fromEntries(Object.entries(lightsByItem).map(([id,colors])=>[
 const leaf=new T.SphereGeometry(.062,5,4)
 const ripple=new T.RingGeometry(.24,.27,24)
 const diamond=new T.OctahedronGeometry(.066)
-export function placeRelics(items,{theatre,cell,motion,riseAt,view,born}){
+export function placeRelics(items,scene){
+ const {theatre,cell,motion,riseAt,view,born}=scene
  const nodes=[]
  for(const item of items){
+  if(threadDye(item.id)){nodes.push(ribbon(item,scene));continue}
   const pos=cell(item.q,item.r,0)
   const o=new T.Mesh(shape(item.id),material)
   o.name='Trouvaille · '+item.id

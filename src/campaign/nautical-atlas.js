@@ -106,7 +106,7 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   zoom?.cancel();zoom=null
   const fromTitle=root.dataset.view==='title'
   if(!world){selected=destination;ports()}
-  const box=$(selected.id).getBoundingClientRect()
+  const box=$(selected.button||selected.id).getBoundingClientRect()
   const x=event?.detail?event.clientX:box.left+box.width*.5
   const y=event?.detail?event.clientY:box.top+box.height*.22
   view(world?'world':'region')
@@ -135,7 +135,7 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
     transformOrigin:origin,opacity:1-ease(t,.66,.95)}
   }),options)
   const animations=[layer,hud.animate(frames(t=>({opacity:ease(t,.84,1)})),options)]
-  for(const node of [$('north'),$('opal'),$('bottle'),$('paperTools')]){
+  for(const node of [...regions.map(r=>$(r.button||r.id)),$('bottle'),$('paperTools')]){
    animations.push(node.animate(frames(t=>({opacity:1-ease(t,0,.28)})),options))
   }
   // Une seule empreinte immobile de la ligne d’eau sur le dernier cadre.
@@ -216,7 +216,7 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   const ocean=c.data.port&&homeSea(c.data.port)!==selected
   trip={id,options,port:selected.islands.includes(c.data.port)?c.data.port:0,elapsed:0,duration:ocean?16000:duration,cue:{elapsed:0},first}
   $('courseName').parentNode.style.opacity=''
-  $('courseLabel').textContent=first?'Vers le large':'Cap sur'
+  $('courseLabel').textContent=first?({1:'Que reste-t-il d’une île ?',4:'Un écho sous la carte',8:'Sur la route des baleines',12:'Le vent tourne les pages'}[id]||'Vers le large'):'Cap sur'
   $('courseName').textContent=first?'':chapter[id-1].name
   view('sailing')
   draw()
@@ -285,7 +285,7 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
  $('titleSettings').onclick=()=>$('settings').showModal()
  $('titleOptions').onclick=()=>menu.showModal()
  $('mapScale').onclick=back
- for(const sea of regions)$(sea.id).onclick=e=>change(false,e,sea)
+ for(const sea of regions)$(sea.button||sea.id).onclick=e=>change(false,e,sea)
  $('mapMenu').onclick=()=>menu.showModal()
  menu.addEventListener('click',e=>{
   if(e.target.closest('.mapOptions button'))menu.close()

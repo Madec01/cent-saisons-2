@@ -47,7 +47,10 @@ export function villageLife(env){
  leaves.name='Volets'
  const facades=homes.map((h,i)=>{
   for(let j=0;j<4;j++)leaves.setColorAt(i*4+j,new T.Color('#'+shutters[h.house]))
-  return {...h,phase:rnd(floor(h.x*313),floor(h.z*241)),half:widths[h.house]*.29}
+  // Les façades sur pilotis sont plus hautes et légèrement en retrait.
+  const [height,depth]=({MaisonVent0:[.124,.124],MaisonVent1:[.201,.118],
+   MaisonVent2:[.128,.136],AubergeVent:[.148,.132]})[h.house]||[.138,.137]
+  return {...h,phase:rnd(floor(h.x*313),floor(h.z*241)),half:widths[h.house]*.29,height,depth}
  })
  const watch=activity('Les volets',home.x,home.y+.101,home.z,home.angle+.35,1.16,.33)
  motion.push(()=>{
@@ -57,8 +60,8 @@ export function villageLife(env){
    const scale=h.size*rise(h.x,h.z,1.21)
    for(let pane of [-1,1])for(let s of [-1,1]){
     let a=PI*smooth(closed*1.1-.05*(s+1))
-    let [x,z]=offset(h.x,h.z,h.angle,scale*(h.half*pane+s*(.021+.0105*cos(a))),scale*(.137+.0105*sin(a)))
-    stamp(leaves,index++,x,h.y+.138*scale,z,.021*scale,.054*scale,.006*scale,0,h.angle-s*a)
+    let [x,z]=offset(h.x,h.z,h.angle,scale*(h.half*pane+s*(.021+.0105*cos(a))),scale*(h.depth+.0105*sin(a)))
+    stamp(leaves,index++,x,h.y+h.height*scale,z,.021*scale,.054*scale,.006*scale,0,h.angle-s*a)
    }
   }
   leaves.instanceMatrix.needsUpdate=true

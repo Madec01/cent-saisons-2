@@ -1,6 +1,6 @@
-# Cent Saisons 2 · V4.20.4
+# Cent Saisons 2 · V4.25.0
 
-Sur les deux régions, les dunes se prolongent d’une plage à l’autre et se fondent progressivement dans l’herbe.
+Un cartographe qui ne se souvient plus de son port d’attache suit la piste de sa sœur Jeanne. Pour que les îles tiennent au-dessus de l’eau, quelqu’un doit se souvenir d’elles. **Journal de bord → La route de Jeanne** permet de relire le voyage, même depuis l’accueil.
 
 Sur l’écran d’accueil, choisis **Campagne** pour déplier la carte du monde. Le papier porte les noms des régions. Les caps gravés sur les bords, les courants et les sondes en brasses servent de repères. Seules les îles restaurées sont dessinées à la plume. Tu pars dans **l’Archipel du Nord**. La lettre posée sur le papier ouvre le journal du navigateur. Les trois îles du Nord livrent chacune un fragment de la carte de Jeanne. Une fois Plumepré restaurée, une route mène aux **Brumes d’Opale**. Les anciennes sauvegardes retrouvent les fragments déjà gagnés. Son nom est entouré à la plume. Les deux annotations comptent les îles découvertes dès le premier débarquement et les îles restaurées à la fin de la partie. Touche le papier pour agrandir un détail sous ton doigt. Tu peux aussi écarter deux doigts et déplacer la carte. Touche le nom entouré ou l’une des îles dessinées pour entrer dans la région. Le zoom part du point choisi. La carte entière s’agrandit. Les dessins restent fixés au papier jusqu’à ce que leurs côtes se superposent au relief. Les boutons **−** et **+** et la molette permettent aussi de zoomer. La boussole remonte de la région à la carte, puis à l’accueil.
 
@@ -16,13 +16,13 @@ Touche **Feuillets** pour lire le journal du navigateur. Un feuillet est présen
 
 Quand tu poses de l’eau devant le village, le phare, le ponton et le chantier naval restent sur leur rive tant que le port communique avec la mer. Le courant suit les courbes de la rivière jusqu’à son embouchure.
 
-**Les sept îles de la campagne prennent forme au fil des poses.** Chaque nouvelle terre ouvre les hauts-fonds voisins. Touche un point pour voir le terrain en reflet dans l’eau. La côte s’étire et le sable se fond dans la nouvelle terre au passage de la vague. Les nouveaux fonds remontent sous la surface tandis que la vague poursuit sa course et s’atténue au large.
+**Les douze îles de la campagne prennent forme au fil des poses.** Chaque nouvelle terre ouvre les hauts-fonds voisins. Touche un point pour voir le terrain en reflet dans l’eau. La côte s’étire et le sable se fond dans la nouvelle terre au passage de la vague. Les nouveaux fonds remontent sous la surface tandis que la vague poursuit sa course et s’atténue au large.
 
 Les parties déjà entamées gardent leurs cases, leur score et leurs seuils, avec les nouveaux effets. Pour dessiner une nouvelle côte, commence une île ou utilise **☰ → Recommencer l’île**. Recommencer remplace la tentative en cours sur cette île. Les souvenirs, les records et le Livre restent disponibles.
 
 Dans le menu de l’île, **Masquer les fonds immergés** conserve les contours de pose. **Vue libre** masque aussi les repères.
 
-**Campagne · Le Nord et les Brumes d’Opale**
+**Campagne · Le Nord, les Brumes d’Opale et les Hautes-Voiles**
 
 ![Brindelune, un chapitre et la découverte de la clé](docs/brindelune.jpg)
 
@@ -37,6 +37,11 @@ Le premier chapitre réunit les trois îles de l’Archipel du Nord. Il suffit d
 | Selbrune | Hameau, marais et eau | 46 | 11 poses | 152 · 211 · 265 |
 | Hautvent | Hameau, montagne et forêt | 48 | 11 poses | 153 · 209 · 265 |
 | Encremer | Hameau, forêt et plage | 50 | 12 poses | 164 · 225 · 281 |
+| Séliane | Village, prairie et bassin | 52 | 13 poses | 171 · 237 · 297 |
+| Hautes-Ronces | Village, pic et prairie | 52 | 13 poses | 176 · 242 · 303 |
+| Miralys | Village, bassin et rizière | 56 | 14 poses | 189 · 260 · 325 |
+| Oréane | Village, bambous et bassin | 56 | 14 poses | 195 · 266 · 330 |
+| Célestève | Village, pic et galets | 60 | 15 poses | 208 · 290 · 359 |
 
 ## Jouer
 
@@ -56,7 +61,7 @@ Près de l’eau, les champs deviennent des jardins irrigués. Les maraîchers y
 
 ## Les livres des îles
 
-En partie, **Livre** rassemble les chapitres de cette tentative, les objets du Nord ou le coffret des Brumes d’Opale et les fins que tu as déjà découvertes. Dans la vue régionale, **Livres des îles** permet de passer d’une île visitée à l’autre et de relire toutes les pages. Le premier chapitre s’ouvre à l’arrivée. Les autres se dévoilent au fil des poses. Le parchemin te laisse choisir quand lire.
+En partie, **Livre** rassemble les chapitres de cette tentative, les objets du Nord, le coffret des Brumes d’Opale ou le métier des Hautes-Voiles et les fins que tu as déjà découvertes. Dans la vue régionale, **Livres des îles** permet de passer d’une île visitée à l’autre et de relire toutes les pages. Le premier chapitre s’ouvre à l’arrivée. Les autres se dévoilent au fil des poses. Le parchemin te laisse choisir quand lire.
 
 | Île | Chapitres aux poses | Groupes qui orientent la fin | Tuile légendaire |
 | --- | --- | --- | --- |
@@ -67,8 +72,21 @@ En partie, **Livre** rassemble les chapitres de cette tentative, les objets du N
 | Selbrune | 0, 11, 22, 33, 44 | Marais, verger, eau | Girouette de Monsieur Pince |
 | Hautvent | 0, 11, 22, 33, 44 | Montagne, forêt, prairie | Sémaphore des nuages |
 | Encremer | 0, 12, 24, 36, 48 | Plage, forêt, hameau | Presse des marées |
+| Séliane | 0, 13, 26, 39, 52 | Cerisiers, bambous, village | Arbre aux mille lettres |
+| Hautes-Ronces | 0, 13, 26, 39, 52 | Pic, bassin, bambous | Pont des géants |
+| Miralys | 0, 14, 28, 42, 56 | Village, prairie, lotus | Pavillon des murmures |
+| Oréane | 0, 14, 28, 42, 56 | Cerisiers, rizière, bassin | Jardin des retrouvailles |
+| Célestève | 0, 15, 30, 45, 60 | Bambous, pic, village | Temple des cent vents |
 
-La plus grande région d’un seul tenant décide de la fin. En cas d’égalité, le premier groupe à égalité dans le tableau gagne. Sans paire, le dernier groupe gagne. Dans le Nord, rassemble les trois objets. Dans les Brumes d’Opale, ouvre le coffret. Tu pourras poser le monument hors tour et lire l’épilogue après une première fin. La récompense reste acquise quand tu recommences. Les anciens souvenirs sont relus à partir des poses enregistrées.
+La plus grande région d’un seul tenant décide de la fin. En cas d’égalité, le premier groupe à égalité dans le tableau gagne. Sans paire, le dernier groupe gagne. Dans le Nord, rassemble les trois objets. Dans les Brumes d’Opale, ouvre le coffret. Dans les Hautes-Voiles, tisse le motif. Tu pourras poser le monument hors tour et lire l’épilogue après une première fin. La récompense reste acquise quand tu recommences. Les anciens souvenirs sont relus à partir des poses enregistrées.
+
+### Métiers du vent
+
+Après Encremer, ouvre les **Hautes-Voiles** sur la carte. Chaque île fait apparaître trois rubans dans son paysage quand tu rapproches les terrains suggérés par le récit. Les fils restent acquis. **Livre → Métier** donne les indices et permet de reprendre une énigme.
+
+Touche **Tisser**. Glisse une bande vers la droite ou la gauche, ou touche-la pour avancer d’un cran. Aligne les repères au centre. Les premières bandes sont indépendantes, puis certaines entraînent leurs voisines. **Un indice** suggère un geste depuis ta position. Le monument se pose gratuitement en cours de partie.
+
+Pour un essai indépendant, ouvre **Journal de bord → Développeur → Les Hautes-Voiles**. Choisis l’île, puis joue directement ou sélectionne la scène **Métier · Tisser les fils**.
 
 ### Coffrets des Brumes d’Opale
 
@@ -264,7 +282,7 @@ Dans **Ou tester une scène → Atlas et navigation**, tu peux tester quatre mom
 
 Les scènes de l’île proposent aussi le choix de l’heure et de la météo.
 
-- Pour les sept îles, choisis le nombre de poses, la dernière tuile, le survol ou le bilan. Les raccourcis rejouent les poses en suivant les règles de la campagne.
+- Pour les douze îles, choisis le nombre de poses, la dernière tuile, le survol ou le bilan. Les raccourcis rejouent les poses en suivant les règles de la campagne.
 - **Dernière vague · Île libre** ouvre une partie à une pose de la fin sur chaque île. Essaie une pose au coucher du soleil, puis une autre de très près. Si le carnet propose une dernière construction, termine ton choix pour lancer le survol.
 - Sur Rocambre et Plumepré, choisis une découverte. Dans les Brumes d’Opale, essaie un sceau ou lance **Coffret · Résoudre l’énigme**. Chaque île propose aussi la pose et la visite de son monument. Les scénarios de fin permettent de sélectionner chacun des trois dénouements.
 - Sur Brindelune, **Maison à poser** ouvre une partie avec les trois objets et neuf poses restantes. **Maison déjà posée** permet de comparer les cinq jardins. **Maison vagabonde · une nuit** lance le trajet du soir au matin. Tu peux aussi retrouver chaque objet et choisir une fin du conte.
@@ -321,11 +339,11 @@ Zoome sur une tuile pour distinguer les détails du lieu. Au village, écoute le
 
 ### Musiques des régions
 
-Dans **Son et image → Musiques des régions**, touche un nom pour écouter son thème, puis touche-le à nouveau pour arrêter. L’option **Jouer ces thèmes à l’entrée des régions** est désactivée au départ. Si tu la coches, *Le vent dans les haubans* accompagne le Nord et *Par-delà les brumes* accompagne les Brumes d’Opale. La traversée suspend le thème, qui reprend au débarquement et laisse ensuite la place aux airs de saison.
+Dans **Son et image → Musiques des régions**, touche un nom pour écouter son thème, puis touche-le à nouveau pour arrêter. L’option **Jouer ces thèmes à l’entrée des régions** est désactivée au départ. Si tu la coches, *Le vent dans les haubans* accompagne le Nord et *Par-delà les brumes* accompagne les Brumes d’Opale. Les Hautes-Voiles ont leur propre thème, *Carte des cimes*. Le voyage vers ces cinq îles utilise *Au vent des voiles*. La traversée suspend le thème, qui reprend au débarquement et laisse ensuite la place aux airs de saison.
 
 ### Les airs de l’île
 
-Les quatre saisons proposent 18 morceaux pour environ 37 minutes de musique. Le printemps et l’automne en proposent cinq chacun, l’été et l’hiver quatre. Les morceaux d’une saison passent dans un ordre aléatoire sans répétition avant la fin de la sélection. Le jeu garde cet ordre sur l’appareil entre les parties.
+Les Hautes-Voiles disposent de trois thèmes par saison, soit douze morceaux originaux. Dans les deux premières régions, les quatre saisons proposent 18 morceaux pour environ 37 minutes de musique. Le printemps et l’automne en proposent cinq chacun, l’été et l’hiver quatre. Les morceaux d’une saison passent dans un ordre aléatoire sans répétition avant la fin de la sélection. Le jeu garde cet ordre sur l’appareil entre les parties.
 
 Dans **Son et image**, la saison et le titre apparaissent sous le volume de la musique. **Suivant** permet de passer à un autre air de cette saison ou d’abréger un moment calme. Le passage entre deux titres dure de 5 à 8 secondes. Lorsqu’un morceau se termine naturellement, les sons de l’île restent seuls pendant 15 à 35 secondes. La carte conserve la musique de la dernière saison jouée. Le survol a son propre thème, *Le retour des hirondelles*. Il accompagne le passage des saisons et le retour du matin. Le fondu laisse ensuite revenir la musique de saison. Le curseur **Musique** règle aussi le survol.
 
@@ -333,9 +351,9 @@ Dans **Son et image**, règle **Ambiances des lieux** pour la nature, les troupe
 
 ## Installer le jeu
 
-Après publication sur GitHub Pages, ouvre [Cent Saisons](https://madec01.github.io/cent-saisons-2/) en HTTPS. Choisis **☰ → Installer** sur la carte des îles et suis les indications du navigateur. Attends que « Prêt hors connexion » apparaisse avant de couper le réseau. La première visite télécharge environ 50 Mo avec les musiques, les ambiances et les bruitages. Si le navigateur libère du stockage, il faudra rouvrir le jeu en ligne.
+Après publication sur GitHub Pages, ouvre [Cent Saisons](https://madec01.github.io/cent-saisons-2/) en HTTPS. Choisis **☰ → Installer** sur la carte des îles et suis les indications du navigateur. Attends que « Prêt hors connexion » apparaisse avant de couper le réseau. La première visite télécharge environ 78 Mo avec les musiques, les ambiances et les bruitages. Si le navigateur libère du stockage, il faudra rouvrir le jeu en ligne.
 
-L’application installée demande le plein écran. Sur une ancienne installation Android, touche **Campagne** pour masquer les barres du téléphone. Si le navigateur le permet, **Son et image → Plein écran** donne aussi accès à cette commande.
+L’application installée demande le plein écran dès le démarrage. Si Android ouvre encore le jeu en mode autonome, le bouton en haut à droite de l’introduction ou **Son et image → Plein écran** active le mode immersif. Le navigateur peut alors afficher une brève consigne de sortie.
 
 **Garder l’écran allumé** est activé par défaut dans **Son et image**. Le jeu suspend cette demande en arrière-plan et la reprend au retour. Désactive cette option pour économiser la batterie. Le téléphone peut refuser la demande, notamment en mode économie d’énergie.
 
@@ -361,7 +379,7 @@ Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune co
 
 ## Mettre à jour la version hors connexion
 
-À partir de la V4.9.4a, le jeu recherche une mise à jour à l’ouverture et quand tu reviens au premier plan sur la carte des îles. S’il en trouve une, il la vérifie et relance le jeu automatiquement. Tu peux commencer à jouer pendant le téléchargement. Si tu as ouvert une île ou une fenêtre du menu, la mise à jour attendra une prochaine ouverture. Hors connexion, la dernière version complète reste jouable.
+À partir de la V4.9.4a, le jeu recherche une mise à jour à l’ouverture et quand tu reviens au premier plan sur la carte des îles. S’il en trouve une, il la vérifie et relance le jeu automatiquement. La signature MaDeC ne repasse pas lors de cette relance. Tu peux commencer à jouer pendant le téléchargement. Si tu as ouvert une île ou une fenêtre du menu, la mise à jour attendra une prochaine ouverture. Hors connexion, la dernière version complète reste jouable.
 
 Si tu utilises encore la V4.9.4, touche **Mettre à jour** sous la liste des îles. À partir de la V4.10.0, le bouton reste disponible dans le menu ☰ de l’atlas. Si le bouton n’apparaît pas encore, ouvre [la page de mise à jour](https://madec01.github.io/cent-saisons-2/mise-a-jour.html) dans le navigateur utilisé pour installer le jeu. Si l’application était déjà ouverte, ferme-la et relance-la. Les sauvegardes restent sur l’appareil.
 

@@ -121,7 +121,7 @@ for(const change of [
  x=>x.books[4].mail=[],
  x=>delete x.memories[4].free,
  x=>x.memories[4].score-=3,
- x=>x.books[8]=emptyBook()
+ x=>x.books[13]=emptyBook()
 ]){
  const invalid=JSON.parse(saved)
  change(invalid)

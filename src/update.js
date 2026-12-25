@@ -31,7 +31,11 @@ export function connect(){
  return pending
 }
 function openGame(automatic){
- try{sessionStorage.setItem(notice,automatic?'auto':'1')}catch{}
+ try{
+  sessionStorage.setItem(notice,automatic?'auto':'1')
+  const cover=document.getElementById('prologue')
+  sessionStorage.setItem(notice+'.step',cover&&!cover.classList.contains('away')?cover.dataset.age||'0':'menu')
+ }catch{}
  if(launcher)location.replace('./')
  else location.reload()
 }
@@ -91,6 +95,9 @@ async function check(automatic=false){
    }
   }else if(!reg.active)throw new Error('Version indisponible')
   if(launcher||worker||stale){
+   // Finir la signature en cours avant de changer de version.
+   if(automatic&&document.getElementById('prologue')?.dataset.phase==='studio')
+    await new Promise(resolve=>document.addEventListener('studio-end',resolve,{once:true}))
    if(automatic?canAutoRestart():canRestart())return openGame(automatic)
    stale=true
    button.textContent='Relancer le jeu'
@@ -124,6 +131,8 @@ if(!isSecureContext||!service){
    const reason=sessionStorage.getItem(notice)
    if(reason){
     if(reason==='auto')document.body.dataset.autoUpdated='1'
+    document.body.dataset.updateStep=sessionStorage.getItem(notice+'.step')||'0'
+    sessionStorage.removeItem(notice+'.step')
     restarted=true
     sessionStorage.removeItem(notice)
     report('Le jeu est à jour.')

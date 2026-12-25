@@ -193,6 +193,7 @@ function decode(raw){
    if(run.pending)out[k][id].pending=true
    for(const {id} of fusions)if(!out.discovered.includes(id))out.discovered.push(id)
    if(Number.isFinite(run.hour)&&run.hour>=0&&run.hour<24)out[k][id].hour=run.hour
+   cacheSurvey(id,out[k][id],game)
   }
   if(Boolean(out.plays[id])!==Boolean(out.memories[id]))throw Error('Souvenir manquant')
   if((out.best[id]||out.stars[id])&&!out.plays[id])throw Error('Record isolé')
@@ -209,12 +210,19 @@ function decode(raw){
  if(Number.isInteger(value.port)&&(out.runs[value.port]||out.memories[value.port]))out.port=value.port
  return out
 }
-// Rejouer uniquement le relevé demandé, sans toucher à la partie courante.
-export function survey(id,run){
- const {game}=rebuild(id,run)
+// La validation a déjà reconstruit chaque plateau. Réutiliser ses coordonnées
+// pour le dessin et la miniature, sans conserver les moteurs ni modifier la sauvegarde.
+const surveys=new WeakMap()
+function cacheSurvey(id,run,game){
  const tiles=[...game.board.tiles.values()].map(({q,r,family})=>({q,r,family}))
  if(run.house)tiles.push({q:run.house.q,r:run.house.r,family:volumes[id].cover})
+ surveys.set(run,{id,count:run.moves.length,house:run.house,tiles})
  return tiles
+}
+export function survey(id,run){
+ const cached=surveys.get(run)
+ if(cached?.id===id&&cached.count===run.moves.length&&cached.house===run.house)return cached.tiles
+ return cacheSurvey(id,run,rebuild(id,run).game)
 }
 function canCompleteCollection(book,game,id){
  return new Set([...book.items,...tale(game,false,volumes[id]).items.map(o=>o.id)]).size===volumes[id].objects.length
@@ -298,6 +306,7 @@ export class Campaign {
  get markers(){
   if(!locks[this.id])return this.waitingItems
   if(this.memory||this.book.lock?.open||!this.book.items.length)return []
+  if(locks[this.id].loom)return this.tale.items.filter(o=>this.book.items.includes(o.id))
   const current=this.tale.items,site=this.book.items.map(id=>current.find(o=>o.id===id)).find(Boolean)||this.game.board.tiles.values().next().value
   return [{id:'casket',q:site.q,r:site.r,stage:this.book.items.length}]
  }
@@ -402,6 +411,7 @@ export class Campaign {
   data.best[id]=Math.max(game.score,data.best[id]||0)
   data.stars[id]=Math.max(game.result.stars,data.stars[id]||0)
   data.seeds+=game.result.seeds
+  cacheSurvey(id,run,game)
   data.memories[id]=run
   delete data.runs[id]
   this.memory=true

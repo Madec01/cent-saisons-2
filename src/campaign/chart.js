@@ -1,3 +1,4 @@
+import {pages,messages} from './journal.js'
 import {engrave} from './portolan.js'
 import {regions,homeSea,accessible} from './regions.js'
 import {layout} from './atlas-sea.js'
@@ -7,19 +8,13 @@ import {complete} from './brindelune.js'
 import {STORY} from '../data/story.js'
 import {coastline} from './shoreline.js'
 
-const pages=[
- ['La carte de ma sœur','La dernière fois que j’ai vu Jeanne, elle m’a emprunté mon couteau pour tailler un crayon. Douze ans plus tard, un pêcheur me l’a rapporté, enroulé dans une carte prise dans ses filets.','Toutes les côtes avaient disparu. Sous le manche, une phrase de sa main.','« La grande marée n’a laissé qu’un bout de terre par île. Rapproche les morceaux comme on faisait, petits, avec les carreaux de la cuisine. Quand les gens pourront rentrer chez eux, la carte te dira où je suis. »','Ce matin j’ai vendu la maison. Il a fallu attendre midi pour que le vent se lève.'],
- ['Le dé de Nila','À Brindelune, la petite du quai m’a prêté son dé pour tracer le rond du puits. En le lui rendant, j’ai remarqué un bout de papier coincé au fond. Les déchirures épousent celles de ma carte.','Fragment I   ·   « Je suis passée… »'],
- ['Le fil rouge','À Rocambre, sept coques amarrées bord à bord. Sur la dernière, un petit garçon en ciré jaune m’a tendu un fil rouge. Au bout pendait un morceau de carte de la taille d’un timbre.','Fragment II   ·   « …de l’autre côté… »'],
- ['Les pattes de Berthe','À Plumepré, une oie a marché sur ma carte. En séchant, les empreintes ont révélé un troisième fragment collé sous une reprise de la toile.','Fragment III   ·   « …du papier. »','J’ai retourné la carte contre la vitre. Une route traversait le papier par transparence, jusqu’aux Brumes d’Opale. Au départ du trait, un minuscule bateau. Le mien. Jeanne était donc là quand j’ai mis à la voile.'],
- ['La voix de l’autre rive','À Portécume, Maëlle m’a laissé le clocher pour la nuit. J’avais préparé cent questions. Quand j’ai entendu ma sœur, je lui ai simplement demandé si elle allait bien.','« Tu écris trop fort, m’a-t-elle répondu. Ça traverse. »','Ce matin, deux tasses dessinées au dos de la carte. Sous la mienne, un cercle encore humide. J’ai posé le doigt dessus. De l’autre côté, quelqu’un a tapé deux fois.'],
- ['Le buvard','À Selbrune, Roz a frotté le papier de sel fin pour le sécher. Sous les grains, des creux de plume. J’ai ombré la feuille au crayon comme on faisait, petits, avec les pièces de monnaie.','Un mot de Jeanne. « Retourne-toi. » Derrière moi, par la fenêtre de la cuisine, un bateau filait au-dessus des pins.'],
- ['La couture','Du sémaphore de Hautvent, on voit la couture de la mer et du ciel. J’ai glissé mon couteau sous le premier point. Une main m’a pris la lame, l’a tournée du bon côté et me l’a rendue.','Jeanne a toujours eu peur que je me coupe. Nous avons défait trois points ensemble avant la nuit. Par la fente, je vois ses étoiles.'],
- ['Le bon côté du papier','À Encremer, Iris m’a appris à écrire à l’envers. J’ai couvert une page de questions pour Jeanne. En la retournant, j’ai trouvé sa réponse sur chaque ligne.','« Suis les baleines. »','La dernière avait traversé la marge. Sur le bois de la table, un petit jet d’encre est retombé en pluie.']
-]
 function frameFor(sea,w,h,aspect){
  const frame=northFrame(w,h,aspect)
  if(sea.id==='north')return frame
+ if(sea.id==='wind'){
+  const width=Math.min(.46*w,.21*h*aspect),height=width/aspect
+  return {x:w*.692-width*.5,y:h*.795-height*.41,width,height}
+ }
  const width=Math.min(.48*w,.27*h*aspect),height=width/aspect
  return {x:w*.345-width*.57,y:h*.665-height*.39,width,height}
 }
@@ -39,7 +34,18 @@ function stroke(g,points,width=2,color=ink){
 function vignette(g,x,y,f,k){
  g.save();g.translate(x,y);g.scale(k,k)
  const line=p=>stroke(g,p,1.9)
- if(f==='orrery'){
+ if(f==='letterTree'||f==='reunion'){
+  line([[-6,10],[0,9],[0,-6],[-7,-1],[-12,-5],[-5,-12],[4,-15],[12,-5],[6,-1],[0,-6]])
+  if(f==='reunion')line([[4,9],[10,7],[10,-5],[5,-9],[11,-13],[17,-7],[10,-5]])
+  else line([[5,-2],[5,4],[9,4],[9,0],[5,0]])
+ }else if(f==='giantBridge'){
+  line([[-14,-8],[-14,9],[-8,4],[0,1],[8,4],[14,9],[14,-8]])
+  line([[-17,-5],[-9,-1],[0,0],[9,-1],[17,-5]])
+ }else if(f==='whisper'||f==='windTemple'){
+  line([[-12,9],[-8,8],[-8,-2],[8,-2],[8,8],[12,9],[-12,9]])
+  line([[-14,-4],[0,-10],[14,-4],[-14,-4]])
+  if(f==='windTemple')line([[-10,-10],[0,-17],[10,-10],[-10,-10]])
+ }else if(f==='orrery'){
   line([[-10,9],[-10,-4],[10,-4],[10,9],[-10,9]])
   line([[-5,-4],[0,-14],[5,-4]])
   line([[-6,2],[6,2]])
@@ -75,9 +81,9 @@ function vignette(g,x,y,f,k){
 }
 // Le sel a délavé les noms des régions lointaines. Seule l’écriture
 // situe une région, aucune ligne ne délimite son étendue.
-function fadedNames(g,open){
+function fadedNames(g,limit){
  for(const [id,x,y,size,angle] of [[2,345,867,68,-.092],[3,684,1196,63,-.09]]){
-  if(open&&id===2)continue
+  if(accessible(regions[id-1],limit))continue
   g.save();g.translate(x,y);g.rotate(angle)
   const wash=g.createLinearGradient(-230,0,230,0)
   for(const [k,a] of [[0,.09],[.19,.47],[.35,.27],[.47,.07],[.54,.20],[.81,.50],[1,.12]])
@@ -160,20 +166,31 @@ export function cartographer(c,chapter,inkSound){
  function prepare(){
   projection=project()
   records=projection.flatMap(area=>finishedCharts(c.data,chapter,area))
-  const count=records.length
+  populate(records.length)
+ }
+ function populate(count){
   replay.hidden=reduce.matches||!count
   button.textContent='Feuillets · '+(count+1)+' / '+pages.length
   leaves.replaceChildren()
   pages.slice(0,1+count).forEach(([title,...lines])=>{
    const h=document.createElement('h3')
    h.textContent=title;leaves.append(h)
+   if(title===pages[3][0]||title===pages[7][0]||title===pages[12][0]){
+    const sketch=document.createElement('div')
+    sketch.className='marginSketch'
+    const pen=title===pages[3][0]?'M4 23Q29 19 40 4Q45 21 9 23L3 29M9 23L31 12M14 20L19 12M21 17L31 17':
+     title===pages[7][0]?'M1 21Q10 10 23 19T42 14Q41 11 36 11Q43 8 44 12Q46 8 51 9L46 14Q41 30 18 26Q8 25 1 21M10 15Q10 5 5 7M10 15Q11 4 16 6M8 21h1':
+     'M12 16Q2 12 3 22T15 26Q22 17 12 16M12 16Q24 12 25 3L33 19M25 3Q40 0 46 11Q31 12 25 3M32 18Q25 13 25 23T39 25Q44 17 32 18'
+    sketch.innerHTML='<svg viewBox="0 0 52 32" width="54" height="34" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+pen+'"/></svg>'
+    leaves.append(sketch)
+   }
    for(const text of lines){
     const node=document.createElement('p');node.textContent=text;leaves.append(node)
    }
   })
-  document.getElementById('scraps').textContent=count>=3?'Route des Brumes d’Opale retrouvée · 3 fragments réunis':count+' / 3 fragments · Restaure les îles du Nord pour retrouver la route.'
+  document.getElementById('scraps').textContent=count===12?'Douze rivages retrouvés · Le jour que l’on voulut garder':count>=7?'Sur la route des Hautes-Voiles · '+(count-7)+' / 5 lettres':count>=3?'Route des Brumes d’Opale retrouvée · 3 fragments réunis':count+' / 3 fragments · Restaure les îles du Nord pour retrouver la route.'
   for(const sea of regions){
-   const el=document.getElementById(sea.id)
+   const el=document.getElementById(sea.button||sea.id)
    el.hidden=!accessible(sea,c.limit)
    const {found,restored,total,newRoute}=regionProgress(c.data,chapter,c.limit,sea)
    const note=total===1?(found?'1 découverte':'0 découverte')+'   ·   '+restored+' restaurée':
@@ -183,24 +200,29 @@ export function cartographer(c,chapter,inkSound){
    el.setAttribute('aria-label',sea.name+(newRoute?' · Nouvelle escale':'')+
     ' · Îles découvertes '+found+' sur '+total+' · Îles restaurées '+restored+' sur '+total)
   }
-  const label=regions[0].name+(open()?' · Brumes d’Opale':'')
+  const label=regions.filter(r=>accessible(r,c.limit)).map(r=>r.name).join(' · ')
   canvas.setAttribute('aria-label',count?label+' · '+count+(count>1?' îles restaurées':' île restaurée'):label)
-  bottle.querySelector('span').textContent=['Une lettre de Jeanne','Premier fragment','Deuxième fragment','Une route retrouvée','Une réponse','Le buvard','La couture','Un nouveau cap'][count]
+  bottle.querySelector('span').textContent=messages[count]
   bottle.hidden=false
  }
  function read(latest){
   const dialog=document.getElementById('logbook')
   dialog.showModal()
-  dialog.scrollTop=latest&&records.length?Math.max(0,leaves.querySelector('h3:last-of-type').offsetTop-24):0
+  dialog.scrollTop=latest&&leaves.children.length?Math.max(0,leaves.querySelector('h3:last-of-type').offsetTop-24):0
  }
- button.onclick=()=>read(false)
- bottle.onclick=()=>read(true)
+ document.getElementById('readJournal').onclick=()=>{
+  populate(Object.keys(c.data.memories).length)
+  replay.hidden=true
+  read(false)
+ }
+ button.onclick=()=>{replay.hidden=reduce.matches||!records.length;read(false)}
+ bottle.onclick=()=>{replay.hidden=reduce.matches||!records.length;read(true)}
  function paint(id=0,t=1){
   inkId=id;progress=t
   g.setTransform(canvas.width/1000,0,0,canvas.height/1500,0,0)
   g.clearRect(0,0,1000,1500)
   g.lineJoin=g.lineCap='round'
-  fadedNames(g,open())
+  fadedNames(g,c.limit)
   ship(g,178,1210)
   g.save();g.setLineDash([9,10])
   g.beginPath();g.moveTo(200,1146);g.bezierCurveTo(430,1215,736,943,758,840)
@@ -220,6 +242,17 @@ export function cartographer(c,chapter,inkSound){
    }
    g.stroke()
    g.restore()
+  }
+  if(accessible(regions[2],c.limit)){
+   const reach=id===7?clamp((t-.58)/.42):pending.some(r=>r.id===7)?0:1
+   g.save();g.setLineDash([5,9]);g.lineWidth=2.3;g.strokeStyle='#764128ad'
+   g.beginPath();g.moveTo(386,1050)
+   for(let j=1;j<=64;j++){
+    const u=j*reach/64,v=1-u
+    g.lineTo(386*v**3+3*336*v*v*u+3*404*v*u*u+581*u**3,
+     1050*v**3+3*1198*v*v*u+3*1304*v*u*u+1215*u**3)
+   }
+   g.stroke();g.restore()
   }
   for(const sea of regions){
   const local=records.filter(r=>homeSea(r.id)===sea)
@@ -267,7 +300,7 @@ export function cartographer(c,chapter,inkSound){
    data.ink??={};data.ink[r.id]=r.revision;c.save()
   }
   if(reduce.matches){pending.forEach(remember);pending=[]}
-  lens.reset(pending.length===1&&pending[0].id!==3,homeSea(pending[0]?.id).id==='opal')
+  lens.reset(pending.length===1&&![3,7].includes(pending[0].id),homeSea(pending[0]?.id).id)
   paint(pending[0]?.id,0)
   await document.fonts.load('68px Italianno').catch(()=>{})
   if(token!==generation)return

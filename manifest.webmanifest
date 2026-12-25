@@ -1,14 +1,15 @@
 {
   "name": "Cent Saisons · Le réveil des îles",
   "short_name": "Cent Saisons",
-  "description": "Compose ton île au fil des saisons. Une aventure en trois îles de Madec Games.",
+  "description": "Compose ton île au fil des saisons. Une aventure en douze îles de Madec Games.",
   "lang": "fr",
   "id": "./",
   "scope": "./",
   "start_url": "./",
   "display": "fullscreen",
-  "background_color": "#093447",
-  "theme_color": "#093447",
+  "display_override": ["fullscreen", "standalone"],
+  "background_color": "#061823",
+  "theme_color": "#061823",
   "categories": ["games"],
   "icons": [
     {"src":"assets/icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},

@@ -107,6 +107,7 @@ with tempfile.TemporaryDirectory() as work,sync_playwright() as pw:
    window.run&&!document.getElementById('updateGame').disabled""",arg=label)
   assert t.evaluate('localStorage.getItem("cent-saisons-2.campaign.v1")')==saved
   assert t.evaluate('run.game.placements===1')
+  assert t.evaluate("document.body.dataset.updateStep!==undefined && !document.getElementById('dawn')?.getAttribute('src')")
   t.evaluate("document.getElementById('skipLogo')?.click();document.getElementById('skipLogo')?.click()")
   t.wait_for_selector('#prologue',state='detached')
  def resume():

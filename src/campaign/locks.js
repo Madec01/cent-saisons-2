@@ -1,5 +1,7 @@
 // Les positions sont celles des pièces physiques, conservées dans le livre de chaque île.
+import {looms,moveThreads} from './looms.js'
 export const locks={
+ ...looms,
  4:{
   name:'Le cœur des marées',color:'#61e4e6',start:[1,3,2],goal:[0,0,0],
   seals:['La source','Le chenal','La cloche'],
@@ -43,7 +45,10 @@ export const awakened=b=>!b.lock||b.lock.open
 export function readLock(id,raw,n){
  const {start,goal}=locks[id]
  // Avant la V4.18, une collection complète donnait immédiatement droit au monument.
- if(raw===undefined)return {pos:[...(n===3?goal:start)],open:n===3}
+ if(raw===undefined){
+  const legacy=n===3&&!locks[id].loom
+  return {pos:[...(legacy?goal:start)],open:legacy}
+ }
  const {pos,open}=raw||{}
  const max=id===5?6:id===7?4:3
  if(!Array.isArray(pos)||pos.length!==3||!pos.every(v=>Number.isInteger(v)&&v>=0&&v<=max)||
@@ -53,6 +58,7 @@ export function readLock(id,raw,n){
 export function moveLock(id,pos,key,step=1){
  const next=pos.slice(),other=(key+1)%3
  if(![0,1,2].includes(key)||![1,-1].includes(step))return next
+ if(looms[id])return moveThreads(looms[id],pos,key,step)
  if(id===5){
   if(next[key]){next[key]--;next[other]++}
  }else{

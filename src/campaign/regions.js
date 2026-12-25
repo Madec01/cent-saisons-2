@@ -8,8 +8,10 @@ export function regionIslands(rank){
 
 export const regions=[
  {id:'north',name:STORY.archipelagos[1].name,islands:regionIslands(1)},
- {id:'opal',name:STORY.archipelagos[2].name,islands:regionIslands(2)}
+ {id:'opal',name:STORY.archipelagos[2].name,islands:regionIslands(2)},
+ {id:'wind',button:'windSea',name:STORY.archipelagos[3].name,islands:regionIslands(3)}
 ]
 export const homeSea=id=>regions.find(r=>r.islands.includes(id))||regions[0]
 export const accessible=(sea,limit)=>sea.islands[0]<=limit
 export const isOpal=id=>homeSea(id).id==='opal'
+export const isWind=id=>homeSea(id).id==='wind'

@@ -17,10 +17,35 @@ export const STORY = {
   archipelagos: {
     1: { name: 'Archipel du Nord', sub: 'Réveil' },
     2: { name: 'Les Brumes d’Opale', sub: 'Les voix de la côte' },
-    3: { name: 'Archipel du Large', sub: 'Cent saisons' },
+    3: { name: 'Les Hautes-Voiles', sub: 'Les fils du vent' },
   },
 
   islands: {
+    seliane: {
+      name:'Séliane',
+      intro:['Lin écrit au ciel depuis qu’elle sait tenir un pinceau.','Ce matin, le ciel lui a répondu. Il demande son adresse.'],
+      memory:['Le facteur de Séliane garde une grande poche pour les lettres sans adresse.'], tutorial:[]
+    },
+    hautesronces: {
+      name:'Hautes-Ronces',
+      intro:['À chaque pas vers le sommet, la montagne grandit d’une coudée.','Jori n’a que trois jours pour ramener les enfants du col.'],
+      memory:['Au col des géants, la plus petite empreinte est aussi la plus haute.'], tutorial:[]
+    },
+    miralys: {
+      name:'Miralys',
+      intro:['À Miralys, on entend les pensées de tout le village.','Mado, maire depuis ce matin, vient de penser très fort qu’elle déteste le village.'],
+      memory:['À Miralys, on frappe deux fois avant d’entrer dans une conversation.'], tutorial:[]
+    },
+    oreane: {
+      name:'Oréane',
+      intro:['Sana vit au printemps. Noé ne revient qu’en hiver.','Depuis trente ans, ils partagent une maison. Ils ne se sont encore jamais vus.'],
+      memory:['À Oréane, on garde au jardin une chaise pour la saison qui vient.'], tutorial:[]
+    },
+    celesteve: {
+      name:'Célestève',
+      intro:['La bibliothèque de Célestève tient au ciel par cent fils. Un seul résiste encore.','Élio, le dernier gardien, te tend les ciseaux.'],
+      memory:['Il y a désormais autant de bibliothèques à Célestève que de gens pour raconter.'], tutorial:[]
+    },
     encremer: {
       name:'Encremer',
       intro:['À chaque marée, une imprimerie dépose sur la grève un plan de l’île du lendemain.', 'Ce matin, le plan est signé de ta sœur. Il manque toutes les maisons.'],

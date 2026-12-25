@@ -107,7 +107,10 @@ const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 export function layout(w,h,sea=regions[0]){
  const aspect=w/h,wide=aspect>1.06,height=wide?max(25,41/aspect):min(56,max(39,23.8/aspect))
  const distance=height/(2*Math.tan(PI/13))
- const spots=sea.id==='opal'?(wide?
+ const spots=sea.id==='wind'?(wide?
+  [[.36,.49,1.98,-.38],[.81,.49,1.89,.38],[.57,.26,1.73,-.84],[.137,.25,1.69,.55],[.875,.179,1.52,.23]]:
+  [[.724,.65,2.13,.37],[.247,.505,2.12,-.28],[.697,.365,1.93,-.42],[.25,.236,1.97,.28],[.692,.137,1.76,.7]]):
+  sea.id==='opal'?(wide?
   [[.39,.51,2.16,-.46],[.84,.438,2.12,.28],[.166,.29,1.98,-.64],[.614,.281,1.94,1.07]]:
   [[.69,.526,2.34,.23],[.235,.393,2.18,-.28],[.683,.186,2.03,-.28],[.255,.632,2.04,1.04]]):wide?[[.55,.50,2.38,-.94],[.195,.35,2.08,.22],[.805,.29,1.96,-.3]]:
   [[.67,.571,2.78,-.54],[.252,.364,2.54,.28],[.71,.207,2.11,-.19]]
@@ -126,7 +129,7 @@ export function layout(w,h,sea=regions[0]){
 }
 function ocean(kit,land){
  const u={detail39:kit.detail39,depthMap:{value:land.depth},contactMap:{value:land.contact},lightField:{value:land.contact},
-  offshore:{value:0},opal:{value:0},fogStart:{value:0},fogEnd:{value:0},time:{value:0},cloudMix:{value:.28},mistMix:{value:.035},nightMix:{value:0},lampMix:{value:0},sunPower:{value:.8},vista39:{value:.66},
+  offshore:{value:0},alpine:{value:0},opal:{value:0},fogStart:{value:0},fogEnd:{value:0},time:{value:0},cloudMix:{value:.28},mistMix:{value:.035},nightMix:{value:0},lampMix:{value:0},sunPower:{value:.8},vista39:{value:.66},
   warmTint:{value:V(1,.83,.62)},sideSun:{value:1},dusk:{value:0},beacons:{value:Array.from({length:4},()=>new T.Vector4())},
   mapUV:{value:V(1/64,.5,.5)},boat:{value:new T.Vector2()},heading:{value:new T.Vector2()},speed:{value:0},size:{value:1}}
  const mat=new T.ShaderMaterial({uniforms:u,vertexShader:`
@@ -136,7 +139,7 @@ function ocean(kit,land){
   gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
  }`,fragmentShader:kit.cloudCode+`
  uniform sampler2D contactMap, lightField;
- uniform float offshore,opal;uniform vec3 warmTint; uniform float dusk,time,speed,size,fogStart,fogEnd;
+ uniform float offshore,opal,alpine;uniform vec3 warmTint; uniform float dusk,time,speed,size,fogStart,fogEnd;
  uniform vec2 boat,heading;
  varying vec3 p;
  `+kit.seaCode+openWaterShader+`
@@ -150,6 +153,7 @@ function ocean(kit,land){
   float aft=-dot(rel,heading);
   float side=abs(dot(rel,vec2(heading.y,-heading.x)));
   float swell=texture2D(detail39,p.xz*.78+time*.052).g;
+  water=mix(water,water*vec3(.88,1.05,.94)+vec3(.028,.052,.04),alpine*(1.-nightMix)*(1.-offshore)*.74);
   float wake=1.-smoothstep(.0,.13+.06*max(0.,aft),abs(side-.18-.27*aft+.1*(swell-.5)));
   float foam=clamp(wake+.3*(1.-smoothstep(.04,.44,side)),0.,1.);
   water*=1.-.44*exp(-side*side*15.-aft*aft*3.);
@@ -248,6 +252,7 @@ export function seaView(renderer,kit,c){
   sun.intensity=2.02-1.79*night-.55*squall-(opal?.28:0)
   air.intensity=1.73-.93*night
   air.color.setHex(opal?0xe5f0ff:0xfffaff).lerp(new T.Color(0x7394ce),night)
+  u.alpine.value=area.sea.id==='wind'?1:0
   u.opal.value=opal?1:0;u.nightMix.value=night
   u.cloudMix.value=title?.28:(opal?.49:.25)+.12*breeze+.22*squall
   u.mistMix.value=title?.035:(opal?.085:.024)+.024*breeze+(opal?.16:.048)*squall

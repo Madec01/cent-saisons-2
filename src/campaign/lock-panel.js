@@ -1,3 +1,4 @@
+import {threadHint} from './looms.js'
 import {locks,moveLock,matches} from './locks.js'
 import {lockView} from './lock-view.js'
 import {volumes} from './volumes.js'
@@ -16,10 +17,17 @@ export function inspectLock(c,id,sound,refresh){
  const scene=lockView(canvas,id,volume.cover,stages)
  panel.style.setProperty('--gem',cfg.color)
  panel.dataset.lock=id
+ panel.classList.toggle('loom',!!cfg.loom)
+ canvas.setAttribute('aria-label',(cfg.loom?'Métier à tisser':'Coffret')+' en trois dimensions')
  $('lockName').textContent=cfg.name
  $('lockFolio').textContent=replaying?'Rejouer le coffret':'Sceaux éveillés  ·  '+book.items.length+' / 3'
  $('lockTask').textContent=ready?cfg.task:'Le coffret attend encore '+(3-book.items.length)+' '+(book.items.length===2?'sceau.':'sceaux.')
  $('lockGesture').textContent='Glisse autour du coffret pour le tourner'
+ if(cfg.loom){
+  $('lockFolio').textContent=replaying?'Retisser le motif':'Métier du vent  ·  '+book.items.length+' / 3 fils'
+  if(!ready)$('lockTask').textContent='Éveille trois courants sur l’île pour compléter la chaîne du métier.'
+  $('lockGesture').textContent='Glisse autour du métier pour le tourner'
+ }
  $('lockClose').textContent='Retour'
  keys.replaceChildren()
  keys.hidden=hint.hidden=reset.hidden=!ready
@@ -31,9 +39,9 @@ export function inspectLock(c,id,sound,refresh){
    const i=stages.indexOf(false)
    status.textContent=volume.objects[i].rule+' Les autres indices sont dans le Livre.'
   }else if(!won){
-   status.textContent=hint.getAttribute('aria-expanded')==='true'?cfg.hint:cfg.guide
+   status.textContent=hint.getAttribute('aria-expanded')==='true'?(cfg.loom?threadHint(cfg,pos):cfg.hint):cfg.guide
    for(const [i,b] of [...keys.children].entries()){
-    const n=id===5?pos[i]:id===7?pos[i]+1:['↑','→','↓','←'][pos[i]]
+    const n=cfg.loom?['◆','2 / 4','3 / 4','4 / 4'][pos[i]]:id===5?pos[i]:id===7?pos[i]+1:['↑','→','↓','←'][pos[i]]
     b.lastChild.textContent=n
     b.classList.toggle('aligned',id===4?pos.slice(0,i+1).every(v=>v===0):pos[i]===cfg.goal[i])
    }
@@ -56,13 +64,15 @@ export function inspectLock(c,id,sound,refresh){
   $('lockFolio').textContent='Tuile légendaire  ·  '+(replaying?'Relecture':'Débloquée')
   $('lockName').textContent=volume.monument
   $('lockTask').textContent=cfg.result
-  status.textContent=replaying?'Tu as rouvert le coffret. Ta collection reste intacte.':
+  if(cfg.loom)$('lockGesture').textContent='Glisse pour admirer la tuile'
+  status.textContent=replaying?(cfg.loom?'Tu as retissé le motif. Ta collection reste intacte.':'Tu as rouvert le coffret. Ta collection reste intacte.'):
    c.id===id&&c.canBuildHouse?'De retour sur l’île, touche « '+volume.action+' ». Cette pose est offerte.':'Tu pourras poser cette tuile dans ta prochaine partie sur cette île.'
   $('lockClose').textContent='Continuer'
  }
  for(const [i,name] of cfg.keys.entries()){
   const b=document.createElement('button')
   b.innerHTML='<span>'+name+'</span><b></b>'
+  if(cfg.loom)b.style.setProperty('--thread',cfg.dyes[i])
   b.onclick=()=>update(i)
   keys.append(b)
  }
@@ -94,14 +104,18 @@ export function inspectLock(c,id,sound,refresh){
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y
   if(Math.hypot(dx,dy)<8&&!drag.turned)return
   drag.turned=true
-  if(drag.key>=0)return
+  if(drag.key>=0){
+   if(cfg.loom){scene.tug(drag.key,clamp(dx*6/canvas.clientWidth,-1,1));dirty=true}
+   return
+  }
   yaw=drag.yaw+dx*.012;pitch=clamp(drag.pitch+dy*.01,-1.27,1.56);dirty=true
  }
- canvas.onpointercancel=canvas.onlostpointercapture=()=>{drag=null}
+ canvas.onpointercancel=canvas.onlostpointercapture=()=>{if(cfg.loom){scene.tug(0,0);dirty=true}drag=null}
  canvas.onpointerup=e=>{
   if(e.pointerId!==drag?.id)return
   const {key,x,y,turned}=drag;drag=null
   if(key<0)return
+  if(cfg.loom){scene.tug(0,0);dirty=true}
   const dx=e.clientX-x,dy=e.clientY-y
   if(!turned||id===5){update(key);return}
   if(id===7){update(key,dy>0?-1:1);return}
