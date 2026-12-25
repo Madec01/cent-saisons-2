@@ -52,12 +52,15 @@ with sync_playwright() as pw:
   p.goto(url)
   if mode=='normal':
    p.wait_for_function('document.getElementById("dawn").currentTime>0')
+   assert p.evaluate('dawn.videoWidth===720 && dawn.videoHeight===1200 && Math.abs(dawn.duration-9)<.02')
    p.touchscreen.tap(22,120)
    p.wait_for_function('media.slice(0,2).every(t=>!t.paused && t.currentTime>0)')
 
+   p.wait_for_function("document.getElementById('prologue').classList.contains('signed')")
+   assert p.evaluate("dawn.currentTime>=4.3 && !dawn.ended")
   if mode in ('normal','reduce'):
    p.wait_for_selector('#crossing')
-   assert p.evaluate('crossingStart>=6970 && document.querySelector("#voyage").inert')
+   assert p.evaluate('crossingStart>=8970 && document.querySelector("#voyage").inert')
    p.wait_for_function("getComputedStyle(document.querySelector('.emblem')).opacity==='0'")
    p.wait_for_function('document.getElementById("bootBar")?.value===100')
    p.wait_for_selector('#prologue',state='detached')
