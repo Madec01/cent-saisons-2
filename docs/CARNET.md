@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.26.1 · Le récit manuscrit
+
+- À la demande de Martin, retrait de la voix off du prologue, de son réglage et du fichier audio. Le thème original et les ambiances restent synchronisés sur les 63 secondes du film.
+- Les phrases du cartographe se tracent dans l’écriture de l’atlas, au rythme des quatre saisons. Son dernier souvenir s’efface avant le premier mot de Jeanne. En mode de réduction des animations, les phrases apparaissent directement en fondu.
+- Contrôles de lecture en portrait et paysage, de la pause et du retour à la carte. Le test tactile vérifie les deux pistes et l’absence de requête vocale. Migration du cache hors connexion de `010022eb635f88a6` vers `cebace8526281a61` avec quatre fichiers modifiés et une piste retirée.
+
 ## V4.26.0 · Ce dont la mer se souvient
 
 - À la première ouverture de la campagne, un prologue de 63 secondes raconte ce que chaque saison faisait des souvenirs, puis l’été sans automne et la disparition de l’île. Le cartographe retrouve l’écriture de Jeanne douze ans plus tard. Le journal garde la suite de l’histoire.

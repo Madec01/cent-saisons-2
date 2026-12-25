@@ -9,6 +9,8 @@ class Quiet(SimpleHTTPRequestHandler):
  def copyfile(self,s,o):
   try:super().copyfile(s,o)
   except (BrokenPipeError,ConnectionResetError):pass
+# Accepter la rafale des bruitages préchargés au premier geste.
+ThreadingHTTPServer.request_queue_size=128
 server=ThreadingHTTPServer(('127.0.0.1',0),Quiet)
 threading.Thread(target=server.serve_forever,daemon=True).start()
 url=f'http://127.0.0.1:{server.server_port}/'
@@ -17,6 +19,8 @@ with sync_playwright() as pw:
  p=b.new_page(viewport={'width':360,'height':740},service_workers='block',has_touch=True,is_mobile=True)
  p.set_default_timeout(120000)
  errors=[]
+ requests=[]
+ p.on('request',lambda r:requests.append(r.url))
  p.on('pageerror',lambda e: (errors.append(e.stack),print(e.stack,flush=True)))
  p.on('console',lambda msg:errors.append(msg.text[:600]) if msg.type=='error' else None)
  p.add_init_script("""window.saveData=()=>localStorage.getItem('cent-saisons-2.campaign.v1')
@@ -24,7 +28,7 @@ with sync_playwright() as pw:
  window.musicCues=[]
  const start=AudioBufferSourceNode.prototype.start
  AudioBufferSourceNode.prototype.start=function(at,from){
-  if(this.buffer.duration>59&&this.buffer.duration<65)musicCues.push([this.buffer.duration,from])
+  if(Math.abs(this.buffer.duration-63)<.1)musicCues.push([this.buffer.duration,from])
   return start.apply(this,arguments)
  }""")
  script=Path('src/main.js').read_text().replace('ren.render(scene,camera)','void 0')
@@ -44,33 +48,40 @@ with sync_playwright() as pw:
   if os.getenv('CAPTURES'):
    p.screenshot(path=os.environ['CAPTURES']+'/'+name+'.png')
  boot()
+ p.evaluate("localStorage.setItem('vol33narration','100')")
  p.tap('#campaignStart')
  p.wait_for_selector('#memoryFilm[open]')
- p.wait_for_function('musicCues.length===3')
- print('Trois pistes',p.evaluate('musicCues'),flush=True)
+ p.wait_for_function('musicCues.length===2||document.querySelector(".journalLine").textContent')
+ assert p.evaluate('musicCues.length===2')
+ print('Deux pistes',p.evaluate('musicCues'),flush=True)
  assert p.evaluate('musicCues.every(([,offset])=>offset===0)')
+ assert p.locator('#narration').count()==0
  cue(4)
- assert 'Chez nous' in p.inner_text('.voiceLine')
+ p.wait_for_function("document.querySelector('.journalLine').textContent.includes('Chez nous')")
+ assert 'Chez nous' in p.inner_text('.journalLine')
  shot('titre')
  p.tap('#holdFilm')
  cue(16)
- assert 'Chez nous' in p.inner_text('.voiceLine')
+ assert 'Chez nous' in p.inner_text('.journalLine')
  p.tap('#holdFilm')
- p.wait_for_function("document.querySelector('.voiceLine').textContent.includes('automne')")
+ p.wait_for_function("document.querySelector('.journalLine').textContent.includes('automne')")
  assert not p.evaluate('saveData()')
  p.evaluate("Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'))")
- cue(30)
- assert 'automne' in p.inner_text('.voiceLine')
+ cue(28)
+ assert 'automne' in p.inner_text('.journalLine')
  p.evaluate("delete document.hidden;document.dispatchEvent(new Event('visibilitychange'))")
- p.wait_for_function("document.querySelector('.voiceLine').textContent.includes('oublié')")
- cue(38);shot('table')
+ p.wait_for_function("document.querySelector('.journalLine').textContent.includes('oublié')")
+ cue(35);shot('lettre-intro')
+ assert 'ma sœur' in p.inner_text('.journalLine')
+ cue(40);shot('table')
+ assert not p.inner_text('.journalLine')
  cue(49.8);shot('lettre')
  assert 'Jeanne' in p.inner_text('.manuscript')
  p.set_viewport_size({'width':740,'height':360})
  cue(50);shot('large')
  p.set_viewport_size({'width':360,'height':740})
  cue(55)
- assert 'pris la mer' in p.inner_text('.voiceLine')
+ assert 'pris la mer' in p.inner_text('.journalLine')
  cue(60.5);shot('raccord')
  cue(63.3)
  p.wait_for_selector('#north')
@@ -95,6 +106,8 @@ with sync_playwright() as pw:
  p.tap('#collections');p.tap('#startCollection');p.tap('#skipFilm')
  assert p.evaluate('JSON.parse(saveData()).prologue')
  assert not errors,errors[:2]
- print('Pause, sous-titres, rotation, carte, relectures, dev, collections et passage OK')
+ assert not any('cartographe.mp3' in url for url in requests)
+ assert all(any(url.endswith('/'+track+'.mp3') for url in requests) for track in ('maree','greement'))
+ print('Pause, récit manuscrit, rotation, carte, relectures, dev, collections et passage OK')
  b.close()
 server.shutdown()

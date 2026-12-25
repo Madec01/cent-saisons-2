@@ -1,22 +1,21 @@
 import {duration,ease} from './remembrance.js'
 
 const $=id=>document.getElementById(id)
-const starts=[36.58,37.41,38.67,39.55,40.86,41.81,42.84,44.08,45.21,46.13]
+const starts=[38,38.82,39.81,40.62,41.62,42.49,43.32,44.48,45.45,46.27]
 const words=[
- [1.65,7.77,'Chez nous, les îles tenaient au-dessus de l’eau tant qu’on se souvenait d’elles.'],
- [7.95,11.06,'Le printemps réveillait les souvenirs.'],
- [11.16,14.24,'L’été, on les vivait.'],
- [14.37,18.16,'À l’automne, on les racontait.'],
- [18.3,22.53,'Et l’hiver les gardait bien au chaud.'],
- [22.96,26.99,'Mais un été… l’automne n’est jamais venu.'],
- [27.12,30.77,'J’ai oublié le chemin de la maison.'],
- [30.96,34.36,'Puis la mer a emporté l’île.'],
- [35.5,40.68,'Douze ans après la disparition de ma sœur, un pêcheur m’a rapporté cette carte.'],
- [40.78,43.64,'J’ai reconnu son écriture.'],
- [54.67,58.4,'Alors, j’ai pris la mer.']
+ [1.5,7.44,'Chez nous, une île tenait','tant qu’on s’en souvenait.'],
+ [7.54,11.02,'Le printemps réveillait','les souvenirs.'],
+ [11.12,14.18,'L’été, on les vivait.'],
+ [14.28,18.05,'À l’automne, on les racontait.'],
+ [18.15,21.94,'L’hiver les gardait au chaud.'],
+ [22.04,25.99,'Mais un été…','l’automne n’est jamais venu.'],
+ [26.09,29.8,'J’ai oublié le chemin','de la maison.'],
+ [29.9,32.85,'Puis la mer a pris notre île.'],
+ [32.95,37.75,'Douze ans après sa disparition,','ma sœur m’écrivait.'],
+ [54.1,58.4,'Alors, j’ai pris la mer.']
 ]
 
-// Les trois pistes restent indépendantes des listes de lecture. En l’absence
+// Les deux pistes restent indépendantes des listes de lecture. En l’absence
 // d’audio le texte et les plans continuent sur l’horloge du navigateur.
 function soundtrack(ctx){
  const abort=new AbortController(),tracks=[]
@@ -31,10 +30,9 @@ function soundtrack(ctx){
   node.start(0,at)
   track.node=node;track.gain=gain
  }
- const levels={maree:+$('music').value/100,greement:+$('ambience').value/100,
-  cartographe:+$('narration').value/100}
+ const levels={maree:+$('music').value/100,greement:+$('ambience').value/100}
  // Le délai ne concerne que le réseau. Laisser le décodeur terminer
- // avant de lancer les trois pistes au même instant, même sur mobile.
+ // avant de lancer les deux pistes au même instant, même sur mobile.
  const timeout=setTimeout(()=>abort.abort(),8000)
  const pending=[]
  if(ctx)for(const [id,level] of Object.entries(levels)){
@@ -61,21 +59,33 @@ function soundtrack(ctx){
 export function firstFilm({context,drawIsland,drawSea,chart,finish}){
  const film=$('memoryFilm'),hold=$('holdFilm'),skip=$('skipFilm')
  const find=key=>film.querySelector('.'+key)
- const letter=find('cabin'),desk=find('desk'),sub=find('voiceLine'),title=find('chapterZero')
+ const letter=find('cabin'),desk=find('desk'),sub=find('journalLine'),title=find('chapterZero')
  const veil=find('tideVeil'),shade=find('vignetteFilm'),lines=[...desk.querySelectorAll('span')]
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  let stopped=false,ended=false,primed=false,opened=false,frame=0,last=-1,ready=false,loaded=false
+ let current=null
  const music=soundtrack(context())
  function render(t,force=false){
   const e=(a,b)=>ease(t,a,b)
   const entry=e(0,1.35),paper=e(58.1,62.6)
-  const cabin=e(34.15,36.64)*(1-e(50.93,52.7))
+  const cabin=e(35.95,38.05)*(1-e(50.93,52.7))
   const line=words.find(([a,b])=>t>=a&&t<b)
-  if(sub.textContent!==(line?.[2]||'')){
-   sub.textContent=line?.[2]||''
-   sub.style.fontStyle=t<22.6?'italic':'normal'
+  if(line!==current){
+   current=line
+   sub.replaceChildren(...(line?.slice(2)||[]).map(text=>{
+    const row=document.createElement('span')
+    row.textContent=text+' '
+    return row
+   }))
   }
-  sub.style.opacity=line?e(line[0],line[0]+.22)*(1-e(line[1]-.23,line[1])):0
+  if(line){
+   const [start,end]=line
+   sub.style.opacity=e(start,start+.26)*(1-e(end-.36,end))
+   if(!reduced)for(let i=0;i<sub.children.length;i++){
+    const at=start+i*.53
+    sub.children[i].style.setProperty('--ink',(-20+120*e(at,at+.82))+'%')
+   }
+  }else sub.style.opacity=0
   title.style.opacity=1-e(4.44,6.6)
   film.style.backgroundColor='rgba(6,23,34,'+(1-entry)+')'
   shade.style.opacity=(1-paper)*(1-.66*cabin*e(42,44))
@@ -97,9 +107,9 @@ export function firstFilm({context,drawIsland,drawSea,chart,finish}){
   if(t>=duration){end();return}
   if(!force&&t-last<(reduced?.25:.016))return
   last=t
-  if(t<36.7)drawIsland(t)
+  if(t<38.05)drawIsland(t)
   // Préparer le voilier sous la table opaque, hors du raccord avec la mer.
-  else if(t>38&&(!primed||force||t>=50.85&&paper<1)){
+  else if(!primed||force||t>=50.85&&paper<1){
    primed=true
    drawSea(reduced?4.7:Math.max(0,t-51))
   }

@@ -1170,7 +1170,7 @@ body:has(#updateStatus:not(:empty)) #mapMenu:after{content:"";position:absolute;
 .manuscript span{display:block;white-space:nowrap;clip-path:inset(-50% 100% -50% -10%)}
 .manuscript span:first-child{margin:0 0 .23em 7%}
 .manuscript span:last-child{text-align:right;font-size:1.26em;padding-right:9%;margin-top:-.46em}
-#memoryFilm .chapterZero,#memoryFilm .voiceLine{
+#memoryFilm .chapterZero,#memoryFilm .journalLine{
  position:absolute;left:50%;transform:translateX(-50%);margin:0;text-align:center;
  width:92%;opacity:0;text-shadow:0 1px 5px #05121d,0 1px 16px #0f1721,0 1px 2px #042833;
 }
@@ -1180,9 +1180,14 @@ body:has(#updateStatus:not(:empty)) #mapMenu:after{content:"";position:absolute;
 }
 @keyframes appearAtSea{from{opacity:0}to{opacity:1}}
 .chapterZero svg{color:#ffdfa3;margin-bottom:.17em}
-#memoryFilm .voiceLine{bottom:max(12%,env(safe-area-inset-bottom));max-width:29em;
- font:normal clamp(17px, min(5.15vw,3.8dvh),30px)/1.4 Georgia,serif;text-wrap:balance;
- white-space:pre-line}
+#memoryFilm .journalLine{display:flex;flex-direction:column;bottom:max(10%,env(safe-area-inset-bottom));
+ font:normal min(9.4vw,7.6dvh,54px)/1.07 Italianno,cursive;
+ color:#fff4d8;text-shadow:0 1px 3px #00131b,0 1px 9px #001725,0 0 16px #042432;
+}
+.journalLine span{display:block;width:fit-content;margin:auto;padding:.45em .2em;margin-block:-.45em}
+@media (prefers-reduced-motion:no-preference){
+ .journalLine span{mask-image:linear-gradient(to right,#000 var(--ink),transparent calc(var(--ink) + 20%))}
+}
 #memoryFilm .filmControls{position:absolute;display:flex;justify-content:space-between;align-items:center;
  top:max(10px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right))}
 #memoryFilm button{font:normal 16px Georgia,serif;min-height:44px;min-width:44px;border:0;
@@ -1192,7 +1197,7 @@ body:has(#updateStatus:not(:empty)) #mapMenu:after{content:"";position:absolute;
 #readFilm{font:italic 16px Georgia,serif;color:#693f24;background:#805b2812;border-color:#805b2844}
 @media(min-aspect-ratio:4/5){
  #memoryFilm .desk{width:157dvh;font-size:1.57dvh}
- #memoryFilm .voiceLine{bottom:6%}
+ #memoryFilm .journalLine{bottom:6%}
  #memoryFilm .chapterZero{top:8%}
 }
 
