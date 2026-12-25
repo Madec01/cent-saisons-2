@@ -25,3 +25,19 @@ export function titleIsland(data,random=Math.random){
  const walk=demo.id===1&&!!demo.run.house&&random()<.3
  return {demo,season:pick([0,1,2,3]),hour:walk?20.5:8.6+random()*7.8,walk}
 }
+
+// Une côte connue des deux enfants. Les mêmes maisons restent dans le cadre
+// aux quatre saisons. Aucune lecture des parties enregistrées pour ce décor.
+export function rememberedIsland(){
+ const demo=new Campaign({getItem(){return null},setItem(){}})
+ const tiles=[
+  [0,0,'hamlet'],[0,1,'hamlet'],[-1,1,'orchard'],[1,0,'field'],
+  [1,-1,'meadow'],[0,-1,'forest'],[-1,0,'water'],[-2,1,'water'],
+  [-1,-1,'rock'],[-2,0,'forest'],[1,-2,'rock'],[2,-2,'hill'],
+  [2,-1,'orchard'],[2,0,'forest'],[-2,2,'sand'],[0,2,'sand'],[1,1,'meadow']
+ ]
+ const board=new FreeBoard(tiles.length)
+ for(const [q,r,family] of tiles)board.place(q,r,{family,variant:family==='meadow'?3:1})
+ demo.id=1;demo.memory=true;demo.game={board};demo.run={moves:[]}
+ return {demo,season:0,hour:6.65,story:true}
+}

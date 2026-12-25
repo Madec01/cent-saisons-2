@@ -1,3 +1,5 @@
+import {firstFilm} from './first-voyage.js'
+import {firstVoyage} from './remembrance.js'
 import {opening} from './opening.js'
 import {handover} from './arrival.js'
 import {regions,homeSea,accessible} from './regions.js'
@@ -18,7 +20,7 @@ const frames=sample=>Array.from({length:61},(_,i)=>sample(i/60))
 
 export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
  const root=$('voyage'),chart=$('chart'),hud=$('mapHud'),menu=$('atlasMenu')
- let selected=regions[0]
+ let selected=regions[0],film=null
  let trip=null,region,last=0,clock=0,zoom=null
  const sea=seaView(renderer,kit,c),paper=cartographer(c,chapter,kit.ink)
 
@@ -38,6 +40,7 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   if(!w||!h)return
   region=layout(w,h,selected)
   region.height=h
+  if(film){film.resize();return}
   if(root.dataset.view==='world'&&!zoom){paper.redraw();return}
   for(const [i,row] of [...$('archipelago').children].entries()){
    const p=region.points[i]
@@ -50,14 +53,14 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   draw()
  }
  function draw(){
-  if(!region||root.hidden||root.dataset.view==='world')return
+  if(film||!region||root.hidden||root.dataset.view==='world')return
   if(root.dataset.view==='title'){kit.title();return}
   const progress=trip?trip.elapsed/trip.duration:0
   if(trip&&progress>=handover){
    kit.approach(sea.deck,region,trip.port,trip.id,clock,progress)
    return
   }
-  sea.draw(region,clock,trip?.id,progress,false)
+  sea.draw(region,clock,trip?.id,progress)
  }
  function updateContinue(){
   const {port,runs}=c.data
@@ -86,6 +89,7 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
  }
  function home(title,trial){
   zoom?.cancel();zoom=null;paper.close()
+  if(trial?.scene==='prologue'){selected=regions[0];playFilm();return}
   if(trial){
    selected=homeSea(trial.id)
    clock=({9:4,14:14,18:22,23:34})[trial.hour]??4
@@ -235,7 +239,7 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   enter(id,{...options,prepared,arrival:complete})
  }
  function tick(now){
-  if(root.hidden||trip?.arriving||root.dataset.view==='world'&&!zoom||reduce.matches&&!trip&&root.dataset.view!=='title')return
+  if(film||root.hidden||trip?.arriving||root.dataset.view==='world'&&!zoom||reduce.matches&&!trip&&root.dataset.view!=='title')return
   const dt=now-last
   const growing=root.dataset.view==='title'&&opening.phase==='loading'
   if(dt<(trip?8:growing?15:32))return
@@ -276,12 +280,61 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   else if(root.dataset.view==='world'){home(true);resize()}
   else if(root.dataset.view==='region')change(true)
  }
- $('campaignStart').onclick=()=>change(true)
+ // Le voyage se termine sur le vrai papier manipulable. Amener la gravure
+ // du voilier au centre du dernier plan avant de déplier la carte entière.
+ function playFilm(){
+  if(film||trip||root.hidden)return
+  $('logbook').close()
+  zoom?.cancel();zoom=null;paper.close()
+  view('film')
+  chart.hidden=chart.inert=hud.hidden=true
+  region=layout(root.clientWidth,root.clientHeight,selected)
+  const page=$('chartPaper')
+  const chartScene={
+   prepare(){
+    chart.hidden=false
+    chart.style.opacity='0'
+    page.classList.remove('unfold')
+    paper.reveal(false,4900)
+   },
+   blend(k,still){
+    const x=chart.clientWidth*.5-page.offsetLeft-.178*page.clientWidth
+    const y=chart.clientHeight*.5-page.offsetTop-.807*page.clientHeight
+    const scale=still?1:1+1.6*(1-k)
+    chart.style.opacity=String(Math.min(1,k*1.7))
+    page.style.transformOrigin='17.8% 80.7%'
+    page.style.transform='translate('+x*(still?0:1-k)+'px,'+y*(still?0:1-k)+'px) scale('+scale+')'
+   }
+  }
+  film=firstFilm({
+   context:kit.context,drawIsland:kit.title,
+   drawSea:t=>sea.draw(region,t+6,null,0,t),
+   chart:chartScene,
+   finish(opened){
+    film=null
+    kit.leaveTitle();sea.restore()
+    if(firstVoyage(c.data)&&!c.developer&&!c.blocked){c.data.prologue=true;c.save()}
+    view('world')
+    chart.inert=chart.hidden=false
+    chart.style.opacity=page.style.transform=page.style.transformOrigin=''
+    if(opened)page.classList.remove('unfold')
+    else paper.reveal(false,reduce.matches?0:920)
+    if(!reduce.matches)for(const el of [hud,$('paperTools')])el.animate([{opacity:0},{opacity:1}],{duration:790})
+    $('north').focus({preventScroll:true})
+   }
+  })
+ }
+ function begin(){
+  if(!c.developer&&firstVoyage(c.data)&&!reduce.matches)playFilm()
+  else change(true)
+ }
+ $('campaignStart').onclick=begin
+ $('readFilm').onclick=$('replayFilm').onclick=()=>playFilm()
  $('collections').onclick=()=>{
   if(!$('mapBook').hidden)$('mapBook').click()
   else $('emptyCollection').showModal()
  }
- $('startCollection').onclick=()=>{$('emptyCollection').close();change(true)}
+ $('startCollection').onclick=()=>{$('emptyCollection').close();begin()}
  $('titleSettings').onclick=()=>$('settings').showModal()
  $('titleOptions').onclick=()=>menu.showModal()
  $('mapScale').onclick=back

@@ -125,6 +125,7 @@ function islandScene(id,scene,path,turn){
 
 // Les ports précédents sont de vrais souvenirs rejouables, stockés en mémoire.
 export const atlasScenes={
+ prologue:['Prologue · Ce dont la mer se souvient','La lettre de Jeanne et la première traversée vers la carte du Nord.'],
  chart:['Atlas · Tracé de l’île','La carte se complète après la restauration de cette île.'],
  region:['Région · Nouvelle escale','Les ports précédents sont restaurés. L’île choisie reste à découvrir.'],
  ports:['Région · Ports restaurés','Toutes les îles de cette région sont restaurées. Le voilier est à quai sur l’île choisie.'],

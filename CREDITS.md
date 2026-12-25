@@ -12,6 +12,12 @@ Les noms emploient [Italianno](https://github.com/googlefonts/italianno) sous [S
 
 Le [chêne et son îlot](kit/Studio.blend) sont modélisés dans Blender avec [dawn-model.py](tools/dawn-model.py). [dawn-render.py](tools/dawn-render.py) anime la scène et calcule les reflets, les ombres et les saisons avec OpenGL via ModernGL. [render-dawn.py](tools/render-dawn.py) pilote la création du modèle et du film muet encodé avec FFmpeg. Le lettrage MaDeC Games est dessiné en SVG dans le jeu.
 
+## Ce dont la mer se souvient
+
+Le jeu anime l’île et le voilier avec Three.js. Le décor de la lettre de Jeanne a été modélisé et rendu dans Blender Cycles avec [jeanne.py](tools/jeanne.py). Le texte manuscrit utilise Italianno.
+
+Sound a généré la musique originale (*maree.mp3*), la narration française avec une voix fictive (*cartographe.mp3*) et les bruitages du papier et du bateau. La piste d’ambiance (*greement.mp3*) reprend aussi les enregistrements *birds*, *sea* et *winter_air* du jeu, crédités ci-dessous. Les trois pistes sont dans [assets/studio](assets/studio/).
+
 ## Les Hautes-Voiles
 
 Les paysages et bâtiments sont modélisés dans [Hautes-Voiles.blend](kit/Hautes-Voiles.blend) avec [le générateur régional](kit/hautes-voiles.py). Le [métier et les monuments](kit/Metier.blend) sont produits avec [metier.py](kit/metier.py).

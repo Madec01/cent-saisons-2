@@ -12,6 +12,14 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.26.0 · Ce dont la mer se souvient
+
+- À la première ouverture de la campagne, un prologue de 63 secondes raconte ce que chaque saison faisait des souvenirs, puis l’été sans automne et la disparition de l’île. Le cartographe retrouve l’écriture de Jeanne douze ans plus tard. Le journal garde la suite de l’histoire.
+- L’île de dix-sept tuiles vit dans le moteur du jeu, à l’écart de la sauvegarde. La lumière, les récoltes et la neige évoluent sur le même relief. Les ombres s’effacent avec les terres. La lettre se trace sur la table modélisée dans Blender. Au départ du bateau, la caméra s’élève jusqu’à la gravure de la carte jouable.
+- Thème et voix fictive validés par Martin. Timbre clair et sous-titres en italique pour le souvenir des saisons, puis récit du cartographe adulte. Jeanne écrit sans voix off. Musique, ambiances et narration ont leurs propres volumes. Les trois pistes attendent le décodage avant de partir ensemble.
+- Pause, passage direct à l’atlas et suspension en arrière-plan. Les campagnes en cours et les appareils qui réduisent les animations accèdent directement à la carte. Relecture depuis **Journal de bord → Revoir le prologue**, **La route de Jeanne** ou le scénario développeur **Prologue**.
+- Contrôles avec `node tests/prologue.mjs` et `python tests/prologue.py` pour la continuité, les sauvegardes, les commandes tactiles, le son et la rotation. Vérification visuelle de plans WebGL en portrait et de la lettre en paysage. Migration hors connexion du cache `52304411df6a01d2` vers `010022eb635f88a6` avec quinze fichiers modifiés.
+
 ## V4.25.1 · Hauts-fonds de nuit
 
 - Sur Miralys, la nuit, les terres immergées dessinaient un anneau turquoise autour du rivage. La couleur ajoutée après le calcul de l’éclairage donnait aux fonds une luminosité propre.
