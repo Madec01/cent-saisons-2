@@ -16,7 +16,7 @@ Le [chêne et son îlot](kit/Studio.blend) sont modélisés dans Blender avec [d
 
 Le jeu anime l’île et le voilier avec Three.js. Le décor de la lettre de Jeanne a été modélisé et rendu dans Blender Cycles avec [jeanne.py](tools/jeanne.py). Le texte manuscrit utilise Italianno.
 
-Sound a généré la musique originale (*maree.mp3*), la narration française avec une voix fictive (*cartographe.mp3*) et les bruitages du papier et du bateau. La piste d’ambiance (*greement.mp3*) reprend aussi les enregistrements *birds*, *sea* et *winter_air* du jeu, crédités ci-dessous. Les trois pistes sont dans [assets/studio](assets/studio/).
+Sound a généré la musique originale (*maree.mp3*) et les bruitages du papier et du bateau. La piste d’ambiance (*greement.mp3*) reprend aussi les enregistrements *birds*, *sea* et *winter_air* du jeu, crédités ci-dessous. Les trois pistes sont dans [assets/studio](assets/studio/).
 
 ## Les Hautes-Voiles
 

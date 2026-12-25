@@ -4724,10 +4724,8 @@ function showMusic(title,index,available){
 }
 if($('nextMusic'))$('nextMusic').onclick=()=>activeTune?regionScore.stop():scoreMusic?.next()
 let mixAt=-1,hasGesture=false
-for(let [id,val] of [['music',37],['ambience',23],['effectsVolume',27],['narration',61]]){
+for(let [id,val] of [['music',37],['ambience',23],['effectsVolume',27]]){
  const slider=$(id)
- if(!slider)continue
- if(id==='narration'&&(!soundEnabled||!+$('effectsVolume').value))val=0
  const key=id==='music'?'vol31music':'vol33'+id
  slider.value=read(key,id==='ambience'?min(val,read('vol31ambience',val)):val)
  function volume(){ $(id+'Text').textContent=slider.value+' %' }
