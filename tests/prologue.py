@@ -9,6 +9,8 @@ class Quiet(SimpleHTTPRequestHandler):
  def copyfile(self,s,o):
   try:super().copyfile(s,o)
   except (BrokenPipeError,ConnectionResetError):pass
+# Accepter la rafale des bruitages préchargés au premier geste.
+ThreadingHTTPServer.request_queue_size=128
 server=ThreadingHTTPServer(('127.0.0.1',0),Quiet)
 threading.Thread(target=server.serve_forever,daemon=True).start()
 url=f'http://127.0.0.1:{server.server_port}/'
@@ -49,7 +51,8 @@ with sync_playwright() as pw:
  p.evaluate("localStorage.setItem('vol33narration','100')")
  p.tap('#campaignStart')
  p.wait_for_selector('#memoryFilm[open]')
- p.wait_for_function('musicCues.length===2')
+ p.wait_for_function('musicCues.length===2||document.querySelector(".journalLine").textContent')
+ assert p.evaluate('musicCues.length===2')
  print('Deux pistes',p.evaluate('musicCues'),flush=True)
  assert p.evaluate('musicCues.every(([,offset])=>offset===0)')
  assert p.locator('#narration').count()==0
