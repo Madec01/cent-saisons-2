@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.25.1 · Hauts-fonds de nuit
+
+- Sur Miralys, la nuit, les terres immergées dessinaient un anneau turquoise autour du rivage. La couleur ajoutée après le calcul de l’éclairage donnait aux fonds une luminosité propre.
+- Sur les douze îles, le sable et les herbiers modulent maintenant la lumière de la mer selon leur relief. L’éclaircissement diminue près du ressac. La case sélectionnée garde un reflet local plus doux la nuit. Les points de pose, les vagues et le rendu de jour gardent leurs réglages.
+- Le test WebGL `python tests/run.py hauts-fonds` compare le jour, le crépuscule et la nuit à la pleine mer. Les tests de pose, de prévisualisation et de dernière vague couvrent les transitions. Migration hors connexion du cache `15b2c94534d9a806` vers `52304411df6a01d2`, avec trois ressources modifiées.
+
 ## V4.25.0 · Les Hautes-Voiles et la route de Jeanne
 
 - Après Encremer, le tracé du troisième archipel apparaît. Séliane, Hautes-Ronces, Miralys, Oréane et Célestève ont chacune une mission, trois vœux, cinq chapitres, trois fins et un épilogue. Les scénarios du mode développeur permettent d’ouvrir directement une île ou son métier, sans toucher à la campagne.

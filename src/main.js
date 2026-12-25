@@ -3910,7 +3910,7 @@ const seaCode35=(shelf=false)=>`
  bay=mix(bay,vec3(.65,.781,.637),smoothstep(.78,.97,shoal)*.72);
  bay+=vec3(.033,.087,.07)*(caustic*shallows+chop+.3*roll*tide39+(.26-.16*farWater)*wave);
  water+=((bay-mix(mix(vec3(.085,.325,.45),vec3(.27,.63,.69),t),vec3(.34,.77,.73),depth*.60))*(1.-dusk*.82));
- ${shelf?'float bankLight496=0.;'+shelfShader:''}
+ ${shelf?'float bankRelief496=0.;'+shelfShader:''}
  water*=1.-.51*reflection;
  float sparkle=mix(smoothstep(.75,.99,w+.19*chop),.66*smoothstep(.75,.92,.6*wakes39.g+.4*surf.g),farRipples);
  water+=vec3(.36,.51,.51)*sunPower*sparkle*(.05+.76*smoothstep(.41,.78,wakes39.r))*(1.-cloudMix)*(.75-.71*dusk);

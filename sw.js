@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='15b2c94534d9a806'
+const version='52304411df6a01d2'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/registre.webp": "8380886a7419db9168d01947bf8c4d82f24c0d685fe53cde11ec9504c067deee",
@@ -99,7 +99,7 @@ const revisions={
  "assets/studio/matin.mp3": "ef1a032d7895af3dd9e99154290d51e600dfc17518e8785a8bb8697231ac854e",
  "assets/studio/onde.mp3": "b9d1a8b53d2ac9daa3bff3596056cf0eb25d6c614a5249fceb43ae1e8b62ce5d",
  "campaign.css": "990a622735d3f81614f784a08c7911981597bfe91eb7b25ed0bb4a1a509a50d2",
- "index.html": "5112501db120516ec3abb443726e108dd85113ae59452f56bd77567c3d1d2773",
+ "index.html": "a36cf9e467ce448ac9f9ff48765fd5be231f448268987ed7581e280d3e83d8e7",
  "loom.css": "7345790a42291710968db0aa208aa9431dd499a2462fdb11a26d81cff22da3c3",
  "manifest.webmanifest": "993aceb498b4eec50c32005bc19798d392ac08e354c7e3738bd8d0294054102d",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
@@ -157,7 +157,7 @@ const revisions={
  "src/campaign/roaming.js": "7ff01637a34258b80cd78c827297151eff8971bd9c817756a7eec3ef3dd20ccc",
  "src/campaign/scenarios.js": "6c5ae9b5d3d396af7d2da1781e1cc084ae3631ecd8c468e4204e7d89bea31ab6",
  "src/campaign/season-wave.js": "c48350ee5c92f08c39398a1fabedc581c37e05278d23687f4963efc2c54ca845",
- "src/campaign/shallows.js": "be5710bc8190bd9d3c52164da9f16ffff01c4a88c102c21299815d4ea45e4f1d",
+ "src/campaign/shallows.js": "b6e593a955ba3ab83b8962b25cf451e40bd10e6358a15f234297c69d3441fec8",
  "src/campaign/shoreline.js": "0b4bda7861f097dceef5fd2778ba45ab2ab03dfc445e6c702ad51c318a946900",
  "src/campaign/sky.js": "ef9fdc9a15129bba07ba373735bd2efc13142466309ac8e5a3f1d66154f0830c",
  "src/campaign/soundscape.js": "a70d32706c8cc825725c2b59832907c4cf25bf60cef2c527113b815f8d9b7683",
@@ -210,7 +210,7 @@ const revisions={
  "src/game/wishes.js": "e90ee65b3dc2f0465725445866cb42bc67eb497c2d96f10e4241d777f494c725",
  "src/install.js": "4c299c9eaf3f6340f26b0c22887c533021cc7d8ac6ab905edb6e6155478b5731",
  "src/landmarks.js": "697a385b06a493302b0313df1fb4f8dd6b3169536fc141cf638481487a98c80c",
- "src/main.js": "9288eb3c0e8a2e2c83b4108dca7621c640dbe15dc79939347e8014c63a5e7909",
+ "src/main.js": "047bf6eca2d79979a2fd320df3fcd10bff05a4e0f8a6bbac83be020468e285ff",
  "src/screen.js": "a4db11d4f7896163b6785053b39446cf373f3b5bc1a48689a926cee8d581ce5e",
  "src/update.js": "2158a3e23a6524f8a50a0e9d91bc1ac4145f5114795e9e92befe8e8c73485fd7",
  "src/village/celebrations.js": "a78561a6ac733c5a617da76994dad0bc02d476a77f8c5d9c762fa3bda90065bb",

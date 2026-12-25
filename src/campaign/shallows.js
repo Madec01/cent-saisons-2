@@ -190,7 +190,9 @@ export const shelfShader=/*glsl*/`
    floorColor=mix(floorColor,vec3(.055,.48,.54),.48*deep);
    floorColor=mix(floorColor,vec3(.87,.97,.74),focus*(.18+.26*caustic));
    floorColor*=1.-.33*shade496;
-   bankLight496=alpha;
+   // La nuit, le relief module la lumière reçue par la mer. Conserver
+   // le grain du sable sans dessiner un aplat jusqu’au bord des cases.
+   bankRelief496=alpha*(.35+.65*clamp(floorColor.r,0.,1.))*(1.-.8*depth);
    water=mix(water,floorColor,alpha*(1.-.55*dusk));
   }
  }`
@@ -231,10 +233,10 @@ export const shelfNight=/*glsl*/`
  }
  if(visionCount496>0){
   water=mix(water,vec3(.64,1.,.92),min(.68,ripple496*(.38+.38*foamy)));
-  water+=focus*(vec3(.065,.092,.057)+nightMix*vec3(.086,.29,.26));
+  water+=focus*mix(vec3(.065,.092,.057),vec3(.044,.103,.096),nightMix);
  }
  if(tide496.x>.001&&nightMix>.0){
-  water+=vec3(.035,.21,.23)*nightMix*bankLight496*tide496.x;
+  water*=1.+vec3(.42,.78,.24)*nightMix*bankRelief496*tide496.x;
  }`
 
 // Un petit extrait de l’ancienne carte d’écume suffit, même lorsque le
