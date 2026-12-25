@@ -328,10 +328,19 @@ const direct={value:.78},lamps={value:.52},lampPower={value:0}
 const night={value:0},cloud={value:0},haze={value:0}
 const mapUV={value:new T.Vector3(1/32,.5,.5)}
 const cloudCode=`uniform vec3 mapUV;uniform sampler2D detail39;uniform float vista39;uniform float nightMix,cloudMix,mistMix,lampMix,sunPower;
-float shade29(vec2 q,float sec){
- vec2 a=q*.58-vec2(.18,.045)*sec;
- return 1.-cloudMix*.36*smoothstep(-.4,.85,sin(a.x+cos(a.y))+cos(a.y*1.35+.6*sin(a.x))*.8+.17*sin(a.x*3.+a.y*2.));}
-float veil29(vec2 q,float sec){return mistMix*(.48+.19*sin(q.y*1.9+sec*.32+sin(q.x*.62))+.12*sin(q.x*1.6-sec*.22));}`
+// Même ciel sur la mer, les terres et les habitants. Les couches glissent
+// en coordonnées monde, avec des orientations et des vitesses distinctes.
+vec2 weather29(vec2 q,float sec){
+ if(cloudMix+mistMix<.001)return vec2(1.,0.);
+ vec2 wind=vec2(.23,.062)*sec;
+ vec2 broad=texture2D(detail39,mat2(.0076,.0051,-.0051,.0076)*(q-wind)+.32).rg-.5;
+ vec2 curl=vec2(broad.x-.24*broad.y,broad.x*.46+.61*broad.y);
+ vec2 bank=texture2D(detail39,mat2(.019,-.012,.013,.017)*(q-wind*.79)+.123*curl+.74).rg-.5;
+ vec2 tuft=texture2D(detail39,mat2(.027,.043,-.043,.027)*(q-wind*1.08)+.09*bank+.12*curl).rg-.5;
+ float cover=smoothstep(-.26,.24,.63*broad.x+.59*bank.x+.31*tuft.x+.12*broad.y);
+ float veil=.48+.37*bank.x+.35*broad.y+.25*tuft.x+.12*bank.y;
+ return vec2(1.-cloudMix*(.055+.245*cover),mistMix*clamp(veil,.18,.77));
+}`
 const lightCanvas=document.createElement('canvas');lightCanvas.width=lightCanvas.height=768
 const lc=lightCanvas.getContext('2d'),lanternMap=new T.CanvasTexture(lightCanvas);lanternMap.flipY=false
 const glowCanvas=document.createElement('canvas');glowCanvas.width=glowCanvas.height=96
@@ -3756,14 +3765,15 @@ solid.onBeforeCompile=shader=>{
    outgoingLight+=vec3(.59,.71,.67)*film496*fringe*(.29+gleam)*(1.-.75*nightMix);
  }
  float lit=texture2D(lightField,world29.xz*mapUV.x+mapUV.yz).r;
- outgoingLight*=shade29(world29.xz,seconds);
+ vec2 sky29=weather29(world29.xz,seconds);
+ outgoingLight*=sky29.x;
  if(groundFace<.5&&id39.x>.8&&id39.x<1.2)outgoingLight+=diffuseColor.rgb*vec3(.102,.103,.096)*(1.-nightMix);
  outgoingLight+=nightMix*lampMix*lit*vec3(.32,.132,.034)*max(0.,1.-world29.y*1.8);
  if(distance(vColor.rgb,vec3(1.,.644,.135))<.009)outgoingLight+=vec3(1.7,1.12,.42)*nightMix*lampMix;
  if(houseSeed>=0.){
  float power=smoothstep(.02+houseSeed*.6,.38+houseSeed*.6,nightMix);
  outgoingLight+=vec3(1.16,.52,.11)*power*lampMix;}
- outgoingLight=mix(outgoingLight,mix(vec3(.69,.76,.82),vec3(.127,.175,.273),nightMix),veil29(world29.xz,seconds)*clamp(1.-world29.y*.6,0.,1.));
+ outgoingLight=mix(outgoingLight,mix(vec3(.69,.76,.82),vec3(.127,.175,.273),nightMix),sky29.y*clamp(1.-world29.y*.6,0.,1.));
  #include <opaque_fragment>`)
  Object.assign(shader.uniforms,{depthMap:{value:depthMap},beacons:{value:beaconRays},sideSun:sunSide})
  shader.vertexShader='uniform vec4 sprout;uniform vec3 mapUV;uniform float sideSun;uniform sampler2D depthMap;\n'+shader.vertexShader.replace('#include <project_vertex>',`
@@ -3818,18 +3828,28 @@ const seaCode35=(shelf=false)=>`
  uniform vec4 beacons[4];uniform float sideSun;uniform sampler2D depthMap;
  vec3 seaSurface35(vec3 p,float time){
  vec2 v=p.xz+vec2(time*.061,time*.019);
- vec4 wakes39=texture2D(detail39,v*vec2(.34,.75)+vec2(.007*time,0.));
- float w=sin(v.x*8.+sin(v.y*72.)+5.*wakes39.r)*sin(v.y*110.+sin(v.x*4.)+wakes39.g*6.);
- vec4 distant=texture2D(detail39,v*.109+vec2(.033*wakes39.r,.015*wakes39.b));
- w=mix(w,(distant.g-.5)*.8+(wakes39.r-.5)*.42,vista39);
- float t=clamp(.54+.073*sin(v.x*1.1+sin(v.y*1.8))+.045*sin(v.y*2.+v.x)+.024*v.y-.012*v.x+.02*w,0.,1.);
+ // Filtrer les rides plus fines qu'un pixel et casser la répétition du
+ // clapot au large. Le fondu dépend de la projection réelle de chaque vue.
+ vec2 footprint=fwidth(p.xz);
+ float farWater=smoothstep(.018,.075,max(footprint.x,footprint.y));
+ float farRipples=max(vista39,farWater);
+ vec2 basin=texture2D(detail39,mat2(.0091,-.0027,.0027,.0091)*v+.61).rg-.5;
+ vec2 seaUV=v+basin*.81;
+ vec4 distant=texture2D(detail39,mat2(.081,.072,-.072,.081)*v+.15*basin);
+ vec4 wakes39=texture2D(detail39,seaUV*vec2(.34,.75)+vec2(.007*time,0.)+.08*distant.rg);
+ vec2 chopUV=v+.29*(distant.rg-.5);
+ float w=sin(chopUV.x*8.+sin(chopUV.y*72.)+5.*wakes39.r)*sin(chopUV.y*110.+sin(chopUV.x*4.)+wakes39.g*6.);
+ w=mix(w,(distant.g-.5)*.8+(wakes39.r-.5)*.42,farRipples);
+ float undulation=.073*sin(v.x*1.1+sin(v.y*1.8)+5.*basin.x)+.045*sin(v.y*2.+v.x+7.*basin.y);
+ float t=clamp(.54+mix(undulation,.25*basin.x+.105*basin.y+.078*(distant.r-.5),farRipples)+.024*v.y-.012*v.x+.02*w,0.,1.);
  vec3 depth35=texture2D(depthMap,p.xz*mapUV.x+mapUV.yz).rgb;
  ${shelf?blendDepth+`if(sprout.w<1.)depth35*=smoothstep(.0,.2,sprout.w-length(p.xz-sprout.xy)*.45/sprout.z);`:''}
  float d=depth35.r;
  float shelter=smoothstep(.04,.7,depth35.g);
  w*=1.-.52*shelter;
- float wave=sin(p.x*7.+p.z*4.+time*1.6)+sin(p.z*13.-time*2.);
- wave=mix(wave,(distant.r-.5)*2.8+1.49*(distant.g-.5),vista39);
+ vec2 swell=p.xz+.54*(distant.rg-.5)+.78*basin;
+ float wave=sin(swell.x*7.+swell.y*4.+time*1.6)+sin(swell.y*13.-time*2.+wakes39.r*3.);
+ wave=mix(wave,(distant.r-.5)*2.8+1.49*(distant.g-.5),farRipples);
  wave*=1.-.52*shelter;
  float depth=smoothstep(.12,.91,d+.037*wave);
  vec3 water=mix(vec3(.085,.325,.45),vec3(.27,.63,.69),t);
@@ -3837,8 +3857,8 @@ const seaCode35=(shelf=false)=>`
  float band=exp(-.105*pow(abs(p.x-sideSun*4.+p.z*.37+wave*.21),2.));
  water=mix(water,vec3(.28,.225,.36)+warmTint*.09,dusk*.77);
  water+=sunPower*(1.-cloudMix*.54)*dusk*(.17+.38*band)*warmTint*(.57+.16*wave+.82*smoothstep(.45,1.,w));
- vec4 drift=texture2D(detail39,p.xz*.19-vec2(time*.013,.005*time));
- vec4 surf=texture2D(detail39,p.xz*.47+.07*drift.rg+vec2(time*.015,-.008*time));
+ vec4 drift=texture2D(detail39,(p.xz+farWater*basin)*.19-vec2(time*.013,.005*time));
+ vec4 surf=texture2D(detail39,(p.xz+farWater*basin.yx)*.47+.07*drift.rg+vec2(time*.015,-.008*time));
  float chop=(drift.r-.5)*.24+.14*(drift.g-.5)+.086*(surf.g-.5);
  float shoal=clamp(d+.47*chop+.066*wave,0.,1.);
  float reef=depth35.b;
@@ -3857,15 +3877,17 @@ const seaCode35=(shelf=false)=>`
  vec3 bay=mix(vec3(.045,.296,.414),vec3(.118,.579,.615),t+.56*chop*(1.-.52*vista39));
  bay=mix(bay,vec3(.233,.761,.683),shallows*.86);
  bay=mix(bay,vec3(.65,.781,.637),smoothstep(.78,.97,shoal)*.72);
- bay+=vec3(.033,.087,.07)*(caustic*shallows+chop+.3*roll*tide39+.26*wave);
+ bay+=vec3(.033,.087,.07)*(caustic*shallows+chop+.3*roll*tide39+(.26-.16*farWater)*wave);
  water+=((bay-mix(mix(vec3(.085,.325,.45),vec3(.27,.63,.69),t),vec3(.34,.77,.73),depth*.60))*(1.-dusk*.82));
  ${shelf?'float bankLight496=0.;'+shelfShader:''}
  water*=1.-.51*reflection;
- water+=vec3(.36,.51,.51)*sunPower*smoothstep(.75,.99,w+.19*chop)*(.05+.76*smoothstep(.41,.78,wakes39.r))*(1.-cloudMix)*(.75-.71*dusk);
+ float sparkle=mix(smoothstep(.75,.99,w+.19*chop),.66*smoothstep(.75,.92,.6*wakes39.g+.4*surf.g),farRipples);
+ water+=vec3(.36,.51,.51)*sunPower*sparkle*(.05+.76*smoothstep(.41,.78,wakes39.r))*(1.-cloudMix)*(.75-.71*dusk);
  water+=vec3(.014,.047,.034)*depth35.g*(.70+.14*wave);
  water=mix(water,vec3(.025,.079,.173)+vec3(.05,.184,.21)*depth+vec3(.18,.26,.39)*band*(.19+.51*smoothstep(.5,1.,w))*(1.-cloudMix*.59),nightMix);
  ${shelf?shelfNight:''}
- water*=shade29(p.xz,time);
+ vec2 sky29=weather29(p.xz,time);
+ water*=sky29.x;
  for(int j=0;j<4;j++){
   vec4 b=beacons[j];
   vec2 rel=p.xz-b.xy;
@@ -3878,7 +3900,7 @@ const seaCode35=(shelf=false)=>`
   }
  }
  water+=texture2D(lightField,p.xz*mapUV.x+mapUV.yz).r*nightMix*lampMix*vec3(.43,.20,.044);
- water=mix(water,mix(vec3(.76,.82,.86),vec3(.18,.24,.34),nightMix),veil29(p.xz,time));
+ water=mix(water,mix(vec3(.76,.82,.86),vec3(.18,.24,.34),nightMix),sky29.y);
  return mix(water,vec3(.92,.99,.90),foam*(1.-nightMix*.81))+(.064-.047*nightMix)*smoothstep(.88,1.,w);
  }`
 Object.assign(sea.material.uniforms,surfUniforms,banks.uniforms,reflections.uniforms,emergence,{mapUV,sprout})
@@ -6256,13 +6278,14 @@ function adapt34(now){
 const actorMaterial34=new T.MeshStandardMaterial({flatShading:true,roughness:1})
 // Même brume que le sol pour éviter que les passants se détachent à l’aube.
 actorMaterial34.onBeforeCompile=shader=>{
- Object.assign(shader.uniforms,{mistMix:haze,cloudMix:cloud,nightMix:night,seconds:grainTime})
+ Object.assign(shader.uniforms,{detail39,mistMix:haze,cloudMix:cloud,nightMix:night,seconds:grainTime})
  shader.vertexShader='varying vec3 actor415;\n'+shader.vertexShader.replace('#include <project_vertex>',`
   actor415=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;
   #include <project_vertex>`)
  shader.fragmentShader=cloudCode+'varying vec3 actor415;uniform float seconds;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
-  outgoingLight*=shade29(actor415.xz,seconds);
-  outgoingLight=mix(outgoingLight,mix(vec3(.69,.76,.82),vec3(.127,.175,.273),nightMix),veil29(actor415.xz,seconds)*clamp(1.-actor415.y*.6,0.,1.));
+  vec2 sky29=weather29(actor415.xz,seconds);
+  outgoingLight*=sky29.x;
+  outgoingLight=mix(outgoingLight,mix(vec3(.69,.76,.82),vec3(.127,.175,.273),nightMix),sky29.y*clamp(1.-actor415.y*.6,0.,1.));
   #include <opaque_fragment>`)
 }
 let actorBatches34=[]

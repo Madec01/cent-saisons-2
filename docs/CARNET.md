@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.20.4 · Les bancs de brume
+
+- En vue haute, les anciennes ombres nuageuses formaient des rangées et la brume dessinait un quadrillage. Trois couches irrégulières se déplacent désormais à des vitesses différentes au-dessus de la mer, du relief et des habitants. Elles utilisent la texture de détail déjà présente dans le jeu.
+- Le clapot s’atténue progressivement quand les rides deviennent plus fines qu’un pixel. Les vagues et les reflets restent visibles en vue rapprochée. Les réglages de météo, le calendrier des saisons et les sauvegardes sont inchangés.
+- Comparaison du rendu de l’eau avant et après correction par temps clair, sous les nuages, la pluie et dans la brume. Contrôles sur Chromium mobile émulé avec une île restaurée en automne dans le menu et une partie reprise à Brindelune sous la brume. Migration locale depuis la V4.20.3 et lecture hors connexion. Cache `299fcb7bcb0ceddd`.
+
 ## V4.20.3 · Un matin en couleurs
 
 - Le film MaDeC Games passe de 24 à 60 images par seconde. La scène 3D est recalculée à chaque image. L’aube est corail, les eaux peu profondes sont turquoise et les saisons passent des fleurs roses aux feuillages verts et cuivrés avant la neige sous un ciel mauve. Les reflets s’adoucissent près de l’horizon.
