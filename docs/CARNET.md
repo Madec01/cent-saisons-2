@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.31.0 · Les dernières lignes de la carte
+
+- Les fins de région dessinent les racines, le convoi et le fil d’or sur la carte. La navigation reste disponible et les phrases restent dans les feuillets. Le tracé se rejoue depuis la carte.
+- Première installation ramenée de 81 à 69 Mo environ en retirant du cache les doublons OGG des musiques et ambiances. Le dossier des effets reste complet. Calques de la carte en rendu 2D et contrôles de mise à jour séparés pour chaque installation.
+- Préparation de la démo autonome avec tools/demo.py et tests/demo.mjs. Contrôles de progression, mise à jour automatique et manuelle, reprise hors ligne, sauvegardes, illustration et correction du chevauchement avec les boutons en 360 × 740.
+- Cache hors connexion `439c0f32f7452563`.
+
 ## V4.30.0 · Les douze coffres des Brumes
 
 - Trois coffres indépendants sur chacune des quatre îles d’Opale. Chaque voisinage révèle sa propre énigme parmi six familles de mécanismes. Les cloches disposent aussi de repères visuels.

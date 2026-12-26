@@ -5,7 +5,7 @@ export function engrave(paper){
  const plate=document.createElement('canvas')
  plate.width=1500;plate.height=2250
  plate.id='portolan';plate.setAttribute('aria-hidden','true')
- const g=plate.getContext('2d')
+ const g=plate.getContext('2d',{willReadFrequently:true})
  g.scale(1.5,1.5)
  g.lineCap=g.lineJoin='round'
  let seed=4145

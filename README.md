@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.30.0
+# Cent Saisons 2 · V4.31.0
 
 Cartographe d’un village flottant, tu suis la racine lumineuse du dernier arbre connu. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
@@ -14,7 +14,7 @@ Sur la carte régionale, avant la première pose, l’île a un rivage sauvage g
 
 Une première restauration fait sortir une barque de pêche. Deux ports restaurés se mettent à échanger des marchandises. La nuit, les lanternes des bateaux et les phares guident les équipages. Garde un œil sur le large, une baleine y fait parfois surface.
 
-Touche **Feuillets** pour lire le journal du navigateur. Un feuillet est présent dès le départ et chaque île terminée en révèle un autre. **Revoir le tracé** rejoue le dessin d’une île restaurée. Si les animations sont réduites sur l’appareil, la traversée et le dessin sont instantanés.
+Touche **Feuillets** pour lire le journal du navigateur. Un feuillet est présent dès le départ et chaque île terminée en révèle un autre. Au terme de chaque région, un dessin à l’encre accompagne le dernier relevé. **Revoir le tracé** rejoue le dernier dessin. Si les animations sont réduites sur l’appareil, la traversée et le dessin sont instantanés.
 
 ## Restaurer une île
 
@@ -353,7 +353,7 @@ Dans **Son et image**, règle **Ambiances des lieux** pour la nature, les troupe
 
 ## Installer le jeu
 
-Après publication sur GitHub Pages, ouvre [Cent Saisons](https://madec01.github.io/cent-saisons-2/) en HTTPS. Choisis **☰ → Installer** sur la carte des îles et suis les indications du navigateur. Attends que « Prêt hors connexion » apparaisse avant de couper le réseau. La première visite télécharge environ 78 Mo avec les musiques, les ambiances et les bruitages. Si le navigateur libère du stockage, il faudra rouvrir le jeu en ligne.
+Après publication sur GitHub Pages, ouvre [Cent Saisons](https://madec01.github.io/cent-saisons-2/) en HTTPS. Choisis **☰ → Installer** sur la carte des îles et suis les indications du navigateur. Attends que « Prêt hors connexion » apparaisse avant de couper le réseau. La première visite télécharge environ 69 Mo avec les musiques, les ambiances et les bruitages. Si le navigateur libère du stockage, il faudra rouvrir le jeu en ligne.
 
 L’application installée demande le plein écran dès le démarrage. Si Android ouvre encore le jeu en mode autonome, le bouton en haut à droite de l’introduction ou **Son et image → Plein écran** active le mode immersif. Le navigateur peut alors afficher une brève consigne de sortie.
 
@@ -377,7 +377,11 @@ Il faut un navigateur compatible WebGL 2 et un serveur statique. Depuis la racin
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est prête pour une activation ultérieure de GitHub Pages.
+Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
+
+## Préparer la démo
+
+Après avoir régénéré le cache du jeu complet, lance `python tools/demo.py ../essai-demo` dans un dossier de sortie neuf puis `node tests/demo.mjs ../essai-demo`. Le script produit une installation autonome et limitée au Nord et aux Brumes d’Opale. Les anciennes pistes OGG de la bande-son restent archivées dans le dépôt. Seules les pistes utilisées par le lecteur et les effets sont téléchargés pour jouer hors connexion.
 
 ## Mettre à jour la version hors connexion
 

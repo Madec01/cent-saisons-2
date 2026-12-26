@@ -29,11 +29,19 @@ window.addEventListener('appinstalled',()=>{
 if('serviceWorker' in navigator&&isSecureContext){
  const failed=()=>statusText.textContent='Téléchargement incomplet. Rouvre le jeu en ligne pour réessayer.'
  connect().then(registration=>{
-  const worker=registration.installing
-  worker?.addEventListener('statechange',()=>{
-   if(worker.state==='redundant'&&!registration.active)failed()
+  if(registration.active?.state==='activated')return
+  const worker=registration.installing||registration.waiting||registration.active
+  if(!worker)throw Error('Installation interrompue')
+  return new Promise((resolve,reject)=>{
+   function track(){
+    if(worker.state==='activated')resolve()
+    else if(worker.state==='redundant')reject()
+    else return
+    worker.removeEventListener('statechange',track)
+   }
+   worker.addEventListener('statechange',track)
+   track()
   })
-  return navigator.serviceWorker.ready
  }).then(()=>{
   statusText.textContent='Prêt hors connexion, musiques et sons compris.'
  }).catch(failed)
