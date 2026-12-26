@@ -1,3 +1,4 @@
+import {afterword,vignette as storyScene} from './afterword.js'
 import {pages,messages,sketch,sheets} from './journal.js'
 import {engrave} from './portolan.js'
 import {regions,homeSea,accessible} from './regions.js'
@@ -152,12 +153,23 @@ export function regionProgress({runs,memories},chapter,limit,sea=regions[0]){
  return {found,restored,newRoute,total:chapter.length}
 }
 export function cartographer(c,chapter,inkSound){
- const canvas=document.getElementById('survey'),g=canvas.getContext('2d')
+ // Ces traits très fins sont coûteux à tesseller sur les GPU mobiles.
+ // Les deux calques restent à leur résolution de zoom sur le canevas 2D.
+ const canvas=document.getElementById('survey'),g=canvas.getContext('2d',{willReadFrequently:true})
  const leaves=document.getElementById('leaves'),button=document.getElementById('fragments')
  const replay=document.getElementById('redrawMap'),reduce=matchMedia('(prefers-reduced-motion: reduce)')
  const lens=paperZoom(document.getElementById('chart'),document.getElementById('chartPaper'))
  let projection,records=[],frame=0,generation=0,inkId=0,progress=1,pending=[]
  const bottle=document.getElementById('bottle')
+ let scene,timer
+ function clearStory(){clearTimeout(timer);scene?.remove();scene=null}
+ function showStory(id){
+  clearStory()
+  scene=storyScene(id,chapter.length)
+  if(!scene)return
+  document.getElementById('chart').append(scene)
+  timer=setTimeout(clearStory,7700)
+ }
  const open=()=>accessible(regions[1],c.limit)
  function project(){
   return regions.map(sea=>layout(innerWidth,innerHeight,sea))
@@ -181,7 +193,7 @@ export function cartographer(c,chapter,inkSound){
    drawing.className='marginSketch'
    drawing.innerHTML=sketch(i)
    leaves.append(h,drawing)
-   for(const text of lines){
+   for(const text of [...lines,...(afterword(i,chapter.length)||[]).filter(Boolean)]){
     const node=document.createElement('p');node.textContent=text;leaves.append(node)
    }
   }
@@ -306,7 +318,7 @@ export function cartographer(c,chapter,inkSound){
   g.restore()
   }
  }
- function close(){generation++;cancelAnimationFrame(frame)}
+ function close(){clearStory();generation++;cancelAnimationFrame(frame)}
  async function reveal(replayOnly=false,wait=0){
   engrave(canvas.parentElement)
   close();prepare()
@@ -317,10 +329,11 @@ export function cartographer(c,chapter,inkSound){
   bottle.classList.remove('inscribed')
   function remember(r){
    if(r.revision===1||replayOnly)bottle.classList.add('inscribed')
+   if(!pending.length&&(r.revision===1||replayOnly))showStory(r.id)
    if(replayOnly||c.developer&&!c.atlasTrial||data!==c.data)return
    data.ink??={};data.ink[r.id]=r.revision;c.save()
   }
-  if(reduce.matches){pending.forEach(remember);pending=[]}
+  if(reduce.matches){const end=pending.at(-1);pending.forEach(remember);pending=[];if(end?.revision===1)showStory(end.id)}
   lens.reset(pending.length===1&&![3,7].includes(pending[0].id),homeSea(pending[0]?.id).id)
   paint(pending[0]?.id,0)
   await document.fonts.load('68px Italianno').catch(()=>{})

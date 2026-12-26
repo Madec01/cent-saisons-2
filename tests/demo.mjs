@@ -1,0 +1,53 @@
+// Exécuter après tools/demo.py, avec le même dossier en argument.
+import assert from 'node:assert/strict'
+import {resolve} from 'node:path'
+import {pathToFileURL} from 'node:url'
+import {readFileSync,mkdtempSync,rmSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {execFileSync} from 'node:child_process'
+import {Campaign as Complete,SAVE_KEY as original} from '../src/campaign/chapter.js'
+import {prepare} from '../src/campaign/scenarios.js'
+import {afterword as completeStory} from '../src/campaign/afterword.js'
+const dir=process.argv[2]?resolve(process.argv[2]):mkdtempSync(resolve(tmpdir(),'sept-iles-'))
+if(!process.argv[2]){
+ process.on('exit',()=>rmSync(dir,{recursive:true,force:true}))
+ execFileSync('python3',['tools/demo.py',dir])
+}
+const read=file=>readFileSync(resolve(dir,file),'utf8')
+const moduleFor=name=>import(pathToFileURL(resolve(dir,'src/campaign/'+name+'.js')))
+const {chapter,Campaign,SAVE_KEY}=await moduleFor('chapter')
+const {regions}=await moduleFor('regions')
+const {pages,sketch}=await moduleFor('journal')
+const {afterword}=await moduleFor('afterword')
+const {locks}=await moduleFor('locks')
+await moduleFor('chart')
+assert.notEqual(SAVE_KEY,original)
+assert.equal(chapter.length,7)
+assert.equal(chapter.at(-1).name,'Encremer')
+assert.deepEqual(regions.map(r=>r.islands),[[1,2,3],[4,5,6,7]])
+assert.equal(pages.length,8)
+for(let i=0;i<8;i++)assert(!sketch(i).includes('undefined'))
+assert.deepEqual(Object.keys(locks),['4','5','6','7'])
+for(const island of Object.values(locks))assert.equal(island.chests.length,3)
+assert.equal(afterword(7,7)[1],'À suivre…')
+assert.equal(completeStory(7,12)[1],'')
+assert.equal(completeStory(12,12).length,2)
+assert.doesNotMatch(read('index.html'),/devPanel|devMap|devEnd|devMenu|windSea|Hautes-Voiles/)
+assert.doesNotMatch(read('sw.js'),/wind-|high-sails|looms?(-|\.js)|developer\.js|scenarios\.js|soundtrack\/(V.|voiles|cimes)\.mp3/)
+assert.equal(JSON.parse(read('manifest.webmanifest')).scope,'./')
+const store={getItem(){},setItem(){}}
+const demo=new Campaign(store),main=new Complete(store)
+assert.equal(demo.limit,1)
+const state=prepare({id:7,scene:'chart'}).data
+for(let n=8;n<=12;n++)delete state.books[n]
+demo.import(JSON.stringify(state))
+assert.equal(demo.limit,7)
+assert.equal(demo.open(8),false)
+assert.equal(demo.open(7,{memory:true}),true)
+assert.equal(demo.open(1,{restart:true}),true)
+main.import(demo.export())
+assert.equal(main.limit,8)
+assert(main.open(8))
+assert.throws(()=>demo.import(main.export()))
+assert.equal(demo.limit,7)
+console.log('Démo · sept îles, douze coffres, fin de campagne, reprise et transfert vers le jeu complet OK')

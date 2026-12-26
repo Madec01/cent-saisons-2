@@ -5,7 +5,10 @@ const launcher=!!document.getElementById('updateLauncher')
 const service=navigator.serviceWorker
 const notice='cent-saisons-2.update'
 let pending,stale=false,checking=false
-let first=service?.controller
+// Une application installée dans le dossier parent peut encore contrôler
+// cette page lors de sa toute première visite.
+const ownController=()=>service?.controller?.scriptURL===new URL('./sw.js',location.href).href?service.controller:null
+let first=ownController()
 
 function report(text){
  status.textContent=text
@@ -16,7 +19,7 @@ function ready(){
 function follow(worker){
  if(!worker)return
  worker.addEventListener('statechange',()=>{
-  if(worker.state==='installed'&&service.controller)ready()
+  if(worker.state==='installed'&&ownController())ready()
  })
 }
 export function connect(){
@@ -71,7 +74,7 @@ function canAutoRestart(){
 function onOpen(){
  // Le premier chargement vient directement du réseau. Laisser le cache
  // initial se construire sans relancer le jeu ni attendre la connexion.
- if(service.controller&&canAutoRestart())check(true)
+ if(ownController()&&canAutoRestart())check(true)
 }
 async function check(automatic=false){
  if(checking)return
@@ -117,7 +120,8 @@ if(!isSecureContext||!service){
  button.onclick=()=>check()
  // Une autre fenêtre peut avoir activé la mise à jour en pleine partie.
  service.addEventListener('controllerchange',()=>{
-  if(!first){first=service.controller;return}
+  if(!ownController())return
+  if(!first){first=ownController();return}
   if(service.controller===first)return
   stale=true
   if(!checking){
