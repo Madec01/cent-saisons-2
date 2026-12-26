@@ -100,8 +100,22 @@ window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
   p.touchscreen.tap(x,y)
   assert p.evaluate('state()[0]')==i+1
  assert 'Marée basse' in p.inner_text('#advice')
- assert p.is_visible('.seasonLine.lessonFocus')
+ assert p.is_visible('#quickPower.lessonFocus')
+ assert p.is_visible('#quickGift')
  snap('ete',True)
+ p.tap('#quickGift')
+ assert p.is_visible('#cycleCancel') and p.is_hidden('#cyclePanel')
+ assert p.is_hidden('#giftsBar')
+ p.tap('#cycleCancel')
+ assert p.is_visible('#quickGift') and p.is_visible('#quickPower')
+ for width,height in [(320,568),(740,360),(360,740)]:
+  p.set_viewport_size(dict(width=width,height=height))
+  p.wait_for_timeout(150)
+  assert p.evaluate('''() => ['quickGift','quickPower'].every(id=>{
+   const b=document.getElementById(id),r=b.getBoundingClientRect()
+   return r.height>=40&&b.contains(document.elementFromPoint(r.x+r.width*.5,r.y+r.height*.5))
+  })''')
+  if width==320:snap('deux',True)
  p.tap('.seasonLine')
  assert p.is_visible('[data-do="tide"].lessonChoice')
  snap('pouvoir')
@@ -156,7 +170,7 @@ window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
   p.wait_for_timeout(180)
   rect=p.locator('#advice').bounding_box()
   assert rect['x']>=0 and rect['x']+rect['width']<=w
-  if w==320:assert p.eval_on_selector(".seasonLine.lessonFocus", "e=>parseFloat(getComputedStyle(e,'::before').top)>e.offsetHeight")
+  if w==320:assert p.eval_on_selector(".seasonLine.lessonFocus", "e=>getComputedStyle(e,'::before').display==='none'&&e.getBoundingClientRect().bottom<=document.getElementById('giftsBar').getBoundingClientRect().top")
   snap('small'+str(w))
  p.tap('#dismissLesson')
  assert not p.locator('main .lessonFocus').count()

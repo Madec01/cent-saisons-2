@@ -23,8 +23,13 @@
 <nav aria-label="Tour">
  <button id="exploreSeason" hidden></button><span class="seasonLine" aria-haspopup="dialog" aria-controls="cyclePanel">
   <span id="seasonTitle"></span><span id="pips"></span>
-  <span id="branchTip" hidden><svg viewBox="0 0 42 17" aria-hidden="true"><path d="M37 1Q36 14 7 15M28 10q5-8 9-6M21 13q-4-7-10-5q3 6 10 5"/></svg>Touche la saison pour voir ton pouvoir</span>
- </span><span id="reserve"></span>
+  <span id="branchTip" hidden><svg viewBox="0 0 42 17" aria-hidden="true"><path d="M37 1Q36 14 7 15M28 10q5-8 9-6M21 13q-4-7-10-5q3 6 10 5"/></svg>Touche le nom du pouvoir</span>
+ </span>
+ <div id="giftsBar" role="group" aria-label="Pouvoir et don disponibles" hidden>
+  <button id="quickPower" hidden></button><button id="quickGift" hidden></button>
+  <div id="powerOptions" hidden></div>
+ </div>
+ <span id="reserve"></span>
  <button id="wishes" aria-haspopup="dialog" aria-controls="residents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21S2 15 2 8a5.4 5.4 0 0 1 10-2 5.4 5.4 0 0 1 10 2c0 7-10 13-10 13Z"/></svg>Vœux <b>0/3</b></button>
  <button id="discover" aria-haspopup="dialog" aria-controls="notebook"><svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5Q8 2 2 3v13q6-1 10 2 4-3 10-2V3q-6-1-10 2v13"/></svg>Carnet<b hidden></b></button>
 </nav>
@@ -187,7 +192,7 @@
  <div class="kicker">Cent Saisons</div><h2 id="atlasMenuTitle">Journal de bord</h2>
  <div class="mapOptions"><button id="readJournal" aria-haspopup="dialog">La mémoire du monde</button><button id="replayFilm">▷ Revoir le prologue</button><button id="backup">Sauvegardes</button><button id="preferences">Son et image</button><button id="installGame">Installer</button>
  </div>
- <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>Démo 1.6.1</small></div>
+ <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>Démo 1.7.0</small></div>
  <div id="updateStatus" role="status"></div>
  <form method="dialog" class="actions"><button class="primary">Fermer</button></form>
 </dialog>
@@ -353,7 +358,7 @@
 </dialog>
 
 <dialog id="saves">
- <div class="kicker">Cent Saisons · Démo 1.6.1</div><h2>Sauvegardes</h2>
+ <div class="kicker">Cent Saisons · Démo 1.7.0</div><h2>Sauvegardes</h2>
  <p>Chaque pose est sauvegardée dans ce navigateur. La progression reste propre à cet appareil et à cette adresse web.</p>
  <p>Exporte ta partie pour la reprendre dans le jeu complet ou sur un autre appareil. L’import remplace la progression de la campagne après confirmation.</p>
  <input id="loadfile" type="file" accept=".json,application/json" hidden>

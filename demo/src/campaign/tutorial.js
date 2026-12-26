@@ -30,7 +30,7 @@ export function guidePanel(c,panel){
  if(!highlighted?.node.isConnected||!teaching(c))return
  const {node,next}=highlighted
  let selector
- if(panel.id==='cyclePanel'&&node.classList.contains('seasonLine')){
+ if(panel.id==='cyclePanel'&&node.matches('.seasonLine,#quickPower,#quickGift')){
   if(c.target)return
   if(next==='gift')selector='[data-do="'+c.game.cycle.gift+'"]:enabled'
   else if(next==='promise'||next==='harmony')selector='[data-guide="'+next+'"]'
@@ -159,7 +159,8 @@ export function teach(c,ghost,shown,choosing,mode,preview){
  advice.classList.add('teaching')
  if(step.focus){
   const legend=step.next==='legend'&&!$('playHouse').hidden
-  highlight(legend?'playHouse':step.focus,step.next)
+  const fallback=step.focus==='quickPower'&&$('quickPower').hidden
+  highlight(legend?'playHouse':fallback?'branch':step.focus,step.next)
  }
  $('branchTip').hidden=$('pocketTip').hidden=true
  if(!c.target){
