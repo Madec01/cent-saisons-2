@@ -21,6 +21,25 @@ with sync_playwright() as pw:
  p.set_default_timeout(240000)
  script=Path('src/main.js').read_text().replace('requestAnimationFrame(animate)','void 0').replace('ren.render(scene,camera)','if(window.takeShot)ren.render(scene,camera)')+'''
 
+ // Rejouer exactement la même image, avec et sans les surfaces tactiles
+ // invisibles. Aucun pixel de la mer ne doit changer au-dessus des cases.
+ window.checkAurora=()=>{
+   shown=true;span=16;yaw=.15
+   guides();ui()
+   window.takeShot=true;paint();window.takeShot=false
+   const gl=ren.getContext(),w=gl.drawingBufferWidth,h=gl.drawingBufferHeight
+   function pixels(){
+    const data=new Uint8Array(w*h*4)
+    gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,data)
+    return data
+   }
+   const before=pixels(),faces=targets.filter(m=>m.material.opacity===0)
+   for(const m of faces)m.visible=false
+   ren.render(scene,camera)
+   const after=pixels()
+   for(const m of faces)m.visible=true
+   return [faces.length,before.some((x,i)=>x!==after[i]),sea.material.uniforms.passage.value.x]
+ }
  window.playScene=(id,scene,sea)=>{
    if(!document.getElementById('devPanel').open)document.getElementById('devMenu').click()
    const select=(name,value)=>{const el=document.getElementById(name);el.value=value;el.dispatchEvent(new Event('change'))}
@@ -47,7 +66,7 @@ with sync_playwright() as pw:
     nodes++
    })
    const visible=name=>!!scene.getObjectByName(name)?.visible
-   return [passing?.name,visible('Reflet du ciel'),visible('Vol migratoire'),visible('Baleineau'),follow?.title,nodes,ren.info.render.calls]
+   return [passing?.name,sea.material.uniforms.passage.value.w>0,visible('Vol migratoire'),visible('Baleineau'),follow?.title,nodes,ren.info.render.calls]
  }
  '''
  p.route('**/src/main.js',lambda route:route.fulfill(content_type='application/javascript',body=script))
@@ -78,7 +97,13 @@ with sync_playwright() as pw:
   else:
    assert shot[0]==name
    assert shot[{'migration':2,'calf':3}.get(name,1)]
-  if name!='evening':assert not sample(28)[0]
+  if name=='aurora':
+   faces,changed,mode=p.evaluate('checkAurora()')
+   assert faces>0 and not changed and mode==2,(faces,changed,mode)
+   if os.getenv('RENDER'):sample(8,'aurore-plateau')
+  if name!='evening':
+   end=sample(28)
+   assert not end[0] and not end[1]
  for n in range(2,13):
   state=run(n,'evening')
   if n==2:

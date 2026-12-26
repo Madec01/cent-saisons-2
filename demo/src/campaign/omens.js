@@ -52,70 +52,78 @@ export function passages(random=Math.random){
  }
 }
 
-// Un reflet à la hauteur de la mer. Le test de profondeur laisse les
-// falaises, les arbres et les habitants devant la lumière. Une seule passe
-// sur une bande d'eau, uniquement pendant un phénomène céleste.
-export function reflectionsOfSky(scene){
- const phase={value:new T.Vector4()},size={value:1}
- const mat=new T.ShaderMaterial({
-  uniforms:{phase,size},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
-  vertexShader:`
-   varying vec2 uvSky;
-   void main(){
-    vec2 p=vec2(position.x*2.,.49+position.y*.91);
-    uvSky=p;
-    // Projection orthographique de l'intersection du regard avec la mer.
-    vec3 cam=vec3((p.x-projectionMatrix[3].x)/projectionMatrix[0].x,
-                  (p.y-projectionMatrix[3].y)/projectionMatrix[1].y,0.);
-    cam.z=(-.029-cameraPosition.y-dot(cam.xy,viewMatrix[1].xy))/max(.08,viewMatrix[1].z);
-    gl_Position=projectionMatrix*vec4(cam,1.);
-   }`,
-  fragmentShader:`
-   uniform vec4 phase;
-   uniform float size;
-   varying vec2 uvSky;
-   void main(){
-    vec2 p=uvSky;
-    float t=phase.y;
-    float ripple=sin(p.y*252.+sin(p.x*45.+t)*2.-t*1.6)+.47*sin(p.x*60.+p.y*517.+t*2.);
-    float edge=(1.-smoothstep(.72,.99,abs(p.x)))*smoothstep(.05,.21,p.y)*(1.-smoothstep(.72,.94,p.y));
-    vec3 light;
-    if(phase.x<1.5){
-     float d=p.y-.66+.46*p.x*p.x+.02*p.x+.004*ripple;
-     vec3 band=exp(-pow(abs((d-vec3(.035,.0,-.036))*27.),vec3(2.)));
-     light=band*vec3(.31,.28,.32)+vec3(.058,.04,.031)*exp(-d*d*85.);
-    }else if(phase.x<2.5){
-     float x=p.x+.09*sin(t*.4)+.065*sin(t*.2+6.*p.y);
-     float foot=.64+.08*sin(4.5*x+t*.37)+.034*sin(x*9.-t*.62);
-     float d=foot-p.y+.008*ripple;
-     float folds=.64+.13*sin(x*52.+t*1.7)+.09*sin(87.*x+sin(t*.72)*5.)+.085*sin(152.*x-t*1.4);
-     vec3 tint=mix(vec3(.09,.64,.48),vec3(.33,.19,.59),smoothstep(.02,.26,d));
-     light=tint*folds*exp(-abs(d)*5.)*smoothstep(-.06,.018,d)
-      +vec3(.04,.18,.17)*exp(-abs(d+.078)*23.);
-    }else{
-     float k=phase.z;
-     float head=.73-1.6*k;
-     vec2 q=vec2(p.x-head,(p.y-.76+.37*k)*size);
-     vec2 axis=normalize(vec2(1.6,.37*size));
-     float along=dot(q,axis),side=length(q-along*axis);
-     float tail=smoothstep(-.01,.012,along)*(1.-smoothstep(0.,.59,along));
-     light=vec3(.94,.89,.73)*(exp(-length(q)*77.)+tail*exp(-side*181.))
-       +vec3(.21,.41,.62)*tail*exp(-side*32.);
-    }
-    gl_FragColor=vec4(light,phase.w*edge*(.91+.07*ripple));
-   }`
- })
- const reflection=new T.Mesh(new T.PlaneGeometry(1,1),mat)
- reflection.name='Reflet du ciel'
- reflection.frustumCulled=reflection.visible=false
- reflection.renderOrder=4
- scene.add(reflection)
+// Les reflets sont calculés dans la mer, avant l’écume et les marqueurs.
+// Ils partagent ses rides et sa profondeur, sans plan superposé aux cases.
+export const skyGLSL=/* glsl */`
+ uniform vec4 passage;
+ uniform float skyAspect;
+ varying vec2 uvSky;
+ vec3 polarLight(vec2 p,float t,vec2 drift,vec2 swell){
+  // Deux nappes qui dérivent à des vitesses différentes. Les plis suivent
+  // la courbe de chaque nappe et changent d’écartement au fil du temps.
+  float x=p.x+.055*sin(.21*t+3.*p.y)+.045*(p.y-.5);
+  vec2 flow=textureLod(detail39,vec2(.26*x-.008*t,.083*p.y+.004*t+.31),0.).rg-.5;
+  float y=p.y+.021*flow.x+.014*drift.r+.005*swell.g;
+  float arc=.592+.108*sin(x*3.25+.22*t)+.052*sin(6.6*x-.26*t)+.091*flow.x;
+  float d=arc-y;
+  float fold=x+.14*d+.054*sin(6.*x+3.*d+.29*t)+.041*flow.y
+             +.035*sin(8.*d+2.7*x-.18*t)+.024*drift.r;
+  vec3 silk=textureLod(detail39,vec2(.78*fold+.012*t,.105*d-.005*t+.63),1.1).rgb;
+  float soft=exp(-abs(d)*6.);
+  float veil=smoothstep(-.044,.023,d)*exp(-max(0.,d)*4.6);
+  float hem=exp(-d*d*1550.);
+  float strength=.18+.96*silk.r+.39*silk.g+.14*silk.b;
+  vec3 color=mix(vec3(.073,.40,.274),vec3(.065,.19,.34),smoothstep(.012,.14,d));
+  color=mix(color,vec3(.265,.093,.423),smoothstep(.09,.31,d));
+  float rays=smoothstep(.22,.78,.62*silk.g+.38*silk.b);
+  vec3 glow=(color*veil*(.61+.47*rays)+vec3(.038,.082,.102)*soft+vec3(.042,.114,.068)*hem)*strength;
+  float far=.71+.082*sin(3.84*x-.146*t)+.114*flow.x-y;
+  float halo=exp(-abs(far)*10.);
+  glow+=mix(vec3(.078,.26,.234),vec3(.128,.065,.30),smoothstep(.025,.20,far))
+        *halo*(.32+.76*smoothstep(-.035,.012,far))*(.63+flow.x+silk.g*.38);
+  float bend=d-.093-.062*sin(4.2*x+.26*t)-.10*flow.x;
+  glow+=vec3(.087,.245,.238)*exp(-abs(bend)*25.)*smoothstep(.0,.21,abs(x+.16))*(.55+flow.y);
+  return glow*(.88+.12*drift.g+.12*swell.r);
+ }
+ vec3 skyLight(vec2 drift,vec2 swell){
+  vec2 p=uvSky;
+  float t=passage.y;
+  float edge=(1.-smoothstep(.72,.99,abs(p.x)))*smoothstep(.05,.21,p.y)*(1.-smoothstep(.72,.94,p.y));
+  if(edge<=0.)return vec3(0.);
+  if(passage.x==2.)return polarLight(p,t,drift,swell)*(edge*passage.w*smoothstep(.04,.31,p.y));
+  float ripple=sin(p.y*252.+sin(p.x*45.+t)*2.-t*1.6)+.47*sin(p.x*60.+p.y*517.+t*2.);
+  vec3 light;
+  if(passage.x==1.){
+   float d=p.y-.66+.46*p.x*p.x+.02*p.x+.004*ripple;
+   vec3 band=exp(-pow(abs((d-vec3(.035,.0,-.036))*27.),vec3(2.)));
+   light=band*vec3(.31,.28,.32)+vec3(.058,.04,.031)*exp(-d*d*85.);
+  }else{
+   float k=passage.z;
+   float head=.73-1.6*k;
+   vec2 q=vec2(p.x-head,(p.y-.76+.37*k)*skyAspect);
+   vec2 axis=normalize(vec2(1.6,.37*skyAspect));
+   float along=dot(q,axis),side=length(q-along*axis);
+   float tail=smoothstep(-.01,.012,along)*(1.-smoothstep(0.,.59,along));
+   light=vec3(.94,.89,.73)*(exp(-length(q)*77.)+tail*exp(-side*181.))
+     +vec3(.21,.41,.62)*tail*exp(-side*32.);
+  }
+  return light*(passage.w*edge*(.91+.07*ripple));
+ }`
+
+export function reflectionsOfSky(sea){
+ const passage=new T.Vector4(0,0,0,0)
+ const shader=sea.material.uniforms
+ shader.passage={value:passage}
+ shader.skyAspect={value:1}
+ const modes={rainbow:1,aurora:2,meteor:3}
  return (event,span,aspect)=>{
-  const mode=({rainbow:1,aurora:2,meteor:3})[event?.name]
-  reflection.visible=!!mode&&span>5&&event.opacity>.001
-  if(!reflection.visible)return
-  phase.value.set(mode,event.age,event.u,event.opacity*smooth((span-5)/5))
-  size.value=1/aspect
+  const mode=modes[event?.name]
+  if(!mode||span<=5||event.opacity<=.001){
+   passage.set(0,0,0,0)
+   return
+  }
+  passage.set(mode,event.age,event.u,event.opacity*smooth((span-5)/5))
+  shader.skyAspect.value=1/aspect
  }
 }
 

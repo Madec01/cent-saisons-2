@@ -49,7 +49,7 @@ import { titleIsland,rememberedIsland } from './campaign/title-island.js'
 import {shelters,findCover,breakers} from './village/squall.js'
 import {neighbours,registerHomes} from './village/neighbours.js'
 import {riverside} from './village/banks.js'
-import {passages,reflectionsOfSky,migration,registerBirds} from './campaign/omens.js'
+import {passages,reflectionsOfSky,skyGLSL,migration,registerBirds} from './campaign/omens.js'
 import { villageLife } from './village/daily.js';
 const asset = path => new URL('../assets/'+path,import.meta.url).href
 function reportLoad(detail){
@@ -103,9 +103,16 @@ const wave=seasonWave(ren)
 ren.setPixelRatio(min(devicePixelRatio,2));ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;
 let scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,140),sun=new T.DirectionalLight(0xffedcb,2.1);
 scene.add(new T.HemisphereLight(0xfffaff,0xbac6ce,1.79),sun);sun.position.set(-11,18,8);sun.castShadow=true;const shadowSize=matchMedia("(pointer:coarse)").matches?1024:1536;sun.shadow.mapSize.set(shadowSize,shadowSize);Object.assign(sun.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:.1,far:65});sun.shadow.normalBias=.018;sun.shadow.bias=-.0002;
-let sea=new T.Mesh(new T.PlaneGeometry(220,220),new T.ShaderMaterial({vertexShader:'varying vec3 p;void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}'}))
+let sea=new T.Mesh(new T.PlaneGeometry(220,220),new T.ShaderMaterial({vertexShader:`
+ varying vec3 p;
+ varying vec2 uvSky;
+ void main(){
+  p=(modelMatrix*vec4(position,1.)).xyz;
+  gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
+  uvSky=gl_Position.xy/gl_Position.w;
+ }`}))
 sea.renderOrder=3;sea.rotation.x=-PI/2;sea.position.y=-.035;scene.add(sea)
-const encounters=passages(),skyReflection=reflectionsOfSky(scene)
+const encounters=passages(),skyReflection=reflectionsOfSky(sea)
 let passing
 const palette=new Map();
 function rgb(h){if(!palette.has(h))palette.set(h,new T.Color('#'+h));return palette.get(h)}
@@ -4051,6 +4058,10 @@ const seaCode35=(shelf=false)=>`
  water+=vec3(.014,.047,.034)*depth35.g*(.70+.14*wave);
  water=mix(water,vec3(.025,.079,.173)+vec3(.05,.184,.21)*depth+vec3(.18,.26,.39)*band*(.19+.51*smoothstep(.5,1.,w))*(1.-cloudMix*.59),nightMix);
  ${shelf?shelfNight:''}
+ ${shelf?`if(passage.w>0.){
+  float openWater=1.-.94*smoothstep(.04,.77,depth35.r+.64*depth35.g+.32*bankRelief496);
+  water+=skyLight(drift.rg-.5,surf.rg-.5)*openWater;
+ }`:''}
  vec2 sky29=weather29(p.xz,time);
  water*=sky29.x;
  ${shelf?`if(sapWave.z>0.){
@@ -4080,7 +4091,7 @@ const seaCode35=(shelf=false)=>`
  return mix(water,vec3(.92,.99,.90),foam*(1.-nightMix*.81))+(.064-.047*nightMix)*smoothstep(.88,1.,w);
  }`
 Object.assign(sea.material.uniforms,sapUniforms,surfUniforms,banks.uniforms,reflections.uniforms,emergence,{mapUV,sprout})
-sea.material.fragmentShader=cloudCode+wakeUniforms+sapGLSL+`uniform vec4 sprout;uniform sampler2D sapMap;uniform sampler2D banks496;uniform vec2 tide496;uniform sampler2D contactMap;uniform float time;uniform sampler2D lightField;uniform float dusk;uniform vec3 warmTint;varying vec3 p;
+sea.material.fragmentShader=cloudCode+skyGLSL+wakeUniforms+sapGLSL+`uniform vec4 sprout;uniform sampler2D sapMap;uniform sampler2D banks496;uniform vec2 tide496;uniform sampler2D contactMap;uniform float time;uniform sampler2D lightField;uniform float dusk;uniform vec3 warmTint;varying vec3 p;
  `+seaCode35(true)+surfShader+`void main(){gl_FragColor=vec4(crossing419(seaSurface35(p,time)),1.);}`
 // Au premier plan, dégager la vue juste autour du perron en suivi rapproché.
 const houseSight={value:new T.Vector4()}
@@ -4509,7 +4520,7 @@ function guides(origin){
   const active=ghost&&ghost.q===q&&ghost.r===r
   const opacity=active||wet&&showBanks&&!choosingHouse?0:guided?.63:campaign?.16:.19
   const face=new T.Mesh(new T.CircleGeometry(1.91,6,PI/6),new T.MeshBasicMaterial({
-   transparent:true,opacity,color:guided?0xffcf54:0xffffff,side:T.DoubleSide
+   transparent:true,depthWrite:false,opacity,color:guided?0xffcf54:0xffffff,side:T.DoubleSide
   }))
   face.rotation.x=-PI/2;face.position.set(t.x,-.029,t.z)
   face.userData=t;grid.add(face);targets.push(face)

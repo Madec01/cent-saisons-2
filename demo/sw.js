@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='fb709c408e54cc20'
+const version='0760625e9727b5fd'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/registre.webp": "8380886a7419db9168d01947bf8c4d82f24c0d685fe53cde11ec9504c067deee",
@@ -84,7 +84,7 @@ const revisions={
  "assets/studio/matin.mp3": "ef1a032d7895af3dd9e99154290d51e600dfc17518e8785a8bb8697231ac854e",
  "assets/studio/onde.mp3": "b9d1a8b53d2ac9daa3bff3596056cf0eb25d6c614a5249fceb43ae1e8b62ce5d",
  "campaign.css": "c492e6b3a14780a186b8bf339d52380020694c4fea4daf45f19112482b31855e",
- "index.html": "2e574d7b7a244380f3ad2efc7e4223cb0f4814509a4f572e0714bfd02551ac3b",
+ "index.html": "6020aa92d96a20e48ade87ea4fb83ee0621339193ee0a35273ff2842c7dc36a8",
  "manifest.webmanifest": "71fe78a6a135ce8715d7b25ab2215a1d4ba315410f295cec4e97b95f86b6d26d",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
  "src/campaign/afterword.js": "ccf96efd13fdce7cb724a0dcd25d385b3d42efc6d04e08b7262df871f64e59d0",
@@ -134,7 +134,7 @@ const revisions={
  "src/campaign/nautical-atlas.js": "4c4f1f653ccd12fb2748f44ffb774f8947264d5b12f7c985a4a3aae279d590a4",
  "src/campaign/nord-models.js": "24c624a22a626c3b4cdec4f815cf18aade9826de6fcf4d6e06d6321c4756e70a",
  "src/campaign/notebook.js": "77fe658ff3402fd348c0c856507ed9dfbe92081f449abb0437378a6c1fd2090c",
- "src/campaign/omens.js": "96c063ac03783b0ec4b6ac6cf26111a44e2508ce3106f8975b7d05cc04e77df8",
+ "src/campaign/omens.js": "49c8fcddb793da9b9d840fb6b78e26eb55a6d0f97ac81157a9b206d667644332",
  "src/campaign/opal-homes.js": "60a72450932ab50ca32652aedf976e5d7078d48764bf38af36a5dca4b5556bad",
  "src/campaign/opal-land.js": "571e09b8747a2c1e94bc361808486d3f9b3b1cbfe13a9bba5b3bab10eba27e13",
  "src/campaign/opale-models.js": "88b96c724b41b78850fa36978d78c6d2c990638cf2a9bdbc9d4324f959466f35",
@@ -200,7 +200,7 @@ const revisions={
  "src/game/wishes.js": "e90ee65b3dc2f0465725445866cb42bc67eb497c2d96f10e4241d777f494c725",
  "src/install.js": "c72366a62027bb2aa57d56497703eb512162210f39289114f906485c517c8eac",
  "src/landmarks.js": "697a385b06a493302b0313df1fb4f8dd6b3169536fc141cf638481487a98c80c",
- "src/main.js": "3a4dccc2422ff17cbe0015d0839daf40ac0c171c9cbad06e3e3222a1b8d51d9b",
+ "src/main.js": "7ac79421c5df08a891e4f14718db8c58693ff215ce8cf785cbb5f4a643a29752",
  "src/screen.js": "4e838f4be779959af162a9140a67ceba9f1dd55c89073d829be433c45658303e",
  "src/update.js": "d4e9bcd279d36d54167ae9085bc5d56aa72e9867b612e76dbd06208fcda73e64",
  "src/village/banks.js": "1bf6cf89cc211ed174201f257866c47d35f1f6c3dae9d701e82a7be86026aa70",
