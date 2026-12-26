@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.33.3 · Le mât foudroyé
+
+- Le vent monte sur le village flottant, les oiseaux quittent les mâts et les habitants s’abritent. Après une lueur lointaine, la foudre frappe à 23,18 s. Le mât pivote, percute le ponton une seconde plus tard et les planches cèdent successivement.
+- La musique originale baisse au choc. Tonnerre, bois brisé et gréement suivent les images, y compris à la reprise. La racine, la carte et la lettre retrouvent le calme. Durée de 63 s, narration écrite et lecture facultative conservées.
+- Contrôles de continuité, rotation, pause, relecture et synchronisation avec `tests/prologue.mjs` et `tests/prologue.py`.
+- Campagne et démo 1.3.3.
+
 ## V4.33.2 · Tous à l’abri
 
 - Les habitants suivent les chemins et les ponts pour rejoindre un porche. Les troupeaux cherchent un couvert dans leur enclos, les oiseaux quittent les quais. Retour progressif à la normale après l’averse.

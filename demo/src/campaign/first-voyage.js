@@ -1,4 +1,5 @@
 import {floatingVillage} from './floating-village.js'
+import {distant,strike,impact} from './breakwater.js'
 import {duration,ease} from './remembrance.js'
 
 const $=id=>document.getElementById(id)
@@ -7,39 +8,61 @@ const words=[
  [1.5,7.23,'Chez nous, les enfants','apprennent à marcher en mer.'],
  [7.45,12.58,'Les anciens disent qu’ici,','des îles flottaient autrefois.'],
  [12.8,17.58,'Un souvenir suffisait','à les garder à flot.'],
- [17.75,22.58,'De leurs forêts, il nous reste','un arbre. Un seul.'],
- [22.8,27.46,'Cette nuit, l’orage','a fendu notre ponton.'],
- [27.6,32.25,'Sous l’eau, une racine','brillait dans la nuit.'],
+ [17.75,21.64,'De leurs forêts, il nous reste','un arbre. Un seul.'],
+ [21.85,23.98,'La foudre a frappé le mât.'],
+ [24.19,27.46,'En tombant, il a brisé','le ponton de notre arbre.'],
+ [27.6,32.25,'Sous les débris, une racine','brillait dans l’eau noire.'],
  [32.42,37.66,'Entre deux racines,','j’ai trouvé une carte.'],
- [54.1,58.4,'Alors, j’ai pris la mer.']
+ [51.4,55.6,'Le monde englouti','respirait encore.'],
+ [55.78,59.42,'Alors, j’ai pris la mer.']
 ]
 
-// Les deux pistes restent indépendantes des listes de lecture. En l’absence
+// Les pistes restent indépendantes des listes de lecture. En l’absence
 // d’audio le texte et les plans continuent sur l’horloge du navigateur.
 function soundtrack(ctx){
  const abort=new AbortController(),tracks=[]
  let running=false,closed=false,offset=0,start=0
  const position=()=>offset+(running?performance.now()/1000-start:0)
  function play(track,at){
-  if(closed||!running||at>=track.buffer.duration)return
-  const node=ctx.createBufferSource(),gain=ctx.createGain()
+  const from=Math.max(0,at-track.when)
+  if(closed||!running||from>=track.buffer.duration)return
+  const node=ctx.createBufferSource(),gain=ctx.createGain(),now=ctx.currentTime
   node.buffer=track.buffer;node.connect(gain);gain.connect(ctx.destination)
-  gain.gain.value=0;gain.gain.setTargetAtTime(track.level,ctx.currentTime,.04)
+  const bus=gain.gain
+  bus.value=0
+  const line=track.envelope
+  // Reprendre à la valeur de l’enveloppe correspondant au plan à l’écran.
+  let volume=1
+  for(let i=1;i<line.length;i++){
+   const [start,a]=line[i-1],[end,b]=line[i]
+   if(at>=end){volume=b;continue}
+   volume=a+(b-a)*(at-start)/(end-start)
+   break
+  }
+  bus.setValueAtTime(0,now)
+  bus.linearRampToValueAtTime(track.level*volume,now+.035)
+  for(const [t,value] of line)if(t>at+.035)bus.linearRampToValueAtTime(track.level*value,now+t-at)
   node.onended=()=>{node.disconnect();gain.disconnect()}
-  node.start(0,at)
+  node.start(now+Math.max(0,track.when-at),from)
   track.node=node;track.gain=gain
  }
- const levels={maree:+$('music').value/100,greement:+$('ambience').value/100}
- // Le délai ne concerne que le réseau. Laisser le décodeur terminer
- // avant de lancer les deux pistes au même instant, même sur mobile.
+ const effects=$('sound').checked?+$('effectsVolume').value/100:0
+ const thunder=+($('thunderVolume')?.value??30)/100
+ const cues=[
+  ['studio/maree.mp3',+$('music').value/100,0,[[0,1],[17.7,1],[21.5,.67],[strike-.12,.1],[impact+.92,.086],[27.64,.33],[31.9,1]]],
+  ['studio/greement.mp3',+$('ambience').value/100,0,[[0,1],[17,1],[22,1.34],[24.4,1.21],[26.8,.57],[29,.74],[32.5,1]]],
+  ['audio/storm/far1.ogg',thunder*.51,distant+1.47],
+  ['audio/storm/near1.ogg',thunder*.93,strike+.09],
+  ['audio/storm/wood.ogg',effects*1.14,impact-.15]
+ ]
  const timeout=setTimeout(()=>abort.abort(),8000)
  const pending=[]
- if(ctx)for(const [id,level] of Object.entries(levels)){
+ if(ctx)for(const [file,level,when,envelope=[]] of cues){
   if(!level)continue
-  pending.push(fetch('./assets/studio/'+id+'.mp3',{signal:abort.signal,priority:'high'})
-   .then(r=>r.arrayBuffer()).then(raw=>closed?null:ctx.decodeAudioData(raw)).then(buffer=>{
-    if(closed)return
-    tracks.push({buffer,level})
+  pending.push(fetch('./assets/'+file,{signal:abort.signal,priority:'high'})
+   .then(r=>r.ok?r.arrayBuffer():null).then(raw=>closed||!raw?null:ctx.decodeAudioData(raw)).then(buffer=>{
+    if(closed||!buffer)return
+    tracks.push({buffer,level,when,envelope})
    }).catch(()=>{})) // Une piste manquante ne doit pas retenir le joueur.
  }
  function set(active){
@@ -47,6 +70,7 @@ function soundtrack(ctx){
   offset=position();start=performance.now()/1000;running=active
   if(active)tracks.forEach(track=>play(track,offset))
   else for(const track of tracks)if(track.node){
+   track.gain.gain.cancelScheduledValues(ctx.currentTime)
    track.gain.gain.setTargetAtTime(0,ctx.currentTime,.03)
    track.node.stop(ctx.currentTime+.17);track.node=null
   }
@@ -107,7 +131,7 @@ export function firstFilm({context,renderer,ship,chart,finish}){
   if(!force&&t-last<(reduced?.25:.016))return
   last=t
   village??=floatingVillage(renderer,ship)
-  if(t<38.05)village.draw(t,reduced)
+  if(t<38.05)village.draw(t,reduced,$('softFlashes')?.checked)
   // Préparer le voilier sous la table opaque, hors du raccord avec la mer.
   else if(!primed||force||t>=50.85&&paper<1){
    primed=true

@@ -25,10 +25,11 @@ with sync_playwright() as pw:
  p.on('console',lambda msg:errors.append(msg.text[:600]) if msg.type=='error' else None)
  p.add_init_script("""window.saveData=()=>localStorage.getItem('cent-saisons-2.campaign.v1')
  document.addEventListener('DOMContentLoaded',()=>{skipLogo.click();skipLogo.click()})
- window.musicCues=[]
+ window.musicCues=[];window.stormCues=[]
  const start=AudioBufferSourceNode.prototype.start
  AudioBufferSourceNode.prototype.start=function(at,from){
   if(Math.abs(this.buffer.duration-63)<.1)musicCues.push([this.buffer.duration,from])
+  if(at>this.context.currentTime+10)stormCues.push(at-this.context.currentTime)
   return start.apply(this,arguments)
  }""")
  script=Path('src/main.js').read_text().replace('ren.render(scene,camera)','void 0')
@@ -58,6 +59,8 @@ with sync_playwright() as pw:
  print('Deux pistes',p.evaluate('musicCues'),flush=True)
  assert p.evaluate('musicCues.every(([,offset])=>offset===0)')
  assert p.locator('#narration').count()==0
+ storm=p.evaluate('stormCues.sort((a,b)=>a-b)')
+ assert len(storm)==3 and all(abs(t-b)<.1 for t,b in zip(storm,[20.41,23.27,24.05])),storm
  cue(4)
  p.wait_for_function("document.querySelector('.journalLine').textContent.includes('Chez nous')")
  assert 'Chez nous' in p.inner_text('.journalLine')
@@ -68,9 +71,13 @@ with sync_playwright() as pw:
  p.tap('#holdFilm')
  p.wait_for_function("document.querySelector('.journalLine').textContent.includes('souvenir')")
  assert not p.evaluate('saveData()')
+ cue(23.23);shot('foudre')
+ assert 'foudre' in p.inner_text('.journalLine')
+ cue(24.67);shot('ponton')
+ assert 'ponton' in p.inner_text('.journalLine')
  p.evaluate("Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'))")
  cue(28)
- assert 'souvenir' in p.inner_text('.journalLine')
+ assert 'ponton' in p.inner_text('.journalLine')
  p.evaluate("delete document.hidden;document.dispatchEvent(new Event('visibilitychange'))")
  p.wait_for_function("document.querySelector('.journalLine').textContent.includes('brillait')")
  cue(35);shot('lettre-intro')
@@ -82,7 +89,9 @@ with sync_playwright() as pw:
  p.set_viewport_size({'width':740,'height':360})
  cue(50);shot('large')
  p.set_viewport_size({'width':360,'height':740})
- cue(55)
+ cue(54)
+ assert 'respirait' in p.inner_text('.journalLine')
+ cue(56.9)
  assert 'pris la mer' in p.inner_text('.journalLine')
  cue(60.5);shot('raccord')
  cue(63.3)
