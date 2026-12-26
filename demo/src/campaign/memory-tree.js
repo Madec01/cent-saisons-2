@@ -1,3 +1,4 @@
+import {shoreSites,footholds} from './anchoring.js'
 import {seaRoots} from './roots.js'
 import * as T from '../../vendor/three.module.min.js'
 import {treeModels} from './tree-models.js'
@@ -105,6 +106,9 @@ export function memoryTree({campaign,tiles,detail,clock,action,season,night,redu
  const {x,y,z}=tree.position
  const roots=seaRoots({playable:!!game.queue,tiles,origin:tree.position,id,kind,last:action?.tile,night,detail})
  root.add(roots.mesh)
+ const sites=game.queue?shoreSites(tiles,tree.position,ratio):[]
+ const coast=footholds(sites,action?.previousSites,kind,night,detail)
+ if(coast)root.add(coast.mesh)
  const a=new T.Object3D()
  function batch(parent,geo,mat,n){
   const mesh=new T.InstancedMesh(geo,mat,n)
@@ -145,6 +149,7 @@ export function memoryTree({campaign,tiles,detail,clock,action,season,night,redu
   const dt=reduced||still?5:time-start,t=reduced?0:time
   const growth=previous+(ratio-previous)*ease(dt/1.48)
   roots.move(t,growth,dt,age)
+  if(coast)coast.age.value=action?dt:5
   softPulse.value=action&&!scene?ease(dt/.44)*(1-ease((dt-.44)/.8))*(.31+.25*night.value):0
   const burst=scene?ease((age-1.6)/1.07)*(1-ease((age-3.54)/1.41)):final?ease((dt-.32)/.51)*(1-ease((dt-1.11)/1.4)):0
   const glow=reduced||still?0:1-ease((time-flash)/1.62)
@@ -206,7 +211,7 @@ export function memoryTree({campaign,tiles,detail,clock,action,season,night,redu
   }
   sparks.instanceMatrix.needsUpdate=true
  }
- return {root,origin,ratio,move,kind,roots,dispose:roots.dispose,
+ return {root,origin,ratio,move,kind,roots,sites,dispose(){coast?.dispose();roots.dispose()},
   title:names[kind]+(/^[aeiouéèêâîôù]/i.test(campaign.story.name)?' d’':' de ')+campaign.story.name,
   line:recollection(tiles,ratio),
   touch(time){flash=time},

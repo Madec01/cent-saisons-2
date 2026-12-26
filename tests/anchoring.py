@@ -39,7 +39,7 @@ with sync_playwright() as pw:
     const a=cell(q,r,0),v=new T.Vector3(a.x,0,a.z).project(camera)
     return [rect.left+rect.width*(1+v.x)/2,rect.top+rect.height*(1-v.y)/2].map(n=>Math.round(n))
    }
-   return {wood:!!drop?.roots?.mesh.visible,sound:!!bank.roots,roots:islandTree.roots.mesh.visible,tree:islandTree.origin.clone().project(camera).toArray(),age:tour44?.ritual?.age,elapsed:tour44?.elapsed,span:+span.toFixed(2),angle,yaw,solar,rect:[rect.y,rect.height],center:project(0,0),last:project(site.q,site.r),sun:sun.position.toArray(),crest:banks.uniforms.farewell.value.w,birds:departure?.birds.filter(b=>b.root.visible).length,pending:campaign.pending,rem:campaign.game.queue.remaining,flight:!!tour44,end:window.end,grid:grid.visible,banks:banks.uniforms.tide496.value.x,waves:banks.uniforms.waveCount496.value}
+   return {wood:!!drop?.roots?.mesh.visible,sound:!!bank.roots||!!drop?.sounds.some(s=>s.name==="roots"),sites:islandTree.sites,roots:islandTree.roots.mesh.visible,tree:islandTree.origin.clone().project(camera).toArray(),age:tour44?.ritual?.age,elapsed:tour44?.elapsed,span:+span.toFixed(2),angle,yaw,solar,rect:[rect.y,rect.height],center:project(0,0),last:project(site.q,site.r),sun:sun.position.toArray(),crest:banks.uniforms.farewell.value.w,birds:departure?.birds.filter(b=>b.root.visible).length,pending:campaign.pending,rem:campaign.game.queue.remaining,flight:!!tour44,end:window.end,grid:grid.visible,banks:banks.uniforms.tide496.value.x,waves:banks.uniforms.waveCount496.value}
  }
  window.snap=()=>{window.takeShot=true;paint();window.takeShot=false}
  '''
@@ -61,6 +61,8 @@ with sync_playwright() as pw:
  for t in ['preview','pose',.4,.78,1.18,1.72,2.1]:
   state=p.evaluate('t=>stage(t)',t)
   print(t,state['wood'],state['sound'],state['span'],state['last'],flush=True)
+  assert not state['sound']
+  assert 0<len(state['sites'])<=5
   if t in [.4,.78,1.18]:
    assert state['wood']
    p.evaluate('snap()')
