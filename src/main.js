@@ -1,4 +1,4 @@
-import {teach,manual,guidePanel} from './campaign/tutorial.js'
+import {teach,manual,guidePanel,nightHint} from './campaign/tutorial.js'
 import {sapGLSL,sapVisible} from './campaign/roots.js'
 import {tempest,tideLight} from './campaign/storm.js'
 import {anchoring} from './campaign/anchoring.js'
@@ -640,6 +640,53 @@ function storeHour(){
  campaign.save()
 }
 let nightMode415=read('nightMode415','manual'),dawn415=null
+// Un appui maintenu ne change ni la préférence de nuit ni la durée du jour.
+let dawnPress=null
+function clearDawnPress(){
+ const press=dawnPress
+ if(press)clearTimeout(press.timer)
+ dawnPress=null
+ return press
+}
+function releaseDawn(){
+ const press=clearDawnPress()
+ if(!press?.fast||press.fast!==dawn415)return
+ if(press.temporary)cancelDawn415()
+ refreshClock()
+}
+function bindDawn(button){
+ let skipClick=false
+ button.oncontextmenu=e=>e.preventDefault()
+ button.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0||dawnPress)return
+  skipClick=false
+  if(dawn415?.walk||(!dawn415&&!canDawn415()))return
+  const press=dawnPress={id:e.pointerId,initial:dawn415}
+  button.setPointerCapture(e.pointerId)
+  press.timer=setTimeout(()=>{
+   if(press!==dawnPress||document.hidden||onMap||button.hidden||press.initial!==dawn415)return
+   press.temporary=!dawn415
+   if(press.temporary)startDawn415()
+   if(!dawn415)return
+   skipClick=true
+   press.fast=dawn415
+   refreshClock()
+  },300)
+ }
+ const release=e=>{if(e.pointerId===dawnPress?.id)releaseDawn()}
+ button.onpointerup=button.onpointercancel=button.onlostpointercapture=release
+ window.addEventListener('blur',releaseDawn)
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseDawn()})
+ button.onclick=e=>{
+  // Le navigateur émet aussi un clic au relâchement d’un appui long.
+  if(skipClick&&e.detail){skipClick=false;return}
+  if(dawn415){
+   if(nightMode415==='auto'&&!dawn415.walk){autoSun=false;$('cycle').checked=false;save('cycle42',false)}
+   cancelDawn415();refreshClock()
+  }else if(trackingHouse&&!canDawn415())watchNight()
+  else startDawn415()
+ }
+}
 function canDawn415(){
  return solar>=sets415[season]+.32||solar<rises415[season]
 }
@@ -657,6 +704,7 @@ function cancelDawn415(){
  const restore=dawn415?.resumePause
  if(dawn415?.walk)$('houseNight').textContent='☾ Suivre une nuit'
  dawn415=null
+ clearDawnPress()
  if(restore){paused=true;pause()}
 }
 function timeOfDay415(dt){
@@ -667,7 +715,7 @@ function timeOfDay415(dt){
  }
  const d=dawn415
  if(!d)return
- d.age+=dt
+ d.age+=dt*(dawnPress?.fast===d?4:1)
  const f=min(1,d.age/d.duration)
  // Ralentir aux deux horizons. L'horloge des objets et le score restent indépendants.
  const u=.13*f+.87*(.5-.5*cos(PI*f))
@@ -683,8 +731,16 @@ function refreshClock(){
  if(btn){
   const hide=!dawn415&&!trackingHouse&&(nightMode415!=='manual'||!canDawn415())
   if(btn.hidden!==hide)btn.hidden=hide
-  const label=dawn415?'Arrêter le défilement':trackingHouse&&!canDawn415()?'☾ Suivre une nuit':'☾ Jusqu’à l’aube'
-  if(btn.textContent!==label)btn.textContent=label
+  const fast=!!dawn415&&dawnPress?.fast===dawn415
+  const follow=trackingHouse&&!canDawn415()
+  const label=fast?'☾':dawn415?'Arrêter le défilement':follow?'☾ Suivre une nuit':'☾ Jusqu’à l’aube'
+  if(btn.textContent!==label){
+   btn.textContent=label
+   btn.classList.toggle('fastDawn',fast)
+   btn.title=fast?'Nuit accélérée ×4':dawn415?.walk||(!dawn415&&follow)?label:
+    dawn415?'Toucher pour arrêter, maintenir pour accélérer ×4':'Toucher pour avancer jusqu’au matin, maintenir pour accélérer ×4'
+  }
+  nightHint()
  }
  if(minutes!==lastMinute){
   lastMinute=minutes
@@ -8104,14 +8160,15 @@ if(campaignRoot){
   }
   refreshClock()
  }
- $('dawn415').onclick=()=>{
-  if(dawn415){
-   if(nightMode415==='auto'&&!dawn415.walk){autoSun=false;$('cycle').checked=false;save('cycle42',false)}
-   cancelDawn415();refreshClock()
-  }
-  else if(trackingHouse&&!canDawn415())watchNight()
-  else startDawn415()
+ bindDawn($('dawn415'))
+ $('clock').onclick=$('lighting').onclick=()=>{
+  const settings=$('settings')
+  settings.showModal()
+  guidePanel(campaign,settings)
  }
+ $('settings').addEventListener('close',()=>{
+  $('settings').querySelectorAll('.lessonChoice').forEach(el=>el.classList.remove('lessonChoice'))
+ })
  const menu=$('islandMenu')
  document.addEventListener('pointerdown',e=>{
   if(treeVisit&&e.target!==cv){hideTreeNotice();paint()}

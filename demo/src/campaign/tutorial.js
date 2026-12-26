@@ -20,6 +20,16 @@ function highlight(id,next,description='tip'){
  if(description)node.setAttribute('aria-describedby',description)
 }
 
+// La nuit peut tomber pendant la lecture du conseil.
+export function nightHint(){
+ if(highlighted?.next!=='night')return
+ const button=$('dawn415')
+ const id=button.hidden||document.body.classList.contains('trackingHouse')?'clock':'dawn415'
+ if(highlighted.node.id===id)return
+ clearHint()
+ highlight(id,'night')
+}
+
 function muted(c,step){
  return dismissed?.game===c.game&&dismissed.at===c.game.placements&&dismissed.title===step?.title
 }
@@ -36,6 +46,9 @@ export function guidePanel(c,panel){
   else if(next==='promise'||next==='harmony')selector='[data-guide="'+next+'"]'
   else if(next==='evolutions')selector='summary'
   else selector='.choices button:enabled'
+ }else if(panel.id==='settings'){
+  if(next==='day')selector='#dayLength,#nightMode415'
+  if(next==='night')selector='#nightMode415'
  }else if(panel.id==='islandMenu'){
   selector={fit:'#fit',animals:'#animals',life:'#life33'}[next]
  }else if(panel.id==='notebook'&&node.id==='discover'){
@@ -46,7 +59,7 @@ export function guidePanel(c,panel){
  for(const node of choices)node.classList.add('lessonChoice')
  if(choices.length){
   const node=choices[0],box=node.getBoundingClientRect(),frame=panel.getBoundingClientRect()
-  if(box.bottom>frame.bottom-12)panel.scrollTop+=box.top-frame.top-54
+  if(panel.id==='settings'||box.bottom>frame.bottom-12)panel.scrollTop+=box.top-frame.top-54
  }
 }
 
@@ -161,6 +174,7 @@ export function teach(c,ghost,shown,choosing,mode,preview){
   const legend=step.next==='legend'&&!$('playHouse').hidden
   const fallback=step.focus==='quickPower'&&$('quickPower').hidden
   highlight(legend?'playHouse':fallback?'branch':step.focus,step.next)
+  nightHint()
  }
  $('branchTip').hidden=$('pocketTip').hidden=true
  if(!c.target){

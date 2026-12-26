@@ -12,7 +12,7 @@ threading.Thread(target=server.serve_forever,daemon=True).start()
 url=f'http://127.0.0.1:{server.server_port}/'
 Path('captures').mkdir(exist_ok=True)
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
+ b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--disable-gpu-rasterization','--disable-accelerated-2d-canvas','--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
  p=b.new_page(viewport={'width':360,'height':740},service_workers='block',reduced_motion='reduce',is_mobile=True,has_touch=True)
  errors=[]
  p.on('pageerror',lambda e: (errors.append(str(e)),print(e,flush=True)))
@@ -41,6 +41,7 @@ with sync_playwright() as pw:
  window.checkpoint=()=>localStorage.getItem('cent-saisons-2.campaign.v1')
  '''
  p.route('**/src/main.js',lambda route:route.fulfill(content_type='application/javascript',body=script))
+ p.add_init_script("document.addEventListener('DOMContentLoaded',()=>{skipLogo.click();skipLogo.click()})")
  p.goto(url)
  p.wait_for_function('window.runNight!==undefined')
  before=p.evaluate('checkpoint()')
@@ -54,6 +55,7 @@ with sync_playwright() as pw:
   assert not errors,errors[:2]
   return s
  def frame(name):
+  if not os.getenv('RENDER'):return
   p.evaluate('snapshot()')
   p.screenshot(path='captures/'+name+'495.png')
   assert not errors,errors[:2]
@@ -63,11 +65,18 @@ with sync_playwright() as pw:
  a=step(6.6)
  assert a['trip'] and a['walk'] and a['bird']
  frame('promenade')
+ def wake():
+  # Une capture lente peut avoir laissé l’interface passer en veille.
+  if p.locator('body.quiet').count():
+   p.touchscreen.tap(180,370)
+   p.wait_for_selector('body:not(.quiet)')
  def touch(name):
+  wake()
   at=p.evaluate('visitor',name)
   assert at,name
   p.touchscreen.tap(*at)
  touch('Le merle au bouton')
+ p.wait_for_function('mail().includes("bird")',timeout=4000)
  assert p.evaluate('mail()')==['bird']
  assert p.is_visible('#mailNotice')
  step(.55)
@@ -86,9 +95,11 @@ with sync_playwright() as pw:
  frame('maille')
  touch('Nila au matin')
  assert p.evaluate('mail()').count('stitch')==1
- p.tap('section canvas',position={'x':180,'y':260})
+ wake()
+ p.tap('section canvas',position={'x':180,'y':370})
  assert step(.31)['tap']>=0
  frame('toucher')
+ wake()
  p.tap('#rover')
  assert not step()['trackingHouse']
  frame('ensemble')
