@@ -1,3 +1,4 @@
+import {dismissOnBackdrop} from './campaign/dismiss.js'
 import {teach,manual,guidePanel,nightHint} from './campaign/tutorial.js'
 import {sapGLSL,sapVisible} from './campaign/roots.js'
 import {tempest,tideLight} from './campaign/storm.js'
@@ -74,6 +75,7 @@ import {apply,preview} from './game/rules.js';
 import {key,parse,DIRS} from './game/hex.js';
 import {SEASONS} from './data/tiles.js';
 const $=id=>document.getElementById(id),cv=document.querySelector('canvas'),dialog=document.querySelector('dialog');
+dismissOnBackdrop()
 $('help').onclick=()=>dialog.showModal();
 const {sqrt,cos,sin,abs,min,max,hypot,floor,PI}=Math,A=sqrt(3),D=2*A;
 const keys=['rock','forest','hamlet','meadow','water','field','hill'],names=['Montagne','Forêt','Hameau','Prairie','Eau','Champ','Colline'];
@@ -6960,6 +6962,8 @@ function tap(x,y){
  if(cameraDirty34)paint()
  const r=cv.getBoundingClientRect()
  ray.setFromCamera(new T.Vector2((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2),camera)
+ if(visitingHouse&&knockHouse(x,y,r))return
+ if($('final').open&&chapterUI.dismissReview(x,y))return
  if(!seasonMode&&wanderer&&!choosingHouse&&(!shown||!ray.intersectObjects(targets,false).length)&&knockHouse(x,y,r))return
  if(!seasonMode&&!choosingHouse&&relicViews.length){
   // Laisser la priorité aux cases à poser. En vue libre, élargir le toucher.
@@ -8055,9 +8059,6 @@ if(campaignRoot){
   }else trackHouse()
  }
  $('houseNight').onclick=watchNight
- $('housePlay').addEventListener('click',e=>{
-  if(visitingHouse&&e.target===$('housePlay'))knockHouse(e.clientX,e.clientY,cv.getBoundingClientRect())
- })
  $('playHouse').onclick=()=>{if(campaign.puzzleReady)coffer(campaign.id);else if(campaign.canBuildHouse)chooseHouse(true)}
  $('place').onclick=submitCampaign
  $('cycle').checked=autoSun=read('cycle42',true)

@@ -166,6 +166,17 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
   document.body.classList.remove('review')
   frame()
  }
+ // Le bilan laisse passer les gestes vers l’île. Fermer uniquement la fiche active.
+ function dismissReview(x,y){
+  const card=restore?($('houseVisit').hidden?$('endVisit'):$('houseVisit')):$('endDetails')
+  if(card.hidden)return false
+  const r=card.getBoundingClientRect()
+  if(x<r.left||x>r.right||y<r.top||y>r.bottom){
+   if(restore)back()
+   else details(false)
+  }
+  return true
+ }
  $('inspectIsland').onclick=leave
  document.addEventListener('keydown',e=>{
   if(e.key!=='Escape'||!panel.open||document.querySelector('dialog:modal'))return
@@ -366,5 +377,5 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
   $('info').textContent=c.failed||c.blocked?warn:info
   return p
  }
- return {atlas,hud,end,reframe,changeSeason,leave,seasonButtons,cards,tales,progress:wishes.announce,clearNews(){wishes.clearNews();tales.clear()}}
+ return {atlas,hud,end,reframe,changeSeason,leave,dismissReview,seasonButtons,cards,tales,progress:wishes.announce,clearNews(){wishes.clearNews();tales.clear()}}
 }

@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.42.2
+# Cent Saisons 2 · V4.42.3
 
 Après dix années en mer, ton expédition retrouve le Grand Arbre. Le cœur des Sylvènes bat au rythme du sien. Il te confie les dernières graines du Souvenir. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
@@ -93,6 +93,8 @@ Chaque île a un défi d’**Harmonie parfaite**. Il faut conserver une disposit
 Dans le mode développeur, sélectionne **Pouvoirs des saisons · Tour au choix**. Sur Brindelune, les tours 0, 6, 12 et 18 ouvrent chacun une saison différente. Tu peux aussi cocher **Mesurer la fluidité sur l’île** pour observer les performances sur ton téléphone.
 
 ## Jouer
+
+Touche ou clique à côté d’une fenêtre pour la fermer. Si une confirmation est affichée, ce geste l’annule et te ramène au menu précédent.
 
 1. Choisis une île. Les sept premières poses de Brindelune sont guidées. Tu peux quitter le guide quand tu veux.
 2. Les points blancs marquent les hauts-fonds accessibles. Pendant le guide, suis le point doré. Touche une case pour voir le reflet du terrain et les points. Les côtés verts indiquent les bonus et les rouges les pénalités. **Touche à nouveau la même case pour poser, sans limite de temps.** Une autre case déplace l’aperçu. Touche le vide pour annuler.
@@ -440,7 +442,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.7.2
+## Démo 1.7.3
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/cent-saisons-2/demo/)
 

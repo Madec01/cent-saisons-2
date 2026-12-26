@@ -92,9 +92,17 @@ window.plot=()=>{
  p.tap('#skip')
  assert p.is_visible('#branchTip')
  assert p.is_visible('#quickPower')
+ p.tap('.seasonLine')
+ assert p.is_visible('#cyclePanel')
+ p.touchscreen.tap(3,3)
+ assert p.is_hidden('#cyclePanel')
  p.tap('#quickPower')
  assert p.is_visible('#powerOptions')
  snap('options')
+ before=p.evaluate('state()')
+ touch()
+ assert p.is_hidden('#powerOptions') and p.evaluate('state()')==before
+ p.tap('#quickPower')
  p.tap('#powerOptions button:last-child')
  assert p.locator('.seasonLine.powerReady #pips i').count()==6
  drag('#reserve')

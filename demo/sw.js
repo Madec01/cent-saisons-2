@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='5894c58b836f3d21'
+const version='abd6e9581d4e8053'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/registre.webp": "8380886a7419db9168d01947bf8c4d82f24c0d685fe53cde11ec9504c067deee",
@@ -83,8 +83,8 @@ const revisions={
  "assets/studio/maree.mp3": "dbeef420b3f36ff59dbf4341c0fce2a10528f01cb93b6e78e9ae0cc7aa3349a6",
  "assets/studio/matin.mp3": "ef1a032d7895af3dd9e99154290d51e600dfc17518e8785a8bb8697231ac854e",
  "assets/studio/onde.mp3": "b9d1a8b53d2ac9daa3bff3596056cf0eb25d6c614a5249fceb43ae1e8b62ce5d",
- "campaign.css": "fdb33539f8f18bb839a87f8e421fd7c1d34f0b39816726ba7f91b2dc37881e82",
- "index.html": "03980b35b6bdd97eea392d146d3092d438b76aeb61aabad1b1ded6740e09eb95",
+ "campaign.css": "cc5ec4c589a7fb1ccfbd5f95e9bc34b7e87a1465406af92c36d974e00836a855",
+ "index.html": "e87a782dd0c6faf54eff0e000bd326ecd5fe1065ec41169db404a56a0bce8acc",
  "manifest.webmanifest": "71fe78a6a135ce8715d7b25ab2215a1d4ba315410f295cec4e97b95f86b6d26d",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
  "src/campaign/afterword.js": "ccf96efd13fdce7cb724a0dcd25d385b3d42efc6d04e08b7262df871f64e59d0",
@@ -102,9 +102,10 @@ const revisions={
  "src/campaign/coastal-tales.js": "8209d158dea269cf18545f315c60078336a64ee3db90930662a94ff087d12a1a",
  "src/campaign/companions.js": "9bbaa0d6971536eee8423bb69e74975422e5bdf4e9bd8d151010118a5f2722a8",
  "src/campaign/contes.js": "dc84323eebcf730bdf383343be184f1237eafb9ebb24a201fabd6a2138de1b91",
- "src/campaign/cycle-ui.js": "afbabdf43bc2330d567bd8fe72cc9b8ffef81bd6f0c2be22dfba8e4ba167f770",
+ "src/campaign/cycle-ui.js": "02a194d351a0a14e9b126b33555acd80acc7c50f8c25a4336aa4f68ce81f70b1",
  "src/campaign/cycle.js": "79cddeef95071657eb5767dac904593c8a2566a3f5fa489718d3eb9aa12cc789",
  "src/campaign/discoveries.js": "47a81fb02b577f229bedc66d951d9698b86c50039a10afe3c9221f963e7a91ad",
+ "src/campaign/dismiss.js": "471b3661e131225f9619d80c1d739ab6ed462a250bcacecf3689a1f6b80c9929",
  "src/campaign/enchantment.js": "608d9c1e43fed6f0d73cfe27fc72ec5c84e806d6e1335a9ebb9c890d5ead08c7",
  "src/campaign/encremer.js": "7764b058427d8370687742976aea84d2506e2c40ce7fdf5ce0718126520816eb",
  "src/campaign/engraving.js": "2e92a4f4bc15f3d33693749fa875c98d516eb5d445bec63455bb02c335e7c341",
@@ -119,7 +120,7 @@ const revisions={
  "src/campaign/house.js": "469f3a20a3ac80e8495310e4969e9205fcfaeb37d73597da747de0eaccc765d9",
  "src/campaign/immersion.js": "2ffdff78fb2ea340f6306060c873b4302beea3c06f8fb16e3a843221d6f97ae4",
  "src/campaign/inlets.js": "373152125fc72241a12680a35bbf0e9b8572a296effb1556dce759b75ccea430",
- "src/campaign/interface.js": "d89b3099ca5de27d5bd1e564bd657b1aa8d043d9d2c22d694a1a93341fa4de52",
+ "src/campaign/interface.js": "50ec90d6f5fe8354df8050e3a2833c4c488a8897a2d6ca9f312c32969753a4a2",
  "src/campaign/journal.js": "429f95be973a89c0282b6421c0502b2b74e4036839331880fb73dd41ae4c431a",
  "src/campaign/lessons.js": "391c324b67775a518b0e1b2b0855630aebe4e94996d863c2e55ba5995603e4ba",
  "src/campaign/letters.js": "66772bed33ab95b57fef2a5b1be790bff5925bb72f241f6574af77c71d779ef0",
@@ -200,7 +201,7 @@ const revisions={
  "src/game/wishes.js": "e90ee65b3dc2f0465725445866cb42bc67eb497c2d96f10e4241d777f494c725",
  "src/install.js": "c72366a62027bb2aa57d56497703eb512162210f39289114f906485c517c8eac",
  "src/landmarks.js": "697a385b06a493302b0313df1fb4f8dd6b3169536fc141cf638481487a98c80c",
- "src/main.js": "e6951830a9ed248015bb0dd406f8738c4de0f655fc61e2daab3e535ddc0e23e5",
+ "src/main.js": "0377853e7a15a1bc54d21f1cf885620695273b7212ef3b4a599114264dd8ff5c",
  "src/screen.js": "4e838f4be779959af162a9140a67ceba9f1dd55c89073d829be433c45658303e",
  "src/update.js": "d4e9bcd279d36d54167ae9085bc5d56aa72e9867b612e76dbd06208fcda73e64",
  "src/village/banks.js": "1bf6cf89cc211ed174201f257866c47d35f1f6c3dae9d701e82a7be86026aa70",

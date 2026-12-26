@@ -39,7 +39,7 @@ function shortcuts(c,show,choose){
  const g=c.game,z=g.cycle,s=g.season
  options.hidden=powerKey.hidden=giftKey.hidden=bar.hidden=true
  options.replaceChildren()
- powerKey.onclick=giftKey.onclick=options.onclick=null
+ powerKey.onclick=giftKey.onclick=options.onclick=$('powerShade').onclick=null
  if(!show||c.target||c.memory||c.pending||c.blocked||c.failed)return
  const ready=line.classList.contains('powerReady')
  if(!ready&&!z.gift)return
@@ -63,11 +63,13 @@ function shortcuts(c,show,choose){
    }
    // Abondance consomme le pouvoir dès le choix, même avec une seule alternative.
    options.innerHTML=actions.map(([id,text])=>btn(id,text)).join('')+'<button aria-label="Annuler le choix">×</button>'
+   const cancel=()=>{normal();powerKey.focus({preventScroll:true})}
+   $('powerShade').onclick=cancel
    options.onclick=e=>{
     const action=e.target.closest('button')
     if(!action)return
     if(action.dataset.do)choose(action.dataset.do)
-    else{normal();powerKey.focus({preventScroll:true})}
+    else cancel()
    }
    powerKey.hidden=giftKey.hidden=true
    powerKey.setAttribute('aria-expanded','true')
@@ -129,9 +131,7 @@ function open(c,choose){
  $('cycleContent').innerHTML=html
  panel.onclick=e=>{
   const action=e.target.dataset.do
-  const box=panel.getBoundingClientRect()
-  if(action||e.target===$('cycleClose')||e.target===panel&&
-    (e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom))panel.close()
+  if(action||e.target===$('cycleClose'))panel.close()
   if(action)choose(action)
  }
  panel.showModal()

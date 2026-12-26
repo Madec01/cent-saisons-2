@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.42.3 · Fermer les fenêtres d’un toucher
+
+- Un toucher ou un clic à côté d’une fenêtre ferme celle du premier plan. Si une confirmation recouvre le menu, elle s’annule et le menu reste ouvert. Un glissement ou un toucher dans la marge intérieure conserve la fenêtre.
+- Les visites du Carnet et des vœux ainsi que la prévisualisation de la Maison rendent le cadrage précédent. Toucher le fond autour d’un objet le range dans le Livre. Le choix rapide sous la branche se replie sans consommer le pouvoir ni sélectionner de case.
+- Au bilan, toucher le paysage referme les détails et les visites. Le survol, les récits plein écran, le changement de saison et les interactions avec la Maison conservent leurs gestes.
+- Tests tactiles et souris dans `tests/dismiss.py` et `tests/cycle.py`. Même fonctionnement dans la démo 1.7.3.
+
 ## V4.42.2 · La nuit à ton rythme
 
 - À Brindelune, après 13 poses, le guide pointe l’heure puis souligne « Cycle jour et nuit » et « Nuit » dans les réglages. Le joueur peut choisir la durée du jour et accélérer chaque nuit automatiquement.
