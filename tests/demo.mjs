@@ -53,3 +53,23 @@ assert(main.open(8))
 assert.throws(()=>demo.import(main.export()))
 assert.equal(demo.limit,7)
 console.log('Démo · sept îles, douze coffres, fin de campagne, reprise et transfert vers le jeu complet OK')
+
+// Une campagne neuve de démo ne transmet pas les pouvoirs des îles absentes.
+const novice=new Campaign(store)
+for(let id=1;id<=7;id++){
+ assert.ok(novice.open(id))
+ novice.skip()
+ assert.equal(novice.knows('pocket'),id>=4)
+ while(!novice.game.ended){
+  assert.ok(!novice.knows('power')&&!novice.knows('promises'))
+  const {q,r}=novice.game.board.legalCells()[0]
+  assert.ok(novice.place(q,r))
+ }
+ if(novice.pending)assert.ok(novice.finish())
+ assert.equal(!!novice.run.bequest,id===3)
+}
+main.import(novice.export())
+assert.ok(main.open(8))
+assert.ok(main.knows('power')&&main.knows('pocket'))
+assert.ok(!main.knows('summer')&&!main.knows('ripe'))
+console.log('Démo · réserve au sortir du Nord, Éclosion après transfert OK')

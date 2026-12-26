@@ -1,4 +1,4 @@
-import {stage,learned,knows} from './learning.js'
+import {stage,learned,knows,previous,milestone} from './learning.js'
 import {startCycle,grow,act} from './cycle.js'
 import {locks,readLock,moveLock,matches,awakened,turn,solved} from './locks.js'
 import {FreeBoard} from './free-island.js'
@@ -21,7 +21,7 @@ export const chapter = Object.keys(volumes).map(id=>{
  const def=campaignIsland(Number(id))
  return {def,...STORY.islands[def.story]}
 })
-const blank=()=>({version:1,learned:0,plays:{},best:{},stars:{},runs:{},memories:{},discovered:[],seeds:0,book:emptyBook(),books:Object.fromEntries(chapter.slice(1).map(({def})=>[def.id,emptyBook()]))})
+const blank=()=>({version:1,regional:true,learned:0,plays:{},best:{},stars:{},runs:{},memories:{},discovered:[],seeds:0,book:emptyBook(),books:Object.fromEntries(chapter.slice(1).map(({def})=>[def.id,emptyBook()]))})
 const volume=(data,id)=>id===1?data.book:data.books[id]
 const steps=[
  [1,0,'Touche le point doré pour voir le reflet, puis à nouveau pour poser.'],
@@ -79,14 +79,14 @@ function play(game,q,r){
  }
  return {q,r,s,tile,previous,result,extra,seasonEvents,to:change?SEASONS.indexOf(game.season):null}
 }
-function rebuild(id,{moves,fusions:choices=[],house,free,cycle,guide,intro}){
+function rebuild(id,{moves,fusions:choices=[],house,free,cycle,guide,intro,regional}){
  if(!Array.isArray(choices)||choices.length>recipes.length)throw Error('Carnet invalide')
  const game=createRun(id,free),turns=[],fusions=[]
  let index=0
  if(cycle!==undefined){
   if(!free||!Array.isArray(cycle)||cycle.length>4*(moves.length+1))throw Error('Cycle invalide')
-  if(intro!==undefined&&(!Number.isInteger(intro)||intro<0||intro>=stage.harmony))throw Error('Étape du guide invalide')
-  startCycle(game,intro)
+  if(intro!==undefined&&(!Number.isInteger(intro)||intro<0||intro>=(regional?stage.harmony:previous.length-1)))throw Error('Étape du guide invalide')
+  startCycle(game,intro,regional)
  }
  // Une construction, un jardin et un pouvoir peuvent partager le même tour.
  function decisions(){
@@ -137,8 +137,8 @@ function decode(raw){
   if(value.usedPocket||value.sawSeason||Object.keys(value.plays).length||
      Object.values(value.runs).some(r=>r?.moves?.length))out.learned=stage.harmony
  }else{
-  if(!Number.isInteger(value.learned)||value.learned<0||value.learned>stage.harmony)throw Error('Progression du guide invalide')
-  out.learned=value.learned
+  if(!Number.isInteger(value.learned)||value.learned<0||value.learned>(value.regional?stage.harmony:previous.length-1))throw Error('Progression du guide invalide')
+  out.learned=value.regional?value.learned:previous[value.learned]
  }
  out.book=readBook(value.book)
  if(value.books!==undefined&&(!value.books||typeof value.books!=='object'||Array.isArray(value.books)||
@@ -180,8 +180,10 @@ function decode(raw){
    if(game.score!==run.score||game.ended!==(k==='memories'||!!run.pending))throw Error('Partie incompatible')
    out[k][id]={moves:run.moves.map(([q,r])=>[q,r]),score:game.score,guide:run.guide,fusions}
    if(run.cycle)out[k][id].cycle=run.cycle
+   if(run.cycle&&run.regional===true)out[k][id].regional=true
+   if(k==='memories'&&run.bequest===true&&id<chapter.length&&milestone(id+1,0)>milestone(id,game.placements))out[k][id].bequest=true
    if(run.cycle&&run.intro!==undefined)out[k][id].intro=run.intro
-   if(value.learned===undefined&&!out.learned&&id===1&&run.cycle&&!run.moves.length&&!run.cycle.length&&!run.house)out[k][id].intro=0
+   if(value.learned===undefined&&!out.learned&&id===1&&run.cycle&&!run.moves.length&&!run.cycle.length&&!run.house)Object.assign(out[k][id],{intro:0,regional:true})
    if(run.free)out[k][id].free=true
    {
     const state=tale(game,k==='memories',volumes[id])
@@ -237,6 +239,8 @@ function decode(raw){
   if((out.best[id]||out.stars[id])&&!out.plays[id])throw Error('Record isolé')
   if(out.memories[id]&&out.memories[id].score>(out.best[id]||0))throw Error('Record invalide')
  }
+ // Une sauvegarde de la démo peut arriver juste après sa dernière île.
+ out.learned=Math.max(out.learned,milestone(Math.min(chapter.length,unlockedUpTo(out)),0))
  // -1 pour le crayon, 0 pour une visite, puis le numéro de restauration.
  for(const {def:{id}} of chapter){
   const n=value.ink?.[id]
@@ -450,8 +454,8 @@ export class Campaign {
   if(!run||restart){
    run={moves:[],fusions:[],score:0,guide:id===1&&!this.data.plays[1]&&!this.data.guideOff}
    if(this.free||chapter[id-1].def.free){
-    run.free=true;run.cycle=[]
-    if((!this.developer||this.tutorialTrial)&&id<=3&&this.data.learned<stage.harmony)run.intro=this.data.learned
+    run.free=true;run.cycle=[];run.regional=true
+    if((!this.developer||this.tutorialTrial)&&this.data.learned<stage.harmony)run.intro=this.data.learned
    }
   }
   const {game,turns}=rebuild(id,run)
@@ -501,6 +505,13 @@ export class Campaign {
  finish(){
   const {game,run,id,data}=this
   if(!this.pending||data.runs[id]!==run||!game.ended)return false
+  // Le don reste acquis même si le survol est passé ou si l'application
+  // se ferme avant le retour sur la carte. Le souvenir garde son animation.
+  const next=id<chapter.length?milestone(id+1,0):0
+  if(next>Math.max(data.learned,learned(game))){
+   data.learned=next
+   if(next>=stage.pocket)run.bequest=true
+  }
   delete run.pending
   data.plays[id]=(data.plays[id]||0)+1
   data.best[id]=Math.max(game.score,data.best[id]||0)

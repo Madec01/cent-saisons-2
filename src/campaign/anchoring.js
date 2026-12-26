@@ -85,6 +85,7 @@ const vertexShader=/*glsl*/`
  uniform float age;
  varying vec3 vNormal,vGrain,vWater;
  varying vec2 vRootXZ;
+ varying float germ;
  void main(){
   float t=age-timing.x;
   float show=1.;
@@ -115,6 +116,9 @@ const vertexShader=/*glsl*/`
   p.xz+=depth*refracted*inversesqrt(1.-dot(refracted,refracted));
   p.y=max(-.031,p.y);
   vWater=vec3(depth,show,p.y+.035);
+  // Un mince reflet suit la sève sur le bois qui rejoint la graine.
+  // Les racines installées le long des côtes restent inchangées.
+  germ=timing.y>1.5?smoothstep(.04,.21,t)*(1.-smoothstep(.21,.41,t)):0.;
   vRootXZ=p.xz;
   vNormal=normalize(rim);
   vGrain=grain;
@@ -123,6 +127,7 @@ const vertexShader=/*glsl*/`
 const fragmentShader=sapGLSL+/*glsl*/`
  varying vec3 vNormal,vGrain,vWater;
  varying vec2 vRootXZ;
+ varying float germ;
  uniform vec3 bark,heart,moss;
  uniform sampler2D detail;
  uniform float night;
@@ -144,6 +149,7 @@ const fragmentShader=sapGLSL+/*glsl*/`
   wood=mix(wood,vec3(.69,.85,.77),rim*.51*noiseWood.g);
   wood*=mix(vec3(1.),vec3(.24,.38,.49),night);
   if(sapWave.z>0.)wood+=vec3(.69,.45,.12)*sapLight(vRootXZ)*(.85-.29*groove);
+  wood+=vec3(.29,.19,.075)*germ*(1.-.6*groove)*(1.-.47*night);
   float cover=(1.-smoothstep(.0,.36,vWater.x))*(1.-.42*water);
   gl_FragColor=vec4(wood,cover*vWater.y);
  }`

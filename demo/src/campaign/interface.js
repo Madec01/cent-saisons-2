@@ -40,7 +40,7 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
   $('intro').hidden=!known
   $('intro').textContent=known?story.intro.join(' '):''
   $('mission').textContent=story.def.intention+(known?' Ouvre le Livre pour suivre '+volumes[id].hero+'.':'')
-  const goals=free&&(!run||restart||run.cycle)?thresholds(id):free?def.starFactors.map(x=>Math.round(x*def.cells)):islandThresholds(def)
+  const goals=free&&(!run||restart||run.cycle)?thresholds(id,!run||restart||!!run.regional):free?def.starFactors.map(x=>Math.round(x*def.cells)):islandThresholds(def)
   $('goals').innerHTML=goals.slice(0,3).map((value,i)=>'<span><b>'+stars(i+1)+'</b>'+value+' pts</span>').join('')
   $('begin').onclick=()=>{$('opening').close();atlas.sail(id,{restart})}
   $('opening').showModal()
@@ -294,7 +294,6 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
    }
    $('records').textContent+=' · '+(h.done?'✿ Harmonie parfaite':h.title+' '+h.progress+'/'+h.target)
   }
-  $('memory').textContent=story.memory.join(' ')
   tales.end()
   const fresh=(!c.developer||c.atlasTrial)&&c.data.plays[id]>(c.data.ink?.[id]||0)
   $('mapMark').toggleAttribute('hidden',!fresh)

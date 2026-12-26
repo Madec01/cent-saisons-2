@@ -12,7 +12,7 @@ assert.equal(normal.game.board.placed,2)
 
 const c=free(),b=c.game.board
 assert.ok(!c.run.guide)
-assert.deepEqual(c.game.thresholds,[64,92,120])
+assert.deepEqual(c.game.thresholds,[70,105,135])
 assert.equal(b.placed,1)
 assert.equal(b.get(0,0).family,'hamlet')
 assert.equal(b.legalCells().length,6)

@@ -1,3 +1,4 @@
+import {bequest} from './bequest.js'
 import {locks,fragmentCount,solved} from './locks.js'
 import {letter,letters} from './letters.js'
 import {volumes} from './volumes.js'
@@ -80,7 +81,8 @@ export function storyBook(c,{sound,icons,names,bookNames,collect,coffer}){
  }
  function end(){
   $('readEnding').hidden=false
-  $('memory').textContent='Une fin t’attend dans le Livre.'+(hasSecret(c.book)?' ✦ Épilogue disponible.':'')
+  const gift=bequest(c)
+  $('memory').textContent=(gift?gift[0]+' · « '+gift[1]+' » ' : '')+'Une fin t’attend dans le Livre.'+(hasSecret(c.book)?' ✦ Épilogue disponible.':'')
   $('readEnding').textContent='Lire la fin · '+c.book.ends.length+'/3'
  }
  function open(active,entry=null,id=c.id){

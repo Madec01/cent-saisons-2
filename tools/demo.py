@@ -40,7 +40,7 @@ def html(s):
     s = s.replace('Le réveil des îles', 'Démo · Sept îles')
     s = s.replace('Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil.',
                   'Exporte ta partie pour la reprendre dans le jeu complet ou sur un autre appareil.')
-    return re.sub(r'V4\.\d+\.\d+', 'Démo 1.8.0', s)
+    return re.sub(r'V4\.\d+\.\d+', 'Démo 1.9.0', s)
 
 edit('index.html', html)
 manifest = json.loads((out/'manifest.webmanifest').read_text())
@@ -54,8 +54,9 @@ def main(s):
     return s.replace("track.area==='wind'?'Carte des cimes':", '').replace("area==='wind'?'cimes':", '').replace("area==='wind'?'voiles':", '')
 
 edit('src/main.js', main)
-edit('src/campaign/harmony.js', lambda s: cut(cut(s, ' [171,', '\n]'), " ['La couronne des facteurs'", '\n]'))
-edit('src/campaign/cycle-ui.js', lambda s: cut(cut(s, 'const wind=', '\n', 'const wind=names'), ' if(isWind(c.id))Object.assign(source,', '\n'))
+edit('src/campaign/harmony.js', lambda s: cut(cut(cut(s, ' // Hautes-Voiles', '\n]'), ' // Hautes-Voiles', '\n]'), " ['La couronne des facteurs'", '\n]'))
+edit('src/campaign/lessons.js', lambda s: cut(cut(s, ' // Hautes-Voiles', '\n]'), 'const wind=', '\n', 'const wind=land'))
+edit('src/campaign/cycle-ui.js', lambda s: cut(s, ' if(isWind(c.id))Object.assign(source,', '\n'))
 edit('src/campaign/regions.js', lambda s: cut(s, " {id:'wind'", '\n]'))
 edit('src/campaign/chart.js', lambda s: cut(s, '  if(accessible(regions[2]', '  for(const sea of regions)').replace(',[3,684,1196,63,-.09]', ''))
 edit('src/campaign/music.js', lambda s: cut(s, 'export const windAlbums=', 'const playlists=', 'export const windAlbums=[]\n'))
@@ -125,4 +126,4 @@ shutil.copyfile(root/'tools/offline.mjs', out/'tools/offline.mjs')
 subprocess.run(['node',out/'tools/offline.mjs'],check=True)
 (out/'tools/offline.mjs').unlink()
 (out/'tools').rmdir()
-print(f'Démo 1.8.0 · {size} Mo · {out}')
+print(f'Démo 1.9.0 · {size} Mo · {out}')

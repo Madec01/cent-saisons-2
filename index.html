@@ -207,7 +207,7 @@
  <div class="kicker">Cent Saisons</div><h2 id="atlasMenuTitle">Journal de bord</h2>
  <div class="mapOptions"><button id="readJournal" aria-haspopup="dialog">La mémoire du monde</button><button id="replayFilm">▷ Revoir le prologue</button><button id="backup">Sauvegardes</button><button id="preferences">Son et image</button><button id="installGame">Installer</button>
  <button id="devMap" class="devEntry" aria-haspopup="dialog">Développeur</button></div>
- <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.43.0</small></div>
+ <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.44.0</small></div>
  <div id="updateStatus" role="status"></div>
  <form method="dialog" class="actions"><button class="primary">Fermer</button></form>
 </dialog>
@@ -266,14 +266,14 @@
 <dialog id="guide">
  <div class="kicker">Carnet de voyage</div><h2 id="storyTitle"></h2>
  <details id="lessonBook">
-  <summary>Le guide des trois îles</summary>
+  <summary>Le guide des îles</summary>
   <p><strong>À ton rythme.</strong> Dessine une île qui te plaît et prends le temps de la regarder vivre. Si tu aimes les défis, vise les trois étoiles ou cherche à battre ton record. Tu peux changer d’envie à chaque pose. Aucun score n’est requis pour avancer.</p>
   <p>Chaque tuile est une graine du Souvenir. Les pierres près de l’arbre sont les vestiges du premier hameau. Elles comptent déjà comme un hameau pour les liens et les points. Les premières graines feront revenir ses habitants.</p>
   <button id="lessonToggle" hidden></button>
   <div id="lessonList"></div>
   <details id="linkGuide" open><summary>Les liens entre les tuiles</summary>
    <label>Graine <select id="linkTile"></select></label>
-   <p>Points de base par côté partagé dans le Nord. Un pâturage compte comme une prairie. La saison peut changer la valeur d’un lien. Touche « Détail » dans l’aperçu pour vérifier ta pose.</p>
+   <p>Points de base par côté partagé. Un pâturage compte comme une prairie. La saison peut changer la valeur d’un lien. Touche « Détail » dans l’aperçu pour vérifier ta pose.</p>
    <div id="linkPairs"></div>
    <p>Le bord de mer donne une seule fois le bonus positif de l’eau, même si plusieurs côtés touchent la mer. Une tuile d’eau a ses propres primes.</p>
   </details>
@@ -295,6 +295,7 @@
 </dialog>
 <div id="flight" hidden>
  <div class="flyHead"><div id="flyName"></div><button id="leaveFlight">Passer le survol</button></div>
+ <div id="bequest" role="status" hidden></div>
  <div id="flyFocus"><div class="kicker" id="flySeason"></div><strong id="flySpot"></strong><small id="flySize"></small></div>
  <div id="flyResult" hidden><div class="kicker">Au petit matin</div><strong id="flyScore"></strong><span id="flyStars"></span></div>
  <div class="timeline"><i id="flyTime"></i></div>
@@ -381,7 +382,7 @@
  </div>
  <label>Région<select id="devRegion"></select></label>
  <label>Île<select id="devIsland"></select></label>
- <button type="button" class="primary" id="devPlay">Jouer dès le début</button>
+ <button type="button" class="primary" id="devPlay">Jouer dès le début · Tout débloqué</button>
  <label id="devSceneRow">Ou tester une scène<select id="devScene"></select></label>
  <p id="devSeaNote" hidden></p>
  <p id="devFreeNote" hidden>Un hameau, six points de pose sur un même haut-fond et 27 poses. Dessine la côte à ton rythme. Compare les fonds dans le menu de l’île.</p>
@@ -396,7 +397,7 @@
  <p id="devError" role="alert" hidden></p>
 </dialog>
 <dialog id="saves">
- <div class="kicker">Cent Saisons · V4.43.0</div><h2>Sauvegardes</h2>
+ <div class="kicker">Cent Saisons · V4.44.0</div><h2>Sauvegardes</h2>
  <p>Chaque pose est sauvegardée dans ce navigateur. La progression reste propre à cet appareil et à cette adresse web.</p>
  <p>Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil. L’import remplace la progression de la campagne après confirmation.</p>
  <input id="loadfile" type="file" accept=".json,application/json" hidden>

@@ -13,6 +13,15 @@ for(let id=1;id<=12;id++){
 const empty={getItem(){},setItem(){}}
 const c=new Campaign(empty)
 let count=0,previews=0
+assert.equal(courses.length,12)
+const powers={8:'spring',9:'summer',10:'autumn',11:'winter'}
+for(const [i,course] of courses.entries()){
+ const text=JSON.stringify(course)
+ if(i<3)assert.doesNotMatch(text,/réserve|coffre|tiss/i)
+ if(i<7)assert.doesNotMatch(text,/éclosion|marée basse|abondance|grand gel|pouvoir/i)
+ assert.doesNotMatch(text,/promesse|mûrir|mûri|don de l’arbre|fusion|harmonie/i)
+}
+
 for(const [i,course] of courses.entries()){
  assert(c.open(i+1))
  const g=c.game
@@ -25,6 +34,12 @@ for(const [i,course] of courses.entries()){
   const before=c.export(),step=lesson(c)
   if(course.lessons.some(([at])=>at===n)){
    assert.ok(step?.text.length&&step.title.length)
+   if(step.focus==='quickPower'){
+    assert.equal(g.season,powers[c.id])
+    assert.ok(c.knows('power'))
+    delete powers[c.id]
+   }
+   if(step.focus==='pocket')assert.ok(c.knows('pocket'))
    seen++
   }
   const legal=g.board.legalCells().filter(t=>c.allowed(t.q,t.r))
@@ -44,6 +59,8 @@ for(const [i,course] of courses.entries()){
  assert.equal(seen,course.lessons.length)
  count+=seen
 }
+assert.deepEqual(powers,{})
+assert.equal(links('hamlet',8).find(([label])=>label==='Pic de jade')[1],-1)
 assert.equal(links('hamlet').find(([label])=>label==='Montagne')[1],-1)
 assert.ok(c.open(1,{restart:true}))
 assert.equal(teaching(c),false)
@@ -59,4 +76,4 @@ assert.ok(!restored.act('keep'))
 assert.match(lesson(restored).text,/point blanc/)
 assert.equal(lesson(restored,{source:true}).title,'Grand gel')
 assert.equal(teaching(restored),true)
-console.log(count,'leçons et',previews,'aperçus sur les trois îles, reprise et réserve OK')
+console.log(count,'leçons et',previews,'aperçus sur les douze îles, reprise et réserve OK')

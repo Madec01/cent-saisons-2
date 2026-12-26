@@ -73,8 +73,9 @@ export function developer(c,{launch,location,leave,measure}){
   land.label=chapter[id-1].name
   scene.append(land,atlas)
   for(const [key,name] of scenes.slice(0,id===1?scenes.length:5))land.append(new Option(name,key))
-  if(id<=3)land.append(new Option('Tutoriel · Tour au choix','tutorial'))
-  land.append(new Option('Pouvoirs des saisons · Tour au choix','cycle'))
+  land.append(new Option('Tutoriel · Tour au choix','tutorial'))
+  land.append(new Option('Tout débloqué · Tour au choix','cycle'))
+  if(milestone(id+1,0)>milestone(id,99))land.append(new Option('Transmission de l’arbre · Survol','bequest'))
   land.append(new Option('Arbre du Souvenir · Tour au choix','tree'))
   land.append(new Option('Enracinement · Pose animée','rooting'))
   land.append(new Option('Orage · Quatre éclairs','storm'))
@@ -174,6 +175,12 @@ export function developer(c,{launch,location,leave,measure}){
     const t=nearestPlot(c)
     if(!t||!c.place(t.q,t.r))throw Error('Pose de test indisponible.')
    }
+   return {campaign:c,view}
+  }
+  if(view.scene==='bequest'){
+   view.scene='flight'
+   const c=prepare(view)
+   c.run.bequest=true
    return {campaign:c,view}
   }
   if(view.scene==='tutorial'||view.scene==='cycle'){
