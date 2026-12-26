@@ -61,25 +61,58 @@ window.plot=()=>{
  def touch():
   p.touchscreen.tap(*p.evaluate('plot()'))
   print(p.evaluate('state()'),flush=True)
+ def drag(dest):
+  def center(selector):
+   r=p.locator(selector).bounding_box()
+   return {k:r[k]+r[d]/2 for k,d in [('x','width'),('y','height')]}
+  src,end=center('#tray .current'),center(dest)
+  mid={k:(src[k]+end[k])/2 for k in src}
+  session=p.context.new_cdp_session(p)
+  for kind,points in [('touchStart',[src]),('touchMove',[mid]),('touchMove',[end]),('touchEnd',[])]:
+   session.send('Input.dispatchTouchEvent',dict(type=kind,touchPoints=points))
+  session.detach()
+  assert not p.locator('#dragTile').count()
  snap('start',True)
+ assert p.is_hidden('#pocket')
+ assert p.is_hidden('#branchTip')
  touch()
  assert 'racines' in p.inner_text('#cycleHint')
  assert p.locator('#cycleHint').bounding_box()['x']>=0
  touch()
  p.tap('#skip')
- action('keep')
- assert 'réserve' in p.inner_text('#reserve')
+ assert p.is_visible('#branchTip')
+ assert p.locator('.seasonLine.powerReady #pips i').count()==6
+ drag('#reserve')
+ assert p.is_hidden('#pocket img')
+ drag('#pocket')
+ assert p.evaluate('state()[0]')==1
+ assert p.get_attribute('#pocket','aria-disabled')=='true'
+ p.tap('#pocket',force=True)
+ assert 'Forêt' in p.inner_text('#pocket')
+ assert p.is_visible('#pocket img')
+ action('forest')
+ p.tap('#cycleCancel')
+ assert p.is_visible('#pocket') and p.is_hidden('#branchTip')
  action('forest')
  touch()
  touch()
  assert p.evaluate('state().at(-1)')==3
+ assert not p.locator('.seasonLine.powerReady').count()
  p.evaluate('advance(6)')
- action('release')
+ assert p.locator('.seasonLine.powerReady').count()
+ assert p.locator('#pocket.ripe').count()
+ p.tap('#pocket')
+ assert p.is_hidden('#pocket img')
  action('tide')
  touch()
  snap('tide',True)
  touch()
  assert p.evaluate('state().slice(0,3)')==[7,'summer',True]
+ p.tap('#pocket')
+ assert p.is_visible('#pocket img')
+ p.evaluate('advance(8)')
+ p.tap('#pocket')
+ assert p.is_hidden('#pocket img')
  p.evaluate('advance(12)')
  action('pick1')
  assert p.evaluate('state()[2]')

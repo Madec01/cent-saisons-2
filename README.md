@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.39.0
+# Cent Saisons 2 · V4.39.1
 
 Cartographe d’un village flottant, tu suis la racine lumineuse du dernier arbre connu. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
@@ -55,7 +55,7 @@ Le premier chapitre réunit les trois îles de l’Archipel du Nord. Il suffit d
 
 ## Le cycle du Souvenir
 
-Sur une nouvelle partie, touche **le nom de la saison** sous le score. Les sept poses guidées de Brindelune restent facultatives. La première prairie près de l’Arbre du Souvenir vaut deux points. Les pouvoirs sont disponibles dès que le guide se termine ou que tu le passes.
+Touche **la branche ou le nom de la saison** sous le score. Les feuilles comptent les poses. Le bourgeon doré indique que le pouvoir est prêt et devient une feuille après utilisation. Les sept poses guidées de Brindelune restent facultatives. La première prairie près de l’Arbre du Souvenir vaut deux points. Les pouvoirs sont disponibles dès que le guide se termine ou que tu le passes.
 
 | Saison | Pouvoir facultatif, une fois par saison | Tuile à garder en réserve au changement de saison |
 | --- | --- | --- |
@@ -64,7 +64,7 @@ Sur une nouvelle partie, touche **le nom de la saison** sous le score. Les sept 
 | Automne | Abondance fait passer la deuxième ou la troisième tuile en tête. | Un verger devient centenaire. |
 | Hiver | Grand gel déplace une terre en conservant les liens de l’île et les découvertes. | Une montagne conserve sa neige. |
 
-La réserve contient une seule tuile. Tu peux la garder plusieurs saisons. Reprends-la au tour de ton choix, ou laisse-la revenir d’elle-même à la dernière pose. Elle vaut quatre points de plus si elle a mûri.
+Touche **Réserve** à gauche des tuiles ou glisse la tuile active dans le contour en pointillés. Tu peux en garder une seule, même pendant plusieurs saisons. Après la pose suivante, touche sa miniature pour la reprendre ou laisse-la revenir à la dernière pose. Une petite pousse et un +4 indiquent qu’elle a mûri.
 
 Relie les terrains d’une promesse pendant la même saison. La première combinaison réalisée fait bourgeonner l’arbre. À la saison suivante, touche le nom de celle-ci pour recevoir un don en plus de ton pouvoir. Les combinaisons proposées suivent ta file de tuiles.
 
@@ -412,7 +412,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.4.0
+## Démo 1.4.1
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/cent-saisons-2/demo/)
 

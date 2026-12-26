@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.39.1 · La branche et la réserve
+
+- La branche reste en haut, sous le score. Ses feuilles suivent les poses. Un bourgeon doré indique la disponibilité du pouvoir et devient une feuille après usage. Chaque saison a son dessin. Le nom et la branche ouvrent le même panneau.
+- Après le guide, une place en pointillés apparaît à gauche de la main. Un toucher ou un glisser y range la tuile active. Un toucher sur la miniature la reprend après la pose suivante. La pousse et le +4 signalent sa maturation.
+- Deux indications manuscrites espacées aident à découvrir ces gestes. Elles s’effacent après utilisation, y compris à la reprise de la campagne. Les annonces de jeu sont prioritaires. Les animations respectent le réglage de réduction des mouvements.
+- Tests tactiles sur écran simulé, dont le dépôt hors cible, le verrouillage pendant un tour, l’annulation du choix d’un pouvoir et les quatre saisons. Mêmes commandes dans la démo 1.4.1. Règles des îles et progression inchangées.
+
 ## V4.39.0 · Le cycle du Souvenir
 
 - Une publication commune aux douze îles et aux sept îles de la démo 1.4.0. Les îles déjà commencées avec l’ancien moteur de score conservent leurs règles. Les nouveaux choix sont enregistrés dans leur ordre d’exécution, y compris les tours avec fusion ou monument. Reprendre ou exporter la partie préserve la réserve, les dons, les terrains et les vœux.

@@ -235,6 +235,8 @@ function decode(raw){
  }
  if(value.prologue===true)out.prologue=true
  if(value.treeMet===true)out.treeMet=true
+ if(value.sawSeason===true)out.sawSeason=true
+ if(value.usedPocket===true)out.usedPocket=true
  if(Number.isInteger(value.port)&&(out.runs[value.port]||out.memories[value.port]))out.port=value.port
  return out
 }
@@ -447,6 +449,8 @@ export class Campaign {
   if(!run?.cycle||this.memory||this.target||this.blocked||this.data.runs[this.id]!==run)return false
   if(!act(game,run.house,kind,...args))return false
   run.cycle.push([game.placements,kind,args,run.fusions.length,!!run.house])
+  if(kind==='keep'||kind==='release')this.data.usedPocket=true
+  else this.data.sawSeason=true
   surveys.delete(run)
   this.recordSeals()
   this.save()

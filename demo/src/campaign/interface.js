@@ -301,6 +301,7 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
   $('howToPlace').textContent=(g.board.free?'Chaque pose ouvre les cases voisines. ':'Les contours fins dessinent toute l’île. ')+
    (wet?'Touche un point blanc, ou le point doré pendant le guide, pour voir le terrain en reflet et les points. ':'Touche une case claire, ou la case dorée pendant le guide, pour voir la miniature et les points. ')+
    'Les côtés verts indiquent un bonus, les rouges une pénalité. Touche à nouveau la même case pour poser. Une autre case déplace l’aperçu. Touche le vide pour annuler. Une pose validée est définitive.'
+  if(g.cycle)$('howToPlace').textContent+=' Après le guide, touche la branche en haut pour voir ton pouvoir. Touche la réserve ou glisse la tuile active dessus. Dès la pose suivante, touche la miniature pour la reprendre.'
   $('adventure').textContent=story.def.intention+' '+advice[s.index]
   $('exploreSeason').hidden=!c.memory
   $('seasonTitle').parentElement.hidden=c.memory
@@ -334,6 +335,10 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
   if(ghost)tales.clear()
   $('skip').hidden=!t
   $('reset').hidden=done
+  $('pocket').hidden=!g.cycle||!!t||!shown||done||choosing
+  const held=g.queue.held
+  if(!$('pocket').hidden&&held)$('pocketTile').innerHTML=art(index(held))
+  if(!held)$('pocketTile').replaceChildren()
   $('tray').replaceChildren()
   if(choosing)$('tray').textContent='✦ Tuile légendaire'
   else if(done)$('tray').textContent=story.name

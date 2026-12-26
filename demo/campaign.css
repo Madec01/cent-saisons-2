@@ -1028,7 +1028,7 @@ body:has(#updateStatus:not(:empty)) #mapMenu:after{content:"";position:absolute;
 .navigator #tray em{display:none}
 .navigator #tray .current:before,.navigator #tray .current:after{content:"";position:absolute;bottom:15%;width:102%;height:52%;border:1.4px solid #ffe4a0;border-radius:47% 54% 50% 52%;transform:rotate(-5deg);filter:drop-shadow(0 1px 4px #0e3949)}
 .navigator #tray .current:after{transform:rotate(5deg);border-color:transparent transparent #fff0c1 #fff0c1;height:49%}
-.navigator #reserve{position:fixed;bottom:calc(var(--deck) + var(--south) + 12px);font:italic 15px Georgia}
+.navigator #reserve{position:fixed;max-width:none;bottom:calc(var(--deck) + var(--south) + 12px);font:italic 15px Georgia}
 .navigator footer :is(#advice,#info,#playHouse){position:absolute;bottom:calc(var(--deck) + 39px);width:max-content;max-width:min(93vw,480px);color:#fffbe8;text-align:center;padding:5px 12px;border:0;line-height:1.35;text-wrap:pretty;font-size:13px;border-radius:18px;background:#082b3d77}
 .navigator #advice.freeCoast #tip{min-height:0;display:block}
 .navigator #advice #skip{font-size:11px;color:#ffe6a9;min-height:34px}
@@ -1277,9 +1277,76 @@ body:has(#updateStatus:not(:empty)) #mapMenu:after{content:"";position:absolute;
 
 /* Le cycle reste à portée du pouce sans panneau permanent. */
 .navigator .seasonLine.hasCycle{pointer-events:auto;cursor:pointer;min-height:44px;min-width:100px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.navigator .seasonLine.hasCycle #seasonTitle:after{content:"⌄";color:#ffe6a5;font:15px Georgia;margin-left:6px;vertical-align:2px}
-.navigator .seasonLine.hasCycle.budding #seasonTitle:before{content:"✦";font-size:13px;margin-right:5px;color:#ffe08c}
-.navigator .seasonLine.hasCycle.budding #pips:after{content:"";position:absolute;right:-15px;width:7px;height:7px;background:#ffe59d;border-radius:80% 6%;box-shadow:0 0 7px #ffe599}
+.navigator .seasonLine.hasCycle:focus-visible{outline:1px solid #ffdf97;outline-offset:3px;border-radius:20px}
+.navigator .seasonLine.hasCycle #seasonTitle{display:flex;align-items:center;gap:6px;line-height:19px}
+.navigator .seasonLine.hasCycle #seasonTitle:after{content:"";width:6px;height:6px;transform:rotate(45deg) translateY(-2px);border:solid #ffe6a5;border-width:0 1.4px 1.4px 0}
+.navigator #seasonTitle svg{width:20px;height:20px;color:#ebf1d7;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;opacity:.63;filter:drop-shadow(0 1px 3px #002b40)}
+.navigator .powerReady #seasonTitle svg{color:#ffe09a;opacity:1}
+.navigator .hasCycle #pips:after{content:"";position:absolute;right:-17px;top:0;width:8px;height:6px;border:1px solid #fffae4;background:var(--leaf);border-radius:88% 8%;transform:rotate(-12deg)}
+.navigator .powerReady #pips:after{width:9px;height:9px;right:-18px;border-radius:80% 40% 70% 40%;background:radial-gradient(circle at 42% 42%,#fffad7,#ffcb5b 63%,#e09a47);border-color:#ffecbe;box-shadow:0 0 6px #ffcf75;transform:rotate(18deg)}
+.navigator .hasGift #pips:before{box-shadow:0 1px 4px #ffdf99}
+.navigator .hasGift #seasonTitle:before{content:"✦";font-size:13px;color:#ffe08c}
+.navigator.quiet .seasonLine.hasCycle,.navigator.quiet #tray .canKeep{pointer-events:none}
+.navigator footer .row:has(#pocket:not([hidden])){gap:clamp(4px,1.8vw,10px);align-items:end;--card:min(var(--deck),calc((100vw - var(--west) - var(--east) - 117px)/3))}
+.navigator footer .row:has(#pocket:not([hidden])) #tray{gap:clamp(2px,1vw,6px)}
+.navigator .row:has(#pocket:not([hidden])) #tray img{width:calc(.68 * var(--card))}
+.navigator .row:has(#pocket:not([hidden])) #tray .current img{width:var(--card)}
+.navigator .row:has(#pocket:not([hidden])) #tray>div div{font-size:clamp(9px,2.7vw,12px);max-width:calc(.68 * var(--card));min-height:1.35em;text-align:center;text-wrap:balance}
+.navigator .row:has(#pocket:not([hidden])) #tray .current div{font-size:clamp(11px,3.55vw,14px);max-width:var(--card)}
+.navigator footer #pocket{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:end;flex:none;width:max(44px,calc(.67 * var(--card)));min-height:48px;color:#ffe4a9;font:600 clamp(9px,2.65vw,12px) system-ui;user-select:none;touch-action:manipulation}
+.navigator #pocket>svg{width:89%;height:auto;margin:0 0 4px;color:#ffdfa0}
+.navigator #pocket.full>svg{display:none}
+#pocketTile img{display:block;width:var(--card);max-width:100%;margin-bottom:-4px;filter:drop-shadow(0 3px 4px #16323aab)}
+#pocketTile{display:block;width:100%;position:relative}
+#pocketLabel{line-height:1.35;text-wrap:balance}
+.navigator #pocket[aria-disabled=true] #pocketTile{opacity:.68}
+.navigator #pocket[aria-disabled=true]>svg{opacity:.47}
+.navigator #pocket.ripe #pocketTile:before{content:"";position:absolute;right:5%;top:12%;width:10px;height:7px;background:#d8f8a5;border-radius:88% 6%;transform:rotate(-12deg);box-shadow:-7px -5px 0 -1px #8fc88e;filter:drop-shadow(0 1px 3px #244b34);z-index:1}
+.navigator #pocket.ripe #pocketTile:after{content:"+4";position:absolute;left:1%;top:8%;color:#ffe28c;font:600 12px Georgia;text-shadow:var(--shade)}
+.navigator #pocket.ripe img{filter:drop-shadow(0 0 5px #ffe599ad)}
+.navigator #pocket.over>svg{fill:#fff0a74a;transform:scale(1.12);color:#fff8ce}
+.navigator #tray .canKeep{touch-action:none;pointer-events:auto;user-select:none;cursor:grab;-webkit-touch-callout:none}
+.navigator #tray .canKeep>*{pointer-events:none}
+#dragTile{position:fixed;z-index:40;pointer-events:none;translate:-50% -70%;filter:drop-shadow(0 6px 6px #0e324f9e)}
+body:has(#dragTile) #tray .canKeep{opacity:.35}
+.navigator :is(#branchTip,#pocketTip){position:absolute;pointer-events:none;font:normal clamp(21px,6.6vw,27px)/1.07 Italianno,cursive;color:#fff0c4;text-shadow:var(--shade);white-space:nowrap;letter-spacing:.1px}
+#branchTip{top:100%;left:50%;translate:-50% 0}
+.navigator #branchTip svg{display:block;width:42px;height:17px;margin:-5px auto 0;fill:none;stroke:#ffdc95;stroke-width:1.25;stroke-linecap:round}
+#pocketTip{left:-6px;bottom:calc(var(--deck) + 35px)}
+#pocketTip:after{content:"";position:absolute;top:90%;left:6px;width:13px;height:24px;border:solid #ffdc95;border-width:0 0 1.5px 1.5px;border-radius:0 0 0 100%;transform:rotate(22deg)}
+.navigator main:has(:is(#wishNews,#taleNews):not([hidden])) #branchTip,
+.navigator:has(#treeNotice:not([hidden])) #branchTip,
+.navigator footer:has(:is(#info,#advice,#playHouse):not([hidden])) #pocketTip,
+.navigator:has(dialog[open]) :is(#branchTip,#pocketTip){display:none}
+@media(max-height:680px){
+ .navigator .seasonLine.hasCycle{min-height:30px}
+ .navigator .seasonLine.hasCycle #seasonTitle{gap:4px;font-size:15px}
+ .navigator .seasonLine.hasCycle #pips{gap:3px}
+}
+@media(max-height:680px) and (max-width:420px){
+ .navigator .seasonLine.hasCycle #pips{gap:2px}
+ .navigator .seasonLine.hasCycle #pips i{width:6px}
+ .navigator .seasonLine.hasCycle:has(#pips i:nth-child(11)){flex-direction:column;gap:4px}
+ .navigator main:has(.seasonLine.hasCycle #pips i:nth-child(11)) :is(#taleNews,#wishNews){top:calc(var(--north) + 108px)}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .navigator #pocketTip{bottom:calc(var(--deck) + 20px)}
+ .navigator nav:has(~ footer #pocket:not([hidden])) #reserve{left:calc(50% + 161px)}
+ .navigator #branchTip{font-size:20px}
+ .navigator footer .row:has(#pocket:not([hidden])){--card:56px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .navigator .powerReady #pips:after{animation:budPulse 5.2s ease-in-out infinite}
+ .navigator :is(#branchTip,#pocketTip):not([hidden]){animation:inkTip 7.8s both}
+ .navigator #branchTip path{stroke-dasharray:105;animation:drawTwig .95s ease-out both}
+ .navigator #pocket.ripe #pocketTile:before{animation:pocketSpark 4s infinite}
+ .navigator #pocket.ripe:after{content:"✦";position:absolute;right:7%;top:29%;font-size:10px;color:#ffdf89;animation:driftSpark 3.1s infinite}
+}
+@keyframes budPulse{0%,30%,100%{scale:1}14%{scale:1.23;box-shadow:0 0 11px #ffda7c}}
+@keyframes inkTip{0%,100%{opacity:0}12%,82%{opacity:1}}
+@keyframes drawTwig{from{stroke-dashoffset:105}to{stroke-dashoffset:0}}
+@keyframes pocketSpark{50%{rotate:12deg}}
+@keyframes driftSpark{0%,64%,100%{opacity:0}20%{opacity:1}65%,100%{translate:3px -22px}}
 .navigator #cycleHint{position:absolute;translate:-50% -100%;pointer-events:none;white-space:nowrap;color:#fff4c8;background:#103637c7;border-radius:18px;padding:5px 10px;font:italic 14px Georgia;box-shadow:0 4px 12px #16302b26}
 .navigator footer #cycleCancel{color:#ffe6a9;padding:8px;min-height:44px}
 .navigator footer:has(#cycleCancel:not([hidden])) #tray{font:italic 16px Georgia;max-width:60vw}

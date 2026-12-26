@@ -20,6 +20,10 @@ const tileName=(f,n)=>f.family==='meadow'&&f.variant===3?'Pâturage':n[f.family]
 const btn=(action,title,disabled=false)=>'<button data-do="'+action+'"'+(disabled?' disabled':'')+'>'+title+'</button>'
 const panel=$('cyclePanel'),line=$('seasonTitle')?.parentElement
 function open(c,choose){
+ if(!c.target&&!c.data.sawSeason){
+  c.data.sawSeason=true;c.save()
+  $('branchTip').hidden=true
+ }
  const g=c.game,s=g.season,Q=g.queue,z=g.cycle,n=isWind(c.id)?wind:names
  const h=harmony(g),held=Q.held,[family,type]=ripening[s],locked=!!c.target
  const source={nature:'Ajoute une forêt au bord d’une prairie.',source:'Prolonge un cours d’eau.',village:'Ajoute un hameau avec sa maison commune près d’un autre hameau.'}
@@ -44,8 +48,7 @@ function open(c,choose){
  html+='<h3>Réserve · '+(held?tileName(held,n):'une place')+'</h3>'
  const ready=held?.memoryBloom
  html+='<p>'+(ready?changes[ready]+' · +4 à la pose':n[family]+' en réserve à la fin de la saison → '+changes[type].toLowerCase()+' (+4).')+'</p>'
- const wait=z.stashAt===g.placements
- html+=btn(held?'release':'keep',wait?'Disponible après la pose':held?'Reprendre · '+tileName(held,n):'Garder · '+tileName(g.current,n),locked||wait||Q.remaining<2)
+ html+='<p>Touche la réserve à gauche de ta main pour '+(held?'reprendre la tuile.':'garder la tuile active. Tu peux aussi la glisser dedans.')+' Un échange par tour.</p>'
  if(Q.remaining>g.seasonLength-g.inSeason){
   html+='<h3>Promesse du Souvenir</h3>'
   if(z.next)html+='<p>✦ '+gifts[z.next]+' · '+seasons[g.saisonSuivante()]+'<br>'+source[z.next]+'</p>'
@@ -101,21 +104,135 @@ export function previewLine(c,t){
  return ''
 }
 
+// Les pictogrammes complètent la branche dont les feuilles comptent les poses.
+const emblems={
+ spring:'M11 21C15 14 9 10 5 9M12 16C4 15 3 12 2 6C8 6 13 9 12 16ZM12 17C13 13 16 8 19 6M13 13C12 6 16 4 22 2C22 9 19 13 13 13Z',
+ summer:'M2 16C6 16 7 11 9 8C12 3 20 4 21 9C16 6 13 10 16 14C17 16 20 16 22 15M2 20Q5 21 8 19T15 19T22 19M6 16Q10 15 11 11',
+ autumn:'M12 22Q12 17 10 13M12 13Q6 10 11 2Q18 7 12 13ZM9 18Q2 18 2 10Q9 11 9 18ZM14 17Q14 10 22 8Q22 17 14 17ZM7 16L12 21L18 13',
+ winter:'M12 1V23M2.5 6.5L21.5 17.5M2.5 17.5L21.5 6.5M9 4L12 7L15 4M9 20L12 17L15 20M3 10L7.5 9.5L6 5M18 19L16.5 14.5L21 14M3 14L7.5 14.5L6 19M18 5L16.5 9.5L21 10'
+}
+const pocket=$('pocket')
+let lastGame,lastSeason,ripe,drag,tipGame,firstTurn,pocketTurn
+function stopDrag(){
+ drag?.image.remove()
+ drag=null
+ pocket.classList.remove('over')
+}
+function allowDrag(el){
+ el.classList.add('canKeep')
+ el.onpointerdown=e=>{
+  if(!e.isPrimary||e.button!==0||drag)return
+  el.setPointerCapture(e.pointerId)
+  const img=el.querySelector('img'),rect=img.getBoundingClientRect()
+  const image=img.cloneNode()
+  image.id='dragTile'
+  image.style.width=rect.width+'px'
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,image}
+ }
+ el.onpointermove=e=>{
+  if(e.pointerId!==drag?.id)return
+  const {image,x,y}=drag
+  if(!image.isConnected){
+   if(Math.hypot(e.clientX-x,e.clientY-y)<7)return
+   document.body.append(image)
+  }
+  image.style.left=e.clientX+'px'
+  image.style.top=e.clientY+'px'
+  pocket.classList.toggle('over',overPocket(e))
+ }
+ el.onpointerup=e=>{
+  if(e.pointerId!==drag?.id)return
+  const keep=drag.image.isConnected&&overPocket(e)
+  stopDrag()
+  if(keep)pocket.click()
+ }
+ el.onpointercancel=el.onlostpointercapture=stopDrag
+}
+function overPocket(e){
+ const r=pocket.getBoundingClientRect()
+ return e.clientX>=r.left-4&&e.clientX<=r.right+4&&e.clientY>=r.top-8&&e.clientY<=r.bottom+5
+}
+
+function hand(c,n,choose){
+ const g=c.game,{held,remaining}=g.queue
+ const wait=g.cycle.stashAt===g.placements
+ pocket.hidden=remaining<2&&!held
+ if(pocket.hidden)return
+ const bloom=held?.memoryBloom
+ const title=held?tileName(held,n):'Réserve'
+ const label=held?'Reprendre '+title:'Réserver '+tileName(g.current,n)
+ pocket.classList.toggle('full',!!held)
+ pocket.classList.toggle('ripe',!!bloom)
+ pocket.setAttribute('aria-label',label+(bloom?' · '+changes[bloom]+' +4':'')+(wait?' · après la prochaine pose':''))
+ pocket.setAttribute('aria-disabled',String(wait))
+ pocket.title=wait?'Après la prochaine pose':label
+ $('pocketLabel').textContent=title
+ if(bloom&&bloom!==ripe&&lastGame===g&&!reduced.matches)
+  pocket.animate([{scale:1},{scale:1.13,filter:'drop-shadow(0 0 7px #ffe69c)'},{scale:1}],{duration:1150})
+ ripe=bloom
+ pocket.onclick=()=>{
+  if(wait){
+   const el=$('pocketTip')
+   el.textContent='Pose une tuile pour continuer'
+   el.hidden=false
+   clearTimeout(waitTimer)
+   waitTimer=setTimeout(()=>{el.hidden=true},1900)
+  }else choose(held?'release':'keep')
+ }
+ if(!wait&&!held)allowDrag($('tray').querySelector('.current'))
+}
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+let waitTimer
+function guidance(c){
+ const g=c.game
+ if(tipGame!==g){tipGame=g;firstTurn=g.placements;pocketTurn=null}
+ const age=g.placements-firstTurn
+ const powerHint=!c.data.sawSeason&&age<2
+ $('branchTip').hidden=!powerHint
+ if(c.data.usedPocket||age<2||pocket.hidden||g.queue.held)return
+ // Une promesse, un vœu ou une découverte peut déjà occuper le bas de l’écran.
+ if(!$('advice').hidden||!$('info').hidden||!$('playHouse').hidden)return
+ pocketTurn??=g.placements
+ if(g.placements-pocketTurn<2){
+  $('pocketTip').textContent='Touche ici pour garder ta tuile'
+  $('pocketTip').hidden=false
+ }
+}
+function branch(c,active){
+ const g=c.game,s=g.season,z=g.cycle
+ const available=active&&!c.target&&!z.used&&(s!=='autumn'||g.queue.list.length>1)
+ line.classList.toggle('powerReady',available)
+ line.classList.toggle('hasGift',active&&!!(z.next||z.gift))
+ if(!active)return
+ const caption=$('seasonTitle')
+ caption.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+emblems[s]+'"/></svg>')
+ if(available&&lastGame===g&&lastSeason!==s&&!reduced.matches){
+  caption.firstChild.animate([{transform:'scale(.3) rotate(-35deg)',opacity:0},{transform:'scale(1.2) rotate(5deg)',offset:.7},{transform:'none',opacity:1}],{duration:930})
+ }
+}
+
 export function seasonHUD(c,ghost,mode,choose,disabled){
  const g=c.game,z=g.cycle,el=$('cycleHint')
+ stopDrag()
+ clearTimeout(waitTimer)
+ $('branchTip').hidden=$('pocketTip').hidden=true
  el.hidden=true
  const active=!!z&&!g.ended&&!disabled&&!mode
+ if(!active)pocket.hidden=true
+ branch(c,active)
  line.classList.toggle('hasCycle',active)
  line.onclick=active?()=>open(c,choose):null
  line.tabIndex=active?0:-1
  line.onkeydown=active?e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();line.click()}}:null
  line.setAttribute('role',active?'button':'group')
- line.setAttribute('aria-label',seasons[g.season]+(active?' · Pouvoir, réserve et harmonie':''))
+ line.setAttribute('aria-label',seasons[g.season]+(active?' · '+power[g.season]+(z.used?' utilisé':'')+' · Voir les pouvoirs et l’harmonie':''))
  $('cycleCancel').hidden=!mode
  if(!active&&!mode)return
- const n=isWind(c.id)?wind:names,Q=g.queue
- line.classList.toggle('budding',!!(z.next||z.gift))
- if(Q.held)$('reserve').textContent+=' · '+tileName(Q.held,n)+(Q.held.memoryBloom?' ✦':' en réserve')
+ const n=isWind(c.id)?wind:names
+ if(active&&!pocket.hidden){
+  hand(c,n,choose)
+ }
+ lastGame=g;lastSeason=g.season
  if(mode){
   $('playHouse').hidden=$('advice').hidden=$('info').hidden=true
   $('tray').textContent=mode.source?'Choisis une terre dorée':(ghost?'Retouche pour ':'Touche un point pour ')+(mode.kind==='move'?'déplacer':mode.kind==='tide'?'accoster':'faire pousser')
@@ -125,10 +242,11 @@ export function seasonHUD(c,ghost,mode,choose,disabled){
   el.textContent=previewLine(c,ghost)
   el.hidden=!el.textContent
  }else if(!c.target&&$('advice').hidden&&$('playHouse').hidden&&
-   (z.bud===g.placements||z.gift&&!g.inSeason||!c.run.cycle.length&&c.id===1&&g.placements===7)){
-  $('tip').textContent=z.next?'✦ '+gifts[z.next]+' à la saison suivante':z.gift?'✦ '+gifts[z.gift]+' · Touche la saison':'Touche « '+seasons[g.season]+' » pour découvrir les pouvoirs et la réserve.'
+   (z.bud===g.placements||z.gift&&!g.inSeason)){
+  $('tip').textContent=z.next?'✦ '+gifts[z.next]+' à la saison suivante':'✦ '+gifts[z.gift]+' · Touche la saison'
   $('advice').hidden=false
  }
+ if(active&&!ghost&&!pocket.hidden)guidance(c)
 }
 
 export function targetsFor(c,kind,from){
