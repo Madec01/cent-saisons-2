@@ -115,3 +115,8 @@ Les licences applicables sont [CC BY 4.0](https://creativecommons.org/licenses/b
 | point_bad | marimba C3 + marimba G2 | Frank Wen | CC BY 3.0 |
 | season_sweep | wind.ogg | felix.blume | CC0 1.0 |
 | fauna_leave | plop_02.ogg + plop_01.ogg | rubberduck | CC0 1.0 |
+
+## Enracinement
+
+- **roots.ogg** utilise des extraits de [35 wooden cracks/hits/destructions](https://opengameart.org/content/35-wooden-crackshitsdestructions) d’Independent.nu, archive déposée par qubodup sur OpenGameArt. [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Découpe, changement de vitesse, filtrage, superposition et réverbération.
+- **roots.ogg** incorpore aussi [Tree Creaking](https://opengameart.org/content/tree-creaking) de [Department64](https://freesound.org/s/95262/), nettoyé par AntumDeluge. [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Extrait ralenti et filtré, associé à un grondement et à des résonances de bruit synthétisées pour Cent Saisons.

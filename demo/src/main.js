@@ -1,3 +1,4 @@
+import {anchoring} from './campaign/anchoring.js'
 import {grove,memoryTree} from './campaign/memory-tree.js'
 import {beachCover} from './campaign/beach.js'
 import {immersion,miniatures} from './campaign/immersion.js'
@@ -4700,7 +4701,7 @@ function unlockSound(){
  if(!soundEnabled||prepared||!window.AudioContext)return
  try{
   audioCtx??=new AudioContext();prepared=true
-  for(let [name,s] of Object.entries(clips)){
+  for(let [name,s] of Object.entries({...clips,roots:{file:'storm/roots.ogg'}})){
    fetch(asset('audio/'+s.file)).then(r=>r.arrayBuffer()).then(buf=>audioCtx.decodeAudioData(buf))
     .then(b=>bank[name]=b).catch(()=>console.warn('Son indisponible',name))
   }
@@ -4843,7 +4844,7 @@ function playSound(name,volume,delay=0,rate=1){
  const effects=+$('effectsVolume').value/100
  volume*=2*effects/(1+effects)
  const story=name.startsWith('brinde_')
- const field=clips[name]?.packs?.includes('freesound')
+ const field=name==='roots'||clips[name]?.packs?.includes('freesound')
  if(volume<.001||(!story&&sources.size-storySounds.size>=3))return
  // Ne pas remplacer un enregistrement encore en chargement par un bip.
  if((story||field)&&!bank[name])return
@@ -5174,7 +5175,11 @@ function beginPose(action,prior){
  }
  if(hasShoals()&&!reducedHouse.matches){
   a.surge=raiseCoast(tile,tileList,action.coast,world,!!seasonSource)
-  if(a.surge)banks.launch(clock,tile,a.surge)
+  if(a.surge){
+   banks.launch(clock,tile,a.surge)
+   a.roots=anchoring(tile,a.surge.adjacent,groundAt)
+   if(a.roots)world.add(a.roots.mesh)
+  }
  }
  planGrowth(a,prior)
  function item(kind,position,start,life,props={}){
@@ -5225,7 +5230,8 @@ function beginPose(action,prior){
  }
  const timbre=[4,2,3,1,1,2,4,1,2,1,2,3][f]||1
  if(a.surge){
-  sound('season_sweep',.23,.145)
+  sound('roots',.02,.52)
+  sound('season_sweep',.23,.09)
   sound('tile_place_'+timbre,.74,wet?.23:.31)
  }else{
   sound('tile_place_'+timbre,.205,wet?.29:.40);sound(wet?'season_sweep':'tile_bounce',.305,wet?.105:.16)
@@ -5301,6 +5307,7 @@ function beginPose(action,prior){
  tickPose()
 }
 function restorePose(a){
+ a.roots?.dispose()
  a.surge?.finish()
  emergence.repair496.value.z=4
  moveGround(a,9)
@@ -5333,6 +5340,7 @@ function finishPose(){
 }
 function tickPose(){
  const a=drop,t=clock-a.start
+ if(a.roots){a.roots.age.value=t;a.roots.mesh.visible=t<1.97}
  if(departure)lastWave(t)
  framePose(a,t)
  construction.value.set(a.center.x,a.center.z,t)

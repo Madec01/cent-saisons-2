@@ -51,6 +51,7 @@ export function developer(c,{launch,location,leave}){
   scene.append(land,atlas)
   for(const [key,name] of scenes.slice(0,id===1?scenes.length:5))land.append(new Option(name,key))
   land.append(new Option('Arbre du Souvenir · Tour au choix','tree'))
+  land.append(new Option('Enracinement · Pose animée','rooting'))
   const volume=volumes[id]
   if(id>1){
    if(locks[id]){
@@ -128,6 +129,14 @@ export function developer(c,{launch,location,leave}){
   const view={id:+island.value,scene:scene.value,turn:+turn.value,
    path:$('devEndRow').hidden?'standard':$('devPath').value,
    garden:$('devGarden').value,hour:+$('devHour').value,weather:$('devWeather').value}
+  if(view.scene==='rooting'){
+   const c=prepare({...view,scene:'play'})
+   for(let i=0;i<5;i++){
+    const cell=c.game.board.legalCells().find(v=>c.allowed(v.q,v.r))
+    if(!cell||!c.place(cell.q,cell.r))throw Error('Pose de test indisponible.')
+   }
+   return {campaign:c,view}
+  }
   if(view.scene==='tree')return {campaign:prepare({...view,scene:view.turn?'turn':'play'}),view}
   if(atlasScenes[view.scene])view.weather='auto'
   return {campaign:prepare(view),view}

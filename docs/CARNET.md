@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.33.0 · L’enracinement
+
+- Deux bras de bois se glissent sous la nouvelle terre. Des ramifications suivent le relief et une lueur de sève les parcourt pendant la remontée. L’effet est indépendant du zoom, disparaît en moins de deux secondes et respecte la réduction des animations. Le réveil à l’envol reste en place.
+- Craquements de bois CC0, résonance et grondement doux, synchronisés avec la pose et son replay. Le mode développeur propose **Enracinement · Pose animée** sur chaque île.
+- Démo 1.3.0 et campagne. Vérification du dernier geste sous Chromium mobile avec `tests/anchoring.py`.
+
 ## V4.32.0 · Les racines du Souvenir
 
 - En jeu, quelques racines 3D entièrement immergées se devinent seulement en gros plan. Fondu selon le petit côté du cadre, de 7,1 à 3,9 unités. Le menu et la vue d’ensemble en jeu gardent leur côte intacte. Le premier gros plan ou l’envol construit le maillage à la demande. Les tracés déjà présents se conservent au fil des poses. Aucune arche émergée.
