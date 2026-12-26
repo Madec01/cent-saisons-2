@@ -1,4 +1,4 @@
-"""Guide du Nord et détails des points sur un écran tactile simulé."""
+"""Guide des douze îles et détails des points sur un écran tactile simulé."""
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 import os,threading
 from pathlib import Path
@@ -32,7 +32,7 @@ window.sprouts=()=>[homes.length,visitors45.length,fauna.length,!!islandTree]
 window.islandTrial=(id,n)=>{
  if(!$('devPanel').open)$('devMenu').click()
  const choose=(k,v)=>{const el=$(k);el.value=v;el.dispatchEvent(new Event('change'))}
- choose('devRegion','north');choose('devIsland',id);choose('devScene','tutorial')
+ choose('devRegion',id<=3?'north':id<=7?'opal':'wind');choose('devIsland',id);choose('devScene','tutorial')
  choose('devTurn',n)
  $('devRun').click()
  if($('devPanel').open)throw Error($('devError').textContent)
@@ -125,7 +125,10 @@ window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
  p.tap('#howTo')
  p.tap('#lessonToggle')
  assert p.is_visible('#lessonName')
- for id,n,text in [(1,9,'Aucune étoile'),(1,13,'durée'),(1,15,'quatre fois'),(2,1,'réserve'),(2,4,'Éclosion'),(2,7,'Marée basse'),(2,10,'Mûrir'),(2,14,'Abondance'),(2,21,'Grand gel'),(3,0,'promesse'),(3,6,'habitats'),(3,9,'don'),(3,12,'Carnet'),(3,18,'passage des oies'),(3,22,'village'),(3,36,'passage des oies')]:
+ for id,n,text in [(1,9,'Aucune étoile'),(1,13,'durée'),(1,15,'quatre fois'),
+                   (2,0,'source'),(2,8,'sentiers'),(2,21,'veillées'),(3,6,'habitats'),(3,22,'village'),(3,31,'fins'),
+                   (4,0,'réserve'),(5,3,'coffres'),(6,4,'brise-vent'),(7,0,'encre'),
+                   (8,0,'Éclosion'),(9,3,'métier'),(9,13,'Marée basse'),(10,28,'Abondance'),(11,42,'Grand gel'),(12,7,'cycle des saisons')]:
   result=p.evaluate('([id,n])=>islandTrial(id,n)',[id,n])
   assert result[:2]==[id,n],result
   assert text in p.inner_text('#advice'),p.inner_text('#advice')
@@ -189,42 +192,51 @@ window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
    assert p.evaluate('state()[0]')==15
    ctx.detach()
    print('Heure, réglages, toucher, maintien ×4, annulation et aube OK')
-  if id==1:
-   assert p.is_hidden('#pocket') and p.is_hidden('#giftsBar') and p.is_hidden('#discover')
-  if id==2:
-   assert p.is_visible('#pocket') and p.is_hidden('#quickGift') and p.is_hidden('#discover')
-   assert p.is_visible('#quickPower')==(n>=4)
-  if id==2 and n==7:
-   snap('rocambre',True)
-   p.tap('#quickPower')
-   assert p.is_visible('#cycleCancel') and p.is_hidden('#cyclePanel')
-   assert 'doré' in p.inner_text('#tip')
-   p.tap('#cycleCancel')
-   assert p.evaluate('state()[0]===7&&!state()[2]')
-  if id==3:
-   assert p.is_visible('#discover')==(n>=12)
-  if id==2 and n>=4 or id==3 and n in (0,9,18,36):
+  assert p.is_hidden('#discover') and p.is_hidden('#quickGift')
+  assert p.is_visible('#pocket')==(id>=4)
+  assert p.is_visible('#quickPower')==(id>=8)
+  if id<=7:
+   assert p.is_hidden('#giftsBar')
    p.tap('.seasonLine')
-   assert p.is_visible('#cyclePanel .lessonChoice'),(id,n)
-   assert p.is_visible('[data-guide=harmony]')==(id==3 and n>=18)
-   if id==2:assert p.is_hidden('[data-guide=promise]')
-   if id==3 and n==0:snap('promesse')
+   assert ('Réserve' in p.inner_text('#cycleContent'))==(id>=4)
+   assert not p.locator('#cycleContent [data-do],#cycleContent [data-guide]').count()
    p.tap('#cycleClose')
-  if id==3 and n==12:
-   p.tap('#discover')
-   assert p.is_visible('#notebook [data-recipe="observatory"].lessonChoice')
-   p.tap('#closeBook')
   if id==3 and n in (6,22):
    p.tap('#help')
    assert p.is_visible('#animals.lessonChoice' if n==6 else '#life33.lessonChoice')
    p.tap('#islandMenu .primary')
-  if n==36:snap('plumepre',True)
-  if id==2 and n==1:
+  if id==4:
    assert p.is_visible('#pocket.lessonFocus')
    snap('reserve',True)
    p.tap('#pocket')
    assert 'gardé' in p.inner_text('#tip')
    assert not p.is_visible('#pocket.lessonFocus')
+  if id==5 or id==9 and n==3:
+   assert p.is_visible('#storyButton.lessonFocus') or p.is_visible('#playHouse.lessonFocus')
+  if (id,n) in ((8,0),(9,13),(10,28),(11,42)):
+   assert p.is_visible('#quickPower.lessonFocus')
+   assert text in p.inner_text('#quickPower')
+   p.tap('.seasonLine')
+   assert p.is_visible('#cyclePanel .lessonChoice'),(id,n)
+   assert not p.locator('#cycleContent [data-guide]').count()
+   p.tap('#cycleClose')
+  if id==8:
+   p.tap('#help')
+   p.tap('#howTo')
+   assert 'Bambous' in p.inner_text('#linkTile')
+   assert 'Grand gel' not in p.inner_text('#lessonBook')
+   assert 'Hautes-Ronces' not in p.inner_text('#lessonBook')
+   p.tap('#back')
+   if p.is_visible('#islandMenu'):p.tap('#islandMenu .primary')
+   snap('eclosion',True)
+  if id==9 and n==13:
+   snap('maree',True)
+   p.tap('#quickPower')
+   assert p.is_visible('#cycleCancel') and p.is_hidden('#cyclePanel')
+   assert 'doré' in p.inner_text('#tip')
+   p.tap('#cycleCancel')
+   assert p.evaluate('state()[0]===13&&!state()[2]')
+  if id==12:snap('cycle',True)
  p.emulate_media(reduced_motion='reduce')
  assert p.eval_on_selector('.seasonLine.lessonFocus', "e=>getComputedStyle(e,'::before').animationName==='none'")
  for w,h in [(320,568),(740,360)]:
@@ -237,6 +249,6 @@ window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
  p.tap('#dismissLesson')
  assert not p.locator('main .lessonFocus').count()
  assert not errors,errors[:2]
- print('Zoom, sept poses, calcul des liens, pouvoirs, relecture et trois îles OK')
+ print('Zoom, sept poses, calcul des liens, pouvoirs, relecture et douze îles OK')
  b.close()
 srv.shutdown()

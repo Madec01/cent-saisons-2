@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.43.0
+# Cent Saisons 2 · V4.44.0
 
 Après dix années en mer, ton expédition retrouve le Grand Arbre. Le cœur des Sylvènes bat au rythme du sien. Il te confie les dernières graines du Souvenir. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
@@ -42,42 +42,50 @@ Le premier chapitre réunit les trois îles de l’Archipel du Nord. Il suffit d
 
 | Île | Terrains au départ | Tuiles à poser | Saison | Seuils des étoiles |
 | --- | --- | ---: | ---: | --- |
-| Brindelune | Hameau | 27 | 6 poses | 64 · 92 · 120 |
-| Rocambre | Hameau et montagne | 31 | 7 poses | 73 · 114 · 188 |
-| Plumepré | Hameau et ruines | 42 | 9 poses | 110 · 174 · 285 |
-| Portécume | Hameau, montagne et ruines | 44 | 10 poses | 150 · 218 · 295 |
-| Selbrune | Hameau, marais et eau | 46 | 11 poses | 152 · 232 · 375 |
-| Hautvent | Hameau, montagne et forêt | 48 | 11 poses | 153 · 212 · 326 |
-| Encremer | Hameau, forêt et plage | 50 | 12 poses | 164 · 232 · 350 |
-| Séliane | Village, prairie et bassin | 52 | 13 poses | 171 · 246 · 368 |
-| Hautes-Ronces | Village, pic et prairie | 52 | 13 poses | 176 · 254 · 355 |
-| Miralys | Village, bassin et rizière | 56 | 14 poses | 189 · 275 · 412 |
-| Oréane | Village, bambous et bassin | 56 | 14 poses | 195 · 283 · 400 |
-| Célestève | Village, pic et galets | 60 | 15 poses | 208 · 303 · 420 |
+| Brindelune | Hameau | 27 | 6 poses | 70 · 105 · 135 |
+| Rocambre | Hameau et montagne | 31 | 7 poses | 80 · 120 · 175 |
+| Plumepré | Hameau et ruines | 42 | 9 poses | 120 · 180 · 275 |
+| Portécume | Hameau, montagne et ruines | 44 | 10 poses | 145 · 210 · 295 |
+| Selbrune | Hameau, marais et eau | 46 | 11 poses | 180 · 250 · 375 |
+| Hautvent | Hameau, montagne et forêt | 48 | 11 poses | 135 · 205 · 320 |
+| Encremer | Hameau, forêt et plage | 50 | 12 poses | 165 · 240 · 345 |
+| Séliane | Village, prairie et bassin | 52 | 13 poses | 190 · 260 · 365 |
+| Hautes-Ronces | Village, pic et prairie | 52 | 13 poses | 170 · 245 · 355 |
+| Miralys | Village, bassin et rizière | 56 | 14 poses | 225 · 305 · 415 |
+| Oréane | Village, bambous et bassin | 56 | 14 poses | 195 · 280 · 400 |
+| Célestève | Village, pic et galets | 60 | 15 poses | 205 · 300 · 420 |
 
-## Les trois îles du guide
+## Le voyage des graines
 
-À la première visite, les conseils apparaissent au fil des poses, sans limite de lecture. À Brindelune, un toucher pendant le gros plan de l’arbre revient au plateau. Seules les sept premières poses indiquent une case à suivre. **Passer le guide** libère immédiatement le placement et masque les leçons du Nord. Ensuite, la croix ferme seulement le conseil actuel.
+Au premier toucher, une graine en relief flotte au-dessus du terrain envisagé. Chaque famille possède sa forme, du gland à la perle d’eau. Choisis une autre rive pour comparer ou retouche la même case. La graine rejoint l’eau, les racines répondent et la terre se soulève. La première pose guidée de Brindelune rapproche brièvement la caméra. Tu peux reprendre la main. Le réglage de réduction des animations de ton appareil limite ces mouvements.
 
-Les commandes se débloquent grâce aux poses, même si tu masques le guide. Tu peux avancer sans étoile et sans utiliser les pouvoirs.
+À la première visite, les conseils suivent les poses. **Passer le guide** libère immédiatement le placement et masque les leçons, tout en conservant le rythme des découvertes. Les étoiles restent facultatives.
 
-- **Brindelune** te laisse apprendre à semer et à compter les liens. La branche indique le passage des saisons. Le Livre apparaît après quatre poses et les vœux après sept. Les habitants tiennent compte de ce que tu as déjà planté.
-- **Rocambre** ouvre la réserve après une pose. Éclosion arrive après quatre poses. Puis viennent Marée basse en été, Abondance en automne et Grand gel en hiver. À partir de la dixième pose, une graine en réserve peut mûrir au changement de saison.
-- **Plumepré** présente les promesses au printemps. Une promesse tenue donne un terrain supplémentaire à la saison suivante. Le Carnet et les fusions arrivent après douze poses, puis l’harmonie après dix-huit. Les terrains déjà en place comptent.
+- **Archipel du Nord**. Sème tes premières graines, observe les liens, les saisons et les points. À Brindelune, le Livre apparaît après quatre poses et les vœux après sept. Les premières poses comptent déjà. Rocambre et Plumepré te laissent explorer les légendes, les régions closes et les habitats.
+- **Brumes d’Opale**. Le dernier arbre du Nord te confie une cosse. À partir de Portécume, tu peux conserver une graine en réserve. Les coffres dissimulent les fragments des tuiles légendaires.
+- **Hautes-Voiles**. Réunis les fils et découvre le tissage. Les arbres transmettent un pouvoir de saison à la fois.
 
-Quand tu recommences une île, tu conserves les mécaniques acquises. Une partie suspendue reprend avec ses règles de départ. Les campagnes commencées avant la V4.43 conservent leurs commandes.
+| Arbre restauré | Capacité transmise | Première occasion dans la suite du voyage |
+| --- | --- | --- |
+| Plumepré | Réserve | Portécume |
+| Encremer | Éclosion | Printemps de Séliane |
+| Séliane | Marée basse | Été de Hautes-Ronces |
+| Hautes-Ronces | Abondance | Automne de Miralys |
+| Miralys | Grand gel | Hiver d’Oréane |
 
-Sur ces trois îles, touche **Détail** pendant un aperçu pour lire le calcul par voisin, les primes et les éventuelles fermetures. Ferme le détail pour revenir à la même case. Les points supplémentaires de fin de saison apparaissent ensuite dans le score en haut.
+Le don est acquis dès la restauration, même si tu passes le survol. Tu peux relire les mots de l’arbre dans **Détails** ou revoir son geste en relançant le survol. Quand tu recommences une île, tu conserves les capacités apprises. Les parties suspendues et les souvenirs gardent leurs propres règles et seuils. Les records sont conservés.
 
-Un trait doré entoure la commande indiquée par le guide. Le repère te montre le pouvoir ou le don sous la branche. Dans le panneau de saison, il désigne la rubrique de la leçon.
+Touche **Détail** pendant un aperçu pour lire le calcul par voisin, les primes et les éventuelles fermetures. Ferme le détail pour revenir à la même case. Les points supplémentaires de fin de saison apparaissent ensuite dans le score en haut.
 
-Dans **☰ → Aide et objectif**, relis les leçons, vérifie les voisins possibles d’une graine et active ou masque les conseils. Les anciennes parties sans pouvoirs conservent leurs règles. Dans le jeu complet, **Développeur → Tutoriel · Tour au choix** permet de revoir chaque étape sur une île du Nord sans toucher à la campagne.
+Un trait doré entoure la commande indiquée par le guide. Dans **☰ → Aide et objectif**, relis les leçons, vérifie les voisins possibles d’une graine et active ou masque les conseils. Dans le jeu complet, **Développeur → Tutoriel · Tour au choix** permet de revoir chaque étape sur les douze îles sans toucher à la campagne. **Transmission de l’arbre · Survol** apparaît pour les cinq îles du tableau.
 
 ## Le cycle du Souvenir
 
 Touche **le nom du pouvoir** sous la branche. Pour Éclosion et Abondance, choisis ensuite une graine ou touche × pour annuler. Marée basse et Grand gel montrent directement les emplacements possibles. En hiver, touche une terre dorée, puis touche deux fois sa destination pour la faire voyager. Tu peux annuler jusqu’à cette confirmation.
 
-Touche **la branche ou le nom de la saison** pour lire les règles, les promesses et l’harmonie. Les feuilles comptent les poses. Le bourgeon au cœur doré prend la couleur de la saison quand le pouvoir est prêt. Il devient une feuille après utilisation. Les sept poses guidées de Brindelune restent facultatives. La première prairie près de l’Arbre du Souvenir vaut deux points.
+Touche **la branche ou le nom de la saison** pour consulter les règles déjà découvertes. Les feuilles comptent les poses. Le bourgeon au cœur doré prend la couleur de la saison quand le pouvoir est prêt. Il devient une feuille après utilisation. Les sept poses guidées de Brindelune restent facultatives. La première prairie près de l’Arbre du Souvenir vaut deux points.
+
+La maturation de la dernière colonne, les promesses et les dons associés, le Carnet des fusions et l’harmonie sont réservés aux futures régions. Ils restent jouables sur les sauvegardes qui les ont acquis et dans les essais tout débloqué.
 
 | Saison | Pouvoir facultatif, une fois par saison | Tuile à garder en réserve au changement de saison |
 | --- | --- | --- |
@@ -86,15 +94,15 @@ Touche **la branche ou le nom de la saison** pour lire les règles, les promesse
 | Automne | Abondance fait passer la deuxième ou la troisième tuile en tête. | Un verger devient centenaire. |
 | Hiver | Grand gel déplace une terre en conservant les liens de l’île et les découvertes. | Une montagne conserve sa neige. |
 
-Touche **Réserve** à gauche des tuiles ou glisse la tuile active dans le contour en pointillés. Tu peux en garder une seule, même pendant plusieurs saisons. Après la pose suivante, touche sa miniature pour la reprendre ou laisse-la revenir à la dernière pose. Une petite pousse et un +4 indiquent qu’elle a mûri.
+Touche **Réserve** à gauche des tuiles ou glisse la tuile active dans le contour en pointillés. Tu peux en garder une seule, même pendant plusieurs saisons. Après la pose suivante, touche sa miniature pour la reprendre ou laisse-la revenir à la dernière pose. Si la maturation est débloquée, une petite pousse et un +4 indiquent qu’elle a mûri.
 
 Relie les terrains d’une promesse pendant la même saison. La première combinaison réalisée fait bourgeonner l’arbre. À la saison suivante, touche le nom marqué ✦ sous la branche pour utiliser le don. Tu gardes ton pouvoir de saison. Les combinaisons proposées suivent ta file de tuiles. Bois sauvage se plante près d’une prairie ou d’une forêt.
 
 Prépare aussi tes paysages. Par exemple, une prairie au contact d’une forêt et d’un point d’eau fleurit en été. Si un hameau la borde, des ruches apparaissent en automne. Les deux premières évolutions de chaque transition rapportent trois points chacune. Retrouve toutes les recettes sous **Évolutions**.
 
-Chaque île a un défi d’**Harmonie parfaite**. Il faut conserver une disposition particulière à la fin de la partie et provoquer une évolution. La neige naturelle seule ne suffit pas. Une fête se tient près de l’arbre et une fleur accompagne les étoiles dans l’atlas. Le défi est facultatif. Les parties déjà en cours conservent leurs règles et leurs scores.
+Quand cette capacité est débloquée, chaque île a un défi d’**Harmonie parfaite**. Il faut conserver une disposition particulière à la fin de la partie et provoquer une évolution. La neige naturelle seule ne suffit pas. Une fête se tient près de l’arbre et une fleur accompagne les étoiles dans l’atlas. Le défi est facultatif. Les parties déjà en cours conservent leurs règles et leurs scores.
 
-Dans le mode développeur, sélectionne **Pouvoirs des saisons · Tour au choix**. Sur Brindelune, les tours 0, 6, 12 et 18 ouvrent chacun une saison différente. Tu peux aussi cocher **Mesurer la fluidité sur l’île** pour observer les performances sur ton téléphone.
+Dans le mode développeur, sélectionne **Tout débloqué · Tour au choix**. Sur Brindelune, les tours 0, 6, 12 et 18 ouvrent chacun une saison différente. Tu peux aussi cocher **Mesurer la fluidité sur l’île** pour observer les performances sur ton téléphone.
 
 ## Jouer
 
@@ -304,7 +312,7 @@ Chaque récompense se visite avec **Voir**, y compris dans tes souvenirs. Les v�
 
 ## Carnet des découvertes
 
-Le bouton **Carnet** indique le nombre de recettes disponibles. Pour transformer la place d’un hameau, réunis les deux voisins indiqués. Ils doivent tous deux toucher ce hameau.
+Une fois les fusions débloquées, le bouton **Carnet** indique le nombre de recettes disponibles. Pour transformer la place d’un hameau, réunis les deux voisins indiqués. Ils doivent tous deux toucher ce hameau.
 
 | Bâtiment | Voisins | Points |
 | --- | --- | ---: |
@@ -322,7 +330,7 @@ Regarde les hameaux reliés par un chemin. Un habitant y échange ses paniers. �
 
 Au bord de l’eau, une prairie peut attirer une biche, une forêt ou un marais accueillir un héron. Près d’un hameau, regarde le pêcheur déployer son filet. En prenant du recul, tu verras parfois des oies migrer, un baleineau suivre sa mère ou une aurore se refléter sur la mer en hiver.
 
-L’harmonie de l’île se lit aussi dans les feuilles et les fleurs de l’Arbre du Souvenir. Quand elle est complète, la sève perle en gouttes dorées.
+Une fois débloquée, l’harmonie de l’île se lit aussi dans les feuilles et les fleurs de l’Arbre du Souvenir. Quand elle est complète, la sève perle en gouttes dorées.
 
 ## Au large
 
@@ -332,7 +340,7 @@ Dans **Faune**, suis la baleine, le groupe de dauphins ou le voilier. Glisse sur
 
 Ouvre **Journal de bord → Développeur** à l’accueil ou passe par **☰** sur la carte et en partie. Choisis la **Région**, puis l’**Île**, même si elle est encore verrouillée dans ta campagne. Les essais utilisent une partie temporaire. Depuis le menu de l’île, tu peux aussi **Tester une copie de ma partie**.
 
-Pour jouer normalement, touche **Jouer dès le début** juste sous le nom de l’île. Tu arrives directement au premier tour avec toutes les tuiles en réserve et la liberté de choisir ta première pose, même sur Brindelune. La scène sélectionnée plus bas reste disponible pour un autre essai.
+Pour jouer normalement, touche **Jouer dès le début · Tout débloqué** juste sous le nom de l’île. Tu arrives directement au premier tour avec toutes les tuiles en réserve et la liberté de choisir ta première pose, même sur Brindelune. La scène sélectionnée plus bas reste disponible pour un autre essai.
 
 Dans **Ou tester une scène → Îles vivantes**, choisis la veillée, le vol migratoire, l’arc-en-ciel, l’étoile filante, l’aurore d’hiver ou la baleine et son petit. La saison et l’heure sont réglées pour la scène.
 
@@ -446,11 +454,11 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.8.0
+## Démo 1.9.0
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/cent-saisons-2/demo/)
 
-Les sept îles des deux premières régions sont jouables, y compris leurs histoires et leurs tuiles légendaires. Après Encremer, tu peux continuer à explorer ou à rejouer les îles. Le journal de bord conserve les découvertes. Dans **Sauvegardes**, **Exporter** permet de poursuivre plus tard dans le jeu complet. **Importer** remplace la progression de destination après confirmation.
+Les sept îles des deux premières régions sont jouables, y compris leurs histoires et leurs tuiles légendaires. Dans une nouvelle partie de la démo, tu découvres la réserve et les coffres. Éclosion devient disponible en transférant la démo terminée vers le jeu complet. Après Encremer, tu peux continuer à explorer ou à rejouer les îles. Le journal de bord conserve les découvertes. Dans **Sauvegardes**, **Exporter** permet de poursuivre plus tard dans le jeu complet. **Importer** remplace la progression de destination après confirmation.
 
 ### Préparer la démo
 

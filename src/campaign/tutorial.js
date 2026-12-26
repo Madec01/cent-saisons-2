@@ -1,4 +1,4 @@
-import {courses,land,links,lesson,teaching,breakdown,tileName,signed} from './lessons.js'
+import {courses,terrain,links,lesson,teaching,breakdown,tileName,signed} from './lessons.js'
 
 const $=id=>document.getElementById(id)
 let dismissed,highlighted
@@ -40,20 +40,14 @@ export function guidePanel(c,panel){
  if(!highlighted?.node.isConnected||!teaching(c))return
  const {node,next}=highlighted
  let selector
- if(panel.id==='cyclePanel'&&node.matches('.seasonLine,#quickPower,#quickGift')){
+ if(panel.id==='cyclePanel'&&node.matches('.seasonLine,#quickPower')){
   if(c.target)return
-  if(next==='gift')selector='[data-do="'+c.game.cycle.gift+'"]:enabled'
-  else if(next==='promise'||next==='harmony')selector='[data-guide="'+next+'"]'
-  else if(next==='ripe')selector='[data-guide=ripe]'
-  else if(next==='evolutions')selector='summary'
-  else selector='.choices button:enabled'
+  selector='.choices button:enabled'
  }else if(panel.id==='settings'){
   if(next==='day')selector='#dayLength,#nightMode415'
   if(next==='night')selector='#nightMode415'
  }else if(panel.id==='islandMenu'){
   selector={fit:'#fit',animals:'#animals',life:'#life33'}[next]
- }else if(panel.id==='notebook'&&node.id==='discover'){
-  selector=next==='building'&&panel.querySelector('.ready button')?'.ready button':'[data-recipe="observatory"]'
  }
  if(!selector)return
  const choices=panel.querySelectorAll(selector)
@@ -80,7 +74,7 @@ function openScore(g,rows,total){
   div.dataset.sign=Math.sign(value)
   return div
  }
- add(body,'h3','Aperçu · '+tileName(g.current))
+ add(body,'h3','Aperçu · '+tileName(g.current,g.def.id))
  for(const [text,pts] of rows)row(text,pts)
  row('Total de la pose',total).className='subtotal'
  add(body,'p','Chaque côté compte une fois. Les points du changement de saison sont calculés séparément. Rien n’est posé tant que tu ne retouches pas la case.')
@@ -88,17 +82,18 @@ function openScore(g,rows,total){
  $('account').scrollTop=0
 }
 
-// Même contenu en partie et en relecture, même après avoir terminé le Nord.
+// Même contenu en partie et en relecture, y compris sur une île déjà terminée.
 export function manual(c,refresh){
  const list=$('lessonList'),select=$('linkTile')
- if(!select.options.length)for(const [id,title] of Object.entries(land)){
+ select.replaceChildren()
+ for(const [id,title] of Object.entries(terrain(c.id))){
   if(id!=='ruins')select.add(new Option(title,id))
  }
  select.value=select.querySelector('[value="'+c.game.current?.family+'"]')?c.game.current.family:'meadow'
  select.onchange=()=>{
   const table=$('linkPairs')
   table.replaceChildren()
-  for(const [name,value] of links(select.value).sort((a,b)=>b[1]-a[1])){
+  for(const [name,value] of links(select.value,c.id).sort((a,b)=>b[1]-a[1])){
    const item=add(table,'div',name)
    item.dataset.sign=Math.sign(value)
    add(item,'b',signed(value))
@@ -108,25 +103,26 @@ export function manual(c,refresh){
  list.replaceChildren()
  for(const [i,course] of courses.entries()){
   if(i>=c.limit||i+1!==c.id&&!c.data.plays[i+1])continue
+  const current=c.id===i+1&&!c.data.plays[c.id]
+  const lessons=course.lessons.filter(([at])=>!current||at<=c.game.placements)
+  if(!lessons.length)continue
   const chapter=add(list,'details','')
   add(chapter,'summary',course.name+' · '+course.theme)
-  const current=c.id===i+1&&!c.data.plays[c.id]&&c.run.intro!==undefined
-  for(const [at,title,text] of course.lessons){
-   if(current&&at>c.game.placements)continue
+  for(const [at,title,text] of lessons){
    const line=add(chapter,'div','')
    add(line,'b',title)
    add(line,'p',text)
    if(c.id===i+1&&c.game.placements===at)line.className='currentLesson'
   }
-  if(!current)for(const [title,text] of course.extra){
+  if(!current)for(const [title,text] of course.extra||[]){
    const line=add(chapter,'div','')
    add(line,'b',title)
    add(line,'p',text)
   }
  }
  const toggle=$('lessonToggle')
- toggle.hidden=!c.game.cycle||c.id>3||c.game.ended||!!c.data.plays[c.id]||c.developer&&!c.tutorialTrial
- toggle.textContent=c.data.guideOff?'Réactiver les conseils du Nord':'Masquer les conseils du Nord'
+ toggle.hidden=!c.game.cycle||!courses[c.id-1]||c.game.ended||!!c.data.plays[c.id]||c.developer&&!c.tutorialTrial
+ toggle.textContent=c.data.guideOff?'Réactiver les conseils':'Masquer les conseils'
  toggle.onclick=()=>{
   dismissed=null
   c.data.guideOff=!c.data.guideOff
@@ -147,7 +143,7 @@ export function teach(c,ghost,shown,choosing,mode,preview){
  clearHint()
  title.hidden=detail.hidden=$('dismissLesson').hidden=true
  advice.classList.remove('teaching')
- if(!shown||choosing||c.memory||g.ended||c.id>3||!g.cycle||c.failed||c.blocked)return
+ if(!shown||choosing||c.memory||g.ended||!courses[c.id-1]||!g.cycle||c.failed||c.blocked)return
  const active=teaching(c)
  if(ghost&&!mode){
   const rows=breakdown(g,ghost.q,ghost.r,preview)

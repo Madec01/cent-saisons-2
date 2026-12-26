@@ -1,0 +1,61 @@
+// La transmission se joue dans le plan de réveil existant. Son horloge est
+// celle du survol, même en pause, à la reprise ou pendant un redimensionnement.
+const gifts={
+ 3:['La réserve','Garde une graine dans cette cosse. Tu sauras quand la planter.','#caf5a0'],
+ 7:['Éclosion','Au printemps, je ferai pousser une terre de plus à tes côtés.','#ebacbb'],
+ 8:['Marée basse','En été, j’écarterai les flots pour que tu puisses semer plus loin.','#86e6eb'],
+ 9:['Abondance','À l’automne, choisis celle de tes trois graines qui germera la première.','#ffb76d'],
+ 10:['Grand gel','En hiver, je soulèverai une terre. À toi de lui trouver une autre rive.','#bde3ff']
+}
+export const bequest=c=>c.run.bequest?gifts[c.id]:null
+const draw={
+ 3:'M-24 13Q-18 17 -8 19Q17 22 22-16C8-1-18-8-24 13ZM-25 16Q13 1 22-16M-24 13Q-29 12-28 7',
+ 7:'M0 22C-1 6-7-2-16-4M-2 12Q-22 12-23-12Q0-10-2 12ZM-1 13Q6-5 15-12M3 4Q2-17 23-22Q21 1 3 4Z',
+ 8:'M-25 8C-5 7-11-17 10-17Q22-17 23-5Q15-12 11-2Q9 8 25 8M-23 16Q-15 12-8 16T7 16T22 16M-13 9Q-3 6 1-3',
+ 9:'M0 22Q5 12 0 1Q-9-9 0-23Q12-10 0 1M-3 13Q-19 9-21-9Q-3-7-3 13ZM4 10Q4-8 20-12Q20 4 4 10ZM-12 14L0 21L13 13',
+ 10:'M0-24V24M-21-12L21 12M-21 12L21-12M-7-17L0-10L7-17M-7 17L0 10L7 17M-18-2L-9-5L-11-15M18 2L9 5L11 15M-18 2L-9 5L-11 15M18-2L9-5L11-15'
+}
+const ease=x=>{x=Math.max(0,Math.min(x,1));return x*x*(3-2*x)}
+export function transmission(c,reduced){
+ const gift=bequest(c)
+ if(!gift)return
+ const [title,line,tint]=gift,el=document.getElementById('bequest')
+ const pod=c.id===3
+ el.style.setProperty('--tint',tint)
+ el.innerHTML='<svg viewBox="-58 -45 116 84" aria-hidden="true">'+
+  '<g class="drift">'+Array.from({length:9},()=>'<circle r="1.2"/>').join('')+'</g>'+
+  '<path class="ink" pathLength="1" d="'+draw[c.id]+'"/>'+
+  (pod?'<g class="kernels"><ellipse cx="-11" cy="10" rx="3.6" ry="3"/><ellipse cx="-1" cy="7" rx="3.8" ry="3.5"/><ellipse cx="9" cy="2" rx="3.3" ry="3"/></g>':'')+
+  '<path class="glint" d="M0-6Q.4 0 4 0Q0 .4 0 6Q-.4 0-4 0Q0-.4 0-6"/></svg>'+
+  '<div><b>'+title+'</b><p>« '+line+' »</p></div>'
+ const svg=el.querySelector('svg'),ink=svg.querySelector('.ink'),caption=el.querySelector('div')
+ const motes=[...svg.querySelectorAll('circle')],beans=[...svg.querySelectorAll('ellipse')]
+ const glint=svg.querySelector('.glint')
+ el.hidden=false
+ let finished=false
+ return {
+  move(t){
+   if(finished)return
+   if(t>=6.58){el.hidden=true;finished=true;return}
+   const k=ease((t-1.6)/1.44),fade=ease((t-5.73)/.85)
+   el.style.opacity=ease((t-1.56)/.64)*(1-fade)
+   if(reduced)return
+   const spread=ease((t-1.8)/1.55)
+   svg.style.transform='translate('+(-Math.sin(k*Math.PI)*18)+'px,'+(-15*(1-k)-fade*7)+'dvh) rotate('+((1-k)*-31)+'deg) scale('+(.16+.84*k)+')'
+   ink.style.strokeDashoffset=1-spread
+   ink.style.fillOpacity=.54*spread
+   caption.style.opacity=ease((t-1.83)/.58)
+   glint.setAttribute('transform','translate('+(17*spread)+' '+(-17*spread)+') scale('+(1-.46*Math.sin(t*5))+')')
+   beans.forEach((seed,i)=>{
+    const g=ease((t-2.27-i*.22)/.86)
+    seed.setAttribute('transform','translate(0 '+(-19*(1-g))+') scale('+g+')')
+   })
+   motes.forEach((p,i)=>{
+    const a=2.4*i+.27*t,f=ease((t-1.85-.15*i)/2.7),d=f*(i%2?40:48)
+    p.setAttribute('opacity',Math.sin(f*Math.PI))
+    p.setAttribute('cx',Math.cos(a)*d)
+    p.setAttribute('cy',Math.sin(a)*d*.62)
+   })
+  }
+ }
+}

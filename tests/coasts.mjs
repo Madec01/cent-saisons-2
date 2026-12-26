@@ -52,15 +52,12 @@ for(const [ending,route] of Object.entries({water,wood,village:paths.village})){
  assert.equal(c.tale.ending.id,ending)
 }
 assert.equal(c.data.book.ends.length,3)
-// Les fusions se découvrent à Plumepré, puis restent acquises en rejouant.
-for(const id of [2,3]){
- assert.ok(c.open(id))
- while(!c.game.ended){
-  const {q,r}=c.game.board.legalCells()[0]
-  assert.ok(c.place(q,r))
- }
- if(c.pending)assert.ok(c.finish())
-}
+// Une sauvegarde qui a acquis les fusions avant la V4.44 les conserve.
+const legacy=JSON.parse(raw)
+delete legacy.regional
+legacy.learned=7
+raw=JSON.stringify(legacy)
+c=new Campaign(storage)
 assert.ok(c.open(1,{restart:true}))
 for(const [i,p] of moves.entries()){
  assert.ok(c.place(...p))
@@ -84,7 +81,7 @@ c=new Campaign(storage)
 assert.ok(c.setup(1).free)
 assert.ok(c.open(1))
 assert.ok(c.game.board.free&&c.target)
-assert.deepEqual(c.game.thresholds,[64,92,120])
+assert.deepEqual(c.game.thresholds,[70,105,135])
 for(let i=0;i<7;i++){
  assert.ok(c.target)
  assert.ok(c.place(...c.target))

@@ -1,3 +1,4 @@
+import {terrain} from './lessons.js'
 import {neighbors,key,parse} from '../game/hex.js'
 import {changes,destination,evolution,movable,promiseAt,ripening,tideBridge} from './cycle.js'
 import {harmony} from './harmony.js'
@@ -14,8 +15,7 @@ const description={
  autumn:'Échange ta graine avec la deuxième ou la troisième. Le choix est immédiat.',
  winter:'Touche une terre dorée puis choisis son nouvel emplacement. Les liens indispensables à l’île et aux découvertes sont protégés.'
 }
-const names={meadow:'Prairie',forest:'Forêt',field:'Champ',hamlet:'Hameau',rock:'Montagne',water:'Eau',sand:'Plage',orchard:'Verger',marsh:'Marais',hill:'Colline',heath:'Lande'}
-const wind={...names,rock:'Pic de jade',forest:'Bambous',hamlet:'Village',meadow:'Herbes',water:'Bassin',field:'Rizière',orchard:'Cerisiers',marsh:'Lotus',sand:'Galets'}
+const names=terrain(1),wind=terrain(8)
 const extra={nature:'forest',source:'water',village:'hamlet'}
 const tileName=(f,n)=>f.family==='meadow'&&f.variant===3?'Pâturage':n[f.family]
 const btn=(action,title,disabled=false)=>'<button data-do="'+action+'"'+(disabled?' disabled':'')+'>'+title+'</button>'

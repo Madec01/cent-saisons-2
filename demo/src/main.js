@@ -2,6 +2,7 @@ import {dismissOnBackdrop} from './campaign/dismiss.js'
 import {teach,manual,guidePanel,nightHint} from './campaign/tutorial.js'
 import {sapGLSL,sapVisible} from './campaign/roots.js'
 import {tempest,tideLight} from './campaign/storm.js'
+import {sowing,firstDrift,touchWater} from './campaign/seeds.js'
 import {anchoring} from './campaign/anchoring.js'
 import {grove,memoryTree} from './campaign/memory-tree.js'
 import {beachCover} from './campaign/beach.js'
@@ -35,6 +36,7 @@ import {closeMix,ambiencePlayer} from './campaign/soundscape.js'
 import {landmarks} from './landmarks.js'
 import {celebrate} from './village/celebrations.js'
 import {notebook} from './campaign/notebook.js'
+import {transmission} from './campaign/bequest.js'
 import {voyage,takeoffTime,awakeningTime,awakeningFrame,postcard} from './campaign/voyage.js'
 import {marineModels} from './campaign/marine-models.js'
 import {seaLane} from './campaign/marine.js'
@@ -4051,6 +4053,7 @@ solid.onBeforeCompile=shader=>{
 }
 Object.assign(sea.material.uniforms,{strike433:lightning433.field,nightMix:night,lampMix:lamps,sunPower:direct,cloudMix:cloud,mistMix:haze,lightField:{value:lanternMap}})
 sea.material.uniforms.beacons={value:beaconRays};sea.material.uniforms.dusk=blush;sea.material.uniforms.warmTint=tint;sea.material.uniforms.sideSun=sunSide
+const seeds444=sowing(scene)
 const banks=shallows(),reflections=waterPreview(scene,lib,detail39,night)
 let showBanks=true
 const seaCode35=(shelf=false)=>`
@@ -4339,6 +4342,7 @@ function paint(){
  const shoresVisible=hasShoals()&&!choosingHouse&&(campaign.pending||departure?.sweeping||grid.visible&&!campaign.game.ended)
  reflections.tick(clock,shoresVisible,paused||reducedHouse.matches)
  banks.tick(clock,shoresVisible&&showBanks,paused)
+ seeds444.tick(clock,span,yaw,shoresVisible&&!!ghost&&!seasonMode&&!choosingHouse,paused||reducedHouse.matches,drop)
  cameraDirty34=false
  tick33()
  if(paused&&stillStart)mixAt=-1
@@ -4416,7 +4420,7 @@ function fit(glide=false){
  if(glide&&(drop||frost)){
   const motion=drop||frost
   motion.frame={from,to:[cx,cy,cz,span]}
-  framePose(motion,0)
+  framePose(motion,min(0,clock-motion.start))
  }
  paint()
 }
@@ -4515,6 +4519,7 @@ function preview42(t){
  const family=(isWind(campaign.id)?'wind:':isOpal(campaign.id)?'opal:':'')+(choice===11?'pasture':keys[choice])
  const edges=seasonMode?[]:campaign.game.preview(t.q,t.r).edges
  if(hasShoals()){
+  if(!seasonMode)seeds444.select(t,choice,clock)
   reflections.select(t,family,edges.map(edge=>{
    const other=atCell(edge)
    return {angle:Math.atan2(other.z-t.z,other.x-t.x),pts:edge.pts}
@@ -5222,6 +5227,26 @@ function mix31(){
  ambiences.update(levels)
 }
 
+// Une bulle amortie et quelques fibres froissées, sans accord musical.
+// Fabriquées une seule fois, elles passent par le gain et le limiteur des effets.
+function seedSound(name){
+ const rate=audioCtx.sampleRate,water=name==='seed_drop'
+ const buffer=audioCtx.createBuffer(1,Math.ceil(rate*(water?.18:.26)),rate)
+ const out=buffer.getChannelData(0)
+ let phase=0,filtered=0
+ for(let i=0;i<out.length;i++){
+  const t=i/rate
+  filtered+=.17*(2*Math.random()-1-filtered)
+  if(water){
+   phase+=2*PI*(345+300*(1-Math.exp(-23*t)))/rate
+   out[i]=(.29*sin(phase)+.093*filtered)*min(1,t*280)*Math.exp(-34*t)
+  }else{
+   const rustle=Math.exp(-((t-.052)**2)*820)+.59*Math.exp(-((t-.14)**2)*590)
+   out[i]=filtered*rustle*.36*min(1,t*64)
+  }
+ }
+ return buffer
+}
 let lastChime=-1,lastRipple=-1
 function playSound(name,volume,delay=0,rate=1){
  if(!audioCtx||!soundEnabled||document.hidden||audioCtx.state==='closed')return
@@ -5240,6 +5265,7 @@ function playSound(name,volume,delay=0,rate=1){
   if(audioCtx.currentTime-lastChime<.24)return
   lastChime=audioCtx.currentTime
  }
+ if(name==='seed_drop'||name==='seed_leaf')bank[name]??=seedSound(name)
  let paintFX=audioCtx,g=paintFX.createGain(),buf=bank[name],now=paintFX.currentTime
  const node=buf?paintFX.createBufferSource():paintFX.createOscillator()
  g.connect(audioOutput());node.connect(g)
@@ -5578,7 +5604,12 @@ function beginPose(action,prior){
  if(hasShoals()&&!reducedHouse.matches){
   a.surge=raiseCoast(tile,tileList,action.coast,world,!!seasonSource)
   if(a.surge){
-   banks.launch(clock,tile,a.surge)
+   if(campaign.id===1&&firstSpring===1&&campaign.target&&!campaign.data.plays[1]){
+    a.firstSeed=true
+    a.start+=firstDrift
+   }
+   seeds444.plant(center,f,clock)
+   banks.launch(a.start,tile,a.surge)
    a.roots=anchoring(tile,islandTree,night,detail39)
    if(a.roots)world.add(a.roots.mesh)
   }
@@ -5640,6 +5671,8 @@ function beginPose(action,prior){
  }
  const timbre=[4,2,3,1,1,2,4,1,2,1,2,3][f]||1
  if(a.surge){
+  sound('seed_drop',touchWater,.24)
+  sound('seed_leaf',touchWater+.17,.115)
   sound('season_sweep',.23,.09)
   sound('tile_place_'+timbre,.74,wet?.23:.31)
  }else{
@@ -5736,14 +5769,24 @@ function removePiece(a){
 function framePose(a,t){
  if(!a.frame)return
  if(!autoFrame||follow||trackingHouse){a.frame=null;return}
- const {from,to}=a.frame,u=smooth01((t-.05)/.75)
+ // Le gros plan est porté par le même mouvement que le recul du plateau.
+ // Un geste de caméra reprend la main au cadrage courant.
+ const {from,to}=a.frame
+ if(a.firstSeed&&t<1.53){
+  const u=smooth01((t+firstDrift)/.77),v=smooth01((t-.36)/1.17)
+  const {x,z}=a.center
+  const close=[x,.27,z,min(from[3],max(5.3,4.2*cv.clientWidth/cv.clientHeight))]
+  ;[cx,cy,cz,span]=from.map((n,i)=>(n+(close[i]-n)*u)*(1-v)+to[i]*v)
+  return
+ }
+ const u=smooth01((t-.05)/.75)
  ;[cx,cy,cz,span]=from.map((v,i)=>v+(to[i]-v)*u)
  if(u>=1)a.frame=null
 }
 function finishPose(){
  finishFrost()
  if(!drop)return
- framePose(drop,1)
+ framePose(drop,2)
  removePiece(drop)
  world.remove(drop.rim);drop.rim.geometry.dispose();restorePose(drop);drop=null;moveLife(0);showScore()
  overlay.hidden=true
@@ -7394,6 +7437,7 @@ function launchTour(){
  $('weather').value='clear'
  $('flyName').textContent=campaign.story.name
  $('flight').hidden=false
+ tour44.gift=transmission(campaign,!ritual)
  if(!departure)document.body.classList.add('flying')
  document.querySelector('main').inert=true
  $('leaveFlight').focus({preventScroll:true})
@@ -7432,7 +7476,8 @@ function awakenTree(trip,dt){
   $('flySeason').textContent=$('flySize').textContent=''
   $('flyResult').hidden=true
  }
- $('flyFocus').style.opacity=smooth01((r.age-1.6)/.7)*(1-smooth01((r.age-3.64)/.85))
+ if(trip.gift)trip.gift.move(r.age)
+ $('flyFocus').style.opacity=trip.gift?0:smooth01((r.age-1.6)/.7)*(1-smooth01((r.age-3.64)/.85))
  if(before<2.1&&r.age>=2.1)playSound('brinde_seed',.16)
  if(r.age===awakeningTime){
   d.lift=frame
@@ -7472,7 +7517,9 @@ function moveTour(dt){
   $('flySize').textContent=tileCount(shot.stop.count)
  }
  $('flyTime').style.transform='scaleX('+(intro+trip.elapsed)/(intro+trip.plan.duration)+')'
- $('flyFocus').style.opacity=shot.opacity
+ const t=intro+trip.elapsed
+ trip.gift?.move(t)
+ $('flyFocus').style.opacity=trip.gift&&t<6.58?0:shot.opacity
  $('flyResult').hidden=trip.elapsed<19.85
  if(!$('flyResult').hidden){
   $('flyResult').style.opacity=smooth01((trip.elapsed-19.85)/.48)
@@ -7491,6 +7538,7 @@ function endTour(complete=false){
  tour44=null
  finishSeason()
  $('flight').hidden=true
+ $('bequest').hidden=true
  clearDeparture()
  document.body.classList.remove('flying','airborne')
  document.querySelector('main').inert=false
@@ -7546,7 +7594,7 @@ function clearIsland(){
  quietSky()
  hideTreeNotice()
  clearDeparture()
- banks.reset();reflections.reset()
+ banks.reset();reflections.reset();seeds444.reset()
  $('mailNotice').hidden=true
  unfollowHouse();wanderer=null;visitingHouse=false
  choosingHouse=false;document.body.classList.remove('choosingHouse')

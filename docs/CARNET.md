@@ -12,6 +12,16 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.44.0 · Les graines du voyage
+
+- À l’aperçu, une graine 3D propre au terrain flotte au-dessus de la mer. Au second toucher, elle rejoint les racines dans l’eau. La terre émergente et la vague de la pose restent en place. La caméra accompagne la première graine guidée de Brindelune. Bruitages discrets et mouvement réduit pris en compte.
+- Deux nouveautés au plus par région, légende comprise. **Nord** pour apprendre le placement, les liens, les points, les vœux et les objets. **Brumes d’Opale** pour la réserve et les coffres. **Hautes-Voiles** pour les pouvoirs saisonniers et le tissage. Les légendes de chaque île restent intégralement jouables.
+- **Plumepré** confie la réserve. **Encremer**, **Séliane**, **Hautes-Ronces** et **Miralys** transmettent successivement Éclosion, Marée basse, Abondance et Grand gel. Le signe se dessine pendant le réveil de l’arbre. Le survol reste facultatif. Détails et relecture permettent de retrouver les paroles de l’arbre.
+- 30 conseils répartis sur douze îles. Les boutons suivent les acquis et la saison en cours. Les premières îles ne demandent ni pouvoir ni réserve. Développeur permet d’essayer le vrai tutoriel, la transmission ou toutes les mécaniques dès le départ.
+- Suite envisagée pour les régions à venir, sans création d’île dans cette version. Répartir la maturation, les promesses et leurs dons, les fusions et l’harmonie en comptant chaque mécanique légendaire dans la limite de deux. Les acquis antérieurs restent accessibles, y compris les quatre pouvoirs obtenus ensemble avant cette version.
+- Nouveaux seuils pour les douze îles, présentés dans le README. Les tentatives entamées gardent leurs règles et leur barème. Les records et les souvenirs sont préservés. Un parcours anticipant les habitats et les chemins atteint les 36 étoiles sans pouvoir, réserve ni fusion. La traversée reste libre de toute condition de score.
+- **Démo 1.9.0** limitée aux sept premières îles. Les nouvelles parties s’y arrêtent à la réserve et aux coffres. Une sauvegarde de démo achevée ouvre le printemps de Séliane avec Éclosion dans le jeu complet.
+
 ## V4.43.0 · Une chose à la fois
 
 - La campagne et la démo **1.8.0** dévoilent les commandes au fil des poses. Aucune étoile, lecture ou utilisation de pouvoir obligatoire. Passer le guide rend le placement libre en conservant ce rythme.

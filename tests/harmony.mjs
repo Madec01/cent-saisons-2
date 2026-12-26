@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import {Campaign} from '../src/campaign/chapter.js'
 import {harmony,thresholds} from '../src/campaign/harmony.js'
+import {stage} from '../src/campaign/learning.js'
+import {moves as route} from '../src/campaign/scenarios.js'
+import {computeLinks} from '../src/game/paths.js'
 import {evaluate} from '../src/game/fauna.js'
 import {key} from '../src/game/hex.js'
 import {FreeBoard} from '../src/campaign/free-island.js'
@@ -45,6 +48,7 @@ const plans=[
 ]
 const campaign=()=>new Campaign({getItem(){},setItem(){}})
 const c=campaign()
+c.data.learned=stage.harmony
 for(const [i,plan] of plans.entries()){
  const id=i+1
  assert.ok(c.open(id))
@@ -78,21 +82,57 @@ for(const [i,plan] of plans.entries()){
 }
 console.log('12 harmonies sur les files de campagne, sans pouvoirs ni réserve.')
 
-// Mesure facultative, sans réserve ni pouvoirs. « habitats » évalue la faune
-// du plateau pour anticiper sa rente de saison. « ateliers » ajoute les
-// bâtiments accessibles en fin de partie sur les mêmes placements.
-function predict(g,p){
+// Une sauvegarde de la V4.43 garde ses seuils jusqu’au bout, y compris
+// si elle est rechargée une seconde fois. Recommencer applique le nouveau barème.
+{
+ const old=campaign()
+ old.open(1)
+ assert.ok(old.place(...old.target))
+ const data=JSON.parse(old.export())
+ delete data.regional
+ delete data.runs[1].regional
+ let raw=JSON.stringify(data)
+ const resume=()=>new Campaign({getItem:()=>raw,setItem:(_,s)=>raw=s})
+ for(let i=0;i<2;i++){
+  const restored=resume()
+  assert.ok(restored.open(1))
+  assert.deepEqual(restored.game.thresholds,[64,92,120])
+  assert.deepEqual(thresholds(1,false),restored.game.thresholds)
+  assert.ok(restored.place(...restored.target))
+ }
+ const play=c=>{
+  for(const p of route.slice(c.game.placements))assert.ok(c.place(...p))
+  if(c.pending)assert.ok(c.finish())
+  assert.equal(c.game.score,124)
+ }
+ const restored=resume()
+ assert.ok(restored.open(1))
+ play(restored)
+ const replay=resume()
+ assert.ok(replay.open(1,{memory:true}))
+ assert.equal(replay.game.result.stars,3)
+ assert.ok(replay.open(1,{restart:true}))
+ assert.deepEqual(replay.game.thresholds,[70,105,135])
+ play(replay)
+ assert.equal(replay.game.result.stars,2)
+ assert.equal(replay.data.stars[1],3)
+}
+
+// Mesure facultative sur les vraies files de la campagne, avec les sept
+// premières poses guidées. Aucune action hors tour, aucune fusion.
+function predict(g,{q,r},paths){
  const {board}=g
  return board.simulate(()=>{
-  const {q,r}=p
   board.place(q,r,g.current)
   try {
-   return evaluate(board,g.season,g.rule).size
+   const animals=evaluate(board,g.season,g.rule).size
+   const links=paths?computeLinks(board).links.length:0
+   return 2.4*animals+.9*links
   } finally {board.tiles.delete(key(q,r))}
  })
 }
-function balance(mode){
- let seed=9
+function balance(mode,trial){
+ let seed=9+(trial??0)*100
  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
  const c=campaign(),scores=[],stars=[]
  for(let id=1;id<=plans.length;id++){
@@ -100,32 +140,38 @@ function balance(mode){
   const g=c.game
   while(!g.ended){
    const moves=g.board.legalCells(g.current).filter(p=>c.allowed(p.q,p.r))
-   const pick=()=>moves[Math.floor(random()*moves.length)]
-   const compare=mode==='random'?[pick()]:mode==='three'?[pick(),pick(),pick()]:moves
-   for(const p of compare)p.value=g.preview(p.q,p.r).total
-   compare.sort((a,b)=>b.value-a.value)
-   if(mode==='habitats'||mode==='ateliers'){
-    for(const p of compare)p.value+=2.4*predict(g,p)
-    compare.sort((a,b)=>b.value-a.value)
+   const pick=()=>moves.splice(Math.floor(random()*moves.length),1)[0]
+   const compare=mode==='random'?[pick()]:mode==='three'?Array.from({length:Math.min(moves.length,3)},pick):moves
+   for(const p of compare){
+    p.value=mode==='random'?0:g.preview(p.q,p.r).total
+    if(mode==='habitats'||mode==='paths')p.value+=predict(g,p,mode==='paths')
+    // En échantillonnage, départager aléatoirement les placements ex æquo.
+    if(trial!==undefined&&mode!=='random'&&mode!=='three')p.value+=random()*.01
    }
+   compare.sort((a,b)=>b.value-a.value)
    const {q,r}=compare[0]
-   c.place(q,r)
+   assert.ok(c.place(q,r))
   }
-  if(mode==='ateliers'&&c.pending)for(const {id:recipe} of c.discoveries){
-   const site=c.discoveries.find(d=>d.id===recipe).sites.find(s=>!s.missing.length)
-   if(site)assert.ok(c.fuse(recipe,site.q,site.r))
-  }
-  if(c.pending)c.finish()
+  if(c.pending)assert.ok(c.finish())
   scores.push(g.score)
   stars.push(g.result.stars)
  }
  const sum=stars.reduce((a,b)=>a+b)
- console.log(mode,sum+'/36',scores.join(' '),stars.join(' '))
+ if(trial===undefined)console.log(mode,sum+'/36',scores.join(' '),stars.join(' '))
  return sum
 }
 if(process.argv.includes('--balance')){
  const random=balance('random'),three=balance('three'),greedy=balance('greedy')
- const habitats=balance('habitats'),ateliers=balance('ateliers')
+ const habitats=balance('habitats'),paths=balance('paths')
  assert.ok(random<three&&three<greedy&&greedy<habitats)
- assert.equal(ateliers,36)
+ assert.equal(paths,36)
+}
+if(process.argv.includes('--sample')){
+ // Échantillon de 60 campagnes V4.44. Le dernier parcours garde un départage fixe.
+ for(const [mode,count] of Object.entries({random:20,three:20,greedy:10,habitats:5,paths:4})){
+  const values=Array.from({length:count},(_,i)=>balance(mode,i)).sort((a,b)=>a-b)
+  const median=(values[Math.floor(count/2)]+values[Math.floor((count-1)/2)])/2
+  console.log(mode,count,'campagnes, médiane',median,'/36',values)
+ }
+ assert.equal(balance('paths'),36)
 }

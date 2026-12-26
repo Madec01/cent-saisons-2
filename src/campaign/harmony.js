@@ -1,15 +1,25 @@
 import {key,neighbors} from '../game/hex.js'
 
-// File de campagne fixe. Le premier palier et l'initiation sont conservés.
-// Le troisième se compare aux simulations sur la côte libre (tests/harmony.mjs).
+// Chaque île est étalonnée sur sa file et ses rentes de saison.
+// Les trois étoiles sont accessibles sans dépenser de pouvoir ni utiliser
+// la réserve. Vérification sur les douze îles avec tests/harmony.mjs --balance.
 const stars=[
+ [70,105,135], [80,120,175], [120,180,275],
+ [145,210,295], [180,250,375], [135,205,320], [165,240,345],
+ // Hautes-Voiles
+ [190,260,365], [170,245,355], [225,305,415], [195,280,400], [205,300,420]
+]
+// Une partie commencée avant la V4.44 garde son barème, y compris au bilan.
+const previous=[
  [64,92,120], [73,114,188], [110,174,285],
  [150,218,295], [152,232,375], [153,212,326], [164,232,350],
+ // Hautes-Voiles
  [171,246,368], [176,254,355], [189,275,412], [195,283,400], [208,303,420]
 ]
-export function thresholds(game){
+export function thresholds(game,regional=true){
  const id=typeof game==='number'?game:game.def.id
- return stars[id-1]?.slice()
+ const current=typeof game==='number'?regional:game.cycle?.regional
+ return (current?stars:previous)[id-1]?.slice()
 }
 
 // Le candidat s'ajoute à la vue locale uniquement. Pas de modification des

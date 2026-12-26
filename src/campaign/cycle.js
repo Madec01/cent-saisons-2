@@ -25,8 +25,9 @@ function promises(g){
   if(recipe)c.recipes.push({gift,recipe})
  }
 }
-export function startCycle(g,intro){
+export function startCycle(g,intro,regional){
  g.cycle={events:[],edits:[],recent:[],used:false,gift:null,next:null,stashAt:-1}
+ if(regional)g.cycle.regional=true
  if(intro!==undefined)g.cycle.intro=intro
  promises(g)
 }
@@ -92,7 +93,7 @@ export function grow(g,q,r,tile,season,change){
  }
  if(!g.queue.next&&g.queue.held){g.queue.list.push(g.queue.held);delete g.queue.held}
  if(g.ended){
-  if(harmony(g).done)mark(g,g.def.start[0],'festival')
+  if((!c.regional||knows(g,'harmony'))&&harmony(g).done)mark(g,g.def.start[0],'festival')
   g.refreshResult()
  }
 }

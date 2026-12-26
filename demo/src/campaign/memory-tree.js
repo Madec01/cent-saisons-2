@@ -1,3 +1,4 @@
+import {knows} from './learning.js'
 import {harmony} from './harmony.js'
 import {shoreSites,footholds} from './anchoring.js'
 import {seaRoots,sapStart} from './roots.js'
@@ -108,7 +109,7 @@ export function memoryTree({campaign,tiles,detail,clock,action,season,night,redu
  const ratio=game.queue?vitality(game):1,previous=action?max(0,ratio-1/(game.placements+game.queue.remaining)):ratio
  // Le développement suit les poses. L'harmonie ajoute des bouquets et
  // des perles de sève ambrée, sans toucher à la chronologie du réveil final.
- const balance=game.cycle&&game.def&&game.board?harmony(game):null
+ const balance=game.cycle&&game.def&&game.board&&knows(game,'harmony')?harmony(game):null
  const richness=balance?balance.progress/balance.target:0
  const perfect=!!balance?.done
  const final=ratio===1&&!!action
