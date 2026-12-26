@@ -20,6 +20,68 @@ const extra={nature:'forest',source:'water',village:'hamlet'}
 const tileName=(f,n)=>f.family==='meadow'&&f.variant===3?'Pâturage':n[f.family]
 const btn=(action,title,disabled=false)=>'<button data-do="'+action+'"'+(disabled?' disabled':'')+'>'+title+'</button>'
 const panel=$('cyclePanel'),line=$('seasonTitle')?.parentElement
+// Même liste d’actions dans le guide des saisons et sur le plateau.
+function powers(c,n){
+ const g=c.game
+ switch(g.season){
+  case 'spring':return [['meadow',n.meadow],['forest',n.forest]]
+  case 'summer':return [['tide','Explorer les hauts-fonds']]
+  case 'autumn':return g.queue.list.slice(1,3).map((t,i)=>['pick'+(i+1),(i+2)+'ᵉ · '+tileName(t,n)])
+  case 'winter':{
+   const legal=[...g.board.tiles.values()].some(t=>movable(g,t,c.run.house))
+   return [['move',legal?'Choisir une terre':'Aucune terre déplaçable',!legal]]
+  }
+ }
+}
+const canGive=g=>g.board.legalCells().some(t=>destination(g,g.cycle.gift,t.q,t.r))
+function shortcuts(c,show,choose){
+ const bar=$('giftsBar'),powerKey=$('quickPower'),giftKey=$('quickGift'),options=$('powerOptions')
+ const g=c.game,z=g.cycle,s=g.season
+ options.hidden=powerKey.hidden=giftKey.hidden=bar.hidden=true
+ options.replaceChildren()
+ powerKey.onclick=giftKey.onclick=options.onclick=null
+ if(!show||c.target||c.memory||c.pending||c.blocked||c.failed)return
+ const ready=line.classList.contains('powerReady')
+ if(!ready&&!z.gift)return
+ bar.hidden=false
+ const normal=()=>{
+  powerKey.hidden=!ready
+  giftKey.hidden=!z.gift
+  options.hidden=true
+  powerKey.setAttribute('aria-expanded','false')
+ }
+ normal()
+ if(ready){
+  powerKey.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+emblems[s]+'"/></svg>'+power[s]
+  powerKey.setAttribute('aria-label',power[s]+' · '+description[s])
+  powerKey.onclick=()=>{
+   const actions=powers(c,isWind(c.id)?wind:names)
+   if(s==='summer'||s==='winter'){
+    if(actions[0][2])open(c,choose)
+    else choose(actions[0][0])
+    return
+   }
+   // Abondance consomme le pouvoir dès le choix, même avec une seule alternative.
+   options.innerHTML=actions.map(([id,text])=>btn(id,text)).join('')+'<button aria-label="Annuler le choix">×</button>'
+   options.onclick=e=>{
+    const action=e.target.closest('button')
+    if(!action)return
+    if(action.dataset.do)choose(action.dataset.do)
+    else{normal();powerKey.focus({preventScroll:true})}
+   }
+   powerKey.hidden=giftKey.hidden=true
+   powerKey.setAttribute('aria-expanded','true')
+   options.hidden=false
+   $('branchTip').hidden=true
+   options.firstChild.focus({preventScroll:true})
+  }
+ }
+ if(z.gift){
+  giftKey.innerHTML='<span aria-hidden="true">✦</span>'+gifts[z.gift]
+  giftKey.setAttribute('aria-label','Don de l’arbre · '+gifts[z.gift])
+  giftKey.onclick=()=>canGive(g)?choose(z.gift):open(c,choose)
+ }
+}
 function open(c,choose){
  if(!c.target&&!c.data.sawSeason){
   c.data.sawSeason=true;c.save()
@@ -33,17 +95,11 @@ function open(c,choose){
  if(locked)html+='<p>Après les sept poses dorées de Brindelune, tu pourras utiliser la réserve et un pouvoir par saison. Tu peux aussi passer le guide.</p>'
  if(!z.used){
   html+='<p>'+description[s]+'</p><div class="choices">'
-  if(s==='spring')html+=btn('meadow',n.meadow,locked)+btn('forest',n.forest,locked)
-  if(s==='summer')html+=btn('tide','Explorer les hauts-fonds',locked)
-  if(s==='autumn')html+=Q.list.slice(1,3).map((t,i)=>btn('pick'+(i+1),(i+2)+'ᵉ · '+tileName(t,n),locked)).join('')||'Dernière tuile'
-  if(s==='winter'){
-   const available=targetsFor(c,'move').spots.length>0
-   html+=btn('move',available?'Choisir une terre':'Aucune terre déplaçable',locked||!available)
-  }
+  html+=powers(c,n).map(([id,title,disabled])=>btn(id,title,locked||disabled)).join('')||'Dernière tuile'
   html+='</div>'
  }
  if(z.gift){
-  const legal=g.board.legalCells().some(t=>destination(g,z.gift,t.q,t.r))
+  const legal=canGive(g)
   html+='<h3>Don de l’arbre · '+gifts[z.gift]+'</h3><p>'+source[z.gift]+'</p>'+btn(z.gift,legal?'Recevoir le don':'Aucune rive voisine',locked||!legal)
  }
  html+='<h3>Réserve · '+(held?tileName(held,n):'une place')+'</h3>'
@@ -189,7 +245,7 @@ function guidance(c){
  const g=c.game
  if(tipGame!==g){tipGame=g;firstTurn=g.placements;pocketTurn=null}
  const age=g.placements-firstTurn
- const powerHint=!c.data.sawSeason&&age<2
+ const powerHint=!c.data.sawSeason&&age<2&&!$('quickPower').hidden
  $('branchTip').hidden=!powerHint
  if(c.data.usedPocket||age<2||pocket.hidden||g.queue.held)return
  // Une promesse, un vœu ou une découverte peut déjà occuper le bas de l’écran.
@@ -222,6 +278,7 @@ export function seasonHUD(c,ghost,mode,choose,disabled){
  const active=!!z&&!g.ended&&!disabled&&!mode
  if(!active)pocket.hidden=true
  branch(c,active)
+ shortcuts(c,active&&!ghost&&!pocket.hidden,choose)
  line.classList.toggle('hasCycle',active)
  line.onclick=active?()=>open(c,choose):null
  line.tabIndex=active?0:-1
@@ -244,8 +301,8 @@ export function seasonHUD(c,ghost,mode,choose,disabled){
   el.textContent=previewLine(c,ghost)
   el.hidden=!el.textContent
  }else if(!c.target&&$('advice').hidden&&$('playHouse').hidden&&
-   (z.bud===g.placements||z.gift&&!g.inSeason)){
-  $('tip').textContent=z.next?'✦ '+gifts[z.next]+' à la saison suivante':'✦ '+gifts[z.gift]+' · Touche la saison'
+   z.bud===g.placements&&z.next){
+  $('tip').textContent='✦ '+gifts[z.next]+' à la saison suivante'
   $('advice').hidden=false
  }
  if(active&&!ghost&&!pocket.hidden)guidance(c)

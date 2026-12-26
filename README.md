@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.41.1
+# Cent Saisons 2 · V4.42.0
 
 Après dix années en mer, ton expédition retrouve le Grand Arbre. Le cœur des Sylvènes bat au rythme du sien. Il te confie les dernières graines du Souvenir. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
@@ -65,13 +65,15 @@ Le premier chapitre réunit les trois îles de l’Archipel du Nord. Il suffit d
 
 Sur ces trois îles, touche **Détail** pendant un aperçu pour lire le calcul par voisin, les primes et les éventuelles fermetures. Ferme le détail pour revenir à la même case. Les points supplémentaires de fin de saison apparaissent ensuite dans le score en haut.
 
-Un trait doré entoure la commande indiquée par le guide. Touche la branche sous le score pour ouvrir le panneau de saison. Le repère y désigne le pouvoir ou la rubrique de la leçon.
+Un trait doré entoure la commande indiquée par le guide. Le repère te montre le pouvoir ou le don sous la branche. Dans le panneau de saison, il désigne la rubrique de la leçon.
 
 Dans **☰ → Aide et objectif**, relis les leçons, vérifie les voisins possibles d’une graine et active ou masque les conseils. Les anciennes parties sans pouvoirs conservent leurs règles. Dans le jeu complet, **Développeur → Tutoriel · Tour au choix** permet de revoir chaque étape sur une île du Nord sans toucher à la campagne.
 
 ## Le cycle du Souvenir
 
-Touche **la branche ou le nom de la saison** sous le score. Les feuilles comptent les poses. Le bourgeon au cœur doré prend la couleur de la saison quand le pouvoir est prêt. Il devient une feuille après utilisation. Les sept poses guidées de Brindelune restent facultatives. La première prairie près de l’Arbre du Souvenir vaut deux points. Les pouvoirs sont disponibles après les sept poses dorées ou dès que tu passes le guide.
+Touche **le nom du pouvoir** sous la branche. Pour Éclosion et Abondance, choisis ensuite une graine ou touche × pour annuler. Marée basse et Grand gel montrent directement les emplacements possibles. En hiver, touche une terre dorée, puis touche deux fois sa destination pour la faire voyager. Tu peux annuler jusqu’à cette confirmation.
+
+Touche **la branche ou le nom de la saison** pour lire les règles, les promesses et l’harmonie. Les feuilles comptent les poses. Le bourgeon au cœur doré prend la couleur de la saison quand le pouvoir est prêt. Il devient une feuille après utilisation. Les sept poses guidées de Brindelune restent facultatives. La première prairie près de l’Arbre du Souvenir vaut deux points. Les pouvoirs sont disponibles après les sept poses dorées ou dès que tu passes le guide.
 
 | Saison | Pouvoir facultatif, une fois par saison | Tuile à garder en réserve au changement de saison |
 | --- | --- | --- |
@@ -82,7 +84,7 @@ Touche **la branche ou le nom de la saison** sous le score. Les feuilles compten
 
 Touche **Réserve** à gauche des tuiles ou glisse la tuile active dans le contour en pointillés. Tu peux en garder une seule, même pendant plusieurs saisons. Après la pose suivante, touche sa miniature pour la reprendre ou laisse-la revenir à la dernière pose. Une petite pousse et un +4 indiquent qu’elle a mûri.
 
-Relie les terrains d’une promesse pendant la même saison. La première combinaison réalisée fait bourgeonner l’arbre. À la saison suivante, touche le nom de celle-ci pour recevoir un don en plus de ton pouvoir. Les combinaisons proposées suivent ta file de tuiles.
+Relie les terrains d’une promesse pendant la même saison. La première combinaison réalisée fait bourgeonner l’arbre. À la saison suivante, touche le nom marqué ✦ sous la branche pour utiliser le don. Tu gardes ton pouvoir de saison. Les combinaisons proposées suivent ta file de tuiles.
 
 Prépare aussi tes paysages. Par exemple, une prairie au contact d’une forêt et d’un point d’eau fleurit en été. Si un hameau la borde, des ruches apparaissent en automne. Les deux premières évolutions de chaque transition rapportent trois points chacune. Retrouve toutes les recettes sous **Évolutions**.
 
@@ -438,7 +440,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.6.1
+## Démo 1.7.0
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/cent-saisons-2/demo/)
 

@@ -1493,3 +1493,56 @@ body:has(#dragTile) #tray .canKeep{opacity:.35}
  .navigator main #tray .current.lessonFocus::before,.navigator dialog[open] .lessonChoice{animation:inkPulse 1.5s ease-in-out 2}
  @keyframes inkPulse{50%{box-shadow:0 0 0 5px #ffd581a8,0 0 10px 4px #f9b1448a}}
 }
+
+/* Actions des saisons, dans le prolongement de la branche. */
+.navigator #giftsBar,.navigator #powerOptions{display:flex;align-items:center;justify-content:center;gap:6px}
+.navigator #giftsBar{
+ position:absolute;top:calc(var(--north) + clamp(65px,18vw,82px) + 46px);
+ left:50%;translate:-50% 0;width:min(320px,100vw - 130px)
+}
+.navigator main #giftsBar button{
+ position:relative;display:flex;align-items:center;justify-content:center;gap:4px;
+ color:#fff1c8;min-height:42px;padding:4px 8px;min-width:40px;
+ font:italic 15px/1.05 Georgia,serif;text-wrap:balance;
+ background:radial-gradient(ellipse,#082c3fc4 12%,#0a384988 56%,transparent 73%);
+}
+.navigator main #giftsBar button:not(.lessonFocus)::after{
+ content:"";position:absolute;inset:auto 12% 2px;height:7px;
+ border-bottom:1px solid #ffe4a8aa;border-radius:50%;pointer-events:none
+}
+.navigator main #giftsBar svg{
+ width:19px;height:19px;flex:none;margin:0;fill:none;stroke:#ffe09a;
+ stroke-linecap:round;stroke-linejoin:round;stroke-width:1.75
+}
+.navigator #quickGift span{color:#ffdc88;font-size:17px}
+.navigator #giftsBar:has(#quickGift:not([hidden]),#powerOptions:not([hidden])) button{font-size:14px}
+.navigator main #powerOptions button:last-child{font:22px Georgia}
+.navigator main #giftsBar .lessonFocus::before{
+ top:calc(100% + 15px);right:calc(50% - 13px);width:26px;--turn:-90deg
+}
+.navigator main:has(#giftsBar:not([hidden])) #branchTip{top:calc(100% + 50px)}
+.navigator main:has(#giftsBar:not([hidden])) :is(#taleNews,#wishNews){top:calc(var(--north) + clamp(65px,18vw,82px) + 98px)}
+.navigator main:has(#giftsBar:not([hidden])) section:has(#taleNews:not([hidden])) #wishNews{top:auto;bottom:calc(var(--south) + 146px)}
+.navigator main:has(#giftsBar:not([hidden])):has(#advice.teaching) section:has(#taleNews:not([hidden])) #wishNews{top:calc(var(--north) + 248px);bottom:auto}
+.navigator main:has(:is(#taleNews,#wishNews):not([hidden])) #giftsBar .lessonFocus::before{display:none}
+.navigator.meetingTree #giftsBar{visibility:hidden}
+@media(max-height:680px){
+ .navigator #giftsBar{top:calc(var(--north) + 96px)}
+ .navigator main:has(#giftsBar:not([hidden])) :is(#taleNews,#wishNews){top:calc(var(--north) + 141px)}
+ .navigator main:has(.seasonLine #pips i:nth-child(11)) #giftsBar{top:calc(var(--north) + 106px)}
+}
+@media(max-width:379px){
+ .navigator main #giftsBar button{padding-inline:3px}
+ .navigator main #giftsBar:has(#quickGift:not([hidden]),#powerOptions:not([hidden])) button{font-size:13px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .navigator #giftsBar{top:calc(var(--north) + 39px)}
+ .navigator main:has(#giftsBar:not([hidden])) :is(#taleNews,#wishNews){top:calc(var(--north) + 84px)}
+ .navigator main:has(#giftsBar:not([hidden])):has(#advice.teaching) section:has(#taleNews:not([hidden])) #wishNews{top:calc(var(--north) + 139px)}
+}
+@media(max-width:420px) and (max-height:680px){
+ .navigator main:has(#giftsBar:not([hidden])) .seasonLine.lessonFocus::before{display:none}
+}
+@media(max-width:420px) and (orientation:portrait){
+ .navigator main:has(#giftsBar:not([hidden])) :is(#dawn415,#rover){width:52px;font-size:10px}
+}

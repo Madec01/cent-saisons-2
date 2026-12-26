@@ -14,6 +14,7 @@ const registerWind=()=>{},windNames={},windGrass={},windSoils={},windBuilding=un
 import {registerOpal,graniteRelief,headland,cliffProfile,cliffColors,opalGrass,opalSoils,opalSurface,bocage} from './campaign/opal-land.js'
 import {planHarbour,streamBed,slipway,harbourBed} from './campaign/waterfront.js'
 import {shallows,wakeUniforms,shelfShader,shelfNight,raiseCoast,emergence,rememberCoast,blendDepth} from './campaign/shallows.js'
+import {frostFlight} from './campaign/frost.js'
 import {seasonWave} from './campaign/season-wave.js'
 import {seasonHUD,targetsFor} from './campaign/cycle-ui.js'
 import {bloomArt} from './campaign/seasonal-art.js'
@@ -3682,12 +3683,13 @@ function animate(now){
  if(night.value>.7||weatherNow.rain>.7)farmRest+=dt
  moveLife(dt);stamp=now;grainTime.value=clock
  for(let m of wheels)m.rotation.z=-clock*.63;for(let m of rotors)m.rotation.z=clock*.83;for(let a of fauna)a.update(clock,dt)
+ if(frost?.frame)framePose(frost,clock-frost.start-frost.duration)
  if(drop)tickPose()
  if(landing)moveLanding()
  moveBanks36();if(seasonFade)moveSeason();nextSeason36()
  paint()
 }
-function pause(){perfMeter?.interrupt(paused); if(paused)quietSky();if(paused&&wave.active){wave.stop();paint()}if(paused)relicBirths.clear();if(paused&&banks36.length){moveBanks36(true);paint()}mixAt=-1;mix31();if(paused&&front){light();mixAt=-1;mix31();paint()}if(paused&&seasonFade){finishSeason();paint()} $('pause').classList.toggle('stopped',paused);$('pause').textContent=paused?'Animer':'Pause';if(paused&&drop){finishPose();paint();if(showEnd)finishChapter()}
+function pause(){perfMeter?.interrupt(paused); if(paused)quietSky();if(paused&&frost){finishFrost();paint()}if(paused&&wave.active){wave.stop();paint()}if(paused)relicBirths.clear();if(paused&&banks36.length){moveBanks36(true);paint()}mixAt=-1;mix31();if(paused&&front){light();mixAt=-1;mix31();paint()}if(paused&&seasonFade){finishSeason();paint()} $('pause').classList.toggle('stopped',paused);$('pause').textContent=paused?'Animer':'Pause';if(paused&&drop){finishPose();paint();if(showEnd)finishChapter()}
  if(paused&&hasShoals())paint()
  $('again').hidden=paused||!lastTurn||!!ghost||!!campaign?.game?.ended
 }
@@ -4317,10 +4319,12 @@ function paint(){
   hint.style.top=max(135,min(cv.clientHeight-149,(1-pt.y)*cv.clientHeight/2-1.6*cv.clientWidth/span))+'px'
  }
  wave.render(camera,clock)
+ if(frost)drawFrost()
  if(drop)drawEffects()
 }
 function fit(glide=false){
  const from=glide?[cx,cy,cz,span]:null
+ if(frost&&!glide)finishFrost()
  if(drop)drop.frame=null
  if(trackingHouse)unfollowHouse()
  follow=null
@@ -4340,9 +4344,10 @@ function fit(glide=false){
   span=max(x1-x0+pad,(max(...Y)-min(...Y)+.6)*cv.clientWidth/max(1,h-2*gap))
  }
  overviewSpan=span
- if(glide&&drop){
-  drop.frame={from,to:[cx,cy,cz,span]}
-  framePose(drop,0)
+ if(glide&&(drop||frost)){
+  const motion=drop||frost
+  motion.frame={from,to:[cx,cy,cz,span]}
+  framePose(motion,0)
  }
  paint()
 }
@@ -4351,7 +4356,17 @@ function fit(glide=false){
 function hasShoals(){
  return !!campaign&&!onMap&&(board?.free||!campaign.developer)
 }
-let seasonMode=null
+let seasonMode=null,frost=null
+function finishFrost(){
+ if(!frost)return
+ framePose(frost,1)
+ frost.dispose();frost=null
+}
+function drawFrost(){
+ const t=clock-frost.start
+ if(t<frost.duration)frost.render(t/frost.duration)
+ if(t>=frost.duration&&(!frost.frame||t>=frost.duration+.8))finishFrost()
+}
 function seasonChoice(action){
  if(onMap||choosingHouse||campaign.game.ended)return
  if(trackingHouse)unfollowHouse()
@@ -4377,17 +4392,35 @@ function seasonTap(t,same){
   ghost=null;refreshPreview();return
  }
  if(!same){ghost=t;refreshPreview();return}
+ // act() déplace l’objet du plateau en place. Conserver son ancien
+ // relief et la vue avant que draw() ne libère les lots du terrain.
+ const origin=from&&tileList.find(v=>v.q===from.q&&v.r===from.r)
  if(!campaign.act(kind,t.q,t.r,...(from?[from.q,from.r]:[]))){
   seasonChoice(null);return
  }
  seasonMode=null
  if(kind==='tide'){submitCampaign();return}
  playSound('shoal',.13)
- syncCampaign(false,autoFrame)
- if(autoFrame)fit()
+ let flight
+ if(origin&&!paused&&!reducedHouse.matches){
+  grid.visible=false
+  try{
+   paint()
+   flight=frostFlight(ren,camera,origin,t,world,sun,sky)
+  }finally{grid.visible=true}
+ }
+ syncCampaign(false,true)
+ if(flight){frost=flight;frost.start=clock}
+ if(autoFrame)fit(!!flight)
+ else paint()
 }
 function seasonTargets(){
- const {spots,source,kind}=seasonMode
+ const {spots,source,kind,from}=seasonMode
+ if(from){
+  const pos=atCell(from)
+  const halo=new T.Mesh(new T.RingGeometry(1.48,1.56,64),new T.MeshBasicMaterial({color:0xbcecff,transparent:true,opacity:.83,depthTest:false,depthWrite:false}))
+  halo.rotation.x=-PI/2;halo.position.set(pos.x,.19,pos.z);halo.renderOrder=97;grid.add(halo)
+ }
  for(const {q,r,bridge} of spots){
   const t=cell(q,r,0),selected=ghost&&ghost.q===q&&ghost.r===r
   const face=new T.Mesh(new T.CircleGeometry(1.91,6,PI/6),new T.MeshBasicMaterial({visible:false,side:T.DoubleSide}))
@@ -4706,6 +4739,7 @@ function moveBanks36(finish=false){
 // représentation évolue, y compris à la reprise et pendant l’approche.
 let islandTree,firstSpring=null
 function draw(arrival=false,deferPaint=false){
+ finishFrost()
  hideTreeNotice()
  const prev36=tileList||[]
  if(drop)finishPose()
@@ -5638,6 +5672,7 @@ function framePose(a,t){
  if(u>=1)a.frame=null
 }
 function finishPose(){
+ finishFrost()
  if(!drop)return
  framePose(drop,1)
  removePiece(drop)
@@ -6854,6 +6889,7 @@ function listenToTree(){
 }
 function tap(x,y){
  if(onMap||tour44)return
+ if(frost){frost.frame=null;finishFrost();paint()}
  if(cameraDirty34)paint()
  const r=cv.getBoundingClientRect()
  ray.setFromCamera(new T.Vector2((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2),camera)

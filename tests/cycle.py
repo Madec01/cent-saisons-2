@@ -20,6 +20,7 @@ with sync_playwright() as pw:
  p=b.new_page(viewport={'width':360,'height':740},service_workers='block',has_touch=True,is_mobile=True)
  errors=[]
  p.on('pageerror',lambda e: (errors.append(e.stack),print(e.stack,flush=True)))
+ p.on('console',lambda msg:errors.append(msg.text) if 'Shader Error' in msg.text or 'INVALID_OPERATION' in msg.text else None)
  p.set_default_timeout(62000)
  p.add_init_script("""document.addEventListener('DOMContentLoaded',()=>{skipLogo.click();skipLogo.click()})""")
  for source,call in [('main','ren.render(scene,camera)'),('campaign/atlas-sea','renderer.render(scene,camera)')]:
@@ -36,6 +37,15 @@ window.advance=n=>{
  syncCampaign(false);fit();chapterUI.clearNews()
 }
 window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
+window.frozen=t=>{
+ if(!frost)return false
+ clock=frost.start+t*frost.duration
+ framePose(frost,clock-frost.start-frost.duration)
+ window.takeShot=!!window.capture
+ paint()
+ window.takeShot=false
+ return !!frost
+}
 window.plot=()=>{
  const spots=targets.map(o=>o.userData).map(t=>new T.Vector3(t.x,seasonMode?.source?.15:0,t.z).project(camera)).sort((a,b)=>a.length()-b.length())
  const p=spots.find(p=>Math.abs(p.x)<.92&&Math.abs(p.y)<.42)||spots[0]
@@ -81,6 +91,11 @@ window.plot=()=>{
  touch()
  p.tap('#skip')
  assert p.is_visible('#branchTip')
+ assert p.is_visible('#quickPower')
+ p.tap('#quickPower')
+ assert p.is_visible('#powerOptions')
+ snap('options')
+ p.tap('#powerOptions button:last-child')
  assert p.locator('.seasonLine.powerReady #pips i').count()==6
  drag('#reserve')
  assert p.is_hidden('#pocket img')
@@ -93,7 +108,8 @@ window.plot=()=>{
  action('forest')
  p.tap('#cycleCancel')
  assert p.is_visible('#pocket') and p.is_hidden('#branchTip')
- action('forest')
+ p.tap('#quickPower')
+ p.tap('#powerOptions [data-do=forest]')
  touch()
  touch()
  assert p.evaluate('state().at(-1)')==3
@@ -103,7 +119,8 @@ window.plot=()=>{
  assert p.locator('#pocket.ripe').count()
  p.tap('#pocket')
  assert p.is_hidden('#pocket img')
- action('tide')
+ p.tap('#quickPower')
+ assert p.is_visible('#cycleCancel') and p.is_hidden('#giftsBar')
  touch()
  snap('tide',True)
  touch()
@@ -114,14 +131,29 @@ window.plot=()=>{
  p.tap('#pocket')
  assert p.is_hidden('#pocket img')
  p.evaluate('advance(12)')
- action('pick1')
+ p.tap('#quickPower')
+ assert not p.evaluate('state()[2]')
+ p.tap('#powerOptions [data-do=pick1]')
  assert p.evaluate('state()[2]')
  p.evaluate('advance(18)')
- action('move')
+ assert 'Grand gel' in p.inner_text('#quickPower')
+ p.tap('#quickPower')
+ touch()
+ p.tap('#cycleCancel')
+ assert not p.evaluate('state()[2]||frozen(0)')
+ p.tap('#quickPower')
  touch()
  touch()
+ snap('choix',True)
+ p.evaluate('window.takeShot=window.capture='+('true' if os.getenv('RENDER') else 'false'))
  touch()
+ for i in [0,.23,.5,.81,1.01]:
+  assert p.evaluate('t=>frozen(t)',i)
+  if os.getenv('RENDER'):snap('gel'+str(i))
+ assert not p.evaluate('frozen(2)')
+ assert p.is_hidden('#quickPower')
  assert p.evaluate('state().slice(0,3)')==[18,'winter',True]
  assert not errors,errors[:2]
+ print('Accès direct, choix, annulation et trajet du gel OK')
  b.close()
 srv.shutdown()

@@ -12,6 +12,14 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.42.0 · Le voyage du Grand gel
+
+- Sous la branche, le nom du pouvoir disponible ouvre directement le placement en été et en hiver. Éclosion et Abondance déplient les deux choix sur place, avec une croix pour annuler. Le don marqué ✦ se joue indépendamment. La branche conserve les explications, les promesses, les évolutions et l’harmonie.
+- Le guide désigne à présent ces commandes. Les raccourcis s’effacent pendant les sept premières poses guidées, les aperçus et les placements spéciaux. Une action utilisée libère sa place.
+- Grand gel signale la terre choisie par un cercle de givre. Après confirmation, un fragment du relief et de son décor se soulève, traverse l’île puis se fond dans la nouvelle rive. L’arc et la durée dépendent de la distance. En cadrage automatique, la caméra se replace ensuite progressivement. En pause ou en animations réduites, le déplacement est immédiat.
+- La sauvegarde enregistre le déplacement dès la confirmation. Le trajet reste visuel. Pas de changement de score, de coût, de conditions de déplacement ni de format de sauvegarde.
+- Démo 1.7.0. Pour essayer dans le jeu complet, choisir Brindelune dans « Tutoriel · Tour au choix », avec 7 poses pour Marée basse et 18 pour Grand gel. Tests tactiles simulés des quatre pouvoirs, du don, de l’annulation, des deux orientations et des étapes du trajet.
+
 ## V4.41.1 · Les repères du guide
 
 - À Brindelune, Rocambre et Plumepré, une petite flèche ornée d’une feuille et un trait doré désignent la commande de la leçon. Le repère entoure la saison et sa branche ensemble. Il reste visible après les trois mouvements de la flèche et se fige si les animations sont réduites.

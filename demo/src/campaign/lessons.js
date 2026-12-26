@@ -36,28 +36,28 @@ export const courses=[
   [4,'Le Livre','Deux hameaux voisins font briller une clé. Touche-la sur l’île ou ouvre le Livre en haut à droite. Puis pose l’eau au point doré.','storyButton'],
   [5,'La branche des saisons','Touche la branche. Une feuille par pose, six pour atteindre l’été. Près d’une forêt, d’eau ou d’un marais, la prairie résiste à la sécheresse.','branch'],
   [6,'Les indices du récit','Pose le verger près des arbres. Dans le Livre, les mots dorés suggèrent les voisins à réunir pour retrouver les objets.','storyButton'],
-  [7,'Marée basse','Touche la branche sous le score, puis « Explorer les hauts-fonds ». Pose au large. Une plage reliera ta graine à la rive.','branch'],
+  [7,'Marée basse','Touche « Marée basse » sous la branche, puis un point au large. Une plage reliera ta graine à la rive.','quickPower'],
   [8,'Les rives libres','Chaque terre ouvre ses rives. Compare deux points blancs, puis retouche ton préféré pour planter. Touche le large pour annuler.'],
   [9,'Les étoiles','Aucune étoile n’est nécessaire pour continuer. Il suffit de planter toutes tes graines. Touche le score pour voir les seuils et les points du dernier tour.','stats'],
   [10,'La réserve','Touche la réserve à gauche pour garder ta graine. Après une pose, touche sa miniature pour la reprendre. Un seul échange par tour.','pocket'],
   [11,'Préparer la récolte','À l’arrivée de l’automne, chaque verger rapporte 2 points par hameau voisin. Laisse une place près des maisons.'],
-  [12,'Abondance','Touche la branche puis choisis la deuxième ou la troisième graine. Elle passe en tête, sans dépenser de tour.','branch'],
+  [12,'Abondance','Touche « Abondance » puis choisis la deuxième ou la troisième graine. Elle passe en tête, sans dépenser de tour.','quickPower'],
   [14,'Les vœux','Touche le cœur. Lison cherche deux terrains voisins. Basile avance par étapes, à des saisons différentes.','wishes'],
   [16,'Le choix d’Alba','Après le deuxième hameau, dès la 8ᵉ pose, un verger ou une prairie près des maisons donne des fleurs. Une forêt ou une montagne donne des lampions.','wishes'],
-  [18,'Grand gel','Touche la branche puis « Choisir une terre ». Déplace une terre dorée sans couper l’île ni perdre de découverte.','branch'],
+  [18,'Grand gel','Touche « Grand gel », puis une terre dorée. Choisis une rive et retouche-la pour y déplacer la terre.','quickPower'],
   [20,'La légende','Réunis les trois objets du Livre pour poser la maison hors tour. La nuit, elle voyage. Au réveil, cherche son nouveau jardin.','storyButton','legend'],
   [22,'Observer l’île','Pince pour zoomer, tourne avec deux doigts. L’œil masque les cases. Dans ☰, « Recentrer » retrouve la vue entière.','grid','fit'],
-  [24,'Éclosion','Le printemps revient. Touche la branche, choisis prairie ou forêt, puis une rive. Cette pousse supplémentaire laisse ta main intacte.','branch'],
+  [24,'Éclosion','Le printemps revient. Touche « Éclosion », choisis prairie ou forêt, puis une rive. Cette pousse supplémentaire laisse ta main intacte.','quickPower'],
   [26,'La traversée','Après le survol, balaie l’île pour changer de saison. Touche « Carte » pour voir son dessin et découvrir la suite du récit.']
  ]},
  {name:'Rocambre',theme:'L’eau et les saisons',lessons:[
   [0,'À la source','Essaie l’eau au pied du mont. Compare avec une autre rive. Dès deux tuiles d’eau en ligne au pied du mont, une rivière apparaît.'],
   [1,'Une promesse','Ouvre la branche. Relie les terrains d’une même promesse pendant cette saison. La première réussie offre une terre à la saison suivante.','branch','promise'],
   [2,'Jusqu’à la mer','Prolonge la source sans former de boucle. Une nouvelle embouchure vaut +3. Élargis le cours d’eau pour voir comment le lac change le score.'],
-  [3,'Le pouvoir du printemps','Le bourgeon coloré signale un pouvoir prêt. Éclosion ajoute une prairie ou une forêt. Utilise-le avant l’été, il ne se cumule pas.','branch'],
+  [3,'Le pouvoir du printemps','Le bourgeon coloré signale un pouvoir prêt. Touche « Éclosion » pour ajouter une prairie ou une forêt. Utilise-le avant l’été, il ne se cumule pas.','quickPower'],
   [5,'Le défi de Rocambre','Relie quatre tuiles d’eau en un groupe qui touche la montagne et la mer. Garde ce lien et provoque une évolution pour atteindre l’harmonie.','branch','harmony'],
   [6,'Au changement de saison','Une prairie entre forêt et eau fleurit en été. Un champ près de l’eau s’irrigue. Les deux premières évolutions gagnent chacune 3 points.','branch','evolutions'],
-  [7,'Les dons','Une promesse tenue donne un terrain en plus du pouvoir. Ouvre la branche puis « Recevoir le don » avant de changer de saison.','branch','gift'],
+  [7,'Les dons','Une promesse tenue donne un terrain en plus du pouvoir. Touche son nom près de ✦ sous la branche avant de changer de saison.','quickGift','gift'],
   [9,'Mûrir en réserve','Garde une forêt au printemps, un champ en été, un verger en automne ou une montagne en hiver. Passe la saison avec cette graine en réserve pour gagner +4 à sa pose.','pocket'],
   [11,'Les mauvaises paires','Un hameau contre une montagne perd 1 point. Un autre bord peut compenser. Touche « Détail » dans l’aperçu pour distinguer chaque lien.',null,'detail'],
   [13,'Les points de saison','L’aperçu additionne les points de la pose. Au changement de saison, le jeu ajoute les récoltes, la faune et les sentiers. Touche le score pour les retrouver.','stats'],
@@ -81,7 +81,7 @@ export const courses=[
   [18,'Au village','Dans ☰ puis Vie, suis un habitant ou observe une activité. Glisse sur le paysage pour reprendre la caméra.','help','life'],
   [21,'Plusieurs fins','Parmi les paysages du récit, le plus grand groupe influence la fin. Rejoue avec un paysage différent pour en lire une autre. Le Livre garde les versions découvertes.','storyButton'],
   [24,'Le moulin des oies','Rapproche les lieux évoqués dans le Livre. Une fois les trois objets recueillis, choisis où poser le moulin sur une rive libre.','storyButton','legend'],
-  [27,'Préserver les liens','Avant de déplacer une terre avec Grand gel, regarde ce qui dépend d’elle. Modifier le voisinage peut changer un habitat ou l’harmonie.','branch'],
+  [27,'Préserver les liens','Avant de déplacer une terre avec Grand gel, regarde ce qui dépend d’elle. Modifier le voisinage peut changer un habitat ou l’harmonie.','quickPower'],
   [31,'Une évolution pour l’arbre','Pour compléter l’harmonie, provoque une évolution. La neige naturelle seule ne suffit pas. Une graine mûrie en réserve puis posée convient.','branch','harmony'],
   [36,'La dernière saison','Touche la branche pour vérifier l’harmonie. Garde la disposition demandée jusqu’au bout. Ce défi reste facultatif.','branch','harmony'],
   [41,'Cap vers le large','Une fois l’île terminée, reviens à la carte. Tu pourras revoir chaque île et relire ce guide dans ☰ puis « Aide et objectif ».']
@@ -123,7 +123,7 @@ export function lesson(c,mode,ghost){
   if(firstFree[n])return note(row[1],firstFree[n],...row.slice(3))
   if(n===6)return note(row[1],'Ouvre le Livre. Les mots dorés suggèrent quels terrains rapprocher pour retrouver les objets.','storyButton')
  }
- if(c.id===1&&n===7&&z.gift)return note('Marée basse','Touche la branche puis « Explorer les hauts-fonds ». Une plage reliera ta graine à la rive. Un don t’attend aussi.','branch')
+ if(c.id===1&&n===7&&z.gift)return note('Marée basse','Touche « Marée basse » sous la branche, puis un point au large. Une plage reliera ta graine à la rive. Un don t’attend aussi.','quickPower')
  if(c.id===2&&n===1){
   const first=z.recipes[0]
   if(first&&!z.next)return note('Une promesse','Ouvre la branche. Relie '+first.recipe.map(f=>land[f]).join(' + ')+' avec les graines de cette saison pour recevoir un don en été.','branch','promise')
