@@ -1,4 +1,5 @@
 import {afterword,vignette as storyScene} from './afterword.js'
+import {chronicle} from './chronicle.js'
 import {pages,messages,sketch,sheets} from './journal.js'
 import {engrave} from './portolan.js'
 import {regions,homeSea,accessible} from './regions.js'
@@ -152,7 +153,8 @@ export function regionProgress({runs,memories},chapter,limit,sea=regions[0]){
  }
  return {found,restored,newRoute,total:chapter.length}
 }
-export function cartographer(c,chapter,inkSound){
+export function cartographer(c,chapter,inkSound,context){
+ const story=chronicle(context,chapter)
  // Ces traits très fins sont coûteux à tesseller sur les GPU mobiles.
  // Les deux calques restent à leur résolution de zoom sur le canevas 2D.
  const canvas=document.getElementById('survey'),g=canvas.getContext('2d',{willReadFrequently:true})
@@ -188,13 +190,21 @@ export function cartographer(c,chapter,inkSound){
   for(const i of ids){
    const [title,...lines]=pages[i]
    const h=document.createElement('h3')
-   h.textContent=title
+   h.textContent=i?chapter[i-1].name+' · '+title:title
    const drawing=document.createElement('div')
    drawing.className='marginSketch'
    drawing.innerHTML=sketch(i)
    leaves.append(h,drawing)
    for(const text of [...lines,...(afterword(i,chapter.length)||[]).filter(Boolean)]){
     const node=document.createElement('p');node.textContent=text;leaves.append(node)
+   }
+   if(i){
+    const see=document.createElement('button')
+    see.className='reread'
+    see.textContent='▷  Revoir le récit'
+    see.setAttribute('aria-label','Revoir le récit · '+title)
+    see.onclick=()=>story.show(i)
+    leaves.append(see)
    }
   }
   document.getElementById('scraps').textContent=count?
@@ -318,7 +328,7 @@ export function cartographer(c,chapter,inkSound){
   g.restore()
   }
  }
- function close(){clearStory();generation++;cancelAnimationFrame(frame)}
+ function close(){story.close();clearStory();generation++;cancelAnimationFrame(frame)}
  async function reveal(replayOnly=false,wait=0){
   engrave(canvas.parentElement)
   close();prepare()
@@ -327,14 +337,42 @@ export function cartographer(c,chapter,inkSound){
   // Les anciennes visites et esquisses (-1 ou 0) ne sont pas des relevés.
   pending=replayOnly&&latest?[latest]:records.filter(r=>r.revision>(data.ink?.[r.id]??0))
   bottle.classList.remove('inscribed')
+  // L’encre déjà enregistrée protège aussi les anciennes parties. Si plusieurs
+  // relevés arrivent ensemble, le journal garde tous les récits, un seul s’ouvre.
+  const first=replayOnly?null:pending.filter(r=>r.revision===1).at(-1)
   function remember(r){
    if(r.revision===1||replayOnly)bottle.classList.add('inscribed')
-   if(!pending.length&&(r.revision===1||replayOnly))showStory(r.id)
    if(replayOnly||c.developer&&!c.atlasTrial||data!==c.data)return
    data.ink??={};data.ink[r.id]=r.revision;c.save()
   }
-  if(reduce.matches){const end=pending.at(-1);pending.forEach(remember);pending=[];if(end?.revision===1)showStory(end.id)}
+  function narrate(){
+   if(token!==generation||data!==c.data)return
+   if(!first){
+    if(replayOnly&&latest)showStory(latest.id)
+    return
+   }
+   if(document.hidden||document.querySelector('dialog[open]')){
+    frame=requestAnimationFrame(narrate)
+    return
+   }
+   const rect=windowOnPaper(homeSea(first.id))
+   const k=rect.width/innerWidth
+   const next=first.id+1
+   const landing=next<=chapter.length&&next<=c.limit?()=>{
+    const area=projection.find(area=>area.sea===homeSea(next))
+    const port=area.points.find(p=>p.id===next)
+    const target=windowOnPaper(area.sea)
+    const scale=target.width/innerWidth
+    return [target.x+port.left*scale,target.y+port.top*scale]
+   }:null
+   story.show(first.id,[rect.x+k*first.x,rect.y+k*first.y],landing)
+  }
   lens.reset(pending.length===1&&![3,7].includes(pending[0].id),homeSea(pending[0]?.id).id)
+  if(reduce.matches){
+   pending.forEach(remember);pending=[];paint()
+   if(first)frame=requestAnimationFrame(narrate)
+   return
+  }
   paint(pending[0]?.id,0)
   await document.fonts.load('68px Italianno').catch(()=>{})
   if(token!==generation)return
@@ -352,7 +390,7 @@ export function cartographer(c,chapter,inkSound){
     paint(r.id,t)
     if(t===1){
      remember(pending.shift())
-     if(!pending.length)return
+     if(!pending.length){narrate();return}
      start=now+210;sounded=false
     }
    }

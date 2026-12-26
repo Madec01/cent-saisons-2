@@ -16,6 +16,10 @@ for(let i=1;i<pages.length;i++){
  assert(sketch(i).includes('<path'))
  assert(pages[i].join(' ').split(' ').length<=76)
  assert.equal(sheets({...memories,[i]:{}}).length,ids.length)
- if(i<10)assert(!/Grand Arbre/.test(pages[i].join(' ')))
+ assert.equal(pages[i].length,4)
+ if(i===1)assert(!/Grand Arbre/.test(pages[i].join(' ')))
 }
+assert.match(pages[2].join(' '),/Grand Arbre/)
+assert.match(pages[3].join(' '),/Cent saisons/)
+assert.match(pages[12].join(' '),/bat encore/)
 console.log('12 fragments illustrés, ordre, relectures et anciennes sauvegardes OK')

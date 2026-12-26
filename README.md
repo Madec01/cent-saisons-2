@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.31.1
+# Cent Saisons 2 · V4.32.0
 
 Cartographe d’un village flottant, tu suis la racine lumineuse du dernier arbre connu. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
@@ -14,9 +14,15 @@ Sur la carte régionale, avant la première pose, l’île a un rivage sauvage g
 
 Une première restauration fait sortir une barque de pêche. Deux ports restaurés se mettent à échanger des marchandises. La nuit, les lanternes des bateaux et les phares guident les équipages. Garde un œil sur le large, une baleine y fait parfois surface.
 
-Touche **Feuillets** pour lire le journal du navigateur. Un feuillet est présent dès le départ et chaque île terminée en révèle un autre. Au terme de chaque région, un dessin à l’encre accompagne le dernier relevé. **Revoir le tracé** rejoue le dernier dessin. Si les animations sont réduites sur l’appareil, la traversée et le dessin sont instantanés.
+Une fois le premier tracé de chaque île terminé, la carte raconte un chapitre de **La mémoire du monde**. L’encre dessine la scène et le cartographe écrit trois courts passages. Touche le parchemin pour afficher tout le texte ou **Passer** pour revenir à la carte. La dernière page reste ouverte aussi longtemps que tu veux.
+
+Les chapitres se retrouvent dans **Feuillets** sur la carte ou dans **Journal de bord → La mémoire du monde** depuis l’accueil. **Revoir le récit** rejoue le chapitre choisi. **Revoir le tracé** reste réservé au dessin de la carte. Les livres propres à chaque île gardent leurs histoires et leurs fins. Avec la réduction des animations, la lecture est immédiate.
+
+Pour un essai dans le jeu complet, ouvre le **Mode développeur**, choisis une île puis **Atlas · Tracé et récit**. Pour voir la sève parcourir les racines au départ des hirondelles, lance **Réveil de l’arbre et survol**.
 
 ## Restaurer une île
+
+Les racines de l’Arbre du Souvenir soutiennent ton île. Pendant la partie, quelques ramifications se devinent sous l’eau uniquement en gros plan. Elles s’effacent progressivement dès que tu reprends de la hauteur. Le chêne du Nord, le saule argenté des Brumes d’Opale et le cerisier des Hautes-Voiles ont chacun une silhouette et des teintes différentes. À chaque pose, une légère lueur de sève passe dans l’écorce.
 
 Quand tu poses de l’eau devant le village, le phare, le ponton et le chantier naval restent sur leur rive tant que le port communique avec la mer. Le courant suit les courbes de la rivière jusqu’à son embouchure.
 
@@ -303,7 +309,7 @@ Le modèle de l’ouverture se trouve dans `kit/Studio.blend`. Depuis la racine,
 
 La dernière terre émerge à l’endroit où tu regardes. Si tu as encore une fusion ou une tuile légendaire à choisir, le survol attend ta décision. Une vague de lumière parcourt les hauts-fonds, qui s’enfoncent sous la mer. Les commandes s’effacent.
 
-Pendant cinq secondes, la caméra rejoint l’Arbre du Souvenir de ton premier hameau. La sève remonte des racines, les fleurs s’ouvrent et quelques pétales s’envolent. La lumière repart vers la mer, puis la caméra monte avec les hirondelles. **Revoir le survol** au bilan rejoue aussi le réveil de l’arbre.
+Pendant cinq secondes, la caméra rejoint l’Arbre du Souvenir de ton premier hameau. La sève remonte des racines, les fleurs s’ouvrent et quelques pétales s’envolent. Quand la caméra monte avec les hirondelles, un reflet de sève révèle un instant les racines sous la mer. **Revoir le survol** au bilan rejoue aussi le réveil de l’arbre.
 
 Ton île est enregistrée avant le survol. La caméra fait un tour complet en 23 secondes, du printemps à l’hiver. Les étapes dépendent des régions de ta partie. Après la nuit, les points et les étoiles apparaissent à l’aube. **Passer le survol** mène directement au bilan. Si les animations sont en pause ou si ton appareil demande de réduire les mouvements, le bilan s’ouvre directement.
 
@@ -381,7 +387,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.1
+## Démo 1.2
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/cent-saisons-2/demo/)
 

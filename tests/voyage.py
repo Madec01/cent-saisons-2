@@ -111,6 +111,9 @@ with sync_playwright() as pw:
  assert '2 / 13' in p.inner_text('#fragments')
  p.wait_for_function('JSON.parse(state49()).ink?.[1]===1')
  assert p.evaluate('JSON.parse(state49()).ink')=={'1':1}
+ p.wait_for_selector('#chronicle[open]')
+ tap('#leaveChapter')
+ p.wait_for_selector('#chronicle',state='hidden')
  frame('carte413')
  tap('#fragments')
  assert p.locator('#leaves h3').count()==2

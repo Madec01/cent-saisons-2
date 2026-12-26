@@ -22,7 +22,7 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
  const root=$('voyage'),chart=$('chart'),hud=$('mapHud'),menu=$('atlasMenu')
  let selected=regions[0],film=null
  let trip=null,region,last=0,clock=0,zoom=null
- const sea=seaView(renderer,kit,c),paper=cartographer(c,chapter,kit.ink)
+ const sea=seaView(renderer,kit,c),paper=cartographer(c,chapter,kit.ink,kit.context)
 
  function enter(id,options){
   open(id,options)

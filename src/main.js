@@ -4146,6 +4146,7 @@ function paint(){
  if(paused&&stillStart)mixAt=-1
  mix31()
  let a=cv.clientWidth/cv.clientHeight;
+ islandTree?.roots.frame(span/max(1,a))
  camera.left=-span/2;camera.right=span/2;camera.top=span/(2*a);camera.bottom=-camera.top;
  if(departure){
   const offset=departure.shift*span
@@ -4532,10 +4533,11 @@ function draw(arrival=false){
  $('water').textContent=[...new Set(waterMap.bodies.map(b=>b.inlet43||KIND_LABEL[b.kind]+(b.kind==='river'&&b.exit35?' → mer':'')))].join(' · ')
  
  flush();riverRoute(map);flush();shadowField.needsUpdate=true;light();buildLife();gather33()
- islandTree=campaign&&memoryTree({campaign,tiles:tileList,ground:groundAt,clock,season,night,reduced:reducedHouse.matches,action:last?action:null})
+ islandTree?.dispose()
+ islandTree=campaign&&memoryTree({campaign,tiles:tileList,detail:detail39,clock,season,night,reduced:reducedHouse.matches,action:last?action:null})
  if(islandTree){
   theatre.add(islandTree.root)
-  motion.push(time=>islandTree.move(time,season,paused,tour44?.ritual?.age<awakeningTime?tour44.ritual.age:undefined))
+  motion.push(time=>islandTree.move(time,season,paused,tour44?.ritual?tour44.ritual.age+tour44.elapsed:undefined))
   const {x,y,z}=islandTree.origin
   closeup35('Arbre du Souvenir',x,y,z,2.77,.32)
   views.at(-1).pitch=.49
@@ -4779,7 +4781,7 @@ function mixLevels(seconds=clock){
  const volume=paused&&!(stillStart&&campaign)?0:+$('ambience').value/100
  // La vue d’ensemble appartient à toute l’île. Déplacer la caméra ne
  // change ni la brise ni les passages des oiseaux et des grillons.
- if($('memoryFilm')?.open)return {sea:0,wind:0,birds:0,[themes[season]]:0}
+ if($('memoryFilm')?.open||$('chronicle')?.open)return {sea:0,wind:0,birds:0,[themes[season]]:0}
  if(foyer)return {sea:volume*.12,wind:volume*.036,birds:win?0:volume*.10*(1-n)*interval33(seconds,28,8,2,1),[themes[season]]:0}
  if(onMap||sailing419)return {sea:volume*(chapterUI.atlas.travelling?.26:.13),wind:volume*.045,[themes[season]]:+$('music').value/100*.65}
  const gate=(period,duration,offset,k)=>interval33(seconds,period,duration,offset,k)
@@ -4823,7 +4825,7 @@ function mix31(){
  const volume=+$('music').value/100
  if(volume&&!onMap&&campaign?.game?.queue.remaining<=1)flightScore.prepare()
  flightScore.update(tour44?.ritual?.age<awakeningTime?null:tour44,volume)
- const area=$('memoryFilm')?.open?null:onMap?chapterUI.atlas.region:undefined
+ const area=$('memoryFilm')?.open||$('chronicle')?.open?null:onMap?chapterUI.atlas.region:undefined
  if(onMap&&volume&&area)seaScore.prepare(asset('audio/soundtrack/'+(area==='wind'?'voiles':'large')+'.mp3'))
  seaScore.update(onMap||sailing419?chapterUI.atlas.crossing:null,volume)
  for(const button of tuneButtons)if(button.disabled!==!volume)button.disabled=!volume
