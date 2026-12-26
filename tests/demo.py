@@ -46,7 +46,7 @@ with sync_playwright() as pw:
     page.add_init_script("""document.addEventListener('DOMContentLoaded',()=>{
       skipLogo.click();skipLogo.click()
       new MutationObserver(()=>{
-        const n=document.querySelector('.mapStory')
+        const n=document.querySelector('#chronicle[open]')
         if(n)window.seen=n.textContent
       }).observe(document.body,{childList:true,subtree:true})
     })""")
@@ -63,11 +63,21 @@ with sync_playwright() as pw:
             assert not page.evaluate('window.seen')
         else:
             page.wait_for_function("window.seen?.includes('À suivre')")
+            page.tap('#leaveChapter')
+            page.wait_for_selector('#chronicle',state='hidden')
         assert page.evaluate("localStorage.getItem('cent-saisons-2.campaign.v1')")=='test'
         assert not page.locator('#devPanel,#devMap,#windSea').count()
         assert page.is_visible('#opal')
         page.evaluate('fragments.click()')
         assert page.locator('#leaves h3').count()==8
+        assert page.locator('.reread').count()==7
+        if offline:
+            page.locator('.reread').last.tap()
+            page.wait_for_selector('#chronicle[open]')
+            page.tap('#advanceChapter')
+            assert page.locator('#chapterText .legible').count()==4
+            page.tap('#advanceChapter')
+            page.wait_for_selector('#chronicle',state='hidden')
         page.evaluate('logbook.close()')
         assert not errors,errors
     browser.close()

@@ -40,7 +40,7 @@ def html(s):
     s = s.replace('Le réveil des îles', 'Démo · Sept îles')
     s = s.replace('Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil.',
                   'Exporte ta partie pour la reprendre dans le jeu complet ou sur un autre appareil.')
-    return re.sub(r'V4\.\d+\.\d+', 'Démo 1.1', s)
+    return re.sub(r'V4\.\d+\.\d+', 'Démo 1.2', s)
 
 edit('index.html', html)
 manifest = json.loads((out/'manifest.webmanifest').read_text())
@@ -80,6 +80,13 @@ def journal(s):
             'const drawings=[\n'+'\n'.join(lines)+'\n]\n'+s[s.index('export function sketch'):])
 
 edit('src/campaign/journal.js', journal)
+def engraving(s):
+    s = cut(s, ' function wave(', ' function cradle(')
+    s = cut(s, ' function stairs()', ' function landscape()')
+    s = cut(s, '   case 8:', '\n  }\n }\n // Encre')
+    s = cut(s, '    if(revive)from(', '    break')
+    return s.replace('case 12:', '').replace('||id===12', '').replace('const revive=id===12', 'const revive=false')
+edit('src/campaign/engraving.js', engraving)
 edit('src/campaign/afterword.js', lambda s: cut(cut(s, ' if(id===7)return', '\n}'), 'function convoy()', 'function seed()').replace('id===12?thread():lines[1]?seed():convoy()', 'seed()'))
 
 # Les fonctions spécifiques à la région absente sont inaccessibles. On conserve
@@ -116,4 +123,4 @@ shutil.copyfile(root/'tools/offline.mjs', out/'tools/offline.mjs')
 subprocess.run(['node',out/'tools/offline.mjs'],check=True)
 (out/'tools/offline.mjs').unlink()
 (out/'tools').rmdir()
-print(f'Démo 1.1 · {size} Mo · {out}')
+print(f'Démo 1.2 · {size} Mo · {out}')

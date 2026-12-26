@@ -12,6 +12,21 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.32.0 · Les racines du Souvenir
+
+- En jeu, quelques racines 3D entièrement immergées se devinent seulement en gros plan. Fondu selon le petit côté du cadre, de 7,1 à 3,9 unités. Le menu et la vue d’ensemble en jeu gardent leur côte intacte. Le premier gros plan ou l’envol construit le maillage à la demande. Les tracés déjà présents se conservent au fil des poses. Aucune arche émergée.
+- Une lueur de sève très brève au pied de l’arbre remplace les points vers le centre de la tuile. Au départ des hirondelles, de 4,45 s à 6,65 s, la sève révèle quelques ramifications sous la mer, des baies proches aux caps plus lointains. Elles s’effacent avant le titre du premier paysage. Le réveil de l’arbre, la floraison, les hirondelles, le thème musical et le survol de 23 secondes sont préservés.
+- Sur l’atlas, le premier relevé fait apparaître un chapitre du cartographe. Douze gravures animées sur le parchemin, dont l’île et le fruit en volume projetés à l’encre. Trois passages par chapitre, environ 26 secondes de musique, sans voix. Chaque scène emploie un thème original déjà validé, en dehors de la rotation des saisons.
+- **Passer** dès l’ouverture, toucher le papier pour tout lire, revenir à la carte à son rythme. La feuille dorée rejoint la prochaine île. En mouvement réduit, la gravure et le texte sont immédiats. La lecture se suspend en arrière-plan.
+- Les relevés mémorisés évitent de redéclencher le récit après une restauration déjà dessinée. Plusieurs anciens tracés en attente ouvrent seulement le dernier nouveau chapitre. Relecture indépendante dans **La mémoire du monde**. Les récits locaux, les scores et les sauvegardes restent en place. Scénario **Atlas · Tracé et récit** pour chaque île.
+- Contrôles de progression et de relecture avec `node tests/journal.mjs`, `node tests/memory-tree.mjs`, `node tests/takeoff.mjs`, `python tests/departure.py` et `python tests/chronicle.py`. Contrôle graphique sous Chromium mobile simulé. Fluidité à confirmer sur téléphone physique.
+- Cache hors connexion `19a4091238da2fb2` de 217 fichiers.
+
+## Démo 1.2 · Sept récits sur la carte
+
+- Les sept premières gravures et leurs textes sont rejouables hors ligne. Le dernier récit s’achève sur **À suivre…**. Les Hautes-Voiles et les outils de développement restent exclus.
+- Vérification avec `node tests/demo.mjs demo` et `python tests/demo.py`. Cache indépendant `867e8269970fb720` de 187 fichiers.
+
 ## V4.31.1 · Le réveil de l’Arbre du Souvenir
 
 - Après la vague et les choix éventuels, la caméra rejoint le premier hameau de chacune des douze îles. Le cadre suit le chêne, le saule argenté ou le cerisier du joueur. La lumière traverse les racines et l’écorce, les fleurs s’ouvrent et le vent emporte des pétales.

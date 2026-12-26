@@ -1,3 +1,4 @@
+import {seaRoots} from './roots.js'
 import * as T from '../../vendor/three.module.min.js'
 import {treeModels} from './tree-models.js'
 const windTree=null
@@ -15,14 +16,19 @@ const flowerColors=[0xffd867,0xfffaeb,0xffd9d4]
 const wood=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.96})
 // La vague suit le maillage des racines et du tronc avant la floraison.
 // Coordonnées locales pour les trois silhouettes, sans doubler le dessin.
-const sapAge={value:-10}
+const sapAge={value:-10},softPulse={value:0}
 wood.onBeforeCompile=shader=>{
  shader.uniforms.sapAge=sapAge
+ shader.uniforms.softPulse=softPulse
  shader.vertexShader='varying vec3 barkPos;\n'+shader.vertexShader.replace('#include <begin_vertex>', `
   #include <begin_vertex>
   barkPos=position;`)
- shader.fragmentShader='varying vec3 barkPos; uniform float sapAge;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>', `
+ shader.fragmentShader='varying vec3 barkPos; uniform float sapAge,softPulse;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>', `
   #include <emissivemap_fragment>
+  if(softPulse>0.){
+   float vein=.4+.6*smoothstep(.28,.92,sin(barkPos.x*72.+barkPos.z*41.+barkPos.y*11.));
+   totalEmissiveRadiance+=vec3(.16,.073,.018)*softPulse*vein*(1.-smoothstep(.08,.51,barkPos.y));
+  }
   if(sapAge>1.3 && sapAge<4.2){
    float root=length(barkPos.xz)*(1.-smoothstep(.04,.21,barkPos.y));
    float path=barkPos.y-root*.84;
@@ -80,21 +86,7 @@ export function recollection(tiles,ratio){
  return stage+' Il se souvient '+(memories[dominant]||'du premier matin')+'.'
 }
 
-// Une nervure suit le relief, y compris au fond d'un bras de mer.
-// Les points ne sont calculés qu’à la pose. Le front de lumière parcourt
-// le trajet à la même cadence que la terre qui sort de l’eau.
-function vein(origin,dest,ground,phase){
- const dx=dest.x-origin.x,dz=dest.z-origin.z,len=hypot(dx,dz)||1
- const n=min(144,Math.ceil(len*9))
- return Array.from({length:n+1},(_,i)=>{
-  const t=i/n,s=t*len,a=sin(PI*t)*(.18*sin(2.35*s+phase)+.085*sin(4*s+phase))
-  const x=origin.x+t*dx+a*dz/len,z=origin.z+t*dz-a*dx/len
-  const y=ground(x,z)?.H(x,z)??0
-  return v(x,max(.01,y+.044),z)
- })
-}
-
-export function memoryTree({campaign,tiles,ground,clock,action,season,night,reduced}){
+export function memoryTree({campaign,tiles,detail,clock,action,season,night,reduced}){
  const {id,game}=campaign,site=tiles.find(t=>t.grove)
  if(!site)return
  const kind=site.wind?2:site.opal?1:0,model=kind===2?windTree:treeModels[kind]
@@ -111,12 +103,8 @@ export function memoryTree({campaign,tiles,ground,clock,action,season,night,redu
  const ratio=game.queue?vitality(game):1,previous=action?max(0,ratio-1/(game.placements+game.queue.remaining)):ratio
  const final=ratio===1&&!!action
  const {x,y,z}=tree.position
- const roots=()=>Array.from({length:6},(_,i)=>{
-  const angle=i*PI/3
-  const goal=tiles.reduce((a,b)=>(b.x-a.x)*cos(angle)+(b.z-a.z)*sin(angle)>0?b:a)
-  return vein(tree.position,goal,ground,i)
- })
- let road=action?final?roots():[vein(tree.position,action.tile,ground,ratio*8)]:[]
+ const roots=seaRoots({playable:!!game.queue,tiles,origin:tree.position,id,kind,last:action?.tile,night,detail})
+ root.add(roots.mesh)
  const a=new T.Object3D()
  function batch(parent,geo,mat,n){
   const mesh=new T.InstancedMesh(geo,mat,n)
@@ -137,7 +125,6 @@ export function memoryTree({campaign,tiles,ground,clock,action,season,night,redu
  leaves.castShadow=true
  const flowers=batch(tree,twig,petals,buds.length*3)
  const sparks=batch(tree,seed,sap,23)
- const pulse=batch(root,twig,sap,ratio===1?132:max(1,road.length*22))
  const hue=new T.Color(),paint=new T.Color(),blossom=new T.Color(flowerColors[kind])
  // Le feuillage et les fleurs ont des lots uniques, même pour les rameaux du saule.
  for(let i=0;i<buds.length;i++){
@@ -155,9 +142,10 @@ export function memoryTree({campaign,tiles,ground,clock,action,season,night,redu
   const scene=awakening!==undefined&&!reduced&&!still&&ratio===1
   const age=scene?awakening:-10
   sapAge.value=age
-  if(scene&&!road.length)road=roots()
   const dt=reduced||still?5:time-start,t=reduced?0:time
   const growth=previous+(ratio-previous)*ease(dt/1.48)
+  roots.move(t,growth,dt,age)
+  softPulse.value=action&&!scene?ease(dt/.44)*(1-ease((dt-.44)/.8))*(.31+.25*night.value):0
   const burst=scene?ease((age-1.6)/1.07)*(1-ease((age-3.54)/1.41)):final?ease((dt-.32)/.51)*(1-ease((dt-1.11)/1.4)):0
   const glow=reduced||still?0:1-ease((time-flash)/1.62)
   const base=(.795+.224*growth)*(1+.052*sin(id*7))
@@ -210,20 +198,6 @@ export function memoryTree({campaign,tiles,ground,clock,action,season,night,redu
    }
    driftingPetals.instanceMatrix.needsUpdate=true
   }else if(driftingPetals)driftingPetals.visible=false
-  // La sève rejoint le tronc, puis une dernière pulsation gagne le rivage.
-  let m=0
-  if(scene||dt<2)for(const path of road){
-   for(let i=0;i<22;i++){
-    const u=scene?(age<2.66?1-(age-.12-.018*i)/2.13:(age-3.22-.016*i)/1.39)
-     :(dt-.012*i)/(final?1.39:1.04)
-    if(u<=0||u>=1)continue
-    const k=u*(path.length-1),j=Math.floor(k),f=k-j,p=path[j],q=path[j+1]
-    const size=(scene?.049+.012*burst:.054+.024*burst)*(1-i/23)*sin(PI*u)**.45
-    stamp(pulse,m++,p.x+(q.x-p.x)*f,p.y+(q.y-p.y)*f,p.z+(q.z-p.z)*f,size,size,size,0)
-   }
-  }
-  pulse.visible=!!m;pulse.count=m
-  if(m)pulse.instanceMatrix.needsUpdate=true
   for(let i=0;i<23;i++){
    const f=(t*.207+hash(i+86))%1,b=f*2.8+i*2.39
    const r=.26+.36*hash(i)+.29*burst
@@ -232,7 +206,7 @@ export function memoryTree({campaign,tiles,ground,clock,action,season,night,redu
   }
   sparks.instanceMatrix.needsUpdate=true
  }
- return {root,origin,ratio,move,kind,
+ return {root,origin,ratio,move,kind,roots,dispose:roots.dispose,
   title:names[kind]+(/^[aeiouéèêâîôù]/i.test(campaign.story.name)?' d’':' de ')+campaign.story.name,
   line:recollection(tiles,ratio),
   touch(time){flash=time},

@@ -1,6 +1,6 @@
 // La carte reste utilisable pendant la scène. Les mots restent dans le journal.
 export function afterword(id,last){
- if(id===3)return ['Sous trois îles, trois arbres. Sous la mer, leurs racines se cherchent.','']
+ if(id===3)return ['Du nord au sud, les racines attendent encore la pluie.','']
  if(id===7&&last===7)return ['Les arbres se souviennent encore de ce que nous avons oublié.','À suivre…']
 
 }

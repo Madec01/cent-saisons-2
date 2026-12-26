@@ -1,9 +1,9 @@
 // La carte reste utilisable pendant la scène. Les mots restent dans le journal.
 export function afterword(id,last){
- if(id===3)return ['Sous trois îles, trois arbres. Sous la mer, leurs racines se cherchent.','']
+ if(id===3)return ['Du nord au sud, les racines attendent encore la pluie.','']
  if(id===7&&last===7)return ['Les arbres se souviennent encore de ce que nous avons oublié.','À suivre…']
- if(id===7)return ['Les bateaux rentraient si chargés que la mer passait par-dessus le bastingage.','']
- if(id===12)return ['Au centième nœud, une fleur. Puis, dans la soie, un trou grand comme ma main.','']
+ if(id===7)return ['Les premières embarcations quittèrent Encremer à la lueur du phare.','']
+ if(id===12)return ['Sur la soie de ma carte, un fil vient de changer de direction.','']
 }
 function grove(){
  const tree='<path d="M-39 1 Q-26 8 -4 5 L-1 -24 M3 5 L2 -33 M-3 -10 L-16 -23 M3 -17 L15 -26 M4 5 Q15 10 39 1 M-14 -14 Q-36 -16 -22 -30 Q-26 -45 -11 -42 Q2 -58 12 -42 Q24 -46 24 -34 Q40 -19 13 -15"/>'
