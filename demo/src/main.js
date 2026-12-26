@@ -41,6 +41,7 @@ import * as T from '../vendor/three.module.min.js';
 import { opening,islandSeconds,transition as approachSeconds,titleProgress } from './campaign/opening.js'
 import {memoryFrame} from './campaign/remembrance.js'
 import { titleIsland,rememberedIsland } from './campaign/title-island.js'
+import {shelters,findCover,breakers} from './village/squall.js'
 import { villageLife } from './village/daily.js';
 const asset = path => new URL('../assets/'+path,import.meta.url).href
 function reportLoad(detail){
@@ -209,7 +210,8 @@ const breeze={value:1},blush={value:0},tint={value:new T.Color()},sunSide={value
 let paths28=[],walkers=[],chimneys=[],mist,autoSun=false,solar=9
 // À la fermeture du métier, une onde de vent parcourt les cultures et la canopée.
 const loomGust={value:new T.Vector3(-100,0,0)}
-const windCode=`uniform float gust;
+const squall={value:0}
+const windCode=`uniform float gust,squall;
 uniform vec3 loomGust;
 float windAt(vec2 q,float t){
  float phase=t*1.65-q.x*1.83-q.y*.7;
@@ -219,10 +221,13 @@ float windAt(vec2 q,float t){
    float d=abs(q.x-mix(loomGust.y,loomGust.z,loomTime));
    pulse=1.-smoothstep(.6,4.,d);
  }
- return gust*(pulse+.49+.38*sin(phase)+.23*sin(phase*1.93+q.y*2.)+.105*sin(phase*4.1));}`
+ // Même rafale pour les cimes, les voiles et les lanternes.
+ float gale=squall*(.61+.28*sin(phase*.48)+.17*sin(phase*2.7));
+ return gust*(gale+pulse+.49+.38*sin(phase)+.23*sin(phase*1.93+q.y*2.)+.105*sin(phase*4.1));}`
 function gustAt(x,z,t){
  let p=t*1.65-x*1.83-z*.7
- return breeze.value*(.49+.38*sin(p)+.23*sin(p*1.93+z*2)+.105*sin(p*4.1))
+ const gale=weatherNow.storm*(.61+.28*sin(p*.48)+.17*sin(p*2.7))
+ return breeze.value*(gale+.49+.38*sin(p)+.23*sin(p*1.93+z*2)+.105*sin(p*4.1))
 }
 const plumeGeo=new T.PlaneGeometry(1,1)
 const plumeMat=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{dusk:blush},vertexShader:`
@@ -254,6 +259,7 @@ function buildLife(){
  }}
  let paths=paths28.filter(p=>p.length>10)
  if(!paths.length)return
+ let routesReady=false
  for(let i=0;i<min(18,Math.ceil(homes.length*.29));i++){
  let route=paths[floor((i*.618+.138)%1*paths.length)],p=route[floor(route.length*(.2+.63*rnd(i,61)))]
  let root=new T.Group(),limbs=[],coat=['b73724','275f76','cb8429','773853','477251'][i%5]
@@ -273,35 +279,53 @@ function buildLife(){
  limbs.push(part(root,j*.025,.066,0,.007,.023,.009,coat))}
  const foot=new T.Mesh(contact,shade);foot.rotation.x=-PI/2;foot.scale.set(.045,.03,1);live.add(foot)
  let next=null,prior=null,remaining=0,stop=0,speed=.18+.115*rnd(i,733),dist=0,seed=12,heading=0
+ let escaping=false
  let saved=previousSteps[i]
  if(saved){
   let limit=.22
-  for(let road of paths)for(let n of road){
+  for(let road of (saved.indoors?paths28:paths))for(let n of road){
    let d=hypot(n.x-saved.x,n.z-saved.z)
    if(d<limit){limit=d;p=n}
   }
   seed=saved.seed;heading=root.rotation.y=saved.angle;dist=saved.dist;stop=saved.stop
-  if(limit<.22){
+  if(limit<.22&&!p.porch){
    let forward=n=>(n.x-p.x)*sin(heading)+(n.z-p.z)*cos(heading)
    next=p.links.slice().sort((a,b)=>forward(b)-forward(a))[0]
    if(next)remaining=hypot(next.x-p.x,next.z-p.z)
   }
  }
- tracks.push(()=>({x:root.position.x,z:root.position.z,seed,angle:root.rotation.y,dist,stop}))
+ tracks.push(()=>({indoors:escaping&&p.porch===true,x:root.position.x,z:root.position.z,seed,angle:root.rotation.y,dist,stop}))
  function rand(){return rnd(i+52,seed++)}
  walkers.push(dt=>{
+ const storm=weatherNow.storm
+ if(!routesReady&&storm>.04){shelters(paths28);routesReady=true}
+ const run=storm>.05+.18*rnd(i,543)&&p.refuge!==undefined
+ if(run&&!escaping){
+  stop=0
+  // Faire demi-tour si le porche est derrière nous, sans sauter de nœud.
+  if(next&&next.refuge>p.refuge){
+   remaining=max(0,hypot(next.x-p.x,next.z-p.z)-remaining)
+   const far=next;next=p;p=far
+   heading=Math.atan2(next.x-p.x,next.z-p.z)
+  }
+ }
+ escaping=run
  if(stop>0)stop-=dt
- let budget=stop>0?0:dt*speed*(1+.47*weatherNow.rain)
+ let budget=stop>0?0:dt*speed*(1+.47*weatherNow.rain+2.05*smooth01(storm*3))
  for(let loop=0;loop<12&&budget>0;loop++){
  if(!next){
- let list=p.links.filter(q=>q!==prior&&(!prior||hypot(q.x-prior.x,q.z-prior.z)>.034))
- next=list[floor(rand()*list.length)]||prior||p.links[0]
+ if(run)next=p.homeward
+ else{
+  let list=p.links.filter(q=>q!==prior&&(!prior||hypot(q.x-prior.x,q.z-prior.z)>.034))
+  next=list[floor(rand()*list.length)]||prior||p.links[0]
+ }
  if(!next)break
  remaining=hypot(next.x-p.x,next.z-p.z)
  heading=Math.atan2(next.x-p.x,next.z-p.z)}
  let d=min(remaining,budget)
  remaining-=d;dist+=d;budget-=d
  if(remaining<.00001){prior=p;p=next;next=null
+ if(run)continue
  if(weatherNow.rain<.28&&night.value<.42&&monuments.some(a=>a.id==='Etal'&&hypot(a.x-p.x,a.z-p.z)<.31)&&rand()<.22){stop=1.6+rand()*2.2;break}
  if((p.links.length===1||p.links.length>=3&&rand()<.09)){stop=(.55+rand()*2.9)*(1-.68*weatherNow.rain);break}}
  }
@@ -309,8 +333,11 @@ function buildLife(){
  let q=next||p,x=p.x+(q.x-p.x)*u,y=p.y+(q.y-p.y)*u,z=p.z+(q.z-p.z)*u
  root.rotation.y+=Math.atan2(sin(heading-root.rotation.y),cos(heading-root.rotation.y))*min(1,dt*11)
  const grown=riseAt(x,z,1.04)
- root.scale.setScalar((.89+.19*rnd(i,72))*grown*(1-.98*smooth01(night.value))*(1-.79*smooth01(weatherNow.rain)));foot.visible=root.scale.x>.66
- stride+=((stop>0?0:1)-stride)*(1-Math.exp(-11*dt))
+ root.visible=!(run&&p.porch)
+ const wet=weatherNow.rain*(p.refuge===undefined?1:1-smooth01(storm*4))
+ root.scale.setScalar((.89+.19*rnd(i,72))*grown*(1-.98*smooth01(night.value))*(1-.79*smooth01(wet)));foot.visible=root.visible&&root.scale.x>.66
+ stride+=((stop>0||!root.visible?0:1)-stride)*(1-Math.exp(-11*dt))
+ root.rotation.x=.21*stride*storm
  const gait=dist*(31+3*rnd(i,71))
  root.position.set(x,y+.002+(1.-cos(gait*2))*.0023*stride,z);foot.position.set(x,y+.004,z)
  root.rotation.z=.046*sin(gait)*stride
@@ -430,10 +457,12 @@ function lanterns(){
  const post=new T.Group();live.add(post);post.position.set(x,a.y,z);posts.push(post)
  block38(post,0,.078,0,.017,.19,.017,'654423')
  block38(post,0,.002,0,.039,.101,.039,'8c7967')
- block38(post,0,.158,0,.048,.012,.048,'382721')
- block38(post,0,.184,0,.033,.044,.033,'fdb546')
- part(post,0,.215,0,.037,.016,.037,'453124')
- glow(x,a.y+.18,z,.33,1,.47);glow(x,a.y+.19,z,.14,0)}
+ const lamp=figure(post,0,.151,0)
+ post.userData.lamp=lamp
+ block38(lamp,0,.007,0,.048,.012,.048,'382721')
+ block38(lamp,0,.033,0,.033,.044,.033,'fdb546')
+ part(lamp,0,.064,0,.037,.016,.037,'453124')
+ post.userData.halos=[glow(x,a.y+.18,z,.33,1,.47),glow(x,a.y+.19,z,.14,0)]}
  for(let a of beaconSites){
  let m=new T.Mesh(beamGeo,beamMat);m.position.set(a.x,a.y,a.z);live.add(m);beams.push(m)
  m.userData.lens=glow(a.x,a.y,a.z,.63,1,.29)}
@@ -462,7 +491,17 @@ const snow=new T.Points(snowGeo,new T.PointsMaterial({color:0xffffff,size:2.6,tr
 rain.frustumCulled=snow.frustumCulled=false;scene.add(rain,snow)
 function atmosphere(){
  springBreeze()
- for(let post of posts)post.scale.setScalar(riseAt(post.position.x,post.position.z,.95))
+ for(const post of posts){
+  const {x,z}=post.position,{lamp,halos}=post.userData
+  post.scale.setScalar(riseAt(x,z,.95))
+  const swing=weatherNow.storm*(.19*gustAt(x,z,clock)+.21*breeze.value*sin(clock*7.7-x-z))
+  lamp.rotation.z=-swing
+  lamp.rotation.x=swing*.34
+  for(const halo of halos){
+   halo.position.x=x+.033*sin(swing)
+   halo.position.z=z+.033*sin(lamp.rotation.x)
+  }
+ }
  for(let spot of lights)spot.visible=lampPower.value>.003&&riseAt(spot.position.x,spot.position.z,.64)>.6
  for(let [i,m] of glowMaterials.entries())m.opacity=lampPower.value*(i===0?.65:i===1?.8:1)
  turnLight()
@@ -3243,6 +3282,7 @@ function terrain(t,map){
  let track=Array.from({length:9},(_,j)=>({x:x+(nearest.x-x)*j/8,z:z+(nearest.z-z)*j/8}))
  if(track.some(b=>lots.some(a=>hypot(b.x-a.x,b.z-a.z)<a.rad+.028)))continue
  alleys310.push(...track);lots.push({x,z,rad});road(track,.031,win?'c8bdb0':'d7b87d',.01)
+ paths28.at(-1)[0].porch=true
  let style=hash(i+2609),house=mount.length&&style<.66?'Alpage':t.port&&style<.49?'Pecheur':style<.24?'Longere':style<.46?'Colombages':style<.64?'Brique':'Chalet-0'+type
  if(t.wind)house='MaisonVent'+floor(style*3)
  if(t.opal)house=localHome(campaign.id,style)
@@ -3478,9 +3518,22 @@ function spawn(a,t){
   px=tx=old.px;pz=tz=old.pz;dir=old.dir;wait=old.wait;walk=old.walk;seedWalk=old.seedWalk;rest=old.rest
   if(!owl&&[.25,.5,.75,1].every(f=>valid(px+f*(old.tx-px),pz+f*(old.tz-pz)))){tx=old.tx;tz=old.tz}
  }
+ let hiding=false,cover=null
  fauna.push({s,x,z,body,footprint,k,q:t.q,r:t.r,snapshot:()=>({s,index:a.index,q:t.q,r:t.r,px,pz,tx,tz,dir,wait,walk,seedWalk,rest}),update(v,dt=0){
  if(this.dive38)return
- const objective=wildlifeGoal38(t,s,a.index,v,px,pz)
+ const storm=weatherNow.storm
+ const flee=storm>.18&&!owl&&!duck&&!peng&&!frog
+ if(flee!==hiding){
+  hiding=flee
+  cover=null
+  if(flee){
+   // La bergerie reste prioritaire. Sinon, suivre les abris locaux.
+   if((sheep||cow)&&t.shed37)cover=wildlifeGoal38(t,s,a.index,v,px,pz)
+   else cover=findCover(t,homes,px,pz,a.index||0,valid)
+   if(cover){tx=px;tz=pz;wait=0}
+  }
+ }
+ const objective=cover||wildlifeGoal38(t,s,a.index,v,px,pz)
  const gap=objective?hypot(objective.x-px,objective.z-pz):Infinity
  let d=hypot(tx-px,tz-pz)
  if(objective&&gap<.16){wait=.31;tx=px;tz=pz;d=0}
@@ -3503,7 +3556,7 @@ function spawn(a,t){
  if(moving){
  let dx=tx-px,dz=tz-pz
  dir=Math.atan2(-dz,dx)
- let l=min(d,dt*(sheep?.254:horse?.39:hare?.53:peng?.105:duck?.22:.155)*(.65+.7*rest))
+ let l=min(d,dt*(1+(cover?storm*.97:0))*(sheep?.254:horse?.39:hare?.53:peng?.105:duck?.22:.155)*(.65+.7*rest))
  px+=dx*l/d;pz+=dz*l/d;walk+=l
  }
  let hop=frog&&moving?.042*abs(sin(walk*21)):hare&&moving?.072*abs(sin(walk*11)):0
@@ -3979,7 +4032,7 @@ const straw=solid.clone(),foliage=solid.clone()
 for(let mat of [straw,foliage]){
  mat.customProgramCacheKey=()=>mat===straw?'crops':'trees'
  mat.onBeforeCompile=shader=>{
- solid.onBeforeCompile(shader);shader.uniforms.gust=breeze;shader.uniforms.loomGust=loomGust;shader.uniforms.aisle38=aisle38;shader.uniforms.houseSight=houseSight
+ solid.onBeforeCompile(shader);shader.uniforms.gust=breeze;shader.uniforms.squall=squall;shader.uniforms.loomGust=loomGust;shader.uniforms.aisle38=aisle38;shader.uniforms.houseSight=houseSight
  shader.fragmentShader=shader.fragmentShader.replace('if(groundFace<.5&&vColor.r>','if(false&&vColor.r>')
  if(mat===straw)shader.vertexShader=shader.vertexShader.replace('#include <color_vertex>','vColor.xyz=color.xyz;')
  shader.vertexShader='uniform vec4 aisle38,houseSight;\n'+windCode+shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -5680,9 +5733,10 @@ function launch45(){
     const p=i===0?center:lane.at(sec-i*.34,phase,i===1?.49:-.45)
     let pitch=0,roll=0,h=0
     if(boat){
-     h=.009*sin(sec*2.39)
-     pitch=.043*cos(sec*1.83)
-     roll=.107+.063*sin(sec*2.67)
+     const gale=weatherNow.storm
+     h=.009*sin(sec*2.39)+gale*.045*sin(sec*3.1)
+     pitch=.043*cos(sec*1.83)+gale*.114*cos(sec*3.1)
+     roll=.107+.063*sin(sec*2.67)+gale*.17*sin(sec*2.22)
     }else if(pod){
      const u=((sec+1.48-i*.39)%2.27-1.11)/.66
      h=max(-.134,.326-.418*u*u)
@@ -5759,8 +5813,10 @@ function launch33(t){
    let u=smooth01(((time%period)-1.6)/travel)
    let b=route(u-.0005),c=route(u+.0005)
    hull.position.set(p.x,-.032,p.z);hull.rotation.y=Math.atan2(c.x-b.x,c.z-b.z)
-   hull.scale.setScalar(riseAt(ox,oz,.93));boat.position.y=.008*sin(sec*2.7+k)
-   boat.rotation.z=.048*sin(sec*2.6+k)+.02*sin(sec*4);boat.rotation.x=.034*sin(sec*2.1)
+   const gale=weatherNow.storm,phase=sec*3.72-p.x*.69-p.z*.44
+   hull.scale.setScalar(riseAt(ox,oz,.93));boat.position.y=.008*sin(sec*2.7+k)+gale*.023*sin(phase)
+   boat.rotation.z=.048*sin(sec*2.6+k)+.02*sin(sec*4)+gale*.21*cos(phase*.73)
+   boat.rotation.x=.034*sin(sec*2.1)+gale*.135*cos(phase)
    sail.rotation.y=.31+.12*gustAt(p.x,p.z,sec);sail.scale.y=.74+.26*smooth01(speed*5)
    for(let j=0;j<36;j++){
     let s=j%2?1:-1,age=(j/2+sec*9)%18/18,q=pathAt(time-age*1.35)
@@ -5815,12 +5871,14 @@ function birdsOver33(){
   feature('Vol des hirondelles',root,3.8,.24);if(b.roof)feature('Hirondelles sur les toits',root,2.52,.58)
   motion.push(sec=>{
    let phase=(sec+i*4.391)%(2*leg),back=phase>=leg,f=smooth01((phase%leg-.7)/duration)
-   let u=back?1-f:f,air=sin(PI*f),spread=smooth01(air*11)
+   const hide=smooth01((weatherNow.storm-.075*i)/.52)
+   const u=(back?1-f:f)*(1-hide),air=sin(PI*u),spread=smooth01(air*11)
    let x=a.x+dx*u,z=a.z+dz*u,h=a.y+(b.y-a.y)*u+arch*air
    root.position.set(x,h,z);root.rotation.order='YXZ'
-   root.rotation.y=Math.atan2(dx,dz)+(back?PI:0)+PI*smooth01(((phase%leg)-duration-.9)/1.58)
+   root.rotation.y=Math.atan2(dx,dz)+(back?PI:0)+PI*smooth01(((phase%leg)-duration-.9)/1.58)+(!back?PI*hide:0)
    root.rotation.x=-.37*cos(f*PI)*spread
-   root.scale.setScalar(.60*riseAt(x,z,1.05))
+   root.scale.setScalar(.60*riseAt(x,z,1.05)*(1-smooth01((hide-.75)*4)))
+   root.visible=hide<1
    let flap=sin(sec*27+i)*(.9-.79*smooth01((f-.28)*6)*smooth01((.89-f)*10))
    for(let [j,m] of wings.entries()){
     let s=j?1:-1;m.scale.x=s*(.52+.48*spread)
@@ -6264,6 +6322,7 @@ function gather33(){
    if(r.lanes.length>1)farmer33(r)
   }
  for(let p of springs)spray33(p)
+ breakers({tiles:tileList,reefs:reefs37,batch:batch33,stamp:stamp33,motion,stone,froth,weather:weatherNow,rise:riseAt})
  birdsOver33();insects33();leafStorm33();village38();flecks39();jets310()
  if(tileList[0]?.wind)windLife({tiles:tileList,homes,lib,batch:batch33,stamp:stamp33,motion,rise:riseAt,
   gust:gustAt,feature,figure,part,bench,stone,painted,night,weather:weatherNow,mist:mist33,plume:plumeGeo,closeup:closeup35})
@@ -6286,6 +6345,7 @@ function gather33(){
  }
 }
 function tick33(){
+ squall.value=weatherNow.storm
  froth.color.set(0xe9ffff).lerp(rgb('203654'),night.value)
  mist33.uniforms.dusk.value=night.value
  for(let fn of motion)fn(clock)
@@ -6303,7 +6363,7 @@ function tick33(){
   const goal=view*max(1,(reviewFrame?1.13:.93)*aspect)
   span+=a*(goal-span);angle+=a*(k-angle)
  }
- if(follow?.role38&&(!follow.target.visible||follow.target.scale.x<.01))follow=null
+ if(follow&&(follow.target.visible===false||follow.role38&&follow.target.scale.x<.01))follow=null
  if(follow){
   let p=follow.target.position
   cx=p.x;cy=p.y+(follow.role38===2?.099:follow.role38===1?.061:0);cz=p.z
@@ -6329,7 +6389,7 @@ function journal38(active){
  $('rest38').hidden=!active||!(nightOff||rainOff||paused)
  $('rest38').textContent=nightOff?'Les travailleurs sont rentrés. Règle l’heure dans « Son et image ».':rainOff?'Les travaux reprendront après la pluie.':'Le jeu est en pause. Touche Animer pour reprendre.'
  for(const v of [...views].sort((a,b)=>(b.role38||0)-(a.role38||0))){
-  if(Boolean(v.role38)!==active)continue
+  if(Boolean(v.role38)!==active||v.target.visible===false&&!v.role38)continue
   const w=v.role38===2?hands33.find(h=>h.root===v.target):null
   const replay=w&&w.finished&&!nightOff&&!rainOff
   if(v.role38&&!replay&&(!v.target.visible||v.target.scale.x<.05))continue
@@ -7940,10 +8000,11 @@ function routes38(){
    motion.push(sec=>{
     const dawn=rises415[season],dusk=sets415[season]
     const am=smooth01((solar-dawn)/1.95),pm=smooth01((solar-dusk+1.93)/1.95)
-    const f=am-pm,d=.19+(route.len-.64)*(1-f),p=route.at(d)
+    const escape=smooth01((weatherNow.storm-.06)/.83)
+    const f=(am-pm)*(1-escape),d=.19+(route.len-.64)*(1-f),p=route.at(d)
     const step=sin(PI*f),atWork=f>.98,away=solar>dusk||solar<dawn
-    const light=away?0:smooth01(f*12)*(1-smooth01(weatherNow.rain))
-    actor.move(p.x,p.y,p.z,p.yaw+PI*(1-smooth01((solar-dawn-1.82)/.45)),d*33,step,light)
+    const light=away?0:smooth01(f*12)*(1-smooth01(weatherNow.rain*(1-smooth01(weatherNow.storm*4))))
+    actor.move(p.x,p.y,p.z,p.yaw+PI*(1-smooth01((solar-dawn-1.82)/.45))*(1-smooth01(escape*8)),d*33,step,light)
     actor.torso.rotation.x=atWork?.26+.18*sin(sec*3):.08
     if(atWork)actor.R.rotation.x=-1.38-.63*sin(sec*4)
    })
@@ -7967,7 +8028,7 @@ function wildlifeGoal38(t,s,i,sec,x,z){
  const wet=weatherNow.rain>.46||weatherNow.snow>.54,rest=night.value>.68
  if(s==='sheep'||s==='cow'&&t.f===11){
   let j=i??6,k=j*2.39
-  if((wet||rest)&&t.shed37)return {x:t.x-.57+.48*cos(k),z:t.z-.01+.13*sin(k),shelter:true}
+  if((wet||rest||weatherNow.storm>.18)&&t.shed37)return {x:t.x-.57+.44*cos(k),z:t.z+.124+.11*sin(k),shelter:true}
   if(t.shed37&&(sec+5*j)%33<5.4)return {x:t.x+.256+.145*sin(k),z:t.z-.55,drink:true}
   const a=lead38(t,max(0,sec-1.6-.4*j))
   return {x:a.x+.34*cos(k),z:a.z+.26*sin(k)}
