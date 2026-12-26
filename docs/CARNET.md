@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.30.0 · Les douze coffres des Brumes
+
+- Trois coffres indépendants sur chacune des quatre îles d’Opale. Chaque voisinage révèle sa propre énigme parmi six familles de mécanismes. Les cloches disposent aussi de repères visuels.
+- Un coffre résolu quitte le terrain et son fragment rejoint le livre. Le troisième déclenche l’assemblage de la tuile légendaire. Reprise, indices, bilan et anciennes sauvegardes pris en charge.
+- Scénarios de test pour chacun des coffres et le dernier fragment. Contrôles de résolution des douze énigmes, parcours tactile jusqu’à la pose du carillon à Portécume, vérification à 320 × 568, 360 × 740 et en paysage.
+- Cache hors connexion `c587932a96bbd890`.
+
 ## V4.29.0 · Le village flottant
 
 - Prologue de 63 secondes sans voix. Le village habité traverse la tempête, puis la racine guide le cartographe vers sa première traversée. Message des anciens, départ à l’aube et raccord sur Brindelune.

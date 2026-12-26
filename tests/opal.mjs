@@ -1,3 +1,4 @@
+import {locks,solved,nextKey} from '../src/campaign/locks.js'
 import assert from 'node:assert/strict'
 import {sandbox,prepare,opalPaths} from '../src/campaign/scenarios.js'
 import {chapter,survey} from '../src/campaign/chapter.js'
@@ -64,11 +65,14 @@ for(const [path,route] of Object.entries(opalPaths)){
    if(item){
     assert(c.book.items.includes(item))
     assert(!c.collect(item))
-    assert.equal(c.markers[0].stage,c.book.items.length)
+    assert.equal(c.markers.length,c.book.items.length)
     assert(!c.canBuildHouse)
     if(i===30){
      assert(c.puzzleReady)
-     for(const key of [0,0,0,1,2,2])assert(c.movePiece(4,key))
+     for(const [slot,cfg] of locks[4].chests.entries()){
+      assert(c.takeChest(id,slot))
+      while(!solved(id,c.book.lock,slot))assert(c.movePiece(id,nextKey(cfg,c.book.lock.pieces[slot]),1,slot))
+     }
      assert(c.book.lock.open)
      assert.deepEqual(c.markers,[])
     }
@@ -131,7 +135,7 @@ for(const change of [
 for(const {id:scene} of v.objects){
  const t=prepare({id,scene})
  assert(t.book.items.includes(scene))
- assert.equal(t.markers[0].id,'casket')
+ assert(t.markers.some(o=>o.id===scene))
 }
 assert(prepare({id,scene:'monument'}).canBuildHouse)
 assert(prepare({id,scene:'built'}).legend.placed)

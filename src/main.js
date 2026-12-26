@@ -4836,7 +4836,7 @@ function mix31(){
 }
 
 let lastChime=-1,lastRipple=-1
-function playSound(name,volume,delay=0){
+function playSound(name,volume,delay=0,rate=1){
  if(!audioCtx||!soundEnabled||document.hidden||audioCtx.state==='closed')return
  const effects=+$('effectsVolume').value/100
  volume*=2*effects/(1+effects)
@@ -4857,7 +4857,7 @@ function playSound(name,volume,delay=0){
  const node=buf?paintFX.createBufferSource():paintFX.createOscillator()
  g.connect(audioOutput());node.connect(g)
  if(buf){
-  node.buffer=buf;node.playbackRate.value=story||field?1:.98+.04*Math.random();g.gain.value=volume
+  node.buffer=buf;node.playbackRate.value=story||field?rate:.98+.04*Math.random();g.gain.value=volume
  }else{
   if(name==='shoal'){
    // Une goutte monte vers le la, puis sa résonance s’éteint.
@@ -6629,6 +6629,10 @@ const storyLevels={bell:.25,chime:.31,house:.31,page:.125,key:.30,shutter:.19,se
 const storySounds=new Map()
 function storySound(id,delay=0){
  if(!soundEnabled||document.hidden||!audioCtx)return
+ if(id?.startsWith('tone')){
+  playSound('brinde_bell',.23,delay,[.78,1,1.29][+id.at(-1)])
+  return
+ }
  const index=campaign?.volume?.objects.findIndex(o=>o.id===id)
  if(index>=0&&id!=='bell')id=['key','shutter','seed'][index]
  const name='brinde_'+id
@@ -6639,23 +6643,53 @@ function storySound(id,delay=0){
  }
  playSound(name,storyLevels[id],delay)
 }
-function coffer(id,after){
- let woven=false
+function coffer(id,after,slot=campaign.chestIndex(id),fromIsland=false){
+ if($('lockPanel').open)return
+ let woven=false,origin
+ const local=campaign.id===id&&!onMap
+ const chest=locks[id]?.chests
+ if(chest){
+  if(!campaign.takeChest(id,slot)){
+   if(campaign.failed)$('welcome').textContent='Impossible de ranger ce coffre. Libère de la place et réessaie.'
+   return
+  }
+  const o=local&&relicViews.find(node=>node.userData.item.slot===slot)
+  if(o){
+   if(fromIsland){
+    const p=o.position.clone().project(camera),rect=cv.getBoundingClientRect()
+    origin={x:rect.left+rect.width*(1+p.x)/2,y:rect.top+rect.height*(1-p.y)/2,size:max(14,2*o.scale.x*rect.width/span)}
+   }
+   o.parent.visible=false
+   relicViews=relicViews.filter(node=>node!==o)
+   relicBirths.delete(o.userData.item.id)
+   ui();paint()
+  }
+  storySound('shutter')
+ }
  chapterUI.tales.clear()
  inspectLock(campaign,id,storySound,({solved,closed})=>{
-  if(solved&&campaign.id===id&&!onMap){
+  if(solved&&local){
    woven=locks[id].loom
-   for(const node of relicViews)node.parent.visible=false
-   relicViews=[];ui();paint()
+   if(woven){
+    for(const node of relicViews)node.parent.visible=false
+    relicViews=[]
+   }
+   if(!campaign.memory)ui()
+   paint()
   }
   if(closed&&woven&&!paused&&!onMap&&tileList.length){
    const xs=tileList.map(t=>t.x)
    loomGust.value.set(clock,min(...xs)-4,max(...xs)+4)
   }
   if(closed)after?.()
- })
+ },slot,origin)
 }
 function collectRelic(id){
+ if(locks[campaign.id]?.chests){
+  const slot=campaign.volume.objects.findIndex(o=>o.id===id)
+  coffer(campaign.id,null,slot,true)
+  return
+ }
  if(id==='casket'||locks[campaign.id]?.loom){
   if(campaign.puzzleReady)coffer(campaign.id)
   else chapterUI.tales.machine(campaign.id)
@@ -6680,7 +6714,7 @@ function storyProgress(found,first=false){
  const game=campaign.game
  announceTimer=setTimeout(()=>{
   if(onMap||game!==campaign.game||document.hidden)return
-  const active=locks[campaign.id]?found:found.filter(o=>campaign.waitingItems.some(item=>item.id===o.id))
+  const active=found.filter(o=>campaign.markers.some(item=>item.id===o.id))
   if(!ghost)chapterUI.tales.announce(active,first)
   if(active.length&&!document.querySelector('dialog[open]'))storySound(active[0].id)
  },first?390:paused?120:760)
@@ -6707,10 +6741,7 @@ function syncCampaign(placed){
  const items=locks[campaign.id]?campaign.book.items.map(id=>({id})):campaign.waitingItems
  const found=placed?items.filter(o=>!priorRelics.includes(o.id)):[]
  priorRelics=items.map(o=>o.id)
- for(const o of found)if(!paused){
-  if(!locks[campaign.id]||locks[campaign.id].loom)relicBirths.set(o.id,clock+.48)
-  else if(found.length===items.length)relicBirths.set('casket',clock+.48)
- }
+ for(const o of found)if(!paused)relicBirths.set(o.id,clock+.48)
  showEnd=placed&&g.ended
  if(showEnd&&campaign.pending)document.querySelector('footer').style.minHeight=document.querySelector('footer').offsetHeight+'px'
  if(showEnd&&!campaign.pending)beginDeparture(true)
@@ -7448,7 +7479,7 @@ if(campaignRoot){
   icons,index:visualTile,names:tileNames,bookNames:id=>isWind(id)?windNames:names,seasons:Object.fromEntries(SEASONS.map((s,index)=>[s,{name:seasonNames[index],index}]))
  })
  bookUI=notebook(campaign,{
-  focus:focusSite,
+  focus:focusSite,coffers:()=>chapterUI.tales.machine(campaign.id),
   build(){
    showEnd=false;finishPose();finishSeason()
    score=campaign.game.score
@@ -7500,7 +7531,8 @@ if(campaignRoot){
    }
    updateWeather(0,rises415[season],true)
    light();moveLife(0);paint()
-   if(view.scene==='casket'){coffer(campaign.id)}
+   if(view.scene?.startsWith('casket'))coffer(campaign.id,null,Number(view.scene.slice(6)))
+   else if(view.scene==='lastShard')coffer(campaign.id,null,2)
    else if(view.scene==='tree'&&islandTree){
     const p=islandTree.origin
     cx=p.x;cy=p.y;cz=p.z;span=2.86*max(1,cv.clientWidth/cv.clientHeight);angle=.49;yaw=.32

@@ -1214,3 +1214,21 @@ body:has(#updateStatus:not(:empty)) #mapMenu:after{content:"";position:absolute;
 #voyage[data-view=film] #paperTools{visibility:hidden}
 #memoryFilm button:focus:not(:focus-visible){outline:none}
 #memoryFilm button:active{transform:none}
+
+/* Les coffres gardent la côte et ses couleurs derrière le mécanisme. */
+#lockPanel:not(.loom)::backdrop{background:#092b3545;backdrop-filter:blur(5px)}
+#lockPanel:not(.loom){background:linear-gradient(#071c29ee,transparent 37%,#071c29ee 86%),radial-gradient(ellipse at 50% 40%,#0a32442b,#072433ad);text-shadow:0 1px 5px #061826}
+#lockPanel[data-dial=mosaic] #lockKeys{grid-template-columns:repeat(5,minmax(0,1fr))}
+#lockPanel[data-dial=mosaic] #lockKeys b{font-size:10px}
+#lockPanel #lockKeys .suggested{border-color:#f6cb78;box-shadow:inset 0 0 10px #f6cb7870}
+#lockPanel #lockKeys .strike{background:#ffdf91;color:#25393b}
+#lockPanel #lockKeys .strike b{color:inherit}
+#lockPanel #lockListen{color:var(--gem)}
+#lockPanel[data-dial=bells] #lockGesture{font-size:13px}
+#lockPanel[data-dial=bells] .lockActions{gap:0}
+#lockPanel[data-dial=bells] .lockActions button{padding-inline:6px}
+#notebook #bookCoffers{width:100%;margin-bottom:10px;color:#ffe9af;background:#184746}
+@media (max-width:379px),(max-height:590px){
+ #lockPanel[data-dial=bells] .lockActions button{padding-inline:4px;font-size:12px}
+ #lockPanel[data-dial=bells] .lockStage{grid-template-rows:minmax(0,1fr) 32px}
+}

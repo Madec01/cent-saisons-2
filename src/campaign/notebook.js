@@ -7,7 +7,7 @@ const art={
 }
 const $=id=>document.getElementById(id)
 const ready=site=>!site.missing.length
-export function notebook(c,{focus,build,settle}){
+export function notebook(c,{focus,build,settle,coffers}){
  const book=$('notebook'),badge=$('discover').querySelector('b')
  let restore
  function leaveSite(){
@@ -74,7 +74,17 @@ export function notebook(c,{focus,build,settle}){
    }
    $('recipes').append(row)
   }
-  $('bookHouse').textContent='✦ '+(c.puzzleReady?'Ouvrir le coffret':c.volume.action)+' avant de terminer'
+  const showChests=!!c.book.lock?.pieces
+  let button=$('bookCoffers')
+  if(!button){
+   button=document.createElement('button')
+   button.id='bookCoffers'
+   button.onclick=()=>{close();coffers()}
+   $('bookHouse').before(button)
+  }
+  button.hidden=!showChests
+  if(showChests)button.textContent='Coffres et fragments · '+c.book.items.length+' / 3 coffres'
+  $('bookHouse').textContent='✦ '+(c.puzzleReady?'Ouvrir le mécanisme':c.volume.action)+' avant de terminer'
   $('bookHouse').hidden=!(c.pending&&(c.canBuildHouse||c.puzzleReady))
   $('settle').hidden=!c.pending
   if(!book.open)book.showModal()

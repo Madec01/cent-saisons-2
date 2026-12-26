@@ -44,8 +44,8 @@ for(const id of [5,6,7]){
   const c=prepare({id,scene:obj.id})
   assert.deepEqual(c.waitingItems,[])
   assert(c.book.items.includes(obj.id))
-  assert.equal(c.markers[0].id,'casket')
-  assert.equal(c.markers[0].stage,c.book.items.length)
+  assert(c.markers.some(o=>o.id===obj.id))
+  assert.equal(c.markers.length,c.book.items.length)
   assert(!c.collect(obj.id))
   assert(shape(obj.id).attributes.position.array.every(Number.isFinite))
  }

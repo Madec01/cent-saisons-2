@@ -1,4 +1,4 @@
-import {locks,readLock,moveLock,matches,awakened} from './locks.js'
+import {locks,readLock,moveLock,matches,awakened,turn,solved} from './locks.js'
 import {FreeBoard} from './free-island.js'
 import {travelMail,deliver} from './letters.js'
 import {volumes} from './volumes.js'
@@ -121,7 +121,7 @@ function decode(raw){
   if(id>1){
    out.books[id]=readBook(value.books?.[id],volumes[id])
    const b=out.books[id]
-   if(locks[id]&&b.count)b.lock=readLock(id,value.books[id].lock,b.items.length)
+   if(locks[id]&&b.count)b.lock=readLock(id,value.books[id].lock,b.items.length,volumes[id].objects.map(o=>b.items.includes(o.id)))
    else if(value.books?.[id]?.lock!==undefined)throw Error('Coffret inattendu')
    if(!unlocked&&out.books[id].count)throw Error('Livre indisponible')
   }
@@ -281,11 +281,40 @@ export class Campaign {
   this.game.board.anchor?.(this.run.house)
   return true
  }
+ // Les positions sont conservées au niveau du livre, y compris si l’on
+ // recommence l’île ou si l’on ouvre un coffre depuis les collections.
+ chestIndex(id=this.id){
+  const b=this.bookFor(id)
+  if(!b?.lock?.pieces)return -1
+  const unfinished=volumes[id].objects.map((o,i)=>b.items.includes(o.id)&&!solved(id,b.lock,i))
+  const held=unfinished.findIndex((available,i)=>available&&b.lock.pieces[i])
+  return held<0?unfinished.indexOf(true):held
+ }
+ takeChest(id,slot){
+  const b=this.bookFor(id),cfg=locks[id]?.chests?.[slot]
+  if(this.blocked||!cfg||!Number.isInteger(slot)||!b?.lock?.pieces||!b.items.includes(volumes[id].objects[slot].id))return false
+  if(b.lock.pieces[slot])return true
+  return this.recordChest(id,slot,cfg.start.slice())
+ }
+ recordChest(id,slot,pos){
+  const b=this.bookFor(id),old=b.lock
+  const pieces=old.pieces.slice()
+  pieces[slot]=pos
+  b.lock={pieces,open:pieces.every((v,i)=>v&&matches(v,locks[id].chests[i].goal))}
+  this.save()
+  if(this.failed)b.lock=old
+  return !this.failed
+ }
  get puzzleReady(){
+  if(locks[this.id]?.chests)return !!this.run&&!this.memory&&!this.blocked&&this.chestIndex()>=0
   return !!this.run&&!this.memory&&!this.blocked&&this.book.lock?.open===false&&this.book.items.length===3
  }
- resetLock(id){
+ resetLock(id,slot){
   const b=this.bookFor(id)
+  if(locks[id]?.chests){
+   if(this.blocked||!Number.isInteger(slot)||!b.lock?.pieces[slot]||solved(id,b.lock,slot))return false
+   return this.recordChest(id,slot,locks[id].chests[slot].start.slice())
+  }
   if(this.blocked||!locks[id]||b?.items.length!==3||b.lock?.open!==false)return false
   const old=b.lock
   b.lock={open:false,pos:locks[id].start.slice()}
@@ -293,8 +322,13 @@ export class Campaign {
   if(this.failed)b.lock=old
   return !this.failed
  }
- movePiece(id,key,step){
+ movePiece(id,key,step,slot){
   const b=this.bookFor(id)
+  if(locks[id]?.chests){
+   if(this.blocked||!Number.isInteger(slot)||!b.lock?.pieces[slot]||solved(id,b.lock,slot))return false
+   const cfg=locks[id].chests[slot],pos=b.lock.pieces[slot],next=turn(cfg,pos,key,step)
+   return !matches(next,pos)&&this.recordChest(id,slot,next)
+  }
   if(this.blocked||!locks[id]||b?.items.length!==3||b.lock?.open!==false)return false
   const old=b.lock,pos=moveLock(id,old.pos,key,step)
   if(matches(pos,old.pos))return false
@@ -303,13 +337,15 @@ export class Campaign {
   if(this.failed){b.lock=old;return false}
   return true
  }
- // Le premier site de la partie porte le coffret. Les trois sceaux restent acquis d’une partie à l’autre.
+ // Un coffre découvert mais non ramassé ne flotte que sur un site réel.
  get markers(){
   if(!locks[this.id])return this.waitingItems
   if(this.memory||this.book.lock?.open||!this.book.items.length)return []
   if(locks[this.id].loom)return this.tale.items.filter(o=>this.book.items.includes(o.id))
-  const current=this.tale.items,site=this.book.items.map(id=>current.find(o=>o.id===id)).find(Boolean)||this.game.board.tiles.values().next().value
-  return [{id:'casket',q:site.q,r:site.r,stage:this.book.items.length}]
+  return this.tale.items.flatMap(o=>{
+   const slot=this.volume.objects.findIndex(v=>v.id===o.id)
+   return this.book.lock.pieces[slot]?[]:[{...o,slot,stage:slot+1}]
+  })
  }
  recordSeals(){
   const state=this.tale

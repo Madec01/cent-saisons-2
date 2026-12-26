@@ -1,5 +1,5 @@
 import {windPaths} from './wind-paths.js'
-import {locks} from './locks.js'
+import {locks,nextKey,solved} from './locks.js'
 import {Campaign} from './chapter.js'
 import {homeSea} from './regions.js'
 import {volumes} from './volumes.js'
@@ -100,11 +100,24 @@ function islandScene(id,scene,path,turn){
   if(scene==='final'&&c.game.queue.remaining===1)break
   if(!c.place(q,r))throw Error('Pose de test impossible.')
   if(locks[id]){
-   if(target&&c.book.items.includes(scene)||scene==='casket'&&c.puzzleReady)return c
-   if((ready||scene==='result'||scene==='flight')&&c.puzzleReady){
-    const gestures={4:[0,0,0,1,2,2],5:[0,0,0,0,0,1,1],6:[0,1,2,2],7:[0,0,0,1,2]}
-    for(const key of gestures[id]||locks[id].solution)c.movePiece(id,key)
-    if(!c.canBuildHouse)throw Error('Coffret de test fermé.')
+   if(target&&c.book.items.includes(scene))return c
+   if(c.book.items.length===3){
+    if(scene==='chests'||scene.startsWith('casket'))return c
+    if((ready||scene==='result'||scene==='flight'||scene==='lastShard')&&c.puzzleReady){
+     if(locks[id].loom){
+      for(const key of locks[id].solution)c.movePiece(id,key)
+     }else{
+      for(const [slot,cfg] of locks[id].chests.entries()){
+       if(!c.takeChest(id,slot))throw Error('Coffre absent.')
+       while(!solved(id,c.book.lock,slot)){
+        const key=nextKey(cfg,c.book.lock.pieces[slot])
+        if(!c.movePiece(id,key,1,slot))throw Error('Coffre de test fermé.')
+       }
+       if(scene==='lastShard'&&slot===1)return c
+      }
+     }
+     if(!c.canBuildHouse)throw Error('Tuile de test indisponible.')
+    }
    }
   }
   for(const item of c.waitingItems){
@@ -118,7 +131,7 @@ function islandScene(id,scene,path,turn){
    if(!c.placeHouse(plot.q,plot.r))throw Error('Monument indisponible.')
   }
  }
- if(target||scene==='casket')throw Error('Découverte indisponible.')
+ if(target||scene.startsWith('casket')||scene==='chests'||scene==='lastShard')throw Error('Découverte indisponible.')
  if(c.pending)c.finish()
  return c
 }
