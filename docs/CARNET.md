@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.33.7 · Du chêne au large
+
+- Pendant le survol, la lumière traversait le tronc, puis disparaissait sous le terrain avant de ressurgir dans l’eau. Les racines du littoral restaient sombres et le fondu commençait avant l’arrivée de la sève aux caps éloignés.
+- La lumière suit maintenant le réseau de chaque île, avec un reflet doux sur le relief. Le bois à fleur d’eau et les pointes immergées partagent la même horloge. Chaque branche s’éteint après le passage de la sève. Caméra, envol, musique et durée du survol inchangés.
+- Contrôles sur Brindelune en vue mobile WebGL, de la dernière pose à la relecture. Tests du réveil sur les douze îles, des racines du rivage et des orages.
+- Campagne et démo 1.3.7.
+
 ## V4.33.6 · Le bois à fleur d’eau
 
 - La racine de pose arrive sous la mer dans l’axe de l’Arbre du Souvenir. Les fourches se déploient à des instants différents. La terre recouvre le bois. Le craquement et son grondement ne sont plus joués ni décodés lors des poses et des relectures.

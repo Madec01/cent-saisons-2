@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='b6a85156ab9e30bb'
+const version='46afafd847a55c49'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/registre.webp": "8380886a7419db9168d01947bf8c4d82f24c0d685fe53cde11ec9504c067deee",
@@ -98,12 +98,12 @@ const revisions={
  "assets/studio/matin.mp3": "ef1a032d7895af3dd9e99154290d51e600dfc17518e8785a8bb8697231ac854e",
  "assets/studio/onde.mp3": "b9d1a8b53d2ac9daa3bff3596056cf0eb25d6c614a5249fceb43ae1e8b62ce5d",
  "campaign.css": "efe8236bc2b688775ea5b06149d14aa9f37b30fd215f1b3cb58d3e5edd405746",
- "index.html": "94d45065ba7ee99e4e2aa8de6b9d689e84347f10c7f2f5e2b4947961b2005d63",
+ "index.html": "3c9ecb7aaf226177eda99996ba17b48122b8d2615d9bd8faa0acc3adda17b544",
  "loom.css": "7345790a42291710968db0aa208aa9431dd499a2462fdb11a26d81cff22da3c3",
  "manifest.webmanifest": "993aceb498b4eec50c32005bc19798d392ac08e354c7e3738bd8d0294054102d",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
  "src/campaign/afterword.js": "3d70b5a3c0c3046ed37721d063a9e73c012504050441588fdad331d9efc72be5",
- "src/campaign/anchoring.js": "5aa4538f46ccc26e2a76848d155cf55dd0df22b458e34ffe3e0e97777735e443",
+ "src/campaign/anchoring.js": "9a81f0d9f62802d92def75758650136aebce845b6bb316e1de27f4d7247b4375",
  "src/campaign/archipelago.js": "e18951fc82894889a7dc2bc047cc745113b251ebb06161dc8025e3ed0727800f",
  "src/campaign/arrival.js": "67b462e70fd8e45f254c415659051ca08a78b23468cd2655c00a3ef0b611383b",
  "src/campaign/atlas-sea.js": "bf78cb1ad0bb2a6222e0987fcdc52f9511ca036ff44c178700e19eed0ee555ea",
@@ -142,7 +142,7 @@ const revisions={
  "src/campaign/looms.js": "fcc20f7fafff3e8ad8d9125ceedfeaccb67d5877b33fa6bdbcce67daf3f806f6",
  "src/campaign/marine-models.js": "c40419b27e74455e00840832760ecb584ccb34e8c079ff75750f9ae373618759",
  "src/campaign/marine.js": "6ed55e4a7c003517ea52a6a2b24b23f3d8130bfaffff78d7d12aed62533b81f7",
- "src/campaign/memory-tree.js": "5be6563447afa675c1e92e3f6d82e72c2e67a323ff8adc5958724f0678d47a11",
+ "src/campaign/memory-tree.js": "ba853e788fd08309f77398480a10c3d2126d3309b8544a3f1f2eb70aeae3b2da",
  "src/campaign/monuments.js": "3c01b73a39e1962e38535fcee4c32e484ef77377d657e58dc95813ad52e3bf56",
  "src/campaign/music.js": "471b92ff1597af5bc30bd36bd5407d17e96ec20711079cb995dfce38684b4afc",
  "src/campaign/nautical-atlas.js": "34901411d5cc71dfeae8c079c563022cac3cded3a8ba1d3bd2f2763f1c01b907",
@@ -163,7 +163,7 @@ const revisions={
  "src/campaign/remembrance.js": "3a2169c5e551559681df100d37c779aa9183407ec4685a6a9d1190a852f9aac5",
  "src/campaign/residents.js": "179e596580675b420454b9420eec3f2bb78f1a48045d1d8d2ef856427fdd9cb4",
  "src/campaign/roaming.js": "7ff01637a34258b80cd78c827297151eff8971bd9c817756a7eec3ef3dd20ccc",
- "src/campaign/roots.js": "64d7efbf4838409b6fabf475004f07f16f00fc0484b3fdbe0390dab45b775038",
+ "src/campaign/roots.js": "f2484114638a65b3dee2bab3a6fab51db38545bea0051e89f9e3161784689686",
  "src/campaign/scenarios.js": "30eef8664feed65ec4fbecb6418cd464a51ed0edde7105000c3ae999c95174d8",
  "src/campaign/season-wave.js": "c48350ee5c92f08c39398a1fabedc581c37e05278d23687f4963efc2c54ca845",
  "src/campaign/shallows.js": "b6e593a955ba3ab83b8962b25cf451e40bd10e6358a15f234297c69d3441fec8",
@@ -222,7 +222,7 @@ const revisions={
  "src/game/wishes.js": "e90ee65b3dc2f0465725445866cb42bc67eb497c2d96f10e4241d777f494c725",
  "src/install.js": "c72366a62027bb2aa57d56497703eb512162210f39289114f906485c517c8eac",
  "src/landmarks.js": "697a385b06a493302b0313df1fb4f8dd6b3169536fc141cf638481487a98c80c",
- "src/main.js": "7dafc8677b1c58cba3aaa0d64ca1503a70cd98daa104164ec7ebef5fc8026a23",
+ "src/main.js": "27337754ebb79fa1165863c7b27d85c522058ed4bf2617ef897408450551fee6",
  "src/screen.js": "a4db11d4f7896163b6785053b39446cf373f3b5bc1a48689a926cee8d581ce5e",
  "src/update.js": "f1e40eff128ff3a14aba21fc6e71c5c4ab8b0dce1881d75e0ffd5c11c78e7e04",
  "src/village/celebrations.js": "a78561a6ac733c5a617da76994dad0bc02d476a77f8c5d9c762fa3bda90065bb",

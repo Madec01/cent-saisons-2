@@ -1,3 +1,4 @@
+import {sapGLSL,sapVisible} from './campaign/roots.js'
 import {tempest,tideLight} from './campaign/storm.js'
 import {anchoring} from './campaign/anchoring.js'
 import {grove,memoryTree} from './campaign/memory-tree.js'
@@ -3663,10 +3664,12 @@ const freshWater42=`
    vec3 abyss=mix(vec3(.012,.188,.207),vec3(.031,.135,.098),silt);
    return mix(shallow,abyss,depth);
  }`
+const sapUniforms={sapWave:{value:new T.Vector4(0,0,-10,1)},sapMap:{value:null}}
 const houseLight={value:new T.Vector4()}
 const travelTint={value:new T.Vector3()}
 const sprout={value:new T.Vector4(0,0,1,1)}
 solid.onBeforeCompile=shader=>{
+ Object.assign(shader.uniforms,sapUniforms)
  shader.uniforms.sprout=sprout
  shader.uniforms.mapUV=mapUV
  shader.uniforms.repair496=emergence.repair496
@@ -3676,7 +3679,7 @@ solid.onBeforeCompile=shader=>{
  shader.uniforms.ice415=thaw;shader.uniforms.deposits=deposits;shader.uniforms.arrival=construction;shader.uniforms.streamPulse=streamPulse;shader.uniforms.seconds=grainTime;shader.uniforms.dusk=blush;shader.uniforms.warmTint=tint
  shader.uniforms.town310={value:town310};shader.uniforms.vista39=vista39;shader.uniforms.detail39=detail39;shader.uniforms.contactMap={value:shadowField};shader.uniforms.occlusion=contactPower;shader.uniforms.matter=texturePower
  shader.vertexShader='varying vec2 id39;varying float groundFace;varying vec3 world29;varying float houseSeed;uniform float seconds;varying vec3 site;\n'+shader.vertexShader.replace('#include <project_vertex>', 'site=transformed;id39=uv;\n#ifdef USE_INSTANCING\ngroundFace=0.;world29=(instanceMatrix*vec4(transformed,1.)).xyz;houseSeed=(distance(color.rgb,vec3(.930,.445,.084))<.009||distance(color.rgb,vec3(.888,.451,.125))<.009||distance(color.rgb,vec3(.847,.402,.098))<.009)?fract(sin(dot(instanceMatrix[3].xz,vec2(23.,17.)))*1983.):-1.;\n#else\ngroundFace=1.;world29=transformed;houseSeed=-1.;\n#endif\n#include <project_vertex>')
- shader.fragmentShader=cloudCode+freshWater42+'uniform vec3 repair496;uniform vec4 houseLight;uniform vec3 travelTint;uniform float ice415;uniform vec4 deposits;varying vec2 id39;varying float groundFace;uniform sampler2D lightField;varying vec3 world29;varying float houseSeed;uniform vec3 streamPulse,arrival;uniform float dusk;uniform vec3 warmTint;uniform sampler2D contactMap;uniform sampler2D town310;uniform float matter;uniform float occlusion;uniform float seconds;varying vec3 site;\n'+shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+ shader.fragmentShader=cloudCode+freshWater42+sapGLSL+'uniform sampler2D sapMap;uniform vec3 repair496;uniform vec4 houseLight;uniform vec3 travelTint;uniform float ice415;uniform vec4 deposits;varying vec2 id39;varying float groundFace;uniform sampler2D lightField;varying vec3 world29;varying float houseSeed;uniform vec3 streamPulse,arrival;uniform float dusk;uniform vec3 warmTint;uniform sampler2D contactMap;uniform sampler2D town310;uniform float matter;uniform float occlusion;uniform float seconds;varying vec3 site;\n'+shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
  if(groundFace>.5&&id39.x<-.5){
    vec2 q=site.xz;
    float silt=id39.x< -2.5?0.:clamp(-1.-id39.x,0.,1.);
@@ -3862,6 +3865,15 @@ solid.onBeforeCompile=shader=>{
      outgoingLight=mix(outgoingLight,magic,power*(1.-.6*nightMix))+magic*power*(.35+.59*nightMix);
    }
  }
+ #ifndef USE_INSTANCING
+ if(sapWave.z>0.){
+   vec2 uv=world29.xz*mapUV.x+mapUV.yz;
+   float vein=texture2D(sapMap,uv).r;
+   float glow=sapLight(world29.xz);
+   float heart=1.-smoothstep(.28,.99,distance(world29.xz,sapWave.xy));
+   outgoingLight+=vec3(.88,.47,.088)*glow*(.018+.26*heart+.40*vein);
+ }
+ #endif
  // Un film d’eau reste au ras de la terre le temps que l’écume se retire.
  if(groundFace>.5&&repair496.z<1.56&&id39.x>-.5){
    vec2 r=abs(site.xz-repair496.xy);
@@ -4001,6 +4013,10 @@ const seaCode35=(shelf=false)=>`
  ${shelf?shelfNight:''}
  vec2 sky29=weather29(p.xz,time);
  water*=sky29.x;
+ ${shelf?`if(sapWave.z>0.){
+  float vein=texture2D(sapMap,p.xz*mapUV.x+mapUV.yz).r;
+  water+=vec3(.53,.32,.064)*vein*sapLight(p.xz)*(.42+.23*surf.g);
+ }`:''}
  if(strike433.z>.001){
   vec2 rel=(p.xz-strike433.xy)/max(1.,strike433.w);
   float along=dot(rel,shoreDir);
@@ -4023,8 +4039,8 @@ const seaCode35=(shelf=false)=>`
  water=mix(water,mix(vec3(.76,.82,.86),vec3(.18,.24,.34),nightMix),sky29.y);
  return mix(water,vec3(.92,.99,.90),foam*(1.-nightMix*.81))+(.064-.047*nightMix)*smoothstep(.88,1.,w);
  }`
-Object.assign(sea.material.uniforms,surfUniforms,banks.uniforms,reflections.uniforms,emergence,{mapUV,sprout})
-sea.material.fragmentShader=cloudCode+wakeUniforms+`uniform vec4 sprout;uniform sampler2D banks496;uniform vec2 tide496;uniform sampler2D contactMap;uniform float time;uniform sampler2D lightField;uniform float dusk;uniform vec3 warmTint;varying vec3 p;
+Object.assign(sea.material.uniforms,sapUniforms,surfUniforms,banks.uniforms,reflections.uniforms,emergence,{mapUV,sprout})
+sea.material.fragmentShader=cloudCode+wakeUniforms+sapGLSL+`uniform vec4 sprout;uniform sampler2D sapMap;uniform sampler2D banks496;uniform vec2 tide496;uniform sampler2D contactMap;uniform float time;uniform sampler2D lightField;uniform float dusk;uniform vec3 warmTint;varying vec3 p;
  `+seaCode35(true)+surfShader+`void main(){gl_FragColor=vec4(crossing419(seaSurface35(p,time)),1.);}`
 // Au premier plan, dégager la vue juste autour du perron en suivi rapproché.
 const houseSight={value:new T.Vector4()}
@@ -4221,6 +4237,11 @@ function paint(){
  let a=cv.clientWidth/cv.clientHeight;
  islandTree?.roots.frame(span/max(1,a),tideLight(lightning433.event,lightning433.age,
   reducedHouse.matches||$('softFlashes').checked))
+ const sap=islandTree?.roots.sapWave.value
+ const active=sap&&sapVisible(sap.z)&&islandTree.roots.texture
+ if(active)sapUniforms.sapWave.value.copy(sap)
+ else sapUniforms.sapWave.value.z=-10
+ sapUniforms.sapMap.value=active||null
  camera.left=-span/2;camera.right=span/2;camera.top=span/(2*a);camera.bottom=-camera.top;
  if(departure){
   const offset=departure.shift*span
@@ -4609,7 +4630,7 @@ function draw(arrival=false){
 
  flush();riverRoute(map);flush();shadowField.needsUpdate=true;light();buildLife();gather33()
  islandTree?.dispose()
- islandTree=campaign&&memoryTree({campaign,tiles:tileList,detail:detail39,clock,season,night,reduced:reducedHouse.matches,action:last?action:null})
+ islandTree=campaign&&memoryTree({campaign,tiles:tileList,mapUV:mapUV.value,detail:detail39,clock,season,night,reduced:reducedHouse.matches,action:last?action:null})
  if(islandTree){
   theatre.add(islandTree.root)
   motion.push(time=>islandTree.move(time,season,paused,tour44?.ritual?tour44.ritual.age+tour44.elapsed:undefined))
