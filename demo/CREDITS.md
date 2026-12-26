@@ -14,7 +14,7 @@ Le chêne et son îlot sont modélisés dans Blender avec dawn-model.py. dawn-re
 
 ## Ce dont la mer se souvient
 
-Le jeu anime l’île et le voilier avec Three.js. Le décor de du message des anciens a été modélisé et rendu dans Blender Cycles avec le script de rendu. Le texte manuscrit utilise Italianno.
+Le jeu anime le voilier, le village flottant, le Grand Arbre et les graines avec Three.js. Le Grand Arbre reprend le chêne du Nord et des racines procédurales. Le décor du message du Grand Arbre a été modélisé et rendu dans Blender Cycles avec le script de rendu. Le texte manuscrit utilise Italianno.
 
 Sound a généré la musique originale (*maree.mp3*) et les bruitages du papier et du bateau. La piste d’ambiance (*greement.mp3*) reprend aussi les enregistrements *sea*, *harbour*, *wind*, *rain* et *brinde_seed* du jeu, crédités ci-dessous. Les deux pistes sont dans [assets/studio](assets/studio/).
 

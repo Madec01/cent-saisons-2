@@ -5,6 +5,8 @@ import {volumes} from '../src/campaign/volumes.js'
 assert.equal(pages.length,chapter.length+1)
 assert.equal(messages.length,pages.length)
 assert.deepEqual(sheets({}),[0])
+assert.match(pages[0].join(' '),/Sylvènes.*dix ans.*dernières graines/)
+assert.doesNotMatch(pages.flat().join(' '),/enfant de ma sève/i)
 assert.deepEqual(sheets({1:{},3:{}}),[0,1,3])
 assert(!JSON.stringify([volumes,pages,chapter]).includes('Jeanne'))
 const memories={}

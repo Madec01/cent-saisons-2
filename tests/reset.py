@@ -53,7 +53,7 @@ with sync_playwright() as pw:
  assert p.is_visible('#islandMenu') and saved()==dict(before,port=1)
  tap('#restartIsland')
  tap('#applyReset')
- assert '27 tuiles' in p.inner_text('#reserve')
+ assert '27 graines' in p.inner_text('#reserve')
  new=saved()
  assert not new['runs']['1']['moves'] and new['runs']['2']==before['runs']['2']
  for key in ['best','memories','stars','book','plays','seeds','discovered']:assert new[key]==before[key]

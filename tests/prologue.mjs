@@ -35,10 +35,10 @@ for(const aspect of [.45,1,2.1])for(const reduced of [true,false]){
  assert.deepEqual(seasons,[0,1,2,3,1])
  assert(last.growth<.01&&last.life===0)
 }
-// Seule coupe caméra, sous le fondu opaque de la lettre de 38 à 51 s.
+// Seule coupe caméra, sous le fondu opaque du manuscrit de 37,4 à 50,65 s.
 for(const aspect of [.39,.48,1,2.1])for(const reduced of [true,false]){
  const frame=t=>villageFrame(t,aspect,reduced)
- for(const [a,b] of [[0,38.05],[51,62.6]]){
+ for(const [a,b] of [[0,37.4],[50.65,62.6]]){
   let last=frame(a)
   for(let i=1;i<=(b-a)*60;i++){
    const shot=frame(a+i/60)
@@ -56,6 +56,11 @@ for(const aspect of [.39,.48,1,2.1])for(const reduced of [true,false]){
  assert(frame(24).rain>.9&&frame(31).rain===0)
  assert(frame(26).roots===0&&frame(35.6).roots>=1)
  assert(frame(52).dawn===1)
+ if(!reduced){
+  assert(frame(0).boat.z < -34)
+  assert(frame(29).boat.z < -4 && frame(29).boat.z > -7)
+  assert(frame(36).focus.z < -1)
+ }
 }
 console.log('Prologue, ancienne sauvegarde, réinitialisation et continuité des plans OK')
 

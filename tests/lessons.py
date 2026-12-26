@@ -27,6 +27,7 @@ with sync_playwright() as pw:
 
   if source=='main':body+='''
 window.land=()=>openIsland(1)
+window.sprouts=()=>[homes.length,visitors45.length,fauna.length,!!islandTree]
 window.islandTrial=(id,n)=>{
  if(!$('devPanel').open)$('devMenu').click()
  const choose=(k,v)=>{const el=$(k);el.value=v;el.dispatchEvent(new Event('change'))}
@@ -65,6 +66,7 @@ window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
  p.wait_for_selector('#treeNotice.firstTree')
  normal,close=p.evaluate('zoomTest()')
  assert close<normal*.55
+ assert p.evaluate('sprouts()')==[0,0,0,True],p.evaluate('sprouts()')
  snap('arbre',True)
  p.touchscreen.tap(155,318)
  assert p.evaluate('state()[0]===0&&!state()[4]')
@@ -75,6 +77,9 @@ window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
    snap('rythme',True)
   x,y,ok=p.evaluate('targetTest()')
   assert ok,(i,x,y)
+  if i in (1,2):
+   assert p.evaluate('sprouts()[0]===0' if i==1 else '0<sprouts()[0]&&sprouts()[0]<=3'),p.evaluate('sprouts()')
+   snap('renaissance'+str(i),True)
   p.touchscreen.tap(x,y)
   assert p.is_visible('#explainPose')
   if i==0:assert 'graine du Souvenir' in p.inner_text('#tip')

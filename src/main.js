@@ -476,6 +476,7 @@ function lanterns(){
  let m=new T.Mesh(beamGeo,beamMat);m.position.set(a.x,a.y,a.z);live.add(m);beams.push(m)
  m.userData.lens=glow(a.x,a.y,a.z,.63,1,.29)}
  for(let t of tileList){
+ if(t.dormant)continue
  if(t.f===3||t.f===1){
  if(season===1)for(let j=0;j<7;j++){
  let x=t.x+2.3*(rnd(j+15,t.q+48)-.5),z=t.z+2.3*(rnd(j+27,t.r+43)-.5)
@@ -2086,6 +2087,7 @@ function planSites(map){
  beaconSites=[];monuments=[];rotors=[];homes=[];wheels=[]
  const groups=new Map()
  for(let t of map.values()){
+ if(t.dormant)continue
  if(t.f===2||t.f===5){let v=groups.get(t.zone)||[];v.push(t);groups.set(t.zone,v)}
  }
  planHarbour(map,waterMap,outline,groups.values())
@@ -2093,7 +2095,7 @@ function planSites(map){
  if(t.f!==4||t.inlet||waterMap.get(key(t.q,t.r))?.kind!=='river')continue
  for(let [dq,dr] of DIRS){
  let a=map.get(key(t.q+dq,t.r+dr)),b=map.get(key(t.q-dq,t.r-dr))
- if(a?.f!==2||!b||![2,3,5].includes(b.f))continue
+ if(a?.f!==2||a.dormant||!b||b.dormant||![2,3,5].includes(b.f))continue
  // Éviter qu’un chemin vers le pont débouche dans la cale du port.
  if(t.berths?.some(p=>[a,b].some(v=>v.aprons?.includes(p))))continue
  t.bridge=[a,b];for(let n of [a,b])(n.roads??=[]).push(t);break}
@@ -3032,6 +3034,13 @@ function terrain(t,map){
   }
  }
  if(a[5]||d[5]||b[5])shadeLand37(t,a,d,b,season,9)
+ if(t.dormant&&y>.06&&!win){
+  const k=(firstSpring===0?.89:.46)*smooth01((y-.06)/.067)
+  const stone=rgb(noise(x*1.72,z*1.72)+.13*j>.07?'ab9678':'928574')
+  for(let i=c.length-9;i<c.length;i+=3){
+   c[i]+=(stone.r-c[i])*k;c[i+1]+=(stone.g-c[i+1])*k;c[i+2]+=(stone.b-c[i+2])*k
+  }
+ }
  return (f===4||f===7||t.lagoon37)&&min(a[1],b[1],d[1])<-.007?water(x,z):10
  }
  function land(a,b,d){
@@ -3081,7 +3090,7 @@ function terrain(t,map){
  for(let q=0;q<3;q++){
  let d=.23*hash(i*21+q)-.045,px=u[0]-left.nx*d,pz=u[2]-left.nz*d
  obj('Roc-0'+(q+1),px,max(-.052,H(px,pz)-.024),pz,.14+.32*hash(i*41+q),i+q)}}
- if(cliff<.53&&place>-.085&&place<.124&&rand>.42&&!win&&f!==4&&f!==9){
+ if(!t.dormant&&cliff<.53&&place>-.085&&place<.124&&rand>.42&&!win&&f!==4&&f!==9){
  let px=u[0]-left.nx*.105,pz=u[2]-left.nz*.105
  obj('Roseaux',px,H(px,pz)-.017,pz,.53+.76*rand,i)}
  if(cliff>.53&&(!t.inlet||water(u[0],u[2])>.06)&&(!t.outlet||channel35(t,u[0],u[2])>.19)&&hash(90*k+i)>.58)obj('Roc-0'+(i%3+1),u[0]+left.nx*.095,-.038,u[2]+left.nz*.095,.34+hash(55*i)*.71,i)
@@ -3115,6 +3124,23 @@ function terrain(t,map){
  const paths=t.roads||[],lanes=[],lots=[],dust=win?'c9bcaa':'c5a06a'
  const hub=a=>({x:a.x+.48*(rnd(a.q+16,a.r+27)-.5),z:a.z+.52*(rnd(a.r+72,a.q+63)-.5)})
  const center=countryBend(t,hub(t),rnd);t.center38=center
+ if(t.dormant){
+  t.trunks=[];t.water=water
+  if(!q&&!r&&f===2)t.grove=grove(campaign.id)
+  if(t.ruin||t.grove){
+   const u=X+.25,v=Z+.25
+   mark('Ruines',u,H(u,v)-.028,v,1.35,.36)
+   stain310(u,v,.64,.48,.36,false)
+  }
+  for(let i=0;i<56;i++){
+   const x=X+3.26*(hash(974+i)-.5),z=Z+3.26*(hash(781+i)-.5),y=H(x,z)
+   if(y<.08||margin(x-X,z-Z)<.21||hypot(x-X,z-Z)<.59||t.grove&&hypot(x-t.grove.x,z-t.grove.z)<.43)continue
+   if(firstSpring===1&&i%2)obj('Boutons-or',x,y-.012,z,.48,i)
+   else if(i%3===0)obj('Roc-0'+(1+i%7%3),x,y-.025,z,.18+hash(447+i)*.45,i)
+   else if(i%11===0)obj('BoisMort415',x,y-.016,z,.68,i)
+  }
+  return
+ }
  function road(nodes,width,colour,rise=.013){
  const origin=p.length
  if(nodes.length>1)trace310(nodes,width,f===2&&(t.market||t.church)&&width>.045)
@@ -3282,8 +3308,10 @@ function terrain(t,map){
  }
  }}
  const firstHome310=homes.length,alleys310=[]
+ const rebuilding=!q&&!r&&firstSpring!==null&&firstSpring<4
  let count=12+floor(hash(829)*6)
  for(let i=0;i<380&&lots.length<count;i++){
+ if(rebuilding&&homes.length-firstHome310>=3*(firstSpring-1))break
  let x=X+(hash(3000+i*5)-.5)*3.2,z=Z+(hash(3001+i*5)-.5)*3.2
  let type=1+floor(hash(3002+i*5)*3),size=.75+.31*hash(3003+i*5),rad=[0,.19,.235,.17][type]*size
  if(margin(x-X,z-Z)<rad+.104||hypot(x-center.x,z-center.z)<plaza+rad||hypot(x-X,z-Z-.98)<.29||lots.some(a=>hypot(a.x-x,a.z-z)<rad+a.rad+.026))continue
@@ -3602,7 +3630,7 @@ function populate(){
  }
  for(let a of evaluate(b,SEASONS[season]).values()){
  const t=tileList.find(t=>t.q===a.q&&t.r===a.r)
- if(!t.legend)(t.animals??=[]).push(a)
+ if(!t.legend&&!t.dormant)(t.animals??=[]).push(a)
  }
 }
 $('animals').onclick=()=>{
@@ -4674,7 +4702,9 @@ function moveBanks36(finish=false){
  if(dt>1.71)banks36=[]
 }
 
-let islandTree
+// Le plateau conserve le hameau fondateur et ses affinités. Seule sa
+// représentation évolue, y compris à la reprise et pendant l’approche.
+let islandTree,firstSpring=null
 function draw(arrival=false,deferPaint=false){
  hideTreeNotice()
  const prev36=tileList||[]
@@ -4688,6 +4718,10 @@ function draw(arrival=false,deferPaint=false){
  clear(world);season=$('season').selectedIndex;
 
  tileList=[...board.tiles.values()].map(t=>({...cell(t.q,t.r,visualTile(t)),family:t.family,ruin:t.family==='ruins',discovery:t.discovery}));
+ firstSpring=campaign?.game?.queue&&!foyer?.story&&!campaign.game.ended?campaign.game.placements:null
+ if(firstSpring===0||firstSpring===1)for(const t of tileList){
+  t.dormant=!t.discovery&&((!t.q&&!t.r)||(firstSpring===0&&campaign.game.def.start.some(s=>s.q===t.q&&s.r===t.r)))
+ }
  // Étendre le terrain rendu, sans modifier le plateau qui certifie la partie.
  const legend=(!onMap||foyer)&&campaign?.legend
  if(legend?.placed)tileList.push({...cell(legend.q,legend.r,3),legend:true,chime:campaign.volume.cover==='chime'})
@@ -4732,7 +4766,7 @@ function draw(arrival=false,deferPaint=false){
  wishViews=campaign&&!onMap?celebrate({theatre,figure,part,block:block38,stone,tiles:tileList,night,breeze,motion,groundAt,rise:riseAt},campaign.wishes):[]
  relicViews=campaign&&!onMap?placeRelics(campaign.markers,{theatre,cell,motion,riseAt,groundAt,wind:gustAt,born:relicBirths,view:()=>({yaw,span})}):[]
  lanterns()
- if(campaign&&!onMap&&!foyer&&campaign.game?.queue){
+ if(campaign&&!onMap&&!foyer&&campaign.game?.queue&&firstSpring!==0){
   const env={tiles:tileList,season,night,weather:weatherNow,figure,person:person38,offset:offset38,part,
    block:block38,job:job38,basket:basket38,path:path38,motion,light:workLight38,rise:riseAt,smooth:smooth01,
    hour:()=>solar,dusk:sets415[season],working:seasonalClock36,groundAt,stone,lib,batch:batch33,stamp:stamp33,
@@ -5029,6 +5063,7 @@ function mixLevels(seconds=clock){
  // La vue d’ensemble appartient à toute l’île. Déplacer la caméra ne
  // change ni la brise ni les passages des oiseaux et des grillons.
  if($('memoryFilm')?.open||$('chronicle')?.open)return {sea:0,wind:0,birds:0,[themes[season]]:0}
+ if(firstSpring===0&&!onMap&&!sailing419&&!foyer)return {sea:volume*.15,wind:volume*.043,rain:volume*.22*wet,[themes[season]]:+$('music').value/100}
  if(foyer)return {sea:volume*.12,wind:volume*.036,birds:win?0:volume*.10*(1-n)*interval33(seconds,28,8,2,1),[themes[season]]:0}
  if(onMap||sailing419)return {sea:volume*(chapterUI.atlas.travelling?.26:.13),wind:volume*.045,[themes[season]]:+$('music').value/100*.65}
  const gate=(period,duration,offset,k)=>interval33(seconds,period,duration,offset,k)
@@ -5337,6 +5372,23 @@ function planGrowth(a,previous){
   const pos=attr.position.array,colors=attr.color.array
   a.ground.push({attr,i,delay,duration,y0,y:pos[i+1],color,target:color?colors.slice(i,i+3):null})
  }
+ if(!reducedHouse.matches&&(firstSpring===1||firstSpring===2)){
+  // La teinte revient depuis les racines sur les mêmes triangles.
+  for(const old of previous){
+   if(!old.dormant||!old.grove||!old.bank?.faces)continue
+   const next=tileList.find(v=>v.grove)
+   if(!next?.bank.faces||next.bank.faces.length!==old.bank.faces.length)continue
+   const b=next.bank,xyz=b.geo.attributes.position.array
+   const before=old.bank.geo.attributes.color.array
+   for(let j=0;j<b.faces.length;j++){
+    const start=b.faces[j],prev=old.bank.faces[j]
+    const x=xyz[start],z=xyz[start+2]
+    if(xyz[start+1]<.058||margin(x,z)<.06)continue
+    const delay=.09+.26*hypot(x-old.grove.x,z-old.grove.z)
+    for(let k=0;k<9;k+=3)record(b,start+k,delay,.68,xyz[start+k+1],before.subarray(prev+k,prev+k+3))
+   }
+  }
+ }
  if(t.f===0){
   const neighbors=previous.filter(m=>m.f===0&&hypot(m.x-t.x,m.z-t.z)<3.5&&(m.q!==t.q||m.r!==t.r))
   for(const m of tileList){
@@ -5442,8 +5494,12 @@ function beginPose(action,prior){
   a.duration=max(a.duration,start+.91)
  }
  // Instance matrices are restored byte for byte, including on interruption.
- for(let m of meshes)if(m.isInstancedMesh){
-  const original=m.instanceMatrix.array.slice(),delays=[]
+ // Les bâtiments reviennent depuis l’arbre. Ils poussent à leur place,
+ // sans suivre le soulèvement de la nouvelle terre.
+ const returning=firstSpring===2&&islandTree&&!reducedHouse.matches&&prior.some(v=>v.grove&&v.dormant)
+ const sprouting=returning?world.children.filter(m=>m.isInstancedMesh&&!meshes.includes(m)):[]
+ for(let m of [...meshes,...sprouting])if(m.isInstancedMesh){
+  const original=m.instanceMatrix.array.slice(),delays=[],restored=sprouting.includes(m)
   const crop=/^Culture36/.test(m.name)
   const tree=/Oak|Bois35|Sakura|Pommier|Peuplier|Saule|Sapin|Meleze|Rust|Birch|Snow|Honey|Couronne/.test(m.name)
   const flower=m.name.startsWith('Bouquet')
@@ -5456,6 +5512,10 @@ function beginPose(action,prior){
    if(seasonSource?.season===3&&seasonalName.test(m.name))
     wait=max(wait,min(1.48,.46+frontAt(x,z)))
    if(a.surge)wait=max(wait,.64+.63*a.surge.along(x,z)+.06*rnd(i,17))
+   if(restored){
+    const d=hypot(x-islandTree.origin.x,z-islandTree.origin.z)
+    wait=margin(x,z)>-.04&&!/^Roc-|^WetRoc/.test(m.name)?.19+.28*d:-2
+   }
    delays.push(wait)
   }
   m.frustumCulled=false;a.growing.push({m,original,delays,crop,tree,flower})
@@ -6475,6 +6535,10 @@ function pondLife415(){
 }
 function gather33(){
  visitors45.length=0
+ if(firstSpring===0){
+  breakers({tiles:tileList,reefs:reefs37,batch:batch33,stamp:stamp33,motion,stone,froth,weather:weatherNow,rise:riseAt})
+  return
+ }
  if(campaign&&(!onMap||foyer)){
   launch45()
   $('animals').textContent='Faune · '+(fauna.length+4)
@@ -6517,7 +6581,7 @@ function gather33(){
 }
 function tick33(){
  passing=encounters.tick(clock,season,night.value,weatherNow,
-  !campaign||!!(foyer||onMap||sailing419||tour44||departure||campaign.target),reducedHouse.matches)
+  !campaign||firstSpring===0||!!(foyer||onMap||sailing419||tour44||departure||campaign.target),reducedHouse.matches)
  skyReflection(passing,span,cv.clientWidth/max(1,cv.clientHeight))
 
  squall.value=weatherNow.storm

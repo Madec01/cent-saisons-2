@@ -1,6 +1,6 @@
-// Le numéro d’un feuillet est celui de l’île. La première page appartient au village.
+// Le numéro d’un feuillet est celui de l’île. La première page raconte la rencontre.
 export const pages=[
- ['Le premier trait','Je dessine la mer depuis quinze ans. La semaine dernière, ma fille m’a demandé de lui dessiner une côte. Je lui ai fait celle d’un navire.','Cette nuit, l’orage a fendu le ponton de notre arbre. Une de ses racines brille sous l’eau. Elle pointe au nord. J’ai promis à la petite de lui rapporter un autre dessin.'],
+ ['Les dernières graines','Nous autres Sylvènes vivons au rythme du Grand Arbre. Quand son cœur ralentit, le nôtre aussi. Voilà pourquoi, il y a dix ans, nous avons quitté le village flottant.','Sur ce qui reste de son île, il m’a confié ses dernières graines. Une pour un bois, une autre pour un champ… À moi de trouver où les semer pour que chaque arbre du Souvenir puisse à nouveau porter son île.'],
  ['Ce qui nous porte',
   'J’ai plongé sous Brindelune. Mon plomb de sonde a filé jusqu’au bout de la corde. Il n’a pas touché le fond.',
   'Au-dessus de moi, les racines du chêne serraient la terre entre leurs doigts.',
@@ -8,11 +8,11 @@ export const pages=[
  ['Un seul cœur',
   'À Rocambre, j’ai posé l’oreille contre le tronc. Deux coups brefs, un long. Le même battement qu’à Brindelune.',
   'Sous l’écorce, un fil de lumière partait vers le large. Sur ma carte, tous les fils se rejoignent.',
-  'À cet endroit, une main ancienne avait inscrit un nom. Le Grand Arbre.'],
+  'J’ai reconnu le rocher où le Grand Arbre m’a confié ses graines. Sa lumière voyage jusque sous nos pieds.'],
  ['La centième saison',
   'À Plumepré, une broderie garde le compte. Cent saisons pour que le Grand Arbre refasse ses forces et porte un seul fruit, le fruit du Souvenir.',
   'L’automne confiait ses graines au vent. La neige les couvait. La pluie du printemps les ouvrait.',
-  'L’été, la sève circulait de nouveau entre le Grand Arbre et ses enfants.'],
+  'L’été, la sève circulait de nouveau entre le Grand Arbre et les arbres des îles.'],
  ['La première planche',
   'À Portécume, un berceau a survécu au naufrage. Il sent encore le bois frais.',
   'Une inscription sous le matelas raconte sa naissance. On l’a taillé dans une branche du saule tombée un soir d’orage.',
@@ -50,7 +50,7 @@ export const pages=[
   'J’ai attendu, la main contre le tronc. À l’aube, quelque chose a répondu.',
   'Deux coups brefs. Un long. Quelque part, sous la mer, le cœur du Grand Arbre bat encore.']
 ]
-export const messages=['Vers le nord','Sous le chêne','Un seul cœur','Cent saisons','Le berceau','Les marchands','Sans fruit','La cloche','Les secours','Les amarres','Trois marches','Le verger','Un battement']
+export const messages=['Les dernières graines','Sous le chêne','Un seul cœur','Cent saisons','Le berceau','Les marchands','Sans fruit','La cloche','Les secours','Les amarres','Trois marches','Le verger','Un battement']
 export function sheets(memories){
  return pages.flatMap((_,i)=>!i||memories[i]?[i]:[])
 }

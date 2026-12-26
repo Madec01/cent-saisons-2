@@ -1166,6 +1166,8 @@ body:has(#updateStatus:not(:empty)) #mapMenu:after{content:"";position:absolute;
  font:normal min(9.4vw,7.6dvh,54px)/1.07 Italianno,cursive;
  color:#fff4d8;text-shadow:0 1px 3px #00131b,0 1px 9px #001725,0 0 16px #042432;
 }
+#memoryFilm .treeWords{color:#ffdc91}
+#memoryFilm .manuscript span:last-child{font-size:1.13em;margin-top:-.04em}
 .journalLine span{display:block;width:fit-content;margin:auto;padding:.45em .2em;margin-block:-.45em}
 @media (prefers-reduced-motion:no-preference){
  .journalLine span{mask-image:linear-gradient(to right,#000 var(--ink),transparent calc(var(--ink) + 20%))}

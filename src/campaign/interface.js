@@ -31,7 +31,7 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
   if(c.developer&&!c.atlasTrial&&c.free&&id===1){open(id,{restart});return}
   if((run?.moves.length||run?.house)&&!restart){atlas.sail(id);return}
   const {def,free,poses}=c.setup(id,restart)
-  $('startTitle').textContent=label(id)+'  ·  '+poses+' tuiles à poser'
+  $('startTitle').textContent=label(id)+'  ·  '+poses+' graines à semer'
   $('departureInfo').open=false
   const known=!!(run||c.data.memories[id])
   $('startName').textContent=known?story.name:'Terres inconnues'
@@ -311,7 +311,7 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
   $('seasonTitle').textContent=s.name
   $('pips').innerHTML=Array.from({length:g.seasonLength},(_,i)=>'<i'+(i<g.inSeason?' class="filled"':'')+'></i>').join('')
   $('pips').setAttribute('aria-label',g.inSeason+' poses sur '+g.seasonLength+' dans la saison')
-  $('reserve').textContent=c.pending?'Dernier choix':done?'Île terminée':g.queue.remaining+' tuile'+(g.queue.remaining>1?'s':'')+' à poser'
+  $('reserve').textContent=c.pending?'Dernier choix':done?'Île terminée':g.queue.remaining+' graine'+(g.queue.remaining>1?'s':'')+' à semer'
   $('grid').textContent=shown?'Vue libre':'Cases'
   $('grid').hidden=done||choosing
   $('label').textContent=(g.board.tiles.size+Number(!!c.legend?.placed))+' / '+g.board.cells+' cases'

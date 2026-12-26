@@ -1,10 +1,10 @@
-// Le village flotte dans la même scène que le mât et le sillage. Les trois
-// quartiers oscillent séparément. Chaque ponton pivote entre ses deux appuis.
+// Le voilier du jeu traverse le village et rejoint les vestiges du Grand Arbre.
 import * as T from '../../vendor/three.module.min.js'
-import {breakwater,tempest,impact} from './breakwater.js'
+import {tempest} from './breakwater.js'
+import {treeModels} from './tree-models.js'
 import {ease} from './remembrance.js'
 const {sin,cos,PI,max,min}=Math
-const TAU=2*PI,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),mix=(a,b,k)=>a+(b-a)*k
+const TAU=2*PI,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
 const Y=V(0,1,0)
 const vertexShader='varying vec3 p;void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}'
 const weather=`
@@ -34,7 +34,7 @@ void main(){
  vec2 u=d.xy*130.;
  float star=hash(floor(u)),r=length(fract(u)-.5);
  float stars=(1.-smoothstep(.0,.18,r))*step(.96,star)*(.72+.27*cos(2.*time+star*780.));
- float m=length(d-normalize(vec3(-.058,.173,-1.)));
+ float m=length(d-normalize(vec3(-.058,.173,1.)));
  float disc=1.-smoothstep(.033,.035,m);
  c+=vec3(.94,.89,.73)*(disc+.21*exp(-m*10.)+stars*smoothstep(.04,.26,d.y))*(1.-dawn)*(1.-rain);
  vec2 q=uv*.61+time*.025;
@@ -55,11 +55,11 @@ void main(){
  vec3 d=normalize(p-cameraPosition);
  float glitter=abs(d.x+.058+(f-.5)*.51);
  float rim=smoothstep(.68,.9,f);
- float stripe=exp(-19.*glitter)*(1.-smoothstep(-.68,.0,d.z));
+ float stripe=exp(-19.*glitter)*smoothstep(.0,.68,d.z);
  c+=vec3(.53,.69,.8)*stripe*(.14+1.66*smoothstep(.43,.88,a))*(1.-rain);
  c+=rim*vec3(.18,.24,.25);
  // Reflets des fanaux et ombres des trois rangées de coques.
- float side=abs(q.x);
+ float side=abs(q.x);q.y+=34.;
  vec2 h=vec2(min(side,abs(side-3.85)),q.y);
  float bay=length(h/vec2(1.8,2.4));
  float front=length(vec2(side-3.85,q.y-3.45)/vec2(1.66,2.2));
@@ -70,6 +70,12 @@ void main(){
  float lamps=exp(-6.*abs(x+.64*(f-.5)))*exp(-.77*abs(q.y-2.24));
  lamps+=exp(-6.*abs(side-3.3+.81*(f-.5)))*exp(-.71*abs(q.y-6.));
  c+=vec3(1.,.52,.083)*lamps*(.12+1.22*smoothstep(.42,.72,a))*(1.-.84*dawn);
+ q.y-=34.;
+ float isle=length(q*vec2(.88,1.))+n*.22;
+ float surf=1.-smoothstep(2.48,4.9,isle);
+ c=mix(c,vec3(.11,.49,.5)*(.58+dawn*.45),surf*.68);
+ c+=vec3(.57,.74,.72)*surf*rim*.69;
+ c+=vec3(1.,.51,.1)*exp(-abs(q.x+(f-.5)*1.6)*2.1)*surf*smoothstep(.57,.88,a)*dawn;
  // Eclats du sillage, repérés par rapport à la poupe.
  vec2 rel=q-boat.xy;
  float wake=1.-smoothstep(.05,.46,abs(abs(rel.x+.38*(n-.5))-.31+.25*rel.y));
@@ -125,10 +131,10 @@ function builder(){
 }
 const boards=[0xb88153,0xc58b5e,0xaa7244,0xb37748,0xb9814a]
 const wood=0x613720,rail=0x8c512e
-function raft(h,heart){
+function raft(h){
  h.hull(0x1e4c54,0,.03,0,2.02,.52,2.77,1.27,.85)
  h.hull(wood,0,.285,0,2.61,.12,3.49)
- for(let i=0;i<(heart?20:21);i++)h.hull(boards[(i*3)%5],0,.375,(i-10)*.166,2.66,.067,.16)
+ for(let i=0;i<21;i++)h.hull(boards[(i*3)%5],0,.375,(i-10)*.166,2.66,.067,.16)
  for(const x of [-1.17,1.17])for(const z of [-1.53,1.53]){
   h.rod(rail,V(x,.13,z),V(x,.65,z),.071)
   h.rod(0xe4c98a,V(x,.56,z),V(x,.62,z),.079)
@@ -173,55 +179,6 @@ function home(h,l,number){
   for(let i=0;i<2;i++)h.rod(0x3d4338,V(x,.45+i*.27,1.3),V(x,.49+i*.27,1.3),.19)
  }
 }
-function tree(h,ico,rnd){
- h.rod(wood,V(0,.39,0),V(0,.6,0),.94,.98,15)
- h.rod(0x527535,V(0,.6,0),V(0,.66,0),.92,.94,15)
- let p=V(0,.65,0)
- for(const [x,y,z,r,R] of [[-.12,.99,0,.38,.26],[.06,1.5,.04,.27,.215],[-.07,2.04,.09,.22,.11],[0,2.6,.05,.13,.065]]){
-  const q=V(x,y,z);h.rod(wood,p,q,r,R,9);p=q
- }
- for(let i=0;i<13;i++){
-  const a=i*2.4,x=sin(a),z=cos(a),y=1.38+.112*i
-  const stem=V(0,y-.12,0),elbow=V(.65*x,y+.16,.65*z),tip=V(1.09*x,y+.51,1.09*z)
-  h.rod(wood,stem,elbow,.103,.08);h.rod(rail,elbow,tip,.08,.018)
-  for(let k=0;k<8;k++){
-   const r=.25+rnd()*.43,d=1+rnd()*.31
-   h.face([0x84a855,0xb8b95b,0x4c8443,0x477640,0x729635][k%5],tip.x*d+(rnd()-.5)*.82,tip.y+.57*rnd()+.18,tip.z*d+(rnd()-.5)*.82,r,r*.75,r*.84,ico)
-  }
-  // Pointes de lumière sur les petites feuilles à la lisière du houppier.
-  for(let k=0;k<15;k++){
-   const j=TAU*k/15,sign=k%2?1:-1
-   const x0=tip.x*1.41+sin(j)*.41,y0=tip.y+.26+.29*sin(j*3),z0=tip.z*1.41+cos(j)*.44
-   h.face([0xf2bd43,0xacc443,0x7d9835,0xe68c47,0x609737][k%5],x0,y0,z0,.17,.078+sign*.025,.127,ico)
-  }
-  const b=V(.77*x,.652,.77*z)
-  h.rod(rail,V(-.12,.91,0),b,.115,.056)
-  for(let k=0;k<5;k++)h.face(rnd()<.48?0xd77547:0xf8c857,b.x+.21*rnd(),.7+.094*rnd(),b.z+.17*rnd(),.04,.054,.04,ico)
- }
- for(let i=0;i<15;i++)h.face(0x9dbc52,(rnd()-.5)*1.59,3.21+rnd()*.35,(rnd()-.5)*1.14,.55,.49,.58,ico)
- // Une racine brise le plat-bord avant de courir dans l’eau.
- for(const s of [-1,1]){
-  const a=V(s*.6,.68,.4),b=V(s*.79,.455,1.71),c=V(s*.65,.01,2.04)
-  h.rod(wood,a,b,.09,.081);h.rod(wood,b,c,.088,.05)
- }
-}
-
-// Le sceau affleure entre les racines. Le papier grossit dans le champ
-// avant que le fondu n’amène le lecteur devant la table de la cabine.
-function scroll(ico,solid){
- const h=builder()
- h.rod(0xeabb75,V(-.55,0,0),V(.55,0,0),.108,.104,13)
- for(const s of [-1,1]){
-  h.rod(0xffda91,V(.47*s,0,0),V(.565*s,0,0),.118,.119,13)
-  h.rod(0xb78a58,V(.562*s,0,0),V(.567*s,0,0),.065,.069,11)
-  h.rod(0xa73427,V(.056*s,0,0),V(.089*s,0,0),.114,.114,13)
-  h.rod(0x91251f,V(0,.1,.036),V(.14*s,.041,.19),.022)
- }
- h.face(0xc63926,0,.101,.063,.104,.038,.084,ico)
- h.face(0xffce65,0,.13,.066,.032,.012,.031,ico)
- return h.mesh(solid)
-}
-
 function villager(ico,i,solid){
  const body=new T.Group(),h=builder()
  const hat=[0xdd7155,0x243b59,0x5e4936,0xc3a459][i%4],skin=i%3?0xe5a170:0x9a583a
@@ -280,12 +237,12 @@ function lights(source,mode){
 function veins(){
  const v=[],uv=[]
  for(let i=0;i<6;i++){
-  const sign=i%2?1:-1,length=6-(i>>1)*1.12
+  const sign=i%2?1:-1,length=3.7-(i>>1)*.52
   for(let j=0;j<=96;j++){
    const k=j/96,z=1.89+length*k
    const x=sign*(.7+sin(k*11+.86*i)*k*.36+.19*k*sin(k*23)+k*(i<2?-.67:i<4?.27:1.04))
    for(const s of [-1,1]){
-    v.push(x+s*(.29-.15*k),.016,z)
+    v.push(x+s*(.29-.15*k),.016,-z)
     uv.push(s,k)
    }
   }
@@ -316,7 +273,7 @@ function veins(){
 function shower(rnd){
  const p=[]
  for(let i=0;i<790;i++){
-  const x=(rnd()-.5)*19,y=rnd()*8,z=(rnd()-.5)*15
+  const x=(rnd()-.5)*19,y=rnd()*8,z=(rnd()-.5)*22-11
   p.push(x,y,z,x+.034,y,z)
  }
  const g=new T.BufferGeometry()
@@ -335,40 +292,130 @@ function shower(rnd){
  }))
 }
 
-// Travelling nocturne puis retour au large à l’aube.
+// Le sillage relie le village, à trente-quatre unités au sud, au dernier
+// rocher. La seule ellipse a lieu dans la cabine, sous le papier opaque.
 export function villageFrame(t,aspect,reduced,soft=false){
- const e=(a,b)=>ease(t,a,b),go=e(49,60)
- const approach=e(1,20),climb=e(4,14),descend=e(12,21)
- const dive=e(24,33),turn=e(4,26),raise=e(53.3,61.1)
- const rain=e(18.9,23.1)*(1-e(26.9,30.1)),dawn=e(29.5,42)
- const width=min(1,max(.55,aspect))
- const widen=aspect>1?.91:1+.16*(1-width)
- const eye=V(-2.2+6.6*climb-5.3*descend+1.6*dive,1.34+5.4*climb-4.9*descend+2.67*dive,21.5-14.8*approach+1.14*dive)
- const focus=V(0,2.1-.94*climb+.58*descend-1.6*dive,-.85+1.09*turn+3.12*dive)
- eye.z*=widen
- if(reduced){eye.set(0,5.3,12.9);focus.set(0,1.1,.9)}
- const boat=V(-.22+.33*sin(.42*max(0,t-51)),.047,3.8+1.25*max(0,t-50))
- if(t>48){
-  const dist=(aspect<1?3.5:3.1)*(1+raise*4.8)
-  const angle=2.76-2.88*e(51,58),pitch=.106+1.29*raise
-  focus.copy(boat);focus.y=.55*(1-raise)
-  eye.copy(focus).addScaledVector(V(sin(angle)*cos(pitch),sin(pitch),cos(angle)*cos(pitch)),dist)
- }
- const storm=tempest(t,reduced,soft)
+ const e=(a,b)=>ease(t,a,b),storm=tempest(t,reduced,soft)
+ const rain=e(16.7,21.5)*(1-e(24.4,28.6)),dawn=e(24,36)
+ const go=1-e(21,27),near=e(12,26),approach=e(22,31),gift=e(30.6,37.5)
+ const z=-39+1.43*min(t,20)+4.82*(1-(1-min(1,max(0,t-20)/7))**2)
+ const boat=V(-.63-.77*near,.046,z)
+ const wide=aspect>1?1.16:1
+ const eye=V(2.1-3.5*e(1,13)+3.6*near,3.8-2.37*e(1,13)+.58*near,z-5.8+2.25*e(1,13))
+ const focus=V(boat.x*.7,.9-.25*e(1,13),z+1.2)
+ focus.lerp(V(0,2.1,0),near)
+ eye.lerp(V(1.14,2.42,-8.86*wide),approach)
+ eye.lerp(V(.08,1.66,-5.22*wide),gift)
+ focus.lerp(V(0,1.76,-1.28),gift)
  if(!reduced){
-  const high=e(14,19)*(1-e(23.15,25.9)),close=e(22.2,24.92)*(1-e(26,31.2))
-  const pull=e(13.4,19.5)*(1-e(24.6,29.3))
-  eye.z+=pull*2.85
-  eye.x+=pull*2.37
-  eye.y+=1.03*high+close*2.43
-  focus.z+=.88*pull+.95*close
-  focus.y+=.51*high-.77*close
-  focus.x-=.33*high
-  eye.x+=storm.shake*cos(t*34)
-  eye.y+=storm.shake*sin(t*49)
-  focus.y+=storm.shake*.2*cos(t*42)
+  eye.y+=.055*sin(t*1.6)*go+storm.shake*.2
+  eye.x+=.028*sin(t*2.7)*go
+ }else{
+  eye.set(1.05,3.6,-14*wide)
+  focus.set(0,1.6,-1)
+  boat.z=-6.1
  }
- return {eye,focus,boat,go,dawn,rain,...storm,energy:e(27,30.8)*(1-e(41,49)),roots:1.27*e(27.5,35.6),fov:min(65,46/min(1,aspect*2.05))}
+ if(t>48){
+  const high=e(53,61)
+  boat.set(-.21,.047,8+1.2*(t-50))
+  focus.copy(boat);focus.y=.55*(1-high)
+  const angle=reduced?2.75:2.13+1.03*e(50.5,58)
+  const pitch=reduced?.42:.185+1.19*high
+  eye.copy(focus).addScaledVector(V(sin(angle)*cos(pitch),sin(pitch),cos(angle)*cos(pitch)),reduced?5.3:3.72+16*high)
+ }
+ return {eye,focus,boat,go:t>48?1:go,dawn,rain,...storm,energy:e(26,31),roots:1.27*e(27.5,35.6),fov:min(65,46/min(1,aspect*2.05))}
+}
+
+// Le chêne du Nord, sculpté dans Blender, est ici démesuré et presque
+// pétrifié. Les trois battements suivent la hauteur réelle du bois.
+function lastShore(scene,solid,ico,rnd){
+ const rock=builder(),oak=builder(),model=treeModels[0]
+ const coords=model.points.map(x=>x/1000)
+ const vertices=Array.from({length:coords.length/3},(_,i)=>V(...coords.slice(3*i,3*i+3)).multiplyScalar(4.3).add(V(0,.39,0)))
+ for(let i=0;i<model.faces.length;i+=4){
+  const [col,a,b,c]=model.faces.slice(i,i+4)
+  oak.tri('#'+model.bark[col],vertices[a],vertices[b],vertices[c])
+ }
+ rock.face(0x796553,0,-.07,0,2.84,.56,2.67,ico)
+ for(let i=0;i<135;i++){
+  const a=i*2.399,r=1.53+1.89*rnd(),x=r*sin(a),z=r*.84*cos(a)
+  const size=.13+.63*rnd(),y=.33-.19*(r-1.42)
+  rock.face([0x715847,0x64565b,0x605457,0x867969,0x564f51][i%5],x,y-.23,z,size,size*.46,size*.9,ico)
+ }
+ for(let i=0;i<12;i++){
+  const angle=i*TAU/12
+  let p=V(.25*sin(angle),.75,.25*cos(angle))
+  for(let j=1;j<=14;j++){
+   const k=j/14,a=angle+.13*sin(i+k*7),r=.25+k*(2.85+.8*rnd()*.1+.45*sin(i))
+   const q=V(r*sin(a),.78-.41*k-.61*k**5+.05*sin(i+12*k),r*cos(a)*.95)
+   const w=.195-.173*k
+   oak.rod(i%2?0x603926:0x815234,p,q,w+.014,w,7)
+   p=q
+  }
+ }
+ scene.add(rock.mesh(solid))
+ const wood=new T.MeshStandardMaterial({roughness:.96,vertexColors:true,side:T.DoubleSide})
+ const pulse={value:0}
+ wood.onBeforeCompile=shader=>{
+  shader.uniforms.pulse=pulse
+  shader.vertexShader='varying vec3 bark;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n bark=position;')
+  shader.fragmentShader='varying vec3 bark;uniform float pulse;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',`
+   #include <emissivemap_fragment>
+   float seam=sin(21.*bark.x+12.*bark.z+1.78*sin(4.*bark.y)+3.*bark.y);
+   totalEmissiveRadiance+=vec3(1.,.42,.067)*pulse*(.06+.81*smoothstep(.72,1.,seam));
+  `)
+ }
+ scene.add(oak.mesh(wood))
+ const sparks=[],nuts=[]
+ for(let i=0;i<117;i++)sparks.push((rnd()-.5)*5,.48+4*rnd(),-rnd()*2.9)
+ const pollen=lights(sparks,1)
+ scene.add(pollen)
+ const seed=builder()
+ seed.face(0xf8a234,0,0,0,.063,.109,.059,ico)
+ seed.rod(0xd99a51,V(0,.081,0),V(.036,.16,0),.011,.005)
+ for(const dir of [-1,1]){
+  const a=V(.019,.12,0),b=V(.145*dir,.174,.022)
+  for(const s of [-1,1])seed.tri(s>0?0xf9cb4c:0x94a94b,a,b,V(.076*dir,.16+.038*s,.044*s))
+ }
+ const grain=seed.mesh(solid)
+ const seam=new T.Mesh(new T.IcosahedronGeometry(1),new T.MeshBasicMaterial({color:0xffe6a1}))
+ seam.scale.set(.066,.082,.021)
+ grain.add(seam)
+ for(let i=0;i<9;i++){
+  const [x,y,z]=model.buds[(i*7+2)%model.buds.length]
+  const obj=grain.clone(),halo=lights([0,0,0],0)
+  obj.add(halo)
+  scene.add(obj)
+  nuts.push({obj,halo,from:V(x*.0043,.4+y*.0043,z*.0043)})
+ }
+ const glow=new T.PointLight(0xffaf48,0,5.6)
+ scene.add(glow)
+ return (t,clock,height,reduced)=>{
+  const beat=(start,d)=>ease(t,start,start+.18)*(1-ease(t,start+.18,start+d))
+  const heart=beat(28.3,.65)+beat(29.08,.65)+beat(29.88,2.4)
+  pulse.value=(reduced?.14:.43)*heart+.13*ease(t,30.5,33)
+  const u=pollen.material.uniforms
+  u.size.value=height*.19;u.time.value=clock;u.energy.value=ease(t,27,34)*.56
+  const trail=ease(t,31.2,36.9)
+  glow.position.set(0,1.57,-1.03-2.6*trail)
+  glow.intensity=pulse.value*3.1+trail*1.6
+  for(const [i,{obj,from,halo}] of nuts.entries()){
+   const k=ease(t,30.5+i*.32,36.2+i*.17)
+   const a=i*2.4+(reduced?0:3.4*k),r=i===0?0:.23+.037*i
+   const dest=V(r*cos(a),1.67+r*sin(a)*.72,-3.16+.2*cos(i))
+   // Les graines se détachent des branches, puis passent devant le tronc.
+   const arc=reduced?0:sin(PI*k)
+   obj.position.copy(from).lerp(dest,k)
+   obj.position.z-=arc*(1.17+.42*cos(i))
+   obj.position.y+=arc*.38
+   obj.position.x+=.51*arc*sin(a)
+   obj.rotation.set(-.3,clock*.97+i,.46*sin(i+clock))
+   obj.visible=k>0&&t<38
+   obj.scale.setScalar(.05+.92*ease(k,0,.7))
+   halo.material.uniforms.size.value=height*.38
+   halo.material.uniforms.energy.value=k*.84
+  }
+ }
 }
 
 export function floatingVillage(renderer,ship){
@@ -381,72 +428,27 @@ export function floatingVillage(renderer,ship){
  const night=new T.Mesh(new T.SphereGeometry(102,24,16),new T.ShaderMaterial({uniforms:u,vertexShader,fragmentShader:sky,side:T.BackSide,depthWrite:false}))
  const air=new T.HemisphereLight(0xffdfbb,0x7d8aa8,1.5)
  const sun=new T.DirectionalLight(0xffdfa4,2.1)
- sun.position.set(-5,9,3)
+ sun.position.set(-5,9,-3)
  scene.fog=new T.Fog(0x6593a5,12,39)
- scene.add(sea,night,air,sun)
+ scene.add(sea,night,air,sun,ship)
  const ico=new T.IcosahedronGeometry(1,0)
  const solid=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
  const glass=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})
- let storm
- const lanternsAtTree=[],decks=[],bridges=[],people=[],smoke=[],lanterns=[],fireflies=[]
- for(let ix=-2;ix<=2;ix++)for(let iz=-1;iz<=1;iz++){
-  if(iz===1&&(ix===0||Math.abs(ix)===2))continue
-  const x=ix*3.85,z=iz*4,heart=!ix&&!iz
+ const shore=lastShore(scene,solid,ico,rnd)
+ const decks=[]
+ for(const side of [-1,1])for(let i=0;i<4;i++){
   const g=new T.Group(),h=builder(),l=builder()
-  raft(h,heart)
-  if(heart){
-   tree(h,ico,rnd)
-   storm=breakwater({builder,solid,ico,rnd,boards,deck:g,scene})
-   for(let i=0;i<7;i++){
-    const a=TAU*i/7,b=V(1.13*sin(a),1.81+rnd()*.44,1.14*cos(a))
-    const link=builder(),wick=builder()
-    link.rod(wood,V(),V(0,-.55,0),.011)
-    wick.rod(0xffad38,V(0,-.55,0),V(0,-.39,0),.072,.081)
-    const lamp=link.mesh(solid)
-    lamp.add(wick.mesh(glass));lamp.position.copy(b).add(V(0,.55,0))
-    g.add(lamp);lanternsAtTree.push({lamp,i})
-   }
-  }else{
-   home(h,l,ix+2+5*(iz+1))
-   for(let i=0;i<11;i++)smoke.push(x-.49,rnd(),z-.75)
-   for(let i=0;i<16;i++){
-    const k=(i-8)*.104
-    h.face(i%3?0x4c8035:0xb4c957,-1.13,.53,k-.2,.125,.11+rnd()*.07,.095,ico)
-    h.face(i%2?0xf9cb72:0xd64744,-1.13,.68,k-.2,.062,.07,.057,ico)
-   }
-  }
-  for(const s of [-1,1]){
-   const X=s*1.08
-   h.rod(wood,V(X,.4,1.52),V(X,.97,1.52),.038)
-   l.hull(0xffc362,X,1.02,1.52,.117,.2,.117)
-   h.hull(wood,X,1.15,1.52,.17,.04,.17)
-   lanterns.push(x+X,1.03,z+1.52)
-  }
-  g.position.set(x,0,z)
-  g.add(h.mesh(solid),l.mesh(glass))
-  scene.add(g);decks.push({ix,iz,g})
-  const {body,limbs}=villager(ico,decks.length,solid)
-  g.add(body)
-  people.push({body,limbs,phase:TAU*rnd(),heart})
+  raft(h);home(h,l,i+(side+1)*2)
+  const {body,limbs}=villager(ico,i,solid)
+  body.position.set(.56,.41,1.17);body.rotation.y=-side*1.6
+  const lamp=lights([.56,1,.65,-.56,1,.65],0)
+  g.add(h.mesh(solid),l.mesh(glass),body,lamp)
+  g.position.set(side*(3.46+.33*sin(i)),0,-38.5+i*4.3)
+  g.rotation.y=side*.16
+  scene.add(g);decks.push({g,lamp,limbs,side})
  }
- for(const a of decks)for(const b of decks){
-  const dx=b.ix-a.ix,dz=b.iz-a.iz
-  if(dx===1&&dz===0||dx===0&&dz===1){
-   const h=builder(),len=dx?1.31:.64
-   for(let i=0;i<9;i++)h.hull(boards[i%5],(i-4)*len/9,0,0,len*.106,.07,.57)
-   for(const s of [-1,1]){
-    h.hull(wood,0,-.05,s*.2,len,.078,.073)
-    h.hull(rail,0,.19,s*.26,len,.033,.03)
-    for(const j of [-1,1])h.hull(wood,j*.43*len,.1,s*.26,.036,.25,.036)
-   }
-   const m=h.mesh(solid)
-   scene.add(m);bridges.push({a:a.g,b:b.g,m,dx,len})
-  }
- }
- for(let i=0;i<74;i++)fireflies.push((rnd()-.5)*3.58,.22+2.4*rnd(),.2+rnd()*3.24)
- const lamps=lights(lanterns,0),haze=lights(smoke,2),flies=lights(fireflies,1)
- const roots=veins(),rain=shower(rnd),map=scroll(ico,solid)
- scene.add(lamps,haze,flies,rain,roots,map)
+ const roots=veins(),rain=shower(rnd)
+ scene.add(rain,roots)
  const blue=new T.Color(0x9cbde4),gold=new T.Color(0xffe6c4)
  const fog=new T.Color(0x547f9b),morning=new T.Color(0xf7c995)
  ico.dispose()
@@ -457,68 +459,28 @@ export function floatingVillage(renderer,ship){
   const clock=reduced?0:t
   u.dawn.value=f.dawn;u.flash.value=f.flash;u.rain.value=f.rain;u.time.value=clock
   scene.fog.color.copy(fog).lerp(morning,f.dawn)
-  scene.fog.near=12+f.go*7;scene.fog.far=33+14*f.dawn
+  scene.fog.near=6+6*ease(t,18,26);scene.fog.far=15+24*ease(t,16,24)
   air.color.copy(blue).lerp(gold,f.dawn)
   air.intensity=1.13+.73*f.dawn-.35*f.rain+2.7*f.flash
   sun.intensity=1.4+1.21*f.dawn-.8*f.rain+1.1*f.flash
   sun.color.copy(blue).lerp(gold,.28+.72*f.dawn)
-  storm(t,f,reduced,soft)
-  const swell=reduced?0:.029+.127*f.wind
-  for(const {lamp,i} of lanternsAtTree){
-   lamp.rotation.z=(.07+f.wind*.44)*sin(clock*3.23+i*.34)-f.wind*.24
-   lamp.rotation.x=(.03+.23*f.wind)*cos(clock*3.58+i)
+  shore(t,clock,canvas.height,reduced)
+  for(const [i,{g,lamp,limbs,side}] of decks.entries()){
+   g.position.y=.044*sin(clock*1.66+i)
+   g.rotation.z=.018*sin(clock*1.22+i)
+   const wave=limbs[side===1?0:1].a
+   wave.rotation.z=side*(2.44+.43*sin(clock*4.3+i))
+   lamp.material.uniforms.size.value=.74*canvas.height
   }
-  for(const {g,ix,iz} of decks){
-   g.position.x=ix*3.85+Math.sign(ix)*f.split*.51
-   g.position.y=swell*sin(1.52*clock+.65*ix+iz)-(reduced?0:.082*sin(12*max(0,t-impact))*Math.exp(-3*max(0,t-impact)))
-   g.rotation.z=.24*swell*cos(1.76*clock+.45*iz+ix)
-  }
-  for(const {a,b,m,dx,len} of bridges){
-   m.position.copy(a.position).lerp(b.position,.5);m.position.y+=.405
-   const e=dx?1.27:1.68
-   const gap=(dx?b.position.x-a.position.x:b.position.z-a.position.z)-2*e
-   const x=dx?e:0
-   const tilt=b.position.y-a.position.y-x*(a.rotation.z+b.rotation.z)
-   m.position.y+=.5*x*(a.rotation.z-b.rotation.z)
-   m.scale.x=Math.hypot(gap,tilt)/len
-   m.rotation.set(0,dx?0:-PI/2,Math.atan2(tilt,gap),'YXZ')
-  }
-  for(const {body,limbs,phase,heart} of people){
-   const k=phase+.65*clock,x=sin(k)*(heart?.53:.46)
-   body.position.set(x,.41+.009*Math.abs(sin(clock*7+phase)),heart?1.27:1.02)
-   body.rotation.y=heart?PI+sin(k)*1.18:1.42*Math.tanh(5*cos(k))
-   const flee=ease(t,17.1+.23*phase,21.88)
-   body.position.z-=flee*(heart?.31:.43)
-   body.position.x=mix(body.position.x,heart?.83:0,flee)
-   body.rotation.y=mix(body.rotation.y,PI,flee)
-   body.visible=heart||flee<.99
-   if(heart)body.rotation.x=-.56*f.rain
-   for(const {a,l,s} of limbs){
-    const step=.57*s*sin(clock*7+phase)*(1-flee)*Math.abs(cos(k))
-    l.rotation.x=step;a.rotation.x=-step-(heart?.8:0)
-   }
-  }
-  const lamp=1-.71*f.dawn
-  for(const [cloud,size,energy] of [[lamps,.83,lamp],[flies,.15,.13+f.energy],[haze,.94,1-f.rain]]){
-   const u=cloud.material.uniforms
-   u.time.value=clock;u.energy.value=energy;u.size.value=size*canvas.height
-  }
+  rain.position.z=f.boat.z
   rain.visible=!reduced&&f.rain>.01
   rain.material.uniforms.time.value=t;rain.material.uniforms.rain.value=f.rain
   roots.visible=f.energy>0
   roots.material.uniforms.time.value=clock;roots.material.uniforms.progress.value=f.roots
-  const drift=ease(t,30.2,38.4)
-  map.visible=t>30.2&&t<48
-  map.position.set(reduced?0:-.21+.28*drift,.036+.027*cos(clock*2.7),reduced?4:2.33+2.6*drift)
-  map.scale.setScalar(reduced?1:ease(t,30.2,32.8))
-  map.rotation.set(.16*sin(2.4*clock),-.28-.14*sin(clock),.052*cos(clock*2.6))
-  ship.visible=t>=48
-  if(ship.visible){
-   if(ship.parent!==scene)scene.add(ship)
-   ship.position.copy(f.boat)
-   ship.rotation.set(.039*sin(2.4*clock),.017*sin(clock),.07*sin(1.7*clock),'YXZ')
-   ship.scale.setScalar(1.34);ship.userData.wave(clock)
-  }
+  ship.visible=true
+  ship.position.copy(f.boat);ship.position.y+=.024*sin(clock*2.7)
+  ship.rotation.set(.039*sin(2.4*clock),.017*sin(clock),(.07+.14*f.wind)*sin(1.7*clock),'YXZ')
+  ship.scale.setScalar(1.34);ship.userData.wave(clock)
   u.boat.value.set(f.boat.x,f.boat.z,f.go)
   camera.position.copy(f.eye)
   camera.lookAt(f.focus);camera.fov=f.fov;camera.aspect=aspect;camera.updateProjectionMatrix()
@@ -526,10 +488,10 @@ export function floatingVillage(renderer,ship){
   renderer.render(scene,camera)
  }
  function dispose(){
-  ship.visible=true
-  if(ship.parent===scene)scene.remove(ship)
-  const materials=new Set()
-  scene.traverse(o=>{o.geometry?.dispose();if(o.material)materials.add(o.material)})
+  scene.remove(ship)
+  const materials=new Set(),geometries=new Set()
+  scene.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)materials.add(o.material)})
+  for(const geo of geometries)geo.dispose()
   for(const material of materials)material.dispose()
   scene.clear()
  }

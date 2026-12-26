@@ -1,20 +1,19 @@
 import {floatingVillage} from './floating-village.js'
-import {distant,strike,impact} from './breakwater.js'
+import {distant,strike} from './breakwater.js'
 import {duration,ease} from './remembrance.js'
 
 const $=id=>document.getElementById(id)
-const starts=[38,38.82,39.81,40.62,41.62,42.49,43.32,44.48,45.45,46.27]
+const starts=[37.42,38.64,39.61,40.55,41.56,42.57,43.56,44.54,45.46,46.62]
 const words=[
- [1.5,7.23,'Chez nous, les enfants','apprennent à marcher en mer.'],
- [7.45,12.58,'Les anciens disent qu’ici,','des îles flottaient autrefois.'],
- [12.8,17.58,'Un souvenir suffisait','à les garder à flot.'],
- [17.75,21.64,'De leurs forêts, il nous reste','un arbre. Un seul.'],
- [21.85,23.98,'La foudre a frappé le mât.'],
- [24.19,27.46,'En tombant, il a brisé','le ponton de notre arbre.'],
- [27.6,32.25,'Sous les débris, une racine','brillait dans l’eau noire.'],
- [32.42,37.66,'Entre deux racines,','j’ai trouvé une carte.'],
- [51.4,55.6,'Le monde englouti','respirait encore.'],
- [55.78,59.42,'Alors, j’ai pris la mer.']
+ [1.32,6.53,'Chez nous, les Sylvènes,','les villages naviguent.'],
+ [6.68,11.91,'Nous avions pris la mer','pour retrouver le Grand Arbre.'],
+ [12.08,17.33,'Dix ans à chercher son île.','Dix ans sans voir la terre.'],
+ [17.51,22.72,'Puis la brume s’est ouverte.'],
+ [23.06,27.67,'Il ne restait qu’un rocher…','et le Grand Arbre.'],
+ [27.85,31.72,'Sous ma main, le bois battait.','Deux coups brefs. Un long.'],
+ [31.9,36.69,'« Je t’ai entendu venir','de très loin. »'],
+ [51.43,55.55,'Dans le creux de ma paume,','une prairie sentait déjà la pluie.'],
+ [55.74,59.68,'Au nord, un chêne attendait.','Cap sur Brindelune.']
 ]
 
 // Les pistes restent indépendantes des listes de lecture. En l’absence
@@ -49,11 +48,11 @@ function soundtrack(ctx){
  const effects=$('sound').checked?+$('effectsVolume').value/100:0
  const thunder=+($('thunderVolume')?.value??30)/100
  const cues=[
-  ['studio/maree.mp3',+$('music').value/100,0,[[0,1],[17.7,1],[21.5,.67],[strike-.12,.1],[impact+.92,.086],[27.64,.33],[31.9,1]]],
+  ['studio/maree.mp3',+$('music').value/100,0,[[0,1],[17.7,1],[21.5,.67],[strike-.12,.35],[strike+1.5,.4],[27.64,.33],[31.9,1]]],
   ['studio/greement.mp3',+$('ambience').value/100,0,[[0,1],[17,1],[22,1.34],[24.4,1.21],[26.8,.57],[29,.74],[32.5,1]]],
   ['audio/storm/far1.ogg',thunder*.51,distant+1.47],
   ['audio/storm/near1.ogg',thunder*.93,strike+.09],
-  ['audio/storm/wood.ogg',effects*1.14,impact-.15]
+  ['audio/sfx/brinde_seed.mp3',effects*.45,32.15]
  ]
  const timeout=setTimeout(()=>abort.abort(),8000)
  const pending=[]
@@ -91,10 +90,11 @@ export function firstFilm({context,renderer,ship,chart,finish}){
  function render(t,force=false){
   const e=(a,b)=>ease(t,a,b)
   const entry=e(0,1.35),paper=e(58.1,62.6)
-  const cabin=e(35.95,38.05)*(1-e(50.93,52.7))
+  const cabin=e(36.28,37.4)*(1-e(50.68,51.58))
   const line=words.find(([a,b])=>t>=a&&t<b)
   if(line!==current){
    current=line
+   sub.classList.toggle('treeWords',!!line?.[2].startsWith('«'))
    sub.replaceChildren(...(line?.slice(2)||[]).map(text=>{
     const row=document.createElement('span')
     row.textContent=text+' '
@@ -131,11 +131,11 @@ export function firstFilm({context,renderer,ship,chart,finish}){
   if(!force&&t-last<(reduced?.25:.016))return
   last=t
   village??=floatingVillage(renderer,ship)
-  if(t<38.05)village.draw(t,reduced,$('softFlashes')?.checked)
+  if(t<37.4)village.draw(t,reduced,$('softFlashes')?.checked)
   // Préparer le voilier sous la table opaque, hors du raccord avec la mer.
-  else if(!primed||force||t>=50.85&&paper<1){
+  else if(!primed||force||t>=50.65&&paper<1){
    primed=true
-   village.draw(reduced?55.7:Math.max(51,t),reduced)
+   village.draw(Math.max(50.65,t),reduced)
   }
  }
  function update(){

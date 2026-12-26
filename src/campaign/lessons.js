@@ -31,7 +31,7 @@ export const courses=[
  {name:'Brindelune',theme:'Les premières graines',lessons:[
   [0,'À ton rythme','Regarde ton île reprendre vie, vise les étoiles ou essaie de battre ton record. Touche le point doré pour voir ta première graine.','tray'],
   [1,'Les voisins','Deux terres sont voisines si elles partagent un côté. Plante la forêt au point doré, contre la prairie, pour gagner 1 point.','tray'],
-  [2,'Les affinités','Place le champ contre le hameau. Ce côté vaut +2. Dans l’aperçu, le vert indique un gain et le rouge une perte.','tray'],
+  [2,'Les affinités','Le hameau renaît. Place le champ à côté pour gagner 2 points. Dans l’aperçu, le vert indique un gain et le rouge une perte.','tray'],
   [3,'Additionne les liens','Ce hameau touchera le champ (+2), le village (+2) et la mer (+1). Touche le point doré puis « Détail » pour vérifier les 5 points.'],
   [4,'Le Livre','Deux hameaux voisins font briller une clé. Touche-la sur l’île ou ouvre le Livre en haut à droite. Puis pose l’eau au point doré.','storyButton'],
   [5,'La branche des saisons','Chaque pose remplit une feuille. La sixième fait venir l’été. Une forêt, de l’eau ou un marais protège la prairie de la sécheresse.','seasonTitle'],
