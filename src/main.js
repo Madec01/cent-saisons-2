@@ -45,6 +45,9 @@ import { opening,islandSeconds,transition as approachSeconds,titleProgress } fro
 import {memoryFrame} from './campaign/remembrance.js'
 import { titleIsland,rememberedIsland } from './campaign/title-island.js'
 import {shelters,findCover,breakers} from './village/squall.js'
+import {neighbours,registerHomes} from './village/neighbours.js'
+import {riverside} from './village/banks.js'
+import {passages,reflectionsOfSky,migration,registerBirds} from './campaign/omens.js'
 import { villageLife } from './village/daily.js';
 const asset = path => new URL('../assets/'+path,import.meta.url).href
 function reportLoad(detail){
@@ -100,6 +103,8 @@ let scene=new T.Scene(),camera=new T.OrthographicCamera(-1,1,1,-1,.1,140),sun=ne
 scene.add(new T.HemisphereLight(0xfffaff,0xbac6ce,1.79),sun);sun.position.set(-11,18,8);sun.castShadow=true;const shadowSize=matchMedia("(pointer:coarse)").matches?1024:1536;sun.shadow.mapSize.set(shadowSize,shadowSize);Object.assign(sun.shadow.camera,{left:-13,right:13,top:13,bottom:-13,near:.1,far:65});sun.shadow.normalBias=.018;sun.shadow.bias=-.0002;
 let sea=new T.Mesh(new T.PlaneGeometry(220,220),new T.ShaderMaterial({vertexShader:'varying vec3 p;void main(){p=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}'}))
 sea.renderOrder=3;sea.rotation.x=-PI/2;sea.position.y=-.035;scene.add(sea)
+const encounters=passages(),skyReflection=reflectionsOfSky(scene)
+let passing
 const palette=new Map();
 function rgb(h){if(!palette.has(h))palette.set(h,new T.Color('#'+h));return palette.get(h)}
 function geometry(P,C){let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.computeVertexNormals();return g}
@@ -2297,6 +2302,8 @@ for(let k=0;k<3;k++)model('Aiguille39'+k,(b,c,r,put)=>{
   put(g,['645849','897863','bfa080','c2ac8f','a79478','d4c6a9'][i-1],0,0,0)
  }
 })
+registerHomes(model)
+registerBirds(model)
 const reefs37=[]
 buildOpal({model,shape:shape37,timber:timber35,T,lib,widths:widths310,shutters:shutterPaint311,flues})
 registerWind({model,shape:shape37,T,widths:widths310,shutters:shutterPaint311})
@@ -4711,6 +4718,21 @@ function draw(arrival=false,deferPaint=false){
  wishViews=campaign&&!onMap?celebrate({theatre,figure,part,block:block38,stone,tiles:tileList,night,breeze,motion,groundAt,rise:riseAt},campaign.wishes):[]
  relicViews=campaign&&!onMap?placeRelics(campaign.markers,{theatre,cell,motion,riseAt,groundAt,wind:gustAt,born:relicBirths,view:()=>({yaw,span})}):[]
  lanterns()
+ if(campaign&&!onMap&&!foyer&&campaign.game?.queue){
+  const env={tiles:tileList,season,night,weather:weatherNow,figure,person:person38,offset:offset38,part,
+   block:block38,job:job38,basket:basket38,path:path38,motion,light:workLight38,rise:riseAt,smooth:smooth01,
+   hour:()=>solar,dusk:sets415[season],working:seasonalClock36,groundAt,stone,lib,batch:batch33,stamp:stamp33,
+   painted,fires,widths:widths310,detail:()=>cv.width/span,lean:()=>tier34==='lean',event:()=>passing,
+   progress:islandTree?.ratio||0,wishes:campaign.wishes.filter(w=>w.done).length,
+   glow(x,y,z,k){
+    const glow=new T.Sprite(glowMaterials[0])
+    glow.position.set(x,y,z);glow.scale.setScalar(k);theatre.add(glow)
+    return glow
+   }}
+  neighbours(env)
+  riverside(env)
+  migration(env)
+ }
  if(legend?.placed)bringHouse(legend,arrival===true)
  else wanderer=null
  if(campaign)$('rover').hidden=!wanderer
@@ -5849,12 +5871,34 @@ function launch45(){
    }
   })
  }
+ // La petite nage en retrait, côté large. Sa remontée suit celle de sa mère.
+ const calf=cast33(theatre,'Baleine')
+ calf.name='Baleineau'
+ calf.material=swimmers45
+ calf.visible=false
+ motion.push(sec=>{
+  const e=passing
+  calf.visible=e?.name==='calf'&&e.opacity>.015
+  if(!calf.visible)return
+  const p=lane.at(sec-.76,.04,.65+.12*sin(sec*1.6))
+  const t=(sec+1.24)%10
+  const dive=1-smooth01(t/1.82)+smooth01((t-5.22)/2.12)
+  calf.scale.setScalar(.54)
+  calf.position.set(p.x,sea.position.y+.021+.018*sin(sec*3.3)-.26*dive-.32*(1-e.opacity),p.z)
+  calf.rotation.set(-.42*sin(PI*min(1,t/1.82))+.79*sin(PI*smooth01((t-5)/2.63)),p.yaw,.08*sin(sec*3),'YXZ')
+ })
  // Un seul lot pour la brume du souffle, les éclaboussures et le sillage.
- const spray=batch33(stone,froth,96)
+ const spray=batch33(stone,froth,104)
  motion.push(sec=>{
   const [whale,pod,boat]=visitors45
   let count=0
   const t=(sec+2)%10
+  if(calf.visible&&calf.position.y>-.064){
+   for(let j=0;j<8;j++){
+    const u=(sec+j*.125)%1,p=lane.at(sec-.77-u*.38,.04,.65+.12*sin(sec*1.6)+(j%2?1:-1)*(.08+.17*u))
+    stamp33(spray,count++,p.x,-.027,p.z,.019*sin(PI*u),.005,.047,0,p.yaw)
+   }
+  }
   if(t>2.42&&t<4.17){
    for(let j=0;j<30;j++){
     const u=(t-2.42-j*.023)/1.04
@@ -6182,6 +6226,13 @@ function farmer33(row){
  const worker={row,root,duration,leg,period,harvestTime,lane:0}
  hands33.push(worker)
  const bundles=[]
+ // Le dernier rang terminé, ramener la récolte au départ de la parcelle.
+ const load=season!==0&&!handPick?cast33(root,t.crop36==='foin'?'Botte36':'Gerbe'):null
+ if(load){
+  load.position.set(-.064,.091,-.041)
+  load.rotation.z=.87
+  load.name='Retour de la moisson'
+ }
  if(season!==0)for(let k=0;k<count;k+=2){
   let lane=lanes[k],f=.66+.25*rnd(k,93+id),bundle=cast33(theatre,t.crop36==='vigne'?'Cagette36':handPick?'Panier36':t.crop36==='foin'?'Botte36':'Gerbe')
   let x=lane.a.x+(lane.b.x-lane.a.x)*f-.042*row.sign*cos(rot)
@@ -6249,7 +6300,13 @@ function farmer33(row){
    }
    if(updated)updated.needsUpdate=true
   }
-  for(const {bundle,appear} of bundles)bundle.scale.setScalar(active*smooth01((time-appear)/.53))
+  const lift=load?smooth01((time-harvestTime)/.8):0
+  if(load){
+   load.visible=lift>.01
+   load.scale.setScalar(.66*lift)
+   if(lift)rig.arms[0].rotation.x=-1.24*lift
+  }
+  for(const b of bundles)b.bundle.scale.setScalar(active*smooth01((time-b.appear)/.53)*(b===bundles.at(-1)?1-lift:1))
  })
 }
 // Pollinisation entre plusieurs fleurs existantes.
@@ -6443,6 +6500,10 @@ function gather33(){
  }
 }
 function tick33(){
+ passing=encounters.tick(clock,season,night.value,weatherNow,
+  !campaign||!!(foyer||onMap||sailing419||tour44||departure||campaign.target),reducedHouse.matches)
+ skyReflection(passing,span,cv.clientWidth/max(1,cv.clientHeight))
+
  squall.value=weatherNow.storm
  froth.color.set(0xe9ffff).lerp(rgb('203654'),night.value)
  mist33.uniforms.dusk.value=night.value
@@ -7279,6 +7340,10 @@ function sendCard(){
  }
 }
 function clearIsland(){
+ encounters.reset(clock)
+ passing=null
+ skyReflection(null)
+
  seasonMode=null;$('cyclePanel').close()
  perfMeter?.interrupt()
  quietSky()
@@ -7820,7 +7885,20 @@ if(campaignRoot){
    }
    updateWeather(0,rises415[season],true)
    light();moveLife(0);paint()
-   if(view.scene?.startsWith('casket'))coffer(campaign.id,null,Number(view.scene.slice(6)))
+   if(view.passage){
+    encounters.preview(view.passage,clock)
+    if(view.passage==='calf'){
+     follow=visitors45[0];yaw=follow.yaw;span=4.2
+    }
+    shown=grid.visible=false
+    ui();paint()
+    stamp=performance.now()
+   }
+   else if(view.scene==='evening'){
+    const view=views.find(v=>v.title==='La veillée des histoires')
+    if(view){follow=view;span=view.size;yaw=view.yaw;shown=grid.visible=false;ui();paint()}
+   }
+   else if(view.scene?.startsWith('casket'))coffer(campaign.id,null,Number(view.scene.slice(6)))
    else if(view.scene==='lastShard')coffer(campaign.id,null,2)
    else if(view.scene==='storm'||view.scene==='tide'){
     lightning433.reset(view.scene==='tide'?'tide':true)

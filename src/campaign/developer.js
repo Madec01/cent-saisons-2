@@ -6,6 +6,15 @@ import {regions,homeSea} from './regions.js'
 import {sandbox,prepare,atlasScenes} from './scenarios.js'
 
 const $=id=>document.getElementById(id)
+// Saison, heure et ciel fixes pour observer les rencontres sans attendre le tirage.
+const observations={
+ evening:['Veillée des histoires',1,22.9],
+ migration:['Vol migratoire',2,14],
+ rainbow:['Arc-en-ciel sur la mer',1,14],
+ meteor:['Étoile filante',1,23],
+ aurora:['Aurore d’hiver',3,23],
+ calf:['Baleine et baleineau',1,14]
+}
 const scenes=[
  ['turn','Tour au choix'],['takeoff','Dernière vague · Île libre'],['final','Dernière tuile à poser'],['flight','Réveil de l’arbre et survol'],['result','Bilan de l’île'],
  ['key','Découverte de la clé'],['shutter','Découverte du volet'],['seed','Découverte de la graine'],
@@ -41,7 +50,7 @@ export function developer(c,{launch,location,leave,measure}){
   const entry=atlasScenes[scene.value]
   $('devSeaNote').hidden=!entry
   $('devSeaNote').textContent=entry?.[1]||''
-  $('devLight').hidden=scene.value==='chart'||scene.value==='prologue'
+  $('devLight').hidden=!!observations[scene.value]||scene.value==='chart'||scene.value==='prologue'
   $('devWeatherRow').hidden=!!entry||['tide','storm'].includes(scene.value)
   $('devRun').textContent=({prologue:'Voir le prologue',chart:'Voir le tracé',region:'Ouvrir la région',ports:'Voir les ports',crossing:'Lever l’ancre'})[scene.value]||'Lancer l’essai'
   $('devFreeNote').hidden=scene.value!=='free'
@@ -68,6 +77,10 @@ export function developer(c,{launch,location,leave,measure}){
   land.append(new Option('Enracinement · Pose animée','rooting'))
   land.append(new Option('Orage · Quatre éclairs','storm'))
   land.append(new Option('Orage · Racines du large','tide'))
+  const life=document.createElement('optgroup')
+  life.label='Îles vivantes'
+  for(const [key,[name]] of Object.entries(observations))life.append(new Option(name,key))
+  scene.insertBefore(life,atlas)
   const volume=volumes[id]
   if(id>1){
    if(locks[id]){
@@ -146,6 +159,20 @@ export function developer(c,{launch,location,leave,measure}){
   const view={id:+island.value,scene:scene.value,turn:+turn.value,
    path:$('devEndRow').hidden?'standard':$('devPath').value,
    garden:$('devGarden').value,hour:+$('devHour').value,weather:$('devWeather').value}
+  if(observations[view.scene]){
+   const [,season,hour]=observations[view.scene]
+   view.hour=hour
+   view.weather='clear'
+   if(view.scene!=='evening')view.passage=view.scene
+   const c=prepare({...view,scene:'play'})
+   const length=c.game.seasonLength
+   const count=(season+1)*length-1
+   while(c.game.placements<count){
+    const t=nearestPlot(c)
+    if(!t||!c.place(t.q,t.r))throw Error('Pose de test indisponible.')
+   }
+   return {campaign:c,view}
+  }
   if(view.scene==='cycle'){
    const c=prepare({...view,scene:'play'})
    for(let i=0;i<view.turn;i++){
