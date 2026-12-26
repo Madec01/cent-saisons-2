@@ -100,7 +100,7 @@
      </g>
     </svg>
    </button>
-   <button id="bottle" hidden aria-haspopup="dialog"><svg viewBox="0 0 42 46" width="38" height="42" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"><path d="M3 31l8-21 26 6-7 21z" fill="#ecd7ad"/><path d="M3 31l14-7m13 13-9-12M11 10l7 18 19-12M7 39l7 1m-3 3 19-2"/><circle cx="19" cy="26" r="4" fill="#95452b"/></svg><span></span></button>
+   <button id="bottle" hidden aria-haspopup="dialog"></button>
   </div>
   <div id="paperTools">
    <button id="zoomOutMap" aria-label="Dézoomer la carte">−</button>
@@ -125,16 +125,16 @@
  <div class="cabin">
   <div class="desk">
    <div class="manuscript">
-    <span>Mon frère,</span>
-    <span>Il reste un bout de terre</span>
-    <span>sur chaque île.</span>
-    <span>Rapproche les morceaux,</span>
-    <span>comme les carreaux</span>
-    <span>de notre cuisine.</span>
-    <span>Quand les gens rentreront</span>
-    <span>chez eux, la carte te dira</span>
-    <span>où je suis.</span>
-    <span>Jeanne</span>
+    <span>À qui trouvera cette carte,</span>
+    <span>Nous avons confié</span>
+    <span>notre dernier arbre</span>
+    <span>à la mer.</span>
+    <span>Si ses racines brillent</span>
+    <span>à nouveau, suis-les.</span>
+    <span>Là où elles te mènent,</span>
+    <span>raconte ce dont</span>
+    <span>tu te souviens.</span>
+    <span>Les anciens</span>
    </div>
   </div>
  </div>
@@ -152,17 +152,9 @@
  </div>
 </dialog>
 <dialog id="logbook" aria-labelledby="logTitle">
- <div class="kicker">Feuillets retrouvés</div><h2 id="logTitle">La route de Jeanne</h2>
+ <div class="kicker">Journal du cartographe</div><h2 id="logTitle">La mémoire du monde</h2>
  <button id="readFilm">▷ Ce dont la mer se souvient</button>
  <p id="scraps"></p>
- <svg id="knife" aria-hidden="true" viewBox="0 0 142 86" fill="none" stroke="#755739" stroke-linecap="round" stroke-linejoin="round">
- <path d="M3 73q16 4 25-2m-11 7 28-2m56-20 27-4m-33 10 20-3" stroke-opacity=".6"/>
- <g transform="rotate(-27 70 40)"><path d="M13 40Q34 34 66 38l4 15Q37 57 13 54q-9-3 0-14Z" fill="#b18457" stroke-width="1.7"/>
- <path d="M67 39q41 3 65-10-12 19-62 23z" fill="#d8cbb1" stroke-width="1.6"/>
- <path d="M72 48q36-2 53-13M19 42q19-3 29-1m-28 9 23 1m-10-5q8-2 21-1M59 38l3 15m-1-15 3 15"/>
- <circle cx="16" cy="47" r="2"/><circle cx="54" cy="46" r="2"/></g>
- <path d="M26 76q-13-4-10-12t13-2q7 8-5 15t-15-5q0-9 12-10M70 31q-9 16 11 31t-7-8q-8-20 3-27m-9 5q-7 12 3 24m3-28q-8 9 0 24"/>
-</svg>
  <div id="leaves"></div>
  <form method="dialog" class="actions"><button id="redrawMap" hidden>Revoir le tracé</button><button>Fermer</button></form>
 </dialog>
@@ -173,9 +165,9 @@
 </dialog>
 <dialog id="atlasMenu" aria-labelledby="atlasMenuTitle">
  <div class="kicker">Cent Saisons</div><h2 id="atlasMenuTitle">Journal de bord</h2>
- <div class="mapOptions"><button id="readJournal" aria-haspopup="dialog">La route de Jeanne</button><button id="replayFilm">▷ Revoir le prologue</button><button id="backup">Sauvegardes</button><button id="preferences">Son et image</button><button id="installGame">Installer</button>
+ <div class="mapOptions"><button id="readJournal" aria-haspopup="dialog">La mémoire du monde</button><button id="replayFilm">▷ Revoir le prologue</button><button id="backup">Sauvegardes</button><button id="preferences">Son et image</button><button id="installGame">Installer</button>
  <button id="devMap" class="devEntry" aria-haspopup="dialog">Développeur</button></div>
- <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.26.1</small></div>
+ <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.27.0</small></div>
  <div id="updateStatus" role="status"></div>
  <form method="dialog" class="actions"><button class="primary">Fermer</button></form>
 </dialog>
@@ -351,7 +343,7 @@
  <p id="devError" role="alert" hidden></p>
 </dialog>
 <dialog id="saves">
- <div class="kicker">Cent Saisons · V4.26.1</div><h2>Sauvegardes</h2>
+ <div class="kicker">Cent Saisons · V4.27.0</div><h2>Sauvegardes</h2>
  <p>Chaque pose est sauvegardée dans ce navigateur. La progression reste propre à cet appareil et à cette adresse web.</p>
  <p>Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil. L’import remplace la progression de la campagne après confirmation.</p>
  <input id="loadfile" type="file" accept=".json,application/json" hidden>

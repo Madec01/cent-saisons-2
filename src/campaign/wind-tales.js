@@ -79,7 +79,7 @@ export const windTales={
   ],
   secret:['Tarif de nuit',
    'À l’Arbre aux mille lettres, une lanterne s’allume chaque fois qu’une personne se souvient assez bien d’une autre pour dessiner ses mains.',
-   'Au fond de ta poche, le papier était chaud. On y avait tracé tes deux poings d’enfant, serrés autour du même crayon. Au dos, Jeanne avait écrit « Tu ne voulais jamais me le prêter. »']
+   'Au fond de ta poche, le papier était chaud. On y avait tracé tes deux poings d’enfant, serrés autour du même crayon. Au dos, la maîtresse du village flottant avait écrit « Tu dessinais déjà les courants de la soupe. »']
  }),
  9:volume(9,{
   hero:'Jori',title:'Le sommet qui fuyait',cover:'giantBridge',
@@ -241,15 +241,15 @@ export const windTales={
     'Tu lui demandas quel mot. « C’est le nom de la plante dont on fait les pages. Elle pousse **entre l’étang aux lotus et la rive de galets**. »'],
    ['Salle des cartes',
     '« Roseau ! » La bibliothèque remonta de trois marches. Vous entrâtes en courant. Dans la salle des cartes, un seul livre pesait si lourd que ses pieds de bronze avaient traversé le plancher.',
-    'Sur toutes les pages, le même jour d’été. En marge, de ta propre écriture, un vœu. « Que personne n’ait jamais à regretter cette journée. »',
+    'Sur toutes les pages, le même jour d’été. En marge, de la main du gardien, un vœu. « Que personne n’ait jamais à regretter cette journée. »',
     'Élio trempa son doigt dans une tache encore fraîche. « On préparait cette encre **au bord du bassin, dans les bambous**. Elle ne s’efface qu’à la première gelée. »'],
    ['La page qui ne tournait plus',
-    'Sur la dernière image, une petite fille te tendait une cerise. Tu reconnus Jeanne à la dent qui lui manquait. Tu te souvins du goût. Tu avais dessiné ce jour-là jusqu’à la nuit.',
+    'Sur la dernière image, une petite fille tendait une cerise à Élio, encore enfant. « Ma première lectrice, dit-il. Elle revenait tous les étés. »',
     'Partout où l’on avait ouvert le livre, le même soleil était revenu. Les enfants avaient cessé de grandir. Puis on avait oublié le nom des fruits d’automne, celui des vents d’hiver, celui des îles où ils soufflaient.',
-    'Sur le dos de la couverture, Jeanne avait gravé un chemin. Il menait **aux cerisiers contre le pic de jade**.'],
+    'Sur le dos de la couverture, la petite avait gravé un chemin. Il menait **aux cerisiers contre le pic de jade**.'],
    ['La fiche de prêt',
     'Au pied du premier arbre, une boîte contenait cent fiches de prêt. Sur chacune, une autre main avait demandé à garder le jour parfait un peu plus longtemps.',
-    'La centième portait ton nom. Sous la boîte, Jeanne avait glissé une autre demande. « Je voudrais emprunter demain. » Au-dessous, le tampon du gardien. REFUSÉ. Élio passa la main sur les lettres rouges.',
+    'La centième portait le nom d’Élio. Sous la boîte, sa première lectrice avait glissé une autre demande. « Je voudrais emprunter demain. » Au-dessous, le tampon du gardien. REFUSÉ. Élio passa la main sur les lettres rouges.',
     '« Je croyais que si les gens emportaient les livres, il ne resterait rien ici. » Au-dessus de vous, le dernier fil commença à se défaire.'],
    ['Date de retour',
     'Tu rouvris le livre à la page de la cerise. Dans la marge, tu dessinas le noyau. Puis un tout petit arbre, avec une feuille jaune. Sur le bronze une pellicule de gel apparut.',
@@ -269,14 +269,14 @@ export const windTales={
    ['La grande réplique',
     'Élio lut la première ligne face aux montagnes. Chaque pic la renvoya vers une autre vallée. Tu lus la deuxième. Une voix sur l’autre versant inventa la troisième.',
     'Quand le fil céda, les montagnes retentissaient de cent versions de la même aventure. La bibliothèque vint se poser en douceur sur leurs voix.',
-    'À l’aube un écho revint de beaucoup plus loin que les autres. « Tu as dessiné le noyau ! » Tu reconnus le rire de ta sœur.'],
+    'À l’aube un écho revint de beaucoup plus loin que les autres. « Tu as dessiné le noyau ! » Élio reconnut le rire de sa première lectrice.'],
    ['La bibliothèque à domicile',
     'Chaque toit reçut une feuille. À la veillée, on alla chez le voisin réclamer la suite. Les soupes refroidirent dans les bols et les petits s’endormirent dans des lits inconnus.',
     'La bibliothèque vide descendit au milieu du village. Le matin, on y installa une grande table pour que tout le monde puisse y déjeuner ensemble.',
     'Élio emprunta la salière. Pour la première fois de sa vie, il oublia de préciser la date de retour.']
   ],
   secret:['La cent unième fiche',
-   'Au Temple des cent vents, une grue de papier se posa sur ta manche. Dans ses plis, quatre lignes de Jeanne.',
+   'Au Temple des cent vents, une grue de papier se posa sur ta manche. Dans ses plis, quatre lignes de la première lectrice.',
    '« Au printemps, je me rappelle où nous avions enterré le noyau. En été, je grimpe à l’arbre. En automne, j’apprends à une petite fille à en planter un autre. En hiver, je garde le sien au sec. »',
    'Élio retourna la fiche de prêt. À côté du mot « demain », il écrivit « Accordé ».']
  })

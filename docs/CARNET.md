@@ -12,6 +12,14 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.27.0 · La mémoire du monde
+
+- Au départ du village flottant, le cartographe suit les racines du seul arbre qu’il connaisse. Le message des anciens remplace la lettre de Jeanne. Le nouveau village en 3D suivra en V4.29.
+- Un feuillet illustré par première restauration, accessible depuis la marge de l’atlas ou le journal. Aucune lecture imposée. L’atlas trace des racines près de chaque île. Les souvenirs existants donnent directement accès aux bons feuillets.
+- Réécriture des récits d’Encremer, de Séliane et de Célestève. La révélation du Grand Arbre attend le dixième feuillet. Les cinq chapitres locaux, indices, objets et trois fins restent indépendants.
+- Contrôles de progression du journal, du prologue, des relevés, des traversées et des fins des deux régions avancées.
+- Cache hors connexion `215517a31f142f5e`.
+
 ## V4.26.1 · Le récit manuscrit
 
 - À la demande de Martin, retrait de la voix off du prologue, de son réglage et du fichier audio. Le thème original et les ambiances restent synchronisés sur les 63 secondes du film.

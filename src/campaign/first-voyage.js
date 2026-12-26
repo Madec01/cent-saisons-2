@@ -3,15 +3,15 @@ import {duration,ease} from './remembrance.js'
 const $=id=>document.getElementById(id)
 const starts=[38,38.82,39.81,40.62,41.62,42.49,43.32,44.48,45.45,46.27]
 const words=[
- [1.5,7.44,'Chez nous, une île tenait','tant qu’on s’en souvenait.'],
- [7.54,11.02,'Le printemps réveillait','les souvenirs.'],
- [11.12,14.18,'L’été, on les vivait.'],
- [14.28,18.05,'À l’automne, on les racontait.'],
- [18.15,21.94,'L’hiver les gardait au chaud.'],
- [22.04,25.99,'Mais un été…','l’automne n’est jamais venu.'],
- [26.09,29.8,'J’ai oublié le chemin','de la maison.'],
- [29.9,32.85,'Puis la mer a pris notre île.'],
- [32.95,37.75,'Douze ans après sa disparition,','ma sœur m’écrivait.'],
+ [1.5,7.44,'Chez nous, les anciens disent','que des îles flottaient ici.'],
+ [7.54,11.02,'Des villages à même la terre.'],
+ [11.12,14.18,'Des arbres par milliers.'],
+ [14.28,18.05,'À l’automne, les forêts','prenaient feu sans brûler.'],
+ [18.15,21.94,'Et la neige tenait','sur les branches.'],
+ [22.04,25.99,'De tout cela, il nous reste','un arbre sur une barque.'],
+ [26.09,29.8,'On a oublié qui l’a planté.'],
+ [29.9,32.85,'Hier, l’orage a fendu le pont.'],
+ [32.95,37.75,'Sous les racines,','j’ai trouvé une carte.'],
  [54.1,58.4,'Alors, j’ai pris la mer.']
 ]
 

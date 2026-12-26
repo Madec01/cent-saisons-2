@@ -1,4 +1,4 @@
-import {pages,messages} from './journal.js'
+import {pages,messages,sketch,sheets} from './journal.js'
 import {engrave} from './portolan.js'
 import {regions,homeSea,accessible} from './regions.js'
 import {layout} from './atlas-sea.js'
@@ -166,29 +166,31 @@ export function cartographer(c,chapter,inkSound){
  function prepare(){
   projection=project()
   records=projection.flatMap(area=>finishedCharts(c.data,chapter,area))
-  populate(records.length)
+  populate()
  }
- function populate(count){
+ function populate(){
+  const ids=sheets(c.data.memories),count=ids.length-1,latest=ids.at(-1)
   replay.hidden=reduce.matches||!count
-  button.textContent='Feuillets · '+(count+1)+' / '+pages.length
+  button.textContent='Feuillets · '+ids.length+' / '+pages.length
   leaves.replaceChildren()
-  pages.slice(0,1+count).forEach(([title,...lines])=>{
+  for(const i of ids){
+   const [title,...lines]=pages[i]
    const h=document.createElement('h3')
-   h.textContent=title;leaves.append(h)
-   if(title===pages[3][0]||title===pages[7][0]||title===pages[12][0]){
-    const sketch=document.createElement('div')
-    sketch.className='marginSketch'
-    const pen=title===pages[3][0]?'M4 23Q29 19 40 4Q45 21 9 23L3 29M9 23L31 12M14 20L19 12M21 17L31 17':
-     title===pages[7][0]?'M1 21Q10 10 23 19T42 14Q41 11 36 11Q43 8 44 12Q46 8 51 9L46 14Q41 30 18 26Q8 25 1 21M10 15Q10 5 5 7M10 15Q11 4 16 6M8 21h1':
-     'M12 16Q2 12 3 22T15 26Q22 17 12 16M12 16Q24 12 25 3L33 19M25 3Q40 0 46 11Q31 12 25 3M32 18Q25 13 25 23T39 25Q44 17 32 18'
-    sketch.innerHTML='<svg viewBox="0 0 52 32" width="54" height="34" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+pen+'"/></svg>'
-    leaves.append(sketch)
-   }
+   h.textContent=title
+   const drawing=document.createElement('div')
+   drawing.className='marginSketch'
+   drawing.innerHTML=sketch(i)
+   leaves.append(h,drawing)
    for(const text of lines){
     const node=document.createElement('p');node.textContent=text;leaves.append(node)
    }
-  })
-  document.getElementById('scraps').textContent=count===12?'Douze rivages retrouvés · Le jour que l’on voulut garder':count>=7?'Sur la route des Hautes-Voiles · '+(count-7)+' / 5 lettres':count>=3?'Route des Brumes d’Opale retrouvée · 3 fragments réunis':count+' / 3 fragments · Restaure les îles du Nord pour retrouver la route.'
+  }
+  document.getElementById('scraps').textContent=count?
+   count+(count===1?' souvenir retrouvé':' souvenirs retrouvés')+' · '+pages[latest][0]:
+   'Chaque île restaurée confie un souvenir à ce journal.'
+  bottle.innerHTML=sketch(latest)+'<span></span>'
+  bottle.querySelector('span').textContent=messages[latest]
+  bottle.setAttribute('aria-label','Lire · '+pages[latest][0])
   for(const sea of regions){
    const el=document.getElementById(sea.button||sea.id)
    el.hidden=!accessible(sea,c.limit)
@@ -202,7 +204,6 @@ export function cartographer(c,chapter,inkSound){
   }
   const label=regions.filter(r=>accessible(r,c.limit)).map(r=>r.name).join(' · ')
   canvas.setAttribute('aria-label',count?label+' · '+count+(count>1?' îles restaurées':' île restaurée'):label)
-  bottle.querySelector('span').textContent=messages[count]
   bottle.hidden=false
  }
  function read(latest){
@@ -211,7 +212,7 @@ export function cartographer(c,chapter,inkSound){
   dialog.scrollTop=latest&&leaves.children.length?Math.max(0,leaves.querySelector('h3:last-of-type').offsetTop-24):0
  }
  document.getElementById('readJournal').onclick=()=>{
-  populate(Object.keys(c.data.memories).length)
+  populate()
   replay.hidden=true
   read(false)
  }
@@ -274,6 +275,24 @@ export function cartographer(c,chapter,inkSound){
    }
    g.lineWidth=.48/k;g.strokeStyle='#894b3290';g.stroke();g.restore()
   }
+  // Dans le même repère que le tracé des îles, même après rotation et zoom.
+  for(const r of local){
+   if(pending.includes(r)&&r.id!==id)continue
+   const phase=r.id===id?clamp((t-.53)/.47):1
+   const x=r.x,y=r.y,dx=(.75*innerWidth-x)*.58,dy=(.95*innerHeight-y)*.57
+   g.save()
+   const point=u=>[x+dx*u+Math.sin(7*u+r.id)*u*13,y+dy*u+Math.sin(9*u)*u*9]
+   const strand=Array.from({length:42},(_,i)=>point(i*phase/41))
+   stroke(g,strand,2.4/k,'#df9f3045')
+   stroke(g,strand,.92/k,'#aa6814bf')
+   for(const a of [.33,.53,.74]){
+    if(phase<=a)continue
+    const [u,v]=point(a),length=Math.min(1,(phase-a)*5)*.045*innerWidth
+    const d=a===.53?1:-1
+    stroke(g,[[u,v],[u+d*length,v+length*.23],[u+d*length*1.35,v+length*.57]],.6/k,'#ae681082')
+   }
+   g.restore()
+  }
   for(const record of local){
    if(pending.includes(record)&&record.id!==id)continue
    const size=record.size
@@ -292,10 +311,12 @@ export function cartographer(c,chapter,inkSound){
   engrave(canvas.parentElement)
   close();prepare()
   const token=generation,data=c.data
-  const latest=records.find(r=>r.id===data.port)||records.at(-1)
+  const latest=records.at(-1)
   // Les anciennes visites et esquisses (-1 ou 0) ne sont pas des relevés.
   pending=replayOnly&&latest?[latest]:records.filter(r=>r.revision>(data.ink?.[r.id]??0))
+  bottle.classList.remove('inscribed')
   function remember(r){
+   if(r.revision===1||replayOnly)bottle.classList.add('inscribed')
    if(replayOnly||c.developer&&!c.atlasTrial||data!==c.data)return
    data.ink??={};data.ink[r.id]=r.revision;c.save()
   }
