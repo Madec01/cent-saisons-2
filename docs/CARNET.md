@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.33.1 · L’orage en mer
+
+- Éclairs lointains, proches, multiples et lueurs dans les nuages. Décharges ramifiées en 3D, reflets sur les vagues et éclairage du terrain, des maisons et de la pluie. Orages possibles en été et en automne, orage manuel en toute saison.
+- Six coups issus de trois prises de terrain, délai acoustique selon la distance simulée. La musique baisse avec le grain. Le volume du tonnerre se règle séparément. Éclairs atténués sur demande ou si les animations système sont réduites.
+- Scénario **Orage · Quatre éclairs**. Vérifications avec `tests/storm.mjs` et `tests/storm.py`.
+- Campagne et démo 1.3.1.
+
 ## V4.33.0 · L’enracinement
 
 - Deux bras de bois se glissent sous la nouvelle terre. Des ramifications suivent le relief et une lueur de sève les parcourt pendant la remontée. L’effet est indépendant du zoom, disparaît en moins de deux secondes et respecte la réduction des animations. Le réveil à l’envol reste en place.

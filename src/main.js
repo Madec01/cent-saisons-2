@@ -1,3 +1,4 @@
+import {tempest} from './campaign/storm.js'
 import {anchoring} from './campaign/anchoring.js'
 import {grove,memoryTree} from './campaign/memory-tree.js'
 import {beachCover} from './campaign/beach.js'
@@ -342,7 +343,7 @@ function moveLife(dt){
 const direct={value:.78},lamps={value:.52},lampPower={value:0}
 const night={value:0},cloud={value:0},haze={value:0}
 const mapUV={value:new T.Vector3(1/32,.5,.5)}
-const cloudCode=`uniform vec3 mapUV;uniform sampler2D detail39;uniform float vista39;uniform float nightMix,cloudMix,mistMix,lampMix,sunPower;
+const cloudCode=`uniform vec4 strike433;uniform vec3 mapUV;uniform sampler2D detail39;uniform float vista39;uniform float nightMix,cloudMix,mistMix,lampMix,sunPower;
 // Même ciel sur la mer, les terres et les habitants. Les couches glissent
 // en coordonnées monde, avec des orientations et des vitesses distinctes.
 vec2 weather29(vec2 q,float sec){
@@ -476,7 +477,7 @@ function atmosphere(){
  a.o.position.set(a.x+.18*sin(clock+i),.33+.14*cos(clock*.74+2*i),a.z+.21*sin(.65*clock+i))
  a.o.scale.setScalar((1-weatherNow.rain)*.116*max(0,sin(clock*1.9+i)))}
  rain.visible=weatherNow.rain>.001;snow.visible=weatherNow.snow>.001
- rain.material.opacity=.35*weatherNow.rain*(1-.5*night.value)
+ rain.material.opacity=(.35+.44*lightning433.field.value.z)*weatherNow.rain*(1-.5*night.value)
  snow.material.opacity=.78*weatherNow.snow*(1-.5*night.value)
  if(!rain.visible&&!snow.visible)return
  let width=span*1.15,height=span*cv.clientHeight/cv.clientWidth/sin(angle)+6
@@ -519,19 +520,20 @@ const opalForecast=[
 // Les précipitations laissent une trace après le passage du front.
 const deposits={value:new T.Vector4()},sheet=new T.HemisphereLight(0xd1deff,0x8292ae,0)
 scene.add(sheet)
-let stormAge=0,stormPeriod=6.7
+const lightning433=tempest(scene,sheet)
 function climate(dt){
  const w=weatherNow,layer=deposits.value
  const dry=[.037,.067,.028,.018][season]
  layer.x=min(1,max(0,layer.x+dt*(w.rain*(.095+.031*w.storm)-dry*(1-w.rain))))
  layer.y=min(1,max(0,layer.y+dt*(w.snow*.096-(1-w.snow)*(dry+.099*w.rain))))
  layer.z=w.rain
- if(w.storm>.05){
-  stormAge+=dt
-  if(stormAge>stormPeriod){stormAge-=stormPeriod;stormPeriod=7+7*rnd(floor(clock),117)}
- }else stormAge=0
- const flash=(stormAge-2.85)/.31
- sheet.intensity=.82*w.storm*Math.exp(-flash*flash)
+ const storm=tour44||onMap||sailing419||foyer||weatherType!=='storm'?0:w.storm
+ lightning433.tick(dt,storm,reducedHouse.matches||$('softFlashes').checked,
+  {cx,cz,span,yaw,pitch:angle,aspect:cv.clientWidth/max(1,cv.clientHeight),ground:groundAt},thunder)
+ if(storm<.24&&thunderNotes.size)hushThunder()
+ if(storm>.24&&audioCtx&&hasGesture&&+$('thunderVolume').value&&!storms.size)
+  for(const name of ['near1','mid1','far1','near2','mid2','far2'])stormClip(name)
+
 }
 const weatherNow={cloud:0,haze:0,rain:0,snow:0,storm:0}
 let front=null
@@ -547,7 +549,12 @@ function updateWeather(dt,dawn,instant=false){
  const choice=$('weather').value,auto=choice==='auto'
  const region=foyer?foyer.demo.id:onMap?null:campaign?.id
  const weather=isWind(region)?windForecast:isOpal(region)?opalForecast:forecast
- const next=auto?(abs(solar-dawn)<1?'fog':weather[season][floor(solar/6)]):choice
+ // Quelques après-midi d’été et soirées d’automne seulement.
+ const squall=auto&&campaign?.game&&!foyer&&!onMap&&
+  (season===1&&solar>=14&&solar<18||season===2&&solar>=18&&solar<22)&&
+  rnd(campaign.id*91+season,Math.floor(campaign.game.placements/3)+441)<.32
+ const next=auto?(abs(solar-dawn)<1?'fog':squall?'storm':weather[season][floor(solar/6)]):choice
+ if(next!=='storm'&&weatherType==='storm')quietSky()
  if(instant||next!==weatherType){
   weatherType=next
   // Always start from the displayed mix, including during an interrupted shower.
@@ -3587,7 +3594,7 @@ function animate(now){
  moveBanks36();if(seasonFade)moveSeason();nextSeason36()
  paint()
 }
-function pause(){ if(paused&&wave.active){wave.stop();paint()}if(paused)relicBirths.clear();if(paused&&banks36.length){moveBanks36(true);paint()}mixAt=-1;mix31();if(paused&&front){light();mixAt=-1;mix31();paint()}if(paused&&seasonFade){finishSeason();paint()} $('pause').classList.toggle('stopped',paused);$('pause').textContent=paused?'Animer':'Pause';if(paused&&drop){finishPose();paint();if(showEnd)finishChapter()}
+function pause(){ if(paused)quietSky();if(paused&&wave.active){wave.stop();paint()}if(paused)relicBirths.clear();if(paused&&banks36.length){moveBanks36(true);paint()}mixAt=-1;mix31();if(paused&&front){light();mixAt=-1;mix31();paint()}if(paused&&seasonFade){finishSeason();paint()} $('pause').classList.toggle('stopped',paused);$('pause').textContent=paused?'Animer':'Pause';if(paused&&drop){finishPose();paint();if(showEnd)finishChapter()}
  if(paused&&hasShoals())paint()
  $('again').hidden=paused||!lastTurn||!!ghost||!!campaign?.game?.ended
 }
@@ -3611,7 +3618,7 @@ solid.onBeforeCompile=shader=>{
  shader.uniforms.repair496=emergence.repair496
  shader.uniforms.houseLight=houseLight
  shader.uniforms.travelTint=travelTint
- Object.assign(shader.uniforms,{nightMix:night,lampMix:lamps,sunPower:direct,cloudMix:cloud,mistMix:haze,lightField:{value:lanternMap}})
+ Object.assign(shader.uniforms,{strike433:lightning433.field,nightMix:night,lampMix:lamps,sunPower:direct,cloudMix:cloud,mistMix:haze,lightField:{value:lanternMap}})
  shader.uniforms.ice415=thaw;shader.uniforms.deposits=deposits;shader.uniforms.arrival=construction;shader.uniforms.streamPulse=streamPulse;shader.uniforms.seconds=grainTime;shader.uniforms.dusk=blush;shader.uniforms.warmTint=tint
  shader.uniforms.town310={value:town310};shader.uniforms.vista39=vista39;shader.uniforms.detail39=detail39;shader.uniforms.contactMap={value:shadowField};shader.uniforms.occlusion=contactPower;shader.uniforms.matter=texturePower
  shader.vertexShader='varying vec2 id39;varying float groundFace;varying vec3 world29;varying float houseSeed;uniform float seconds;varying vec3 site;\n'+shader.vertexShader.replace('#include <project_vertex>', 'site=transformed;id39=uv;\n#ifdef USE_INSTANCING\ngroundFace=0.;world29=(instanceMatrix*vec4(transformed,1.)).xyz;houseSeed=(distance(color.rgb,vec3(.930,.445,.084))<.009||distance(color.rgb,vec3(.888,.451,.125))<.009||distance(color.rgb,vec3(.847,.402,.098))<.009)?fract(sin(dot(instanceMatrix[3].xz,vec2(23.,17.)))*1983.):-1.;\n#else\ngroundFace=1.;world29=transformed;houseSeed=-1.;\n#endif\n#include <project_vertex>')
@@ -3814,6 +3821,10 @@ solid.onBeforeCompile=shader=>{
  float lit=texture2D(lightField,world29.xz*mapUV.x+mapUV.yz).r;
  vec2 sky29=weather29(world29.xz,seconds);
  outgoingLight*=sky29.x;
+ if(strike433.z>.001){
+  float fall=length(world29.xz-strike433.xy)/max(1.,strike433.w);
+  outgoingLight+=strike433.z*vec3(.39,.54,.91)*(.17+.85*exp(-5.*fall))*(.36+diffuseColor.rgb);
+ }
  if(groundFace<.5&&id39.x>.8&&id39.x<1.2)outgoingLight+=diffuseColor.rgb*vec3(.102,.103,.096)*(1.-nightMix);
  outgoingLight+=nightMix*lampMix*lit*vec3(.32,.132,.034)*max(0.,1.-world29.y*1.8);
  if(distance(vColor.rgb,vec3(1.,.644,.135))<.009)outgoingLight+=vec3(1.7,1.12,.42)*nightMix*lampMix;
@@ -3867,7 +3878,7 @@ solid.onBeforeCompile=shader=>{
  }
  #endif`)
 }
-Object.assign(sea.material.uniforms,{nightMix:night,lampMix:lamps,sunPower:direct,cloudMix:cloud,mistMix:haze,lightField:{value:lanternMap}})
+Object.assign(sea.material.uniforms,{strike433:lightning433.field,nightMix:night,lampMix:lamps,sunPower:direct,cloudMix:cloud,mistMix:haze,lightField:{value:lanternMap}})
 sea.material.uniforms.beacons={value:beaconRays};sea.material.uniforms.dusk=blush;sea.material.uniforms.warmTint=tint;sea.material.uniforms.sideSun=sunSide
 const banks=shallows(),reflections=waterPreview(scene,lib,detail39,night)
 let showBanks=true
@@ -3936,6 +3947,13 @@ const seaCode35=(shelf=false)=>`
  ${shelf?shelfNight:''}
  vec2 sky29=weather29(p.xz,time);
  water*=sky29.x;
+ if(strike433.z>.001){
+  vec2 rel=(p.xz-strike433.xy)/max(1.,strike433.w);
+  float along=dot(rel,shoreDir);
+  float across=dot(rel,vec2(-shoreDir.y,shoreDir.x))+.053*chop+.022*wave;
+  float shaft=exp(-abs(across)*24.-abs(along)*3.)*smoothstep(-.03,.12,along);
+  water+=vec3(.46,.65,1.)*strike433.z*(.14+.72*exp(-6.*length(rel))+shaft*(.8+.7*w+.34*surf.r))*(.77+.53*sky29.y);
+ }
  for(int j=0;j<4;j++){
   vec4 b=beacons[j];
   vec2 rel=p.xz-b.xy;
@@ -4744,13 +4762,53 @@ function showMusic(title,index,available){
 }
 if($('nextMusic'))$('nextMusic').onclick=()=>activeTune?regionScore.stop():scoreMusic?.next()
 let mixAt=-1,hasGesture=false
-for(let [id,val] of [['music',37],['ambience',23],['effectsVolume',27]]){
+for(let [id,val] of [['music',37],['ambience',23],['effectsVolume',27],['thunderVolume',35]]){
  const slider=$(id)
  const key=id==='music'?'vol31music':'vol33'+id
  slider.value=read(key,id==='ambience'?min(val,read('vol31ambience',val)):val)
  function volume(){ $(id+'Text').textContent=slider.value+' %' }
  volume()
- slider.oninput=()=>{volume();save(key,+slider.value);if(id==='effectsVolume'&&+slider.value===0)for(let source of sources)source.stop();mixAt=-1;mix31()}
+ slider.oninput=()=>{volume();save(key,+slider.value);if(id==='thunderVolume')adjustThunder();if(id==='effectsVolume'&&+slider.value===0)for(let source of sources)source.stop();mixAt=-1;mix31()}
+}
+const thunderNotes=new Set(),storms=new Map()
+$('softFlashes').checked=read('softFlashes',false)
+$('softFlashes').onchange=()=>{
+ save('softFlashes',$('softFlashes').checked)
+ quietSky()
+}
+function adjustThunder(){
+ for(const n of thunderNotes)n.gain.gain.setTargetAtTime(n.level*+$('thunderVolume').value/100,audioCtx.currentTime,.065)
+}
+function hushThunder(){
+ for(const n of thunderNotes){
+  n.gain.gain.setTargetAtTime(0,audioCtx.currentTime,.09)
+  n.source.stop(audioCtx.currentTime+.43)
+ }
+ thunderNotes.clear()
+}
+function quietSky(){
+ lightning433.reset()
+ hushThunder()
+}
+function stormClip(name){
+ if(!storms.has(name))storms.set(name,fetch(asset('audio/storm/'+name+'.ogg')).then(r=>r.arrayBuffer())
+  .then(bytes=>audioCtx.decodeAudioData(bytes)).catch(()=>{storms.delete(name);return null}))
+ return storms.get(name)
+}
+async function thunder(name){
+ if(!audioCtx||!hasGesture||!+$('thunderVolume').value)return
+ const sceneAtStrike=campaign?.game,when=audioCtx.currentTime
+ const buffer=await stormClip(name)
+ if(!buffer||audioCtx.currentTime-when>.65||sceneAtStrike!==campaign?.game||
+  paused||onMap||document.hidden||tour44||weatherType!=='storm')return
+ const source=audioCtx.createBufferSource(),gain=audioCtx.createGain()
+ source.buffer=buffer;source.connect(gain);gain.connect(audioOutput())
+ const level=({near1:.64,near2:.72,mid1:.28,mid2:.38,far1:.16,far2:.21})[name]
+ const n={source,gain,level}
+ gain.gain.value=level*+$('thunderVolume').value/100
+ source.onended=()=>{source.disconnect();gain.disconnect();thunderNotes.delete(n)}
+ thunderNotes.add(n)
+ source.start()
 }
 function unlock31(){
  hasGesture=true
@@ -4766,7 +4824,7 @@ document.addEventListener('keydown',unlock31)
 document.addEventListener('click',()=>{if(!hasGesture||audioCtx?.state==='suspended')unlock31()})
 document.addEventListener('visibilitychange',()=>{
  stamp=performance.now()
- if(document.hidden){wave.stop();storeHour();ambiences?.pause();flightScore?.update(tour44,0);seaScore?.update(null,0);regionScore?.stop(true);scoreMusic?.update(lastMusicSeason,0,true);for(let src of sources)src.stop()}
+ if(document.hidden){quietSky();wave.stop();storeHour();ambiences?.pause();flightScore?.update(tour44,0);seaScore?.update(null,0);regionScore?.stop(true);scoreMusic?.update(lastMusicSeason,0,true);for(let src of sources)src.stop()}
  else{mixAt=-1;mix31()}
 })
 // Courtes fenêtres espacées, légèrement différentes à chaque passage.
@@ -4806,7 +4864,7 @@ function mixLevels(seconds=clock){
   mist:haze.value,ringing:!!ringing,
   winter:win,thaw:thaw.value,center:groundAt(cx,cz)
  },volume,targets)
- targets[themes[season]]=+$('music').value/100*(1-.28*n-.14*wet)*music
+ targets[themes[season]]=+$('music').value/100*(1-.28*n-.14*wet)*music*(1-.26*weatherNow.storm)
  return targets
 }
 function mix31(){
@@ -7047,6 +7105,7 @@ function sendCard(){
  }
 }
 function clearIsland(){
+ quietSky()
  hideTreeNotice()
  clearDeparture()
  banks.reset();reflections.reset()
@@ -7582,6 +7641,10 @@ if(campaignRoot){
    light();moveLife(0);paint()
    if(view.scene?.startsWith('casket'))coffer(campaign.id,null,Number(view.scene.slice(6)))
    else if(view.scene==='lastShard')coffer(campaign.id,null,2)
+   else if(view.scene==='storm'){
+    lightning433.reset(true)
+    stamp=performance.now()
+   }
    else if(view.scene==='rooting'){
     const cell=board.legalCells().find(v=>campaign.allowed(v.q,v.r))
     if(cell){ghost=cell;submitCampaign()}
