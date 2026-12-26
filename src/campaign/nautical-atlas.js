@@ -220,7 +220,7 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   const ocean=c.data.port&&homeSea(c.data.port)!==selected
   trip={id,options,port:selected.islands.includes(c.data.port)?c.data.port:0,elapsed:0,duration:ocean?16000:duration,cue:{elapsed:0},first}
   $('courseName').parentNode.style.opacity=''
-  $('courseLabel').textContent=first?({1:'Que reste-t-il d’une île ?',4:'Un écho sous la carte',8:'Sur la route des baleines',12:'Le vent tourne les pages'}[id]||'Vers le large'):'Cap sur'
+  $('courseLabel').textContent=first?({1:'Au bout de la racine',4:'Un écho sous la carte',8:'Sur la route des baleines',12:'Le vent tourne les pages'}[id]||'Vers le large'):'Cap sur'
   $('courseName').textContent=first?'':chapter[id-1].name
   view('sailing')
   draw()
@@ -261,7 +261,7 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
    trip.cue.elapsed=Math.max(0,trip.elapsed-(trip.duration-duration))/1000
    if(trip.first&&trip.elapsed>=trip.duration*.455){
     trip.first=false
-    $('courseLabel').textContent='Terre en vue'
+    $('courseLabel').textContent=trip.id===1?'La terre a une odeur…':'Terre en vue'
     $('courseName').textContent=chapter[trip.id-1].name
     $('courseName').parentNode.animate([{opacity:0,translate:'0 6px'},{opacity:1,translate:'0 0'}],{duration:940,easing:'ease-out'})
    }
@@ -307,8 +307,7 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
    }
   }
   film=firstFilm({
-   context:kit.context,drawIsland:kit.title,
-   drawSea:t=>sea.draw(region,t+6,null,0,t),
+   context:kit.context,renderer,ship:sea.deck.boat,
    chart:chartScene,
    finish(opened){
     film=null

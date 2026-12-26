@@ -12,6 +12,14 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.29.0 · Le village flottant
+
+- Prologue de 63 secondes sans voix. Le village habité traverse la tempête, puis la racine guide le cartographe vers sa première traversée. Message des anciens, départ à l’aube et raccord sur Brindelune.
+- La partition reste en place. Le gréement, l’eau, le papier et la pluie accompagnent les plans sur une piste séparée.
+- En vue rapprochée, le toucher du tronc passe avant la sélection d’un haut-fond derrière lui.
+- Contrôles de continuité, de croissance et de sauvegarde sous Node. Relecture tactile sous Chromium, vérification des plans WebGL au format téléphone.
+- Cache hors connexion `d4e0d4025859b7a3`.
+
 ## V4.28.0 · Les Arbres du Souvenir
 
 - Douze arbres sur les terres de départ. Le bosquet partage le premier hameau sans changer les règles, les emplacements jouables ni les scores. Chêne, saule argenté et cerisier ont été modélisés dans Blender.

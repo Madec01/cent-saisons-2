@@ -6498,7 +6498,8 @@ function tap(x,y){
    return
   }
  }
- if(islandTree&&!choosingHouse&&!ghost&&!drop&&(!shown||!ray.intersectObjects(targets,false).length)&&
+ // De près, le tronc masque parfois un banc de sable derrière le hameau.
+ if(islandTree&&!choosingHouse&&!ghost&&!drop&&(!shown||span<=7||!ray.intersectObjects(targets,false).length)&&
     islandTree.hit(camera,x-r.left,y-r.top,r.width,r.height,span)){
   listenToTree()
   return
