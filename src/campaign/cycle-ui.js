@@ -8,10 +8,10 @@ const seasons={spring:'Printemps',summer:'Été',autumn:'Automne',winter:'Hiver'
 const power={spring:'Éclosion',summer:'Marée basse',autumn:'Abondance',winter:'Grand gel'}
 const gifts={nature:'Bois sauvage',village:'Maison commune',source:'Source vive'}
 const description={
- spring:'Fais pousser une terre supplémentaire sur une rive.',
+ spring:'Fais pousser une terre supplémentaire sur une rive. Tu gardes ta graine et ton tour.',
  summer:'Pose plus loin en mer. Un banc de sable reliera ta tuile à la côte.',
- autumn:'Fais passer une des deux prochaines tuiles en tête.',
- winter:'Déplace une terre sans couper l’île ni perdre de découverte.'
+ autumn:'Échange ta graine avec la deuxième ou la troisième. Le choix est immédiat.',
+ winter:'Touche une terre dorée puis choisis son nouvel emplacement. Les liens indispensables à l’île et aux découvertes sont protégés.'
 }
 const names={meadow:'Prairie',forest:'Forêt',field:'Champ',hamlet:'Hameau',rock:'Montagne',water:'Eau',sand:'Plage',orchard:'Verger',marsh:'Marais',hill:'Colline',heath:'Lande'}
 const wind={...names,rock:'Pic de jade',forest:'Bambous',hamlet:'Village',meadow:'Herbes',water:'Bassin',field:'Rizière',orchard:'Cerisiers',marsh:'Lotus',sand:'Galets'}
@@ -28,8 +28,8 @@ function open(c,choose){
  const h=harmony(g),held=Q.held,[family,type]=ripening[s],locked=!!c.target
  const source={nature:'Ajoute une forêt au bord d’une prairie.',source:'Prolonge un cours d’eau.',village:'Ajoute un hameau avec sa maison commune près d’un autre hameau.'}
  if(isWind(c.id))Object.assign(source,{nature:'Plante des bambous près des herbes.',source:'Prolonge un bassin.',village:'Ajoute un village avec sa maison commune près d’un autre village.'})
- let html='<div class="kicker">'+power[s]+' · '+(z.used?'utilisé':'1 par saison')+'</div><h2 id="cycleTitle">'+seasons[s]+'</h2>'
- if(locked)html+='<p>Termine ou passe le guide pour agir sur les saisons.</p>'
+ let html='<div class="kicker">'+power[s]+' · '+(z.used?'utilisé':'1 fois par saison')+'</div><h2 id="cycleTitle">'+seasons[s]+'</h2>'
+ if(locked)html+='<p>Après les sept poses dorées de Brindelune, tu pourras utiliser la réserve et un pouvoir par saison. Tu peux aussi passer le guide.</p>'
  if(!z.used){
   html+='<p>'+description[s]+'</p><div class="choices">'
   if(s==='spring')html+=btn('meadow',n.meadow,locked)+btn('forest',n.forest,locked)

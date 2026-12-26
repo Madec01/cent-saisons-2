@@ -1,0 +1,124 @@
+"""Guide du Nord et détails des points sur un écran tactile simulé."""
+from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
+import os,threading
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+
+os.chdir(Path(__file__).resolve().parents[1])
+Path('captures').mkdir(exist_ok=True)
+class Quiet(SimpleHTTPRequestHandler):
+ def log_message(self,*a):pass
+ def copyfile(self,s,o):
+  try:super().copyfile(s,o)
+  except (ConnectionResetError,BrokenPipeError):pass
+ThreadingHTTPServer.request_queue_size=128
+srv=ThreadingHTTPServer(('127.0.0.1',0),Quiet)
+threading.Thread(target=srv.serve_forever,daemon=True).start()
+url=f'http://127.0.0.1:{srv.server_port}/'
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--disable-gpu-rasterization','--disable-accelerated-2d-canvas','--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
+ p=b.new_page(viewport={'width':360,'height':740},service_workers='block',has_touch=True,is_mobile=True)
+ errors=[]
+ p.on('pageerror',lambda e: (errors.append(e.stack),print(e.stack,flush=True)))
+ p.set_default_timeout(45000)
+ p.add_init_script("""document.addEventListener('DOMContentLoaded',()=>{skipLogo.click();skipLogo.click()})""")
+ for source,call in [('main','ren.render(scene,camera)'),('campaign/atlas-sea','renderer.render(scene,camera)')]:
+  body=Path('src/'+source+'.js').read_text().replace('requestAnimationFrame(animate)','void 0').replace(call,'if(window.takeShot)ren.render(scene,camera)' if source=='main' else 'void 0')
+
+  if source=='main':body+='''
+window.land=()=>openIsland(1)
+window.islandTrial=(id,n)=>{
+ if(!$('devPanel').open)$('devMenu').click()
+ const choose=(k,v)=>{const el=$(k);el.value=v;el.dispatchEvent(new Event('change'))}
+ choose('devRegion','north');choose('devIsland',id);choose('devScene','tutorial')
+ choose('devTurn',n)
+ $('devRun').click()
+ if($('devPanel').open)throw Error($('devError').textContent)
+ return [campaign.id,campaign.game.placements,campaign.target?.[0]]
+}
+window.zoomTest=()=>{
+ if(!treeVisit)throw Error('Arbre invisible')
+ treeVisit.start=performance.now()-3200
+ paint()
+ return [span,camera.right-camera.left]
+}
+window.targetTest=()=>{
+ finishPose();finishSeason();paint()
+ grid.updateMatrixWorld(true)
+ const v=targets[0].userData
+ const a=new T.Vector3(v.x,-.029,v.z).project(camera)
+ const x=(a.x+1)*innerWidth/2,y=(1-a.y)*innerHeight/2
+ return [x,y,document.elementFromPoint(x,y)===cv]
+}
+
+window.state=()=>[campaign.game.placements,campaign.game.season,campaign.game.cycle.used,seasonMode?.kind,!!ghost,span,board.placed]
+window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
+'''
+  p.route('**/src/'+source+'.js',lambda route,request,body=body:route.fulfill(content_type='application/javascript',body=body))
+ p.goto(url)
+ p.wait_for_selector('#prologue',state='detached')
+ p.wait_for_function('window.land!==undefined')
+ p.evaluate('land()')
+ def snap(name,render=False):
+  if render and os.getenv('RENDER'):p.evaluate('shot()')
+  p.screenshot(path='captures/guide-'+name+'.png')
+ p.wait_for_selector('#treeNotice.firstTree')
+ normal,close=p.evaluate('zoomTest()')
+ assert close<normal*.55
+ snap('arbre',True)
+ p.touchscreen.tap(155,318)
+ assert p.evaluate('state()[0]===0&&!state()[4]')
+ for i in range(7):
+  assert p.is_visible('#lessonName')
+  x,y,ok=p.evaluate('targetTest()')
+  assert ok,(i,x,y)
+  p.touchscreen.tap(x,y)
+  assert p.is_visible('#explainPose')
+  if i==3:
+   assert '+5' in p.inner_text('#explainPose')
+   snap('apercu',True)
+   p.tap('#explainPose')
+   assert 'Hameau + Champ' in p.inner_text('#balance')
+   assert 'bord de mer' in p.inner_text('#balance')
+   snap('points')
+   p.tap('#account button')
+   assert p.evaluate('state()[0]===3&&state()[4]')
+  p.touchscreen.tap(x,y)
+  assert p.evaluate('state()[0]')==i+1
+ assert 'Marée basse' in p.inner_text('#advice')
+ snap('ete',True)
+ p.tap('.seasonLine')
+ p.tap('[data-do="tide"]')
+ assert 'doré' in p.inner_text('#tip')
+ p.tap('#cycleCancel')
+ assert p.evaluate('state()[0]===7&&!state()[2]')
+ p.tap('#help')
+ p.tap('#howTo')
+ assert p.locator('#lessonList details').count()==3
+ p.select_option('#linkTile','hamlet')
+ assert 'Champ' in p.inner_text('#linkPairs') and '-1' in p.inner_text('#linkPairs')
+ p.tap('#lessonToggle')
+ assert p.is_hidden('#lessonName')
+ p.tap('#help')
+ p.tap('#howTo')
+ p.tap('#lessonToggle')
+ assert p.is_visible('#lessonName')
+ for id,n,text in [(1,10,'réserve'),(1,12,'Abondance'),(1,18,'Grand gel'),(1,24,'Éclosion'),(2,1,'promesse'),(2,6,'saison'),(3,3,'Carnet'),(3,36,'passage des oies')]:
+  result=p.evaluate('([id,n])=>islandTrial(id,n)',[id,n])
+  assert result[:2]==[id,n],result
+  assert text in p.inner_text('#advice'),p.inner_text('#advice')
+  if id==2 and n==1:snap('rocambre',True)
+  if n==36:snap('plumepre',True)
+  if n==10:
+   p.tap('#pocket')
+   assert 'gardé' in p.inner_text('#tip')
+ for w,h in [(320,568),(740,360)]:
+  p.set_viewport_size(dict(width=w,height=h))
+  p.wait_for_timeout(180)
+  rect=p.locator('#advice').bounding_box()
+  assert rect['x']>=0 and rect['x']+rect['width']<=w
+  snap('small'+str(w))
+ assert not errors,errors[:2]
+ print('Zoom, sept poses, calcul des liens, pouvoirs, relecture et trois îles OK')
+ b.close()
+srv.shutdown()

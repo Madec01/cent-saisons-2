@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict'
+import {Campaign} from '../src/campaign/chapter.js'
+import {courses,links,lesson,teaching,breakdown} from '../src/campaign/lessons.js'
+
+const empty={getItem(){},setItem(){}}
+const c=new Campaign(empty)
+let count=0,previews=0
+for(const [i,course] of courses.entries()){
+ assert(c.open(i+1))
+ const g=c.game
+ assert.equal(course.name,c.story.name)
+ assert.equal(new Set(course.lessons.map(([n])=>n)).size,course.lessons.length)
+ let seen=0
+ while(!g.ended){
+  const n=g.placements
+  assert.ok(teaching(c))
+  const before=c.export(),step=lesson(c)
+  if(course.lessons.some(([at])=>at===n)){
+   assert.ok(step?.text.length&&step.title.length)
+   seen++
+  }
+  const legal=g.board.legalCells().filter(t=>c.allowed(t.q,t.r))
+  for(const {q,r} of legal){
+   const p=g.preview(q,r),rows=breakdown(g,q,r,p)
+   assert.equal(rows.reduce((sum,[,pts])=>sum+pts,0),p.total)
+   assert(!rows.some(([text])=>!text||text.includes('undefined')))
+   if(i===0&&n<7)assert.equal(p.total,[2,1,2,5,3,5,2][n])
+   if(!i&&n===3)assert.deepEqual(rows.map(([,v])=>v).sort(),[1,2,2])
+   previews++
+  }
+  assert.equal(c.export(),before)
+  assert.ok(c.place(legal[0].q,legal[0].r))
+ }
+ if(c.pending)c.finish()
+ assert.equal(teaching(c),false)
+ assert.equal(seen,course.lessons.length)
+ count+=seen
+}
+assert.equal(links('hamlet').find(([label])=>label==='Montagne')[1],-1)
+assert.ok(c.open(1,{restart:true}))
+assert.equal(teaching(c),false)
+const first=new Campaign(empty)
+first.open(1)
+first.data.guideOff=true
+first.skip()
+const restored=new Campaign({getItem:()=>first.export(),setItem(){}})
+restored.open(1)
+assert.equal(teaching(restored),false)
+restored.data.guideOff=false
+assert.ok(restored.act('keep'))
+assert.match(lesson(restored).text,/Prairie/)
+assert.equal(lesson(restored,{source:true}).title,'Grand gel')
+assert.equal(teaching(restored),true)
+console.log(count,'leçons et',previews,'aperçus sur les trois îles, reprise et réserve OK')

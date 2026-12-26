@@ -301,7 +301,7 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
   $('howToPlace').textContent=(g.board.free?'Chaque pose ouvre les cases voisines. ':'Les contours fins dessinent toute l’île. ')+
    (wet?'Touche un point blanc, ou le point doré pendant le guide, pour voir le terrain en reflet et les points. ':'Touche une case claire, ou la case dorée pendant le guide, pour voir la miniature et les points. ')+
    'Les côtés verts indiquent un bonus, les rouges une pénalité. Touche à nouveau la même case pour poser. Une autre case déplace l’aperçu. Touche le vide pour annuler. Une pose validée est définitive.'
-  if(g.cycle)$('howToPlace').textContent+=' Après le guide, touche la branche en haut pour voir ton pouvoir. Touche la réserve ou glisse la tuile active dessus. Dès la pose suivante, touche la miniature pour la reprendre.'
+  if(g.cycle)$('howToPlace').textContent+=' Après les poses dorées, touche la branche en haut pour voir ton pouvoir. Touche la réserve ou glisse la tuile active dessus. Dès la pose suivante, touche la miniature pour la reprendre.'
   $('adventure').textContent=story.def.intention+' '+advice[s.index]
   $('exploreSeason').hidden=!c.memory
   $('seasonTitle').parentElement.hidden=c.memory
@@ -356,14 +356,15 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
   $('place').textContent=choosing?'Annuler':c.pending?'Dernier choix ›':done?'Bilan':'Construire'
   const next=g.thresholds.find(n=>n>g.score)
   let info=c.pending?'Choisis une fusion ou termine l’île.':done?'Île terminée · '+stars(g.result.stars):!shown?'Explore ton île':next?'Prochaine étoile à '+next+' pts':'Trois étoiles obtenues'
-  if(ghost){
-   const p=g.preview(ghost.q,ghost.r)
+  const p=ghost?g.preview(ghost.q,ghost.r):null
+  if(p){
    const explain=[...p.edges,...p.base].filter(b=>b.pts).filter(b=>b.label).map(b=>(b.pts>0?'+':'')+b.pts+' '+b.label)
    if(p.closes.length)explain.unshift('Région close')
    info='Aperçu  '+(p.total>0?'+':'')+p.total+' pts'+(explain.length?'  ·  '+explain.slice(0,2).join(' · '):'')
   }
   if(choosing)info='Touche une case dorée pour voir '+c.volume.short+'.'
   $('info').textContent=c.failed||c.blocked?warn:info
+  return p
  }
  return {atlas,hud,end,reframe,changeSeason,leave,seasonButtons,cards,tales,progress:wishes.announce,clearNews(){wishes.clearNews();tales.clear()}}
 }

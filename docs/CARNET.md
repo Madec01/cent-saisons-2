@@ -12,6 +12,15 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.40.1 · Les trois îles du guide
+
+- 52 leçons écrites réparties sur les trois premières îles, dans le jeu et la démo 1.5.1. Chaque leçon suit le nombre de graines posées. Les actions de réserve et les pouvoirs ont des indications adaptées à leur état. Les sept emplacements guidés de Brindelune restent facultatifs.
+- Au premier accueil, la caméra approche du chêne pendant la présentation de l’Arbre du Souvenir puis reprend sa place. Un toucher interrompt le gros plan sans planter de graine. Le mouvement est désactivé si les animations sont réduites.
+- Dans le Nord, **Détail** décompose l’aperçu en côtés positifs, négatifs ou neutres, primes et fermetures avec le calcul du moteur. Le bilan du score conserve les points de saison. Aucun changement de barème, de tirage ou de règle de progression.
+- **Aide et objectif** contient une table des affinités et les trois chapitres à relire. Le choix de masquer les leçons est conservé dans la sauvegarde. Les souvenirs et les îles déjà terminées restent sans conseils automatiques.
+- Essai temporaire **Tutoriel · Tour au choix** sur les trois îles du Nord. Sur Brindelune, les tours 3, 7, 10, 12, 18 et 24 montrent respectivement le cumul des points, la marée, la réserve, l’abondance, le gel et l’éclosion.
+- Contrôles dans `tests/lessons.mjs` et `tests/lessons.py` sur les trois parcours. Le test des vœux ferme désormais le récit de campagne avant de retourner à la région. La nouvelle cinématique du Grand Arbre et la refonte des terrains de départ restent à part.
+
 ## V4.40.0 · Les îles vivantes
 
 - Sur les douze îles, les hameaux reliés échangent des paniers en suivant les chemins. Les paysans rapportent une gerbe en fin de moisson. À la nuit tombée, un habitant ouvre un livre autour du feu ou près d’une lanterne au village.

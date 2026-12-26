@@ -1,3 +1,4 @@
+import {teach,manual} from './campaign/tutorial.js'
 import {sapGLSL,sapVisible} from './campaign/roots.js'
 import {tempest,tideLight} from './campaign/storm.js'
 import {anchoring} from './campaign/anchoring.js'
@@ -4261,12 +4262,25 @@ function paint(){
   camera.left+=reviewFrame.x*shift;camera.right+=reviewFrame.x*shift
   camera.top+=reviewFrame.y*shift;camera.bottom+=reviewFrame.y*shift
  }
- const pitch=follow?.pitch??(follow?.title==='Grappes de raisin'?.358:angle);
+ // La visite ne change jamais le cadrage du plateau ni celui d’un geste en cours.
+ let tx=cx,ty=cy,tz=cz
+ let pitch=follow?.pitch??(follow?.title==='Grappes de raisin'?.358:angle);
+ if(treeVisit){
+  const age=(performance.now()-treeVisit.start)/1000
+  const k=smooth01(age/1.65)*(1-smooth01((age-5.8)/1.9))
+  treeVisit.zoom=k
+  document.body.classList.toggle('meetingTree',k>.04)
+  const {x,y,z}=treeVisit.at
+  tx+=(x-tx)*k;ty+=(y-ty)*k;tz+=(z-tz)*k
+  pitch+=(.51-pitch)*k
+  const width=span+(min(span,max(3.55,a*4.5))-span)*k
+  camera.left=-width/2;camera.right=width/2;camera.top=width/(2*a);camera.bottom=-camera.top
+ }
  const distance=board?.free?max(55,span*1.6*max(1,1/a)):55
  camera.far=max(140,distance*2.5)
  sea.scale.setScalar(board?.free?max(2,distance/30):1)
- camera.position.set(cx+sin(yaw)*cos(pitch)*distance,cy+distance*sin(pitch),cz+cos(yaw)*cos(pitch)*distance);
- camera.lookAt(cx,cy,cz);camera.updateProjectionMatrix();camera.updateMatrixWorld();hud419?.track(span<overviewSpan*.68);atmosphere();prepare34();vista39.value=smooth01((span/max(1,cv.width)-.021)/.021);ren.render(scene,camera)
+ camera.position.set(tx+sin(yaw)*cos(pitch)*distance,ty+distance*sin(pitch),tz+cos(yaw)*cos(pitch)*distance);
+ camera.lookAt(tx,ty,tz);camera.updateProjectionMatrix();camera.updateMatrixWorld();hud419?.track(span<overviewSpan*.68);atmosphere();prepare34();vista39.value=smooth01((span/max(1,cv.width)-.021)/.021);ren.render(scene,camera)
  perfMeter?.frame(ren.info,profile34.title,paused)
  if(campaign&&ghost&&!$('cycleHint').hidden){
   const pt=new T.Vector3(ghost.x,.32,ghost.z).project(camera)
@@ -4774,6 +4788,7 @@ function ui(){
  if(campaign){
   if(onMap)return
   if(departure){
+   $('advice').hidden=$('explainPose').hidden=true
    showScore()
    $('reserve').textContent='Île terminée'
    $('label').textContent=campaign.game.placements+' poses'
@@ -4783,8 +4798,9 @@ function ui(){
   $('shoals').hidden=!hasShoals()||campaign.game.ended
   $('shoals').textContent=showBanks?'Masquer les fonds immergés':'Afficher les fonds immergés'
   $('shoals').setAttribute('aria-pressed',String(showBanks))
-  chapterUI.hud(seasonMode?null:ghost,shown,choosingHouse)
+  const estimate=chapterUI.hud(seasonMode?null:ghost,shown,choosingHouse)
   seasonHUD(campaign,ghost,seasonMode,seasonChoice,choosingHouse)
+  teach(campaign,ghost,shown,choosingHouse,seasonMode,estimate)
   if(campaign.memory)chapterUI.seasonButtons(season)
   return
  }
@@ -4873,7 +4889,7 @@ $('stats').onclick=()=>{
   line('Étoile d’or',campaign.game.goldThreshold)
   line('Record',campaign.data.best[campaign.id]||'—')
  }
- $('account').showModal()
+ $('account').showModal();$('account').scrollTop=0
 }
 let soundEnabled=read('audio3',true),audioCtx,bank={},sources=new Set()
 let prepared=false,ambiences,audioBus
@@ -6754,7 +6770,10 @@ $('photo').onclick=()=>{grid.visible=false;paint();let a=document.createElement(
 function zoom(k,queue=false){finishLanding();if(trackingHouse)unfollowHouse();autoFrame=false;mixAt=-1;span=min(board.free?max(65,overviewSpan*1.4):65,max(1.15,span*k));if(queue)cameraDirty34=true;else paint()}
 $('plus').onclick=()=>zoom(.79);$('minus').onclick=()=>zoom(1.26);
 let treeTimer
+let treeVisit=null
 function hideTreeNotice(){
+ if(treeVisit)document.body.classList.remove('meetingTree')
+ treeVisit=null
  clearTimeout(treeTimer)
  if(campaignRoot)$('treeNotice').hidden=true
 }
@@ -6812,6 +6831,11 @@ function tap(x,y){
 }
 let fingers=new Map(),moved=false,origin,swipe=false
 cv.onpointerdown=e=>{
+ if(treeVisit){
+  const close=treeVisit.zoom>.04
+  hideTreeNotice();paint()
+  if(close)return
+ }
  finishLanding()
  follow=null;cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,e)
  moved=fingers.size>1;origin=e
@@ -6864,7 +6888,7 @@ cv.onpointerup=e=>{
   tap(e.clientX,e.clientY)
 }
 cv.onpointercancel=e=>{fingers.delete(e.pointerId);moved=true;swipe=false}
-cv.onwheel=e=>{e.preventDefault();hud419?.move();zoom(e.deltaY<0?.89:1.12,true)}
+cv.onwheel=e=>{if(treeVisit)hideTreeNotice();e.preventDefault();hud419?.move();zoom(e.deltaY<0?.89:1.12,true)}
 // Réserver les deux lisières du bilan sans rogner l’île ni bloquer les gestes.
 let reviewFrame=null,landing=null
 function finishLanding(){
@@ -7008,6 +7032,8 @@ function storyProgress(found,first=false){
   if(first&&islandTree&&campaign.id===1&&!campaign.memory&&!campaign.data.plays[1]&&!campaign.data.treeMet&&
      !ghost&&!document.querySelector('dialog[open]')){
    listenToTree()
+   if(!paused&&!reducedHouse.matches&&autoFrame&&shown&&!fingers.size&&!campaign.data.guideOff)
+    treeVisit={start:performance.now(),at:islandTree.origin}
    campaign.data.treeMet=true
    campaign.save()
    // Laisser le guide jouable. Une pose ou un départ annule ce rappel.
@@ -7362,7 +7388,7 @@ function clearIsland(){
 // Le modèle de campagne est reconstruit une seule fois. L’atlas conserve
 // l’horloge de la traversée et le bouton Passer jusqu’au dernier plan.
 const hud419=campaignRoot&&immersion(cv,()=>!onMap&&!ghost&&!seasonMode&&!choosingHouse&&!campaign.target&&
- !campaign.pending&&!campaign.game.ended&&!tour44&&!fingers.size&&$('playHouse').hidden)
+ !campaign.pending&&!campaign.game.ended&&!tour44&&!fingers.size&&$('playHouse').hidden&&!$('advice').classList.contains('teaching'))
 const stage419=crossingStage(scene,sea)
 let aspect419,marks419,light419
 let sailing419=false,last419=0
@@ -7828,7 +7854,7 @@ if(campaignRoot){
    return focusSite(w.site,true,wishViews.find(v=>v.id===w.id))
   },
   open:(...args)=>{autoFrame=true;openIsland(...args)},home:showMap,
-  skip:()=>{campaign.skip();ghost=null;draw();fit()},
+  skip:()=>{campaign.data.guideOff=true;campaign.skip();ghost=null;draw();fit()},
   icons,index:visualTile,names:tileNames,bookNames:id=>isWind(id)?windNames:names,seasons:Object.fromEntries(SEASONS.map((s,index)=>[s,{name:seasonNames[index],index}]))
  })
  bookUI=notebook(campaign,{
@@ -7862,7 +7888,7 @@ if(campaignRoot){
    // Les modules du Livre et des vœux partagent cet objet. Remplacer aussi
    // le stockage avant le moindre appel à open, save ou storeHour.
    Object.assign(campaign,{failed:false,blocked:false,atlasTrial:false,
-    id:undefined,run:undefined,game:undefined,turns:[],memory:false},trial)
+    id:undefined,run:undefined,game:undefined,turns:[],memory:false,tutorialTrial:false},trial)
    document.body.classList.add('testing')
    $('devEnd').hidden=false
    $('devMap').textContent='DEV · Scénarios'
@@ -7976,9 +8002,16 @@ if(campaignRoot){
   else startDawn415()
  }
  const menu=$('islandMenu')
+ document.addEventListener('pointerdown',e=>{
+  if(treeVisit&&e.target!==cv){hideTreeNotice();paint()}
+ },true)
  $('help').onclick=()=>menu.showModal()
  menu.addEventListener('click',e=>{if(e.target.closest('.tools42 button'))menu.close()},true)
- $('howTo').onclick=()=>$('guide').showModal()
+ $('howTo').onclick=()=>{
+  manual(campaign,()=>{ghost=null;refreshPreview()})
+  $('guide').showModal()
+  $('guide').scrollTop=0
+ }
  $('fit').onclick=()=>{autoFrame=true;fit()}
  $('season').onchange=$('preset').onchange=null
  await reportLoad('Premier regard sur l’archipel')

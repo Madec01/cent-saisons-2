@@ -1360,3 +1360,54 @@ body:has(#dragTile) #tray .canKeep{opacity:.35}
 #cyclePanel #cycleClose{position:sticky;float:right;top:0;width:42px;padding:0;background:#f6ebd0;border:1px solid #86602e40;font:26px Georgia;color:#204c44}
 #cyclePanel .recipe{font-size:13px;border-left:2px solid #c69b58;padding-left:9px}
 #cyclePanel summary{padding:12px 0;color:#74542a;font-weight:600;cursor:pointer}
+
+/* Les trois escales du guide se lisent sur la mer, au-dessus des graines. */
+.navigator footer #advice.teaching{
+ width:min(94vw,410px);max-width:94vw;padding:9px 10px 10px 16px;gap:8px;
+ background:linear-gradient(112deg,#072e3af0,#0a353ede);border:1px solid #e6d7a540;
+ color:#fff9e8;text-align:left;text-wrap:pretty;font:normal 13px/1.36 system-ui;
+ border-radius:17px;box-shadow:0 6px 20px #09233038
+}
+.navigator footer:has(#playHouse:not([hidden])) #advice.teaching{bottom:calc(var(--deck) + 90px)}
+#lessonName{display:block;color:#ffe0a2;font:italic 17px/1.12 Georgia,serif;margin-bottom:4px}
+.navigator #advice.teaching #skip{font-size:12px;white-space:normal;width:58px;flex:none;line-height:1.35}
+.navigator main footer #dismissLesson{color:#f5dcad;font:normal 23px Georgia;width:34px;height:40px;flex:none}
+.navigator main footer #explainPose{
+ position:absolute;bottom:calc(var(--deck) + 35px);width:max-content;padding:6px 16px;min-height:40px;
+ background:#0a313de8;color:#ffe6ad;border:1px solid #e6d7a570;border-radius:22px;font:600 14px system-ui
+}
+.navigator.previewing footer:has(#explainPose:not([hidden])) #advice{max-width:min(91vw,410px);background:#082f3bd9}
+.navigator main .lessonFocus{filter:drop-shadow(0 0 6px #ffcf69);color:#ffe7a4}
+.navigator main:has(#advice.teaching) :is(#branchTip,#pocketTip){display:none}
+.navigator main:has(#advice.teaching) section:has(#taleNews:not([hidden])) #wishNews{top:calc(var(--north) + 183px);bottom:auto}
+.navigator main:has(#advice.teaching) footer .row{z-index:1}
+#lessonBook{padding:10px 0 4px}
+#lessonBook summary{padding:11px 0;cursor:pointer;font:600 14px/1.4 system-ui;color:#18554f}
+#lessonBook>summary{font:normal 21px Georgia}
+#lessonToggle{background:#e2eee2;color:#1b5449;width:100%;margin:4px 0 12px}
+#lessonBook details{border-top:1px solid #24524d33}
+#lessonList details>div{padding:10px 0}
+#lessonList .currentLesson{background:#f3e7c7;border-radius:10px;padding:10px}
+#lessonList p{margin:2px 0}
+#linkGuide label{display:flex;align-items:center;justify-content:space-between}
+#linkPairs{display:grid;grid-template-columns:repeat(2,1fr);gap:0 14px}
+#linkPairs>div{border-top:1px solid #15475524;padding:6px 0;display:flex;justify-content:space-between;gap:5px;font-size:13px}
+:is(#balance,#linkPairs) [data-sign="1"] b{color:#116551}
+:is(#balance,#linkPairs) [data-sign="-1"] b{color:#943b25}
+:is(#balance,#linkPairs) [data-sign="0"] b{color:#786b59}
+@media(max-height:680px){
+ .navigator footer #advice.teaching{font-size:12px;padding:6px 7px 7px 12px}
+ #lessonName{font-size:15px;margin-bottom:2px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ .navigator footer #advice.teaching{width:min(440px,80vw);font:12px/1.26 system-ui;bottom:65px}
+ .navigator main footer #explainPose{bottom:63px}
+ .navigator main:has(#advice.teaching) section:has(#taleNews:not([hidden])) #wishNews{top:106px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .navigator main .lessonFocus{animation:lessonGlow 1.65s ease-in-out 2}
+ @keyframes lessonGlow{50%{filter:drop-shadow(0 0 6px #ffe2a8) brightness(1.48)}}
+}
+.navigator.meetingTree footer #advice.teaching{opacity:0;pointer-events:none}
+.navigator.meetingTree footer #advice.teaching button{pointer-events:none}
+.navigator.meetingTree #treeNotice.firstTree:after{content:"Toucher pour revenir à l’île";display:block;margin-top:8px;font:italic 13px Georgia;color:#ffe7b0}
