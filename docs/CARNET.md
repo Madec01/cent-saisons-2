@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.28.0 · Les Arbres du Souvenir
+
+- Douze arbres sur les terres de départ. Le bosquet partage le premier hameau sans changer les règles, les emplacements jouables ni les scores. Chêne, saule argenté et cerisier ont été modélisés dans Blender.
+- Les racines répondent aux poses, l’arbre change au fil des saisons et fleurit au réveil de l’île. Touche son tronc pour évoquer le paysage dominant. La scène de développement permet de choisir un tour.
+- Contrôles sur les douze îles aux quatre saisons, diorama aléatoire, arrivée et raccord du survol.
+- Cache hors connexion `c4eb6334507990b8`.
+
 ## V4.27.0 · La mémoire du monde
 
 - Au départ du village flottant, le cartographe suit les racines du seul arbre qu’il connaisse. Le message des anciens remplace la lettre de Jeanne. Le nouveau village en 3D suivra en V4.29.

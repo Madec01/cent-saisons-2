@@ -33,7 +33,7 @@ export function developer(c,{launch,location,leave}){
   $('devWeatherRow').hidden=!!entry
   $('devRun').textContent=({prologue:'Voir le prologue',chart:'Voir le tracé',region:'Ouvrir la région',ports:'Voir les ports',crossing:'Lever l’ancre'})[scene.value]||'Lancer l’essai'
   $('devFreeNote').hidden=scene.value!=='free'
-  $('devTurnRow').hidden=scene.value!=='turn'
+  $('devTurnRow').hidden=!['turn','tree'].includes(scene.value)
   const garden=scene.value==='garden'
   $('devGardenRow').hidden=!garden
   $('devHour').disabled=scene.value==='nightWalk'
@@ -50,6 +50,7 @@ export function developer(c,{launch,location,leave}){
   land.label=chapter[id-1].name
   scene.append(land,atlas)
   for(const [key,name] of scenes.slice(0,id===1?scenes.length:5))land.append(new Option(name,key))
+  land.append(new Option('Arbre du Souvenir · Tour au choix','tree'))
   const volume=volumes[id]
   if(id>1){
    if(locks[id]){
@@ -122,6 +123,7 @@ export function developer(c,{launch,location,leave}){
   const view={id:+island.value,scene:scene.value,turn:+turn.value,
    path:$('devEndRow').hidden?'standard':$('devPath').value,
    garden:$('devGarden').value,hour:+$('devHour').value,weather:$('devWeather').value}
+  if(view.scene==='tree')return {campaign:prepare({...view,scene:view.turn?'turn':'play'}),view}
   if(atlasScenes[view.scene])view.weather='auto'
   return {campaign:prepare(view),view}
  })

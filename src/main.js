@@ -1,3 +1,4 @@
+import {grove,memoryTree} from './campaign/memory-tree.js'
 import {beachCover} from './campaign/beach.js'
 import {immersion,miniatures} from './campaign/immersion.js'
 import {crossingStage,surfUniforms,surfShader,handover} from './campaign/arrival.js'
@@ -3101,6 +3102,12 @@ function terrain(t,map){
  }else lane(a.f===4?{x:(a.x+X)/2,z:(a.z+Z)/2}:end,20+i,true)
  if(paths28.length>firstRoute)(t.lanes38??=new Map()).set(a,paths28.at(-1))
  }
+ // L’arbre partage le premier hameau sans changer la file ni le score.
+ if(campaign&&q===0&&r===0&&f===2&&!foyer?.story){
+  t.grove=grove(campaign.id)
+  lots.push(t.grove)
+  stain310(t.grove.x,t.grove.z,.52,.45,.28,false)
+ }
  if(campaign?.run?.house)t.lots=lots
  let onPath=(x,z)=>t.berths?.some(a=>slipway(a,x,z)<.06)||lanes.some(a=>(a.x-x)**2+(a.z-z)**2<.018)||lots.some(a=>(a.x-x)**2+(a.z-z)**2<(a.rad+.09)**2)
  if(t.bridge){
@@ -4480,7 +4487,9 @@ function moveBanks36(finish=false){
  if(dt>1.71)banks36=[]
 }
 
+let islandTree
 function draw(arrival=false){
+ hideTreeNotice()
  const prev36=tileList||[]
  if(drop)finishPose()
  if(seasonFade)finishSeason()
@@ -4523,6 +4532,14 @@ function draw(arrival=false){
  $('water').textContent=[...new Set(waterMap.bodies.map(b=>b.inlet43||KIND_LABEL[b.kind]+(b.kind==='river'&&b.exit35?' → mer':'')))].join(' · ')
  
  flush();riverRoute(map);flush();shadowField.needsUpdate=true;light();buildLife();gather33()
+ islandTree=campaign&&memoryTree({campaign,tiles:tileList,ground:groundAt,clock,season,night,reduced:reducedHouse.matches,action:last?action:null})
+ if(islandTree){
+  theatre.add(islandTree.root)
+  motion.push(time=>islandTree.move(time,season,paused))
+  const {x,y,z}=islandTree.origin
+  closeup35('Arbre du Souvenir',x,y,z,2.77,.32)
+  views.at(-1).pitch=.49
+ }
  wishViews=campaign&&!onMap?celebrate({theatre,figure,part,block:block38,stone,tiles:tileList,night,breeze,motion,groundAt,rise:riseAt},campaign.wishes):[]
  relicViews=campaign&&!onMap?placeRelics(campaign.markers,{theatre,cell,motion,riseAt,groundAt,wind:gustAt,born:relicBirths,view:()=>({yaw,span})}):[]
  lanterns()
@@ -6448,6 +6465,21 @@ $('grid').onclick=()=>{if(!campaign&&!shown&&span<6)fit();shown=!shown;grid.visi
 $('photo').onclick=()=>{grid.visible=false;paint();let a=document.createElement('a');a.download='Cent-Saisons-'+SEASONS[season]+'.png';a.href=cv.toDataURL();a.click();grid.visible=shown;paint()};
 function zoom(k,queue=false){finishLanding();if(trackingHouse)unfollowHouse();autoFrame=false;mixAt=-1;span=min(board.free?max(65,overviewSpan*1.4):65,max(1.15,span*k));if(queue)cameraDirty34=true;else paint()}
 $('plus').onclick=()=>zoom(.79);$('minus').onclick=()=>zoom(1.26);
+let treeTimer
+function hideTreeNotice(){
+ clearTimeout(treeTimer)
+ if(campaignRoot)$('treeNotice').hidden=true
+}
+function listenToTree(){
+ const el=$('treeNotice')
+ el.querySelector('b').textContent=islandTree.title
+ el.querySelector('span').textContent=islandTree.line
+ el.hidden=false
+ islandTree.touch(clock)
+ clearTimeout(treeTimer)
+ treeTimer=setTimeout(hideTreeNotice,5200)
+ playSound('brinde_page',.11)
+}
 function tap(x,y){
  if(onMap||tour44)return
  if(cameraDirty34)paint()
@@ -6466,6 +6498,12 @@ function tap(x,y){
    return
   }
  }
+ if(islandTree&&!choosingHouse&&!ghost&&!drop&&(!shown||!ray.intersectObjects(targets,false).length)&&
+    islandTree.hit(camera,x-r.left,y-r.top,r.width,r.height,span)){
+  listenToTree()
+  return
+ }
+ hideTreeNotice()
  if(!shown)return
  let t=ray.intersectObjects(targets,false)[0]?.object.userData
  // Au centre d’un hexagone, les six triangles partagent un sommet.
@@ -6928,6 +6966,7 @@ function sendCard(){
  }
 }
 function clearIsland(){
+ hideTreeNotice()
  clearDeparture()
  banks.reset();reflections.reset()
  $('mailNotice').hidden=true
@@ -7461,6 +7500,11 @@ if(campaignRoot){
    updateWeather(0,rises415[season],true)
    light();moveLife(0);paint()
    if(view.scene==='casket'){coffer(campaign.id)}
+   else if(view.scene==='tree'&&islandTree){
+    const p=islandTree.origin
+    cx=p.x;cy=p.y;cz=p.z;span=2.86*max(1,cv.clientWidth/cv.clientHeight);angle=.49;yaw=.32
+    listenToTree();paint()
+   }
    else if(view.scene==='nightWalk'){trackHouse();watchNight()}
    else if(view.scene==='flight')launchTour()
    else if(trial.memory&&view.scene!=='turn'){

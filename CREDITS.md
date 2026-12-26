@@ -18,6 +18,10 @@ Le jeu anime l’île et le voilier avec Three.js. Le décor de la lettre de Jea
 
 Sound a généré la musique originale (*maree.mp3*) et les bruitages du papier et du bateau. La piste d’ambiance (*greement.mp3*) reprend aussi les enregistrements *birds*, *sea* et *winter_air* du jeu, crédités ci-dessous. Les trois pistes sont dans [assets/studio](assets/studio/).
 
+## Arbres du Souvenir
+
+Le chêne, le saule argenté et le cerisier sont modélisés dans [Arbres.blend](kit/Arbres.blend) avec [arbres.py](kit/arbres.py). Le moteur anime les feuilles, les fleurs et les impulsions sur le relief.
+
 ## Les Hautes-Voiles
 
 Les paysages et bâtiments sont modélisés dans [Hautes-Voiles.blend](kit/Hautes-Voiles.blend) avec [le générateur régional](kit/hautes-voiles.py). Le [métier et les monuments](kit/Metier.blend) sont produits avec [metier.py](kit/metier.py).
