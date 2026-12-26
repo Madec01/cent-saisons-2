@@ -11,7 +11,7 @@ const palettes=[
 
 // Les axes suivent l'ordre de restauration. Le rattachement d'une nouvelle
 // terre laisse intacts le trajet et les bifurcations des précédentes.
-export function rootWood(tiles,origin,id,kind,last){
+export function rootWood(tiles,origin,id,kind,last,ocean=false){
  const positions=[],rims=[],paths=[],indices=[]
  const anchors=[]
  const sides=5
@@ -19,11 +19,18 @@ export function rootWood(tiles,origin,id,kind,last){
  const rootAt=(x,z)=>hypot(x-origin.x,z-origin.z)
  for(const tile of tiles){
   const first=!!tile.grove
+  if(ocean){
+   // Les anciennes racines restent orientées vers le large, même si
+   // le joueur tourne la caméra. Elles partent de la dernière terre
+   // dans chaque direction pour toujours émerger sous le trait de côte.
+   if(!first)continue
+  }
   const hash=n=>{const a=sin(72.187*id+13.473*tile.x+7.932*tile.z+9.228*n)*17382;return a-Math.floor(a)}
   const base={x:tile.x+.61*(hash(1)-.5),z:tile.z+.66*(hash(2)-.5),y:-.45-.18*hash(3)}
   const nearest=anchors.reduce((a,b)=>hypot(b.x-base.x,b.z-base.z)<hypot(a.x-base.x,a.z-base.z)?b:a,origin)
   const seed=TAU*hash(6)
   const fresh=last===tile
+  let capX,capZ
   function tube(points,width,phase,birth,twig=false){
    let prev,acc=0
    for(let j=0;j<points.length;j++){
@@ -42,7 +49,7 @@ export function rootWood(tiles,origin,id,kind,last){
      const thick=r*(1+.11*cos(3*angle+acc))
      positions.push(p.x,p.y,p.z)
      rims.push((-z*u-x*v*lean)*thick,v*l/m*thick,(x*u-z*v*lean)*thick)
-     paths.push(dist,birth+s*(twig?.19:.06),fresh?(twig?.27:0)+s*(twig?.59:.84):-1,phase+acc*1.6)
+     paths.push(dist,birth+s*(twig?.19:.06),ocean?-2-hypot(p.x-capX,p.z-capZ):fresh?(twig?.27:0)+s*(twig?.59:.84):-1,phase+acc*1.6)
      if(j){
       const k=(i+1)%sides
       indices.push(prev+i,index+i,index+k,prev+i,index+k,prev+k)
@@ -50,6 +57,35 @@ export function rootWood(tiles,origin,id,kind,last){
     }
     prev=index
    }
+  }
+  if(ocean){
+   for(let j=0;j<7;j++){
+    const angle=j*TAU/7+seed,dx=cos(angle),dz=sin(angle)
+    const advance=a=>dx*a.x+dz*a.z
+    const cap=tiles.reduce((a,b)=>advance(a)>advance(b)?a:b)
+    const phase=hash(j+44)*TAU
+    capX=cap.x;capZ=cap.z
+    let x=cap.x,z=cap.z
+    const path=[]
+    for(let i=0;i<=70;i++){
+     const a=angle+.41*sin(phase+i*.29)+.23*cos(i*.43)+.13*sin(i*1.17)
+     x+=.47*cos(a);z+=.47*sin(a)
+     path.push({x,y:-.39-.095*sin(i*.36+phase)-.18*cos(i*.21)+.055*sin(i),z})
+    }
+    tube(path,.145+hash(87+j)*.078,phase,-.42)
+    for(let h=0;h<6;h++){
+     const k=3+Math.floor(hash(h+20*j)*33),p=path[k],branch=[p]
+     let x=p.x,z=p.z
+     const turn=(h%2?-1:1)*(.49+.55*hash(18+h))
+     for(let i=1;i<=21;i++){
+      const a=angle+turn+.47*sin(i*.43+phase)+.23*cos(i*.74+turn)
+      x+=.38*cos(a);z+=.38*sin(a)
+      branch.push({x,y:p.y-.14*sin(i*.36)-.75*(i/21)**3,z})
+     }
+     tube(branch,.085+hash(k)*.05,phase+h,-.46)
+    }
+   }
+   continue
   }
   // Une souche immergée est reliée au nœud le plus proche. Pas de trajet
   // lumineux posé à la surface du village ou de ses chemins.
@@ -141,7 +177,7 @@ const vertexShader=/*glsl*/`
 const fragmentShader=/*glsl*/`
  uniform vec4 pulse;
  uniform vec3 bark,lightBark,moss;
- uniform float dark,now,nearShore;
+ uniform float dark,now,nearShore,deepLight;
  uniform sampler2D detail;
  varying vec3 vSurface,vGrain;
  varying vec4 vRoots;
@@ -175,27 +211,44 @@ const fragmentShader=/*glsl*/`
   float shine=flow*lift;
   cover=max(cover,under*lift*(.29*reveal+.37*flow));
   wood=mix(wood,vec3(.99,.88,.53),shine*(.56+.21*bands));
+  if(deepLight>0.){
+   float pearl=.36+.14*bands+.15*caustic;
+   float offshore=max(0.,-2.-vRoots.z);
+   float veil=(1.-.91*smoothstep(2.,21.,offshore))*(.63+.37*current.r);
+   vec3 tint=mix(vec3(.09,.48,.56),vec3(.96,.81,.41),pearl);
+   wood=mix(wood,tint,deepLight);
+   cover=max(cover,deepLight*veil*(.33+.36*pearl)*under);
+  }
   gl_FragColor=vec4(wood,cover);
  }`
 export function seaRoots({playable,tiles,origin,id,kind,last,night,detail}){
  // Un seul maillage pour le plan des hirondelles et les gros plans.
  // Le menu conserve le rivage intact, y compris au dernier plan du chargement.
  let geometry,reach=1
- const nearShore={value:0}
+ const nearShore={value:0},deepLight={value:0}
  const [bark,lightBark,moss]=palettes[kind].map(n=>({value:new T.Color(n).convertLinearToSRGB()}))
  const pulse=new T.Vector4(1,5,-10,reach)
  const mat=new T.ShaderMaterial({vertexShader,fragmentShader,transparent:true,depthWrite:false,
-  uniforms:{nearShore,pulse:{value:pulse},now:{value:0},dark:night,detail:detail||{value:null},bark,lightBark,moss}})
+  uniforms:{nearShore,deepLight,pulse:{value:pulse},now:{value:0},dark:night,detail:detail||{value:null},bark,lightBark,moss}})
  const mesh=new T.Mesh(new T.BufferGeometry(),mat)
  mesh.visible=false
  mesh.name='Racines sous-marines'
  mesh.renderOrder=-2
+ let network
  return {mesh,pulse,
-  frame(width){
+  frame(width,flash=0){
    if(!playable)return
+   deepLight.value=flash
+   if(flash>0&&!network){
+    network=new T.Mesh(rootWood(tiles,origin,id,kind,null,true).geometry,mat)
+    network.name='Racines du large'
+    network.renderOrder=-2
+    mesh.add(network)
+   }
+   if(network)network.visible=flash>0
    const u=pulse.z<0?min(1,max(0,(7.1-width)/3.2)):0
    nearShore.value=u*u*(3-2*u)
-   mesh.visible=u>0||pulse.z>4.45&&pulse.z<6.65
+   mesh.visible=flash>0||u>0||pulse.z>4.45&&pulse.z<6.65
    if(mesh.visible&&!geometry){
     ;({geometry,reach}=rootWood(tiles,origin,id,kind,last))
     mesh.geometry=geometry
@@ -206,6 +259,6 @@ export function seaRoots({playable,tiles,origin,id,kind,last,night,detail}){
    mat.uniforms.now.value=t
    pulse.set(growth,last?dt:5,age,reach)
   },
-  dispose(){mesh.geometry.dispose();mat.dispose()}
+  dispose(){network?.geometry.dispose();mesh.geometry.dispose();mat.dispose()}
  }
 }

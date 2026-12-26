@@ -1,4 +1,4 @@
-import {tempest} from './campaign/storm.js'
+import {tempest,tideLight} from './campaign/storm.js'
 import {anchoring} from './campaign/anchoring.js'
 import {grove,memoryTree} from './campaign/memory-tree.js'
 import {beachCover} from './campaign/beach.js'
@@ -568,7 +568,8 @@ function climate(dt){
  layer.z=w.rain
  const storm=tour44||onMap||sailing419||foyer||weatherType!=='storm'?0:w.storm
  lightning433.tick(dt,storm,reducedHouse.matches||$('softFlashes').checked,
-  {cx,cz,span,yaw,pitch:angle,aspect:cv.clientWidth/max(1,cv.clientHeight),ground:groundAt},thunder)
+  {cx,cz,span,yaw,pitch:angle,aspect:cv.clientWidth/max(1,cv.clientHeight),ground:groundAt,
+   coast:(x,z)=>tileList.some(t=>hypot(t.x-x,t.z-z)<7.8)},thunder)
  if(storm<.24&&thunderNotes.size)hushThunder()
  if(storm>.24&&audioCtx&&hasGesture&&+$('thunderVolume').value&&!storms.size)
   for(const name of ['near1','mid1','far1','near2','mid2','far2'])stormClip(name)
@@ -4218,7 +4219,8 @@ function paint(){
  if(paused&&stillStart)mixAt=-1
  mix31()
  let a=cv.clientWidth/cv.clientHeight;
- islandTree?.roots.frame(span/max(1,a))
+ islandTree?.roots.frame(span/max(1,a),tideLight(lightning433.event,lightning433.age,
+  reducedHouse.matches||$('softFlashes').checked))
  camera.left=-span/2;camera.right=span/2;camera.top=span/(2*a);camera.bottom=-camera.top;
  if(departure){
   const offset=departure.shift*span
@@ -7701,8 +7703,8 @@ if(campaignRoot){
    light();moveLife(0);paint()
    if(view.scene?.startsWith('casket'))coffer(campaign.id,null,Number(view.scene.slice(6)))
    else if(view.scene==='lastShard')coffer(campaign.id,null,2)
-   else if(view.scene==='storm'){
-    lightning433.reset(true)
+   else if(view.scene==='storm'||view.scene==='tide'){
+    lightning433.reset(view.scene==='tide'?'tide':true)
     stamp=performance.now()
    }
    else if(view.scene==='rooting'){

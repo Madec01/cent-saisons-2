@@ -1,6 +1,6 @@
 import * as T from '../../vendor/three.module.min.js'
 
-const {sin,cos,min,max,hypot}=Math
+const {sin,cos,min,max}=Math
 const smooth=x=>{x=max(0,min(1,x));return x*x*(3-2*x)}
 const kinds=['far','cloud','near','multiple']
 export function discharge(type,random=Math.random){
@@ -72,6 +72,11 @@ export function lightning(hit,view,random=Math.random){
  g.setAttribute('fiber',new T.Float32BufferAttribute(t,2))
  return g
 }
+export function tideLight(event,age,soft){
+ if(!event?.reveal)return 0
+ return soft?.31*smooth(age/.56)*(1-smooth((age-.56)/1.04)):
+  smooth((age-.08)/.19)*(1-smooth((age-.32)/.83))
+}
 export function tempest(scene,sheet,random=Math.random){
  const field={value:new T.Vector4()},power={value:0}
  const material=new T.ShaderMaterial({transparent:true,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending,
@@ -107,6 +112,8 @@ export function tempest(scene,sheet,random=Math.random){
    age=0
    const pos=impact(view,event.kind,random)
    event.hit=pos
+   event.reveal=event.kind!=='cloud'&&pos.wet&&(trial==='tide'||!trial&&random()<.11)&&
+    (trial==='tide'||view.coast(pos.x,pos.z))
    const k=event.range
    last[k]=last[k]?3-last[k]:1+Math.floor(random()*2)
    rolling.push({name:k+last[k],left:event.delay})
