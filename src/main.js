@@ -27,7 +27,7 @@ import {closeMix,ambiencePlayer} from './campaign/soundscape.js'
 import {landmarks} from './landmarks.js'
 import {celebrate} from './village/celebrations.js'
 import {notebook} from './campaign/notebook.js'
-import {voyage,takeoffTime,postcard} from './campaign/voyage.js'
+import {voyage,takeoffTime,awakeningTime,awakeningFrame,postcard} from './campaign/voyage.js'
 import {marineModels} from './campaign/marine-models.js'
 import {seaLane} from './campaign/marine.js'
 import {inlets} from './campaign/inlets.js'
@@ -665,7 +665,7 @@ function light(dt=0){
  if(seasonFade)seasonFade.goal=lightSnapshot()
  if(tour44?.fade)blendSky(tour44.fade.light,lightSnapshot(),smooth01((tour44.elapsed-tour44.fade.start)/1.6))
  if(departure&&tour44&&tour44.elapsed<takeoffTime){
-  const u=smooth01(tour44.elapsed/takeoffTime)
+  const u=tour44.ritual?smooth01(tour44.ritual.age/2.65):smooth01(tour44.elapsed/takeoffTime)
   blendSky(departure.sky,lightSnapshot(),u)
   haze.value=departure.haze+(haze.value-departure.haze)*u
   shadowTime=-1
@@ -4535,7 +4535,7 @@ function draw(arrival=false){
  islandTree=campaign&&memoryTree({campaign,tiles:tileList,ground:groundAt,clock,season,night,reduced:reducedHouse.matches,action:last?action:null})
  if(islandTree){
   theatre.add(islandTree.root)
-  motion.push(time=>islandTree.move(time,season,paused))
+  motion.push(time=>islandTree.move(time,season,paused,tour44?.ritual?.age<awakeningTime?tour44.ritual.age:undefined))
   const {x,y,z}=islandTree.origin
   closeup35('Arbre du Souvenir',x,y,z,2.77,.32)
   views.at(-1).pitch=.49
@@ -4822,7 +4822,7 @@ function mix31(){
  })
  const volume=+$('music').value/100
  if(volume&&!onMap&&campaign?.game?.queue.remaining<=1)flightScore.prepare()
- flightScore.update(tour44,volume)
+ flightScore.update(tour44?.ritual?.age<awakeningTime?null:tour44,volume)
  const area=$('memoryFilm')?.open?null:onMap?chapterUI.atlas.region:undefined
  if(onMap&&volume&&area)seaScore.prepare(asset('audio/soundtrack/'+(area==='wind'?'voiles':'large')+'.mp3'))
  seaScore.update(onMap||sailing419?chapterUI.atlas.crossing:null,volume)
@@ -6785,8 +6785,8 @@ function clearDeparture(){
  document.querySelector('main').inert=!!tour44
 }
 function takeOff(trip){
- const d=departure,t=trip.elapsed,u=smooth01(t/takeoffTime),old=trip.saved
- if(t<=3.5){
+ const d=departure,t=trip.elapsed,u=smooth01(t/takeoffTime),old=d.lift||trip.saved
+ if(!d.lift&&t<=3.5){
   lastWave(d.lead+t)
   document.body.style.setProperty('--titles',smooth01((t-.52)/.98))
   if(d.lead+t>=3.25)document.body.classList.add('flying')
@@ -6865,16 +6865,23 @@ function launchTour(){
  document.body.classList.remove('review')
  finishPose();finishSeason();cancelDawn415();moveBanks36(true)
  follow=null;fingers.clear()
+ const ritual=islandTree&&!reducedHouse.matches?{age:0,origin:islandTree.origin}:null
+ if(ritual&&!departure){
+  // Relecture ou scénario développeur, sans rejouer la dernière pose.
+  departure={shift:0,offset:0,birds:[],replay:true}
+  document.body.classList.add('departing','flying')
+ }
  if(departure){
   departure.sky=lightSnapshot();departure.haze=haze.value
   departure.lead=departure.fromPose?clock-departure.start:.9
   for(let i=0;i<4;i++){
    const root=figure(scene)
    cast33(root,'Hirondelle')
+   root.visible=false
    departure.birds.push({root,wings:[cast33(root,'Aile33'),cast33(root,'Aile33')]})
   }
  }
- tour44={plan:recapPlan(),takeoff:!!departure,replay,elapsed:0,focus:null,marks:0,
+ tour44={plan:recapPlan(),ritual,takeoff:!!departure,replay,elapsed:0,focus:null,marks:0,
   saved:{yaw,angle,cx,cy,cz,span,solar,season,paused,weather:$('weather').value,
    weatherNow:{...weatherNow},weatherType,front,deposit:deposits.value.clone()}}
  // Le survol part toujours du printemps, même après une visite hivernale.
@@ -6910,8 +6917,40 @@ function travelPalette(trip,palette,elapsed,start){
   if(age>=3.5)trip.fade=null
  }
 }
+function awakenTree(trip,dt){
+ const r=trip.ritual,d=departure,before=r.age
+ r.age=min(awakeningTime,before+dt)
+ const frame=awakeningFrame(r.age,trip.saved,r.origin,cv.clientWidth/cv.clientHeight)
+ ;({cx,cy,cz,angle,span,yaw}=frame)
+ solar=8.35
+ d.shift=d.offset*(1-smooth01(r.age/1.6))
+ if(!d.replay)lastWave(d.lead+r.age)
+ if(d.lead+r.age>=3.25)document.body.classList.add('flying')
+ document.body.style.setProperty('--titles',smooth01((r.age-.42)/.88))
+ if(!before){
+  $('flySpot').textContent=islandTree.title
+  $('flySeason').textContent=$('flySize').textContent=''
+  $('flyResult').hidden=true
+ }
+ $('flyFocus').style.opacity=smooth01((r.age-1.6)/.7)*(1-smooth01((r.age-3.64)/.85))
+ if(before<2.1&&r.age>=2.1)playSound('brinde_seed',.16)
+ if(r.age===awakeningTime){
+  d.lift=frame
+  d.x=r.origin.x;d.z=r.origin.z;d.offset=0
+  mixAt=-1
+ }
+ return Math.max(0,dt-(r.age-before))
+}
 function moveTour(dt){
  const trip=tour44
+ const intro=trip.ritual?awakeningTime:0
+ if(trip.ritual&&trip.ritual.age<intro){
+  dt=awakenTree(trip,dt)
+  if(trip.ritual.age<intro){
+   $('flyTime').style.transform='scaleX('+trip.ritual.age/(intro+trip.plan.duration)+')'
+   return
+  }
+ }
  trip.elapsed+=dt
  const shot=trip.plan.frame(trip.elapsed,cv.clientWidth/cv.clientHeight,trip.takeoff)
  if(shot.done){endTour(true);return}
@@ -6932,7 +6971,7 @@ function moveTour(dt){
   $('flySpot').textContent=shot.stop.title
   $('flySize').textContent=tileCount(shot.stop.count)
  }
- $('flyTime').style.transform='scaleX('+trip.elapsed/trip.plan.duration+')'
+ $('flyTime').style.transform='scaleX('+(intro+trip.elapsed)/(intro+trip.plan.duration)+')'
  $('flyFocus').style.opacity=shot.opacity
  $('flyResult').hidden=trip.elapsed<19.85
  if(!$('flyResult').hidden){

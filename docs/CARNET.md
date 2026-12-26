@@ -12,6 +12,18 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.31.1 · Le réveil de l’Arbre du Souvenir
+
+- Après la vague et les choix éventuels, la caméra rejoint le premier hameau de chacune des douze îles. Le cadre suit le chêne, le saule argenté ou le cerisier du joueur. La lumière traverse les racines et l’écorce, les fleurs s’ouvrent et le vent emporte des pétales.
+- Cinq secondes avant l’envol des hirondelles. Le survol de 23 secondes, sa musique, les quatre saisons, les scores et le bilan conservent leur rythme. La relecture reprend au réveil, même sans dernière pose. Pause et réduction des animations conservent l’accès direct au bilan.
+- Scénario **Réveil de l’arbre et survol** dans le mode développeur. Tests avec `node tests/memory-tree.mjs`, `node tests/takeoff.mjs` et `python tests/departure.py`. Ajouter `TREE_REGIONS=1` pour contrôler aussi les deux autres essences en WebGL.
+- Cache hors connexion `dc319312db366622`.
+
+## Démo 1.1 · Le réveil des sept arbres
+
+- Même animation sur les sept îles jouables. Le bilan permet de revoir le chêne du Nord et le saule argenté des Brumes d’Opale. Les sauvegardes sont conservées.
+- Cache hors connexion `9ce209ebcdd5fbf4`. Les Hautes-Voiles et le mode développeur restent exclus.
+
 ## Démo 1.0 · De Brindelune à Encremer
 
 - [Installation de la démo](https://madec01.github.io/cent-saisons-2/demo/) dans le répertoire `demo/` de GitHub Pages. Le jeu complet reste public à son adresse habituelle. La démo limite le contenu distribué, sans contrôle d’accès sur le site principal.

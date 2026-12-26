@@ -6,7 +6,7 @@ import {sandbox,prepare,atlasScenes} from './scenarios.js'
 
 const $=id=>document.getElementById(id)
 const scenes=[
- ['turn','Tour au choix'],['takeoff','Dernière vague · Île libre'],['final','Dernière tuile à poser'],['flight','Survol de fin'],['result','Bilan de l’île'],
+ ['turn','Tour au choix'],['takeoff','Dernière vague · Île libre'],['final','Dernière tuile à poser'],['flight','Réveil de l’arbre et survol'],['result','Bilan de l’île'],
  ['key','Découverte de la clé'],['shutter','Découverte du volet'],['seed','Découverte de la graine'],
  ['house','Maison à poser'],['garden','Maison déjà posée'],['nightWalk','Maison vagabonde · une nuit'],
  ['free','Île libre · Terres immergées']

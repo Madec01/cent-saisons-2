@@ -40,6 +40,26 @@ for(let id=1;id<=12;id++){
    if(clock===0&&!placed)assert.equal(leaves.count,0)
    if(clock===8&&game.ended)assert(leaves.count>60&&flowers.count>70)
   }
+  if(game.ended){
+   // La relecture ne dispose plus du dernier geste.
+   const replay=memoryTree({campaign,tiles:[site,next],ground:()=>site,clock:0,season:0,night:{value:0}})
+   const [crown,pulse]=replay.root.children
+   const flowers=crown.children[2]
+   replay.move(10,0,false,1.4)
+   assert(pulse.visible)
+   const size=()=>Math.hypot(...flowers.instanceMatrix.array.slice(0,3))
+   const bud=size()
+   replay.move(11.6,0,false,3)
+   assert(!pulse.visible&&size()>bud*5)
+   const petals=crown.children.at(-1)
+   assert(petals.visible&&petals.instanceMatrix.array.every(Number.isFinite))
+   replay.move(12.6,0,false,4)
+   assert(pulse.visible)
+   replay.move(12.7,0)
+   assert(!petals.visible&&!pulse.visible)
+   replay.move(15,0,false,5)
+   assert(!petals.visible&&!pulse.visible)
+  }
   const camera=new OrthographicCamera(-1,1,1,-1,.1,20)
   camera.position.copy(tree.origin)
   camera.position.z+=5
