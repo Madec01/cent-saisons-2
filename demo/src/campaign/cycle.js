@@ -1,3 +1,4 @@
+import {knows} from './learning.js'
 import {key,neighbors,parse} from '../game/hex.js'
 import {remaining} from './residents.js'
 import {harmony} from './harmony.js'
@@ -13,7 +14,7 @@ const recipes={
 }
 function promises(g){
  const c=g.cycle
- if(g.queue.remaining<=g.seasonLength-g.inSeason){c.recipes=[];return}
+ if(!knows(g,'promises')||g.queue.remaining<=g.seasonLength-g.inSeason){c.recipes=[];return}
  const available=c.recent.map(t=>t.family).concat(remaining(g).slice(0,g.seasonLength-g.inSeason))
  c.recipes=[]
  for(const [gift,options] of Object.entries(recipes)){
@@ -24,8 +25,9 @@ function promises(g){
   if(recipe)c.recipes.push({gift,recipe})
  }
 }
-export function startCycle(g){
+export function startCycle(g,intro){
  g.cycle={events:[],edits:[],recent:[],used:false,gift:null,next:null,stashAt:-1}
+ if(intro!==undefined)g.cycle.intro=intro
  promises(g)
 }
 const adjacent=(a,b)=>neighbors(a.q,a.r).some(([x,y])=>x===b.q&&y===b.r)
@@ -74,7 +76,7 @@ export function grow(g,q,r,tile,season,change){
  c.recent.push(t)
  if(change){
   const held=g.queue.held,[family,type]=ripening[season]
-  if(held?.family===family)held.memoryBloom=type
+  if(knows(g,'ripe')&&held?.family===family)held.memoryBloom=type
   let paid=0
   for(const u of g.board.tiles.values()){
    const kind=evolution(g,u,g.season)
@@ -127,14 +129,17 @@ export function destination(g,kind,q,r,from){
  const near=neighbors(q,r)
  if(kind==='move')return near.some(p=>!at(from,{q:p[0],r:p[1]})&&(b.get(...p)||b.garden===key(...p)))
  const family={nature:'meadow',source:'water',village:'hamlet'}[kind]
- return !family||near.some(p=>b.get(...p)?.family===family)
+ return !family||near.some(p=>{
+  const neighbor=b.get(...p)?.family
+  return neighbor===family||kind==='nature'&&neighbor==='forest'
+ })
 }
 export const powers={spring:['forest','meadow'],summer:['tide'],autumn:['pick'],winter:['move']}
 export function act(g,house,kind,...args){
  const c=g.cycle,b=g.board,Q=g.queue,n=g.placements
  if(!c||g.ended||!Q.next||typeof kind!=='string'||!args.every(Number.isSafeInteger))return false
  if(kind==='keep'||kind==='release'){
-  if(args.length||c.stashAt===n)return false
+  if(!knows(g,'pocket')||args.length||c.stashAt===n)return false
   if(kind==='keep'){
    if(Q.held||Q.remaining<2)return false
    Q.held=g.takeTile()
@@ -146,6 +151,7 @@ export function act(g,house,kind,...args){
   promises(g)
   return true
  }
+ if(!knows(g,'power'))return false
  const gift=kind===c.gift&&!!kind
  if(!gift&&(c.used||!powers[g.season].includes(kind)))return false
  if(kind==='pick'){

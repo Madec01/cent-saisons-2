@@ -73,6 +73,8 @@ window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
  assert p.evaluate('state()[0]===0&&!state()[4]')
  for i in range(7):
   assert p.is_visible('#lessonName')
+  assert p.is_hidden('#storyButton')==(i<4)
+  assert all(p.is_hidden('#'+x) for x in ['quickPower','quickGift','discover','pocket','wishes'])
   if i==0:
    assert 'ton record' in p.inner_text('#tip')
    snap('rythme',True)
@@ -100,34 +102,19 @@ window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
    assert p.evaluate('state()[0]===3&&state()[4]')
   p.touchscreen.tap(x,y)
   assert p.evaluate('state()[0]')==i+1
- assert 'Marée basse' in p.inner_text('#advice')
- assert p.is_visible('#quickPower.lessonFocus')
- assert p.is_visible('#quickGift')
+ assert 'vœux' in p.inner_text('#advice')
+ assert p.is_visible('#wishes.lessonFocus')
+ assert p.is_hidden('#discover') and p.is_hidden('#pocket') and p.is_hidden('#giftsBar')
  snap('ete',True)
- p.tap('#quickGift')
- assert p.is_visible('#cycleCancel') and p.is_hidden('#cyclePanel')
- assert p.is_hidden('#giftsBar')
- p.tap('#cycleCancel')
- assert p.is_visible('#quickGift') and p.is_visible('#quickPower')
- for width,height in [(320,568),(740,360),(360,740)]:
-  p.set_viewport_size(dict(width=width,height=height))
-  p.wait_for_timeout(150)
-  assert p.evaluate('''() => ['quickGift','quickPower'].every(id=>{
-   const b=document.getElementById(id),r=b.getBoundingClientRect()
-   return r.height>=40&&b.contains(document.elementFromPoint(r.x+r.width*.5,r.y+r.height*.5))
-  })''')
-  if width==320:snap('deux',True)
  p.tap('.seasonLine')
- assert p.is_visible('[data-do="tide"].lessonChoice')
- snap('pouvoir')
- p.tap('[data-do="tide"]')
- assert not p.locator('main .lessonFocus').count()
- assert 'doré' in p.inner_text('#tip')
- p.tap('#cycleCancel')
- assert p.evaluate('state()[0]===7&&!state()[2]')
+ assert not p.locator('#cycleContent [data-do],#cycleContent [data-guide]').count()
+ assert 'Réserve' not in p.inner_text('#cycleContent')
+ snap('branche')
+ p.tap('#cycleClose')
  p.tap('#help')
  p.tap('#howTo')
- assert p.locator('#lessonList details').count()==3
+ assert p.locator('#lessonList details').count()==1
+ assert 'Réserve' not in p.inner_text('#guide')
  assert 'Aucun score' in p.inner_text('#lessonBook')
  p.select_option('#linkTile','hamlet')
  assert 'Champ' in p.inner_text('#linkPairs') and '-1' in p.inner_text('#linkPairs')
@@ -138,7 +125,7 @@ window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
  p.tap('#howTo')
  p.tap('#lessonToggle')
  assert p.is_visible('#lessonName')
- for id,n,text in [(1,9,'Aucune étoile'),(1,10,'réserve'),(1,12,'Abondance'),(1,13,'durée'),(1,15,'quatre fois'),(1,18,'Grand gel'),(1,24,'Éclosion'),(2,1,'promesse'),(2,6,'saison'),(3,3,'Carnet'),(3,6,'habitats'),(3,18,'village'),(3,36,'passage des oies')]:
+ for id,n,text in [(1,9,'Aucune étoile'),(1,13,'durée'),(1,15,'quatre fois'),(2,1,'réserve'),(2,4,'Éclosion'),(2,7,'Marée basse'),(2,10,'Mûrir'),(2,14,'Abondance'),(2,21,'Grand gel'),(3,0,'promesse'),(3,6,'habitats'),(3,9,'don'),(3,12,'Carnet'),(3,18,'passage des oies'),(3,22,'village'),(3,36,'passage des oies')]:
   result=p.evaluate('([id,n])=>islandTrial(id,n)',[id,n])
   assert result[:2]==[id,n],result
   assert text in p.inner_text('#advice'),p.inner_text('#advice')
@@ -202,22 +189,37 @@ window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
    assert p.evaluate('state()[0]')==15
    ctx.detach()
    print('Heure, réglages, toucher, maintien ×4, annulation et aube OK')
-  if id==2 and n==1:snap('rocambre',True)
-  if id==1 and n in (12,18,24) or id==2 and n in (1,6) or id==3 and n==36:
+  if id==1:
+   assert p.is_hidden('#pocket') and p.is_hidden('#giftsBar') and p.is_hidden('#discover')
+  if id==2:
+   assert p.is_visible('#pocket') and p.is_hidden('#quickGift') and p.is_hidden('#discover')
+   assert p.is_visible('#quickPower')==(n>=4)
+  if id==2 and n==7:
+   snap('rocambre',True)
+   p.tap('#quickPower')
+   assert p.is_visible('#cycleCancel') and p.is_hidden('#cyclePanel')
+   assert 'doré' in p.inner_text('#tip')
+   p.tap('#cycleCancel')
+   assert p.evaluate('state()[0]===7&&!state()[2]')
+  if id==3:
+   assert p.is_visible('#discover')==(n>=12)
+  if id==2 and n>=4 or id==3 and n in (0,9,18,36):
    p.tap('.seasonLine')
    assert p.is_visible('#cyclePanel .lessonChoice'),(id,n)
-   if id==2 and n==1:snap('promesse')
+   assert p.is_visible('[data-guide=harmony]')==(id==3 and n>=18)
+   if id==2:assert p.is_hidden('[data-guide=promise]')
+   if id==3 and n==0:snap('promesse')
    p.tap('#cycleClose')
-  if id==3 and n==3:
+  if id==3 and n==12:
    p.tap('#discover')
    assert p.is_visible('#notebook [data-recipe="observatory"].lessonChoice')
    p.tap('#closeBook')
-  if id==3 and n in (6,18):
+  if id==3 and n in (6,22):
    p.tap('#help')
    assert p.is_visible('#animals.lessonChoice' if n==6 else '#life33.lessonChoice')
    p.tap('#islandMenu .primary')
   if n==36:snap('plumepre',True)
-  if n==10:
+  if id==2 and n==1:
    assert p.is_visible('#pocket.lessonFocus')
    snap('reserve',True)
    p.tap('#pocket')

@@ -146,6 +146,8 @@ export function wishPanel(c,visit){
  $('backWishes').onclick=list
  dialog.oncancel=e=>{e.preventDefault();if(restore)list();else close()}
  function hud(ghost){
+  button.hidden=!c.knows('wishes')
+  if(button.hidden){clearNews();return false}
   const wishes=c.wishes,done=wishes.filter(w=>w.done).length
   button.querySelector('b').textContent=done+'/3'
   const advances=ghost?c.previewResidents(ghost.q,ghost.r):[]
@@ -162,6 +164,7 @@ export function wishPanel(c,visit){
  }
  function announce(){
   clearNews()
+  if(button.hidden||$('advice').classList.contains('teaching'))return
   const advanced=c.wishes.filter(w=>w.turns.at(-1)===c.game.placements)
   if(!advanced.length)return
   news.innerHTML=advanced.map(w=>'<div>'+portrait(w.id)+progress(w)+'</div>').join('')

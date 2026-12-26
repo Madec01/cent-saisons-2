@@ -286,7 +286,7 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
   $('medals').setAttribute('aria-label',g.result.stars+' étoiles sur 3')
   $('summary').textContent=g.score+' pts'
   $('records').textContent='Record de '+c.data.best[id]+' pts  ·  '+g.stats.closed+' régions closes'
-  if(g.cycle){
+  if(g.cycle&&(c.knows('harmony')||g.cycle.events.some(e=>e.type==='festival'))){
    const h=harmony(g)
    if(h.done){
     $('medals').insertAdjacentHTML('beforeend','<i title="Harmonie parfaite" style="--step:.52s">✿</i>')
@@ -312,7 +312,10 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
   $('howToPlace').textContent=(g.board.free?'Chaque pose ouvre les cases voisines. ':'Les contours fins dessinent toute l’île. ')+
    (wet?'Touche un point blanc, ou le point doré pendant le guide, pour voir le terrain en reflet et les points. ':'Touche une case claire, ou la case dorée pendant le guide, pour voir la miniature et les points. ')+
    'Les côtés verts indiquent un bonus, les rouges une pénalité. Touche à nouveau la même case pour poser. Une autre case déplace l’aperçu. Touche le vide pour annuler. Une pose validée est définitive.'
-  if(g.cycle)$('howToPlace').textContent+=' Après les poses dorées, touche le nom du pouvoir ou du don sous la branche pour l’utiliser. La branche affiche les règles et les promesses. Touche la réserve ou glisse la tuile active dessus. Dès la pose suivante, touche la miniature pour la reprendre.'
+  $('fusionHelp').hidden=!c.knows('build')
+  if(g.cycle&&c.knows('pocket'))$('howToPlace').textContent+=' Glisse une graine en réserve. Dès la pose suivante, touche sa miniature pour la reprendre.'
+  if(g.cycle&&c.knows('power'))$('howToPlace').textContent+=' Touche le nom du pouvoir sous la branche pour l’utiliser.'
+  if(g.cycle&&c.knows('promises'))$('howToPlace').textContent+=' Consulte les promesses sur la branche. Les dons portent une étoile.'
   $('adventure').textContent=story.def.intention+' '+advice[s.index]
   $('exploreSeason').hidden=!c.memory
   $('seasonTitle').parentElement.hidden=c.memory
@@ -346,7 +349,7 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
   if(ghost)tales.clear()
   $('skip').hidden=!t
   $('reset').hidden=done
-  $('pocket').hidden=!g.cycle||!!t||!shown||done||choosing
+  $('pocket').hidden=!g.cycle||!c.knows('pocket')||!!t||!shown||done||choosing
   const held=g.queue.held
   if(!$('pocket').hidden&&held)$('pocketTile').innerHTML=art(index(held))
   if(!held)$('pocketTile').replaceChildren()
@@ -366,7 +369,7 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
   $('place').classList.toggle('lastChoice',c.pending&&!choosing)
   $('place').textContent=choosing?'Annuler':c.pending?'Dernier choix ›':done?'Bilan':'Construire'
   const next=g.thresholds.find(n=>n>g.score)
-  let info=c.pending?'Choisis une fusion ou termine l’île.':done?'Île terminée · '+stars(g.result.stars):!shown?'Explore ton île':next?'Prochaine étoile à '+next+' pts':'Trois étoiles obtenues'
+  let info=c.pending?(c.knows('build')?'Choisis une fusion ou termine l’île.':'Dernier choix avant le survol.'):done?'Île terminée · '+stars(g.result.stars):!shown?'Explore ton île':next?'Prochaine étoile à '+next+' pts':'Trois étoiles obtenues'
   const p=ghost?g.preview(ghost.q,ghost.r):null
   if(p){
    const explain=[...p.edges,...p.base].filter(b=>b.pts).filter(b=>b.label).map(b=>(b.pts>0?'+':'')+b.pts+' '+b.label)

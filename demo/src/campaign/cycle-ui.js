@@ -85,17 +85,23 @@ function shortcuts(c,show,choose){
  }
 }
 function open(c,choose){
- if(!c.target&&!c.data.sawSeason){
+ if(c.knows('power')&&!c.target&&!c.data.sawSeason){
   c.data.sawSeason=true;c.save()
   $('branchTip').hidden=true
  }
  const g=c.game,s=g.season,Q=g.queue,z=g.cycle,n=isWind(c.id)?wind:names
- const h=harmony(g),held=Q.held,[family,type]=ripening[s],locked=!!c.target
- const source={nature:'Ajoute une forêt au bord d’une prairie.',source:'Prolonge un cours d’eau.',village:'Ajoute un hameau avec sa maison commune près d’un autre hameau.'}
+ const held=Q.held,[family,type]=ripening[s],locked=!!c.target
+ const source={nature:'Ajoute une forêt près d’une prairie ou d’une forêt.',source:'Prolonge un cours d’eau.',village:'Ajoute un hameau avec sa maison commune près d’un autre hameau.'}
 
- let html='<div class="kicker">'+power[s]+' · '+(z.used?'utilisé':'1 fois par saison')+'</div><h2 id="cycleTitle">'+seasons[s]+'</h2>'
- if(locked)html+='<p>Après les sept poses dorées de Brindelune, tu pourras utiliser la réserve et un pouvoir par saison. Tu peux aussi passer le guide.</p>'
- if(!z.used){
+ const powerOpen=c.knows('power')&&!locked
+ const left=g.seasonLength-g.inSeason
+ const line=left>=Q.remaining?'Dernière saison de l’île':left+' pose'+(left>1?'s':'')+' avant la saison suivante'
+ let html='<div class="kicker">'+(powerOpen?power[s]+' · '+(z.used?'utilisé':'1 fois par saison'):line)+'</div><h2 id="cycleTitle">'+seasons[s]+'</h2>'
+ if(!powerOpen){
+  const tip={spring:'Près d’une forêt, de l’eau ou d’un marais, les prairies résisteront à l’été.',summer:'En automne, chaque verger gagnera 2 points par hameau voisin.',autumn:'Quand l’eau gèle, les hameaux de la même rive partagent une veillée.',winter:'En hiver, le lien entre un champ et un hameau ne rapporte pas de point.'}
+  html+='<p>Chaque graine plantée fait pousser une feuille sur la branche.</p><p>'+tip[s]+'</p>'
+ }
+ if(powerOpen&&!z.used){
   html+='<p>'+description[s]+'</p><div class="choices">'
   html+=powers(c,n).map(([id,title,disabled])=>btn(id,title,locked||disabled)).join('')||'Dernière tuile'
   html+='</div>'
@@ -104,30 +110,37 @@ function open(c,choose){
   const legal=canGive(g)
   html+='<h3>Don de l’arbre · '+gifts[z.gift]+'</h3><p>'+source[z.gift]+'</p>'+btn(z.gift,legal?'Recevoir le don':'Aucune rive voisine',locked||!legal)
  }
- html+='<h3>Réserve · '+(held?tileName(held,n):'une place')+'</h3>'
- const ready=held?.memoryBloom
- html+='<p>'+(ready?changes[ready]+' · +4 à la pose':n[family]+' en réserve à la fin de la saison → '+changes[type].toLowerCase()+' (+4).')+'</p>'
- html+='<p>Touche la réserve à gauche de ta main pour '+(held?'reprendre la tuile.':'garder la tuile active. Tu peux aussi la glisser dedans.')+' Un échange par tour.</p>'
- if(Q.remaining>g.seasonLength-g.inSeason){
+ if(c.knows('pocket')&&!locked){
+  html+='<h3>Réserve · '+(held?tileName(held,n):'une place')+'</h3>'
+  const ready=held?.memoryBloom
+  if(c.knows('ripe'))html+='<p data-guide="ripe">'+(ready?changes[ready]+' · +4 à la pose':n[family]+' en réserve à la fin de la saison → '+changes[type].toLowerCase()+' (+4).')+'</p>'
+  html+='<p>Touche la réserve à gauche de ta main pour '+(held?'reprendre la tuile.':'garder la tuile active. Tu peux aussi la glisser dedans.')+' Un échange par tour.</p>'
+ }
+ if(c.knows('promises')&&Q.remaining>g.seasonLength-g.inSeason){
   html+='<h3 data-guide="promise">Promesse du Souvenir</h3>'
   if(z.next)html+='<p>✦ '+gifts[z.next]+' · '+seasons[g.saisonSuivante()]+'<br>'+source[z.next]+'</p>'
   else if(z.recipes.length){
-   html+='<p>Relie ces terres pendant la saison. Le premier groupe formé donne un pouvoir à la saison suivante.</p>'
+   html+='<p>Relie ces terres pendant la saison. Le premier groupe formé offre un don à la saison suivante.</p>'
    for(const {gift,recipe} of z.recipes)html+='<p class="recipe">'+recipe.map(f=>n[f]).join(' + ')+'<br><b>'+gifts[gift]+'</b> · '+source[gift]+'</p>'
   }else html+='<p>La file ne propose aucun groupe cette saison.</p>'
  }
- html+='<h3 data-guide="harmony">'+(h.done?'✿ ':'')+'Harmonie parfaite · '+h.progress+'/'+h.target+'</h3><p><b>'+h.title+'</b><br>'+h.hint+' Garde cet équilibre jusqu’à la fin pour célébrer l’île.</p>'
- html+='<details><summary>Évolutions · '+z.events.length+'</summary><p>Jusqu’à deux évolutions à +3 par changement de saison.</p>'
- for(const [when,rows] of [
-  ['Été',[['flowers','meadow','water','forest'],['wildlife','meadow','forest','forest'],['irrigation','field','water']]],
-  ['Automne',[['hives','flowers','hamlet'],['market','hamlet','field','field','orchard']]],
-  ['Hiver',[['snow','rock']]],['Printemps',[['torrent','snow','water']]]
- ])html+='<p><b>'+when+'</b><br>'+rows.map(([k,...fs])=>fs.map(f=>n[f]||changes[f]).join(' + ')+' → '+changes[k]).join('<br>')+'</p>'
- if(z.events.length){
-  const found=[...new Set(z.events.map(e=>e.type))]
-  html+='<p><b>Sur cette île</b><br>'+found.map(type=>changes[type]+' × '+z.events.filter(e=>e.type===type).length).join(' · ')+'</p>'
+ if(c.knows('harmony')){
+  const h=harmony(g)
+  html+='<h3 data-guide="harmony">'+(h.done?'✿ ':'')+'Harmonie parfaite · '+h.progress+'/'+h.target+'</h3><p><b>'+h.title+'</b><br>'+h.hint+' Garde cet équilibre jusqu’à la fin pour célébrer l’île.</p>'
  }
- html+='</details>'
+ if(powerOpen){
+  html+='<details><summary>Évolutions · '+z.events.length+'</summary><p>Jusqu’à deux évolutions à +3 par changement de saison.</p>'
+  for(const [when,rows] of [
+   ['Été',[['flowers','meadow','water','forest'],['wildlife','meadow','forest','forest'],['irrigation','field','water']]],
+   ['Automne',[['hives','flowers','hamlet'],['market','hamlet','field','field','orchard']]],
+   ['Hiver',[['snow','rock']]],['Printemps',[['torrent','snow','water']]]
+  ])html+='<p><b>'+when+'</b><br>'+rows.map(([k,...fs])=>fs.map(f=>n[f]||changes[f]).join(' + ')+' → '+changes[k]).join('<br>')+'</p>'
+  if(z.events.length){
+   const found=[...new Set(z.events.map(e=>e.type))]
+   html+='<p><b>Sur cette île</b><br>'+found.map(type=>changes[type]+' × '+z.events.filter(e=>e.type===type).length).join(' · ')+'</p>'
+  }
+  html+='</details>'
+ }
  $('cycleContent').innerHTML=html
  panel.onclick=e=>{
   const action=e.target.dataset.do
@@ -141,6 +154,8 @@ function open(c,choose){
 
 export function previewLine(c,t){
  const g=c.game,u={...t,family:g.current.family,tile:g.current}
+ if(!g.placements&&c.id===1&&u.family==='meadow')return 'Premières racines +2'
+ if(!c.knows('power'))return ''
  const next=g.saisonSuivante()
  const hint=promiseAt(g.cycle,u)
  const nearby=[u,...neighbors(u.q,u.r).map(p=>g.board.get(...p)).filter(Boolean)]
@@ -149,16 +164,15 @@ export function previewLine(c,t){
  u.evolved=g.inSeason+1===g.seasonLength&&!!future&&future!=='snow'
  if(g.inSeason+1===g.seasonLength&&next!=='winter'&&!u.evolved)
   u.evolved=[...g.board.tiles.values()].some(t=>evolution(g,t,next,u))
- const h=harmony(g,u),current=harmony(g)
- if(current.done&&!h.done)return 'Harmonie en danger'
- if(h.done&&!current.done)return '✿ Harmonie parfaite'
+ const current=c.knows('harmony')?harmony(g):null,h=current?harmony(g,u):null
+ if(current?.done&&!h.done)return 'Harmonie en danger'
+ if(h?.done&&!current.done)return '✿ Harmonie parfaite'
  if(g.current.memoryBloom)return changes[g.current.memoryBloom]+' +4'
- if(!g.placements&&c.id===1&&u.family==='meadow'&&nearby.some(t=>t.start))return 'Premières racines +2'
  if(hint&&g.queue.remaining>g.seasonLength-g.inSeason)return '✦ '+gifts[hint]+' · '+seasons[next]
  const w=c.previewResidents(u.q,u.r)[0]
  if(w)return w.done?'♡ Vœu exaucé':'♡ Vœu · '+w.progress+'/'+w.total
  if(future)return changes[future]+' · '+seasons[next]
- if(h.progress>current.progress)return '✿ Harmonie · '+h.progress+'/'+h.target
+ if(h&&h.progress>current.progress)return '✿ Harmonie · '+h.progress+'/'+h.target
  return ''
 }
 
@@ -258,7 +272,7 @@ function guidance(c){
 }
 function branch(c,active){
  const g=c.game,s=g.season,z=g.cycle
- const available=active&&!c.target&&!z.used&&(s!=='autumn'||g.queue.list.length>1)
+ const available=active&&c.knows('power')&&!c.target&&!z.used&&(s!=='autumn'||g.queue.list.length>1)
  line.classList.toggle('powerReady',available)
  line.classList.toggle('hasGift',active&&!!(z.next||z.gift))
  if(!active)return
@@ -284,7 +298,8 @@ export function seasonHUD(c,ghost,mode,choose,disabled){
  line.tabIndex=active?0:-1
  line.onkeydown=active?e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();line.click()}}:null
  line.setAttribute('role',active?'button':'group')
- line.setAttribute('aria-label',seasons[g.season]+(active?' · '+power[g.season]+(z.used?' utilisé':'')+' · Voir les pouvoirs et l’harmonie':''))
+ const label=active&&c.knows('power')&&!c.target?' · '+power[g.season]+(z.used?' utilisé':''):''
+ line.setAttribute('aria-label',seasons[g.season]+label+(active?' · Voir la saison':''))
  $('cycleCancel').hidden=!mode
  if(!active&&!mode)return
  const n=isWind(c.id)?wind:names

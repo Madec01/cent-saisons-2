@@ -1,3 +1,4 @@
+import {milestone} from './learning.js'
 import {diagnostics} from './performance.js'
 import {locks} from './locks.js'
 import {volumes} from './volumes.js'
@@ -129,7 +130,7 @@ export function developer(c,{launch,location,leave,measure}){
  $('devMap').onclick=$('devMenu').onclick=$('devEnd').onclick=open
  $('devExit').onclick=leave
  $('devMark').onclick=()=>{
-  mark={raw:c.export(),...location()}
+  mark={raw:c.export(),tutorialTrial:c.tutorialTrial,...location()}
   $('devRestore').disabled=false
   $('devMarkName').textContent='Repère · '+c.story.name+' · '+mark.turn+' poses'
  }
@@ -147,6 +148,7 @@ export function developer(c,{launch,location,leave,measure}){
  }
  function recall(point){
   const copy=sandbox(point.raw,point.free)
+  copy.tutorialTrial=point.tutorialTrial
   if(!copy.open(point.id,{memory:point.memory}))throw Error('Reprise impossible.')
   return {campaign:copy,view:point}
  }
@@ -177,6 +179,9 @@ export function developer(c,{launch,location,leave,measure}){
   if(view.scene==='tutorial'||view.scene==='cycle'){
    const c=prepare({...view,scene:'play'})
    if(view.scene==='tutorial'){
+    // La simulation repart avec les seuls acquis des îles précédentes.
+    c.data.learned=c.run.intro=milestone(c.id,0)
+    c.open(c.id)
     c.tutorialTrial=true
     c.run.guide=c.id===1
     delete c.data.guideOff

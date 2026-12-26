@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.42.3
+# Cent Saisons 2 · V4.43.0
 
 Après dix années en mer, ton expédition retrouve le Grand Arbre. Le cœur des Sylvènes bat au rythme du sien. Il te confie les dernières graines du Souvenir. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
@@ -59,9 +59,13 @@ Le premier chapitre réunit les trois îles de l’Archipel du Nord. Il suffit d
 
 À la première visite, les conseils apparaissent au fil des poses, sans limite de lecture. À Brindelune, un toucher pendant le gros plan de l’arbre revient au plateau. Seules les sept premières poses indiquent une case à suivre. **Passer le guide** libère immédiatement le placement et masque les leçons du Nord. Ensuite, la croix ferme seulement le conseil actuel.
 
-- **Brindelune** présente les graines, le double toucher, les côtés communs, le score, les étoiles, le Livre, les vœux, les quatre pouvoirs et les réglages du jour et de la nuit. Éclosion devient jouable au retour du printemps si tu as suivi les sept poses.
-- **Rocambre** apprend à tracer une rivière, préparer une promesse, recevoir un don, faire mûrir une graine en réserve et anticiper les points des changements de saison.
-- **Plumepré** aborde les habitats, le Carnet et les fusions, les régions closes, les fins du récit et l’harmonie du paysage.
+Les commandes se débloquent grâce aux poses, même si tu masques le guide. Tu peux avancer sans étoile et sans utiliser les pouvoirs.
+
+- **Brindelune** te laisse apprendre à semer et à compter les liens. La branche indique le passage des saisons. Le Livre apparaît après quatre poses et les vœux après sept. Les habitants tiennent compte de ce que tu as déjà planté.
+- **Rocambre** ouvre la réserve après une pose. Éclosion arrive après quatre poses. Puis viennent Marée basse en été, Abondance en automne et Grand gel en hiver. À partir de la dixième pose, une graine en réserve peut mûrir au changement de saison.
+- **Plumepré** présente les promesses au printemps. Une promesse tenue donne un terrain supplémentaire à la saison suivante. Le Carnet et les fusions arrivent après douze poses, puis l’harmonie après dix-huit. Les terrains déjà en place comptent.
+
+Quand tu recommences une île, tu conserves les mécaniques acquises. Une partie suspendue reprend avec ses règles de départ. Les campagnes commencées avant la V4.43 conservent leurs commandes.
 
 Sur ces trois îles, touche **Détail** pendant un aperçu pour lire le calcul par voisin, les primes et les éventuelles fermetures. Ferme le détail pour revenir à la même case. Les points supplémentaires de fin de saison apparaissent ensuite dans le score en haut.
 
@@ -73,7 +77,7 @@ Dans **☰ → Aide et objectif**, relis les leçons, vérifie les voisins possi
 
 Touche **le nom du pouvoir** sous la branche. Pour Éclosion et Abondance, choisis ensuite une graine ou touche × pour annuler. Marée basse et Grand gel montrent directement les emplacements possibles. En hiver, touche une terre dorée, puis touche deux fois sa destination pour la faire voyager. Tu peux annuler jusqu’à cette confirmation.
 
-Touche **la branche ou le nom de la saison** pour lire les règles, les promesses et l’harmonie. Les feuilles comptent les poses. Le bourgeon au cœur doré prend la couleur de la saison quand le pouvoir est prêt. Il devient une feuille après utilisation. Les sept poses guidées de Brindelune restent facultatives. La première prairie près de l’Arbre du Souvenir vaut deux points. Les pouvoirs sont disponibles après les sept poses dorées ou dès que tu passes le guide.
+Touche **la branche ou le nom de la saison** pour lire les règles, les promesses et l’harmonie. Les feuilles comptent les poses. Le bourgeon au cœur doré prend la couleur de la saison quand le pouvoir est prêt. Il devient une feuille après utilisation. Les sept poses guidées de Brindelune restent facultatives. La première prairie près de l’Arbre du Souvenir vaut deux points.
 
 | Saison | Pouvoir facultatif, une fois par saison | Tuile à garder en réserve au changement de saison |
 | --- | --- | --- |
@@ -84,7 +88,7 @@ Touche **la branche ou le nom de la saison** pour lire les règles, les promesse
 
 Touche **Réserve** à gauche des tuiles ou glisse la tuile active dans le contour en pointillés. Tu peux en garder une seule, même pendant plusieurs saisons. Après la pose suivante, touche sa miniature pour la reprendre ou laisse-la revenir à la dernière pose. Une petite pousse et un +4 indiquent qu’elle a mûri.
 
-Relie les terrains d’une promesse pendant la même saison. La première combinaison réalisée fait bourgeonner l’arbre. À la saison suivante, touche le nom marqué ✦ sous la branche pour utiliser le don. Tu gardes ton pouvoir de saison. Les combinaisons proposées suivent ta file de tuiles.
+Relie les terrains d’une promesse pendant la même saison. La première combinaison réalisée fait bourgeonner l’arbre. À la saison suivante, touche le nom marqué ✦ sous la branche pour utiliser le don. Tu gardes ton pouvoir de saison. Les combinaisons proposées suivent ta file de tuiles. Bois sauvage se plante près d’une prairie ou d’une forêt.
 
 Prépare aussi tes paysages. Par exemple, une prairie au contact d’une forêt et d’un point d’eau fleurit en été. Si un hameau la borde, des ruches apparaissent en automne. Les deux premières évolutions de chaque transition rapportent trois points chacune. Retrouve toutes les recettes sous **Évolutions**.
 
@@ -442,7 +446,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.7.3
+## Démo 1.8.0
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/cent-saisons-2/demo/)
 
