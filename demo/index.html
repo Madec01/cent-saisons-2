@@ -26,16 +26,20 @@
  <button id="discover" aria-haspopup="dialog" aria-controls="notebook"><svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5Q8 2 2 3v13q6-1 10 2 4-3 10-2V3q-6-1-10 2v13"/></svg>Carnet<b hidden></b></button>
 </nav>
 <div hidden><select id="preset" disabled></select><select id="season" disabled><option>Printemps</option><option>Été</option><option>Automne</option><option>Hiver</option></select></div>
-<section><canvas></canvas><div id=label>Préparation du paysage…</div><div id=water></div><button id="rover" hidden aria-pressed="false">✦ Maison</button><div class="skyTools"><button id=clock onclick="document.getElementById('settings').showModal()"></button><button id="playSky" class="sky" aria-haspopup="dialog" aria-label="Météo"></button></div><button id="dawn415" hidden>☾ Jusqu’à l’aube</button><div id="wishNews" role="status" hidden></div><button id="taleNews" aria-haspopup="dialog" aria-live="polite" hidden></button><div id=toolbar><button id=grid title="Afficher ou masquer les cases">Masquer les cases</button><button id=pause title="Arrêter ou reprendre les animations">Pause</button><button id=photo aria-label="Photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/></svg></button><button id=again aria-label="Revoir la pose" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 8M3 4v7h7M11 8l5 4-5 4z"/></svg></button></div></section>
+<section><canvas></canvas><span id="cycleHint" hidden></span><div id=label>Préparation du paysage…</div><div id=water></div><button id="rover" hidden aria-pressed="false">✦ Maison</button><div class="skyTools"><button id=clock onclick="document.getElementById('settings').showModal()"></button><button id="playSky" class="sky" aria-haspopup="dialog" aria-label="Météo"></button></div><button id="dawn415" hidden>☾ Jusqu’à l’aube</button><div id="wishNews" role="status" hidden></div><button id="taleNews" aria-haspopup="dialog" aria-live="polite" hidden></button><div id=toolbar><button id=grid title="Afficher ou masquer les cases">Masquer les cases</button><button id=pause title="Arrêter ou reprendre les animations">Pause</button><button id=photo aria-label="Photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/></svg></button><button id=again aria-label="Revoir la pose" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 8M3 4v7h7M11 8l5 4-5 4z"/></svg></button></div></section>
 
 <footer>
  <button id="playHouse" hidden>✦ Poser la maison <small>Hors tour</small></button>
  <div id="advice"><span id="tip"></span><button id="skip">Passer le guide</button></div>
- <div class="row"><div id="tray"></div><button id="place" hidden>Construire</button></div>
+ <div class="row"><div id="tray"></div><button id="cycleCancel" hidden>Annuler</button><button id="place" hidden>Construire</button></div>
  <div id="info" role="status"></div>
 </footer></main>
 <div id="treeNotice" role="status" hidden><b></b><span></span></div>
 <div id="mailNotice" role="status" hidden></div>
+<dialog id="cyclePanel" aria-labelledby="cycleTitle">
+ <button id="cycleClose" aria-label="Fermer">×</button>
+ <div id="cycleContent"></div>
+</dialog>
 <dialog id="housePlay" aria-labelledby="houseTitle">
  <strong id="houseTitle">La maison aux volets bleus</strong>
  <p id="gardenLine" aria-live="polite"></p>
@@ -169,7 +173,7 @@
  <div class="kicker">Cent Saisons</div><h2 id="atlasMenuTitle">Journal de bord</h2>
  <div class="mapOptions"><button id="readJournal" aria-haspopup="dialog">La mémoire du monde</button><button id="replayFilm">▷ Revoir le prologue</button><button id="backup">Sauvegardes</button><button id="preferences">Son et image</button><button id="installGame">Installer</button>
  </div>
- <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>Démo 1.3.7</small></div>
+ <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>Démo 1.4.0</small></div>
  <div id="updateStatus" role="status"></div>
  <form method="dialog" class="actions"><button class="primary">Fermer</button></form>
 </dialog>
@@ -322,7 +326,7 @@
 </dialog>
 
 <dialog id="saves">
- <div class="kicker">Cent Saisons · Démo 1.3.7</div><h2>Sauvegardes</h2>
+ <div class="kicker">Cent Saisons · Démo 1.4.0</div><h2>Sauvegardes</h2>
  <p>Chaque pose est sauvegardée dans ce navigateur. La progression reste propre à cet appareil et à cette adresse web.</p>
  <p>Exporte ta partie pour la reprendre dans le jeu complet ou sur un autre appareil. L’import remplace la progression de la campagne après confirmation.</p>
  <input id="loadfile" type="file" accept=".json,application/json" hidden>

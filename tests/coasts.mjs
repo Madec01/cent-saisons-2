@@ -59,14 +59,14 @@ for(const [i,p] of moves.entries()){
  if(i===14)assert.ok(c.fuse('castle',-1,1))
  if(i===24)assert.ok(c.fuse('cider',0,2))
 }
-assert.equal(c.game.score,122)
+assert.equal(c.game.score,139) // +2 au départ et cinq évolutions à +3
 assert.ok(c.placeHouse(2,1))
 assert.ok(c.finish())
 c=new Campaign(storage)
 assert.ok(c.open(1,{memory:true}))
 assert.ok(c.legend.placed)
 assert.equal(c.run.fusions.length,3)
-assert.equal(c.game.score,122)
+assert.equal(c.game.score,139) // +2 au départ et cinq évolutions à +3
 console.log('Campagne libre, anciennes îles, trois fins, objets, vœux, fusions et maison OK')
 
 // Une simple ouverture avant mise à jour n’impose pas la forme historique.

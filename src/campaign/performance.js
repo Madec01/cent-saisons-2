@@ -1,0 +1,108 @@
+// Les poses mesurent le délai jusqu’au premier rendu, puis les intervalles
+// entre rendus de l’animation. Aucun historique de géométries ni de scènes.
+export function performanceMeter(report,now=()=>performance.now()){
+ let start,last,token,frames,peak,placing
+ const stats={fps:null,peak:null,pose:null,worst:null,count:0}
+ function interrupt(){
+  start=last=token=placing=null
+  frames=peak=0
+ }
+ interrupt()
+ function pose(){placing={last:now(),peak:0}}
+ function sample(t){
+  if(!placing)return
+  placing.peak=Math.max(placing.peak,t-placing.last)
+  placing.last=t
+ }
+ function settled(){
+  if(!placing)return
+  sample(now())
+  stats.pose=Math.round(placing.peak)
+  stats.worst=Math.max(stats.worst,stats.pose)
+  stats.count++
+  placing=null
+  report(stats)
+ }
+ function frame(info,profile,paused,tick=globalThis.document?.timeline?.currentTime){
+  if(paused){interrupt();return}
+  const t=now()
+  // Plusieurs paint() dans une seule image ne gonflent pas les FPS.
+  if(tick!=null&&token===tick)return
+  token=tick
+  sample(t)
+  if(start===null){start=last=t;return}
+  frames++
+  peak=Math.max(peak,t-last)
+  last=t
+  if(t-start<1000)return
+  stats.fps=Math.round(1000*frames/(t-start))
+  stats.peak=Math.round(peak)
+  const {calls,triangles}=info.render,{geometries,textures}=info.memory
+  const heap=performance.memory?.usedJSHeapSize
+  Object.assign(stats,{profile,calls,triangles,geometries,textures,heap:heap?Math.round(heap/1048576):null})
+  start=t
+  frames=peak=0
+  report(stats)
+ }
+ return {frame,interrupt,pose,animation(){if(!placing)pose()},settled}
+}
+
+export function diagnostics(c,measure){
+ const strip=document.createElement('div'),controls=document.createElement('div')
+ strip.id='devMeter'
+ strip.setAttribute('aria-hidden','true')
+ strip.hidden=true
+ document.body.append(strip)
+ controls.innerHTML=`
+ <style>
+ #devPanel #devMeterRow{display:flex;align-items:center;gap:9px;min-height:42px}
+ #devPanel #devMeterToggle{width:20px;height:20px;min-height:0;margin:0;accent-color:#185a54}
+ #devMeter{position:fixed;z-index:91;top:calc(var(--north,0px) + 211px);left:calc(var(--west,0px) + 8px);padding:4px 8px;border-radius:12px;background:#082f3bc9;color:#fff4d3;font:600 11px system-ui;font-variant-numeric:tabular-nums;pointer-events:none}
+ body.atlas #devMeter,body:not(.testing) #devMeter{display:none}
+ @media(max-height:500px){#devMeter{top:auto;bottom:calc(var(--south,0px) + 6px);left:50%;transform:translateX(-50%);white-space:nowrap}}
+ </style>
+ <label id="devMeterRow"><input id="devMeterToggle" type="checkbox" autocomplete="off">Mesurer la fluidité sur l’île</label>
+ <div hidden><p id="devMeterDetails"></p><button type="button">Remettre à zéro</button></div>`
+ document.getElementById('devPlay').before(controls)
+ const toggle=controls.querySelector('input'),details=controls.querySelector('p'),reset=controls.querySelector('button')
+ const dialogs=['lockPanel','treasure','cyclePanel','devPanel'].map(id=>document.getElementById(id))
+ let meter
+ function report(s){
+  const fps=s.fps===null?'…':s.fps+' FPS'
+  strip.textContent=fps+(s.count?' · pose '+s.pose+' ms':'')
+  details.textContent=[
+   s.fps===null?'En attente de rendu':fps+' · pic '+s.peak+' ms · '+s.profile,
+   s.count?'Dernière pose '+s.pose+' ms · max. '+s.worst+' ms sur '+s.count:'Aucune pose mesurée',
+   s.calls!=null?s.calls+' appels de dessin · '+s.triangles.toLocaleString('fr-FR')+' triangles':'',
+   s.textures!=null?s.geometries+' géométries · '+s.textures+' textures':'',
+   s.heap!=null?'Mémoire JS estimée '+s.heap+' Mio':''
+  ].filter(Boolean).join('\n')
+  details.style.whiteSpace='pre-line'
+ }
+ function suspend(){meter?.interrupt()}
+ const observer=new MutationObserver(suspend)
+ function enable(){
+  observer.disconnect()
+  document.removeEventListener('visibilitychange',suspend)
+  strip.hidden=reset.hidden=!toggle.checked
+  details.parentNode.hidden=!toggle.checked
+  meter=null
+  if(toggle.checked){
+   report({fps:null})
+   meter=performanceMeter(report)
+   document.addEventListener('visibilitychange',suspend)
+   for(const el of dialogs)observer.observe(el,{attributes:true,attributeFilter:['open']})
+  }
+  measure(meter)
+ }
+ toggle.onchange=()=>{
+  if(c.developer)enable()
+  else{
+   details.parentNode.hidden=!toggle.checked
+   reset.hidden=true
+   details.textContent='Les mesures démarrent avec l’essai. Elles restent sur cet appareil.'
+  }
+ }
+ reset.onclick=enable
+ return enable
+}

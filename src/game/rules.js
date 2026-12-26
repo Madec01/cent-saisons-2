@@ -157,6 +157,10 @@ export function preview(board, q, r, tile, season, mods = {}) {
     if (mods.brumeMauvais && pts < 0) pts *= 2;   // la carte « Mauvais voisinage » : les mauvaises paires comptent double
     if (pts !== 0) { edges.push({ d, q: q + dq, r: r + dr, pts, label: mul > 1 ? `${e.label ? e.label + " " : ""}×${mul}` : e.label }); total += pts; }
   });
+  if (mods.welcome && tile.family==='meadow' && neighbors(q,r).some(p=>board.get(...p)?.start)) {
+    base.push({pts:2,label:'Arbre du Souvenir'}); total+=2;
+  }
+  if(tile.memoryBloom){base.push({pts:4,label:'réserve de saison'});total+=4;}
   const bonus = mods.localBonus;
   if (bonus && tile.family === bonus.tile) {
     const around = neighbors(q,r).map(([x,y])=>board.get(x,y)?.family);

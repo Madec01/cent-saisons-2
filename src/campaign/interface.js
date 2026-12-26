@@ -7,6 +7,7 @@ import {illustration} from './relic-view.js'
 import {storyBook} from './book.js'
 import {wishPanel} from './wish-panel.js'
 import { chapter } from './chapter.js'
+import {thresholds,harmony} from './harmony.js'
 import { islandThresholds } from '../data/campaign.js'
 const $=id=>document.getElementById(id)
 const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n)
@@ -39,7 +40,7 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
   $('intro').hidden=!known
   $('intro').textContent=known?story.intro.join(' '):''
   $('mission').textContent=story.def.intention+(known?' Ouvre le Livre pour suivre '+volumes[id].hero+'.':'')
-  const goals=free?def.starFactors.map(x=>Math.round(x*def.cells)):islandThresholds(def)
+  const goals=free&&(!run||restart||run.cycle)?thresholds(id):free?def.starFactors.map(x=>Math.round(x*def.cells)):islandThresholds(def)
   $('goals').innerHTML=goals.slice(0,3).map((value,i)=>'<span><b>'+stars(i+1)+'</b>'+value+' pts</span>').join('')
   $('begin').onclick=()=>{$('opening').close();atlas.sail(id,{restart})}
   $('opening').showModal()
@@ -274,6 +275,14 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
   $('medals').setAttribute('aria-label',g.result.stars+' étoiles sur 3')
   $('summary').textContent=g.score+' pts'
   $('records').textContent='Record de '+c.data.best[id]+' pts  ·  '+g.stats.closed+' régions closes'
+  if(g.cycle){
+   const h=harmony(g)
+   if(h.done){
+    $('medals').insertAdjacentHTML('beforeend','<i title="Harmonie parfaite" style="--step:.52s">✿</i>')
+    $('medals').setAttribute('aria-label',g.result.stars+' étoiles sur 3 · Harmonie parfaite')
+   }
+   $('records').textContent+=' · '+(h.done?'✿ Harmonie parfaite':h.title+' '+h.progress+'/'+h.target)
+  }
   $('memory').textContent=story.memory.join(' ')
   tales.end()
   const fresh=(!c.developer||c.atlasTrial)&&c.data.plays[id]>(c.data.ink?.[id]||0)
@@ -328,7 +337,7 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
   $('tray').replaceChildren()
   if(choosing)$('tray').textContent='✦ Tuile légendaire'
   else if(done)$('tray').textContent=story.name
-  else for(const [i,tile] of g.queue.list.entries()){
+  else for(const [i,tile] of g.queue.list.slice(0,3).entries()){
    const el=document.createElement('div'),f=index(tile)
    el.className=i?'waiting':'current'
    const label=isWind(c.id)?windHand[f]??names[f]:names[f]

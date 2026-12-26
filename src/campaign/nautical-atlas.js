@@ -187,7 +187,7 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
    b.innerHTML='<span class="islandPlate"><b>'+(known?name:'Terres inconnues')+'</b><span>'+state+'</span></span>'
    b.querySelector('.islandPlate').insertAdjacentHTML('afterbegin',
     '<svg class="portRing" aria-hidden="true" viewBox="0 0 162 36" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M133 5 C92 -1 13 3 4 17 S62 38 122 31 C180 24 164 1 77 3 M8 24 Q22 34 74 34"/></svg>')
-   if(done)b.insertAdjacentHTML('beforeend','<span class="islandStars">'+rank+'</span>')
+   if(done)b.insertAdjacentHTML('beforeend','<span class="islandStars">'+rank+(c.data.harmonies?.[id]?' ✿':'')+'</span>')
    b.onclick=()=>present(id)
    if(memories[id]){
     const visit=document.createElement('button')

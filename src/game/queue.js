@@ -60,7 +60,7 @@ export class TileQueue {
   }
 
   get next() { return this.list[0] || null; }
-  get remaining() { return this.list.length + (Number.isFinite(this.total) ? this.total : Infinity); }
+  get remaining() { return this.list.length + Number(!!this.held) + (Number.isFinite(this.total) ? this.total : Infinity); }
   get empty() { return this.list.length === 0; }
 
   /** Retire et retourne la première tuile. */

@@ -1,3 +1,4 @@
+import {diagnostics} from './performance.js'
 import {locks} from './locks.js'
 import {volumes} from './volumes.js'
 import {chapter} from './chapter.js'
@@ -12,7 +13,18 @@ const scenes=[
  ['free','Île libre · Terres immergées']
 ]
 
-export function developer(c,{launch,location,leave}){
+// Garder la première case à égalité, sans trier toute la côte à chaque pose.
+export function nearestPlot(c){
+ let cell,min=Infinity
+ for(const v of c.game.board.legalCells()){
+  const {q,r}=v,d=q*q+r*r+q*r
+  if(d<min&&c.allowed(q,r)){min=d;cell=v}
+ }
+ return cell
+}
+
+export function developer(c,{launch,location,leave,measure}){
+ const startMeter=measure&&diagnostics(c,measure)
  const panel=$('devPanel'),island=$('devIsland'),scene=$('devScene'),turn=$('devTurn')
  const region=$('devRegion')
  let mark,original
@@ -33,7 +45,7 @@ export function developer(c,{launch,location,leave}){
   $('devWeatherRow').hidden=!!entry||['tide','storm'].includes(scene.value)
   $('devRun').textContent=({prologue:'Voir le prologue',chart:'Voir le tracé',region:'Ouvrir la région',ports:'Voir les ports',crossing:'Lever l’ancre'})[scene.value]||'Lancer l’essai'
   $('devFreeNote').hidden=scene.value!=='free'
-  $('devTurnRow').hidden=!['turn','tree'].includes(scene.value)
+  $('devTurnRow').hidden=!['turn','tree','cycle'].includes(scene.value)
   const garden=scene.value==='garden'
   $('devGardenRow').hidden=!garden
   $('devHour').disabled=scene.value==='nightWalk'||scene.value==='tide'
@@ -51,6 +63,7 @@ export function developer(c,{launch,location,leave}){
   land.label=chapter[id-1].name
   scene.append(land,atlas)
   for(const [key,name] of scenes.slice(0,id===1?scenes.length:5))land.append(new Option(name,key))
+  land.append(new Option('Pouvoirs des saisons · Tour au choix','cycle'))
   land.append(new Option('Arbre du Souvenir · Tour au choix','tree'))
   land.append(new Option('Enracinement · Pose animée','rooting'))
   land.append(new Option('Orage · Quatre éclairs','storm'))
@@ -115,6 +128,7 @@ export function developer(c,{launch,location,leave}){
   }
   panel.close()
   $('islandMenu').close()
+  startMeter?.()
   launch(trial.campaign,trial.view)
  }
  function recall(point){
@@ -132,14 +146,22 @@ export function developer(c,{launch,location,leave}){
   const view={id:+island.value,scene:scene.value,turn:+turn.value,
    path:$('devEndRow').hidden?'standard':$('devPath').value,
    garden:$('devGarden').value,hour:+$('devHour').value,weather:$('devWeather').value}
+  if(view.scene==='cycle'){
+   const c=prepare({...view,scene:'play'})
+   for(let i=0;i<view.turn;i++){
+    const cell=nearestPlot(c)
+    if(!cell||!c.place(cell.q,cell.r))throw Error('Pose de test indisponible.')
+   }
+   if(c.pending)c.finish()
+   return {campaign:c,view}
+  }
   if(['storm','tide','rooting'].includes(view.scene)){
    const rain=view.scene!=='rooting'
    if(rain)view.weather='storm'
    if(view.scene==='tide')view.hour=23
    const c=prepare({...view,scene:'play'})
    for(let i=0;i<(rain?17:5);i++){
-    const choices=c.game.board.legalCells().filter(v=>c.allowed(v.q,v.r))
-    const cell=choices.sort((a,b)=>a.q**2+a.r**2+a.q*a.r-b.q**2-b.r**2-b.q*b.r)[0]
+    const cell=nearestPlot(c)
     if(!cell||!c.place(cell.q,cell.r))throw Error('Pose de test indisponible.')
    }
    return {campaign:c,view}
