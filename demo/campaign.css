@@ -672,6 +672,14 @@ body.trackingHouse #rover{top:9px}
 #treeNotice b{display:block;color:#ffebae;font:normal 34px/1.04 Italianno,cursive}
 @media(max-height:520px){#treeNotice{bottom:18%;font-size:14px}}
 @media(prefers-reduced-motion:no-preference){#treeNotice:not([hidden]){animation:deliverLetter 5.2s both}}
+/* À l’arrivée, le bas de l’écran reste disponible pour la première pose. */
+.navigator #treeNotice.firstTree{bottom:auto;top:calc(var(--north) + 127px);width:min(380px,100vw - 120px);padding:5px 0 12px;animation-duration:8.2s}
+.navigator #treeNotice.firstTree b{font-size:clamp(25px,7.8vw,33px);margin-bottom:5px}
+@media(max-height:680px){.navigator #treeNotice.firstTree{top:calc(var(--north) + 91px);font-size:14px}}
+@media(max-height:520px) and (orientation:landscape){
+ .navigator #treeNotice.firstTree{top:52px;width:min(470px,100vw - 160px);font-size:13px}
+ .navigator #treeNotice.firstTree b{font-size:23px;margin-bottom:1px}
+}
 #mailNotice{position:fixed;z-index:10;top:calc(26% + 24px);left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;border:1px solid #ffd99080;border-radius:22px;color:#ffe9b6;background:#0a3539ed;padding:8px 15px;font:italic 16px Georgia;box-shadow:0 3px 12px #112c392e}
 @media(prefers-reduced-motion:no-preference){
  #mailNotice:not([hidden]){animation:deliverLetter 3.1s both}

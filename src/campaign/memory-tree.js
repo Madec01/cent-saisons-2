@@ -78,7 +78,7 @@ const memories={
  hill:'des cerfs-volants au sommet des collines',pasture:'du son des clochettes dans les prés'
 }
 export function recollection(tiles,ratio){
- if(ratio===0)return 'Une seule feuille. Ses racines retiennent encore ce bout de terre.'
+ if(ratio===0)return 'C’est l’Arbre du Souvenir. Chaque île a le sien. Ses racines la maintiennent à flot.'
  const counts=new Map()
  for(const t of tiles)if(memories[t.family]&&!t.legend)counts.set(t.family,1+(counts.get(t.family)||0))
  const [dominant]=[...counts.keys()].sort((a,b)=>counts.get(b)-counts.get(a))

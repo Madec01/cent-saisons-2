@@ -89,6 +89,7 @@ for(let id=1;id<=12;id++){
  }
 }
 assert.equal(offsets.size,12)
+assert.match(recollection([],0),/Arbre du Souvenir.*Chaque île a le sien.*racines.*à flot/u)
 assert.match(recollection([{family:'forest'}],1),/mûres/)
 assert.match(recollection([{family:'water'}],.7),/ricochets/)
 console.log('Douze points de départ, trois essences, quatre saisons et réveil de l’arbre OK')

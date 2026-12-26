@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.33.5 · Le chêne de Brindelune
+
+- À la première arrivée à Brindelune, le chêne s’éclaire et le texte explique que chaque île possède un Arbre du Souvenir dont les racines la maintiennent à flot.
+- Le guide reste jouable. L’annonce du premier chapitre attend que le texte s’efface. La sauvegarde mémorise la rencontre, même avant la première pose. Toucher le chêne permet de relire le message à ce stade.
+- Contrôles sur trois formats mobiles, reprise de partie et rendu WebGL au format portrait.
+- Campagne et démo 1.3.5.
+
 ## V4.33.4 · Les racines du large
 
 - Une décharge en mer à moins de 7,8 unités des terres a 11 % de chances de révéler le réseau sous-marin. Les lueurs dans les nuages ne déclenchent rien. Sept départs aux caps réels, bifurcations stables et fondu dans les profondeurs. Aucun message, objectif ou changement de progression.
