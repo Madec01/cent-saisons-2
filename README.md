@@ -429,6 +429,8 @@ Le contrôle de progression utilise Node.js 24. Les tests de navigateur utilisen
 
 ```sh
 node tests/progression.mjs
+node tests/demo.mjs demo
+python tests/demo.py
 node tests/opal.mjs
 node tests/chart.mjs
 python3 tests/nord.py
