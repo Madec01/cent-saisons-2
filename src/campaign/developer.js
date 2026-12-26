@@ -54,7 +54,7 @@ export function developer(c,{launch,location,leave,measure}){
   $('devWeatherRow').hidden=!!entry||['tide','storm'].includes(scene.value)
   $('devRun').textContent=({prologue:'Voir le prologue',chart:'Voir le tracé',region:'Ouvrir la région',ports:'Voir les ports',crossing:'Lever l’ancre'})[scene.value]||'Lancer l’essai'
   $('devFreeNote').hidden=scene.value!=='free'
-  $('devTurnRow').hidden=!['turn','tree','cycle'].includes(scene.value)
+  $('devTurnRow').hidden=!['turn','tree','cycle','tutorial'].includes(scene.value)
   const garden=scene.value==='garden'
   $('devGardenRow').hidden=!garden
   $('devHour').disabled=scene.value==='nightWalk'||scene.value==='tide'
@@ -72,6 +72,7 @@ export function developer(c,{launch,location,leave,measure}){
   land.label=chapter[id-1].name
   scene.append(land,atlas)
   for(const [key,name] of scenes.slice(0,id===1?scenes.length:5))land.append(new Option(name,key))
+  if(id<=3)land.append(new Option('Tutoriel · Tour au choix','tutorial'))
   land.append(new Option('Pouvoirs des saisons · Tour au choix','cycle'))
   land.append(new Option('Arbre du Souvenir · Tour au choix','tree'))
   land.append(new Option('Enracinement · Pose animée','rooting'))
@@ -173,8 +174,14 @@ export function developer(c,{launch,location,leave,measure}){
    }
    return {campaign:c,view}
   }
-  if(view.scene==='cycle'){
+  if(view.scene==='tutorial'||view.scene==='cycle'){
    const c=prepare({...view,scene:'play'})
+   if(view.scene==='tutorial'){
+    c.tutorialTrial=true
+    c.run.guide=c.id===1
+    delete c.data.guideOff
+    delete c.data.treeMet
+   }
    for(let i=0;i<view.turn;i++){
     const cell=nearestPlot(c)
     if(!cell||!c.place(cell.q,cell.r))throw Error('Pose de test indisponible.')

@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.40.0
+# Cent Saisons 2 · V4.40.1
 
 Cartographe d’un village flottant, tu suis la racine lumineuse du dernier arbre connu. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
@@ -53,9 +53,21 @@ Le premier chapitre réunit les trois îles de l’Archipel du Nord. Il suffit d
 | Oréane | Village, bambous et bassin | 56 | 14 poses | 195 · 283 · 400 |
 | Célestève | Village, pic et galets | 60 | 15 poses | 208 · 303 · 420 |
 
+## Les trois îles du guide
+
+À la première visite, les conseils apparaissent au fil des poses, sans limite de lecture. À Brindelune, un toucher pendant le gros plan de l’arbre revient au plateau. Seules les sept premières poses indiquent une case à suivre. **Passer le guide** libère immédiatement le placement et masque les leçons du Nord. Ensuite, la croix ferme seulement le conseil actuel.
+
+- **Brindelune** présente les graines, le double toucher, les côtés communs, le score, les étoiles, le Livre, les vœux et les quatre pouvoirs. Éclosion devient jouable au retour du printemps si tu as suivi les sept poses.
+- **Rocambre** apprend à tracer une rivière, préparer une promesse, recevoir un don, faire mûrir une graine en réserve et anticiper les points des changements de saison.
+- **Plumepré** aborde les habitats, le Carnet et les fusions, les régions closes, les fins du récit et l’harmonie du paysage.
+
+Sur ces trois îles, touche **Détail** pendant un aperçu pour lire le calcul par voisin, les primes et les éventuelles fermetures. Ferme le détail pour revenir à la même case. Les points supplémentaires de fin de saison apparaissent ensuite dans le score en haut.
+
+Dans **☰ → Aide et objectif**, relis les leçons, vérifie les voisins possibles d’une graine et active ou masque les conseils. Les anciennes parties sans pouvoirs conservent leurs règles. Dans le jeu complet, **Développeur → Tutoriel · Tour au choix** permet de revoir chaque étape sur une île du Nord sans toucher à la campagne.
+
 ## Le cycle du Souvenir
 
-Touche **la branche ou le nom de la saison** sous le score. Les feuilles comptent les poses. Le bourgeon au cœur doré prend la couleur de la saison quand le pouvoir est prêt. Il devient une feuille après utilisation. Les sept poses guidées de Brindelune restent facultatives. La première prairie près de l’Arbre du Souvenir vaut deux points. Les pouvoirs sont disponibles dès que le guide se termine ou que tu le passes.
+Touche **la branche ou le nom de la saison** sous le score. Les feuilles comptent les poses. Le bourgeon au cœur doré prend la couleur de la saison quand le pouvoir est prêt. Il devient une feuille après utilisation. Les sept poses guidées de Brindelune restent facultatives. La première prairie près de l’Arbre du Souvenir vaut deux points. Les pouvoirs sont disponibles après les sept poses dorées ou dès que tu passes le guide.
 
 | Saison | Pouvoir facultatif, une fois par saison | Tuile à garder en réserve au changement de saison |
 | --- | --- | --- |
@@ -422,7 +434,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.5.0
+## Démo 1.5.1
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/cent-saisons-2/demo/)
 

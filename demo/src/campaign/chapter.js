@@ -234,6 +234,7 @@ function decode(raw){
   }
  }
  if(value.prologue===true)out.prologue=true
+ if(value.guideOff===true)out.guideOff=true
  if(value.treeMet===true)out.treeMet=true
  if(value.sawSeason===true)out.sawSeason=true
  if(value.usedPocket===true)out.usedPocket=true
@@ -434,7 +435,7 @@ export class Campaign {
   let run=memory?this.data.memories[id]:this.resumable(id,restart)
   if(memory&&(!run||restart))return false
   if(!run||restart){
-   run={moves:[],fusions:[],score:0,guide:id===1&&!this.data.plays[1]}
+   run={moves:[],fusions:[],score:0,guide:id===1&&!this.data.plays[1]&&!this.data.guideOff}
    if(this.free||chapter[id-1].def.free){run.free=true;run.cycle=[]}
   }
   const {game,turns}=rebuild(id,run)

@@ -33,7 +33,8 @@
 
 <footer>
  <button id="playHouse" hidden>✦ Poser la maison <small>Hors tour</small></button>
- <div id="advice"><span id="tip"></span><button id="skip">Passer le guide</button></div>
+ <div id="advice"><div aria-live="polite"><b id="lessonName" hidden></b><span id="tip"></span></div><button id="skip">Passer le guide</button><button id="dismissLesson" aria-label="Fermer ce conseil" hidden>×</button></div>
+ <button id="explainPose" aria-haspopup="dialog" aria-controls="account" hidden></button>
  <div class="row">
   <button id="pocket" hidden>
    <svg viewBox="0 0 60 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -200,7 +201,7 @@
  <div class="kicker">Cent Saisons</div><h2 id="atlasMenuTitle">Journal de bord</h2>
  <div class="mapOptions"><button id="readJournal" aria-haspopup="dialog">La mémoire du monde</button><button id="replayFilm">▷ Revoir le prologue</button><button id="backup">Sauvegardes</button><button id="preferences">Son et image</button><button id="installGame">Installer</button>
  <button id="devMap" class="devEntry" aria-haspopup="dialog">Développeur</button></div>
- <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.40.0</small></div>
+ <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.40.1</small></div>
  <div id="updateStatus" role="status"></div>
  <form method="dialog" class="actions"><button class="primary">Fermer</button></form>
 </dialog>
@@ -258,6 +259,17 @@
 </dialog>
 <dialog id="guide">
  <div class="kicker">Carnet de voyage</div><h2 id="storyTitle"></h2>
+ <details id="lessonBook">
+  <summary>Le guide des trois îles</summary>
+  <button id="lessonToggle" hidden></button>
+  <div id="lessonList"></div>
+  <details id="linkGuide" open><summary>Les liens entre les tuiles</summary>
+   <label>Graine <select id="linkTile"></select></label>
+   <p>Points de base par côté partagé dans le Nord. Un pâturage compte comme une prairie. La saison peut changer la valeur d’un lien. Touche « Détail » dans l’aperçu pour vérifier ta pose.</p>
+   <div id="linkPairs"></div>
+   <p>Le bord de mer donne une seule fois le bonus positif de l’eau, même si plusieurs côtés touchent la mer. Une tuile d’eau a ses propres primes.</p>
+  </details>
+ </details>
  <p id="quote"></p>
  <p id="adventure"></p>
  <h3>Comment jouer</h3>
@@ -376,7 +388,7 @@
  <p id="devError" role="alert" hidden></p>
 </dialog>
 <dialog id="saves">
- <div class="kicker">Cent Saisons · V4.40.0</div><h2>Sauvegardes</h2>
+ <div class="kicker">Cent Saisons · V4.40.1</div><h2>Sauvegardes</h2>
  <p>Chaque pose est sauvegardée dans ce navigateur. La progression reste propre à cet appareil et à cette adresse web.</p>
  <p>Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil. L’import remplace la progression de la campagne après confirmation.</p>
  <input id="loadfile" type="file" accept=".json,application/json" hidden>
