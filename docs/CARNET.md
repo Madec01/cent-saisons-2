@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.42.1 · Aurores d’hiver
+
+- Les cases de pose transparentes pouvaient masquer le reflet du ciel et découper des hexagones noirs dans l’aurore. Elles ne modifient plus la profondeur de l’image. Elles gardent la même surface tactile.
+- La mer reçoit directement la lumière. Les nappes turquoise et violettes dérivent à des vitesses différentes. Les plis suivent le clapot et s’estompent à l’approche des petits fonds. L’arc-en-ciel et l’étoile filante utilisent aussi ce rendu.
+- Contrôle dans « Îles vivantes → Aurore d’hiver » à Brindelune, en vue large, rapprochée et après rotation. Le test de rendu compare les pixels d’une même scène avec et sans les surfaces tactiles invisibles. Le calendrier des rencontres et les sauvegardes restent inchangés. Démo 1.7.1.
+
 ## V4.42.0 · Le voyage du Grand gel
 
 - Sous la branche, le nom du pouvoir disponible ouvre directement le placement en été et en hiver. Éclosion et Abondance déplient les deux choix sur place, avec une croix pour annuler. Le don marqué ✦ se joue indépendamment. La branche conserve les explications, les promesses, les évolutions et l’harmonie.
