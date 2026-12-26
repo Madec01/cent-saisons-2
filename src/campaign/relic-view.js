@@ -45,7 +45,8 @@ export function placeRelics(items,scene){
  for(const item of items){
   if(threadDye(item.id)){nodes.push(ribbon(item,scene));continue}
   const pos=cell(item.q,item.r,0)
-  const o=new T.Mesh(shape(item.id),material)
+  const model=item.slot===undefined?item.id:'casket'
+  const o=new T.Mesh(shape(model),material)
   o.name='Trouvaille · '+item.id
   o.userData.item=item
   const base=item.id==='key'?1.68:item.id==='seed'?1.06:1.73
@@ -57,7 +58,7 @@ export function placeRelics(items,scene){
    const star=new T.Mesh(item.id==='shutter'?leaf:diamond,glows[item.id][i%2])
    group.add(star);lights.push(star)
   }
-  if(item.id==='casket'){
+  if(model==='casket'){
    for(let i=0;i<3;i++){
     const gem=new T.Mesh(diamond,glows.casket[i%2])
     gem.position.set((i-1)*.39,.485,0)
@@ -82,7 +83,7 @@ export function placeRelics(items,scene){
    const growth=riseAt(pos.x,pos.z,.35)
    o.position.y=base*up+.072*Math.sin(t*1.6)+.19*Math.sin(Math.PI*u)
    const shake=item.id==='key'?Math.sin(age*39)*Math.exp(-((age-.67)**2)/.022)*.25:0
-   o.rotation.set(item.id==='casket'?-.18:-.56,yaw+.33*Math.sin(t*.8)+up*Math.PI*2,(item.id==='key'?-.46:.14)+shake,'YXZ')
+   o.rotation.set(model==='casket'?-.18:-.56,yaw+.33*Math.sin(t*.8)+up*Math.PI*2,(item.id==='key'?-.46:.14)+shake,'YXZ')
    o.scale.setScalar(Math.min(.72,.39+span*.016)*growth*up)
    lights.forEach((s,i)=>{
     const a=2.4*i+t*.7,radius=o.scale.x*1.1+.44*(1-u)

@@ -1,4 +1,4 @@
-import {locks} from './locks.js'
+import {locks,fragmentCount} from './locks.js'
 import {isWind,isOpal,homeSea,regions} from './regions.js'
 import {nauticalAtlas} from './nautical-atlas.js'
 import {gardens} from './house.js'
@@ -235,11 +235,16 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
   box.hidden=false
   if(locks[c.id]){
    const b=document.createElement('button')
-   box.innerHTML='<span>'+(locks[c.id].loom?'Fils':'Sceaux')+' · '+c.book.items.length+' / 3</span>'
+   const loom=locks[c.id].loom
+   box.innerHTML='<span>'+(loom?'Fils · '+c.book.items.length:'Fragments · '+fragmentCount(c.id,c.book.lock))+' / 3</span>'
    b.className='endCoffer'
-   b.textContent=c.book.lock.open?'✦ Rejouer':c.book.items.length===3?(locks[c.id].loom?'Tisser':'Ouvrir le coffret'):'Voir les indices'
-   b.onclick=()=>c.book.items.length===3?coffer(c.id,endCoffer):tales.machine(c.id)
+   b.textContent=!loom?'Les coffres':c.book.lock.open?'✦ Rejouer':c.book.items.length===3?'Tisser':'Voir les indices'
    function endCoffer(){treasures();tales.end()}
+   b.onclick=()=>{
+    if(loom&&c.book.items.length===3)return coffer(c.id,endCoffer)
+    if(!loom)$('tale').addEventListener('close',()=>{if(c.memory&&panel.open)treasures()},{once:true})
+    tales.machine(c.id)
+   }
    box.append(b)
    return
   }
@@ -306,8 +311,8 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
   const offer=(c.canBuildHouse||c.puzzleReady)&&!choosing&&!ghost
   $('playHouse').hidden=!offer
   if(offer){
-   $('playHouse').firstChild.textContent='✦ '+(c.puzzleReady?(locks[c.id].loom?'Tisser':'Ouvrir le coffret'):c.volume.action)+' '
-   $('playHouse').lastElementChild.textContent=c.puzzleReady?(locks[c.id].loom?'3 fils':'3 sceaux'):'Hors tour'
+   $('playHouse').firstChild.textContent='✦ '+(c.puzzleReady?(locks[c.id].loom?'Tisser':c.book.lock.pieces[c.chestIndex()]?'Reprendre':'Ouvrir le coffre'):c.volume.action)+' '
+   $('playHouse').lastElementChild.textContent=c.puzzleReady?(locks[c.id].loom?'3 fils':fragmentCount(c.id,c.book.lock)+' / 3 fragments'):'Hors tour'
   }
   $('advice').classList.toggle('freeCoast',wet)
   $('tip').textContent=ghost?'Touche à nouveau la même case pour poser.':t?t[2]:id===1&&g.placements===7&&c.run.guide?'À toi de jouer. Chaque point blanc ouvre de nouvelles rives.':g.inSeason===0&&id>1&&!g.placements?story.def.intention:advice[s.index]

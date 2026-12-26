@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.29.0
+# Cent Saisons 2 · V4.30.0
 
 Cartographe d’un village flottant, tu suis la racine lumineuse du dernier arbre connu. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
@@ -94,18 +94,16 @@ Pour un essai indépendant, ouvre **Journal de bord → Développeur → Les Hau
 
 ### Coffrets des Brumes d’Opale
 
-Les mots dorés du récit indiquent quels terrains faire se toucher par un côté. Le premier agencement révèle un coffret sur l’île. Chaque agencement éveille un sceau, même si tu n’as pas encore lu son indice. Les trois sceaux peuvent être réunis dans n’importe quel ordre et sur plusieurs parties. Touche le coffret ou consulte **Livre → Coffret** pour retrouver les indices et les notes des habitants.
+Trois agencements par île, indiqués en doré dans le récit, révèlent chacun un coffre à leur emplacement. Touche un coffre pour examiner son mécanisme. Tu peux demander un indice ou reprendre plus tard. Chaque énigme résolue donne un fragment et fait disparaître son coffre. Les trois fragments assemblés libèrent la tuile légendaire.
 
-Quand les trois sceaux brillent, touche **Ouvrir le coffret**. Fais glisser le doigt autour du mécanisme pour l’examiner. Touche les pièces directement ou utilise les commandes sous le coffret. Tu peux demander un indice, reprendre plus tard ou réinitialiser seulement l’énigme avec **Repartir**. Aucun chronomètre ni coût en tours.
+| Île | Premier coffre | Deuxième coffre | Troisième coffre |
+| --- | --- | --- | --- |
+| Portécume | Anneaux | Mosaïque | Cloches |
+| Selbrune | Bassins | Engrenages | Anneaux |
+| Hautvent | Engrenages | Boussole | Cloches |
+| Encremer | Boussole | Mosaïque | Bassins |
 
-| Île | Coffret | Geste |
-| --- | --- | --- |
-| Portécume | Le cœur des marées | Tourner les anneaux pour conduire l’eau jusqu’au centre |
-| Selbrune | Le crabe des salines | Transvaser six gouttes jusqu’aux repères d’or |
-| Hautvent | L’oiseau des quatre vents | Orienter les flèches en tenant compte des roues entraînées |
-| Encremer | La baleine cartographe | Faire glisser les étoiles le long des rails jusqu’à la route gravée |
-
-Tu peux encore résoudre l’énigme et poser le monument au dernier tour. Si tu as déjà terminé l’île, tu peux ouvrir le coffret depuis le bilan ou le Livre. Le monument sera disponible dans ta prochaine partie. **Rejouer** laisse la progression intacte. Les objets des anciennes sauvegardes correspondent chacun à un sceau et une ancienne collection complète conserve son monument.
+Les agencements et les fragments se conservent entre les parties. Tu peux reprendre les énigmes depuis le Livre ou le bilan. Si la dernière pose est passée, la tuile sera disponible à la prochaine partie. Les anciens monuments débloqués restent acquis.
 
 ### Paysages des Brumes d’Opale
 
@@ -117,7 +115,7 @@ Les pêcheurs rentrent au port. Dans le brouillard, Maëlle entend son père l�
 
 Une tuile d’eau posée à la fois contre une montagne et un hameau ajoute trois points d’écho au score de la pose. Le bonus compte une fois, même si plusieurs hameaux bordent la même tuile. Ajouter le hameau ou la montagne après l’eau ne déclenche pas l’écho. Les cinq cloches du carillon oscillent davantage sous la pluie et dans la brume. La météo **Selon la saison** apporte des bancs de brume au petit matin et des éclaircies l’après-midi.
 
-<details><summary>Les trois sceaux de Portécume</summary>
+<details><summary>Les trois coffres de Portécume</summary>
 
 - Plage et montagne.
 - Eau et hameau.
@@ -129,7 +127,7 @@ Une tuile d’eau posée à la fois contre une montagne et un hameau ajoute troi
 
 Le sel a disparu la veille du concours de soupe. Le seul témoin est un crabe. Avec Roz, suis la révolte des cuisines entre les maisons blanches à volets rouges. Pose un marais à la fois contre une plage et de l’eau douce pour gagner trois points de saline.
 
-<details><summary>Les trois sceaux de Selbrune</summary>
+<details><summary>Les trois coffres de Selbrune</summary>
 
 - Plage et marais.
 - Verger et hameau.
@@ -141,7 +139,7 @@ Le sel a disparu la veille du concours de soupe. Le seul témoin est un crabe. A
 
 Yuna suit le sillage d’un navire qui passe au-dessus des toits. Les maisons de granit ont des pignons hauts et des volets bleus. Pose une forêt contre une montagne et une prairie pour gagner trois points de brise-vent.
 
-<details><summary>Les trois sceaux de Hautvent</summary>
+<details><summary>Les trois coffres de Hautvent</summary>
 
 - Prairie ou pâturage et forêt.
 - Montagne et eau.
@@ -155,7 +153,7 @@ Chaque matin, la marée dépose douze exemplaires du plan du lendemain. Un jour,
 
 Pose de l’eau au contact d’une plage et d’une forêt pour gagner trois points d’encre. Tu peux tenter cet agencement dès la première pose. La nuit, les étoiles du cadran de la presse s’allument autour d’une lune de cuivre.
 
-<details><summary>Les trois sceaux d’Encremer</summary>
+<details><summary>Les trois coffres d’Encremer</summary>
 
 - Eau et forêt.
 - Champ et hameau.
@@ -307,7 +305,7 @@ La dernière terre émerge à l’endroit où tu regardes. Si tu as encore une f
 
 Ton île est enregistrée avant le survol. La caméra fait un tour complet en 23 secondes, du printemps à l’hiver. Les étapes dépendent des régions de ta partie. Après la nuit, les points et les étoiles apparaissent à l’aube. **Passer le survol** mène directement au bilan. Si les animations sont en pause ou si ton appareil demande de réduire les mouvements, le bilan s’ouvre directement.
 
-Le bilan se pose sur la mer autour de l’île. Fais glisser ou pince le paysage pour le regarder de plus près. Touche un portrait pour retrouver le vœu exaucé chez son habitant. Dans les Brumes d’Opale, touche le bouton sous les sceaux pour accéder au coffret ou aux indices. Dans le Nord, touche un objet trouvé pendant cette partie pour retrouver son lieu et relire son histoire. Les objets encore visibles sont recueillis au bilan. Pour les anciennes sauvegardes, **Objets de l’île** montre les objets correspondant au paysage conservé.
+Le bilan se pose sur la mer autour de l’île. Fais glisser ou pince le paysage pour le regarder de plus près. Touche un portrait pour retrouver le vœu exaucé chez son habitant. Dans les Brumes d’Opale, touche le bouton des fragments pour accéder aux coffres ou aux indices. Dans le Nord, touche un objet trouvé pendant cette partie pour retrouver son lieu et relire son histoire. Les objets encore visibles sont recueillis au bilan. Pour les anciennes sauvegardes, **Objets de l’île** montre les objets correspondant au paysage conservé.
 
 Sur l’île terminée, balaie rapidement le paysage vers la gauche pour avancer d’une saison ou vers la droite pour revenir en arrière. Une vague lumineuse traverse l’île dans le sens du doigt. Les arbres, le sol et les eaux changent à son passage. Les pétales du printemps laissent place aux étincelles d’été, aux feuilles d’automne puis aux flocons. Après un zoom, glisser déplace le paysage. Tu peux toujours balayer le nom de la saison ou toucher ses chevrons, y compris dans **Explorer** ou **Revoir mon île**. Le score, les vœux et la sauvegarde restent identiques. La saison choisie reste visible pendant ta visite et sur la carte postale.
 

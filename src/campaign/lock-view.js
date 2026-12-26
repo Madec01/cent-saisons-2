@@ -9,8 +9,9 @@ const brass=0xe7ae58,light=0xffe6a3,ink=0x102935,sea=0x17606b,metal=0xa36638
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v))
 const ease=x=>clamp(x)**2*(3-2*clamp(x))
 let renderer
-export function lockView(canvas,id,cover,stages){
- const cfg=locks[id],color=new T.Color(cfg.color)
+export function lockView(canvas,id,cover,stages,slot){
+ const cfg=locks[id].chests?.[slot]||locks[id],color=new T.Color(locks[id].color),{kind}=cfg
+ const face=[sea,0x7d4238,0x304173][slot]
  renderer??=new T.WebGLRenderer({canvas,alpha:true,antialias:true})
  if(cfg.loom)return loomView(renderer,canvas,id,cover,stages)
  const ren=renderer,scene=new T.Scene(),camera=new T.OrthographicCamera(-3,3,3,-3,.1,40)
@@ -67,7 +68,26 @@ export function lockView(canvas,id,cover,stages){
  }
  for(const r of [.49,.754,.809])ring(lining,0,0,.036,r,.01,brass)
  for(const x of [-1.04,1.04])for(const y of [-.9,.9])star(lining,x,y,.048,.077,color)
- const reward=mesh(body,cover)
+ // Les fragments sont des tiers d’hexagone. Ils convergent autour de
+ // la charnière puis forment le socle du véritable monument de cette île.
+ const reward=mesh(body,cover),altar=group(body)
+ const shards=[0,1,2].map(i=>{
+  const g=group(altar),section=new T.Shape()
+  section.moveTo(0,0)
+  for(const a of [-pi/3,0,pi/3])section.lineTo(.9*Math.sin(a),.9*Math.cos(a))
+  section.closePath()
+  mesh(g,new T.ExtrudeGeometry(section,{depth:.097,bevelThickness:.015,bevelSize:.014,bevelSegments:1}),face)
+  for(const s of [-1,1]){
+   line(g,[0,.86],[s*.734,.437],.114,.035,brass)
+   line(g,[0,.029],[s*.734,.437],.114,.027,light)
+  }
+  star(g,0,.54,.144,.139,color)
+  for(const x of [-.29,.29])bead(g,x,.45,.149,.038,light)
+  g.rotation.z=i*tau/3
+  return g
+ })
+ const rewardBox=new T.Box3().setFromBufferAttribute(reward.geometry.attributes.position)
+ let assemble=false,flash=-1
  const glow=new T.PointLight(color,0,4)
  glow.position.set(0,.84,.83);body.add(glow)
  const sun=new T.DirectionalLight(0xffe8c2,2.05);sun.position.set(-4,7,3)
@@ -76,11 +96,11 @@ export function lockView(canvas,id,cover,stages){
  const flecks=[]
  for(let i=0;i<24;i++)flecks.push(star(body,0,0,0,.019+i%4*.009,i%3?light:color))
  const anchors=[-.84,0,.84]
- // Les trois incrustations près du fermoir correspondent aux agencements du livre.
+ // Les gemmes serties près du fermoir correspondent aux fragments déjà obtenus.
  for(let i=0;i<3;i++){
   const x=anchors[i]*.32
   disc(dial,x,-1.144,.016,.088,.035,brass,8)
-  disc(dial,x,-1.144,.043,.063,.029,stages[i]?color:ink,8)
+  disc(dial,x,-1.144,.043,.063,.029,stages[i]?color:i===slot?light:ink,8)
  }
  const wheels=[],targets=[]
  function zone(x,y,w,h,key){
@@ -90,7 +110,7 @@ export function lockView(canvas,id,cover,stages){
  function wheel(x,y,r,i){
   const g=group(dial,x,y,.037)
   disc(g,0,0,0,r,.067,metal)
-  disc(g,0,0,.045,r-.031,.043,sea)
+  disc(g,0,0,.045,r-.031,.043,face)
   ring(g,0,0,.079,r-.039,.018,brass)
   const n=Math.round(34*r)
   for(let j=0;j<n;j++){
@@ -101,9 +121,9 @@ export function lockView(canvas,id,cover,stages){
   wheels[i]=g
   return g
  }
- if(id===4){
+ if(kind==='rings'){
   const radii=[.99,.693,.398]
-  const drop=bead(dial,0,1.109,.089,.092,color)
+  const drop=bead(dial,cfg.goal[0]?1.109:0,cfg.goal[0]?0:1.109,.089,.092,color)
   for(let i=0;i<3;i++){
    const r=radii[i],g=wheel(0,0,r,i);g.position.z+=i*.117
    const inner=r-.27
@@ -118,7 +138,7 @@ export function lockView(canvas,id,cover,stages){
    const flow=box(g,0,r-.144,.117,.091,.318,.019,color)
    const wave=bead(g,0,r,.134,.037,0xd4ffff)
    motion.push((pos,t,dt,opened)=>{
-    const wet=pos.slice(0,i+1).every(v=>v===0)
+    const wet=pos.slice(0,i+1).every((v,k)=>v===cfg.goal[k])
     flow.scale.y+=((wet?1:.001)-flow.scale.y)*clamp(dt*7)
     flow.position.y=r+.01-flow.scale.y*.153
     wave.visible=wet;wave.position.y=r-((t*1.6)%1)*.29*flow.scale.y
@@ -129,7 +149,7 @@ export function lockView(canvas,id,cover,stages){
   bead(dial,0,0,.438,.115,light)
   // Les trois couronnes sont concentriques. Le rayon du point de contact détermine la pièce.
   zone(0,0,2.19,2.19,-1);targets[0].position.z=.34
- }else if(id===5){
+ }else if(kind==='tide'){
   const water=[]
   for(let i=0;i<3;i++){
    const x=anchors[i]
@@ -155,7 +175,7 @@ export function lockView(canvas,id,cover,stages){
   motion.push((pos,t,dt)=>{
    water.forEach((v,i)=>{v.scale.y+=((i%6<pos[Math.floor(i/6)]?1:.001)-v.scale.y)*clamp(dt*12)})
   })
- }else if(id===6){
+ }else if(kind==='gears'){
   const wings=[]
   for(let i=0;i<3;i++){
    const x=anchors[i],y=i===1?.108:-.079
@@ -169,8 +189,13 @@ export function lockView(canvas,id,cover,stages){
    head.rotation.y=pi/4
    disc(g,0,0,.173,.082,.048,metal,10)
    const gem=bead(g,0,0,.213,.051,color)
-   motion.push(pos=>{gem.material=material(pos[i]===0?color:ink)})
+   motion.push(pos=>{gem.material=material(pos[i]===cfg.goal[i]?color:ink)})
    star(dial,x,.78,.032,.097,brass)
+   // Le trait d’émail prolonge chaque aiguille dans sa position cible.
+   const heading=group(dial,x,y,.032)
+   heading.rotation.z=-cfg.goal[i]*pi/2
+   star(heading,0,.32,.187,.055,light)
+   ring(heading,0,.32,.188,.071,.011,light)
    line(dial,[x-.09,-.78],[x,-.655],.07,.04,light)
    line(dial,[x+.09,-.78],[x,-.655],.07,.04,light)
    zone(x,0,.84,1.62,i)
@@ -184,6 +209,67 @@ export function lockView(canvas,id,cover,stages){
    }
   }
   motion.push((pos,t,dt,open)=>wings.forEach((w,i)=>w.rotation.z=(i?1:-1)*open*.36*Math.sin(t*7)))
+ }else if(kind==='mosaic'){
+  const point=i=>[(i%3-1)*.774,(.5-Math.floor(i/3))*.799]
+  box(dial,0,0,.02,2.4,1.74,.043,metal)
+  box(dial,0,0,.047,2.326,1.637,.026,ink)
+  for(let i=0;i<6;i++)star(dial,...point(i),.064,.092,brass)
+  const palette=[0xffdcc2,0xf6a692,0xffd998,0xb5e0dc,0xc0cef1]
+  for(let i=0;i<5;i++){
+   const g=group(dial,...point(cfg.start.indexOf(i+1)),.085)
+   box(g,0,0,.025,.75,.775,.074,brass)
+   box(g,0,0,.066,.70,.725,.052,face)
+   // Cinq plaques émaillées portent des rayons d’une seule coquille.
+   const petal=group(g,0,.071,.1)
+   petal.rotation.z=(1-i)*.54
+   const shell=bead(petal,0,0,.025,.153,palette[i])
+   shell.scale.set(1.13,1.35,.36)
+   for(let j=-2;j<=2;j++){
+    line(petal,[0,-.17],[.071*j,.201-.033*Math.abs(j)],.089,.018,light)
+    bead(petal,.071*j,.201-.033*Math.abs(j),.089,.019,brass)
+   }
+   for(let j=0;j<=i;j++)disc(g,(j-i*.5)*.079,-.253,.115,.028,.023,light,10)
+   const hit=box(g,0,0,.15,.754,.77,.1,ink)
+   hit.userData.key=i;hit.visible=false;targets.push(hit)
+   motion.push((pos,t,dt)=>{
+    const [x,y]=point(pos.indexOf(i+1))
+    g.position.x+=(x-g.position.x)*clamp(dt*16)
+    g.position.y+=(y-g.position.y)*clamp(dt*16)
+    shell.material=material(pos[i]===i+1?color:palette[i])
+   })
+  }
+  for(const x of [-1.045,1.045])star(dial,x,.975,.041,.067,light)
+ }else if(kind==='bells'){
+  // Fonderie miniature. Le nombre de points sur la portée indique la cloche.
+  const metalTones=[0xc88440,0xffc875,0xffedb5]
+  box(dial,0,.493,.079,2.29,.056,.087,brass)
+  for(let i=0;i<3;i++){
+   const x=anchors[i],g=group(dial,x,.45,.23)
+   const r=.325-i*.044
+   ring(g,0,-.057,0,.075,.026,light)
+   const profile=[[0,0],[.5,-.05],[.63,-.17],[.74,-.45],[.8,-.81],[.91,-1],[1,-1.07],[1,-1.18],[.86,-1.2],[.74,-1.07],[0,-.94]]
+   const bell=mesh(g,new T.LatheGeometry(profile.map(([u,v])=>new T.Vector2(u*r,2.35*r*v)),24),metalTones[i],0,-.12)
+   for(const h of [.31,.96]){
+    const trim=ring(g,0,-.12-2.35*r*h,0,r*(h<.4?.7:.91),.018,light)
+    trim.rotation.x=pi/2
+   }
+   bead(g,0,-.12-2.77*r,0,.083,metal)
+   for(let k=0;k<=i;k++)bead(dial,x+(k-i*.5)*.12,-.84,.104,.044,light)
+   const halo=ring(dial,x,-.105,.046,.388,.021,color)
+   motion.push((pos,t)=>{
+    halo.visible=flash===i
+    g.rotation.z=halo.visible?.26*Math.sin(t*23):0
+    bell.material=material(halo.visible?color:metalTones[i])
+   })
+   zone(x,-.16,.81,1.48,i)
+  }
+  cfg.sequence.forEach((v,i)=>{
+   const x=(i-(cfg.sequence.length-1)/2)*.402
+   const base=disc(dial,x,.868,.079,.174,.046,ink)
+   ring(dial,x,.868,.107,.174,.015,light)
+   for(let k=0;k<=v;k++)bead(dial,x+(k-v*.5)*.088,.868,.133,.035,light)
+   motion.push(pos=>base.material=material(i<pos[0]?sea:i===pos[0]?metal:ink))
+  })
  }else{
   const path=[]
   for(let j=0;j<42;j++){
@@ -210,7 +296,7 @@ export function lockView(canvas,id,cover,stages){
   ray.setFromCamera(new T.Vector2(x,y),camera)
   const hit=ray.intersectObjects(targets,false)[0]
   if(!hit)return -1
-  if(id!==4)return hit.object.userData.key
+  if(kind!=='rings')return hit.object.userData.key
   // Déprojeter sur chaque étage. À vue oblique, une seule surface décale les petits anneaux.
   const localRay=ray.ray.clone().applyMatrix4(dial.matrixWorld.clone().invert())
   if(localRay.direction.z>=-.12)return -1
@@ -232,13 +318,25 @@ export function lockView(canvas,id,cover,stages){
   camera.updateProjectionMatrix()
   body.rotation.y=yaw
   tilt.rotation.x=pitch+( .33-pitch)*open
-  tilt.position.y=-.12-.72*open
+  tilt.position.y=-.12-.72*open-.87*(1-enter)
   tilt.scale.setScalar(.43+.57*enter)
   hinge.rotation.x=-1.85*ease(open*1.35)
-  reward.visible=open>.29
-  reward.position.y=.23+1.013*ease((open-.29)/.71)
-  reward.scale.setScalar(1.13*ease((open-.29)/.71))
-  reward.rotation.y=-.42+(open-1)*tau+.14*Math.sin(t)
+  const rise=ease((open-.16)/.33),join=assemble?ease((open-.48)/.25):0
+  altar.visible=open>.16
+  altar.position.set(0,.35+1.07*rise-.65*join,.5)
+  altar.rotation.x=-.19-join*1.38
+  altar.rotation.y=(1-rise)*pi*2
+  altar.scale.setScalar(rise)
+  shards.forEach((g,i)=>{
+   g.visible=assemble||i===slot
+   const angle=i*tau/3
+   g.position.set(-Math.sin(angle),Math.cos(angle),0).multiplyScalar((1-join)*(assemble?.67:-.46))
+  })
+  const build=assemble?ease((open-.71)/.29):0
+  reward.visible=build>0
+  reward.scale.setScalar(1.08*build)
+  reward.position.set(0,.894-rewardBox.min.y*reward.scale.y,.5)
+  reward.rotation.y=-.42+(build-1)*tau+.14*Math.sin(t)
   glow.intensity=open*(1.5+Math.sin(t*3)*.25)
   flecks.forEach((s,i)=>{
    const p=(t*.35+i*.19)%1
@@ -260,5 +358,5 @@ export function lockView(canvas,id,cover,stages){
   for(const m of materials.values())m.dispose()
   ren.renderLists.dispose()
  }
- return {render,dispose,pick}
+ return {render,dispose,pick,flash:i=>{flash=i},assemble:value=>{assemble=value}}
 }

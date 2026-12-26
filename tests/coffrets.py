@@ -1,4 +1,4 @@
-"""Quatre coffrets sur écran tactile, pause, reprise et relecture."""
+"""Douze coffrets sur écran tactile, pause, reprise et relecture."""
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 import os,threading
 from pathlib import Path
@@ -8,6 +8,7 @@ from playwright.sync_api import sync_playwright
 os.chdir(Path(__file__).resolve().parents[1])
 class Quiet(SimpleHTTPRequestHandler):
  def log_message(self,*args):pass
+ThreadingHTTPServer.request_queue_size=128
 server=ThreadingHTTPServer(('127.0.0.1',0),Quiet)
 threading.Thread(target=server.serve_forever,daemon=True).start()
 url=f'http://127.0.0.1:{server.server_port}/'
@@ -18,13 +19,15 @@ with sync_playwright() as pw:
  errors=[]
  p.on('pageerror',lambda e: (errors.append(str(e)),print(e,flush=True)))
  p.on('console',lambda msg:(errors.append(msg.text),print(msg.text,flush=True)) if msg.type=='error' else None)
- p.set_default_timeout(30000)
+ p.set_default_timeout(180000)
  # Les clics conservent le vrai parcours. Réserver les passes WebGL aux captures.
  script=Path('src/main.js').read_text().replace('ren.render(scene,camera)','if(window.takeShot)ren.render(scene,camera)')+'''
  window.audioLock=()=>[...storySounds.keys()].map(node=>Object.keys(bank).find(key=>bank[key]===node.buffer))
  window.previewChime=()=>inspectHousePlot(campaign.game.board.legalCells()[0])
  window.soundLock=()=>({ring:!!ringing,ambient:mixLevels().carillon||0,placed:tileList.some(t=>t.chime),
   loaded:Object.keys(clips).filter(id=>clips[id].packs?.includes('freesound')&&bank[id]).length})
+ window.lockMarkers=()=>relicViews.map(o=>o.userData.item.id)
+ window.takeAt=slot=>collectRelic(campaign.volume.objects[slot].id)
  window.lockData=()=>[campaign.id,campaign.book.lock,campaign.canBuildHouse,campaign.puzzleReady,document.getElementById('playHouse').outerHTML,document.getElementById('lockPanel').open];window.snapshot=()=>{window.takeShot=true;paint();window.takeShot=false}
  '''
  p.route('**/src/main.js',lambda route:route.fulfill(content_type='application/javascript',body=script))
@@ -46,9 +49,11 @@ with sync_playwright() as pw:
  def frame(name,render=False):
   check()
   if render:p.evaluate('snapshot()')
-  p.screenshot(path='captures/'+name+'414.png')
+  p.screenshot(path='captures/'+name+'430.png')
   print(name,flush=True)
- p.goto(url)
+ p.add_init_script("document.addEventListener('DOMContentLoaded',()=>{skipLogo.click();skipLogo.click()})")
+ p.goto(url,wait_until='domcontentloaded')
+ p.wait_for_selector('#prologue',state='detached')
  p.wait_for_function('window.snapshot!==undefined')
  tap('#titleOptions');tap('#devMap')
 
@@ -64,16 +69,16 @@ with sync_playwright() as pw:
   assert p.evaluate("document.getElementById('lockPanel').scrollHeight<=innerHeight+1")
   # Une interaction directe sur le mécanisme, puis la même action au clavier ou au doigt.
   rect=p.locator('#lockCanvas').bounding_box()
-  before=p.evaluate('lockData()[1].pos')
+  before=p.evaluate('lockData()[1].pieces[0]')
   p.touchscreen.tap(rect['x']+rect['width']*(.50 if id=='4' else .31),rect['y']+rect['height']*.38)
-  p.wait_for_function('previous=>JSON.stringify(lockData()[1].pos)!==JSON.stringify(previous)',arg=before,timeout=7000)
-  mid=p.evaluate('lockData()[1].pos')
+  p.wait_for_function('previous=>JSON.stringify(lockData()[1].pieces[0])!==JSON.stringify(previous)',arg=before,timeout=7000)
+  mid=p.evaluate('lockData()[1].pieces[0]')
   tap('#lockClose')
   tap('#playHouse')
-  assert p.evaluate('lockData()[1].pos')==mid
+  assert p.evaluate('lockData()[1].pieces[0]')==mid
   tap('#lockHint')
   tap('#lockReset')
-  assert p.evaluate('lockData()[1].pos')==before
+  assert p.evaluate('lockData()[1].pieces[0]')==before
   if id=='4':
    p.set_viewport_size(dict(width=740,height=360))
    p.wait_for_timeout(720)
@@ -85,6 +90,20 @@ with sync_playwright() as pw:
   for key in {'4':[0,0,0,1,2,2],'5':[0,0,0,0,0,1,1],'6':[0,1,2,2],'7':[0,0,0,1,2]}[id]:
    p.locator('#lockKeys button').nth(key).tap()
   p.wait_for_timeout(440)
+  assert 'fragment' in p.inner_text('#lockFolio').lower()
+  assert p.evaluate("lockMarkers().length") == 2
+  tap('#lockClose')
+  for slot in [1,2]:
+   p.evaluate('takeAt('+str(slot)+')')
+   p.wait_for_selector('#lockPanel')
+   assert p.evaluate("lockMarkers().length") == 2-slot
+   tap('#lockHint')
+   for _ in range(24):
+    if p.is_hidden('#lockKeys'):break
+    tap('#lockKeys .suggested')
+   assert p.is_hidden('#lockKeys')
+   if slot==1:tap('#lockClose')
+  p.wait_for_timeout(650)
   assert 'débloquée' in p.inner_text('#lockFolio').lower()
   assert ('brinde_bell' if id=='4' else 'brinde_reveal') in p.evaluate('audioLock()'),id
   frame('opened'+id)
@@ -111,7 +130,7 @@ with sync_playwright() as pw:
   else:tap('#place')
   tap('#storyButton')
   tap('.taleTabs button:nth-child(2)')
-  tap('.openCoffer')
+  p.locator('.openCoffer').first.tap()
   assert 'rejouer' in p.inner_text('#lockFolio').lower()
   tap('#lockClose')
   tap('#taleClose')
