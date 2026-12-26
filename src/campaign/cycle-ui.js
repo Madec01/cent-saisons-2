@@ -1,6 +1,7 @@
 import {neighbors,key,parse} from '../game/hex.js'
 import {changes,destination,evolution,movable,promiseAt,ripening,tideBridge} from './cycle.js'
 import {harmony} from './harmony.js'
+import {guidePanel} from './tutorial.js'
 import {isWind} from './regions.js'
 
 const $=id=>document.getElementById(id)
@@ -50,14 +51,14 @@ function open(c,choose){
  html+='<p>'+(ready?changes[ready]+' · +4 à la pose':n[family]+' en réserve à la fin de la saison → '+changes[type].toLowerCase()+' (+4).')+'</p>'
  html+='<p>Touche la réserve à gauche de ta main pour '+(held?'reprendre la tuile.':'garder la tuile active. Tu peux aussi la glisser dedans.')+' Un échange par tour.</p>'
  if(Q.remaining>g.seasonLength-g.inSeason){
-  html+='<h3>Promesse du Souvenir</h3>'
+  html+='<h3 data-guide="promise">Promesse du Souvenir</h3>'
   if(z.next)html+='<p>✦ '+gifts[z.next]+' · '+seasons[g.saisonSuivante()]+'<br>'+source[z.next]+'</p>'
   else if(z.recipes.length){
    html+='<p>Relie ces terres pendant la saison. Le premier groupe formé donne un pouvoir à la saison suivante.</p>'
    for(const {gift,recipe} of z.recipes)html+='<p class="recipe">'+recipe.map(f=>n[f]).join(' + ')+'<br><b>'+gifts[gift]+'</b> · '+source[gift]+'</p>'
   }else html+='<p>La file ne propose aucun groupe cette saison.</p>'
  }
- html+='<h3>'+(h.done?'✿ ':'')+'Harmonie parfaite · '+h.progress+'/'+h.target+'</h3><p><b>'+h.title+'</b><br>'+h.hint+' Garde cet équilibre jusqu’à la fin pour célébrer l’île.</p>'
+ html+='<h3 data-guide="harmony">'+(h.done?'✿ ':'')+'Harmonie parfaite · '+h.progress+'/'+h.target+'</h3><p><b>'+h.title+'</b><br>'+h.hint+' Garde cet équilibre jusqu’à la fin pour célébrer l’île.</p>'
  html+='<details><summary>Évolutions · '+z.events.length+'</summary><p>Jusqu’à deux évolutions à +3 par changement de saison.</p>'
  for(const [when,rows] of [
   ['Été',[['flowers','meadow','water','forest'],['wildlife','meadow','forest','forest'],['irrigation','field','water']]],
@@ -79,6 +80,7 @@ function open(c,choose){
  }
  panel.showModal()
  panel.scrollTop=0
+ guidePanel(c,panel)
 }
 
 export function previewLine(c,t){

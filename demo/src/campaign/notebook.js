@@ -1,5 +1,6 @@
 // Les illustrations sont indépendantes de WebGL. Le bouton « Voir » utilise
 // le vrai paysage pour que le joueur choisisse entre plusieurs hameaux.
+import {guidePanel} from './tutorial.js'
 const art={
  cider:'<path fill="#f3cf92" d="M7 25 22 10 39 25V41H7Z"/><path fill="#ad4831" d="M2 26 22 6 43 26H36L22 13 9 26Z"/><path fill="#774535" d="M16 41V29Q22 23 28 29V41"/><path fill="#42834e" d="M39 29Q30 28 31 21Q39 21 39 29"/><path fill="#cd4b32" d="M39 30C27 24 30 47 39 43C48 47 51 24 39 30"/>',
  observatory:'<path fill="#e1af65" d="M9 25H39V42H9Z"/><path fill="#28736e" d="M6 26A18 18 0 0 1 42 26Z"/><path fill="#174d50" d="M6 25H42V29H6ZM20 42V35Q24 31 28 35V42"/><path stroke="#b97632" stroke-width="6" d="M23 20 41 6"/><path stroke="#3b4959" stroke-width="4" d="M37 3 45 12"/><path fill="#fdc34e" d="M9 2 11 8 17 10 11 12 9 18 7 12 1 10 7 8Z"/>',
@@ -90,6 +91,7 @@ export function notebook(c,{focus,build,settle,coffers}){
   if(!book.open)book.showModal()
   else $('closeBook').focus({preventScroll:true})
   book.scrollTop=0
+  guidePanel(c,book)
  }
  $('discover').onclick=list
  $('closeBook').onclick=close

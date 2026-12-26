@@ -1,7 +1,54 @@
 import {courses,land,links,lesson,teaching,breakdown,tileName,signed} from './lessons.js'
 
 const $=id=>document.getElementById(id)
-let dismissed
+let dismissed,highlighted
+
+// Les repères restent attachés aux commandes pendant un zoom ou une rotation.
+// Une seule cible à la fois, sans calque au-dessus de la zone tactile.
+function clearHint(){
+ if(!highlighted)return
+ highlighted.node.classList.remove('lessonFocus')
+ highlighted.node.removeAttribute('aria-describedby')
+ highlighted=null
+}
+function highlight(id,next,description='tip'){
+ const node=id==='branch'?$('seasonTitle').parentElement:
+  id==='tray'?$('tray').querySelector('.current'):$(id)
+ if(!node||node.hidden||node.disabled||node.getAttribute('aria-disabled')==='true')return
+ highlighted={node,next}
+ node.classList.add('lessonFocus')
+ if(description)node.setAttribute('aria-describedby',description)
+}
+
+function muted(c,step){
+ return dismissed?.game===c.game&&dismissed.at===c.game.placements&&dismissed.title===step?.title
+}
+
+// Prolonger la leçon à l’intérieur de la fenêtre ouverte par le joueur.
+export function guidePanel(c,panel){
+ panel.querySelectorAll('.lessonChoice').forEach(el=>el.classList.remove('lessonChoice'))
+ if(!highlighted?.node.isConnected||!teaching(c))return
+ const {node,next}=highlighted
+ let selector
+ if(panel.id==='cyclePanel'&&node.classList.contains('seasonLine')){
+  if(c.target)return
+  if(next==='gift')selector='[data-do="'+c.game.cycle.gift+'"]:enabled'
+  else if(next==='promise'||next==='harmony')selector='[data-guide="'+next+'"]'
+  else if(next==='evolutions')selector='summary'
+  else selector='.choices button:enabled'
+ }else if(panel.id==='islandMenu'){
+  selector={fit:'#fit',animals:'#animals',life:'#life33'}[next]
+ }else if(panel.id==='notebook'&&node.id==='discover'){
+  selector=next==='building'&&panel.querySelector('.ready button')?'.ready button':'[data-recipe="observatory"]'
+ }
+ if(!selector)return
+ const choices=panel.querySelectorAll(selector)
+ for(const node of choices)node.classList.add('lessonChoice')
+ if(choices.length){
+  const node=choices[0],box=node.getBoundingClientRect(),frame=panel.getBoundingClientRect()
+  if(box.bottom>frame.bottom-12)panel.scrollTop+=box.top-frame.top-54
+ }
+}
 
 function add(parent,tag,text){
  const node=document.createElement(tag)
@@ -75,7 +122,7 @@ export function manual(c,refresh){
 export function teach(c,ghost,shown,choosing,mode,preview){
  const advice=$('advice'),title=$('lessonName'),tip=$('tip'),detail=$('explainPose')
  const g=c.game
- document.querySelector('.lessonFocus')?.classList.remove('lessonFocus')
+ clearHint()
  title.hidden=detail.hidden=$('dismissLesson').hidden=true
  advice.classList.remove('teaching')
  if(!shown||choosing||c.memory||g.ended||c.id>3||!g.cycle||c.failed||c.blocked)return
@@ -87,6 +134,10 @@ export function teach(c,ghost,shown,choosing,mode,preview){
   detail.onclick=()=>openScore(g,rows,preview.total)
   detail.hidden=false
   $('info').hidden=true
+  const step=active&&lesson(c)
+  if(step?.next==='detail'&&!muted(c,step)){
+   highlight('explainPose',null,c.target?'tip':null)
+  }
   if(active&&c.target){
    title.textContent=nonzero.length>1?nonzero.map(([,v],i)=>i?signed(v):v).join('  ')+'  =  '+preview.total:nonzero[0]?.[0]||'Aperçu'
    title.hidden=false
@@ -97,7 +148,7 @@ export function teach(c,ghost,shown,choosing,mode,preview){
  }
  if(!active)return
  const step=lesson(c,mode,ghost)
- if(!step||dismissed?.game===g&&dismissed.at===g.placements&&dismissed.title===step.title)return
+ if(!step||muted(c,step))return
  const prior=!advice.hidden&&!c.target&&tip.textContent
  title.textContent=step.title
  title.hidden=false
@@ -106,7 +157,10 @@ export function teach(c,ghost,shown,choosing,mode,preview){
  if(prior&&prior.startsWith('Alba'))tip.textContent+=' '+prior.split(' · ')[0]+' a un souhait pour cette graine.'
  advice.hidden=false
  advice.classList.add('teaching')
- if(step.focus)$(step.focus).classList.add('lessonFocus')
+ if(step.focus){
+  const legend=step.next==='legend'&&!$('playHouse').hidden
+  highlight(legend?'playHouse':step.focus,step.next)
+ }
  $('branchTip').hidden=$('pocketTip').hidden=true
  if(!c.target){
   $('dismissLesson').hidden=false
@@ -115,7 +169,7 @@ export function teach(c,ghost,shown,choosing,mode,preview){
    $('dismissLesson').hidden=true
    advice.classList.remove('teaching')
    title.hidden=true
-   document.querySelector('.lessonFocus')?.classList.remove('lessonFocus')
+   clearHint()
    if(prior)tip.textContent=prior
    else advice.hidden=true
   }
