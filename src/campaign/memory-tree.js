@@ -1,5 +1,5 @@
 import {shoreSites,footholds} from './anchoring.js'
-import {seaRoots} from './roots.js'
+import {seaRoots,sapStart} from './roots.js'
 import * as T from '../../vendor/three.module.min.js'
 import {treeModels} from './tree-models.js'
 import {windTree} from './wind-tree.js'
@@ -30,12 +30,15 @@ wood.onBeforeCompile=shader=>{
    float vein=.4+.6*smoothstep(.28,.92,sin(barkPos.x*72.+barkPos.z*41.+barkPos.y*11.));
    totalEmissiveRadiance+=vec3(.16,.073,.018)*softPulse*vein*(1.-smoothstep(.08,.51,barkPos.y));
   }
-  if(sapAge>1.3 && sapAge<4.2){
+  if(sapAge>1.3 && sapAge<4.75){
    float root=length(barkPos.xz)*(1.-smoothstep(.04,.21,barkPos.y));
    float path=barkPos.y-root*.84;
    float front=(sapAge-1.96)*.93;
    float flow=smoothstep(-.13,.14,front-path)*(1.-smoothstep(.15,.83,front-path));
    float echo=1.-smoothstep(.0,.32,abs(path-(3.34-sapAge)*1.5));
+   // Le dernier reflet reste dans le collet pendant que le sol s'éclaire.
+   echo=max(echo,(1.-smoothstep(.02,.23,barkPos.y))*smoothstep(3.21,${sapStart}+.12,sapAge)
+    *(1.-smoothstep(3.61,4.36,sapAge)));
    totalEmissiveRadiance+=vec3(.92,.44,.085)*(flow+.52*echo)*(.38+1.65*diffuseColor.r);
   }`)
 }
@@ -87,7 +90,7 @@ export function recollection(tiles,ratio){
  return stage+' Il se souvient '+(memories[dominant]||'du premier matin')+'.'
 }
 
-export function memoryTree({campaign,tiles,detail,clock,action,season,night,reduced}){
+export function memoryTree({campaign,tiles,detail,clock,action,season,night,reduced,mapUV}){
  const {id,game}=campaign,site=tiles.find(t=>t.grove)
  if(!site)return
  const kind=site.wind?2:site.opal?1:0,model=kind===2?windTree:treeModels[kind]
@@ -104,11 +107,14 @@ export function memoryTree({campaign,tiles,detail,clock,action,season,night,redu
  const ratio=game.queue?vitality(game):1,previous=action?max(0,ratio-1/(game.placements+game.queue.remaining)):ratio
  const final=ratio===1&&!!action
  const {x,y,z}=tree.position
- const roots=seaRoots({playable:!!game.queue,tiles,origin:tree.position,id,kind,last:action?.tile,night,detail})
- root.add(roots.mesh)
  const sites=game.queue?shoreSites(tiles,tree.position,ratio):[]
+ const roots=seaRoots({sites,mapUV,playable:!!game.queue,tiles,origin:tree.position,id,kind,last:action?.tile,night,detail})
+ root.add(roots.mesh)
  const coast=footholds(sites,action?.previousSites,kind,night,detail)
- if(coast)root.add(coast.mesh)
+ if(coast){
+  coast.mesh.material.uniforms.sapWave=roots.sapWave
+  root.add(coast.mesh)
+ }
  const a=new T.Object3D()
  function batch(parent,geo,mat,n){
   const mesh=new T.InstancedMesh(geo,mat,n)

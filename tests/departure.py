@@ -39,7 +39,7 @@ with sync_playwright() as pw:
     const a=cell(q,r,0),v=new T.Vector3(a.x,0,a.z).project(camera)
     return [rect.left+rect.width*(1+v.x)/2,rect.top+rect.height*(1-v.y)/2].map(n=>Math.round(n))
    }
-   return {roots:islandTree.roots.mesh.visible,tree:islandTree.origin.clone().project(camera).toArray(),age:tour44?.ritual?.age,elapsed:tour44?.elapsed,span:+span.toFixed(2),angle,yaw,solar,rect:[rect.y,rect.height],center:project(0,0),last:project(site.q,site.r),sun:sun.position.toArray(),crest:banks.uniforms.farewell.value.w,birds:departure?.birds.filter(b=>b.root.visible).length,pending:campaign.pending,rem:campaign.game.queue.remaining,flight:!!tour44,end:window.end,grid:grid.visible,banks:banks.uniforms.tide496.value.x,waves:banks.uniforms.waveCount496.value}
+   return {veins:!!sapUniforms.sapMap.value,roots:islandTree.roots.mesh.visible,tree:islandTree.origin.clone().project(camera).toArray(),age:tour44?.ritual?.age,elapsed:tour44?.elapsed,span:+span.toFixed(2),angle,yaw,solar,rect:[rect.y,rect.height],center:project(0,0),last:project(site.q,site.r),sun:sun.position.toArray(),crest:banks.uniforms.farewell.value.w,birds:departure?.birds.filter(b=>b.root.visible).length,pending:campaign.pending,rem:campaign.game.queue.remaining,flight:!!tour44,end:window.end,grid:grid.visible,banks:banks.uniforms.tide496.value.x,waves:banks.uniforms.waveCount496.value}
  }
  window.snap=()=>{window.takeShot=true;paint();window.takeShot=false}
  '''
@@ -59,10 +59,10 @@ with sync_playwright() as pw:
  p.tap('#continueGame')
  p.wait_for_selector('#seaMist',state='hidden')
  end=None
- for t in ['preview','pose',.8,1.9,'before','flight',1.5,2.2,2.95,4,5,6.1,6.5,6.85,9]:
+ for t in ['preview','pose',.8,1.9,'before','flight',1.5,2.2,2.95,3.55,4,4.65,5,5.55,6.1,6.5,6.85,7.36,9]:
   state=p.evaluate('t=>stage(t)',t+end if isinstance(t,(int,float)) and end else t)
   if t=='flight':end=state['end']
-  print(t,state,flush=True)
+  print(t,state['veins'],state['roots'],state['span'],flush=True)
   if t=='preview': start=state
   if t in ['pose',.8,1.9,'before','flight']:
    for key in ['center','last','angle','span','sun']:assert start[key]==state[key],(key,state)
@@ -72,10 +72,10 @@ with sync_playwright() as pw:
   if t==1.5:assert state['banks']==0 and state['birds']==0
   if t==2.95:
    assert max(map(abs,state['tree'][:2]))<.1 and state['elapsed']==0 and state['span']<3
-  if t in [2.95,6.85,9]:assert not state['roots']
-  if t==6.1:assert state['roots']
+  if t in [2.95,7.36,9]:assert not state['roots'] and not state['veins']
+  if t in [3.55,4,4.65,5,5.55,6.1,6.5,6.85]:assert state['roots'] and state['veins']
   if t==6.5:assert state['birds']==4 and state['age']==5
-  if t in [2.2,2.95,4,6.1] and not os.getenv('TREE_REGIONS'):
+  if t in [3.55,4,4.65,5.55,6.1,6.5,6.85] and not os.getenv('TREE_REGIONS'):
    p.evaluate('snap()')
    p.screenshot(path='captures/envol498-'+str(t)+'.png')
  p.tap('#leaveFlight')
@@ -83,6 +83,8 @@ with sync_playwright() as pw:
  p.tap('#replayFlight')
  replay=p.evaluate('stage(end+2.95)')
  assert replay['flight'] and replay['elapsed']==0 and abs(replay['age']-2.95)<.001
+ assert p.evaluate("stage(end+4.15).veins && stage(end+6.6).veins")
+ assert not p.evaluate("stage(end+7.5).veins")
  p.evaluate('stage(end+28.01)')
  assert p.evaluate("!document.querySelector('main').inert && document.querySelector('#final').open")
  if os.getenv('TREE_REGIONS'):

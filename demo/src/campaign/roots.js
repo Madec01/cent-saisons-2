@@ -9,11 +9,54 @@ const palettes=[
  [0x562b35,0xd17553,0xab704a]
 ]
 
+// Une seule horloge du pied de l’arbre à la dernière pointe immergée.
+// Laisser la caméra prendre de la hauteur avant de gagner les caps.
+const travel=2.25,release=.99
+export const sapStart=3.36,sapEnd=sapStart+.76+travel+release
+export const sapVisible=age=>age>sapStart-.19&&age<sapEnd
+export const sapGLSL=/*glsl*/`
+ uniform vec4 sapWave;
+ float sapLight(vec2 point){
+  float d=distance(point,sapWave.xy);
+  float arrival=${sapStart}+.76*smoothstep(0.,2.55,d)+${travel}*pow(min(1.,d/sapWave.w),.85);
+  float t=sapWave.z-arrival;
+  return smoothstep(-.19,.12,t)*(1.-smoothstep(.17,${release},t));
+ }`
+
+// Seule la lumière traverse le sol. La carte reprend l’axe réel des racines
+// en trois épaisseurs, pour obtenir une pénombre douce sans flou par image.
+function lightMap(paths,uv){
+ const canvas=document.createElement('canvas'),size=768
+ canvas.width=canvas.height=size
+ const ctx=canvas.getContext('2d')
+ ctx.fillStyle='black';ctx.fillRect(0,0,size,size)
+ ctx.setTransform(size*uv.x,0,0,size*uv.x,size*uv.y,size*uv.z)
+ ctx.lineJoin=ctx.lineCap='round'
+ for(const [width,tone] of [[5,'#272727'],[2.5,'#757575'],[1,'#ffffff']]){
+  ctx.strokeStyle=tone
+  for(const {points,radius} of paths){
+   // Les pointes plongent dans l'eau. Le reflet y devient plus fin.
+   for(let j=1;j<points.length;j++){
+    const a=points[j-1],b=points[j]
+    const depth=max(0,-(b.y||0)-.58)
+    ctx.lineWidth=width*radius*max(.025,1-depth*.86)
+    ctx.beginPath()
+    ctx.moveTo(a.x,a.z)
+    ctx.lineTo(b.x,b.z)
+    ctx.stroke()
+   }
+  }
+ }
+ const tex=new T.CanvasTexture(canvas)
+ tex.flipY=false
+ return tex
+}
+
 // Les axes suivent l'ordre de restauration. Le rattachement d'une nouvelle
 // terre laisse intacts le trajet et les bifurcations des précédentes.
-export function rootWood(tiles,origin,id,kind,last,ocean=false){
+export function rootWood(tiles,origin,id,kind,last,ocean=false,sites=[]){
  const positions=[],rims=[],paths=[],indices=[]
- const anchors=[]
+ const anchors=[],veins=[]
  const sides=5
  let reach=1
  const rootAt=(x,z)=>hypot(x-origin.x,z-origin.z)
@@ -32,6 +75,7 @@ export function rootWood(tiles,origin,id,kind,last,ocean=false){
   const fresh=last===tile
   let capX,capZ
   function tube(points,width,phase,birth,twig=false){
+   if(!ocean)veins.push({points,radius:width})
    let prev,acc=0
    for(let j=0;j<points.length;j++){
     const p=points[j],s=j/(points.length-1)
@@ -87,8 +131,7 @@ export function rootWood(tiles,origin,id,kind,last,ocean=false){
    }
    continue
   }
-  // Une souche immergée est reliée au nœud le plus proche. Pas de trajet
-  // lumineux posé à la surface du village ou de ses chemins.
+  // La souche immergée rejoint le nœud le plus proche.
   const link=[]
   for(let i=0;i<=10;i++){
    const s=i/10,t=sin(PI*s)
@@ -134,6 +177,15 @@ export function rootWood(tiles,origin,id,kind,last,ocean=false){
    }
   }
  }
+ // Les racines de bois du rivage ont leur propre maillage. Raccorder
+ // leur pied à la même carte sans doubler leur géométrie.
+ for(const site of sites){
+  const dist=p=>hypot(site.x-p.x,site.z-p.z)
+  const start=anchors.reduce((a,b)=>dist(a)<dist(b)?a:b,origin)
+  const middle={x:(start.x+site.x)*.5-site.dz*.19,z:(start.z+site.z)*.5+site.dx*.19}
+  veins.push({points:[start,middle,site],radius:.145})
+  reach=max(reach,rootAt(site.x,site.z)+1.55)
+ }
  const geometry=new T.BufferGeometry()
  geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3))
  geometry.setAttribute('rim',new T.Float32BufferAttribute(rims,3))
@@ -141,7 +193,7 @@ export function rootWood(tiles,origin,id,kind,last,ocean=false){
  geometry.setIndex(indices)
  geometry.computeBoundingSphere()
  geometry.boundingSphere.radius+=1
- return {geometry,reach}
+ return {geometry,reach,veins}
 }
 
 // Une seule passe sur la surface exacte du bois. Sous la mer opaque,
@@ -170,11 +222,11 @@ const vertexShader=/*glsl*/`
   world.xz+=depth*(slope*refracted+drift);
   world.y=max(world.y,-.032);
   vSurface=world;
-  vRoots=vec4(depth,trace.x/pulse.w,trace.z,trace.w);
+  vRoots=vec4(depth,trace.x,trace.z,trace.w);
   vGrain=normalize(rim.xyz);
   gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
  }`
-const fragmentShader=/*glsl*/`
+const fragmentShader=sapGLSL+/*glsl*/`
  uniform vec4 pulse;
  uniform vec3 bark,lightBark,moss;
  uniform float dark,now,nearShore,deepLight;
@@ -202,15 +254,10 @@ const fragmentShader=/*glsl*/`
   float cover=nearShore*.235*(1.-smoothstep(.24,1.03,depth+.14*(current.r-.5)));
   cover*=mix(1.,.62+.38*smoothstep(.02,.58,eye.y),water);
   // À l’envol, la sève rejoint les baies proches avant la pointe des caps.
-  float front=(pulse.z-4.69)*.63;
-  float arrive=front-vRoots.y;
-  float flow=smoothstep(-.19,.075,arrive)*(1.-smoothstep(.085,.51,arrive));
-  float reveal=smoothstep(-.28,.04,arrive)*(1.-smoothstep(.29,.74,arrive));
+  float shine=sapLight(uv);
   float under=1.-smoothstep(.32,1.39,depth+.19*(current.r-.5));
-  float lift=smoothstep(4.45,5.13,pulse.z)*(1.-smoothstep(6.11,6.65,pulse.z));
-  float shine=flow*lift;
-  cover=max(cover,under*lift*(.29*reveal+.37*flow));
-  wood=mix(wood,vec3(.99,.88,.53),shine*(.56+.21*bands));
+  cover=max(cover,under*shine*.76);
+  wood=mix(wood,vec3(1.,.84,.46),shine*(.68+.21*bands));
   if(deepLight>0.){
    float pearl=.36+.14*bands+.15*caustic;
    float offshore=max(0.,-2.-vRoots.z);
@@ -221,21 +268,22 @@ const fragmentShader=/*glsl*/`
   }
   gl_FragColor=vec4(wood,cover);
  }`
-export function seaRoots({playable,tiles,origin,id,kind,last,night,detail}){
+export function seaRoots({playable,tiles,origin,id,kind,last,night,detail,sites=[],mapUV}){
  // Un seul maillage pour le plan des hirondelles et les gros plans.
  // Le menu conserve le rivage intact, y compris au dernier plan du chargement.
- let geometry,reach=1
+ let geometry,veins,texture,reach=1
+ const sapWave={value:new T.Vector4(origin.x,origin.z,-10,1)}
  const nearShore={value:0},deepLight={value:0}
  const [bark,lightBark,moss]=palettes[kind].map(n=>({value:new T.Color(n).convertLinearToSRGB()}))
  const pulse=new T.Vector4(1,5,-10,reach)
  const mat=new T.ShaderMaterial({vertexShader,fragmentShader,transparent:true,depthWrite:false,
-  uniforms:{nearShore,deepLight,pulse:{value:pulse},now:{value:0},dark:night,detail:detail||{value:null},bark,lightBark,moss}})
+  uniforms:{sapWave,nearShore,deepLight,pulse:{value:pulse},now:{value:0},dark:night,detail:detail||{value:null},bark,lightBark,moss}})
  const mesh=new T.Mesh(new T.BufferGeometry(),mat)
  mesh.visible=false
  mesh.name='Racines sous-marines'
  mesh.renderOrder=-2
  let network
- return {mesh,pulse,
+ return {mesh,pulse,sapWave,get texture(){return texture},
   frame(width,flash=0){
    if(!playable)return
    deepLight.value=flash
@@ -248,17 +296,24 @@ export function seaRoots({playable,tiles,origin,id,kind,last,night,detail}){
    if(network)network.visible=flash>0
    const u=pulse.z<0?min(1,max(0,(7.1-width)/3.2)):0
    nearShore.value=u*u*(3-2*u)
-   mesh.visible=flash>0||u>0||pulse.z>4.45&&pulse.z<6.65
+   const awakening=sapVisible(pulse.z)
+   mesh.visible=flash>0||u>0||awakening
    if(mesh.visible&&!geometry){
-    ;({geometry,reach}=rootWood(tiles,origin,id,kind,last))
+    ;({geometry,reach,veins}=rootWood(tiles,origin,id,kind,last,false,sites))
     mesh.geometry=geometry
     pulse.w=reach
+    sapWave.value.w=reach
+   }
+   if(awakening&&mapUV&&!texture){
+    texture=lightMap(veins,mapUV)
+    veins=null
    }
   },
   move(t,growth,dt,age){
    mat.uniforms.now.value=t
    pulse.set(growth,last?dt:5,age,reach)
+   sapWave.value.z=age
   },
-  dispose(){network?.geometry.dispose();mesh.geometry.dispose();mat.dispose()}
+  dispose(){texture?.dispose();network?.geometry.dispose();mesh.geometry.dispose();mat.dispose()}
  }
 }

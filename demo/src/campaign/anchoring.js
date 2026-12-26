@@ -1,4 +1,5 @@
 import * as T from '../../vendor/three.module.min.js'
+import {sapGLSL} from './roots.js'
 
 const {sin,cos,hypot,PI,min,floor}=Math
 const TAU=2*PI
@@ -56,7 +57,7 @@ function timber(){
   const [bark,heart,moss]=species[kind].map(n=>({value:new T.Color(n).convertLinearToSRGB()}))
   const age={value:0}
   const material=new T.ShaderMaterial({transparent:true,depthWrite:false,
-   uniforms:{age,bark,heart,moss,night,detail},vertexShader,fragmentShader})
+   uniforms:{age,bark,heart,moss,night,detail,sapWave:{value:new T.Vector4(0,0,-10,1)}},vertexShader,fragmentShader})
   const mesh=new T.Mesh(geometry,material)
   mesh.name=name
   mesh.renderOrder=1
@@ -83,6 +84,7 @@ const vertexShader=/*glsl*/`
  attribute vec2 timing;
  uniform float age;
  varying vec3 vNormal,vGrain,vWater;
+ varying vec2 vRootXZ;
  void main(){
   float t=age-timing.x;
   float show=1.;
@@ -113,12 +115,14 @@ const vertexShader=/*glsl*/`
   p.xz+=depth*refracted*inversesqrt(1.-dot(refracted,refracted));
   p.y=max(-.031,p.y);
   vWater=vec3(depth,show,p.y+.035);
+  vRootXZ=p.xz;
   vNormal=normalize(rim);
   vGrain=grain;
   gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
  }`
-const fragmentShader=/*glsl*/`
+const fragmentShader=sapGLSL+/*glsl*/`
  varying vec3 vNormal,vGrain,vWater;
+ varying vec2 vRootXZ;
  uniform vec3 bark,heart,moss;
  uniform sampler2D detail;
  uniform float night;
@@ -139,6 +143,7 @@ const fragmentShader=/*glsl*/`
   float rim=1.-smoothstep(.0,.022,abs(vWater.z-vWater.x));
   wood=mix(wood,vec3(.69,.85,.77),rim*.51*noiseWood.g);
   wood*=mix(vec3(1.),vec3(.24,.38,.49),night);
+  if(sapWave.z>0.)wood+=vec3(.69,.45,.12)*sapLight(vRootXZ)*(.85-.29*groove);
   float cover=(1.-smoothstep(.0,.36,vWater.x))*(1.-.42*water);
   gl_FragColor=vec4(wood,cover*vWater.y);
  }`
