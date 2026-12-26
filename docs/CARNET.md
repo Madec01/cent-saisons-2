@@ -12,6 +12,16 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.43.0 · Une chose à la fois
+
+- La campagne et la démo **1.8.0** dévoilent les commandes au fil des poses. Aucune étoile, lecture ou utilisation de pouvoir obligatoire. Passer le guide rend le placement libre en conservant ce rythme.
+- **Brindelune** garde la branche, les liens et les points. Le Livre apparaît après quatre poses, les vœux après sept. Les premières poses comptent déjà. Les objets et la Maison restent accessibles.
+- **Rocambre** ouvre la réserve après la première pose et Éclosion après la quatrième. La saison présente ensuite Marée basse, Abondance puis Grand gel. La maturation entre en jeu après la dixième pose.
+- **Plumepré** introduit les promesses et leur don à la saison suivante. Bois sauvage accepte aussi la lisière d’une forêt pour rester utilisable après la rencontre de deux bois. Le Carnet et les fusions arrivent après douze poses, l’harmonie après dix-huit.
+- Le guide passe de 54 à 36 conseils en jeu. L’aide approfondit chaque île terminée. Les annonces du Livre s’effacent pendant les explications, son marqueur reste visible.
+- Une tentative conserve ses règles pour la reprise et le souvenir. Une nouvelle tentative reprend les acquis de la campagne. Les anciennes sauvegardes avec des poses gardent leurs commandes. Dans le jeu complet, **Développeur → Tutoriel · Tour au choix** permet de vérifier chaque palier sans effacer sa partie.
+- Contrôles sur les paliers, le saut du guide, les reprises, les choix de saison, le premier don, les fusions en rejouant, les anciens fichiers, l’affichage tactile et les deux versions hors ligne.
+
 ## V4.42.3 · Fermer les fenêtres d’un toucher
 
 - Un toucher ou un clic à côté d’une fenêtre ferme celle du premier plan. Si une confirmation recouvre le menu, elle s’annule et le menu reste ouvert. Un glissement ou un toucher dans la marge intérieure conserve la fenêtre.

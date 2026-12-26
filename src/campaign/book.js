@@ -21,11 +21,16 @@ export function storyBook(c,{sound,icons,names,bookNames,collect,coffer}){
  function clear(){clearTimeout(timer);news.hidden=true}
  function announce(found=[],first=false){
   clear()
-  if(c.game.ended||document.querySelector('dialog[open]'))return
+  if(!c.knows('book')||c.game.ended||document.querySelector('dialog[open]'))return
   const {pages,places,objects}=c.volume
   const i=pages.findIndex(p=>p.at===c.game.placements)
   const fresh=i>=0&&!c.book.read.includes(i)
   if(!fresh&&!found.length)return
+  // Le Livre garde son repère de lecture pendant les explications du guide.
+  if(c.run.intro!==undefined&&$('advice').classList.contains('teaching')){
+   if(fresh)sound('page',.5)
+   return
+  }
   news.classList.toggle('introPage',first)
   // Réinitialiser le parchemin même entre deux poses rapprochées.
   void news.offsetWidth
@@ -55,7 +60,8 @@ export function storyBook(c,{sound,icons,names,bookNames,collect,coffer}){
   timer=setTimeout(clear,first?5100:4200)
  }
  function hud(){
-  button.hidden=false
+  button.hidden=!c.knows('book')
+  if(button.hidden){clear();return}
   const count=c.tale.count,pending=unread(c.book,count)
   $('storyCount').textContent=count+'/5'
   button.classList.toggle('hasPage',pending)

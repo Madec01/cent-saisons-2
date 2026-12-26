@@ -1,3 +1,4 @@
+import {stage,learned,knows} from './learning.js'
 import {startCycle,grow,act} from './cycle.js'
 import {locks,readLock,moveLock,matches,awakened,turn,solved} from './locks.js'
 import {FreeBoard} from './free-island.js'
@@ -20,7 +21,7 @@ export const chapter = Object.keys(volumes).map(id=>{
  const def=campaignIsland(Number(id))
  return {def,...STORY.islands[def.story]}
 })
-const blank=()=>({version:1,plays:{},best:{},stars:{},runs:{},memories:{},discovered:[],seeds:0,book:emptyBook(),books:Object.fromEntries(chapter.slice(1).map(({def})=>[def.id,emptyBook()]))})
+const blank=()=>({version:1,learned:0,plays:{},best:{},stars:{},runs:{},memories:{},discovered:[],seeds:0,book:emptyBook(),books:Object.fromEntries(chapter.slice(1).map(({def})=>[def.id,emptyBook()]))})
 const volume=(data,id)=>id===1?data.book:data.books[id]
 const steps=[
  [1,0,'Touche le point doré pour voir le reflet, puis à nouveau pour poser.'],
@@ -78,13 +79,14 @@ function play(game,q,r){
  }
  return {q,r,s,tile,previous,result,extra,seasonEvents,to:change?SEASONS.indexOf(game.season):null}
 }
-function rebuild(id,{moves,fusions:choices=[],house,free,cycle,guide}){
+function rebuild(id,{moves,fusions:choices=[],house,free,cycle,guide,intro}){
  if(!Array.isArray(choices)||choices.length>recipes.length)throw Error('Carnet invalide')
  const game=createRun(id,free),turns=[],fusions=[]
  let index=0
  if(cycle!==undefined){
   if(!free||!Array.isArray(cycle)||cycle.length>4*(moves.length+1))throw Error('Cycle invalide')
-  startCycle(game)
+  if(intro!==undefined&&(!Number.isInteger(intro)||intro<0||intro>=stage.harmony))throw Error('Étape du guide invalide')
+  startCycle(game,intro)
  }
  // Une construction, un jardin et un pouvoir peuvent partager le même tour.
  function decisions(){
@@ -111,7 +113,7 @@ function rebuild(id,{moves,fusions:choices=[],house,free,cycle,guide}){
   decisions();anchor();decisions()
   while(choices[fusions.length]?.at===game.placements){
    const f=choices[fusions.length]
-   if(!build(game,fusions,f.id,f.q,f.r))throw Error('Fusion impossible')
+   if(!knows(game,'build')||!build(game,fusions,f.id,f.q,f.r))throw Error('Fusion impossible')
    decisions();anchor();decisions()
   }
  }
@@ -121,7 +123,7 @@ function rebuild(id,{moves,fusions:choices=[],house,free,cycle,guide}){
  return {game,turns,fusions}
 }
 function available(game,fusions){
- return discoveries(game.board,fusions).some(d=>d.sites.some(s=>!s.missing.length))
+ return knows(game,'build')&&discoveries(game.board,fusions).some(d=>d.sites.some(s=>!s.missing.length))
 }
 function decode(raw){
  const value=JSON.parse(raw),out=blank()
@@ -129,6 +131,14 @@ function decode(raw){
  for(const k of ['plays','best','stars','runs','memories']){
   if(!value[k]||typeof value[k]!=='object'||Array.isArray(value[k])||
     Object.keys(value[k]).some(id=>!chapter.some(s=>String(s.def.id)===id)))throw Error('Chapitre incompatible')
+ }
+ // Une ancienne partie garde toutes ses commandes et son historique de décisions.
+ if(value.learned===undefined){
+  if(value.usedPocket||value.sawSeason||Object.keys(value.plays).length||
+     Object.values(value.runs).some(r=>r?.moves?.length))out.learned=stage.harmony
+ }else{
+  if(!Number.isInteger(value.learned)||value.learned<0||value.learned>stage.harmony)throw Error('Progression du guide invalide')
+  out.learned=value.learned
  }
  out.book=readBook(value.book)
  if(value.books!==undefined&&(!value.books||typeof value.books!=='object'||Array.isArray(value.books)||
@@ -170,6 +180,8 @@ function decode(raw){
    if(game.score!==run.score||game.ended!==(k==='memories'||!!run.pending))throw Error('Partie incompatible')
    out[k][id]={moves:run.moves.map(([q,r])=>[q,r]),score:game.score,guide:run.guide,fusions}
    if(run.cycle)out[k][id].cycle=run.cycle
+   if(run.cycle&&run.intro!==undefined)out[k][id].intro=run.intro
+   if(value.learned===undefined&&!out.learned&&id===1&&run.cycle&&!run.moves.length&&!run.cycle.length&&!run.house)out[k][id].intro=0
    if(run.free)out[k][id].free=true
    {
     const state=tale(game,k==='memories',volumes[id])
@@ -404,15 +416,16 @@ export class Campaign {
   b.read.push(i);this.save()
  }
  get limit(){return Math.min(chapter.length,unlockedUpTo(this.data))}
+ knows(key){return knows(this.game,key)}
  get target(){return this.run?.guide&&(this.run.free?freeSteps:steps)[this.game.placements]||null}
  get pending(){return !!this.run?.pending}
  get wishes(){return this.game?residents(this):[]}
  previewResidents(q,r){
-  if(!this.game||this.memory||!Number.isInteger(q)||!Number.isInteger(r)||!this.allowed(q,r))return []
+  if(!this.game||!this.knows('wishes')||this.memory||!Number.isInteger(q)||!Number.isInteger(r)||!this.allowed(q,r))return []
   return residents(this,{q,r,tile:this.game.current})
  }
  wishPreview(q,r){return this.previewResidents(q,r).map(w=>w.id)}
- get discoveries(){return discoveries(this.game.board,this.run.fusions)}
+ get discoveries(){return this.knows('build')?discoveries(this.game.board,this.run.fusions):[]}
  get story(){
   const story=chapter[this.id-1]
   return {...story,def:this.game.def}
@@ -436,7 +449,10 @@ export class Campaign {
   if(memory&&(!run||restart))return false
   if(!run||restart){
    run={moves:[],fusions:[],score:0,guide:id===1&&!this.data.plays[1]&&!this.data.guideOff}
-   if(this.free||chapter[id-1].def.free){run.free=true;run.cycle=[]}
+   if(this.free||chapter[id-1].def.free){
+    run.free=true;run.cycle=[]
+    if((!this.developer||this.tutorialTrial)&&id<=3&&this.data.learned<stage.harmony)run.intro=this.data.learned
+   }
   }
   const {game,turns}=rebuild(id,run)
   Object.assign(this,{id,run,game,turns,memory})
@@ -476,7 +492,7 @@ export class Campaign {
  }
  fuse(id,q,r){
   const {game,run,data}=this
-  if(this.memory||data.runs[this.id]!==run||!game||!build(game,run.fusions,id,q,r))return false
+  if(this.memory||data.runs[this.id]!==run||!game||!this.knows('build')||!build(game,run.fusions,id,q,r))return false
   run.score=game.score
   if(!data.discovered.includes(id))data.discovered.push(id)
   this.save()
@@ -506,6 +522,7 @@ export class Campaign {
  }
  save(){
   if(this.blocked)return
+  if(this.game?.cycle?.intro!==undefined)this.data.learned=Math.max(this.data.learned,learned(this.game))
   try{this.storage.setItem(SAVE_KEY,this.export());this.failed=false}catch{this.failed=true}
  }
  resetCampaign(){

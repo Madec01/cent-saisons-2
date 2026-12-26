@@ -52,6 +52,15 @@ for(const [ending,route] of Object.entries({water,wood,village:paths.village})){
  assert.equal(c.tale.ending.id,ending)
 }
 assert.equal(c.data.book.ends.length,3)
+// Les fusions se découvrent à Plumepré, puis restent acquises en rejouant.
+for(const id of [2,3]){
+ assert.ok(c.open(id))
+ while(!c.game.ended){
+  const {q,r}=c.game.board.legalCells()[0]
+  assert.ok(c.place(q,r))
+ }
+ if(c.pending)assert.ok(c.finish())
+}
 assert.ok(c.open(1,{restart:true}))
 for(const [i,p] of moves.entries()){
  assert.ok(c.place(...p))

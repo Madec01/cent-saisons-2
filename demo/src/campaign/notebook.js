@@ -46,12 +46,14 @@ export function notebook(c,{focus,build,settle,coffers}){
  }
  function list(){
   leaveSite()
-  $('collection').textContent='Collection · '+c.data.discovered.length+' / 3'
+  const building=c.knows('build')
+  $('bookTitle').textContent=building?'Carnet des découvertes':'Dernière graine'
+  $('collection').textContent=building?'Collection · '+c.data.discovered.length+' / 3':c.story.name
   const recipes=c.discoveries
   const pendingText=recipes.some(r=>r.sites.some(ready))
    ?'Dernière pose ! Tu peux encore fusionner. Terminer l’île ferme les choix restants.'
    :'Tes choix sont enregistrés. Termine l’île pour découvrir ton bilan.'
-  $('bookIntro').textContent=c.pending?pendingText:
+  $('bookIntro').textContent=!building?'Ton île est prête. Tu peux encore chercher les objets du Livre et poser '+c.volume.short+' avant le survol.':c.pending?pendingText:
    c.memory?'Souvenir de ton île. Tu peux revoir tes bâtiments.':
    'Réunis deux voisins autour d’un hameau. Choisis un seul bâtiment par place, une fois par île. Les voisins restent en place.'
   $('recipes').replaceChildren()
@@ -100,6 +102,7 @@ export function notebook(c,{focus,build,settle,coffers}){
  $('bookHouse').onclick=()=>{close();$('playHouse').click()}
  $('settle').onclick=()=>{if(c.finish()){close();settle()}}
  function refresh(){
+  $('discover').hidden=!c.knows('build')
   const n=c.memory?0:c.discoveries.filter(r=>!r.built&&r.sites.some(ready)).length
   badge.hidden=!n
   badge.textContent=n

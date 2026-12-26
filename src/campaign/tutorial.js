@@ -44,6 +44,7 @@ export function guidePanel(c,panel){
   if(c.target)return
   if(next==='gift')selector='[data-do="'+c.game.cycle.gift+'"]:enabled'
   else if(next==='promise'||next==='harmony')selector='[data-guide="'+next+'"]'
+  else if(next==='ripe')selector='[data-guide=ripe]'
   else if(next==='evolutions')selector='summary'
   else selector='.choices button:enabled'
  }else if(panel.id==='settings'){
@@ -106,13 +107,21 @@ export function manual(c,refresh){
  select.onchange()
  list.replaceChildren()
  for(const [i,course] of courses.entries()){
+  if(i>=c.limit||i+1!==c.id&&!c.data.plays[i+1])continue
   const chapter=add(list,'details','')
   add(chapter,'summary',course.name+' · '+course.theme)
+  const current=c.id===i+1&&!c.data.plays[c.id]&&c.run.intro!==undefined
   for(const [at,title,text] of course.lessons){
+   if(current&&at>c.game.placements)continue
    const line=add(chapter,'div','')
    add(line,'b',title)
    add(line,'p',text)
    if(c.id===i+1&&c.game.placements===at)line.className='currentLesson'
+  }
+  if(!current)for(const [title,text] of course.extra){
+   const line=add(chapter,'div','')
+   add(line,'b',title)
+   add(line,'p',text)
   }
  }
  const toggle=$('lessonToggle')
@@ -166,8 +175,6 @@ export function teach(c,ghost,shown,choosing,mode,preview){
  title.textContent=step.title
  title.hidden=false
  tip.textContent=step.text
- // Conserver l'alternative narrative si la graine convient aux deux fêtes.
- if(prior&&prior.startsWith('Alba'))tip.textContent+=' '+prior.split(' · ')[0]+' a un souhait pour cette graine.'
  advice.hidden=false
  advice.classList.add('teaching')
  if(step.focus){

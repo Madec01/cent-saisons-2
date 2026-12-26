@@ -27,7 +27,8 @@ with sync_playwright() as pw:
   body=Path('src/'+source+'.js').read_text().replace('requestAnimationFrame(animate)','void 0').replace(call,'if(window.takeShot)ren.render(scene,camera)' if source=='main' else 'void 0')
 
   if source=='main':body+='''
-window.land=()=>{openIsland(1);hideTreeNotice();chapterUI.clearNews()}
+import {stage} from './campaign/learning.js'
+window.land=()=>{campaign.data.learned=stage.harmony;openIsland(1);hideTreeNotice();chapterUI.clearNews()}
 window.state=()=>[campaign.game.placements,campaign.game.season,campaign.game.cycle.used,seasonMode?.kind,!!ghost,span,board.placed]
 window.advance=n=>{
  while(campaign.game.placements<n){
