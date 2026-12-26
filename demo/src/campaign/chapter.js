@@ -1,0 +1,483 @@
+import {locks,readLock,moveLock,matches,awakened,turn,solved} from './locks.js'
+import {FreeBoard} from './free-island.js'
+import {travelMail,deliver} from './letters.js'
+import {volumes} from './volumes.js'
+import {hasSecret,checkedPicks,emptyBook,readBook,remember,tale} from './brindelune.js'
+// Le chapitre est la seule porte d'entrée publique. Les autres définitions
+// sont conservées dans data pour pouvoir étendre la campagne sans la renuméroter.
+import {residents} from './residents.js'
+import { recipes, discoveries, build } from './discoveries.js'
+import { Island } from '../game/island.js'
+import { campaignIsland, islandOptions, unlockedUpTo } from '../data/campaign.js'
+import { STORY } from '../data/story.js'
+import { computeLinks } from '../game/paths.js'
+import { BALANCE } from '../data/balance.js'
+import { SEASONS } from '../data/tiles.js'
+
+export const SAVE_KEY = 'cent-saisons-demo.campaign.v1'
+export const chapter = Object.keys(volumes).map(id=>{
+ const def=campaignIsland(Number(id))
+ return {def,...STORY.islands[def.story]}
+})
+const blank=()=>({version:1,plays:{},best:{},stars:{},runs:{},memories:{},discovered:[],seeds:0,book:emptyBook(),books:Object.fromEntries(chapter.slice(1).map(({def})=>[def.id,emptyBook()]))})
+const volume=(data,id)=>id===1?data.book:data.books[id]
+const steps=[
+ [1,0,'Touche le point doré pour voir le reflet, puis à nouveau pour poser.'],
+ [2,0,'Place la forêt entre la roche et la prairie pour profiter des deux voisinages.'],
+ [-1,0,'Un champ près du hameau rapporte deux points.'],
+ [-1,1,'Le nouveau hameau touche à la fois le champ et le village.'],
+ [1,-1,'Place l’eau au pied de la montagne. Une deuxième tuile d’eau pourra prolonger la source en rivière.'],
+ [0,1,'Ce champ termine le printemps. Les saisons changent toutes les six poses ici.'],
+ [1,1,'En été, l’eau protège ta prairie. Le verger va fermer sa région et te donner une prime.']
+]
+const freeTips={
+ 1:'La forêt protège la prairie pendant les étés secs.',
+ 4:'Place l’eau près du hameau. Une montagne pourra alimenter la source.',
+ 6:'Le verger touche la forêt. Regarde entre les branches pour y trouver un objet.'
+}
+const freeSteps=steps.map(([q,r,tip],i)=>[q,r,freeTips[i]||tip])
+// Chaque partie porte sa règle de côte. Les anciennes sauvegardes n’ont pas
+// ce champ et se rejouent avec leur masque, leurs terrains et leurs points.
+function definition(id,free){
+ const def=chapter[id-1].def
+ if(!free||def.free)return def
+ const poses=Math.round(def.cells*def.tilesRatio)-def.start.length
+ const start=def.start.slice(0,1)
+ // Rocambre doit offrir une source dès la première tuile d’eau.
+ if(id===2)start.push({q:-1,r:0,family:'rock'})
+ if(id===3)start.push({q:1,r:-1,family:'ruins'})
+ return {...def,cells:poses+start.length,tilesRatio:1,ensure:[],start}
+}
+function createRun(id,free){
+ const def=definition(id,free)
+ const options=islandOptions(def)
+ return new Island(def,free?{...options,board:new FreeBoard(def.cells)}:options)
+}
+// La file est déterministe. Les coordonnées reconstituent la pose, puis les
+// décisions volontaires du même tour sont rejouées dans l'ordre du carnet.
+function play(game,q,r){
+ const tile=game.current
+ if(!Number.isInteger(q)||!Number.isInteger(r)||!game.canPlace(q,r))throw Error('Pose invalide')
+ const s=SEASONS.indexOf(game.season),before=game.score,previous=[...game.fauna.values()]
+ game.lastEvents.length=0
+ const result=game.place(q,r)
+ const change=game.lastEvents.find(e=>e.type==='season')
+ const seasonEvents=change?[...change.events]:[]
+ const extra=game.score-before-result.total
+ if(change){
+  for(const path of computeLinks(game.board).links){
+   const [q,r]=path.cells[Math.floor(path.cells.length/2)].split(',').map(Number)
+   seasonEvents.push({q,r,type:'path',pts:BALANCE.points.pathSeason})
+  }
+  if(change.faunaBonus)seasonEvents.push({q,r,type:'fauna',pts:change.faunaBonus*BALANCE.points.faunaSeason})
+  const diff=extra-seasonEvents.reduce((n,e)=>n+(e.pts||0),0)
+  if(diff)seasonEvents.push({q,r,type:'Saison',pts:diff})
+  for(const e of seasonEvents)if(!Number.isFinite(e.q+e.r))Object.assign(e,{q,r})
+ }
+ return {q,r,s,tile,previous,result,extra,seasonEvents,to:change?SEASONS.indexOf(game.season):null}
+}
+function rebuild(id,{moves,fusions:choices=[],house,free}){
+ if(!Array.isArray(choices)||choices.length>recipes.length)throw Error('Carnet invalide')
+ const game=createRun(id,free),turns=[],fusions=[]
+ function anchor(){
+  if(!game.board.anchor||house?.at!==game.placements)return
+  if(!game.board.canPlace(house.q,house.r))throw Error(id===1?'Maison de Brindelune invalide':'Monument invalide')
+  game.board.anchor(house)
+ }
+ anchor()
+ for(const [q,r] of moves){
+  turns.push(play(game,q,r))
+  anchor()
+  while(choices[fusions.length]?.at===game.placements){
+   const f=choices[fusions.length]
+   if(!build(game,fusions,f.id,f.q,f.r))throw Error('Fusion impossible')
+  }
+ }
+ if(fusions.length!==choices.length)throw Error('Tour de fusion invalide')
+ return {game,turns,fusions}
+}
+function available(game,fusions){
+ return discoveries(game.board,fusions).some(d=>d.sites.some(s=>!s.missing.length))
+}
+function decode(raw){
+ const value=JSON.parse(raw),out=blank()
+ if(value?.version!==1||!Number.isSafeInteger(value.seeds)||value.seeds<0)throw Error('Sauvegarde incompatible')
+ for(const k of ['plays','best','stars','runs','memories']){
+  if(!value[k]||typeof value[k]!=='object'||Array.isArray(value[k])||
+    Object.keys(value[k]).some(id=>!chapter.some(s=>String(s.def.id)===id)))throw Error('Chapitre incompatible')
+ }
+ out.book=readBook(value.book)
+ if(value.books!==undefined&&(!value.books||typeof value.books!=='object'||Array.isArray(value.books)||
+   Object.keys(value.books).some(id=>!Object.hasOwn(out.books,id))))throw Error('Bibliothèque invalide')
+ out.seeds=value.seeds
+ if(value.discovered!==undefined){
+  const ids=value.discovered
+  if(!Array.isArray(ids)||ids.length>recipes.length||new Set(ids).size!==ids.length||
+     ids.some(id=>!recipes.some(r=>r.id===id)))throw Error('Découverte invalide')
+  out.discovered=ids
+ }
+ for(const {def:{id}} of chapter){
+  const unlocked=id<=unlockedUpTo(out)
+  if(id>1){
+   out.books[id]=readBook(value.books?.[id],volumes[id])
+   const b=out.books[id]
+   if(locks[id]&&b.count)b.lock=readLock(id,value.books[id].lock,b.items.length,volumes[id].objects.map(o=>b.items.includes(o.id)))
+   else if(value.books?.[id]?.lock!==undefined)throw Error('Coffret inattendu')
+   if(!unlocked&&out.books[id].count)throw Error('Livre indisponible')
+  }
+  const book=volume(out,id)
+  for(const k of ['plays','best','stars']){
+   const n=value[k][id]??0
+   if(!Number.isSafeInteger(n)||n<0||k==='stars'&&n>3)throw Error('Résultat invalide')
+   if(n||Object.hasOwn(value[k],id))out[k][id]=n
+  }
+  for(const k of ['runs','memories']){
+   const run=value[k][id]
+   if(!run)continue
+   if(run.free!==undefined&&run.free!==true||chapter[id-1].def.free&&!run.free)throw Error('Forme d’île invalide')
+   const def=definition(id,!!run.free)
+   if(!unlocked||!Array.isArray(run.moves)||run.moves.length>Math.round(def.cells*def.tilesRatio)-def.start.length||typeof run.guide!=='boolean')throw Error('Île invalide')
+   if(run.guide&&(id!==1||run.moves.slice(0,steps.length).some(([q,r],i)=>steps[i][0]!==q||steps[i][1]!==r)))throw Error('Parcours invalide')
+   const {game,fusions}=rebuild(id,run)
+   // Un dernier choix en attente n'a encore rapporté aucune récompense.
+   if(run.pending!==undefined&&(run.pending!==true||k!=='runs'||
+      !(fusions.some(f=>f.at===game.placements)||available(game,fusions)||
+        canCompleteCollection(book,game,id))))throw Error('Dernier tour invalide')
+   if(game.score!==run.score||game.ended!==(k==='memories'||!!run.pending))throw Error('Partie incompatible')
+   out[k][id]={moves:run.moves.map(([q,r])=>[q,r]),score:game.score,guide:run.guide,fusions}
+   if(run.free)out[k][id].free=true
+   {
+    const state=tale(game,k==='memories',volumes[id])
+    const picked=checkedPicks(run.picked,state)
+    // Seule la V4.8 rangeait automatiquement les objets en cours de partie.
+    // Ne pas ramasser à la migration ceux que cette version n’avait pas encore révélés.
+    const legacyAt={key:7,shutter:12,seed:18}
+    const collected=id===1&&value.book?.read===undefined
+     ?state.items.filter(o=>game.placements>=legacyAt[o.id]).map(o=>o.id):picked
+    remember(book,state,locks[id]?state.items.map(o=>o.id):collected)
+    if(locks[id])book.lock??=readLock(id,undefined,book.items.length)
+    if(k==='runs'&&picked.length)out[k][id].picked=picked
+    if(k==='memories'&&run.found!==undefined)out[k][id].found=checkedPicks(run.found,state)
+   }
+   if(run.house!==undefined){
+    // Avant la V4.9.3, seule la dernière case du souvenir était possible.
+    const legacy=id===1&&run.house===true&&k==='memories'&&hasSecret(out.book)
+    const {q,r,at}=(legacy?{...game.board.legalCells()[0],at:game.placements}:run.house)||{}
+    if(!awakened(book)||book.items.length!==volumes[id].objects.length||![q,r,at].every(Number.isInteger)||
+       at<0||at>game.placements||run.guide&&at<steps.length||
+       !game.board.isEmpty(q,r)||!rebuild(id,{moves:run.moves.slice(0,at),free:run.free}).game.board.canPlace(q,r))
+     throw Error(id===1?'Maison de Brindelune invalide':'Monument invalide')
+    out[k][id].house={q,r,at}
+    const stop=run.house.rest
+    if(stop!==undefined){
+     if(id!==1)throw Error('Halte inattendue')
+     const {q:x,r:z,day,side}=stop||{}
+     const home=x===q&&z===r
+     if(![x,z,day].every(Number.isSafeInteger)||day<1||day>1e9||
+        !home&&!['meadow','hill','forest','heath','sand','orchard','water','field','marsh'].includes(game.board.get(x,z)?.family)||
+        side!==undefined&&(!home||![1,-1].includes(side)))throw Error('Halte de la maison invalide')
+     const record=out[k][id].house.rest=side?{q:x,r:z,day,side}:{q:x,r:z,day}
+     if(stop.visits!==undefined){
+      const seen=new Set()
+      if(!Array.isArray(stop.visits)||stop.visits.length>game.board.tiles.size+1)throw Error('Haltes invalides')
+      record.visits=stop.visits.map(pair=>{
+       if(!Array.isArray(pair)||pair.length!==2||!pair.every(Number.isSafeInteger)||
+          !(pair[0]===q&&pair[1]===r)&&!game.board.get(...pair)||seen.has(pair.join()))throw Error('Halte invalide')
+       seen.add(pair.join())
+       return pair
+      })
+     }
+     travelMail(out.book,game.board,out[k][id].house,k==='memories')
+    }
+   }
+   if(run.pending)out[k][id].pending=true
+   for(const {id} of fusions)if(!out.discovered.includes(id))out.discovered.push(id)
+   if(Number.isFinite(run.hour)&&run.hour>=0&&run.hour<24)out[k][id].hour=run.hour
+   cacheSurvey(id,out[k][id],game)
+  }
+  if(Boolean(out.plays[id])!==Boolean(out.memories[id]))throw Error('Souvenir manquant')
+  if((out.best[id]||out.stars[id])&&!out.plays[id])throw Error('Record isolé')
+  if(out.memories[id]&&out.memories[id].score>(out.best[id]||0))throw Error('Record invalide')
+ }
+ // -1 pour le crayon, 0 pour une visite, puis le numéro de restauration.
+ for(const {def:{id}} of chapter){
+  const n=value.ink?.[id]
+  if(Number.isSafeInteger(n)&&n>=-1&&n<=(out.plays[id]||0)&&
+     (n===-1?id<=unlockedUpTo(out):out.runs[id]||out.memories[id])){
+   out.ink??={};out.ink[id]=n
+  }
+ }
+ if(value.prologue===true)out.prologue=true
+ if(Number.isInteger(value.port)&&(out.runs[value.port]||out.memories[value.port]))out.port=value.port
+ return out
+}
+// La validation a déjà reconstruit chaque plateau. Réutiliser ses coordonnées
+// pour le dessin et la miniature, sans conserver les moteurs ni modifier la sauvegarde.
+const surveys=new WeakMap()
+function cacheSurvey(id,run,game){
+ const tiles=[...game.board.tiles.values()].map(({q,r,family})=>({q,r,family}))
+ if(run.house)tiles.push({q:run.house.q,r:run.house.r,family:volumes[id].cover})
+ surveys.set(run,{id,count:run.moves.length,house:run.house,tiles})
+ return tiles
+}
+export function survey(id,run){
+ const cached=surveys.get(run)
+ if(cached?.id===id&&cached.count===run.moves.length&&cached.house===run.house)return cached.tiles
+ return cacheSurvey(id,run,rebuild(id,run).game)
+}
+function canCompleteCollection(book,game,id){
+ return new Set([...book.items,...tale(game,false,volumes[id]).items.map(o=>o.id)]).size===volumes[id].objects.length
+}
+// Le jardin évolue si la joueuse ou le joueur construit autour de la maison.
+function siteAt(board,q,r,placed=false){
+ if(!Number.isInteger(q)||!Number.isInteger(r)||(!placed&&!board.canPlace(q,r)))return null
+ const families=board.landNeighbors(q,r).map(p=>board.get(...p)?.family)
+ const garden=families.includes('water')?'water':families.includes('hamlet')?'village':
+  families.some(f=>f==='forest'||f==='orchard')?'wood':families.includes('rock')?'rock':'meadow'
+ return {q,r,garden}
+}
+export class Campaign {
+ constructor(storage,free=true){
+  this.free=free
+  this.data=blank()
+  try{
+   this.storage=storage||window.localStorage
+   const raw=this.storage.getItem(SAVE_KEY)
+   if(raw)this.data=decode(raw)
+  }catch{this.blocked=true}
+ }
+ bookFor(id){return volume(this.data,id)}
+ get book(){return this.bookFor(this.id)}
+ get volume(){return volumes[this.id]}
+ get tale(){return this.game?tale(this.game,this.memory,this.volume):null}
+ settleHouse(record,hour){
+  this.run.house.rest=record
+  this.run.hour=hour
+  travelMail(this.data.book,this.game.board,this.run.house,this.memory)
+  this.save()
+ }
+ houseSecret(id){
+  if(this.id!==1||!this.run?.house||!['bird','stitch'].includes(id)||!deliver(this.data.book,id))return false
+  this.save()
+  return true
+ }
+ get legend(){
+  const h=this.run?.house
+  return h?{...siteAt(this.game.board,h.q,h.r,true),placed:true}:null
+ }
+ get canBuildHouse(){
+  return !!this.run&&!this.memory&&!this.blocked&&this.data.runs[this.id]===this.run&&
+   !this.run.house&&!this.target&&awakened(this.book)&&this.book.items.length===this.volume.objects.length
+ }
+ houseSite(q,r){
+  return this.canBuildHouse?siteAt(this.game.board,q,r):null
+ }
+ placeHouse(q,r){
+  if(!this.houseSite(q,r))return false
+  // Réserver la case sans altérer la file, les points ni les régions du plateau.
+  this.run.house={q,r,at:this.game.placements}
+  this.save()
+  if(this.failed){delete this.run.house;return false}
+  this.game.board.anchor?.(this.run.house)
+  return true
+ }
+ // Les positions sont conservées au niveau du livre, y compris si l’on
+ // recommence l’île ou si l’on ouvre un coffre depuis les collections.
+ chestIndex(id=this.id){
+  const b=this.bookFor(id)
+  if(!b?.lock?.pieces)return -1
+  const unfinished=volumes[id].objects.map((o,i)=>b.items.includes(o.id)&&!solved(id,b.lock,i))
+  const held=unfinished.findIndex((available,i)=>available&&b.lock.pieces[i])
+  return held<0?unfinished.indexOf(true):held
+ }
+ takeChest(id,slot){
+  const b=this.bookFor(id),cfg=locks[id]?.chests?.[slot]
+  if(this.blocked||!cfg||!Number.isInteger(slot)||!b?.lock?.pieces||!b.items.includes(volumes[id].objects[slot].id))return false
+  if(b.lock.pieces[slot])return true
+  return this.recordChest(id,slot,cfg.start.slice())
+ }
+ recordChest(id,slot,pos){
+  const b=this.bookFor(id),old=b.lock
+  const pieces=old.pieces.slice()
+  pieces[slot]=pos
+  b.lock={pieces,open:pieces.every((v,i)=>v&&matches(v,locks[id].chests[i].goal))}
+  this.save()
+  if(this.failed)b.lock=old
+  return !this.failed
+ }
+ get puzzleReady(){
+  if(locks[this.id]?.chests)return !!this.run&&!this.memory&&!this.blocked&&this.chestIndex()>=0
+  return !!this.run&&!this.memory&&!this.blocked&&this.book.lock?.open===false&&this.book.items.length===3
+ }
+ resetLock(id,slot){
+  const b=this.bookFor(id)
+  if(locks[id]?.chests){
+   if(this.blocked||!Number.isInteger(slot)||!b.lock?.pieces[slot]||solved(id,b.lock,slot))return false
+   return this.recordChest(id,slot,locks[id].chests[slot].start.slice())
+  }
+  if(this.blocked||!locks[id]||b?.items.length!==3||b.lock?.open!==false)return false
+  const old=b.lock
+  b.lock={open:false,pos:locks[id].start.slice()}
+  this.save()
+  if(this.failed)b.lock=old
+  return !this.failed
+ }
+ movePiece(id,key,step,slot){
+  const b=this.bookFor(id)
+  if(locks[id]?.chests){
+   if(this.blocked||!Number.isInteger(slot)||!b.lock?.pieces[slot]||solved(id,b.lock,slot))return false
+   const cfg=locks[id].chests[slot],pos=b.lock.pieces[slot],next=turn(cfg,pos,key,step)
+   return !matches(next,pos)&&this.recordChest(id,slot,next)
+  }
+  if(this.blocked||!locks[id]||b?.items.length!==3||b.lock?.open!==false)return false
+  const old=b.lock,pos=moveLock(id,old.pos,key,step)
+  if(matches(pos,old.pos))return false
+  b.lock={pos,open:matches(pos,locks[id].goal)}
+  this.save()
+  if(this.failed){b.lock=old;return false}
+  return true
+ }
+ // Un coffre découvert mais non ramassé ne flotte que sur un site réel.
+ get markers(){
+  if(!locks[this.id])return this.waitingItems
+  if(this.memory||this.book.lock?.open||!this.book.items.length)return []
+  if(locks[this.id].loom)return this.tale.items.filter(o=>this.book.items.includes(o.id))
+  return this.tale.items.flatMap(o=>{
+   const slot=this.volume.objects.findIndex(v=>v.id===o.id)
+   return this.book.lock.pieces[slot]?[]:[{...o,slot,stage:slot+1}]
+  })
+ }
+ recordSeals(){
+  const state=this.tale
+  if(locks[this.id]){
+   this.book.lock??=readLock(this.id,undefined,this.book.items.length)
+   for(const o of state.items)if(!this.book.items.includes(o.id))(this.run.picked??=[]).push(o.id)
+  }
+  remember(this.book,state,this.run.picked)
+ }
+ get waitingItems(){
+  // Le Livre couvre toutes les tentatives, y compris les objets rangés au bilan.
+  if(!this.game||this.memory||locks[this.id])return []
+  return this.tale.items.filter(o=>!this.book.items.includes(o.id))
+ }
+ collect(id){
+  if(!this.waitingItems.some(o=>o.id===id))return false
+  this.run.picked??=[]
+  this.run.picked.push(id)
+  remember(this.book,this.tale,this.run.picked)
+  this.save()
+  return true
+ }
+ markRead(i,id=this.id){
+  const b=this.bookFor(id)
+  if(!Number.isInteger(i)||i<0||i>=b.count||b.read.includes(i))return
+  b.read.push(i);this.save()
+ }
+ get limit(){return Math.min(chapter.length,unlockedUpTo(this.data))}
+ get target(){return this.run?.guide&&(this.run.free?freeSteps:steps)[this.game.placements]||null}
+ get pending(){return !!this.run?.pending}
+ get wishes(){return this.game?residents(this):[]}
+ previewResidents(q,r){
+  if(!this.game||this.memory||!Number.isInteger(q)||!Number.isInteger(r)||!this.allowed(q,r))return []
+  return residents(this,{q,r,tile:this.game.current})
+ }
+ wishPreview(q,r){return this.previewResidents(q,r).map(w=>w.id)}
+ get discoveries(){return discoveries(this.game.board,this.run.fusions)}
+ get story(){
+  const story=chapter[this.id-1]
+  return {...story,def:this.game.def}
+ }
+ resumable(id,restart){
+  const run=this.data.runs[id]
+  // Une introduction déjà ouverte sans pose ni jardin ne fixe pas la côte.
+  if(restart||this.free&&run&&!run.free&&!run.moves.length&&!run.house)return
+  return run
+ }
+ setup(id,restart=false){
+  const run=this.resumable(id,restart)
+  const free=run?!!run.free:this.free||!!chapter[id-1].def.free
+  const def=definition(id,free)
+  return {def,free,poses:Math.round(def.cells*def.tilesRatio)-def.start.length}
+ }
+ get earned(){return this.game.thresholds.filter(n=>n<=this.game.score).length}
+ open(id,{restart=false,memory=false}={}){
+  if(!Number.isInteger(id)||id<1||id>this.limit)return false
+  let run=memory?this.data.memories[id]:this.resumable(id,restart)
+  if(memory&&(!run||restart))return false
+  if(!run||restart){
+   run={moves:[],fusions:[],score:0,guide:id===1&&!this.data.plays[1]}
+   if(this.free||chapter[id-1].def.free)run.free=true
+  }
+  const {game,turns}=rebuild(id,run)
+  Object.assign(this,{id,run,game,turns,memory})
+  this.recordSeals()
+  // Ouvrir une sauvegarde antérieure ne doit pas la réécrire avant le premier changement.
+  if(!memory&&this.data.runs[id]!==run){this.data.runs[id]=run;this.save()}
+  return true
+ }
+ skip(){this.run.guide=false;this.save()}
+ allowed(q,r){
+  const t=this.target,h=this.run.house
+  return !(h&&h.q===q&&h.r===r)&&(!t||q===t[0]&&r===t[1])&&this.game.canPlace(q,r)
+ }
+ place(q,r){
+  if(!this.allowed(q,r))return null
+  const {game,run}=this,turn=play(game,q,r)
+  this.turns.push(turn);run.moves.push([q,r]);run.score=game.score
+  this.recordSeals()
+  if(game.ended){
+   run.pending=true
+   if(!available(game,run.fusions)&&(run.house||!canCompleteCollection(this.book,game,this.id))){this.finish();return turn}
+  }
+  this.save()
+  return turn
+ }
+ fuse(id,q,r){
+  const {game,run,data}=this
+  if(this.memory||data.runs[this.id]!==run||!game||!build(game,run.fusions,id,q,r))return false
+  run.score=game.score
+  if(!data.discovered.includes(id))data.discovered.push(id)
+  this.save()
+  return true
+ }
+ finish(){
+  const {game,run,id,data}=this
+  if(!this.pending||data.runs[id]!==run||!game.ended)return false
+  delete run.pending
+  data.plays[id]=(data.plays[id]||0)+1
+  data.best[id]=Math.max(game.score,data.best[id]||0)
+  data.stars[id]=Math.max(game.result.stars,data.stars[id]||0)
+  data.seeds+=game.result.seeds
+  cacheSurvey(id,run,game)
+  data.memories[id]=run
+  delete data.runs[id]
+  this.memory=true
+  // Les objets encore visibles sont recueillis à la fin de cette tentative.
+  const state=this.tale
+  run.found=[...(run.picked||[]),...state.items.filter(o=>!this.book.items.includes(o.id)).map(o=>o.id)]
+  remember(this.book,state)
+  if(id===1)travelMail(data.book,game.board,run.house,true)
+  delete run.picked
+  this.save()
+  return true
+ }
+ save(){
+  if(this.blocked)return
+  try{this.storage.setItem(SAVE_KEY,this.export());this.failed=false}catch{this.failed=true}
+ }
+ resetCampaign(){
+  // Ne modifier l’état en mémoire qu’après l’écriture. Les préférences ont leurs propres clés.
+  const data=blank()
+  this.storage.setItem(SAVE_KEY,JSON.stringify(data))
+  this.data=data
+  this.blocked=this.failed=this.memory=false
+  this.id=this.run=this.game=undefined
+  this.turns=[]
+ }
+ export(){return JSON.stringify(this.data)}
+ import(raw){
+  const data=decode(raw)
+  this.storage.setItem(SAVE_KEY,JSON.stringify(data))
+  this.blocked=this.failed=false;this.data=data
+ }
+}

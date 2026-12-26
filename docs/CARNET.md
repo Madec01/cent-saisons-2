@@ -12,6 +12,14 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## Démo 1.0 · De Brindelune à Encremer
+
+- [Installation de la démo](https://madec01.github.io/cent-saisons-2/demo/) dans le répertoire `demo/` de GitHub Pages. Le jeu complet reste public à son adresse habituelle. La démo limite le contenu distribué, sans contrôle d’accès sur le site principal.
+- Sept îles, huit feuillets, deux essences et les douze mécanismes des Brumes. Après le relevé d’Encremer, une graine traverse la carte. Le joueur peut ensuite revisiter les sept îles et compléter sa collection.
+- Les modèles, livres, musiques et missions des Hautes-Voiles ainsi que les scénarios de développement sont exclus. Manifeste, enregistrement du navigateur, cache et clés de stockage propres à la démo. L’export peut être repris dans le jeu complet après confirmation de remplacement.
+- Contrôles de progression, de transfert et de réouverture hors ligne sous Chromium mobile simulé. Le rendu logiciel accéléré a dépassé le délai de capture de la carte. Contrôle du tracé et du texte avec le canevas 2D logiciel. Fluidité à confirmer sur téléphone physique.
+- Cache `d89f1430c60d1074` de 184 fichiers, environ 57 Mo. Pour la prochaine démo, générer un dossier neuf avec `python tools/demo.py ../essai-demo`, adapter son numéro, lancer `node tests/demo.mjs ../essai-demo` et comparer les fichiers avant de remplacer la distribution. Les mises à jour du jeu complet ne changent pas la démo.
+
 ## V4.31.0 · Les dernières lignes de la carte
 
 - Les fins de région dessinent les racines, le convoi et le fil d’or sur la carte. La navigation reste disponible et les phrases restent dans les feuillets. Le tracé se rejoue depuis la carte.

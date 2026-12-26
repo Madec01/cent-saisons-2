@@ -1,0 +1,262 @@
+{
+  "spring": {
+    "file": "music/spring.ogg",
+    "duration": 80.499,
+    "loop": false,
+    "source": "Morning",
+    "author": "Kevin MacLeod",
+    "license": "CC BY 4.0",
+    "attribution": "\"Morning\" Kevin MacLeod (incompetech.com) — Licensed under Creative Commons: By Attribution 4.0 License — http://creativecommons.org/licenses/by/4.0/",
+    "note": "printemps : piano et cordes légères, aube claire — thème de la saison"
+  },
+  "birds": {
+    "file": "ambience/birds.ogg",
+    "duration": 64,
+    "loop": true,
+    "source": "Forest quiet atmosphere with some birds",
+    "author": "felix.blume",
+    "license": "CC0 1.0",
+    "packs": [
+      "fs_birds"
+    ],
+    "note": "forêt et oiseaux : printemps / été, dosée selon la forêt de l'île"
+  },
+  "summer": {
+    "file": "music/summer.ogg",
+    "duration": 111.939,
+    "loop": false,
+    "source": "Kalimba Relaxation Music",
+    "author": "Kevin MacLeod",
+    "license": "CC BY 4.0",
+    "attribution": "\"Kalimba Relaxation Music\" Kevin MacLeod (incompetech.com) — Licensed under Creative Commons: By Attribution 4.0 License — http://creativecommons.org/licenses/by/4.0/",
+    "note": "été : kalimba chaude et lente, chaleur paisible"
+  },
+  "autumn": {
+    "file": "music/autumn.ogg",
+    "duration": 104.276,
+    "loop": false,
+    "source": "Evening",
+    "author": "Kevin MacLeod",
+    "license": "CC BY 4.0",
+    "attribution": "\"Evening\" Kevin MacLeod (incompetech.com) — Licensed under Creative Commons: By Attribution 4.0 License — http://creativecommons.org/licenses/by/4.0/",
+    "note": "automne : calme, crépusculaire, mélancolie douce"
+  },
+  "winter": {
+    "file": "music/winter.ogg",
+    "duration": 95.847,
+    "loop": false,
+    "source": "Gymnopedie No 1",
+    "author": "Kevin MacLeod",
+    "license": "CC BY 4.0",
+    "attribution": "\"Gymnopedie No 1\" Kevin MacLeod (incompetech.com) — Licensed under Creative Commons: By Attribution 4.0 License — http://creativecommons.org/licenses/by/4.0/",
+    "note": "hiver : « Ethereal Relaxation » absent du miroir ; la Gymnopédie n° 1 (piano lent, dépouillé, froid et clair) est le plus hivernal des candidats"
+  },
+  "stream": {
+    "file": "ambience/stream.ogg",
+    "duration": 64,
+    "loop": true,
+    "source": "Relaxing River Sound",
+    "author": "IceVFX",
+    "license": "CC0 1.0",
+    "packs": [
+      "fs_stream"
+    ],
+    "note": "ruisseau : près des rivières"
+  },
+  "sea": {
+    "file": "ambience/sea.ogg",
+    "duration": 64,
+    "loop": true,
+    "source": "Crashing Waves - Pacific Ocean",
+    "author": "SecureSubset",
+    "license": "CC0 1.0",
+    "packs": [
+      "fs_waves"
+    ],
+    "note": "vagues douces au loin (passe-bas 1,1 kHz : la mer autour de l'île)"
+  },
+  "wind": {
+    "file": "ambience/wind.ogg",
+    "duration": 64,
+    "loop": true,
+    "source": "Wind on bushes with muffled gust of wind, twig branch, close to desert ground",
+    "author": "felix.blume",
+    "license": "CC0 1.0",
+    "packs": [
+      "fs_wind"
+    ],
+    "note": "vent sur les buissons : automne / hiver"
+  },
+  "rain": {
+    "file": "ambience/rain.ogg",
+    "duration": 64,
+    "loop": true,
+    "source": "Soft rain on a tile roof",
+    "author": "richwise",
+    "license": "CC0 1.0",
+    "packs": [
+      "fs_rain"
+    ],
+    "note": "pluie douce sur un toit : transition d'automne"
+  },
+  "crickets": {
+    "file": "ambience/crickets.ogg",
+    "duration": 64,
+    "loop": true,
+    "source": "Crickets (close recording)",
+    "author": "felix.blume",
+    "license": "CC0 1.0",
+    "packs": [
+      "fs_crickets"
+    ],
+    "note": "grillons : nuits d'été"
+  },
+  "harbour": {
+    "file": "ambience/harbour.ogg",
+    "duration": 64,
+    "loop": true,
+    "source": "Gulls on the harbor",
+    "author": "Joseph Sardin (BigSoundBank)",
+    "license": "CC0 1.0",
+    "packs": [
+      "bsb_gulls"
+    ],
+    "note": "mouettes et ressac du port : Livre II, selon les ports posés"
+  },
+  "winter_air": {
+    "file": "ambience/winter.ogg",
+    "duration": 64,
+    "loop": true,
+    "source": "Wind on bushes with muffled gust of wind, twig branch, close to desert ground",
+    "author": "felix.blume",
+    "license": "CC0 1.0",
+    "packs": [
+      "fs_wind"
+    ],
+    "note": "vent doux passe-bas : hiver, neige et ombres bleues"
+  },
+  "P1": {
+    "file": "P1.mp3",
+    "duration": 129.48,
+    "loop": false,
+    "source": "Le jardin s’éveille",
+    "author": "Cent Saisons 2",
+    "note": "Instrumental généré et prolongé avec Sound (IA). Montage et mixage pour le jeu."
+  },
+  "P2": {
+    "file": "P2.mp3",
+    "duration": 128.85,
+    "loop": false,
+    "source": "Les pousses vagabondes",
+    "author": "Cent Saisons 2",
+    "note": "Instrumental généré et prolongé avec Sound (IA). Montage et mixage pour le jeu."
+  },
+  "P3": {
+    "file": "P3.mp3",
+    "duration": 129.06,
+    "loop": false,
+    "source": "Gouttes sur la mousse",
+    "author": "Cent Saisons 2",
+    "note": "Instrumental généré et prolongé avec Sound (IA). Montage et mixage pour le jeu."
+  },
+  "P4": {
+    "file": "P4.mp3",
+    "duration": 139.0,
+    "loop": false,
+    "source": "peaceful theme",
+    "license": "CC0 1.0",
+    "author": "pebonius",
+    "url": "https://opengameart.org/content/peaceful-theme",
+    "note": "Extrait avec niveau ajusté et fondu final."
+  },
+  "E1": {
+    "file": "E1.mp3",
+    "duration": 124.48,
+    "loop": false,
+    "source": "À l’ombre du figuier",
+    "author": "Cent Saisons 2",
+    "note": "Instrumental généré et prolongé avec Sound (IA). Montage et mixage pour le jeu."
+  },
+  "E2": {
+    "file": "E2.mp3",
+    "duration": 128.55,
+    "loop": false,
+    "source": "La barque bleue",
+    "author": "Cent Saisons 2",
+    "note": "Instrumental généré et prolongé avec Sound (IA). Montage et mixage pour le jeu."
+  },
+  "E3": {
+    "file": "E3.mp3",
+    "duration": 129.48,
+    "loop": false,
+    "source": "Le bal des lucioles",
+    "author": "Cent Saisons 2",
+    "note": "Instrumental généré et prolongé avec Sound (IA). Montage et mixage pour le jeu."
+  },
+  "A1": {
+    "file": "A1.mp3",
+    "duration": 129.48,
+    "loop": false,
+    "source": "La dernière feuille",
+    "author": "Cent Saisons 2",
+    "note": "Instrumental généré et prolongé avec Sound (IA). Montage et mixage pour le jeu."
+  },
+  "A2": {
+    "file": "A2.mp3",
+    "duration": 129.48,
+    "loop": false,
+    "source": "Le chemin des pommes",
+    "author": "Cent Saisons 2",
+    "note": "Instrumental généré et prolongé avec Sound (IA). Montage et mixage pour le jeu."
+  },
+  "A3": {
+    "file": "A3.mp3",
+    "duration": 131.0,
+    "loop": false,
+    "source": "La lampe au grenier",
+    "author": "Cent Saisons 2",
+    "note": "Instrumental généré et prolongé avec Sound (IA). Montage et mixage pour le jeu."
+  },
+  "A4": {
+    "file": "A4.mp3",
+    "duration": 162.0,
+    "loop": false,
+    "source": "Sunset Plains",
+    "license": "CC0 1.0",
+    "author": "Yoiyami",
+    "url": "https://opengameart.org/content/sunset-plains",
+    "note": "Extrait avec niveau ajusté et fondu final."
+  },
+  "H1": {
+    "file": "H1.mp3",
+    "duration": 129.48,
+    "loop": false,
+    "source": "Pas dans la neige",
+    "author": "Cent Saisons 2",
+    "note": "Instrumental généré et prolongé avec Sound (IA). Montage et mixage pour le jeu."
+  },
+  "H2": {
+    "file": "H2.mp3",
+    "duration": 131.0,
+    "loop": false,
+    "source": "Sous la glace",
+    "author": "Cent Saisons 2",
+    "note": "Instrumental généré et prolongé avec Sound (IA). Montage et mixage pour le jeu."
+  },
+  "H3": {
+    "file": "H3.mp3",
+    "duration": 128.9,
+    "loop": false,
+    "source": "La veillée",
+    "author": "Cent Saisons 2",
+    "note": "Instrumental généré et prolongé avec Sound (IA). Montage et mixage pour le jeu."
+  },
+  "survol": {
+    "file": "survol.mp3",
+    "duration": 23.8,
+    "loop": false,
+    "source": "Le retour des hirondelles",
+    "author": "Cent Saisons 2",
+    "note": "Thème original du survol. Instruments VSCO 2 Community Edition (CC0)."
+  }
+}
