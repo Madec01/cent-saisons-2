@@ -903,11 +903,15 @@ body:has(#updateStatus:not(:empty)) #mapMenu:after{content:"";position:absolute;
  .escale.docked .memory{translate:-50% 22px}
 }
 
-#knife{float:right;width:30%;max-width:122px;margin:6px 0 0 12px}
-#logbook .actions{clear:both}
+#logbook .actions{clear:both;position:sticky;bottom:0;background:#faeed6ed;padding:5px}
+#leaves h3{clear:both;border-top:1px solid #74563833;padding-top:12px}
+#leaves p{text-align:left}
+#chartPaper #bottle{top:39%;right:3%;left:auto;color:#56321e}
+#bottle svg{max-width:65%;height:clamp(24px,6dvh,46px)}
 @media(prefers-reduced-motion:no-preference){
- #logbook[open] #knife{animation:unseal 1.15s ease-out both}
- @keyframes unseal{from{opacity:0;transform:rotate(12deg) translateX(10px)}}
+ #bottle.inscribed path{stroke-dasharray:1;animation:drawMemory 1.8s ease-out both}
+ #bottle.inscribed span{animation:appearAtSea .85s .65s both}
+ @keyframes drawMemory{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 }
 
 /* Les coffrets des Brumes d’Opale */
@@ -1132,7 +1136,7 @@ body:has(#updateStatus:not(:empty)) #mapMenu:after{content:"";position:absolute;
 #windCounts{fill:#4c3626;stroke:#4c3626;stroke-width:.45px}
 #windSea:focus-visible .regionNote text{text-decoration:underline}
 #windSea:active .regionNote{opacity:.74}
-#chartPaper:has(#windSea:not([hidden])) #bottle{left:6%;right:auto;top:69%}
+
 @media(prefers-reduced-motion:no-preference){
  #windSea.newRoute .regionNote use{stroke-dasharray:1470;animation:drawOpal 2.4s .6s both}
 }

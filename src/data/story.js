@@ -48,7 +48,7 @@ export const STORY = {
     },
     encremer: {
       name:'Encremer',
-      intro:['À chaque marée, une imprimerie dépose sur la grève un plan de l’île du lendemain.', 'Ce matin, le plan est signé de ta sœur. Il manque toutes les maisons.'],
+      intro:['À chaque marée, une imprimerie dépose sur la grève un plan de l’île du lendemain.', 'Ce matin, une empreinte bleue a remplacé la signature. Il manque toutes les maisons.'],
       memory:['Sur le quai d’Encremer, on laisse une page blanche pour celui qui arrive.'],tutorial:[]
     },
     selbrune: {
