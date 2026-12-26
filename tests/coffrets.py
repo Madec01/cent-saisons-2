@@ -25,7 +25,7 @@ with sync_playwright() as pw:
  window.audioLock=()=>[...storySounds.keys()].map(node=>Object.keys(bank).find(key=>bank[key]===node.buffer))
  window.previewChime=()=>inspectHousePlot(campaign.game.board.legalCells()[0])
  window.soundLock=()=>({ring:!!ringing,ambient:mixLevels().carillon||0,placed:tileList.some(t=>t.chime),
-  loaded:Object.keys(clips).filter(id=>clips[id].packs?.includes('freesound')&&bank[id]).length})
+  missing:Object.keys(clips).filter(id=>!bank[id])})
  window.lockMarkers=()=>relicViews.map(o=>o.userData.item.id)
  window.takeAt=slot=>collectRelic(campaign.volume.objects[slot].id)
  window.lockData=()=>[campaign.id,campaign.book.lock,campaign.canBuildHouse,campaign.puzzleReady,document.getElementById('playHouse').outerHTML,document.getElementById('lockPanel').open];window.snapshot=()=>{window.takeShot=true;paint();window.takeShot=false}
@@ -120,7 +120,7 @@ with sync_playwright() as pw:
    tap('#housePlace')
    first=p.evaluate('soundLock()')
    print('Pose',first,flush=True)
-   assert first['loaded']==15 and first['placed'] and first['ring'] and not first['ambient']
+   assert not first['missing'] and first['placed'] and first['ring'] and not first['ambient']
    assert 'brinde_chime' in p.evaluate('audioLock()')
    p.wait_for_function('!soundLock().ring && soundLock().ambient>0')
    p.wait_for_function('!!tracksAudio.get("carillon")?.node')

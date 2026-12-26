@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.44.1 · Les sons de l’île
+
+- Jeu et démo 1.9.1. Le moteur joue des prises enregistrées à vitesse normale. Suppression du bip de secours, de la goutte synthétique et du bruit filtré de la graine. Les variantes de papier, d’eau, de feuillage et de merle évitent de rejouer deux fois la même prise de suite.
+- Nouveau montage de l’ouverture, du voyage et des gestes de pose. Les racines du Grand Arbre craquent dans le prologue. Celles des poses restent silencieuses. Les fenêtres du vent saisonnier et les volumes des ambiances de zoom sont conservés.
+- Clé de Brindelune, merle, cheminée et coffre ont des réponses distinctes. Trois véritables cloches pour l’énigme des Brumes. Les 39 titres restent inchangés. Aucun changement de sauvegarde.
+- [Relevé et sources](SONS.md). Pour régénérer les bruitages, exécuter `tools/foley.py` avec les prises du registre. Vérifier la banque avec `tests/foley.py`, les coffres avec `tests/coffrets.py` et la graine avec `tests/seeds.py`.
+
 ## V4.44.0 · Les graines du voyage
 
 - À l’aperçu, une graine 3D propre au terrain flotte au-dessus de la mer. Au second toucher, elle rejoint les racines dans l’eau. La terre émergente et la vague de la pose restent en place. La caméra accompagne la première graine guidée de Brindelune. Bruitages discrets et mouvement réduit pris en compte.

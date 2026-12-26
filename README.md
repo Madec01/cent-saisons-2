@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.44.0
+# Cent Saisons 2 · V4.44.1
 
 Après dix années en mer, ton expédition retrouve le Grand Arbre. Le cœur des Sylvènes bat au rythme du sien. Il te confie les dernières graines du Souvenir. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
@@ -412,6 +412,8 @@ Sur téléphone, garde la qualité automatique pour commencer. Le jeu plafonne l
 
 En vue d’ensemble, la brise accompagne l’île. Selon la météo, la saison et l’heure, tu peux entendre la pluie, le vent d’hiver, des oiseaux ou des grillons. Déplacer la carte conserve la même ambiance.
 
+Pour écouter les nouveaux bruitages, baisse la musique dans **Son et image** et garde **Bruitages de jeu** actif. À Brindelune, touche un haut-fond puis sème une graine. Les gouttes, les feuilles et les pages changent de prise à chaque geste. Touche le merle ou la cheminée de la Maison vagabonde. Dans les Brumes, les coffrets à cloches ont trois timbres enregistrés séparément. Le [relevé des sons](docs/SONS.md) détaille les sources.
+
 Zoome sur une tuile pour distinguer les détails du lieu. Au village, écoute les oiseaux, le clocher et les voix au loin. Près des vaches et des moutons, on entend les sonnailles. À Portécume, la cloche du mousse répond à l’ouverture du coffret. Une volée salue la pose du carillon des brumes. Reste près de lui pour l’entendre tinter dans le vent. Les étangs et les lacs ont un clapotis léger. Le courant accompagne les rivières. Le gel coupe les sons d’eau douce. En reculant, les détails s’effacent progressivement dès les premiers gestes de dézoom.
 
 ### Musiques des régions
@@ -454,7 +456,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.9.0
+## Démo 1.9.1
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/cent-saisons-2/demo/)
 

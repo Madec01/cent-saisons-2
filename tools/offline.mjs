@@ -7,7 +7,7 @@ const paths=['assets/audio/sfx/credits.json','mise-a-jour.html','index.html','ma
 if(existsSync('loom.css'))paths.push('loom.css')
 for(const dir of ['assets','src'])for(const name of readdirSync(dir,{recursive:true})){
  // Les ambiances historiques subsistent comme sources. Le lecteur ne demande
- // que les MP3 du dossier soundtrack. Les effets du dossier sfx restent en OGG.
+ // que les MP3 du dossier soundtrack. Le dossier sfx contient des OGG et des MP3.
  if(dir==='assets'&&name.startsWith('audio/soundtrack/')&&name.endsWith('.ogg'))continue
  if(/\.(js|ogg|mp3|mp4|png|webp|ttf)$|models\.json$/.test(name))paths.push(dir+'/'+name.replaceAll('\\','/'))
 }

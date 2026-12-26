@@ -1,65 +1,53 @@
 {
   "tile_place_1": {
     "file": "sfx/tile_place_1.ogg",
-    "duration": 0.314,
+    "duration": 0.32,
     "loop": false,
-    "source": "impactWood_medium_000.ogg",
-    "author": "Kenney",
+    "source": "impactwood07.mp3.flac",
+    "author": "Independent.nu",
     "license": "CC0 1.0",
-    "packs": [
-      "kenney_impact"
-    ],
-    "note": "pose de tuile, « toc » bois (variante 1)"
+    "url": "https://opengameart.org/content/35-wooden-crackshitsdestructions",
+    "note": "Bois posé"
   },
   "tile_place_2": {
     "file": "sfx/tile_place_2.ogg",
-    "duration": 0.314,
+    "duration": 0.32,
     "loop": false,
-    "source": "impactWood_medium_001.ogg",
-    "author": "Kenney",
+    "source": "impactwood10.mp3.flac",
+    "author": "Independent.nu",
     "license": "CC0 1.0",
-    "packs": [
-      "kenney_impact"
-    ],
-    "note": "pose de tuile, « toc » bois (variante 2)"
+    "url": "https://opengameart.org/content/35-wooden-crackshitsdestructions",
+    "note": "Bois posé"
   },
   "tile_place_3": {
     "file": "sfx/tile_place_3.ogg",
-    "duration": 0.359,
+    "duration": 0.32,
     "loop": false,
-    "source": "impactWood_medium_002.ogg + wooden_03.ogg",
-    "author": "Kenney + rubberduck",
+    "source": "impactwood11.mp3.flac",
+    "author": "Independent.nu",
     "license": "CC0 1.0",
-    "packs": [
-      "kenney_impact",
-      "rd_100sfx"
-    ],
-    "note": "pose de tuile, « toc » bois (variante 3)"
+    "url": "https://opengameart.org/content/35-wooden-crackshitsdestructions",
+    "note": "Bois posé"
   },
   "tile_place_4": {
     "file": "sfx/tile_place_4.ogg",
-    "duration": 0.379,
+    "duration": 0.32,
     "loop": false,
-    "source": "impactWood_medium_003.ogg + wooden_02.ogg",
-    "author": "Kenney + rubberduck",
+    "source": "impactwood12.mp3.flac",
+    "author": "Independent.nu",
     "license": "CC0 1.0",
-    "packs": [
-      "kenney_impact",
-      "rd_100sfx"
-    ],
-    "note": "pose de tuile, « toc » bois (variante 4)"
+    "url": "https://opengameart.org/content/35-wooden-crackshitsdestructions",
+    "note": "Bois posé"
   },
   "tile_bounce": {
     "file": "sfx/tile_bounce.ogg",
-    "duration": 0.315,
+    "duration": 0.24,
     "loop": false,
-    "source": "impactWood_light_000.ogg + impactWood_light_003.ogg",
-    "author": "Kenney",
+    "source": "impactwood13.mp3.flac",
+    "author": "Independent.nu",
     "license": "CC0 1.0",
-    "packs": [
-      "kenney_impact"
-    ],
-    "note": "rebond léger : deux petits bois rapprochés, le second plus aigu et plus faible"
+    "url": "https://opengameart.org/content/35-wooden-crackshitsdestructions",
+    "note": "Petit rebond du bois"
   },
   "point_1": {
     "file": "sfx/point_1.ogg",
@@ -128,15 +116,20 @@
   },
   "point_bad": {
     "file": "sfx/point_bad.ogg",
-    "duration": 0.792,
+    "duration": 0.54,
     "loop": false,
-    "source": "marimba C3 + marimba G2",
-    "author": "Frank Wen",
-    "license": "CC BY 3.0",
-    "packs": [
-      "fluidr3"
-    ],
-    "note": "point perdu : note grave douce de marimba"
+    "source": "impactwood14.mp3.flac",
+    "author": "Independent.nu",
+    "license": "CC0 1.0",
+    "url": "https://opengameart.org/content/35-wooden-crackshitsdestructions",
+    "note": "Lien défavorable, choc de bois mat sur les feuilles",
+    "additional": [
+      {
+        "author": "GirlWithSoundRecorder",
+        "source": "Autumn Leaves",
+        "url": "https://freesound.org/people/GirlWithSoundRecorder/sounds/444213/"
+      }
+    ]
   },
   "region_close": {
     "file": "sfx/region_close.ogg",
@@ -191,53 +184,58 @@
   },
   "fauna_leave": {
     "file": "sfx/fauna_leave.ogg",
-    "duration": 0.553,
+    "duration": 0.79,
     "loop": false,
-    "source": "plop_02.ogg + plop_01.ogg",
-    "author": "rubberduck",
+    "source": "Autumn Leaves",
+    "author": "GirlWithSoundRecorder",
     "license": "CC0 1.0",
-    "packs": [
-      "rd_100sfx"
-    ],
-    "note": "animal qui part : trois pops descendants"
+    "url": "https://freesound.org/people/GirlWithSoundRecorder/sounds/444213/",
+    "note": "Deux pas dans les feuilles mortes"
   },
   "brinde_page": {
     "file": "sfx/brinde_page.mp3",
-    "duration": 1.38,
+    "duration": 2.73,
     "loop": false,
-    "source": "tools/brindelune-sounds.py",
-    "author": "Cent Saisons 2",
-    "license": "MIT",
-    "packs": [
-      "brindelune"
-    ],
-    "note": "page tournée et deux notes de piano feutré"
+    "source": "Book Page Flip",
+    "author": "aunrea",
+    "license": "CC0 1.0",
+    "url": "https://freesound.org/people/aunrea/sounds/485954/",
+    "note": "Nouveau chapitre, page de livre de poche",
+    "variants": 3
   },
   "brinde_key": {
     "file": "sfx/brinde_key.mp3",
-    "duration": 1.12,
+    "duration": 1.11,
     "loop": false,
     "source": "keys jingling.wav",
     "author": "Fenodyrie",
     "license": "CC0 1.0",
-    "packs": [
-      "freesound"
-    ],
     "url": "https://freesound.org/people/Fenodyrie/sounds/565909/",
-    "note": "clé et éternuement de Brindelune",
-    "additional": "Cent Saisons 2, V4.19.2 (MIT)"
+    "note": "La clé qui éternue",
+    "additional": [
+      {
+        "author": "lucyve",
+        "source": "bunny sneeze",
+        "url": "https://freesound.org/people/lucyve/sounds/205576/"
+      }
+    ]
   },
   "brinde_shutter": {
     "file": "sfx/brinde_shutter.mp3",
-    "duration": 1.63,
+    "duration": 1.8,
     "loop": false,
-    "source": "tools/brindelune-sounds.py",
-    "author": "Cent Saisons 2",
-    "license": "MIT",
-    "packs": [
-      "brindelune"
-    ],
-    "note": "charnière de bois et phrase du merle"
+    "source": "Footsteps with floor creak",
+    "author": "TheBuilder15",
+    "license": "CC0 1.0",
+    "url": "https://freesound.org/people/TheBuilder15/sounds/367050/",
+    "note": "Le volet et le merle",
+    "additional": [
+      {
+        "author": "tinga",
+        "source": "Turdus_merula_19.wav",
+        "url": "https://freesound.org/people/tinga/sounds/189549/"
+      }
+    ]
   },
   "brinde_seed": {
     "file": "sfx/brinde_seed.mp3",
@@ -280,26 +278,30 @@
   },
   "brinde_house": {
     "file": "sfx/brinde_house.mp3",
-    "duration": 2.58,
+    "duration": 2.62,
     "loop": false,
     "source": "CHIMES (KOSHI) - 1",
     "author": "SamuelGremaud",
     "license": "CC0 1.0",
-    "packs": [
-      "freesound"
-    ],
     "url": "https://freesound.org/people/SamuelGremaud/sounds/459402/",
-    "note": "pas de bois et carillon à vent",
-    "additional": "Cent Saisons 2, V4.19.2 (MIT)"
+    "note": "Quatre pas sur le plancher et carillon à vent",
+    "additional": [
+      {
+        "author": "doctorphil",
+        "source": "Footsteps on a wooden floor.wav",
+        "url": "https://freesound.org/people/doctorphil/sounds/536770/"
+      }
+    ]
   },
   "plume": {
     "file": "sfx/plume.ogg",
     "duration": 3.2,
     "loop": false,
-    "source": "Sound",
-    "author": "OpenAI Sound",
-    "license": "Sound",
-    "note": "Plume sur le papier de la carte marine"
+    "source": "Writing with Pencil on Paper",
+    "author": "parkersenk",
+    "license": "CC0 1.0",
+    "url": "https://freesound.org/people/parkersenk/sounds/444479/",
+    "note": "Tracé de l’île au crayon sur le papier"
   },
   "brinde_bell": {
     "file": "sfx/brinde_bell.mp3",
@@ -326,5 +328,147 @@
     ],
     "url": "https://freesound.org/people/gsparrysound/sounds/582523/",
     "note": "pose du carillon des brumes"
+  },
+  "shoal": {
+    "file": "sfx/shoal.mp3",
+    "duration": 0.93,
+    "loop": false,
+    "source": "Drips.wav",
+    "author": "ProductionNow",
+    "license": "CC0 1.0",
+    "url": "https://freesound.org/people/ProductionNow/sounds/223049/",
+    "note": "Petites gouttes sur le haut-fond",
+    "variants": 3
+  },
+  "seed_drop": {
+    "file": "sfx/seed_drop.mp3",
+    "duration": 0.99,
+    "loop": false,
+    "source": "water_splash_10shots.wav",
+    "author": "vibe_crc",
+    "license": "CC0 1.0",
+    "url": "https://freesound.org/people/vibe_crc/sounds/50623/",
+    "note": "Contact de la graine avec la mer",
+    "variants": 3
+  },
+  "seed_leaf": {
+    "file": "sfx/seed_leaf.mp3",
+    "duration": 0.96,
+    "loop": false,
+    "source": "foliage leaves rustle brush movement.flac",
+    "author": "kyles",
+    "license": "CC0 1.0",
+    "url": "https://freesound.org/people/kyles/sounds/637547/",
+    "note": "Ouverture de la pousse",
+    "variants": 3
+  },
+  "sail": {
+    "file": "sfx/sail.mp3",
+    "duration": 1.63,
+    "loop": false,
+    "source": "Calm wind at a marina, rattling at masts and rigging of the yachts.",
+    "author": "Pfannkuchn",
+    "license": "CC0 1.0",
+    "url": "https://freesound.org/people/Pfannkuchn/sounds/360632/",
+    "note": "Départ du bateau, gréement et eau",
+    "additional": [
+      {
+        "author": "vibe_crc",
+        "source": "water_splash_10shots.wav",
+        "url": "https://freesound.org/people/vibe_crc/sounds/50623/"
+      }
+    ]
+  },
+  "rise": {
+    "file": "sfx/rise.mp3",
+    "duration": 0.8,
+    "loop": false,
+    "source": "water_splash_10shots.wav",
+    "author": "vibe_crc",
+    "license": "CC0 1.0",
+    "url": "https://freesound.org/people/vibe_crc/sounds/50623/",
+    "note": "La terre sort de l’eau",
+    "additional": [
+      {
+        "author": "kyles",
+        "source": "foliage leaves rustle brush movement.flac",
+        "url": "https://freesound.org/people/kyles/sounds/637547/"
+      }
+    ]
+  },
+  "brinde_bird": {
+    "file": "sfx/brinde_bird.mp3",
+    "duration": 2.64,
+    "loop": false,
+    "source": "Turdus_merula_19.wav",
+    "author": "tinga",
+    "license": "CC0 1.0",
+    "url": "https://freesound.org/people/tinga/sounds/189549/",
+    "note": "Réponse du merle",
+    "variants": 2,
+    "additional": [
+      {
+        "author": "tinga",
+        "source": "Turdus_merula_00.wav",
+        "url": "https://freesound.org/people/tinga/sounds/189524/"
+      }
+    ]
+  },
+  "brinde_sneeze": {
+    "file": "sfx/brinde_sneeze.mp3",
+    "duration": 0.76,
+    "loop": false,
+    "source": "bunny sneeze",
+    "author": "lucyve",
+    "license": "CC0 1.0",
+    "url": "https://freesound.org/people/lucyve/sounds/205576/",
+    "note": "Éternuement de la cheminée"
+  },
+  "brinde_chest": {
+    "file": "sfx/brinde_chest.mp3",
+    "duration": 0.97,
+    "loop": false,
+    "source": "Footsteps with floor creak",
+    "author": "TheBuilder15",
+    "license": "CC0 1.0",
+    "url": "https://freesound.org/people/TheBuilder15/sounds/367050/",
+    "note": "Fermoir et couvercle du coffre",
+    "additional": [
+      {
+        "author": "Fenodyrie",
+        "source": "keys jingling.wav",
+        "url": "https://freesound.org/people/Fenodyrie/sounds/565909/"
+      }
+    ]
+  },
+  "brinde_tone0": {
+    "file": "sfx/brinde_tone0.mp3",
+    "duration": 0.63,
+    "loop": false,
+    "source": "Handbell F3 - Rung.mp3",
+    "author": "CUMCHB6652",
+    "license": "CC0 1.0",
+    "url": "https://freesound.org/people/CUMCHB6652/sounds/557142/",
+    "note": "Cloche grave"
+  },
+  "brinde_tone1": {
+    "file": "sfx/brinde_tone1.mp3",
+    "duration": 0.63,
+    "loop": false,
+    "source": "Bell rings timidly.wav",
+    "author": "Fenodyrie",
+    "license": "CC0 1.0",
+    "url": "https://freesound.org/people/Fenodyrie/sounds/583947/",
+    "note": "Cloche claire"
+  },
+  "brinde_tone2": {
+    "file": "sfx/brinde_tone2.mp3",
+    "duration": 0.63,
+    "loop": false,
+    "source": "2016.07.22 Bell Single 01.wav",
+    "author": "RP1312",
+    "license": "CC0 1.0",
+    "url": "https://freesound.org/people/RP1312/sounds/350616/",
+    "note": "Cloche aiguë"
   }
 }

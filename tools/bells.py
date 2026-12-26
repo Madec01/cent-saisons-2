@@ -1,6 +1,6 @@
 """Extraits CC0. Usage : python3 tools/bells.py dossier-des-mp3
 Fichiers Freesound HQ nommés par numéro (voir CREDITS.md).
-Les deux effets de bois et d'éternuement viennent de la V4.19.2.
+La clé et la maison sont désormais assemblées par foley.py.
 """
 import json
 from pathlib import Path
@@ -22,22 +22,16 @@ recordings = {
     459402: ('SamuelGremaud', 'CHIMES (KOSHI) - 1'),
     459403: ('SamuelGremaud', 'CHIMES (KOSHI) - 2'),
     583947: ('Fenodyrie', 'Bell rings timidly.wav'),
-    565909: ('Fenodyrie', 'keys jingling.wav'),
     749880: ('Beussa', 'Page turned'),
 }
 
 
 def take(number, start, duration, high, low=180):
     # Le filtre s'applique avant la mise à niveau. Garder la vitesse du micro.
-    if isinstance(number, str):
-        data = sp.check_output(['git', 'show', '4c173ba:assets/audio/sfx/brinde_'+number+'.mp3'], cwd=root)
-        path = 'pipe:0'
-    else:
-        data = None
-        path = number if isinstance(number, Path) else source/f'{number}.mp3'
+    path = number if isinstance(number, Path) else source/f'{number}.mp3'
     raw = sp.check_output(['ffmpeg', '-v', 'error', '-i', str(path), '-ss', str(start),
                            '-t', str(duration), '-ac', '1', '-ar', str(rate),
-                           '-af', f'highpass=f={low},lowpass=f={high}', '-f', 'f32le', '-'], input=data)
+                           '-af', f'highpass=f={low},lowpass=f={high}', '-f', 'f32le', '-'])
     x = np.frombuffer(raw, '<f4').astype(float)
     assert abs(len(x)-round(rate*duration)) < 48, (number, len(x)/rate)
     return x
@@ -64,20 +58,12 @@ def write(file, x):
 
 def effect(name, number, start, duration, high, tail, db, note):
     x = level(fade(take(number, start, duration, high), .014, tail), db)
-    if name == 'brinde_key':
-        sneeze = level(fade(take('key', .23, .57, 2750), .065, .04), -16)
-        x = np.concatenate([x, sneeze])
-    if name == 'brinde_house':
-        steps = level(fade(take('house', .23, .59, 315, 80), .02, .055), -15)
-        x = np.concatenate([steps, x])
     file = 'sfx/'+name+('.mp3' if name.startswith('brinde_') else '.ogg')
     write(file, x)
     author, title = recordings[number]
     clips[name] = dict(file=file, duration=round(len(x)/rate, 3), loop=False,
                        source=title, author=author, license='CC0 1.0', packs=['freesound'],
                        url=f'https://freesound.org/people/{author}/sounds/{number}/', note=note)
-    if name in ('brinde_key', 'brinde_house'):
-        clips[name]['additional'] = 'Cent Saisons 2, V4.19.2 (MIT)'
 
 
 effect('point_1', 582517, .226, .87, 1900, .48, -17, 'petite cloche ancienne')
@@ -93,8 +79,6 @@ effect('brinde_chime', 582523, .43, 4.9, 2500, 1.45, -15, 'pose du carillon des 
 effect('brinde_seed', 459403, 10.64, 2.32, 2150, .86, -16, 'graine')
 effect('brinde_reveal', 459403, 2.27, 3.99, 2150, 1.3, -16, 'découverte')
 effect('brinde_shelve', 749880, 0, .66, 5400, .08, -16, 'retour au Livre')
-effect('brinde_key', 565909, .54, .55, 3900, .13, -17, 'clé et éternuement de Brindelune')
-effect('brinde_house', 459402, 11.06, 1.99, 2050, .95, -16, 'pas de bois et carillon à vent')
 credits.write_text(json.dumps(clips, ensure_ascii=False, indent=2)+'\n')
 
 # Modérer les rafales, en préservant les silences du carillon.

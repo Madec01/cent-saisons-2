@@ -5227,36 +5227,24 @@ function mix31(){
  ambiences.update(levels)
 }
 
-// Une bulle amortie et quelques fibres froissées, sans accord musical.
-// Fabriquées une seule fois, elles passent par le gain et le limiteur des effets.
-function seedSound(name){
- const rate=audioCtx.sampleRate,water=name==='seed_drop'
- const buffer=audioCtx.createBuffer(1,Math.ceil(rate*(water?.18:.26)),rate)
- const out=buffer.getChannelData(0)
- let phase=0,filtered=0
- for(let i=0;i<out.length;i++){
-  const t=i/rate
-  filtered+=.17*(2*Math.random()-1-filtered)
-  if(water){
-   phase+=2*PI*(345+300*(1-Math.exp(-23*t)))/rate
-   out[i]=(.29*sin(phase)+.093*filtered)*min(1,t*280)*Math.exp(-34*t)
-  }else{
-   const rustle=Math.exp(-((t-.052)**2)*820)+.59*Math.exp(-((t-.14)**2)*590)
-   out[i]=filtered*rustle*.36*min(1,t*64)
-  }
- }
- return buffer
-}
+// Une prise absente reste silencieuse. Les variantes sont des passages de
+// terrain distincts du même fichier, tous lus à la vitesse du micro.
+const lastTake=new Map(),sowingSounds=new Set()
+const sowingClips=new Set(['seed_drop','seed_leaf','rise'])
 let lastChime=-1,lastRipple=-1
-function playSound(name,volume,delay=0,rate=1){
+function playSound(name,volume,delay=0){
  if(!audioCtx||!soundEnabled||document.hidden||audioCtx.state==='closed')return
+ const buf=bank[name],clip=clips[name]
+ if(!buf||!clip)return
  const effects=+$('effectsVolume').value/100
  volume*=2*effects/(1+effects)
  const story=name.startsWith('brinde_')
- const field=clips[name]?.packs?.includes('freesound')
- if(volume<.001||(!story&&sources.size-storySounds.size>=3))return
- // Ne pas remplacer un enregistrement encore en chargement par un bip.
- if((story||field)&&!bank[name])return
+ const sowing=sowingClips.has(name)
+ // Les phases d’une pose se recouvrent brièvement. Garder la place pour
+ // le bilan du coup, même si le terrain se lève en même temps.
+ if(volume<.001)return
+ const active=sources.size-storySounds.size
+ if(!story&&(active>=5||(sowing?sowingSounds.size>=3:active-sowingSounds.size>=3)))return
  if(name==='shoal'){
   if(audioCtx.currentTime-lastRipple<.19)return
   lastRipple=audioCtx.currentTime
@@ -5265,37 +5253,27 @@ function playSound(name,volume,delay=0,rate=1){
   if(audioCtx.currentTime-lastChime<.24)return
   lastChime=audioCtx.currentTime
  }
- if(name==='seed_drop'||name==='seed_leaf')bank[name]??=seedSound(name)
- let paintFX=audioCtx,g=paintFX.createGain(),buf=bank[name],now=paintFX.currentTime
- const node=buf?paintFX.createBufferSource():paintFX.createOscillator()
+ const g=audioCtx.createGain(),node=audioCtx.createBufferSource()
+ node.buffer=buf
+ g.gain.value=volume
  g.connect(audioOutput());node.connect(g)
- if(buf){
-  node.buffer=buf;node.playbackRate.value=story||field?rate:.98+.04*Math.random();g.gain.value=volume
- }else{
-  if(name==='shoal'){
-   // Une goutte monte vers le la, puis sa résonance s’éteint.
-   node.frequency.setValueAtTime(532,now)
-   node.frequency.exponentialRampToValueAtTime(880,now+.071)
-   node.frequency.exponentialRampToValueAtTime(873,now+.34)
-   g.gain.setValueAtTime(0,now)
-   g.gain.linearRampToValueAtTime(.32*volume,now+.014)
-   g.gain.exponentialRampToValueAtTime(.0001,now+.37)
-   node.stopTime=now+.38
-  }else{
-   node.frequency.value=158
-   g.gain.setValueAtTime(.15*volume,now);g.gain.exponentialRampToValueAtTime(.0001,now+.22)
-   node.stopTime=now+.23
-  }
- }
+ if(sowing)sowingSounds.add(node)
  if(story)storySounds.set(node,g)
  if(name==='brinde_chime')ringing=node
  sources.add(node)
  node.onended=()=>{
   // En mode animations réduites, aucune image suivante ne relance le mix.
   if(ringing===node){ringing=null;mixAt=-1;mix31()}
-  sources.delete(node);storySounds.delete(node);node.disconnect();g.disconnect()
+  sources.delete(node);storySounds.delete(node);sowingSounds.delete(node);node.disconnect();g.disconnect()
  }
- node.start(now+delay);if(!buf)node.stop(node.stopTime)
+ const when=audioCtx.currentTime+delay
+ if(clip.variants>1){
+  const n=clip.variants,last=lastTake.get(name)
+  const index=last===undefined?floor(Math.random()*n):(last+1+floor(Math.random()*(n-1)))%n
+  lastTake.set(name,index)
+  const length=clip.duration/n
+  node.start(when,index*length,length)
+ }else node.start(when)
 }
 $('sound').checked=soundEnabled
 $('sound').onchange=()=>{
@@ -5671,12 +5649,12 @@ function beginPose(action,prior){
  }
  const timbre=[4,2,3,1,1,2,4,1,2,1,2,3][f]||1
  if(a.surge){
-  sound('seed_drop',touchWater,.24)
+  sound('seed_drop',touchWater-.055,.22)
   sound('seed_leaf',touchWater+.17,.115)
-  sound('season_sweep',.23,.09)
-  sound('tile_place_'+timbre,.74,wet?.23:.31)
+  sound('rise',touchWater+.2,.105)
+  sound('tile_place_'+timbre,.67,wet?.23:.31)
  }else{
-  sound('tile_place_'+timbre,.205,wet?.29:.40);sound(wet?'season_sweep':'tile_bounce',.305,wet?.105:.16)
+  sound('tile_place_'+timbre,.205,wet?.29:.40);sound(wet?'rise':'tile_bounce',.305,wet?.105:.16)
  }
  if(result.total>0)item('stars',center,a.surge?1.08:.26,.9,{count:7,color:gold})
  if(result.total<0)sound('point_bad',.39,.4)
@@ -6997,7 +6975,7 @@ function listenToTree(){
  islandTree.touch(clock)
  clearTimeout(treeTimer)
  treeTimer=setTimeout(hideTreeNotice,islandTree.ratio===0?8200:5200)
- playSound('brinde_page',.11)
+ playSound('seed_leaf',.14)
 }
 function tap(x,y){
  if(onMap||tour44)return
@@ -7153,16 +7131,19 @@ const campaignRoot=$('voyage')
 let wishViews=[],relicViews=[]
 const relicBirths=new Map()
 let housePreview=null,choosingHouse=false,reframeHouse=null
-const storyLevels={bell:.25,chime:.31,house:.31,page:.125,key:.30,shutter:.19,seed:.28,reveal:.42,shelve:.18}
+const storyLevels={chest:.235,bell:.25,chime:.31,house:.31,page:.125,key:.30,shutter:.19,seed:.28,reveal:.42,shelve:.18}
 const storySounds=new Map()
 function storySound(id,delay=0){
  if(!soundEnabled||document.hidden||!audioCtx)return
- if(id?.startsWith('tone')){
-  playSound('brinde_bell',.23,delay,[.78,1,1.29][+id.at(-1)])
+ if(/^tone[012]$/.test(id)){
+  playSound('brinde_'+id,.23,delay)
   return
  }
  const index=campaign?.volume?.objects.findIndex(o=>o.id===id)
- if(index>=0&&id!=='bell')id=['key','shutter','seed'][index]
+ if(index>=0&&id!=='bell'){
+  // La clé enrhumée et le volet au merle appartiennent à Brindelune.
+  id=campaign.id===1?['key','shutter','seed'][index]:['chest','page','seed'][index]
+ }
  const name='brinde_'+id
  // Éteindre la résonance précédente avant une nouvelle découverte.
  if(['reveal','shelve','bell','chime'].includes(id))for(const [node,gain] of storySounds){
@@ -7192,7 +7173,7 @@ function coffer(id,after,slot=campaign.chestIndex(id),fromIsland=false){
    relicBirths.delete(o.userData.item.id)
    ui();paint()
   }
-  storySound('shutter')
+  storySound('chest')
  }
  chapterUI.tales.clear()
  inspectLock(campaign,id,storySound,({solved,closed})=>{
@@ -7799,7 +7780,7 @@ function knockHouse(x,y,r){
   if(clock-p[id]>.86||paused){
    p[id]=clock-(paused?.63:0)
    unlockSound()
-   playSound(id==='bird'?'brinde_key':'brinde_page',.19)
+   playSound(id==='bird'?'brinde_bird':'brinde_page',.19)
    if(campaign.houseSecret(id)){
     if(campaign.failed)ui()
     else showLetter()
@@ -7813,7 +7794,7 @@ function knockHouse(x,y,r){
  if(hypot(x-r.left-(1+center.x)*r.width/2,y-r.top-(1-center.y)*r.height/2)>radius)return false
  if(clock-p.tap>.65||paused){
   p.tap=clock-(paused?.29:0)
-  unlockSound();playSound('brinde_seed',.16)
+  unlockSound();playSound('brinde_sneeze',.16)
   paint()
  }
  return true
@@ -8064,7 +8045,7 @@ if(campaignRoot){
  chapterUI=campaignUI(campaign,{
   renderer:ren,atlasKit:{title:drawTitle,leaveTitle,context:()=>{unlock31();return audioCtx},keys,icon:f=>icon(isWind(campaign.id)?'wind:'+f:f),prepare:prepare419,prime:prime419,approach:approach419,release:release419,lib,detail39,cloudCode,seaCode:seaCode35(),noise,
    ink:()=>{if(bank.plume)playSound('plume',.49)}},
-  onSail:()=>playSound('shoal',.18),
+  onSail:()=>playSound('sail',.19),
   sound:storySound,collect:collectRelic,coffer,
   frame:frameReview,viewSeason,visitHouse,
   visit(w,object=false){
