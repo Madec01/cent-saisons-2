@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='b5ec6533f5165eee'
+const version='b02b0a3499301978'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/registre.webp": "8380886a7419db9168d01947bf8c4d82f24c0d685fe53cde11ec9504c067deee",
@@ -83,8 +83,8 @@ const revisions={
  "assets/studio/maree.mp3": "dbeef420b3f36ff59dbf4341c0fce2a10528f01cb93b6e78e9ae0cc7aa3349a6",
  "assets/studio/matin.mp3": "ef1a032d7895af3dd9e99154290d51e600dfc17518e8785a8bb8697231ac854e",
  "assets/studio/onde.mp3": "b9d1a8b53d2ac9daa3bff3596056cf0eb25d6c614a5249fceb43ae1e8b62ce5d",
- "campaign.css": "9fba39a9f6d6ece5662cf894ebeb2e10acd9b74eee4d797c2efa559a8ec4a9ae",
- "index.html": "0ab1b11182532a23035e4b4dc987141960658304d1a70dc282db59c50d728789",
+ "campaign.css": "7b5dd7c0d6cdb46d618848a3e452e4dc3e79f5cbf4083640b1ce0e8af495924d",
+ "index.html": "7e0b1069cb8d948dc859425c2b0523786147c5bfcc97adb90276e2267288b78b",
  "manifest.webmanifest": "71fe78a6a135ce8715d7b25ab2215a1d4ba315410f295cec4e97b95f86b6d26d",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
  "src/campaign/afterword.js": "ccf96efd13fdce7cb724a0dcd25d385b3d42efc6d04e08b7262df871f64e59d0",

@@ -976,11 +976,11 @@ body:has(#updateStatus:not(:empty)) #mapMenu:after{content:"";position:absolute;
  --north:max(env(safe-area-inset-top),9px);--south:max(env(safe-area-inset-bottom),12px);
  --west:max(env(safe-area-inset-left),9px);--east:max(env(safe-area-inset-right),9px);
  --shade:0 1px 3px #00283e,0 1px 7px #00283e,0 0 14px #002f49a1;
- --leaf:#cbf5a1;--deck:clamp(82px,24vw,105px)
+ --leaf:#cbf5a1;--bud:#ff85ac;--deck:clamp(82px,24vw,105px)
 }
-.navigator[data-season="1"]{--leaf:#ffe296}
-.navigator[data-season="2"]{--leaf:#ffb686}
-.navigator[data-season="3"]{--leaf:#c9faff}
+.navigator[data-season="1"]{--leaf:#ffe296;--bud:#4cdebe}
+.navigator[data-season="2"]{--leaf:#ffb686;--bud:#ff7840}
+.navigator[data-season="3"]{--leaf:#c9faff;--bud:#72beff}
 .navigator main{display:block;position:fixed;inset:0;height:100dvh;color:#fff9e6;text-shadow:var(--shade)}
 .navigator main section{position:absolute;inset:0;height:100%;width:100%}
 .navigator main :is(header,nav,footer),.navigator #toolbar{position:absolute;inset:0;pointer-events:none;background:none;border:0;box-shadow:none;padding:0;overflow:visible;z-index:2;max-width:none;transition:opacity .32s}
@@ -1319,7 +1319,7 @@ body:has(#updateStatus:not(:empty)) #mapMenu:after{content:"";position:absolute;
 .navigator #seasonTitle svg{width:20px;height:20px;color:#ebf1d7;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;opacity:.63;filter:drop-shadow(0 1px 3px #002b40)}
 .navigator .powerReady #seasonTitle svg{color:#ffe09a;opacity:1}
 .navigator .hasCycle #pips:after{content:"";position:absolute;right:-17px;top:0;width:8px;height:6px;border:1px solid #fffae4;background:var(--leaf);border-radius:88% 8%;transform:rotate(-12deg)}
-.navigator .powerReady #pips:after{width:9px;height:9px;right:-18px;border-radius:80% 40% 70% 40%;background:radial-gradient(circle at 42% 42%,#fffad7,#ffcb5b 63%,#e09a47);border-color:#ffecbe;box-shadow:0 0 6px #ffcf75;transform:rotate(18deg)}
+.navigator .powerReady #pips:after{width:9px;height:9px;right:-18px;border-radius:80% 40% 70% 40%;background:radial-gradient(circle at 42% 42%,#fffbe0 8%,#ffd777 25%,var(--bud) 56%);border-color:#fff1cc;box-shadow:0 0 6px var(--bud);transform:rotate(18deg)}
 .navigator .hasGift #pips:before{box-shadow:0 1px 4px #ffdf99}
 .navigator .hasGift #seasonTitle:before{content:"✦";font-size:13px;color:#ffe08c}
 .navigator.quiet .seasonLine.hasCycle,.navigator.quiet #tray .canKeep{pointer-events:none}
@@ -1378,7 +1378,7 @@ body:has(#dragTile) #tray .canKeep{opacity:.35}
  .navigator #pocket.ripe #pocketTile:before{animation:pocketSpark 4s infinite}
  .navigator #pocket.ripe:after{content:"✦";position:absolute;right:7%;top:29%;font-size:10px;color:#ffdf89;animation:driftSpark 3.1s infinite}
 }
-@keyframes budPulse{0%,30%,100%{scale:1}14%{scale:1.23;box-shadow:0 0 11px #ffda7c}}
+@keyframes budPulse{0%,30%,100%{scale:1}14%{scale:1.23;box-shadow:0 0 10px var(--bud)}}
 @keyframes inkTip{0%,100%{opacity:0}12%,82%{opacity:1}}
 @keyframes drawTwig{from{stroke-dashoffset:105}to{stroke-dashoffset:0}}
 @keyframes pocketSpark{50%{rotate:12deg}}
