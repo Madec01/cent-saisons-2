@@ -210,7 +210,7 @@ export function archipelago(scene,kit){
     const type=nearest(u,v)?.family
     const shore=(a.d+b.d+c.d)/3<.116
     const color=shore&&opal&&v<.5?['#95726a','#ba9482','#a1887a'][floor(rng()*3)]:shore?['#cfb37f','#e3c991','#dcc08f'][floor(rng()*3)]:
-     colors[type]||grass[floor(rng()*3)]
+     wild?['#a79478','#988572','#a28b77'][floor(rng()*3)]:colors[type]||grass[floor(rng()*3)]
     for(let i=2;i<pts.length;i++)face(pts[0],pts[i-1],pts[i],color)
    }
    let previous
@@ -239,7 +239,8 @@ export function archipelago(scene,kit){
     }
     let model=({hamlet:'Colombages',house:'Chalet-03',rock:'Aiguille390',ruins:'Ruines',forest:'Sapin-01',orchard:'Sakura',marsh:'Fougere',meadow:'Fleurs',field:'Cloture',hill:'Bloc391'})[family]
     if(family==='hamlet'){
-     if(wind)model='MaisonVent'+homes.length%3
+     if(!done&&run?.moves.length<2&&!homes.length)model='Ruines'
+     else if(wind)model='MaisonVent'+homes.length%3
      else if(opal)model=localHome(id,homes.length?.3:.9)
      else if(id===3&&!homes.length&&done&&!run.house)model='Moulin'
      else if(homes.length)model=homes.length%2?'Pecheur':'Chalet-01'
@@ -292,8 +293,8 @@ export function archipelago(scene,kit){
     const y=height(u,v)
     if(y<-.06||homes.some(([a,b])=>hypot(a-u,b-v)<.36)||pier&&hypot(u-pier[0],v-pier[1])<.49)continue
     const type=nearest(u,v)?.family
-    if(y<.075){
-     if(type!=='water'&&rng()<.66)put(wind?'MousseVent':opal?'Bloc39Opale'+i%3:'Bloc39'+i%4,u,v,.24+rng()*(opal?.41:.69),i,y-.055)
+    if(y<.075||wild){
+     if(type!=='water'&&rng()<(wild?.18:.66))put(wind?'MousseVent':opal?'Bloc39Opale'+i%3:'Bloc39'+i%4,u,v,.24+rng()*(opal?.41:.69),i,y-.055)
     }else if(opal&&type!=='forest'&&type!=='field'){
      put(i%7===0?'Ajonc37':i%3?'BruyereViolette37':'BruyereRose37',u,v,.82+.45*rng(),i,y-.021)
     }else if(type!=='field'&&(type==='forest'||rng()<(wild?.64:.29))){
@@ -347,6 +348,10 @@ export function archipelago(scene,kit){
     if(reserved(u,v))continue
     const rocky=v<-.35||cos(a*3+id)>.36
     if(rocky||rng()<.34)put(wind?'MousseVent':opal?'Bloc39Opale'+j%3:'Bloc39'+j%4,u,v,(rocky?1.12:.45)*(.24+rng()*1.23),a,max(-.09,level(u,v)-.067))
+   }
+   if(stage==='landfall'){
+    put('Ruines',.36,.24,1.52,angle)
+    return
    }
    const houses=[]
    if(wind)for(let i=0;i<3;i++)put('AiguilleVent',i*.66-.85,-1.15,.85+.72*sin(i+id),i)

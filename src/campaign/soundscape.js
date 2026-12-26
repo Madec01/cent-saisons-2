@@ -42,6 +42,7 @@ export function closeMix({tiles,animals,springs,cx,cz,width,night,rain,wind,mist
    if(t.waterKind==='river')stream=max(stream,k)
    else lake=max(lake,k)
   }
+  else if(t.dormant)coast=max(coast,.47*k)
   else if(t.f===2)village=max(village,k)
   else if(t.f===0||t.f===6)peak=max(peak,k)
   else if(t.f===9)coast=max(coast,k)

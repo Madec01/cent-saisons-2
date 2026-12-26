@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.41.0 · Les dernières graines du Souvenir
+
+- Première campagne et relecture depuis la carte. Le voilier quitte les Sylvènes du village flottant. Après dix ans de recherche, le Grand Arbre répond par deux battements brefs et un long. « Je t’ai entendu venir de très loin. » Ses graines rejoignent le cartographe. Le manuscrit annonce la recherche des arbres dans chaque région, puis le cap sur Brindelune.
+- La rencontre dure 63 secondes, avec le thème existant et sans voix. Pause, passage, animations réduites et reprise restent disponibles. Le journal conserve la découverte du lien entre les arbres à Rocambre et le cycle des cent saisons à Plumepré.
+- Sur les douze îles, les premiers terrains sont assoupis. Le cœur du hameau garde ses affinités dès la première pose. L’herbe et les fleurs reviennent, puis les maisons se reforment de la deuxième à la quatrième pose. Le compteur affiche les graines à semer. La progression se déduit des poses existantes, sans conversion des parties.
+- Également dans la démo 1.6.0 pour les sept îles du Nord et des Brumes d’Opale. Contrôles dans `tests/prologue.py`, `tests/prologue.mjs`, `tests/journal.mjs` et `tests/lessons.py`.
+
 ## V4.40.2 · À ton rythme
 
 - Brindelune accueille les joueurs après le gros plan sur l’arbre. Chacun peut contempler son île, viser les trois étoiles ou chercher à battre son record, sans choisir de mode. Le premier aperçu explique la graine du Souvenir.
