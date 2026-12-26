@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.42.1
+# Cent Saisons 2 · V4.42.2
 
 Après dix années en mer, ton expédition retrouve le Grand Arbre. Le cœur des Sylvènes bat au rythme du sien. Il te confie les dernières graines du Souvenir. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
@@ -59,7 +59,7 @@ Le premier chapitre réunit les trois îles de l’Archipel du Nord. Il suffit d
 
 À la première visite, les conseils apparaissent au fil des poses, sans limite de lecture. À Brindelune, un toucher pendant le gros plan de l’arbre revient au plateau. Seules les sept premières poses indiquent une case à suivre. **Passer le guide** libère immédiatement le placement et masque les leçons du Nord. Ensuite, la croix ferme seulement le conseil actuel.
 
-- **Brindelune** présente les graines, le double toucher, les côtés communs, le score, les étoiles, le Livre, les vœux et les quatre pouvoirs. Éclosion devient jouable au retour du printemps si tu as suivi les sept poses.
+- **Brindelune** présente les graines, le double toucher, les côtés communs, le score, les étoiles, le Livre, les vœux, les quatre pouvoirs et les réglages du jour et de la nuit. Éclosion devient jouable au retour du printemps si tu as suivi les sept poses.
 - **Rocambre** apprend à tracer une rivière, préparer une promesse, recevoir un don, faire mûrir une graine en réserve et anticiper les points des changements de saison.
 - **Plumepré** aborde les habitats, le Carnet et les fusions, les régions closes, les fins du récit et l’harmonie du paysage.
 
@@ -386,9 +386,9 @@ Au bord de l’île, une tuile d’eau ouvre une crique. Selon les tuiles suivan
 
 La cascade partage la palette de la rivière. Son courant accélère dans les pentes et l’écume se forme aux impacts. Les eaux intérieures se teintent selon la profondeur et la proximité du marais. Aux embouchures, les reflets marins pénètrent entre les roseaux avant de laisser place à la couleur des mares. Les roselières et les chenaux évoluent quand on ajoute une tuile. Les chemins et les sols foncent sous la pluie. Les petites rides apparaissent surtout à la surface de l’eau.
 
-Les îles commencent à 8 h. Le cycle jour et nuit est activé par défaut et se règle dans **Son et image**. Un tour de 24 h dure 3 min, 1 min 30 par défaut ou 45 s. L’heure est sauvegardée avec chaque île et le temps s’arrête en arrière-plan.
+Les îles commencent à 8 h. Le cycle jour et nuit est activé par défaut. Touche l’heure en haut à gauche ou ouvre **☰ → Son et image** pour le régler. Un tour de 24 h dure 3 min, 1 min 30 par défaut ou 45 s. L’heure est sauvegardée avec chaque île et le temps s’arrête en arrière-plan.
 
-À la fin du coucher du soleil, touche **Jusqu’à l’aube** sous l’horloge. Une nuit entière passe en huit secondes environ. Si tu es déjà près du lever du soleil, le trajet est plus court. Les heures de lever et de coucher suivent la saison. Seule la lumière avance plus vite, les poses, le score et les animations du village gardent leur rythme.
+À la fin du coucher du soleil, touche **Jusqu’à l’aube** sous l’horloge. Une nuit entière passe en huit secondes environ. Si tu es déjà près du lever du soleil, le trajet est plus court. Maintiens le bouton pour faire défiler la nuit quatre fois plus vite que lors d’un toucher simple. Le repère **×4** apparaît. Relâche pour reprendre le rythme précédent. Les heures de lever et de coucher suivent la saison. Seule la lumière avance plus vite, les poses, le score et les animations du village gardent leur rythme.
 
 Dans **Son et image → Nuit**, choisis le bouton manuel, l’accélération chaque nuit ou la durée normale. L’accélération automatique active le défilement du jour. Le mode et le défilement sont mémorisés sur cet appareil. Si les animations sont en pause, utilise **Animer**.
 
@@ -440,7 +440,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.7.1
+## Démo 1.7.2
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/cent-saisons-2/demo/)
 

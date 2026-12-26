@@ -26,6 +26,7 @@ with sync_playwright() as pw:
   body=Path('src/'+source+'.js').read_text().replace('requestAnimationFrame(animate)','void 0').replace(call,'if(window.takeShot)ren.render(scene,camera)' if source=='main' else 'void 0')
 
   if source=='main':body+='''
+window.nightTick=dt=>{timeOfDay415(dt);refreshClock();return {age:dawn415?.age??null}}
 window.land=()=>openIsland(1)
 window.sprouts=()=>[homes.length,visitors45.length,fauna.length,!!islandTree]
 window.islandTrial=(id,n)=>{
@@ -137,11 +138,70 @@ window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
  p.tap('#howTo')
  p.tap('#lessonToggle')
  assert p.is_visible('#lessonName')
- for id,n,text in [(1,9,'Aucune étoile'),(1,10,'réserve'),(1,12,'Abondance'),(1,18,'Grand gel'),(1,24,'Éclosion'),(2,1,'promesse'),(2,6,'saison'),(3,3,'Carnet'),(3,6,'habitats'),(3,18,'village'),(3,36,'passage des oies')]:
+ for id,n,text in [(1,9,'Aucune étoile'),(1,10,'réserve'),(1,12,'Abondance'),(1,13,'durée'),(1,15,'quatre fois'),(1,18,'Grand gel'),(1,24,'Éclosion'),(2,1,'promesse'),(2,6,'saison'),(3,3,'Carnet'),(3,6,'habitats'),(3,18,'village'),(3,36,'passage des oies')]:
   result=p.evaluate('([id,n])=>islandTrial(id,n)',[id,n])
   assert result[:2]==[id,n],result
   assert text in p.inner_text('#advice'),p.inner_text('#advice')
   assert p.locator('main .lessonFocus').count()==1,(id,n)
+  if id==1 and n==13:
+   assert p.is_visible('#clock.lessonFocus')
+   snap('heure',True)
+   p.tap('#clock')
+   for k in ['dayLength','nightMode415']:
+    assert p.locator('#'+k+'.lessonChoice').is_visible()
+    assert p.locator('#'+k).evaluate('el=>el.getBoundingClientRect().bottom<settings.getBoundingClientRect().bottom')
+   snap('duree')
+   p.select_option('#dayLength','45')
+   p.tap('#settings form button:last-child')
+  if id==1 and n==15:
+   assert p.is_visible('#clock.lessonFocus')
+   p.tap('#clock')
+   assert p.input_value('#dayLength')=='45'
+   assert p.is_visible('#nightMode415.lessonChoice')
+   p.tap('#dark')
+   assert p.is_visible('#dawn415.lessonFocus')
+   snap('nuit',True)
+   ctx=p.context.new_cdp_session(p)
+   def hold():
+    r=p.locator('#dawn415').bounding_box()
+    pt=dict(x=r['x']+r['width']/2,y=r['y']+r['height']/2)
+    ctx.send('Input.dispatchTouchEvent',dict(type='touchStart',touchPoints=[pt]))
+    p.wait_for_selector('#dawn415.fastDawn')
+   def lift(cancel=False):
+    ctx.send('Input.dispatchTouchEvent',dict(type='touchCancel' if cancel else 'touchEnd',touchPoints=[]))
+    p.wait_for_timeout(90)
+    assert not p.locator('#dawn415.fastDawn').count()
+   hold()
+   assert p.evaluate('nightTick(.25).age')==1
+   snap('rapide',True)
+   lift()
+   assert p.evaluate('nightTick(0).age') is None
+   p.tap('#dawn415')
+   assert p.evaluate('nightTick(.25).age')==.25
+   hold()
+   assert p.evaluate('nightTick(.25).age')==1.25
+   lift()
+   assert p.evaluate('nightTick(.25).age')==1.5
+   p.tap('#dawn415')
+   hold()
+   lift(True)
+   assert p.evaluate('nightTick(0).age') is None
+   p.tap('#clock')
+   p.select_option('#nightMode415','auto')
+   p.tap('#settings form button:last-child')
+   assert p.evaluate('nightTick(.25).age')==.25
+   assert p.evaluate('nightTick(9).age') is None
+   assert p.is_visible('#clock.lessonFocus') and p.is_hidden('#dawn415')
+   p.tap('#clock')
+   p.select_option('#nightMode415','manual')
+   p.tap('#dark')
+   hold()
+   assert p.evaluate('nightTick(2).age') is None
+   lift()
+   assert p.is_hidden('#dawn415') and p.is_visible('#clock.lessonFocus')
+   assert p.evaluate('state()[0]')==15
+   ctx.detach()
+   print('Heure, réglages, toucher, maintien ×4, annulation et aube OK')
   if id==2 and n==1:snap('rocambre',True)
   if id==1 and n in (12,18,24) or id==2 and n in (1,6) or id==3 and n==36:
    p.tap('.seasonLine')

@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.42.2 · La nuit à ton rythme
+
+- À Brindelune, après 13 poses, le guide pointe l’heure puis souligne « Cycle jour et nuit » et « Nuit » dans les réglages. Le joueur peut choisir la durée du jour et accélérer chaque nuit automatiquement.
+- Après 15 poses, le guide explique « Jusqu’à l’aube ». Si le soleil se couche pendant la lecture, le repère passe de l’horloge au bouton.
+- Un toucher lance ou arrête le défilement habituel. Après 300 ms de maintien, le temps solaire défile quatre fois plus vite que lors d’un toucher simple. Relâcher ou interrompre le geste rétablit le rythme précédent. Le matin met fin à l’accélération. La promenade de la Maison vagabonde garde sa propre horloge.
+- Même fonctionnement dans la démo 1.7.2. Contrôles sur écran tactile simulé pour les deux conseils, le réglage de la durée, le maintien seul ou pendant un défilement, l’annulation du geste et l’arrivée à l’aube.
+
 ## V4.42.1 · Aurores d’hiver
 
 - Les cases de pose transparentes pouvaient masquer le reflet du ciel et découper des hexagones noirs dans l’aurore. Elles ne modifient plus la profondeur de l’image. Elles gardent la même surface tactile.
