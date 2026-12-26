@@ -75,6 +75,10 @@ window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
   if i==0:
    assert 'ton record' in p.inner_text('#tip')
    snap('rythme',True)
+  if i==4:
+   assert p.is_visible('#storyButton.lessonFocus')
+   snap('livre',True)
+  if i==5:assert p.is_visible('.seasonLine.lessonFocus #pips')
   x,y,ok=p.evaluate('targetTest()')
   assert ok,(i,x,y)
   if i in (1,2):
@@ -84,6 +88,7 @@ window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
   assert p.is_visible('#explainPose')
   if i==0:assert 'graine du Souvenir' in p.inner_text('#tip')
   if i==3:
+   assert p.is_visible('#explainPose.lessonFocus')
    assert '+5' in p.inner_text('#explainPose')
    snap('apercu',True)
    p.tap('#explainPose')
@@ -95,9 +100,13 @@ window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
   p.touchscreen.tap(x,y)
   assert p.evaluate('state()[0]')==i+1
  assert 'Marée basse' in p.inner_text('#advice')
+ assert p.is_visible('.seasonLine.lessonFocus')
  snap('ete',True)
  p.tap('.seasonLine')
+ assert p.is_visible('[data-do="tide"].lessonChoice')
+ snap('pouvoir')
  p.tap('[data-do="tide"]')
+ assert not p.locator('main .lessonFocus').count()
  assert 'doré' in p.inner_text('#tip')
  p.tap('#cycleCancel')
  assert p.evaluate('state()[0]===7&&!state()[2]')
@@ -109,25 +118,48 @@ window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
  assert 'Champ' in p.inner_text('#linkPairs') and '-1' in p.inner_text('#linkPairs')
  p.tap('#lessonToggle')
  assert p.is_hidden('#lessonName')
+ assert not p.locator('main .lessonFocus').count()
  p.tap('#help')
  p.tap('#howTo')
  p.tap('#lessonToggle')
  assert p.is_visible('#lessonName')
- for id,n,text in [(1,9,'Aucune étoile'),(1,10,'réserve'),(1,12,'Abondance'),(1,18,'Grand gel'),(1,24,'Éclosion'),(2,1,'promesse'),(2,6,'saison'),(3,3,'Carnet'),(3,36,'passage des oies')]:
+ for id,n,text in [(1,9,'Aucune étoile'),(1,10,'réserve'),(1,12,'Abondance'),(1,18,'Grand gel'),(1,24,'Éclosion'),(2,1,'promesse'),(2,6,'saison'),(3,3,'Carnet'),(3,6,'habitats'),(3,18,'village'),(3,36,'passage des oies')]:
   result=p.evaluate('([id,n])=>islandTrial(id,n)',[id,n])
   assert result[:2]==[id,n],result
   assert text in p.inner_text('#advice'),p.inner_text('#advice')
+  assert p.locator('main .lessonFocus').count()==1,(id,n)
   if id==2 and n==1:snap('rocambre',True)
+  if id==1 and n in (12,18,24) or id==2 and n in (1,6) or id==3 and n==36:
+   p.tap('.seasonLine')
+   assert p.is_visible('#cyclePanel .lessonChoice'),(id,n)
+   if id==2 and n==1:snap('promesse')
+   p.tap('#cycleClose')
+  if id==3 and n==3:
+   p.tap('#discover')
+   assert p.is_visible('#notebook [data-recipe="observatory"].lessonChoice')
+   p.tap('#closeBook')
+  if id==3 and n in (6,18):
+   p.tap('#help')
+   assert p.is_visible('#animals.lessonChoice' if n==6 else '#life33.lessonChoice')
+   p.tap('#islandMenu .primary')
   if n==36:snap('plumepre',True)
   if n==10:
+   assert p.is_visible('#pocket.lessonFocus')
+   snap('reserve',True)
    p.tap('#pocket')
    assert 'gardé' in p.inner_text('#tip')
+   assert not p.is_visible('#pocket.lessonFocus')
+ p.emulate_media(reduced_motion='reduce')
+ assert p.eval_on_selector('.seasonLine.lessonFocus', "e=>getComputedStyle(e,'::before').animationName==='none'")
  for w,h in [(320,568),(740,360)]:
   p.set_viewport_size(dict(width=w,height=h))
   p.wait_for_timeout(180)
   rect=p.locator('#advice').bounding_box()
   assert rect['x']>=0 and rect['x']+rect['width']<=w
+  if w==320:assert p.eval_on_selector(".seasonLine.lessonFocus", "e=>parseFloat(getComputedStyle(e,'::before').top)>e.offsetHeight")
   snap('small'+str(w))
+ p.tap('#dismissLesson')
+ assert not p.locator('main .lessonFocus').count()
  assert not errors,errors[:2]
  print('Zoom, sept poses, calcul des liens, pouvoirs, relecture et trois îles OK')
  b.close()

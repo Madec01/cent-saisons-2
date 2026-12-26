@@ -1,4 +1,4 @@
-import {teach,manual} from './campaign/tutorial.js'
+import {teach,manual,guidePanel} from './campaign/tutorial.js'
 import {sapGLSL,sapVisible} from './campaign/roots.js'
 import {tempest,tideLight} from './campaign/storm.js'
 import {anchoring} from './campaign/anchoring.js'
@@ -7987,7 +7987,7 @@ if(campaignRoot){
  document.addEventListener('pointerdown',e=>{
   if(treeVisit&&e.target!==cv){hideTreeNotice();paint()}
  },true)
- $('help').onclick=()=>menu.showModal()
+ $('help').onclick=()=>{menu.showModal();guidePanel(campaign,menu)}
  menu.addEventListener('click',e=>{if(e.target.closest('.tools42 button'))menu.close()},true)
  $('howTo').onclick=()=>{
   manual(campaign,()=>{ghost=null;refreshPreview()})

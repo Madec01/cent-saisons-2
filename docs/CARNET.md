@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.41.1 · Les repères du guide
+
+- À Brindelune, Rocambre et Plumepré, une petite flèche ornée d’une feuille et un trait doré désignent la commande de la leçon. Le repère entoure la saison et sa branche ensemble. Il reste visible après les trois mouvements de la flèche et se fige si les animations sont réduites.
+- Dans les panneaux, le trait accompagne le joueur jusqu’aux pouvoirs, aux dons, aux promesses, aux évolutions, à l’harmonie, aux constructions ou aux commandes de la caméra et de la vie de l’île. Les repères ne captent aucun geste. Fermer un conseil ou masquer le guide les retire.
+- Le guide est aussi inclus dans la démo 1.6.1. Pour le revoir sans modifier la campagne, sélectionner Brindelune dans le scénario de développement « Tutoriel · Tour au choix ». Après 3 poses, prévisualiser le hameau pour voir « Détail ». À 7 poses, ouvrir la branche pour Marée basse. À 10 poses, essayer la réserve.
+- Contrôles sur écran tactile simulé en portrait et paysage, avec et sans animations réduites. Les tests couvrent les sept poses guidées, les menus et la désactivation du guide.
+
 ## V4.41.0 · Les dernières graines du Souvenir
 
 - Première campagne et relecture depuis la carte. Le voilier quitte les Sylvènes du village flottant. Après dix ans de recherche, le Grand Arbre répond par deux battements brefs et un long. « Je t’ai entendu venir de très loin. » Ses graines rejoignent le cartographe. Le manuscrit annonce la recherche des arbres dans chaque région, puis le cap sur Brindelune.

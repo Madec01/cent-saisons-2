@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.41.0
+# Cent Saisons 2 · V4.41.1
 
 Après dix années en mer, ton expédition retrouve le Grand Arbre. Le cœur des Sylvènes bat au rythme du sien. Il te confie les dernières graines du Souvenir. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
@@ -64,6 +64,8 @@ Le premier chapitre réunit les trois îles de l’Archipel du Nord. Il suffit d
 - **Plumepré** aborde les habitats, le Carnet et les fusions, les régions closes, les fins du récit et l’harmonie du paysage.
 
 Sur ces trois îles, touche **Détail** pendant un aperçu pour lire le calcul par voisin, les primes et les éventuelles fermetures. Ferme le détail pour revenir à la même case. Les points supplémentaires de fin de saison apparaissent ensuite dans le score en haut.
+
+Un trait doré entoure la commande indiquée par le guide. Touche la branche sous le score pour ouvrir le panneau de saison. Le repère y désigne le pouvoir ou la rubrique de la leçon.
 
 Dans **☰ → Aide et objectif**, relis les leçons, vérifie les voisins possibles d’une graine et active ou masque les conseils. Les anciennes parties sans pouvoirs conservent leurs règles. Dans le jeu complet, **Développeur → Tutoriel · Tour au choix** permet de revoir chaque étape sur une île du Nord sans toucher à la campagne.
 
@@ -436,7 +438,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.6.0
+## Démo 1.6.1
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/cent-saisons-2/demo/)
 
