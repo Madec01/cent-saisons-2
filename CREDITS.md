@@ -134,3 +134,12 @@ Les licences applicables sont [CC BY 4.0](https://creativecommons.org/licenses/b
 
 - **roots.ogg** utilise des extraits de [35 wooden cracks/hits/destructions](https://opengameart.org/content/35-wooden-crackshitsdestructions) d’Independent.nu, archive déposée par qubodup sur OpenGameArt. [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Découpe, changement de vitesse, filtrage, superposition et réverbération.
 - **roots.ogg** incorpore aussi [Tree Creaking](https://opengameart.org/content/tree-creaking) de [Department64](https://freesound.org/s/95262/), nettoyé par AntumDeluge. [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Extrait ralenti et filtré, associé à un grondement et à des résonances de bruit synthétisées pour Cent Saisons.
+
+## L’orage
+
+
+Six coups de tonnerre distincts issus de trois prises de son sur le terrain. Extraits raccourcis, convertis en mono, égalisés et légèrement compressés, avec fondus et normalisation pour le jeu.
+
+- **near1.ogg** — [« Thunder, Very Close, Rain, 01.wav »](https://opengameart.org/content/thunder-very-close-rain-01) by InspectorJ ([www.jshaw.co.uk](https://www.jshaw.co.uk/)). [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Extrait à 1,012 s.
+- **mid1.ogg** — [Rain + Long Thunder](https://opengameart.org/content/rain-long-thunder) de WuxiaScrub. [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Extrait à 21,33 s.
+- **near2.ogg**, **mid2.ogg**, **far1.ogg** et **far2.ogg** — [Thunder / Lightning Ambience - Field Recording](https://opengameart.org/content/thunder-lightning-ambience-field-recording) de Gregor Quendel. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Quatre passages distincts débutant respectivement à 173,404 s, 135,02 s, 85,66 s et 73,02 s.

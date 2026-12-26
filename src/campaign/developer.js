@@ -52,6 +52,7 @@ export function developer(c,{launch,location,leave}){
   for(const [key,name] of scenes.slice(0,id===1?scenes.length:5))land.append(new Option(name,key))
   land.append(new Option('Arbre du Souvenir · Tour au choix','tree'))
   land.append(new Option('Enracinement · Pose animée','rooting'))
+  land.append(new Option('Orage · Quatre éclairs','storm'))
   const volume=volumes[id]
   if(id>1){
    if(locks[id]){
@@ -129,10 +130,13 @@ export function developer(c,{launch,location,leave}){
   const view={id:+island.value,scene:scene.value,turn:+turn.value,
    path:$('devEndRow').hidden?'standard':$('devPath').value,
    garden:$('devGarden').value,hour:+$('devHour').value,weather:$('devWeather').value}
-  if(view.scene==='rooting'){
+  if(view.scene==='storm'||view.scene==='rooting'){
+   const rain=view.scene==='storm'
+   if(rain)view.weather='storm'
    const c=prepare({...view,scene:'play'})
-   for(let i=0;i<5;i++){
-    const cell=c.game.board.legalCells().find(v=>c.allowed(v.q,v.r))
+   for(let i=0;i<(rain?17:5);i++){
+    const choices=c.game.board.legalCells().filter(v=>c.allowed(v.q,v.r))
+    const cell=choices.sort((a,b)=>a.q**2+a.r**2+a.q*a.r-b.q**2-b.r**2-b.q*b.r)[0]
     if(!cell||!c.place(cell.q,cell.r))throw Error('Pose de test indisponible.')
    }
    return {campaign:c,view}
