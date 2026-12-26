@@ -16,7 +16,7 @@ Le chêne et son îlot sont modélisés dans Blender avec dawn-model.py. dawn-re
 
 Le jeu anime le voilier, le village flottant, le Grand Arbre et les graines avec Three.js. Le Grand Arbre reprend le chêne du Nord et des racines procédurales. Le décor du message du Grand Arbre a été modélisé et rendu dans Blender Cycles avec le script de rendu. Le texte manuscrit utilise Italianno.
 
-Sound a généré la musique originale (*maree.mp3*) et les bruitages du papier et du bateau. La piste d’ambiance (*greement.mp3*) reprend aussi les enregistrements *sea*, *harbour*, *wind*, *rain* et *brinde_seed* du jeu, crédités ci-dessous. Les deux pistes sont dans [assets/studio](assets/studio/).
+Sound a généré la musique originale (*maree.mp3*). La piste d’ambiance (*greement.mp3*) associe les enregistrements de mât de Pfannkuchn, de plancher de TheBuilder15, de papier d’aunrea, d’arbre de Department64, et les pistes *sea*, *lake*, *harbour*, *wind* et *rain* créditées ci-dessous. Le tonnerre et le carillon du don restent indépendants. Les deux pistes principales sont dans [assets/studio](assets/studio/).
 
 ## Arbres du Souvenir
 
@@ -24,13 +24,13 @@ Le chêne et le saule argenté sont modélisés dans Arbres.blend avec arbres.py
 
 ## Son
 
-La [signature de MaDeC Games](assets/studio/madec.mp3), [Le premier matin](assets/studio/matin.mp3) et le [bruitage de la goutte](assets/studio/onde.mp3) ont été générés avec OpenAI Sound pour cette ouverture et encodés en MP3 avec FFmpeg. Le tempo de la signature a été ajusté avec le filtre Rubber Band de FFmpeg pour accompagner la croissance du chêne sans modifier la hauteur des notes. La version longue du Premier matin prolonge l’enregistrement original de 38 secondes en trois parties générées avec Sound. Les raccords et le niveau des passages orchestraux ont été ajustés au mixage.
+La [signature de MaDeC Games](assets/studio/madec.mp3) et [Le premier matin](assets/studio/matin.mp3) ont été générés avec OpenAI Sound pour cette ouverture et encodés en MP3 avec FFmpeg. Le tempo de la signature a été ajusté avec le filtre Rubber Band de FFmpeg pour accompagner la croissance du chêne sans modifier la hauteur des notes. La version longue du Premier matin prolonge l’enregistrement original de 38 secondes en trois parties générées avec Sound. Les raccords et le niveau des passages orchestraux ont été ajustés au mixage.
 
 [Le vent dans les haubans](assets/audio/soundtrack/nord.mp3) et [Par-delà les brumes](assets/audio/soundtrack/opale.mp3) sont les thèmes régionaux originaux de la V4.14.0. Génération avec OpenAI Sound, ajustement des niveaux, fondu de fin et encodage MP3 avec FFmpeg.
 
 [Le grand large](assets/audio/soundtrack/large.mp3) est le thème instrumental original de la traversée, généré avec OpenAI Sound et encodé en MP3 avec FFmpeg.
 
-Le frottement de plume (`plume.ogg`) est un bruitage généré avec OpenAI Sound, ajusté en volume et encodé en mono avec FFmpeg.
+Le [bruitage de la goutte](assets/studio/onde.mp3) réunit les prises de ProductionNow et de vibe_crc et le clapotis de TRP. La plume de l’atlas utilise un crayon sur papier enregistré par parkersenk.
 
 Les cloches et les carillons sont des prises de son Freesound sous [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). tools/bells.py découpe les aperçus MP3 haute qualité, filtre les graves et les aigus et ajuste les niveaux sans changer la vitesse. Les bruitages courts sont détaillés dans le tableau des effets sonores ci-dessous.
 
@@ -43,7 +43,7 @@ Les cloches et les carillons sont des prises de son Freesound sous [CC0 1.0](htt
 | Hameau, oiseaux | Forest quiet atmosphere with some birds (piste birds) | felix.blume |
 | Lacs et étangs | [Gentle lapping lake water waves cottage 24 96 180721.wav](https://freesound.org/people/TRP/sounds/573163/) | TRP |
 
-La page de chapitre, le volet, les pas de bois et l’éternuement de Brindelune sont des bruitages originaux de Cent Saisons 2 sous MIT. Les deux derniers sont des extraits de la V4.19.2 conservés dans les nouvelles pistes de maison et de clé. Le clapotis reste préparé par tools/field-recordings.py.
+Le montage des prises de terrain est décrit dans tools/foley.py. Les extraits sont coupés, filtrés, mis à niveau et parfois superposés. Les variantes successives sont lues à leur hauteur d’origine. Le clapotis reste préparé par tools/field-recordings.py.
 
 ### Le retour des hirondelles · V4.8.6 et V4.9.1
 
@@ -67,7 +67,7 @@ Deux extraits d’OpenGameArt sont publiés sous [CC0 1.0](https://creativecommo
 
 ### Enregistrements historiques
 
-Les autres pistes proviennent du dossier `assets/audio` du jeu initial. Le dépôt conserve les originaux OGG et les conversions MP3 des musiques et ambiances. Le montage vidéo utilise un extrait de *Morning* de [Kevin MacLeod](https://incompetech.com/) avec des extraits d’ambiances, un réglage des niveaux et des fondus. Le son de perte de points utilise le marimba de FluidR3 de Frank Wen.
+Les autres pistes proviennent du dossier `assets/audio` du jeu initial. Le dépôt conserve les originaux OGG et les conversions MP3 des musiques et ambiances. Le montage vidéo utilise un extrait de *Morning* de [Kevin MacLeod](https://incompetech.com/) avec des extraits d’ambiances, un réglage des niveaux et des fondus.
 
 Les licences applicables sont [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) et [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Les fichiers de crédits conservent les attributions et les noms des sources.
 
@@ -92,34 +92,48 @@ Les licences applicables sont [CC BY 4.0](https://creativecommons.org/licenses/b
 
 | Piste | Source | Auteur | Licence |
 | --- | --- | --- | --- |
-| tile_place_1 | impactWood_medium_000.ogg | Kenney | CC0 1.0 |
-| tile_place_2 | impactWood_medium_001.ogg | Kenney | CC0 1.0 |
-| tile_place_3 | impactWood_medium_002.ogg + wooden_03.ogg | Kenney + rubberduck | CC0 1.0 |
-| tile_place_4 | impactWood_medium_003.ogg + wooden_02.ogg | Kenney + rubberduck | CC0 1.0 |
-| tile_bounce | impactWood_light_000.ogg + impactWood_light_003.ogg | Kenney | CC0 1.0 |
+| tile_place_1 | [impactwood07.mp3.flac](https://opengameart.org/content/35-wooden-crackshitsdestructions) | Independent.nu | CC0 1.0 |
+| tile_place_2 | [impactwood10.mp3.flac](https://opengameart.org/content/35-wooden-crackshitsdestructions) | Independent.nu | CC0 1.0 |
+| tile_place_3 | [impactwood11.mp3.flac](https://opengameart.org/content/35-wooden-crackshitsdestructions) | Independent.nu | CC0 1.0 |
+| tile_place_4 | [impactwood12.mp3.flac](https://opengameart.org/content/35-wooden-crackshitsdestructions) | Independent.nu | CC0 1.0 |
+| tile_bounce | [impactwood13.mp3.flac](https://opengameart.org/content/35-wooden-crackshitsdestructions) | Independent.nu | CC0 1.0 |
 | point_1 | [Bright Bell.WAV](https://freesound.org/people/gsparrysound/sounds/582517/) | gsparrysound | CC0 1.0 |
 | point_2 | [CHIMES (KOSHI) - 1](https://freesound.org/people/SamuelGremaud/sounds/459402/) | SamuelGremaud | CC0 1.0 |
 | point_3 | [Bell rings timidly.wav](https://freesound.org/people/Fenodyrie/sounds/583947/) | Fenodyrie | CC0 1.0 |
 | point_4 | [CHIMES (KOSHI) - 1](https://freesound.org/people/SamuelGremaud/sounds/459402/) | SamuelGremaud | CC0 1.0 |
 | point_5 | [6 Bell Ring.WAV](https://freesound.org/people/gsparrysound/sounds/582523/) | gsparrysound | CC0 1.0 |
+| point_bad | [impactwood14.mp3.flac](https://opengameart.org/content/35-wooden-crackshitsdestructions) · [Autumn Leaves](https://freesound.org/people/GirlWithSoundRecorder/sounds/444213/) | Independent.nu · GirlWithSoundRecorder | CC0 1.0 |
 | region_close | [CHIMES (KOSHI) - 2](https://freesound.org/people/SamuelGremaud/sounds/459403/) | SamuelGremaud | CC0 1.0 |
 | region_big | [CHIMES (KOSHI) - 1](https://freesound.org/people/SamuelGremaud/sounds/459402/) | SamuelGremaud | CC0 1.0 |
 | fauna_arrive | [Bell rings timidly.wav](https://freesound.org/people/Fenodyrie/sounds/583947/) | Fenodyrie | CC0 1.0 |
-| brinde_key | [keys jingling.wav](https://freesound.org/people/Fenodyrie/sounds/565909/) | Fenodyrie | CC0 1.0 |
+| season_sweep | wind.ogg | felix.blume | CC0 1.0 |
+| fauna_leave | [Autumn Leaves](https://freesound.org/people/GirlWithSoundRecorder/sounds/444213/) | GirlWithSoundRecorder | CC0 1.0 |
+| brinde_page | [Book Page Flip](https://freesound.org/people/aunrea/sounds/485954/) | aunrea | CC0 1.0 |
+| brinde_key | [keys jingling.wav](https://freesound.org/people/Fenodyrie/sounds/565909/) · [bunny sneeze](https://freesound.org/people/lucyve/sounds/205576/) | Fenodyrie · lucyve | CC0 1.0 |
+| brinde_shutter | [Footsteps with floor creak](https://freesound.org/people/TheBuilder15/sounds/367050/) · [Turdus_merula_19.wav](https://freesound.org/people/tinga/sounds/189549/) | TheBuilder15 · tinga | CC0 1.0 |
 | brinde_seed | [CHIMES (KOSHI) - 2](https://freesound.org/people/SamuelGremaud/sounds/459403/) | SamuelGremaud | CC0 1.0 |
 | brinde_reveal | [CHIMES (KOSHI) - 2](https://freesound.org/people/SamuelGremaud/sounds/459403/) | SamuelGremaud | CC0 1.0 |
 | brinde_shelve | [Page turned](https://freesound.org/people/Beussa/sounds/749880/) | Beussa | CC0 1.0 |
-| brinde_house | [CHIMES (KOSHI) - 1](https://freesound.org/people/SamuelGremaud/sounds/459402/) | SamuelGremaud | CC0 1.0 |
+| brinde_house | [CHIMES (KOSHI) - 1](https://freesound.org/people/SamuelGremaud/sounds/459402/) · [Footsteps on a wooden floor.wav](https://freesound.org/people/doctorphil/sounds/536770/) | SamuelGremaud · doctorphil | CC0 1.0 |
+| plume | [Writing with Pencil on Paper](https://freesound.org/people/parkersenk/sounds/444479/) | parkersenk | CC0 1.0 |
 | brinde_bell | [Ship Bell Single Ring](https://freesound.org/people/Sojan/sounds/353233/) | Sojan | CC0 1.0 |
 | brinde_chime | [6 Bell Ring.WAV](https://freesound.org/people/gsparrysound/sounds/582523/) | gsparrysound | CC0 1.0 |
-| point_bad | marimba C3 + marimba G2 | Frank Wen | CC BY 3.0 |
-| season_sweep | wind.ogg | felix.blume | CC0 1.0 |
-| fauna_leave | plop_02.ogg + plop_01.ogg | rubberduck | CC0 1.0 |
+| shoal | [Drips.wav](https://freesound.org/people/ProductionNow/sounds/223049/) | ProductionNow | CC0 1.0 |
+| seed_drop | [water_splash_10shots.wav](https://freesound.org/people/vibe_crc/sounds/50623/) | vibe_crc | CC0 1.0 |
+| seed_leaf | [foliage leaves rustle brush movement.flac](https://freesound.org/people/kyles/sounds/637547/) | kyles | CC0 1.0 |
+| sail | [Calm wind at a marina, rattling at masts and rigging of the yachts.](https://freesound.org/people/Pfannkuchn/sounds/360632/) · [water_splash_10shots.wav](https://freesound.org/people/vibe_crc/sounds/50623/) | Pfannkuchn · vibe_crc | CC0 1.0 |
+| rise | [water_splash_10shots.wav](https://freesound.org/people/vibe_crc/sounds/50623/) · [foliage leaves rustle brush movement.flac](https://freesound.org/people/kyles/sounds/637547/) | vibe_crc · kyles | CC0 1.0 |
+| brinde_bird | [Turdus_merula_19.wav](https://freesound.org/people/tinga/sounds/189549/) · [Turdus_merula_00.wav](https://freesound.org/people/tinga/sounds/189524/) | tinga | CC0 1.0 |
+| brinde_sneeze | [bunny sneeze](https://freesound.org/people/lucyve/sounds/205576/) | lucyve | CC0 1.0 |
+| brinde_chest | [Footsteps with floor creak](https://freesound.org/people/TheBuilder15/sounds/367050/) · [keys jingling.wav](https://freesound.org/people/Fenodyrie/sounds/565909/) | TheBuilder15 · Fenodyrie | CC0 1.0 |
+| brinde_tone0 | [Handbell F3 - Rung.mp3](https://freesound.org/people/CUMCHB6652/sounds/557142/) | CUMCHB6652 | CC0 1.0 |
+| brinde_tone1 | [Bell rings timidly.wav](https://freesound.org/people/Fenodyrie/sounds/583947/) | Fenodyrie | CC0 1.0 |
+| brinde_tone2 | [2016.07.22 Bell Single 01.wav](https://freesound.org/people/RP1312/sounds/350616/) | RP1312 | CC0 1.0 |
 
 ## Enracinement
 
-- **wood.ogg** et **roots.ogg** utilisent des extraits de [35 wooden cracks/hits/destructions](https://opengameart.org/content/35-wooden-crackshitsdestructions) d’Independent.nu, archive déposée par qubodup sur OpenGameArt. [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Découpe, changement de vitesse, filtrage, superposition et réverbération.
-- **roots.ogg** incorpore aussi [Tree Creaking](https://opengameart.org/content/tree-creaking) de [Department64](https://freesound.org/s/95262/), nettoyé par AntumDeluge. [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Extrait ralenti et filtré, associé à un grondement et à des résonances de bruit synthétisées pour Cent Saisons.
+- **roots.ogg**, intégré au mixage du prologue, réunit [Tree Creaking](https://opengameart.org/content/tree-creaking) de [Department64](https://freesound.org/s/95262/), nettoyé par AntumDeluge, et [Footsteps with floor creak](https://freesound.org/people/TheBuilder15/sounds/367050/) de TheBuilder15. [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Les poses gardent les racines silencieuses.
+- **wood.ogg** provient de [35 wooden cracks/hits/destructions](https://opengameart.org/content/35-wooden-crackshitsdestructions) d’Independent.nu, archive déposée par qubodup sur OpenGameArt. [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). C’est l’ancien choc du ponton, retiré de la lecture avec cette scène.
 
 ## L’orage
 
