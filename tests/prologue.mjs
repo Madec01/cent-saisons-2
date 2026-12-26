@@ -58,3 +58,27 @@ for(const aspect of [.39,.48,1,2.1])for(const reduced of [true,false]){
  assert(frame(52).dawn===1)
 }
 console.log('Prologue, ancienne sauvegarde, réinitialisation et continuité des plans OK')
+
+const {distant,strike,impact,plank,tempest}=await import('../src/campaign/breakwater.js')
+assert(distant+1.47<strike&&impact>strike)
+const peak=strike+.045
+assert(tempest(peak).bolt>.99)
+assert(tempest(peak).flash>.85)
+assert(tempest(peak,false,true).flash<.1)
+assert.equal(tempest(peak,true).flash,0)
+assert.equal(tempest(impact,true).shake,0)
+assert(tempest(impact).fall>1.5)
+assert.equal(plank(0,impact).y,.38)
+assert(plank(0,impact+.15).y<plank(11,impact+.15).y)
+assert(tempest(impact+.52).split>0)
+for(let i=0;i<12;i++){
+ let prev=plank(i,impact)
+ for(let tick=1;tick<=360;tick++){
+  const p=plank(i,impact+tick/60)
+  assert(Object.values(p).every(Number.isFinite))
+  assert(Math.hypot(p.x-prev.x,p.y-prev.y,p.z-prev.z)<.09)
+  prev=p
+ }
+ assert(Math.abs(prev.x)>.9)
+}
+console.log('Éclair atténué, chute du mât, rupture successive des douze planches et dérive OK')

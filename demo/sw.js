@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='890a0922d0209823'
+const version='5251a0084aad1e69'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/registre.webp": "8380886a7419db9168d01947bf8c4d82f24c0d685fe53cde11ec9504c067deee",
@@ -71,6 +71,7 @@ const revisions={
  "assets/audio/storm/near1.ogg": "2654688b7dfb250720feee0fe659700e399d93ce11fad394b0aea049784124cd",
  "assets/audio/storm/near2.ogg": "241e55d1792af478db9c725955ed209bf31a2e272482a4a6da920add4a7e63a3",
  "assets/audio/storm/roots.ogg": "8b8a965e09fa0f8d8fd375c46ff6cc68f5d35e761535a1236e603dbed043b7a6",
+ "assets/audio/storm/wood.ogg": "c0407bed687c95313b8f7ab3865de7a0b1b32cc7047e55b84c685fd362645404",
  "assets/icons/icon-192.png": "3c5b6b18aa76dff3ffe2e6cbf431aa6098e723a9bff45d46ddad7f7e583b8710",
  "assets/icons/icon-512.png": "904702c60123bd90fcb8013fdd3adf08a08699d61647d63b45474fd92dac8fcf",
  "assets/models/models.json": "70110757a08702c5a47a0adc28b0151c64247a096b2a5ce0b8a5d5dbb7df25f1",
@@ -83,7 +84,7 @@ const revisions={
  "assets/studio/matin.mp3": "ef1a032d7895af3dd9e99154290d51e600dfc17518e8785a8bb8697231ac854e",
  "assets/studio/onde.mp3": "b9d1a8b53d2ac9daa3bff3596056cf0eb25d6c614a5249fceb43ae1e8b62ce5d",
  "campaign.css": "03bd83045fe07e8603d53db2b9f043e78492fad6a6acc46b40167f97e73ae2f9",
- "index.html": "636a727661cd10da9bada15f03171ee0122bb40d91cb3fc8033ccdcc7e20db44",
+ "index.html": "a1ff379b73a580ae8c365178ae46175f8631461eb6bcfd082684d58b8bfdda8e",
  "manifest.webmanifest": "71fe78a6a135ce8715d7b25ab2215a1d4ba315410f295cec4e97b95f86b6d26d",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
  "src/campaign/afterword.js": "ccf96efd13fdce7cb724a0dcd25d385b3d42efc6d04e08b7262df871f64e59d0",
@@ -93,6 +94,7 @@ const revisions={
  "src/campaign/atlas-sea.js": "bf78cb1ad0bb2a6222e0987fcdc52f9511ca036ff44c178700e19eed0ee555ea",
  "src/campaign/beach.js": "a5ec32c40e368fdce8313a295a169f24d4be05d7293c4500ebe7471813fb5a32",
  "src/campaign/book.js": "0318a5d0d8f272d1ff6415d6c18b9a7db585ddd72a5b0f72193ba3cd4ac8b81c",
+ "src/campaign/breakwater.js": "cb3acd631771cf9903bfb4e999cf1539486eb2a819836378c58918226dbd1015",
  "src/campaign/brindelune.js": "50eba29312927ff6fc2562b2303e54438536219df40aa2432bb22a42673e205e",
  "src/campaign/chapter.js": "2f062d43a48dcf55e1cbf521a6e39793fc850354b57011667a4b1b7c8084c3c5",
  "src/campaign/chart.js": "fd161101344f03ec3d4a15d9d77e1408192d8b72fce22f0531c8e41dd1132590",
@@ -104,8 +106,8 @@ const revisions={
  "src/campaign/enchantment.js": "608d9c1e43fed6f0d73cfe27fc72ec5c84e806d6e1335a9ebb9c890d5ead08c7",
  "src/campaign/encremer.js": "7764b058427d8370687742976aea84d2506e2c40ce7fdf5ce0718126520816eb",
  "src/campaign/engraving.js": "2e92a4f4bc15f3d33693749fa875c98d516eb5d445bec63455bb02c335e7c341",
- "src/campaign/first-voyage.js": "124943e20e87b89b86081cea51c74474605b7eea3d1a9208941a20f602109819",
- "src/campaign/floating-village.js": "ccba443bdb563fae49ff763b57545533e0c1c2e9f6b4398c603072afa157b79d",
+ "src/campaign/first-voyage.js": "20ef86cccdeca772979d8dfc5b7edbc42172179b23f85156bd3f4264da8c8b6e",
+ "src/campaign/floating-village.js": "dc98f80397774e92a6022d8944af685c7a91fb1540b94c901d28753ff3395853",
  "src/campaign/free-island.js": "adad315b293973d5d714e88d4b3cb247b00b60f36e2f1cc762d8cbecd346e3b1",
  "src/campaign/harbour-life.js": "a8a780cffd57f26b66fc6253747d48555b2c465dd3319e6da5eeb64641ed35f6",
  "src/campaign/house-path.js": "5d656749e257593ddb7cc4e953096f2bfa821d0e62b3749ce3ef74ba43e0b3a5",

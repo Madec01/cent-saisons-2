@@ -1,6 +1,7 @@
 // Le village flotte dans la même scène que le mât et le sillage. Les trois
 // quartiers oscillent séparément. Chaque ponton pivote entre ses deux appuis.
 import * as T from '../../vendor/three.module.min.js'
+import {breakwater,tempest,impact} from './breakwater.js'
 import {ease} from './remembrance.js'
 const {sin,cos,PI,max,min}=Math
 const TAU=2*PI,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),mix=(a,b,k)=>a+(b-a)*k
@@ -35,7 +36,7 @@ void main(){
  float stars=(1.-smoothstep(.0,.18,r))*step(.96,star)*(.72+.27*cos(2.*time+star*780.));
  float m=length(d-normalize(vec3(-.058,.173,-1.)));
  float disc=1.-smoothstep(.033,.035,m);
- c+=vec3(.94,.89,.73)*(disc+.21*exp(-m*10.)+stars*smoothstep(.04,.26,d.y))*(1.-dawn);
+ c+=vec3(.94,.89,.73)*(disc+.21*exp(-m*10.)+stars*smoothstep(.04,.26,d.y))*(1.-dawn)*(1.-rain);
  vec2 q=uv*.61+time*.025;
  float f=noise(q)*.6+noise(q*2.7)*.3+noise(q*5.2)*.1;
  float clouds=smoothstep(.4-.19*rain,.88-.27*rain,f);
@@ -74,7 +75,8 @@ void main(){
  float wake=1.-smoothstep(.05,.46,abs(abs(rel.x+.38*(n-.5))-.31+.25*rel.y));
  c+=vec3(.6,.81,.82)*wake*smoothstep(-7.,-1.,rel.y)*(1.-smoothstep(-.6,.6,rel.y))*boat.z*(.12+.6*f);
  c*=1.-.51*exp(-3.2*dot(rel,rel))*boat.z;
- c+=flash*.24;
+ float glare=exp(-4.2*abs(q.x+.86+1.4*(f-.5)));
+ c+=vec3(.69,.85,1.)*flash*(.23+1.43*glare*a);
  gl_FragColor=vec4(mix(c,skyColor(vec3(0.)),smoothstep(13.,47.,dist)),1.);
 }`
 
@@ -334,7 +336,7 @@ function shower(rnd){
 }
 
 // Travelling nocturne puis retour au large à l’aube.
-export function villageFrame(t,aspect,reduced){
+export function villageFrame(t,aspect,reduced,soft=false){
  const e=(a,b)=>ease(t,a,b),go=e(49,60)
  const approach=e(1,20),climb=e(4,14),descend=e(12,21)
  const dive=e(24,33),turn=e(4,26),raise=e(53.3,61.1)
@@ -352,8 +354,21 @@ export function villageFrame(t,aspect,reduced){
   focus.copy(boat);focus.y=.55*(1-raise)
   eye.copy(focus).addScaledVector(V(sin(angle)*cos(pitch),sin(pitch),cos(angle)*cos(pitch)),dist)
  }
- const flash=reduced?0:.62*e(22.8,23.03)*(1-e(23.03,23.84))+.29*e(26.12,26.4)*(1-e(26.4,27.1))
- return {eye,focus,boat,go,dawn,rain,flash,energy:e(27,30.8)*(1-e(41,49)),roots:1.27*e(27.5,35.6),fov:min(65,46/min(1,aspect*2.05))}
+ const storm=tempest(t,reduced,soft)
+ if(!reduced){
+  const high=e(14,19)*(1-e(23.15,25.9)),close=e(22.2,24.92)*(1-e(26,31.2))
+  const pull=e(13.4,19.5)*(1-e(24.6,29.3))
+  eye.z+=pull*2.85
+  eye.x+=pull*2.37
+  eye.y+=1.03*high+close*2.43
+  focus.z+=.88*pull+.95*close
+  focus.y+=.51*high-.77*close
+  focus.x-=.33*high
+  eye.x+=storm.shake*cos(t*34)
+  eye.y+=storm.shake*sin(t*49)
+  focus.y+=storm.shake*.2*cos(t*42)
+ }
+ return {eye,focus,boat,go,dawn,rain,...storm,energy:e(27,30.8)*(1-e(41,49)),roots:1.27*e(27.5,35.6),fov:min(65,46/min(1,aspect*2.05))}
 }
 
 export function floatingVillage(renderer,ship){
@@ -372,7 +387,8 @@ export function floatingVillage(renderer,ship){
  const ico=new T.IcosahedronGeometry(1,0)
  const solid=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
  const glass=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})
- const boardsAtBow=[],decks=[],bridges=[],people=[],smoke=[],lanterns=[],fireflies=[]
+ let storm
+ const lanternsAtTree=[],decks=[],bridges=[],people=[],smoke=[],lanterns=[],fireflies=[]
  for(let ix=-2;ix<=2;ix++)for(let iz=-1;iz<=1;iz++){
   if(iz===1&&(ix===0||Math.abs(ix)===2))continue
   const x=ix*3.85,z=iz*4,heart=!ix&&!iz
@@ -380,19 +396,15 @@ export function floatingVillage(renderer,ship){
   raft(h,heart)
   if(heart){
    tree(h,ico,rnd)
-   for(const side of [-1,1]){
-    const board=builder()
-    board.hull(boards[0],-.665*side,0,0,1.33,.067,.16)
-    const half=board.mesh(solid)
-    half.position.set(side*1.33,.375,1.66)
-    boardsAtBow.push({half,side})
-    g.add(half)
-   }
+   storm=breakwater({builder,solid,ico,rnd,boards,deck:g,scene})
    for(let i=0;i<7;i++){
     const a=TAU*i/7,b=V(1.13*sin(a),1.81+rnd()*.44,1.14*cos(a))
-    h.rod(wood,b,b.clone().add(V(0,.55,0)),.011)
-    l.rod(0xffad38,b,b.clone().add(V(0,.16,0)),.072,.081)
-    lanterns.push(b.x,b.y+.08,b.z)
+    const link=builder(),wick=builder()
+    link.rod(wood,V(),V(0,-.55,0),.011)
+    wick.rod(0xffad38,V(0,-.55,0),V(0,-.39,0),.072,.081)
+    const lamp=link.mesh(solid)
+    lamp.add(wick.mesh(glass));lamp.position.copy(b).add(V(0,.55,0))
+    g.add(lamp);lanternsAtTree.push({lamp,i})
    }
   }else{
    home(h,l,ix+2+5*(iz+1))
@@ -438,10 +450,10 @@ export function floatingVillage(renderer,ship){
  const blue=new T.Color(0x9cbde4),gold=new T.Color(0xffe6c4)
  const fog=new T.Color(0x547f9b),morning=new T.Color(0xf7c995)
  ico.dispose()
- function draw(t,reduced){
+ function draw(t,reduced,soft=false){
   const canvas=renderer.domElement,aspect=canvas.clientWidth/canvas.clientHeight
   if(!aspect||!Number.isFinite(aspect))return
-  const f=villageFrame(t,aspect,reduced)
+  const f=villageFrame(t,aspect,reduced,soft)
   const clock=reduced?0:t
   u.dawn.value=f.dawn;u.flash.value=f.flash;u.rain.value=f.rain;u.time.value=clock
   scene.fog.color.copy(fog).lerp(morning,f.dawn)
@@ -450,21 +462,39 @@ export function floatingVillage(renderer,ship){
   air.intensity=1.13+.73*f.dawn-.35*f.rain+2.7*f.flash
   sun.intensity=1.4+1.21*f.dawn-.8*f.rain+1.1*f.flash
   sun.color.copy(blue).lerp(gold,.28+.72*f.dawn)
-  const swell=reduced?0:.029+.046*f.rain
+  storm(t,f,reduced,soft)
+  const swell=reduced?0:.029+.127*f.wind
+  for(const {lamp,i} of lanternsAtTree){
+   lamp.rotation.z=(.07+f.wind*.44)*sin(clock*3.23+i*.34)-f.wind*.24
+   lamp.rotation.x=(.03+.23*f.wind)*cos(clock*3.58+i)
+  }
   for(const {g,ix,iz} of decks){
-   g.position.y=swell*sin(1.52*clock+.65*ix+iz)
+   g.position.x=ix*3.85+Math.sign(ix)*f.split*.51
+   g.position.y=swell*sin(1.52*clock+.65*ix+iz)-(reduced?0:.082*sin(12*max(0,t-impact))*Math.exp(-3*max(0,t-impact)))
    g.rotation.z=.24*swell*cos(1.76*clock+.45*iz+ix)
   }
   for(const {a,b,m,dx,len} of bridges){
    m.position.copy(a.position).lerp(b.position,.5);m.position.y+=.405
-   m.rotation.set(0,dx?0:-PI/2,Math.atan2(b.position.y-a.position.y,len),'YXZ')
+   const e=dx?1.27:1.68
+   const gap=(dx?b.position.x-a.position.x:b.position.z-a.position.z)-2*e
+   const x=dx?e:0
+   const tilt=b.position.y-a.position.y-x*(a.rotation.z+b.rotation.z)
+   m.position.y+=.5*x*(a.rotation.z-b.rotation.z)
+   m.scale.x=Math.hypot(gap,tilt)/len
+   m.rotation.set(0,dx?0:-PI/2,Math.atan2(tilt,gap),'YXZ')
   }
   for(const {body,limbs,phase,heart} of people){
    const k=phase+.65*clock,x=sin(k)*(heart?.53:.46)
    body.position.set(x,.41+.009*Math.abs(sin(clock*7+phase)),heart?1.27:1.02)
    body.rotation.y=heart?PI+sin(k)*1.18:1.42*Math.tanh(5*cos(k))
+   const flee=ease(t,17.1+.23*phase,21.88)
+   body.position.z-=flee*(heart?.31:.43)
+   body.position.x=mix(body.position.x,heart?.83:0,flee)
+   body.rotation.y=mix(body.rotation.y,PI,flee)
+   body.visible=heart||flee<.99
+   if(heart)body.rotation.x=-.56*f.rain
    for(const {a,l,s} of limbs){
-    const step=.57*s*sin(clock*7+phase)*Math.abs(cos(k))
+    const step=.57*s*sin(clock*7+phase)*(1-flee)*Math.abs(cos(k))
     l.rotation.x=step;a.rotation.x=-step-(heart?.8:0)
    }
   }
@@ -477,11 +507,6 @@ export function floatingVillage(renderer,ship){
   rain.material.uniforms.time.value=t;rain.material.uniforms.rain.value=f.rain
   roots.visible=f.energy>0
   roots.material.uniforms.time.value=clock;roots.material.uniforms.progress.value=f.roots
-  const split=ease(t,23.01,23.57)
-  for(const {half,side} of boardsAtBow){
-   half.rotation.z=side*split*(.176+(reduced?0:.026*sin(t*4.8)))
-   half.rotation.y=side*split*(side<0?.21:.12)
-  }
   const drift=ease(t,30.2,38.4)
   map.visible=t>30.2&&t<48
   map.position.set(reduced?0:-.21+.28*drift,.036+.027*cos(clock*2.7),reduced?4:2.33+2.6*drift)
