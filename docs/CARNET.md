@@ -12,6 +12,11 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.39.2 · Le bourgeon des saisons
+
+- Le bourgeon au bout de la branche conserve son cœur doré. Sa couleur et son halo suivent la saison, du rose du printemps au turquoise d’été, puis au cuivre d’automne et au bleu de l’hiver.
+- La feuille qui remplace le bourgeon après utilisation du pouvoir reste inchangée. Même rendu dans la démo 1.4.2. Vérification des quatre teintes avec et sans animation.
+
 ## V4.39.1 · La branche et la réserve
 
 - La branche reste en haut, sous le score. Ses feuilles suivent les poses. Un bourgeon doré indique la disponibilité du pouvoir et devient une feuille après usage. Chaque saison a son dessin. Le nom et la branche ouvrent le même panneau.
