@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {Campaign} from '../src/campaign/chapter.js'
-import {takeoffTime,voyage} from '../src/campaign/voyage.js'
+import {awakeningFrame,awakeningTime,takeoffTime,voyage} from '../src/campaign/voyage.js'
 import {prepare,sandbox} from '../src/campaign/scenarios.js'
 import {shallows} from '../src/campaign/shallows.js'
 
@@ -21,6 +21,15 @@ for(let id=1;id<=3;id++){
  if(c.pending)assert.ok(c.finish())
  const plan=voyage(c.game.board,{bodies:[]},c.story.name,1.3)
  for(const aspect of [.49,1.86]){
+  const init={cx:28,cz:-12,cy:.24,span:3,angle:.76,yaw:3.9}
+  const tree={x:-.7,y:.73,z:-.6}
+  const camera=t=>awakeningFrame(t,init,tree,aspect)
+  for(const key in init)assert(Math.abs(camera(0)[key]-init[key])<1e-8)
+  for(const t of [2.4,3.8,awakeningTime]){
+   assert(Math.hypot(camera(t).cx-tree.x,camera(t).cz-tree.z)<1e-8)
+   assert(camera(t).span/aspect>2.7)
+  }
+  assert.equal(camera(awakeningTime).yaw,init.yaw)
   const shot=t=>plan.frame(t,aspect,true)
   const origin=shot(0)
   assert.equal(shot(takeoffTime).width,origin.width)

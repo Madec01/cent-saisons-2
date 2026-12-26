@@ -4,6 +4,23 @@ const duration=23
 const clamp=x=>Math.min(1,Math.max(0,x))
 const smooth=x=>clamp(x)**2*(3-2*clamp(x))
 const mix=(a,b,t)=>a+(b-a)*t
+// Avant le survol, retrouver le vrai bosquet, même depuis un bord de l’île.
+export const awakeningTime=5
+export function awakeningFrame(t,old,tree,aspect){
+ const scale=Math.max(1,aspect*1.12)
+ const distance=Math.hypot(old.cx-tree.x,old.cz-tree.z)
+ const wide=Math.max(old.span,1.35*distance*scale)
+ const approach=smooth(t/2.42),pan=smooth(t/1.94)
+ const lift=smooth((t-3.63)/(awakeningTime-3.63))
+ const width=old.span*(wide/old.span)**smooth(t/.94)
+ return {
+  cx:mix(old.cx,tree.x,pan),cz:mix(old.cz,tree.z,pan),
+  cy:mix(old.cy,tree.y+.1,approach),
+  angle:mix(old.angle,.61,approach)+.12*lift,
+  yaw:old.yaw-.27*smooth(t/2.12)*(1-smooth((t-2.12)/(awakeningTime-2.12))),
+  span:width*(2.84*scale/width)**approach*(1+1.14*lift)
+ }
+}
 const loc=({q,r})=>({x:Math.sqrt(3)*(2*q+r),z:3*r})
 function bounds(cells,title){
  const points=cells.map(loc)

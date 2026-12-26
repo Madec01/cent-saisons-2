@@ -13,6 +13,25 @@ const leafColors=[
 ].map(a=>a.map(c=>new T.Color(c)))
 const flowerColors=[0xffd867,0xfffaeb,0xffd9d4]
 const wood=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.96})
+// La vague suit le maillage des racines et du tronc avant la floraison.
+// Coordonnées locales pour les trois silhouettes, sans doubler le dessin.
+const sapAge={value:-10}
+wood.onBeforeCompile=shader=>{
+ shader.uniforms.sapAge=sapAge
+ shader.vertexShader='varying vec3 barkPos;\n'+shader.vertexShader.replace('#include <begin_vertex>', `
+  #include <begin_vertex>
+  barkPos=position;`)
+ shader.fragmentShader='varying vec3 barkPos; uniform float sapAge;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>', `
+  #include <emissivemap_fragment>
+  if(sapAge>1.3 && sapAge<4.2){
+   float root=length(barkPos.xz)*(1.-smoothstep(.04,.21,barkPos.y));
+   float path=barkPos.y-root*.84;
+   float front=(sapAge-1.96)*.93;
+   float flow=smoothstep(-.13,.14,front-path)*(1.-smoothstep(.15,.83,front-path));
+   float echo=1.-smoothstep(.0,.32,abs(path-(3.34-sapAge)*1.5));
+   totalEmissiveRadiance+=vec3(.92,.44,.085)*(flow+.52*echo)*(.38+1.65*diffuseColor.r);
+  }`)
+}
 const foliage=new T.MeshStandardMaterial({flatShading:true,roughness:.9})
 const petals=new T.MeshStandardMaterial({flatShading:true,emissive:0xfd983a})
 const sap=new T.MeshBasicMaterial({color:0xffe6a1,transparent:true,opacity:.88,depthWrite:false,blending:T.AdditiveBlending})
@@ -92,11 +111,12 @@ export function memoryTree({campaign,tiles,ground,clock,action,season,night,redu
  const ratio=game.queue?vitality(game):1,previous=action?max(0,ratio-1/(game.placements+game.queue.remaining)):ratio
  const final=ratio===1&&!!action
  const {x,y,z}=tree.position
- const road=action?final?Array.from({length:6},(_,i)=>{
+ const roots=()=>Array.from({length:6},(_,i)=>{
   const angle=i*PI/3
   const goal=tiles.reduce((a,b)=>(b.x-a.x)*cos(angle)+(b.z-a.z)*sin(angle)>0?b:a)
   return vein(tree.position,goal,ground,i)
- }):[vein(tree.position,action.tile,ground,ratio*8)]:[]
+ })
+ let road=action?final?roots():[vein(tree.position,action.tile,ground,ratio*8)]:[]
  const a=new T.Object3D()
  function batch(parent,geo,mat,n){
   const mesh=new T.InstancedMesh(geo,mat,n)
@@ -117,7 +137,7 @@ export function memoryTree({campaign,tiles,ground,clock,action,season,night,redu
  leaves.castShadow=true
  const flowers=batch(tree,twig,petals,buds.length*3)
  const sparks=batch(tree,seed,sap,23)
- const pulse=batch(root,twig,sap,max(1,road.length*22))
+ const pulse=batch(root,twig,sap,ratio===1?132:max(1,road.length*22))
  const hue=new T.Color(),paint=new T.Color(),blossom=new T.Color(flowerColors[kind])
  // Le feuillage et les fleurs ont des lots uniques, même pour les rameaux du saule.
  for(let i=0;i<buds.length;i++){
@@ -128,10 +148,17 @@ export function memoryTree({campaign,tiles,ground,clock,action,season,night,redu
  }
  let start=clock,flash=-100,oldSeason=season,from=season,fade=clock-3
  const origin=v(x,y+.52,z)
- function move(time,index,still=false){
+ // Les pétales ne sont créés que pour le plan final. La même horloge
+ // pilote la caméra et les effets, même sur un téléphone peu rapide.
+ let driftingPetals
+ function move(time,index,still=false,awakening){
+  const scene=awakening!==undefined&&!reduced&&!still&&ratio===1
+  const age=scene?awakening:-10
+  sapAge.value=age
+  if(scene&&!road.length)road=roots()
   const dt=reduced||still?5:time-start,t=reduced?0:time
   const growth=previous+(ratio-previous)*ease(dt/1.48)
-  const burst=final?ease((dt-.32)/.51)*(1-ease((dt-1.11)/1.4)):0
+  const burst=scene?ease((age-1.6)/1.07)*(1-ease((age-3.54)/1.41)):final?ease((dt-.32)/.51)*(1-ease((dt-1.11)/1.4)):0
   const glow=reduced||still?0:1-ease((time-flash)/1.62)
   const base=(.795+.224*growth)*(1+.052*sin(id*7))
   tree.scale.set(base*(1+.122*sin(2*id)),base,base)
@@ -147,7 +174,9 @@ export function memoryTree({campaign,tiles,ground,clock,action,season,night,redu
    const amount=ease((growth-p.step)/.33)
    if(!amount&&i!==1)continue
    const drift=.016*sin(t*1.35+p.angle)*amount
-   const r=p.r*(.23+.82*growth)*amount*(1-.46*winter)
+   const open=ease((age-1.64-.85*p.y)/.64)
+   const closed=ease((age-.05)/1.26)*(1-open)
+   const r=p.r*(.23+.82*growth)*amount*(1-.46*winter)*(1-.14*closed+.07*open*burst)
    const {x,y,z,angle:b}=p
    if(r>.001){
     stamp(leaves,count++,x+drift,y,z,r*1.16,r*[.87,.8,.55][kind],r,b,drift*4)
@@ -159,7 +188,7 @@ export function memoryTree({campaign,tiles,ground,clock,action,season,night,redu
    const spring=.62*bloom*(1-winter),flush=ease((growth-.64)/.36)
    for(let j=0;j<3;j++){
     const u=b+j*2.09
-    const flower=(.034+.016*hash(i+j))*(.48*ease((growth-p.step+.065)/.15)*(1-amount)+amount*(spring+flush*.81+burst*.45))
+    const flower=(1-.92*closed)*(.034+.016*hash(i+j))*(.48*ease((growth-p.step+.065)/.15)*(1-amount)+amount*(spring+flush*.81+burst*.45))
     const size=i===1&&j===0?max(.037,flower):flower
     if(size<.002)continue
     stamp(flowers,n++,x+drift+r*.77*cos(u),y+r*(kind===2?.35:.64),z+r*.77*sin(u),size,size*.68,size,b)
@@ -167,13 +196,29 @@ export function memoryTree({campaign,tiles,ground,clock,action,season,night,redu
   }
   leaves.count=count;flowers.count=n
   leaves.instanceMatrix.needsUpdate=flowers.instanceMatrix.needsUpdate=true
+  if(scene&&age>2.31&&age<4.96){
+   if(!driftingPetals){
+    driftingPetals=batch(tree,twig,petals,buds.length)
+    for(let i=0;i<buds.length;i++)driftingPetals.setColorAt(i,blossom)
+   }
+   driftingPetals.visible=true
+   for(const [i,p] of buds.entries()){
+    const f=min(1,max(0,(age-2.31-.71*hash(i+3))/1.94))
+    const b=p.angle+f*1.7,r=f*(.43+.75*hash(i+16))
+    const size=.037*sin(PI*f)**.65
+    stamp(driftingPetals,i,p.x+r*cos(b),p.y+f*(1.22+hash(i)-1.44*f),p.z+r*sin(b),size,.32*size,.68*size,b,9*f+b)
+   }
+   driftingPetals.instanceMatrix.needsUpdate=true
+  }else if(driftingPetals)driftingPetals.visible=false
+  // La sève rejoint le tronc, puis une dernière pulsation gagne le rivage.
   let m=0
-  if(dt<2)for(const path of road){
+  if(scene||dt<2)for(const path of road){
    for(let i=0;i<22;i++){
-    const u=(dt-.012*i)/(final?1.39:1.04)
+    const u=scene?(age<2.66?1-(age-.12-.018*i)/2.13:(age-3.22-.016*i)/1.39)
+     :(dt-.012*i)/(final?1.39:1.04)
     if(u<=0||u>=1)continue
     const k=u*(path.length-1),j=Math.floor(k),f=k-j,p=path[j],q=path[j+1]
-    const size=(.054+.024*burst)*(1-i/23)*sin(PI*u)**.45
+    const size=(scene?.049+.012*burst:.054+.024*burst)*(1-i/23)*sin(PI*u)**.45
     stamp(pulse,m++,p.x+(q.x-p.x)*f,p.y+(q.y-p.y)*f,p.z+(q.z-p.z)*f,size,size,size,0)
    }
   }
@@ -182,7 +227,7 @@ export function memoryTree({campaign,tiles,ground,clock,action,season,night,redu
   for(let i=0;i<23;i++){
    const f=(t*.207+hash(i+86))%1,b=f*2.8+i*2.39
    const r=.26+.36*hash(i)+.29*burst
-   const size=(.009+.01*night.value+.024*burst+.025*glow)*sin(f*PI)*min(1,max(0,.8+growth*13+burst*23+glow*23-i))
+   const size=(.009+.01*night.value+.019*burst+.025*glow)*sin(f*PI)*min(1,max(0,.8+growth*13+burst*23+glow*23-i))
    stamp(sparks,i,r*cos(b),.09+f*(.65+.54*growth)+burst*.37,r*sin(b),size,size*1.75,size,b)
   }
   sparks.instanceMatrix.needsUpdate=true

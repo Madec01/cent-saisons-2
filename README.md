@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.31.0
+# Cent Saisons 2 · V4.31.1
 
 Cartographe d’un village flottant, tu suis la racine lumineuse du dernier arbre connu. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
@@ -301,7 +301,9 @@ Le modèle de l’ouverture se trouve dans `kit/Studio.blend`. Depuis la racine,
 
 **Continuer l’aventure** reprend une île en cours. **Campagne** déplie la carte, et **Collections** donne accès aux livres, aux découvertes et aux fins déjà trouvées. L’île du menu est une création éphémère ou le souvenir d’une de tes restaurations, à une saison tirée au sort. Elle ne modifie pas ta progression.
 
-La dernière terre émerge à l’endroit où tu regardes. Si tu as encore une fusion ou une tuile légendaire à choisir, le survol attend ta décision. Une vague de lumière parcourt les hauts-fonds, qui s’enfoncent sous la mer. Les commandes s’effacent et la caméra s’élève avec les hirondelles.
+La dernière terre émerge à l’endroit où tu regardes. Si tu as encore une fusion ou une tuile légendaire à choisir, le survol attend ta décision. Une vague de lumière parcourt les hauts-fonds, qui s’enfoncent sous la mer. Les commandes s’effacent.
+
+Pendant cinq secondes, la caméra rejoint l’Arbre du Souvenir de ton premier hameau. La sève remonte des racines, les fleurs s’ouvrent et quelques pétales s’envolent. La lumière repart vers la mer, puis la caméra monte avec les hirondelles. **Revoir le survol** au bilan rejoue aussi le réveil de l’arbre.
 
 Ton île est enregistrée avant le survol. La caméra fait un tour complet en 23 secondes, du printemps à l’hiver. Les étapes dépendent des régions de ta partie. Après la nuit, les points et les étoiles apparaissent à l’aube. **Passer le survol** mène directement au bilan. Si les animations sont en pause ou si ton appareil demande de réduire les mouvements, le bilan s’ouvre directement.
 
@@ -379,7 +381,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.0
+## Démo 1.1
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/cent-saisons-2/demo/)
 
