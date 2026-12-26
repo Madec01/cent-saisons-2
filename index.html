@@ -21,7 +21,10 @@
  <button id="help" aria-label="Menu de l’île" aria-haspopup="dialog" aria-controls="islandMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
 </header>
 <nav aria-label="Tour">
- <button id="exploreSeason" hidden></button><span class="seasonLine"><span id="seasonTitle"></span><span id="pips"></span></span><span id="reserve"></span>
+ <button id="exploreSeason" hidden></button><span class="seasonLine" aria-haspopup="dialog" aria-controls="cyclePanel">
+  <span id="seasonTitle"></span><span id="pips"></span>
+  <span id="branchTip" hidden><svg viewBox="0 0 42 17" aria-hidden="true"><path d="M37 1Q36 14 7 15M28 10q5-8 9-6M21 13q-4-7-10-5q3 6 10 5"/></svg>Touche la saison pour voir ton pouvoir</span>
+ </span><span id="reserve"></span>
  <button id="wishes" aria-haspopup="dialog" aria-controls="residents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21S2 15 2 8a5.4 5.4 0 0 1 10-2 5.4 5.4 0 0 1 10 2c0 7-10 13-10 13Z"/></svg>Vœux <b>0/3</b></button>
  <button id="discover" aria-haspopup="dialog" aria-controls="notebook"><svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5Q8 2 2 3v13q6-1 10 2 4-3 10-2V3q-6-1-10 2v13"/></svg>Carnet<b hidden></b></button>
 </nav>
@@ -31,7 +34,17 @@
 <footer>
  <button id="playHouse" hidden>✦ Poser la maison <small>Hors tour</small></button>
  <div id="advice"><span id="tip"></span><button id="skip">Passer le guide</button></div>
- <div class="row"><div id="tray"></div><button id="cycleCancel" hidden>Annuler</button><button id="place" hidden>Construire</button></div>
+ <div class="row">
+  <button id="pocket" hidden>
+   <svg viewBox="0 0 60 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M28 3Q30 2 33 3L53 11Q57 12 57 16L54 30Q54 33 50 34L32 41Q30 42 27 41L8 34Q5 33 5 30L3 15Q3 12 7 11Z" stroke-dasharray="4 4"/>
+    <path d="M23 22h14m-7-7v14"/>
+   </svg>
+   <span id="pocketTile"></span>
+   <span id="pocketLabel">Réserve</span>
+   <span id="pocketTip" hidden></span>
+  </button>
+  <div id="tray"></div><button id="cycleCancel" hidden>Annuler</button><button id="place" hidden>Construire</button></div>
  <div id="info" role="status"></div>
 </footer></main>
 <div id="treeNotice" role="status" hidden><b></b><span></span></div>
@@ -187,7 +200,7 @@
  <div class="kicker">Cent Saisons</div><h2 id="atlasMenuTitle">Journal de bord</h2>
  <div class="mapOptions"><button id="readJournal" aria-haspopup="dialog">La mémoire du monde</button><button id="replayFilm">▷ Revoir le prologue</button><button id="backup">Sauvegardes</button><button id="preferences">Son et image</button><button id="installGame">Installer</button>
  <button id="devMap" class="devEntry" aria-haspopup="dialog">Développeur</button></div>
- <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.39.0</small></div>
+ <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.39.1</small></div>
  <div id="updateStatus" role="status"></div>
  <form method="dialog" class="actions"><button class="primary">Fermer</button></form>
 </dialog>
@@ -363,7 +376,7 @@
  <p id="devError" role="alert" hidden></p>
 </dialog>
 <dialog id="saves">
- <div class="kicker">Cent Saisons · V4.39.0</div><h2>Sauvegardes</h2>
+ <div class="kicker">Cent Saisons · V4.39.1</div><h2>Sauvegardes</h2>
  <p>Chaque pose est sauvegardée dans ce navigateur. La progression reste propre à cet appareil et à cette adresse web.</p>
  <p>Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil. L’import remplace la progression de la campagne après confirmation.</p>
  <input id="loadfile" type="file" accept=".json,application/json" hidden>

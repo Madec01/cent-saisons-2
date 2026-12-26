@@ -4309,7 +4309,7 @@ function seasonChoice(action){
  finishPose();finishSeason();hideTreeNotice()
  chapterUI.clearNews()
  seasonMode=null;ghost=null;shown=true
- if(action==='keep'||action==='release'||action.startsWith('pick')){
+ if(action==='keep'||action==='release'||action?.startsWith('pick')){
   if(action.startsWith('pick'))campaign.act('pick',+action.at(-1))
   else campaign.act(action)
   choice=visualTile(campaign.game.current)
