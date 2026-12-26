@@ -208,6 +208,7 @@ function decode(raw){
   }
  }
  if(value.prologue===true)out.prologue=true
+ if(value.treeMet===true)out.treeMet=true
  if(Number.isInteger(value.port)&&(out.runs[value.port]||out.memories[value.port]))out.port=value.port
  return out
 }

@@ -6602,12 +6602,13 @@ function hideTreeNotice(){
 }
 function listenToTree(){
  const el=$('treeNotice')
+ el.classList.toggle('firstTree',islandTree.ratio===0)
  el.querySelector('b').textContent=islandTree.title
  el.querySelector('span').textContent=islandTree.line
  el.hidden=false
  islandTree.touch(clock)
  clearTimeout(treeTimer)
- treeTimer=setTimeout(hideTreeNotice,5200)
+ treeTimer=setTimeout(hideTreeNotice,islandTree.ratio===0?8200:5200)
  playSound('brinde_page',.11)
 }
 function tap(x,y){
@@ -6845,6 +6846,17 @@ function storyProgress(found,first=false){
  announceTimer=setTimeout(()=>{
   if(onMap||game!==campaign.game||document.hidden)return
   const active=found.filter(o=>campaign.markers.some(item=>item.id===o.id))
+  if(first&&islandTree&&campaign.id===1&&!campaign.memory&&!campaign.data.plays[1]&&!campaign.data.treeMet&&
+     !ghost&&!document.querySelector('dialog[open]')){
+   listenToTree()
+   campaign.data.treeMet=true
+   campaign.save()
+   // Laisser le guide jouable. Une pose ou un départ annule ce rappel.
+   announceTimer=setTimeout(()=>{
+    if(!onMap&&game===campaign.game&&!document.hidden&&!ghost&&$('treeNotice').hidden&&!document.querySelector('dialog[open]'))chapterUI.tales.announce([],true)
+   },8400)
+   return
+  }
   if(!ghost)chapterUI.tales.announce(active,first)
   if(active.length&&!document.querySelector('dialog[open]'))storySound(active[0].id)
  },first?390:paused?120:760)
