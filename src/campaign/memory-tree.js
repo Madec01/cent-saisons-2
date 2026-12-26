@@ -1,3 +1,4 @@
+import {harmony} from './harmony.js'
 import {shoreSites,footholds} from './anchoring.js'
 import {seaRoots,sapStart} from './roots.js'
 import * as T from '../../vendor/three.module.min.js'
@@ -105,6 +106,11 @@ export function memoryTree({campaign,tiles,detail,clock,action,season,night,redu
  // Le diorama aléatoire du menu ne possède ni file ni historique.
  if(!game.queue)action=null
  const ratio=game.queue?vitality(game):1,previous=action?max(0,ratio-1/(game.placements+game.queue.remaining)):ratio
+ // Le développement suit les poses. L'harmonie ajoute des bouquets et
+ // des perles de sève ambrée, sans toucher à la chronologie du réveil final.
+ const balance=game.cycle&&game.def&&game.board?harmony(game):null
+ const richness=balance?balance.progress/balance.target:0
+ const perfect=!!balance?.done
  const final=ratio===1&&!!action
  const {x,y,z}=tree.position
  const sites=game.queue?shoreSites(tiles,tree.position,ratio):[]
@@ -135,6 +141,11 @@ export function memoryTree({campaign,tiles,detail,clock,action,season,night,redu
  leaves.castShadow=true
  const flowers=batch(tree,twig,petals,buds.length*3)
  const sparks=batch(tree,seed,sap,23)
+ const drops=perfect?batch(tree,twig,petals,Math.ceil(buds.length/4)):null
+ if(drops){
+  drops.name='Perles de sève'
+  for(let i=0;i<drops.count;i++)drops.setColorAt(i,new T.Color(i%2?0xff932d:0xffce4b))
+ }
  const hue=new T.Color(),paint=new T.Color(),blossom=new T.Color(flowerColors[kind])
  // Le feuillage et les fleurs ont des lots uniques, même pour les rameaux du saule.
  for(let i=0;i<buds.length;i++){
@@ -169,9 +180,9 @@ export function memoryTree({campaign,tiles,detail,clock,action,season,night,redu
   petals.emissiveIntensity=.08+.27*night.value+burst*.51+.22*glow
   const winter=(from===3?1-blend:0)+(index===3?blend:0)
   const bloom=(from===0?1-blend:0)+(index===0?blend:0)
-  let count=0,n=0
+  let count=0,n=0,dropCount=0
   for(const [i,p] of buds.entries()){
-   const amount=ease((growth-p.step)/.33)
+   const amount=ease((growth-p.step+.125*richness)/.33)
    if(!amount&&i!==1)continue
    const drift=.016*sin(t*1.35+p.angle)*amount
    const open=ease((age-1.64-.85*p.y)/.64)
@@ -185,15 +196,20 @@ export function memoryTree({campaign,tiles,detail,clock,action,season,night,redu
      stamp(leaves,count++,x*1.22+drift*2,y-fall*.55,z*1.22,.058*amount,fall*.62,.07*amount,b,drift*6)
     }else stamp(leaves,count++,x*1.16+drift,y+.064*amount,z*1.13,r*.74,r*.55,r*.71,b,-.31)
    }
-   const spring=.62*bloom*(1-winter),flush=ease((growth-.64)/.36)
+   if(drops&&i%4===0){
+    const size=.064*amount*(1-.9*closed)*(1+.05*sin(2*t+b))
+    stamp(drops,dropCount++,x+drift+r*.77*cos(b),y-r*.61,z+r*.77*sin(b),size,size*1.24,size,b)
+   }
+   const spring=.62*bloom*(1-winter),flush=ease((growth-.64+.31*richness)/.36)
    for(let j=0;j<3;j++){
     const u=b+j*2.09
-    const flower=(1-.92*closed)*(.034+.016*hash(i+j))*(.48*ease((growth-p.step+.065)/.15)*(1-amount)+amount*(spring+flush*.81+burst*.45))
+    const flower=(1+.23*richness)*(1-.92*closed)*(.034+.016*hash(i+j))*(.48*ease((growth-p.step+.065)/.15)*(1-amount)+amount*(spring+flush*.81+burst*.45))
     const size=i===1&&j===0?max(promise?.086+.008*sin(t*2):.037,flower):flower
     if(size<.002)continue
     stamp(flowers,n++,x+drift+r*.77*cos(u),y+r*(kind===2?.35:.64),z+r*.77*sin(u),size,size*.68,size,b)
    }
   }
+  if(drops){drops.count=dropCount;drops.instanceMatrix.needsUpdate=true}
   leaves.count=count;flowers.count=n
   leaves.instanceMatrix.needsUpdate=flowers.instanceMatrix.needsUpdate=true
   if(scene&&age>2.31&&age<4.96){
@@ -220,7 +236,7 @@ export function memoryTree({campaign,tiles,detail,clock,action,season,night,redu
  }
  return {root,origin,ratio,move,kind,roots,sites,dispose(){coast?.dispose();roots.dispose()},
   title:names[kind]+(/^[aeiouéèêâîôù]/i.test(campaign.story.name)?' d’':' de ')+campaign.story.name,
-  line:recollection(tiles,ratio),
+  line:recollection(tiles,ratio)+(perfect?' L’île est en harmonie. La sève perle en gouttes dorées.':''),
   touch(time){flash=time},
   hit(camera,px,py,width,height,span){
    const p=origin.clone().project(camera)

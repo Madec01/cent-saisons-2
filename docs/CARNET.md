@@ -12,6 +12,15 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.40.0 · Les îles vivantes
+
+- Sur les douze îles, les hameaux reliés échangent des paniers en suivant les chemins. Les paysans rapportent une gerbe en fin de moisson. À la nuit tombée, un habitant ouvre un livre autour du feu ou près d’une lanterne au village.
+- Les cultures, les liaisons, les vœux et la progression font apparaître jardinières, marquises et girouettes aux couleurs de la région. L’Arbre du Souvenir réagit à l’harmonie par son feuillage, ses fleurs et des perles de sève dorée. Son réveil de fin de partie reste en place.
+- Hors hiver, la berge réelle détermine où une biche peut boire près d’une prairie, un héron pêcher près des arbres ou des roseaux, et un villageois lancer son filet. La lumière et la pluie limitent les sorties.
+- Les oies migrent au printemps et à l’automne. Un baleineau accompagne parfois sa mère. Après la pluie, un arc-en-ciel peut se refléter sur la mer. Certaines nuits claires révèlent une étoile filante ou, en hiver, une aurore. Pas de notification ni de récompense. Les rencontres aléatoires respectent la réduction des animations.
+- Six essais dans **Développeur → Îles vivantes**. Contrôles dans `tests/life.mjs` et `tests/life.py`, avec rendu facultatif par `RENDER=1`. À surveiller sur téléphone, la fluidité sur une grande île et la lisibilité des scènes de rive.
+- Démo 1.5.0 limitée aux sept premières îles, sans outils développeur. Aucun changement de sauvegarde, de score, de branche des saisons ou de déblocage.
+
 ## V4.39.2 · Le bourgeon des saisons
 
 - Le bourgeon au bout de la branche conserve son cœur doré. Sa couleur et son halo suivent la saison, du rose du printemps au turquoise d’été, puis au cuivre d’automne et au bleu de l’hiver.

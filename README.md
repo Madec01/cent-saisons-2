@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.39.2
+# Cent Saisons 2 · V4.40.0
 
 Cartographe d’un village flottant, tu suis la racine lumineuse du dernier arbre connu. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
@@ -292,6 +292,14 @@ Le bouton **Carnet** indique le nombre de recettes disponibles. Pour transformer
 
 Si une fusion est disponible après la dernière pose, touche **Dernier choix** pour ouvrir le carnet. Choisis tes bâtiments ou renonce aux possibilités restantes avec **Terminer l’île**. **Retour à l’île** laisse ce choix en attente, même après avoir quitté le jeu. Le souvenir est consultable sans modifier les records.
 
+## La vie des îles
+
+Regarde les hameaux reliés par un chemin. Un habitant y échange ses paniers. À mesure que l’île prospère, les fenêtres se fleurissent et les girouettes apparaissent. Le soir, les voisins se retrouvent pour écouter une histoire. Dans **Vie**, tu peux suivre les activités en cours.
+
+Au bord de l’eau, une prairie peut attirer une biche, une forêt ou un marais accueillir un héron. Près d’un hameau, regarde le pêcheur déployer son filet. En prenant du recul, tu verras parfois des oies migrer, un baleineau suivre sa mère ou une aurore se refléter sur la mer en hiver.
+
+L’harmonie de l’île se lit aussi dans les feuilles et les fleurs de l’Arbre du Souvenir. Quand elle est complète, la sève perle en gouttes dorées.
+
 ## Au large
 
 Dans **Faune**, suis la baleine, le groupe de dauphins ou le voilier. Glisse sur la mer pour reprendre la caméra. **Construire** revient au plateau pendant la partie. Si les animations sont en pause, touche **Animer**.
@@ -301,6 +309,8 @@ Dans **Faune**, suis la baleine, le groupe de dauphins ou le voilier. Glisse sur
 Ouvre **Journal de bord → Développeur** à l’accueil ou passe par **☰** sur la carte et en partie. Choisis la **Région**, puis l’**Île**, même si elle est encore verrouillée dans ta campagne. Les essais utilisent une partie temporaire. Depuis le menu de l’île, tu peux aussi **Tester une copie de ma partie**.
 
 Pour jouer normalement, touche **Jouer dès le début** juste sous le nom de l’île. Tu arrives directement au premier tour avec toutes les tuiles en réserve et la liberté de choisir ta première pose, même sur Brindelune. La scène sélectionnée plus bas reste disponible pour un autre essai.
+
+Dans **Ou tester une scène → Îles vivantes**, choisis la veillée, le vol migratoire, l’arc-en-ciel, l’étoile filante, l’aurore d’hiver ou la baleine et son petit. La saison et l’heure sont réglées pour la scène.
 
 Dans **Ou tester une scène → Atlas et navigation**, tu peux tester quatre moments du voyage.
 
@@ -412,7 +422,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.4.2
+## Démo 1.5.0
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/cent-saisons-2/demo/)
 
