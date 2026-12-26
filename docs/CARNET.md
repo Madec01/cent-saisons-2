@@ -12,6 +12,14 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.33.6 · Le bois à fleur d’eau
+
+- La racine de pose arrive sous la mer dans l’axe de l’Arbre du Souvenir. Les fourches se déploient à des instants différents. La terre recouvre le bois. Le craquement et son grondement ne sont plus joués ni décodés lors des poses et des relectures.
+- Écorce veinée, mousse, ombre de contact, réfraction et bois mouillé. Les trois essences ont des teintes distinctes, atténuées la nuit.
+- De la deuxième pose à la fin, jusqu’à cinq groupes 3D peuvent affleurer sur la côte. Les appuis se résorbent quand leur rive disparaît et évitent les accès aux ports. La scène **Enracinement · Pose animée** passe en gros plan. Le réveil de l’arbre, les orages et le survol conservent leurs effets.
+- Vérifications de l’orientation sur les douze îles, de l’espacement, du retrait et du rendu mobile WebGL.
+- Campagne et démo 1.3.6.
+
 ## V4.33.5 · Le chêne de Brindelune
 
 - À la première arrivée à Brindelune, le chêne s’éclaire et le texte explique que chaque île possède un Arbre du Souvenir dont les racines la maintiennent à flot.

@@ -4570,6 +4570,7 @@ function draw(arrival=false){
  if(seasonFade)finishSeason()
  let action=queued;queued=null
  if(action&&hasShoals()&&!paused&&!reducedHouse.matches&&!action.coast){
+  action.previousSites=islandTree?.sites
   action.coast=rememberCoast(atCell(action),prev36,world,coastCanvas,mapUV.value)
  }
  clear(world);season=$('season').selectedIndex;
@@ -4774,7 +4775,7 @@ function unlockSound(){
  if(!soundEnabled||prepared||!window.AudioContext)return
  try{
   audioCtx??=new AudioContext();prepared=true
-  for(let [name,s] of Object.entries({...clips,roots:{file:'storm/roots.ogg'}})){
+  for(let [name,s] of Object.entries(clips)){
    fetch(asset('audio/'+s.file)).then(r=>r.arrayBuffer()).then(buf=>audioCtx.decodeAudioData(buf))
     .then(b=>bank[name]=b).catch(()=>console.warn('Son indisponible',name))
   }
@@ -4957,7 +4958,7 @@ function playSound(name,volume,delay=0,rate=1){
  const effects=+$('effectsVolume').value/100
  volume*=2*effects/(1+effects)
  const story=name.startsWith('brinde_')
- const field=name==='roots'||clips[name]?.packs?.includes('freesound')
+ const field=clips[name]?.packs?.includes('freesound')
  if(volume<.001||(!story&&sources.size-storySounds.size>=3))return
  // Ne pas remplacer un enregistrement encore en chargement par un bip.
  if((story||field)&&!bank[name])return
@@ -5290,7 +5291,7 @@ function beginPose(action,prior){
   a.surge=raiseCoast(tile,tileList,action.coast,world,!!seasonSource)
   if(a.surge){
    banks.launch(clock,tile,a.surge)
-   a.roots=anchoring(tile,a.surge.adjacent,groundAt)
+   a.roots=anchoring(tile,islandTree,night,detail39)
    if(a.roots)world.add(a.roots.mesh)
   }
  }
@@ -5343,7 +5344,6 @@ function beginPose(action,prior){
  }
  const timbre=[4,2,3,1,1,2,4,1,2,1,2,3][f]||1
  if(a.surge){
-  sound('roots',.02,.52)
   sound('season_sweep',.23,.09)
   sound('tile_place_'+timbre,.74,wet?.23:.31)
  }else{
