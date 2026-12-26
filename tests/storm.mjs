@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {tempest,discharge,flash,impact,lightning} from '../src/campaign/storm.js'
+import {tideLight,tempest,discharge,flash,impact,lightning} from '../src/campaign/storm.js'
 import {Scene,HemisphereLight} from '../vendor/three.module.min.js'
 import {prepare} from '../src/campaign/scenarios.js'
 const view={span:31,cx:0,cz:0,yaw:.57,pitch:.7,aspect:.47,ground:()=>undefined}
@@ -40,3 +40,15 @@ for(let id=1;id<=12;id++){
  }
 }
 console.log('Quatre éclairs, portée, son, atténuation, interruption et scénarios sur douze îles OK')
+const offshore=tempest(new Scene(),new HemisphereLight(),()=>.06)
+const enabled={...view,coast:()=>true}
+offshore.tick(1.7,1,false,enabled,()=>{})
+assert(offshore.event.reveal)
+assert.equal(tideLight(offshore.event,0,false),0)
+assert(tideLight(offshore.event,.3,false)>.97)
+assert(tideLight(offshore.event,.3,true)<.25)
+assert.equal(tideLight(offshore.event,1.7,false),0)
+offshore.reset()
+offshore.tick(1.7,1,false,{...view,coast:()=>false},()=>{})
+assert(!offshore.event.reveal)
+console.log('Racines invisibles au large, résurgence fugace en bord de mer et atténuation OK')

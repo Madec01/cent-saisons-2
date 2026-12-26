@@ -8,6 +8,9 @@ os.chdir(Path(__file__).resolve().parents[1])
 Path("captures").mkdir(exist_ok=True)
 class Quiet(SimpleHTTPRequestHandler):
  def log_message(self,*args):pass
+ def copyfile(self,src,dst):
+  try:super().copyfile(src,dst)
+  except (BrokenPipeError,ConnectionResetError):pass
 ThreadingHTTPServer.request_queue_size=128
 server=ThreadingHTTPServer(('127.0.0.1',0),Quiet)
 threading.Thread(target=server.serve_forever,daemon=True).start()
@@ -23,7 +26,7 @@ with sync_playwright() as pw:
  window.weatherFrame=step=>{
   for(let i=0;i<step;i++){clock+=.04;climate(.04)}
   light();paint()
-  return {type:weatherType,storm:weatherNow.storm,range:lightning433.event?.kind,level:lightning433.field.value.z,bolt:lightning433.bolt.visible,sounds:thunderNotes.size,age:lightning433.age}
+  return {network:!!islandTree.roots.mesh.children[0]?.visible,type:weatherType,storm:weatherNow.storm,range:lightning433.event?.kind,level:lightning433.field.value.z,bolt:lightning433.bolt.visible,sounds:thunderNotes.size,age:lightning433.age}
  }
  window.snap=()=>{window.takeShot=true;paint();window.takeShot=false}
  '''
@@ -43,15 +46,17 @@ with sync_playwright() as pw:
  def shot(name):
   p.evaluate('snap()')
   p.screenshot(path='captures/'+name+'.png')
- trial('storm')
+ trial('tide')
  print(frame(2),flush=True)
  a=frame(23)
  print(a,flush=True)
  assert a['range']=='near' and a['bolt'] and a['level']>.5
  shot('eclair')
- calm=frame(42)
+ assert frame(5)['network']
+ shot('racines-du-large')
+ calm=frame(37)
  print(calm,flush=True)
- assert not calm['bolt']
+ assert not calm['bolt'] and not calm['network']
  p.wait_for_function('weatherFrame(0).sounds>0',timeout=9000)
  shot('accalmie')
  p.evaluate("document.getElementById('weather').value='clear';document.getElementById('weather').onchange()")

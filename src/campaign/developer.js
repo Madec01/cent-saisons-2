@@ -30,13 +30,14 @@ export function developer(c,{launch,location,leave}){
   $('devSeaNote').hidden=!entry
   $('devSeaNote').textContent=entry?.[1]||''
   $('devLight').hidden=scene.value==='chart'||scene.value==='prologue'
-  $('devWeatherRow').hidden=!!entry
+  $('devWeatherRow').hidden=!!entry||['tide','storm'].includes(scene.value)
   $('devRun').textContent=({prologue:'Voir le prologue',chart:'Voir le tracé',region:'Ouvrir la région',ports:'Voir les ports',crossing:'Lever l’ancre'})[scene.value]||'Lancer l’essai'
   $('devFreeNote').hidden=scene.value!=='free'
   $('devTurnRow').hidden=!['turn','tree'].includes(scene.value)
   const garden=scene.value==='garden'
   $('devGardenRow').hidden=!garden
-  $('devHour').disabled=scene.value==='nightWalk'
+  $('devHour').disabled=scene.value==='nightWalk'||scene.value==='tide'
+  if(scene.value==='tide')$('devHour').value='23'
   $('devEndRow').hidden=!['flight','result','final'].includes(scene.value)
   $('devCount').textContent=turn.value+' / '+turn.max
  }
@@ -53,6 +54,7 @@ export function developer(c,{launch,location,leave}){
   land.append(new Option('Arbre du Souvenir · Tour au choix','tree'))
   land.append(new Option('Enracinement · Pose animée','rooting'))
   land.append(new Option('Orage · Quatre éclairs','storm'))
+  land.append(new Option('Orage · Racines du large','tide'))
   const volume=volumes[id]
   if(id>1){
    if(locks[id]){
@@ -130,9 +132,10 @@ export function developer(c,{launch,location,leave}){
   const view={id:+island.value,scene:scene.value,turn:+turn.value,
    path:$('devEndRow').hidden?'standard':$('devPath').value,
    garden:$('devGarden').value,hour:+$('devHour').value,weather:$('devWeather').value}
-  if(view.scene==='storm'||view.scene==='rooting'){
-   const rain=view.scene==='storm'
+  if(['storm','tide','rooting'].includes(view.scene)){
+   const rain=view.scene!=='rooting'
    if(rain)view.weather='storm'
+   if(view.scene==='tide')view.hour=23
    const c=prepare({...view,scene:'play'})
    for(let i=0;i<(rain?17:5);i++){
     const choices=c.game.board.legalCells().filter(v=>c.allowed(v.q,v.r))
