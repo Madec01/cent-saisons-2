@@ -16,7 +16,7 @@ const islands=[
 ]
 const parties={meadow:'flowers',orchard:'flowers',forest:'lights',rock:'lights'}
 
-function remaining({queue:q,pendingOpening}){
+export function remaining({queue:q,pendingOpening}){
  // Inclure les tuiles d'ouverture encore cachées. Le tirage du joueur,
  // son générateur et les compteurs des promesses restent intacts.
  const copy=new TileQueue(1,q.weights,0,q.visible),families=[]
@@ -24,9 +24,11 @@ function remaining({queue:q,pendingOpening}){
  copy.promettre(q.promesses)
  let i=0
  while(!copy.empty){
+  const n=copy.list.length
   families.push(copy.take().family)
-  if(i<pendingOpening.length&&copy.next)copy.remplacer(copy.list.length-1,pendingOpening[i++])
+  if(n<=copy.visible&&i<pendingOpening.length&&copy.next)copy.remplacer(copy.list.length-1,pendingOpening[i++])
  }
+ if(q.held)families.push(q.held.family)
  return families
 }
 function wish(id,total){
@@ -57,7 +59,17 @@ export function residents(c,candidate){
    advance(story,n,beside('hamlet'),parties[family])
   map.set(key(q,r),{q,r,family})
  }
- turns.forEach(record)
+ let edited=0
+ function changes(n){
+  const edits=game.cycle?.edits
+  while(edits?.[edited]?.n===n){
+   const t=edits[edited++]
+   if(t.from)map.delete(t.from)
+   map.set(key(t.q,t.r),t)
+  }
+ }
+ changes(0)
+ turns.forEach((t,i)=>{record(t,i);changes(i+1)})
  season.waiting=false
  story.options=[]
  story.offer=null

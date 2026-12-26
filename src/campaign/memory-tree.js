@@ -144,6 +144,7 @@ export function memoryTree({campaign,tiles,detail,clock,action,season,night,redu
   for(let n=0;n<3;n++)flowers.setColorAt(i*3+n,paint.copy(blossom).lerp(new T.Color(0xff9f50),hash(i+n)*.24))
  }
  let start=clock,flash=-100,oldSeason=season,from=season,fade=clock-3
+ const promise=!!game.cycle?.next&&!game.ended
  const origin=v(x,y+.52,z)
  // Les pétales ne sont créés que pour le plan final. La même horloge
  // pilote la caméra et les effets, même sur un téléphone peu rapide.
@@ -188,7 +189,7 @@ export function memoryTree({campaign,tiles,detail,clock,action,season,night,redu
    for(let j=0;j<3;j++){
     const u=b+j*2.09
     const flower=(1-.92*closed)*(.034+.016*hash(i+j))*(.48*ease((growth-p.step+.065)/.15)*(1-amount)+amount*(spring+flush*.81+burst*.45))
-    const size=i===1&&j===0?max(.037,flower):flower
+    const size=i===1&&j===0?max(promise?.086+.008*sin(t*2):.037,flower):flower
     if(size<.002)continue
     stamp(flowers,n++,x+drift+r*.77*cos(u),y+r*(kind===2?.35:.64),z+r*.77*sin(u),size,size*.68,size,b)
    }

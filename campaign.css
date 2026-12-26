@@ -1310,3 +1310,22 @@ body:has(#updateStatus:not(:empty)) #mapMenu:after{content:"";position:absolute;
  #chapterPaper article{padding-top:45px;padding-bottom:58px}
  #chapterText{font-size:clamp(15px,2.1vw,20px)}
 }
+
+/* Le cycle reste à portée du pouce sans panneau permanent. */
+.navigator .seasonLine.hasCycle{pointer-events:auto;cursor:pointer;min-height:44px;min-width:100px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.navigator .seasonLine.hasCycle #seasonTitle:after{content:"⌄";color:#ffe6a5;font:15px Georgia;margin-left:6px;vertical-align:2px}
+.navigator .seasonLine.hasCycle.budding #seasonTitle:before{content:"✦";font-size:13px;margin-right:5px;color:#ffe08c}
+.navigator .seasonLine.hasCycle.budding #pips:after{content:"";position:absolute;right:-15px;width:7px;height:7px;background:#ffe59d;border-radius:80% 6%;box-shadow:0 0 7px #ffe599}
+.navigator #cycleHint{position:absolute;translate:-50% -100%;pointer-events:none;white-space:nowrap;color:#fff4c8;background:#103637c7;border-radius:18px;padding:5px 10px;font:italic 14px Georgia;box-shadow:0 4px 12px #16302b26}
+.navigator footer #cycleCancel{color:#ffe6a9;padding:8px;min-height:44px}
+.navigator footer:has(#cycleCancel:not([hidden])) #tray{font:italic 16px Georgia;max-width:60vw}
+#cyclePanel{padding:21px 23px;color:#173f39;overscroll-behavior:contain;background:linear-gradient(145deg,#fff9e9,#f5edda);font:14px/1.43 system-ui}
+#cyclePanel h2{font:italic 32px Georgia;margin:5px 0}
+#cyclePanel h3{margin:16px 0 6px;padding-top:12px;border-top:1px solid #97754540;font:20px/1.18 Georgia}
+#cyclePanel .kicker{padding-right:44px;font-size:10px}
+#cyclePanel p{margin:6px 0 10px}
+#cyclePanel button{min-height:42px;border-radius:24px;padding:9px 16px;background:#215449;color:#fff8e6;font-size:14px}
+#cyclePanel .choices{display:flex;flex-wrap:wrap;gap:8px}
+#cyclePanel #cycleClose{position:sticky;float:right;top:0;width:42px;padding:0;background:#f6ebd0;border:1px solid #86602e40;font:26px Georgia;color:#204c44}
+#cyclePanel .recipe{font-size:13px;border-left:2px solid #c69b58;padding-left:9px}
+#cyclePanel summary{padding:12px 0;color:#74542a;font-weight:600;cursor:pointer}

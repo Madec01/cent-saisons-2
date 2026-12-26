@@ -1,5 +1,6 @@
 // Déroulement d'une île : orchestration des règles, saisons, faune, vœux, souffles, fin et bilan.
 // Modèle pur (sans DOM ni canvas) : utilisable en Node pour les tests et le bot.
+import {thresholds} from '../campaign/harmony.js'
 import { Board } from './board.js';
 import { archetypeOf } from '../data/archetypes.js';
 import { mechIsland } from '../data/campaign.js';
@@ -204,7 +205,7 @@ export class Island {
     return this._av;
   }
 
-  get mods() { return { localBonus: this.def.localBonus, echo: this.def.echo, river: this.baseMods.river, refuge: this.baseMods.refuge, rule: this.rule, climate: this.climate, blight: this.buildOn, ...(this.brume ? { brumeDores: this.brume.saison.dores, brumeMauvais: this.brume.saison.mauvais, brumeTernes: this.brume.saison.ternes } : {}) }; }
+  get mods() { return { welcome: !!this.cycle && this.def.id===1 && !this.placements, localBonus: this.def.localBonus, echo: this.def.echo, river: this.baseMods.river, refuge: this.baseMods.refuge, rule: this.rule, climate: this.climate, blight: this.buildOn, ...(this.brume ? { brumeDores: this.brume.saison.dores, brumeMauvais: this.brume.saison.mauvais, brumeTernes: this.brume.saison.ternes } : {}) }; }
   /** L'habillage de la saison (pluie, vent, chaleur, neige, redoux), tiré de la surprise en cours : purement visuel. */
   get look() { return this.garden ? null : RULE_LOOK[this.rule] || this.climate.look || null; }   // climat venteux : le vent souffle toujours
 
@@ -215,9 +216,9 @@ export class Island {
   get wishCtx() { return { board: this.board, season: this.season, fauna: this.fauna, stats: this.stats, placements: this.placements, seasonsPassed: this.seasonsPassed }; }
   get current() { return this.queue.next; }
   /** Seuils des trois étoiles (points), calibrés par île. */
-  get thresholds() { const f = this.def.starFactors || BALANCE.stars.perCell; return f.slice(0, 3).map((x) => Math.round(this.board.cells * x)); }
+  get thresholds() { if(this.cycle)return thresholds(this); const f = this.def.starFactors || BALANCE.stars.perCell; return f.slice(0, 3).map((x) => Math.round(this.board.cells * x)); }
   /** Étoile d'or : la médiane du bot fort (quatrième facteur calibré), cosmétique, hors porte de chapitre. */
-  get goldThreshold() { const f = this.def.starFactors || BALANCE.stars.perCell; return Math.round(this.board.cells * (f[3] !== undefined ? f[3] : f[2] / 0.9)); }
+  get goldThreshold() { if(this.cycle)return Math.ceil(this.thresholds[2]*1.1); const f = this.def.starFactors || BALANCE.stars.perCell; return Math.round(this.board.cells * (f[3] !== undefined ? f[3] : f[2] / 0.9)); }
   get seasonProgress() { return this.inSeason / this.seasonLength; }
 
   /** Prévisualisation d'une pose de la tuile courante. */
@@ -340,6 +341,13 @@ export class Island {
   }
 
   /** Pose la tuile courante. */
+  takeTile() {
+    const n=this.queue.list.length, tile=this.queue.take();
+    if (this.pendingOpening.length && this.queue.list.length && n<=this.queue.visible)
+      this.queue.remplacer(this.queue.list.length-1,this.pendingOpening.shift());
+    return tile;
+  }
+
   place(q, r, tileOverride = null) {
     if (this.ended || this.passagePret) return null;   // sous la brume, entre la dernière pose de la saison et « Lever la brume », aucune pose
     const tile = tileOverride || this.current;
@@ -348,7 +356,7 @@ export class Island {
     // meilleur total possible pour cette tuile, pour commenter le coup (cosmétique)
     // meilleur coup de référence, primes de fermeture exclues : garder une fermeture pour plus tard n'est pas une faute
     let best = -Infinity; if (!this.garden) for (const c of this.board.legalCells(tile)) { const p = preview(this.board, c.q, c.r, tile, this.season, this.mods); if (!p) continue; const v = p.total - p.closes.reduce((a, x) => a + x.bonus, 0); if (v > best) best = v; }
-    if (!tileOverride) { this.queue.take(); if (this.pendingOpening.length && this.queue.list.length) this.queue.remplacer(this.queue.list.length - 1, this.pendingOpening.shift()); }
+    if (!tileOverride) this.takeTile();
     const placedTile = tile;
     const voeuxAvant = this.wishes.map((w) => w.progress);   // pour dire, après la pose, quel vœu a avancé (un fait, pas un jugement)
     if (this.brume) this.jugerCoup(q, r, placedTile);
@@ -1104,7 +1112,7 @@ export class Island {
     // Livre II : une tuile de mer sans case libre sur le détroit (ou une tuile de terre sans case de terre) est perdue sans
     // pénalité, la suivante vient ; l'île ne finit que si plus rien ne se pose nulle part
     if (this.livre2) { let garde = 0; while (this.current && !this.board.legalCells(this.current).length && this.board.legalCells().length && garde++ < 50) { const t = this.queue.take(); this.stats.lost = (this.stats.lost || 0) + 1; this.emit({ type: 'lost', tile: t }); } }
-    const noTile = this.queue.empty;
+    const noTile = this.queue.empty && !this.queue.held;
     const noMove = this.board.legalCells().length === 0;
     const fini = !!(this.def.maxPoses && this.placements + (this.stats.lost || 0) >= this.def.maxPoses);   // l'entraînement du Souffle court : dix-huit tuiles, puis le bilan
     if (noTile || noMove || fini) this.finish(noMove ? 'full' : 'queue');

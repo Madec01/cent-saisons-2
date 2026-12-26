@@ -1,0 +1,91 @@
+import {key,neighbors} from '../game/hex.js'
+
+// File de campagne fixe. Le premier palier et l'initiation sont conservés.
+// Le troisième se compare aux simulations sur la côte libre (tests/harmony.mjs).
+const stars=[
+ [64,92,120], [73,114,188], [110,174,285],
+ [150,218,295], [152,232,375], [153,212,326], [164,232,350],
+ [171,246,368], [176,254,355], [189,275,412], [195,283,400], [208,303,420]
+]
+export function thresholds(game){
+ const id=typeof game==='number'?game:game.def.id
+ return stars[id-1]?.slice()
+}
+
+// Le candidat s'ajoute à la vue locale uniquement. Pas de modification des
+// tuiles, de la couronne de mer, des caches de rivières ou du journal.
+function landscape(board,candidate){
+ const cells=new Map(board.tiles)
+ if(candidate){
+  const {q,r,tile}=candidate
+  cells.set(key(q,r),{...tile,q,r})
+ }
+ const adjacent=t=>neighbors(t.q,t.r).map(([q,r])=>cells.get(key(q,r))).filter(Boolean)
+ const coast=t=>neighbors(t.q,t.r).some(([q,r])=>!cells.has(key(q,r))&&key(q,r)!==board.garden)
+ const all=family=>Array.from(cells.values()).filter(t=>t.family===family)
+ const count=(tiles,family)=>tiles.filter(t=>t.family===family).length
+ const beside=(t,...families)=>{
+  const near=adjacent(t)
+  return families.every(f=>count(near,f)>0)
+ }
+ function groups(family){
+  const unseen=new Set(all(family)),result=[]
+  for(const start of unseen){
+   const area=[start],rim=new Set()
+   unseen.delete(start)
+   for(const t of area)for(const n of adjacent(t)){
+    if(n.family!==family)rim.add(n)
+    else if(unseen.delete(n))area.push(n)
+   }
+   result.push({area,rim:[...rim]})
+  }
+  return result
+ }
+ return {all,groups,adjacent,coast,beside,count}
+}
+
+const best=(values,score)=>Math.max(0,...values.map(score))
+const goals=[
+ ['Les clairières de Nila','Crée 2 prairies ou pâturages qui touchent chacun une forêt et une tuile d’eau.',2,
+  ({all,beside})=>all('meadow').filter(t=>beside(t,'forest','water')).length],
+ ['Du mont au large','Relie 4 tuiles d’eau. L’ensemble doit toucher une montagne et la mer.',6,
+  ({groups,coast,count})=>best(groups('water'),({area,rim})=>
+   Math.min(4,area.length)+Number(count(rim,'rock')>0)+Number(area.some(coast)))],
+ ['Le passage des oies','Relie 4 forêts pour que le bois touche les ruines et une plage.',6,
+  ({groups,count})=>best(groups('forest'),({area,rim})=>
+   Math.min(4,area.length)+Number(count(rim,'ruins')>0)+Number(count(rim,'sand')>0))],
+ ['Les ports jumeaux','Forme 2 groupes séparés de hameaux. Dans chacun, 2 hameaux doivent toucher la mer.',4,
+  ({groups,coast})=>groups('hamlet').map(({area})=>Math.min(2,area.filter(coast).length))
+   .sort((a,b)=>b-a).slice(0,2).reduce((a,b)=>a+b,0)],
+ ['Le sel des jardins','Place 2 marais qui touchent chacun une plage, de l’eau et un champ.',2,
+  ({all,beside})=>all('marsh').filter(t=>beside(t,'sand','water','field')).length],
+ ['Le rempart des pins','Relie 4 montagnes. Borde cette chaîne de 3 tuiles de forêt.',7,
+  ({groups,count})=>best(groups('rock'),({area,rim})=>Math.min(4,area.length)+Math.min(3,count(rim,'forest')))],
+ ['Les deux marges','Crée 2 groupes séparés de plages. Chacun doit toucher une forêt et de l’eau.',4,
+  ({groups,count})=>groups('sand').map(({rim})=>Number(count(rim,'forest')>0)+Number(count(rim,'water')>0))
+   .sort((a,b)=>b-a).slice(0,2).reduce((a,b)=>a+b,0)],
+ ['La couronne des facteurs','Entoure un même village de 4 bosquets de cerisiers.',4,
+  ({all,adjacent,count})=>best(all('hamlet'),t=>count(adjacent(t),'orchard'))],
+ ['La traversée du col','Relie 5 pics de jade en une chaîne qui touche 2 villages.',7,
+  ({groups,count})=>best(groups('rock'),({area,rim})=>Math.min(5,area.length)+Math.min(2,count(rim,'hamlet')))],
+ ['Les terrasses du miroir','Relie 2 bassins. Le réseau doit toucher un pic et 3 rizières.',6,
+  ({groups,count})=>best(groups('water'),({area,rim})=>
+   Math.min(2,area.length)+Number(count(rim,'rock')>0)+Math.min(3,count(rim,'field')))],
+ ['Le chemin des gâteaux','Bâtis 3 villages qui touchent chacun une rizière et des cerisiers.',3,
+  ({all,beside})=>all('hamlet').filter(t=>beside(t,'field','orchard')).length],
+ ['Les six messagers','Une même forêt de bambous doit toucher 2 pics, 2 bassins et 2 villages.',6,
+  ({groups,count})=>best(groups('forest'),({rim})=>
+   ['rock','water','hamlet'].reduce((sum,f)=>sum+Math.min(2,count(rim,f)),0))]
+]
+
+export function harmony(game,candidate=null){
+ const [title,rule,steps,measure]=goals[game.def.id-1]
+ const landscapeProgress=Math.min(steps,measure(landscape(game.board,candidate)))
+ // Les sommets enneigés automatiquement ne constituent pas une action
+ // stratégique. Une roche mûrie en réserve ou un torrent au dégel, oui.
+ const evolved=!!(candidate?.evolved||candidate?.tile.memoryBloom||
+  game.cycle?.events?.some(e=>e.type!=='festival'&&(e.type!=='snow'||e.reserve)))
+ const target=steps+1,progress=landscapeProgress+Number(evolved)
+ const hint=rule+(evolved?' Évolution obtenue.':' Déclenche une évolution (hors neige naturelle).')
+ return {title,hint,progress,target,done:progress===target,landscape:landscapeProgress,evolved}
+}

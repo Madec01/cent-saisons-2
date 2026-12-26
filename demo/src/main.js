@@ -14,6 +14,8 @@ import {registerOpal,graniteRelief,headland,cliffProfile,cliffColors,opalGrass,o
 import {planHarbour,streamBed,slipway,harbourBed} from './campaign/waterfront.js'
 import {shallows,wakeUniforms,shelfShader,shelfNight,raiseCoast,emergence,rememberCoast,blendDepth} from './campaign/shallows.js'
 import {seasonWave} from './campaign/season-wave.js'
+import {seasonHUD,targetsFor} from './campaign/cycle-ui.js'
+import {bloomArt} from './campaign/seasonal-art.js'
 
 import {skyControls} from './campaign/sky.js'
 import {roaming} from './campaign/roaming.js'
@@ -3649,7 +3651,7 @@ function animate(now){
  moveBanks36();if(seasonFade)moveSeason();nextSeason36()
  paint()
 }
-function pause(){ if(paused)quietSky();if(paused&&wave.active){wave.stop();paint()}if(paused)relicBirths.clear();if(paused&&banks36.length){moveBanks36(true);paint()}mixAt=-1;mix31();if(paused&&front){light();mixAt=-1;mix31();paint()}if(paused&&seasonFade){finishSeason();paint()} $('pause').classList.toggle('stopped',paused);$('pause').textContent=paused?'Animer':'Pause';if(paused&&drop){finishPose();paint();if(showEnd)finishChapter()}
+function pause(){perfMeter?.interrupt(paused); if(paused)quietSky();if(paused&&wave.active){wave.stop();paint()}if(paused)relicBirths.clear();if(paused&&banks36.length){moveBanks36(true);paint()}mixAt=-1;mix31();if(paused&&front){light();mixAt=-1;mix31();paint()}if(paused&&seasonFade){finishSeason();paint()} $('pause').classList.toggle('stopped',paused);$('pause').textContent=paused?'Animer':'Pause';if(paused&&drop){finishPose();paint();if(showEnd)finishChapter()}
  if(paused&&hasShoals())paint()
  $('again').hidden=paused||!lastTurn||!!ghost||!!campaign?.game?.ended
 }
@@ -4258,6 +4260,13 @@ function paint(){
  sea.scale.setScalar(board?.free?max(2,distance/30):1)
  camera.position.set(cx+sin(yaw)*cos(pitch)*distance,cy+distance*sin(pitch),cz+cos(yaw)*cos(pitch)*distance);
  camera.lookAt(cx,cy,cz);camera.updateProjectionMatrix();camera.updateMatrixWorld();hud419?.track(span<overviewSpan*.68);atmosphere();prepare34();vista39.value=smooth01((span/max(1,cv.width)-.021)/.021);ren.render(scene,camera)
+ perfMeter?.frame(ren.info,profile34.title,paused)
+ if(campaign&&ghost&&!$('cycleHint').hidden){
+  const pt=new T.Vector3(ghost.x,.32,ghost.z).project(camera)
+  const hint=$('cycleHint'),half=hint.offsetWidth/2+6
+  hint.style.left=max(half,min(cv.clientWidth-half,(pt.x+1)*cv.clientWidth/2))+'px'
+  hint.style.top=max(135,min(cv.clientHeight-149,(1-pt.y)*cv.clientHeight/2-1.6*cv.clientWidth/span))+'px'
+ }
  wave.render(camera,clock)
  if(drop)drawEffects()
 }
@@ -4269,6 +4278,7 @@ function fit(glide=false){
  // Le cadrage reste stable quand la frontière des poses avance.
  const plan=campaign&&!onMap&&shown
  const frame=plan?Array.from(board.mask,k=>cell(...parse(k),0)):tileList
+ if(plan&&seasonMode?.kind==="tide")for(const t of seasonMode.spots)frame.push(atCell(t))
  let X=[],Y=[];for(let t of frame){X.push(t.x*cos(yaw)-t.z*sin(yaw));let y=-(t.x*sin(yaw)+t.z*cos(yaw))*sin(angle);Y.push(y-1.6,y+(t.f===0?2.36:1.55))}
  let x0=min(...X),x1=max(...X),a=(x0+x1)/2,b=-(min(...Y)+max(...Y))/2/sin(angle);
  cx=a*cos(yaw)+b*sin(yaw);cz=-a*sin(yaw)+b*cos(yaw);cy=0;
@@ -4277,7 +4287,8 @@ function fit(glide=false){
  if(plan){
   const h=cv.clientHeight
   const gap=min(h*.24,h<520?64:126)
-  span=max(x1-x0+5.3,(max(...Y)-min(...Y)+.6)*cv.clientWidth/max(1,h-2*gap))
+  const pad=campaign.game.cycle?min(5.3,1.9+.38*campaign.game.placements):5.3
+  span=max(x1-x0+pad,(max(...Y)-min(...Y)+.6)*cv.clientWidth/max(1,h-2*gap))
  }
  overviewSpan=span
  if(glide&&drop){
@@ -4291,9 +4302,67 @@ function fit(glide=false){
 function hasShoals(){
  return !!campaign&&!onMap&&(board?.free||!campaign.developer)
 }
+let seasonMode=null
+function seasonChoice(action){
+ if(onMap||choosingHouse||campaign.game.ended)return
+ if(trackingHouse)unfollowHouse()
+ finishPose();finishSeason();hideTreeNotice()
+ chapterUI.clearNews()
+ seasonMode=null;ghost=null;shown=true
+ if(action==='keep'||action==='release'||action.startsWith('pick')){
+  if(action.startsWith('pick'))campaign.act('pick',+action.at(-1))
+  else campaign.act(action)
+  choice=visualTile(campaign.game.current)
+ }else if(action){
+  seasonMode=targetsFor(campaign,action)
+  if(!seasonMode.spots.length){seasonMode=null;refreshPreview();return}
+ }
+ guides();ui()
+ if(autoFrame)fit();else paint()
+}
+if($('cycleCancel'))$('cycleCancel').onclick=()=>seasonChoice(null)
+function seasonTap(t,same){
+ const {kind,from,source}=seasonMode
+ if(source){
+  seasonMode=targetsFor(campaign,'move',board.get(t.q,t.r))
+  ghost=null;refreshPreview();return
+ }
+ if(!same){ghost=t;refreshPreview();return}
+ if(!campaign.act(kind,t.q,t.r,...(from?[from.q,from.r]:[]))){
+  seasonChoice(null);return
+ }
+ seasonMode=null
+ if(kind==='tide'){submitCampaign();return}
+ playSound('shoal',.13)
+ syncCampaign(false,autoFrame)
+ if(autoFrame)fit()
+}
+function seasonTargets(){
+ const {spots,source,kind}=seasonMode
+ for(const {q,r,bridge} of spots){
+  const t=cell(q,r,0),selected=ghost&&ghost.q===q&&ghost.r===r
+  const face=new T.Mesh(new T.CircleGeometry(1.91,6,PI/6),new T.MeshBasicMaterial({visible:false,side:T.DoubleSide}))
+  face.rotation.x=-PI/2;face.position.set(t.x,source?.15:0,t.z)
+  face.userData=t;targets.push(face);grid.add(face)
+  if(selected){
+   preview42(t)
+   if(kind==='tide'){
+    const a=cell(...bridge,0)
+    gridMarks('Banc de sable',availableDot,[a],0xffdb87,1)
+    const points=Array.from({length:6},(_,i)=>new T.Vector3(a.x+(t.x-a.x)*i/7,.04,a.z+(t.z-a.z)*i/7))
+    grid.add(new T.Points(new T.BufferGeometry().setFromPoints(points),new T.PointsMaterial({color:0xffe6ae,size:3,depthTest:false,transparent:true})))
+   }
+  }else{
+   const ring=new T.Mesh(new T.RingGeometry(.24,.34,24),new T.MeshBasicMaterial({color:0xffdc83,depthTest:false,transparent:true,opacity:.94}))
+   ring.rotation.x=-PI/2;ring.position.set(t.x,source?.36:.02,t.z)
+   ring.renderOrder=98;grid.add(ring)
+  }
+ }
+}
 function preview42(t){
+ const choice=visualTile(seasonMode?.tile||campaign.game.current)
  const family=(isWind(campaign.id)?'wind:':isOpal(campaign.id)?'opal:':'')+(choice===11?'pasture':keys[choice])
- const edges=campaign.game.preview(t.q,t.r).edges
+ const edges=seasonMode?[]:campaign.game.preview(t.q,t.r).edges
  if(hasShoals()){
   reflections.select(t,family,edges.map(edge=>{
    const other=atCell(edge)
@@ -4341,6 +4410,7 @@ function guides(origin){
   if(!origin&&hasShoals()&&campaign.pending)banks.refresh(board.legalCells().map(t=>cell(t.q,t.r,0)),clock,false,tileList)
   return
  }
+ if(seasonMode){seasonTargets();return}
  const guided=!!campaign?.target||choosingHouse,h=campaign?.run?.house
  const free=[],later=[],shoals=[],wet=hasShoals()
  for(const k of board.mask){
@@ -4584,7 +4654,7 @@ function moveBanks36(finish=false){
 }
 
 let islandTree
-function draw(arrival=false){
+function draw(arrival=false,deferPaint=false){
  hideTreeNotice()
  const prev36=tileList||[]
  if(drop)finishPose()
@@ -4644,12 +4714,14 @@ function draw(arrival=false){
  if(legend?.placed)bringHouse(legend,arrival===true)
  else wanderer=null
  if(campaign)$('rover').hidden=!wanderer
+ if(last&&campaign?.game?.cycle?.bud===campaign?.game?.placements)islandTree?.touch(clock)
+ if(campaign?.game?.cycle&&!onMap)bloomArt({wishes:wishViews,tiles:tileList,events:campaign.game.cycle.events,theatre,figure,part,block:block38,stone,night,motion,rise:riseAt,clock,season,lib,detail:detail39,reduced:paused||reducedHouse.matches,tree:islandTree,turn:action&&last?campaign.game.placements:-1,person:person38,feature,weather:weatherNow})
  poolActors34();moveLife(0);guides(action?.tile)
  beginBanks36(prev36,action)
  if(last){beginPose(action,prev36);moveLife(0)}
  if(seasonSource)startSeason();else {tintCrop36();tintLeaves();thaw.value=season===3?0:1}
  mixAt=-1;mix31()
- ui();paint()
+ ui();if(!deferPaint)paint()
 }
 function read(k,d){try{return JSON.parse(localStorage.getItem('cent-saisons-demo.lab.'+k))??d}catch{return d}}
 function save(k,d){if(document.body.classList.contains('testing'))return;try{localStorage.setItem('cent-saisons-demo.lab.'+k,JSON.stringify(d))}catch{}}
@@ -4689,7 +4761,8 @@ function ui(){
   $('shoals').hidden=!hasShoals()||campaign.game.ended
   $('shoals').textContent=showBanks?'Masquer les fonds immergés':'Afficher les fonds immergés'
   $('shoals').setAttribute('aria-pressed',String(showBanks))
-  chapterUI.hud(ghost,shown,choosingHouse)
+  chapterUI.hud(seasonMode?null:ghost,shown,choosingHouse)
+  seasonHUD(campaign,ghost,seasonMode,seasonChoice,choosingHouse)
   if(campaign.memory)chapterUI.seasonButtons(season)
   return
  }
@@ -5299,6 +5372,7 @@ function moveGround(a,time){
 const atCell=t=>({x:D*(t.q+t.r/2),z:3*t.r})
 const gold='#ffdc87',ice='#a4eaff',good='#a9f3c7',bad='#ffab99'
 function beginPose(action,prior){
+ perfMeter?.animation()
  let {q,r,f,tile,result,meshes,seasonEvents,to,extra,previous}=action
  const center=atCell(action),wet=f===4
  const a=drop={start:clock,tile,center,wet,objects:meshes,extras:action.extras,
@@ -5441,6 +5515,7 @@ function beginPose(action,prior){
  tickPose()
 }
 function restorePose(a){
+ perfMeter?.settled()
  a.roots?.dispose()
  a.surge?.finish()
  emergence.repair496.value.z=4
@@ -5536,7 +5611,7 @@ function tickPose(){
  }
 }
 $('again').onclick=()=>{
- if(!lastTurn||ghost||paused)return
+ if(!lastTurn||ghost||paused||seasonMode)return
  finishPose();unlockSound();queued=lastTurn;draw()
 }
 const projected=new T.Vector3()
@@ -6449,6 +6524,7 @@ const profiles34={
  lean:{title:'Léger',ratio:1,shadow:768,delay:.134,particles:.52,far:118,interval:31}
 }
 let requested34=read('quality34','auto'),tier34='normal',lastShadow34=-10
+let perfMeter
 let profile34=profiles34.normal,lastRaf34=0,frames34=0,sum34=0,lastChange34=0,fast34=0
 function quality34(id){
  tier34=id;profile34=profiles34[id]
@@ -6637,8 +6713,8 @@ function tap(x,y){
  if(cameraDirty34)paint()
  const r=cv.getBoundingClientRect()
  ray.setFromCamera(new T.Vector2((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2),camera)
- if(wanderer&&!choosingHouse&&(!shown||!ray.intersectObjects(targets,false).length)&&knockHouse(x,y,r))return
- if(!choosingHouse&&relicViews.length){
+ if(!seasonMode&&wanderer&&!choosingHouse&&(!shown||!ray.intersectObjects(targets,false).length)&&knockHouse(x,y,r))return
+ if(!seasonMode&&!choosingHouse&&relicViews.length){
   // Laisser la priorité aux cases à poser. En vue libre, élargir le toucher.
   const hit=ray.intersectObjects(relicViews,false)[0]
   const found=hit?.object||relicViews.find(o=>{
@@ -6651,7 +6727,7 @@ function tap(x,y){
   }
  }
  // De près, le tronc masque parfois un banc de sable derrière le hameau.
- if(islandTree&&!choosingHouse&&!ghost&&!drop&&(!shown||span<=7||!ray.intersectObjects(targets,false).length)&&
+ if(!seasonMode&&islandTree&&!choosingHouse&&!ghost&&!drop&&(!shown||span<=7||!ray.intersectObjects(targets,false).length)&&
     islandTree.hit(camera,x-r.left,y-r.top,r.width,r.height,span)){
   listenToTree()
   return
@@ -6667,6 +6743,7 @@ function tap(x,y){
  if(!t){if(ghost){ghost=null;refreshPreview()}return}
  if(choosingHouse){inspectHousePlot(t);return}
  const same=ghost&&ghost.q===t.q&&ghost.r===t.r
+ if(seasonMode){seasonTap(t,same);return}
  if(campaign&&same){submitCampaign();return}
  ghost=same?null:t
  if(hasShoals()&&ghost)playSound('shoal',.13)
@@ -6884,7 +6961,7 @@ function storyProgress(found,first=false){
 }
 let campaign,chapterUI,bookUI,onMap=false,showEnd=false,tour44=null
 const visualTile=t=>t.family==='ruins'?3:t.family==='meadow'&&t.variant===3?11:keys.indexOf(t.family)
-function syncCampaign(placed){
+function syncCampaign(placed,reframe=false){
  if(!placed)loomGust.value.x=-100
  const g=campaign.game
  board=g.board;score=g.score;choice=g.current?visualTile(g.current):0
@@ -6892,6 +6969,8 @@ function syncCampaign(placed){
  for(const t of ledger)t.f=visualTile(t.tile)
  // Les animations de pose ajoutent leurs objets 3D à une copie du tour.
  lastTurn=ledger.length?{...ledger.at(-1)}:null
+ // Le gel a pu déplacer la dernière terre. Garder le journal historique intact.
+ if(lastTurn&&g.cycle?.edits.some(e=>e.n===g.placements&&e.from===key(lastTurn.q,lastTurn.r)))lastTurn=null
  history=ledger.map(t=>[t.q,t.r,t.f,t.s])
  $('season').selectedIndex=SEASONS.indexOf(g.season)
  ghost=null;shown=!g.ended
@@ -6908,7 +6987,7 @@ function syncCampaign(placed){
  showEnd=placed&&g.ended
  if(showEnd&&campaign.pending)document.querySelector('footer').style.minHeight=document.querySelector('footer').offsetHeight+'px'
  if(showEnd&&!campaign.pending)beginDeparture(true)
- draw()
+ draw(false,reframe)
  if(placed&&!g.ended){
   chapterUI.progress()
   storyProgress(found)
@@ -7200,6 +7279,8 @@ function sendCard(){
  }
 }
 function clearIsland(){
+ seasonMode=null;$('cyclePanel').close()
+ perfMeter?.interrupt()
  quietSky()
  hideTreeNotice()
  clearDeparture()
@@ -7215,7 +7296,7 @@ function clearIsland(){
 }
 // Le modèle de campagne est reconstruit une seule fois. L’atlas conserve
 // l’horloge de la traversée et le bouton Passer jusqu’au dernier plan.
-const hud419=campaignRoot&&immersion(cv,()=>!onMap&&!ghost&&!choosingHouse&&!campaign.target&&
+const hud419=campaignRoot&&immersion(cv,()=>!onMap&&!ghost&&!seasonMode&&!choosingHouse&&!campaign.target&&
  !campaign.pending&&!campaign.game.ended&&!tour44&&!fingers.size&&$('playHouse').hidden)
 const stage419=crossingStage(scene,sea)
 let aspect419,marks419,light419
@@ -7307,6 +7388,7 @@ function openIsland(id,options={}){
 }
 function mapView(){chapterUI.atlas.resize()}
 function showMap(title=false,trial){
+ perfMeter?.interrupt()
  leaveTitle()
  document.body.classList.remove('landed419','quiet','looking')
  if(!trial)storeHour()
@@ -7488,6 +7570,7 @@ function visitHouse(site){
  }
 }
 function chooseHouse(active){
+ seasonMode=null
  finishPose();finishSeason();chapterUI.clearNews()
  ghost=null;choosingHouse=active;shown=active||!campaign.game.ended
  document.body.classList.toggle('choosingHouse',active)
@@ -7533,6 +7616,7 @@ function inspectHousePlot({q,r}){
  }
 }
 function submitCampaign(){
+ if(seasonMode)return
  if(choosingHouse){chooseHouse(false);return}
  if(campaign.pending){showEnd=false;finishPose();finishSeason();bookUI.list();return}
  if(campaign.game.ended){showEnd=false;finishPose();finishSeason();openResult();return}
@@ -7540,16 +7624,17 @@ function submitCampaign(){
  if(!ghost||!campaign.allowed(ghost.q,ghost.r))return
  unlockSound();finishPose()
  const g=campaign.game
+ perfMeter?.pose()
  if(g.inSeason+1===g.seasonLength&&!paused){
   takeSeasonSnapshot()
   seasonSource.placed={q:ghost.q,r:ghost.r}
  }
  campaign.run.hour=solar
  campaign.place(ghost.q,ghost.r)
- syncCampaign(true)
+ const reframe=!g.ended&&autoFrame
+ syncCampaign(true,reframe)
  if(paused)playSound('tile_place_1',.44)
- // Ne pas perdre la prochaine case du guide si le joueur a changé le zoom.
- if(!g.ended&&(campaign.target||autoFrame))fit(board.free&&!reducedHouse.matches)
+ if(reframe)fit(board.free&&!reducedHouse.matches)
 }
 // Un seul plateau et un seul rendu du relief pour toute l'ouverture.
 // Seuls les uniformes, la lumière, la caméra et les habitants évoluent.

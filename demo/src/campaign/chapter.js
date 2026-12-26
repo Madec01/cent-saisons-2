@@ -1,3 +1,4 @@
+import {startCycle,grow,act} from './cycle.js'
 import {locks,readLock,moveLock,matches,awakened,turn,solved} from './locks.js'
 import {FreeBoard} from './free-island.js'
 import {travelMail,deliver} from './letters.js'
@@ -62,6 +63,7 @@ function play(game,q,r){
  game.lastEvents.length=0
  const result=game.place(q,r)
  const change=game.lastEvents.find(e=>e.type==='season')
+ if(game.cycle)grow(game,q,r,tile,SEASONS[s],change)
  const seasonEvents=change?[...change.events]:[]
  const extra=game.score-before-result.total
  if(change){
@@ -76,23 +78,45 @@ function play(game,q,r){
  }
  return {q,r,s,tile,previous,result,extra,seasonEvents,to:change?SEASONS.indexOf(game.season):null}
 }
-function rebuild(id,{moves,fusions:choices=[],house,free}){
+function rebuild(id,{moves,fusions:choices=[],house,free,cycle,guide}){
  if(!Array.isArray(choices)||choices.length>recipes.length)throw Error('Carnet invalide')
  const game=createRun(id,free),turns=[],fusions=[]
+ let index=0
+ if(cycle!==undefined){
+  if(!free||!Array.isArray(cycle)||cycle.length>4*(moves.length+1))throw Error('Cycle invalide')
+  startCycle(game)
+ }
+ // Une construction, un jardin et un pouvoir peuvent partager le même tour.
+ function decisions(){
+  while(cycle?.[index]?.[0]===game.placements){
+   const [,kind,args,built,anchored]=cycle[index]
+   if(built!==fusions.length||anchored!==!!game.board.garden)break
+   if(guide&&game.placements<steps.length||typeof kind!=='string'||!Array.isArray(args)||args.length>4||
+    !act(game,anchored?{q:house.q,r:house.r}:null,kind,...args))throw Error('Choix de saison invalide')
+   index++
+  }
+ }
  function anchor(){
-  if(!game.board.anchor||house?.at!==game.placements)return
+  if(!game.board.anchor||game.board.garden||house?.at!==game.placements)return
+  // Si une fusion précède le pouvoir puis le jardin dans ce tour,
+  // attendre sa résolution avant de réserver la case du monument.
+  const next=cycle?.[index]
+  if(next?.[0]===game.placements&&!next[4])return
   if(!game.board.canPlace(house.q,house.r))throw Error(id===1?'Maison de Brindelune invalide':'Monument invalide')
   game.board.anchor(house)
  }
- anchor()
+ decisions();anchor();decisions()
  for(const [q,r] of moves){
   turns.push(play(game,q,r))
-  anchor()
+  decisions();anchor();decisions()
   while(choices[fusions.length]?.at===game.placements){
    const f=choices[fusions.length]
    if(!build(game,fusions,f.id,f.q,f.r))throw Error('Fusion impossible')
+   decisions();anchor();decisions()
   }
  }
+ if(cycle&&house&&!game.board.garden)throw Error('Jardin invalide')
+ if(index!==(cycle?.length||0))throw Error('Tour de saison invalide')
  if(fusions.length!==choices.length)throw Error('Tour de fusion invalide')
  return {game,turns,fusions}
 }
@@ -145,6 +169,7 @@ function decode(raw){
         canCompleteCollection(book,game,id))))throw Error('Dernier tour invalide')
    if(game.score!==run.score||game.ended!==(k==='memories'||!!run.pending))throw Error('Partie incompatible')
    out[k][id]={moves:run.moves.map(([q,r])=>[q,r]),score:game.score,guide:run.guide,fusions}
+   if(run.cycle)out[k][id].cycle=run.cycle
    if(run.free)out[k][id].free=true
    {
     const state=tale(game,k==='memories',volumes[id])
@@ -165,7 +190,7 @@ function decode(raw){
     const {q,r,at}=(legacy?{...game.board.legalCells()[0],at:game.placements}:run.house)||{}
     if(!awakened(book)||book.items.length!==volumes[id].objects.length||![q,r,at].every(Number.isInteger)||
        at<0||at>game.placements||run.guide&&at<steps.length||
-       !game.board.isEmpty(q,r)||!rebuild(id,{moves:run.moves.slice(0,at),free:run.free}).game.board.canPlace(q,r))
+       !game.board.isEmpty(q,r)||!run.cycle&&!rebuild(id,{moves:run.moves.slice(0,at),free:run.free}).game.board.canPlace(q,r))
      throw Error(id===1?'Maison de Brindelune invalide':'Monument invalide')
     out[k][id].house={q,r,at}
     const stop=run.house.rest
@@ -195,6 +220,7 @@ function decode(raw){
    if(Number.isFinite(run.hour)&&run.hour>=0&&run.hour<24)out[k][id].hour=run.hour
    cacheSurvey(id,out[k][id],game)
   }
+  if(out.plays[id]&&value.harmonies?.[id]===true)(out.harmonies??={})[id]=true
   if(Boolean(out.plays[id])!==Boolean(out.memories[id]))throw Error('Souvenir manquant')
   if((out.best[id]||out.stars[id])&&!out.plays[id])throw Error('Record isolé')
   if(out.memories[id]&&out.memories[id].score>(out.best[id]||0))throw Error('Record invalide')
@@ -391,7 +417,7 @@ export class Campaign {
  resumable(id,restart){
   const run=this.data.runs[id]
   // Une introduction déjà ouverte sans pose ni jardin ne fixe pas la côte.
-  if(restart||this.free&&run&&!run.free&&!run.moves.length&&!run.house)return
+  if(restart||this.free&&run&&!run.cycle&&!run.moves.length&&!run.house)return
   return run
  }
  setup(id,restart=false){
@@ -407,13 +433,23 @@ export class Campaign {
   if(memory&&(!run||restart))return false
   if(!run||restart){
    run={moves:[],fusions:[],score:0,guide:id===1&&!this.data.plays[1]}
-   if(this.free||chapter[id-1].def.free)run.free=true
+   if(this.free||chapter[id-1].def.free){run.free=true;run.cycle=[]}
   }
   const {game,turns}=rebuild(id,run)
   Object.assign(this,{id,run,game,turns,memory})
   this.recordSeals()
   // Ouvrir une sauvegarde antérieure ne doit pas la réécrire avant le premier changement.
   if(!memory&&this.data.runs[id]!==run){this.data.runs[id]=run;this.save()}
+  return true
+ }
+ act(kind,...args){
+  const {game,run}=this
+  if(!run?.cycle||this.memory||this.target||this.blocked||this.data.runs[this.id]!==run)return false
+  if(!act(game,run.house,kind,...args))return false
+  run.cycle.push([game.placements,kind,args,run.fusions.length,!!run.house])
+  surveys.delete(run)
+  this.recordSeals()
+  this.save()
   return true
  }
  skip(){this.run.guide=false;this.save()}
@@ -448,6 +484,7 @@ export class Campaign {
   data.plays[id]=(data.plays[id]||0)+1
   data.best[id]=Math.max(game.score,data.best[id]||0)
   data.stars[id]=Math.max(game.result.stars,data.stars[id]||0)
+  if(game.cycle?.events.some(e=>e.type==='festival'))(data.harmonies??={})[id]=true
   data.seeds+=game.result.seeds
   cacheSurvey(id,run,game)
   data.memories[id]=run

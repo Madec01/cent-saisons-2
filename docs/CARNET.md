@@ -12,6 +12,17 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.39.0 · Le cycle du Souvenir
+
+- Une publication commune aux douze îles et aux sept îles de la démo 1.4.0. Les îles déjà commencées avec l’ancien moteur de score conservent leurs règles. Les nouveaux choix sont enregistrés dans leur ordre d’exécution, y compris les tours avec fusion ou monument. Reprendre ou exporter la partie préserve la réserve, les dons, les terrains et les vœux.
+- Première prairie guidée à +2, cadrage initial rapproché puis recul progressif, zoom manuel préservé. Une courte indication près du reflet signale un vœu, une promesse, un paysage en préparation ou un changement d’harmonie.
+- Le nom de la saison ouvre Éclosion, Marée basse, Abondance ou Grand gel. Réserve d’une tuile, maturation et retour automatique à la dernière pose. Première promesse de la saison, bourgeon sur l’arbre puis don à utiliser pendant la saison suivante. Le gel préserve les connexions, les objets révélés, les bâtiments et les haltes de la Maison.
+- Fleurs et papillons, ruches, lapins, roue d’irrigation, marché, sommet enneigé et torrent, arbres anciens, récolte, maison commune et fête de l’arbre. Les évolutions restent attachées aux terrains. Douze défis d’harmonie indépendants de la progression, avec une fleur dans l’atlas et au bilan.
+- Première étoile et seuils d’initiation inchangés. Sur cinq campagnes de référence sans pouvoirs ni réserve, le hasard donne 10 étoiles, le meilleur de trois tirages 21, la meilleure pose immédiate 26, l’anticipation des habitats 33 et les habitats avec ateliers 36 sur 36. Mesures déterministes reproductibles avec `node tests/harmony.mjs --balance`. Les douze défis sont réalisables avec les files de base.
+- En mode développeur, tour au choix sur les côtes libres et mesure locale facultative de fluidité. En WebGL logiciel à 360 × 740, les poses 13 à 18 de Brindelune passent de douze rendus synchrones à six. La fluidité réelle reste à vérifier sur téléphone.
+- Contrôles de la file, des quatre pouvoirs et du retour de réserve dans `tests/cycle.mjs`, gestes tactiles dans `tests/cycle.py`, sauvegardes et accès séparés de la démo. Les Hautes-Voiles restent réservées au jeu complet. Prochaine étape après les retours sur le cycle, la quatrième région et ses six îles.
+- Les 41 scripts JavaScript passent. Essais tactiles sous Chromium, guide sur trois formats, ouverture directe en hiver, reprise hors connexion de la démo et transfert vers le jeu complet vérifiés. Caches `312a3d7829e3261c` et `7f0c2b05607184cf`.
+
 ## V4.33.7 · Du chêne au large
 
 - Pendant le survol, la lumière traversait le tronc, puis disparaissait sous le terrain avant de ressurgir dans l’eau. Les racines du littoral restaient sombres et le fondu commençait avant l’arrivée de la sève aux caps éloignés.

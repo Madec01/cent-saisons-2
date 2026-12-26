@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.33.7
+# Cent Saisons 2 · V4.39.0
 
 Cartographe d’un village flottant, tu suis la racine lumineuse du dernier arbre connu. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
@@ -41,17 +41,38 @@ Le premier chapitre réunit les trois îles de l’Archipel du Nord. Il suffit d
 | Île | Terrains au départ | Tuiles à poser | Saison | Seuils des étoiles |
 | --- | --- | ---: | ---: | --- |
 | Brindelune | Hameau | 27 | 6 poses | 64 · 92 · 120 |
-| Rocambre | Hameau et montagne | 31 | 7 poses | 73 · 102 · 135 |
-| Plumepré | Hameau et ruines | 42 | 9 poses | 110 · 158 · 202 |
-| Portécume | Hameau, montagne et ruines | 44 | 10 poses | 150 · 216 · 268 |
-| Selbrune | Hameau, marais et eau | 46 | 11 poses | 152 · 211 · 265 |
-| Hautvent | Hameau, montagne et forêt | 48 | 11 poses | 153 · 209 · 265 |
-| Encremer | Hameau, forêt et plage | 50 | 12 poses | 164 · 225 · 281 |
-| Séliane | Village, prairie et bassin | 52 | 13 poses | 171 · 237 · 297 |
-| Hautes-Ronces | Village, pic et prairie | 52 | 13 poses | 176 · 242 · 303 |
-| Miralys | Village, bassin et rizière | 56 | 14 poses | 189 · 260 · 325 |
-| Oréane | Village, bambous et bassin | 56 | 14 poses | 195 · 266 · 330 |
-| Célestève | Village, pic et galets | 60 | 15 poses | 208 · 290 · 359 |
+| Rocambre | Hameau et montagne | 31 | 7 poses | 73 · 114 · 188 |
+| Plumepré | Hameau et ruines | 42 | 9 poses | 110 · 174 · 285 |
+| Portécume | Hameau, montagne et ruines | 44 | 10 poses | 150 · 218 · 295 |
+| Selbrune | Hameau, marais et eau | 46 | 11 poses | 152 · 232 · 375 |
+| Hautvent | Hameau, montagne et forêt | 48 | 11 poses | 153 · 212 · 326 |
+| Encremer | Hameau, forêt et plage | 50 | 12 poses | 164 · 232 · 350 |
+| Séliane | Village, prairie et bassin | 52 | 13 poses | 171 · 246 · 368 |
+| Hautes-Ronces | Village, pic et prairie | 52 | 13 poses | 176 · 254 · 355 |
+| Miralys | Village, bassin et rizière | 56 | 14 poses | 189 · 275 · 412 |
+| Oréane | Village, bambous et bassin | 56 | 14 poses | 195 · 283 · 400 |
+| Célestève | Village, pic et galets | 60 | 15 poses | 208 · 303 · 420 |
+
+## Le cycle du Souvenir
+
+Sur une nouvelle partie, touche **le nom de la saison** sous le score. Les sept poses guidées de Brindelune restent facultatives. La première prairie près de l’Arbre du Souvenir vaut deux points. Les pouvoirs sont disponibles dès que le guide se termine ou que tu le passes.
+
+| Saison | Pouvoir facultatif, une fois par saison | Tuile à garder en réserve au changement de saison |
+| --- | --- | --- |
+| Printemps | Éclosion fait pousser une prairie ou une forêt supplémentaire. | Une forêt devient ancienne. |
+| Été | Marée basse permet de poser au large. Une plage relie la nouvelle terre à la rive. | Un champ donne une grande récolte. |
+| Automne | Abondance fait passer la deuxième ou la troisième tuile en tête. | Un verger devient centenaire. |
+| Hiver | Grand gel déplace une terre en conservant les liens de l’île et les découvertes. | Une montagne conserve sa neige. |
+
+La réserve contient une seule tuile. Tu peux la garder plusieurs saisons. Reprends-la au tour de ton choix, ou laisse-la revenir d’elle-même à la dernière pose. Elle vaut quatre points de plus si elle a mûri.
+
+Relie les terrains d’une promesse pendant la même saison. La première combinaison réalisée fait bourgeonner l’arbre. À la saison suivante, touche le nom de celle-ci pour recevoir un don en plus de ton pouvoir. Les combinaisons proposées suivent ta file de tuiles.
+
+Prépare aussi tes paysages. Par exemple, une prairie au contact d’une forêt et d’un point d’eau fleurit en été. Si un hameau la borde, des ruches apparaissent en automne. Les deux premières évolutions de chaque transition rapportent trois points chacune. Retrouve toutes les recettes sous **Évolutions**.
+
+Chaque île a un défi d’**Harmonie parfaite**. Il faut conserver une disposition particulière à la fin de la partie et provoquer une évolution. La neige naturelle seule ne suffit pas. Une fête se tient près de l’arbre et une fleur accompagne les étoiles dans l’atlas. Le défi est facultatif. Les parties déjà en cours conservent leurs règles et leurs scores.
+
+Dans le mode développeur, sélectionne **Pouvoirs des saisons · Tour au choix**. Sur Brindelune, les tours 0, 6, 12 et 18 ouvrent chacun une saison différente. Tu peux aussi cocher **Mesurer la fluidité sur l’île** pour observer les performances sur ton téléphone.
 
 ## Jouer
 
@@ -391,7 +412,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.3.7
+## Démo 1.4.0
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/cent-saisons-2/demo/)
 

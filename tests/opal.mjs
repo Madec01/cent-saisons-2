@@ -40,7 +40,9 @@ for(const [path,route] of Object.entries(opalPaths)){
  assert.equal(c.game.seasonLength,10)
  assert(c.game.board.free)
  assert.equal(c.game.queue.remaining,44)
- assert.deepEqual([...c.game.thresholds,c.game.goldThreshold],islandThresholds(c.game.def))
+ assert.deepEqual(c.game.thresholds,[150,218,295])
+ assert.ok(c.game.goldThreshold>c.game.thresholds[2])
+ assert.deepEqual(islandThresholds(c.game.def),[150,216,268,296])
  const first=c.book.ends.length===0
  for(const [i,[q,r]] of route.entries()){
   const pv=c.game.preview(q,r)

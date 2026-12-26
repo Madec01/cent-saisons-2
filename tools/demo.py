@@ -20,7 +20,7 @@ def worker_files():
     return json.loads((root/'sw.js').read_text().split('revisions=')[1].split('// Runtime')[0])
 
 # Une liste fermée de ressources du jeu, sans modèles de travail ni outils.
-exclude = re.compile(r'src/(campaign/(wind-.*|loom.*|developer|scenarios)|data/high-sails)\.js|assets/audio/soundtrack/(V[1-9ABC]|cimes|voiles)\.mp3')
+exclude = re.compile(r'src/(campaign/(wind-.*|loom.*|developer|performance|scenarios)|data/high-sails)\.js|assets/audio/soundtrack/(V[1-9ABC]|cimes|voiles)\.mp3')
 for name in [*worker_files(), 'sw.js', 'LICENSE', 'CREDITS.md', 'vendor/LICENSE-three.txt',
              'assets/atlas/OFL.txt', 'assets/audio/soundtrack/credits.json']:
     if name=='loom.css' or exclude.fullmatch(name):
@@ -40,7 +40,7 @@ def html(s):
     s = s.replace('Le réveil des îles', 'Démo · Sept îles')
     s = s.replace('Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil.',
                   'Exporte ta partie pour la reprendre dans le jeu complet ou sur un autre appareil.')
-    return re.sub(r'V4\.\d+\.\d+', 'Démo 1.3.7', s)
+    return re.sub(r'V4\.\d+\.\d+', 'Démo 1.4.0', s)
 
 edit('index.html', html)
 manifest = json.loads((out/'manifest.webmanifest').read_text())
@@ -54,6 +54,8 @@ def main(s):
     return s.replace("track.area==='wind'?'Carte des cimes':", '').replace("area==='wind'?'cimes':", '').replace("area==='wind'?'voiles':", '')
 
 edit('src/main.js', main)
+edit('src/campaign/harmony.js', lambda s: cut(cut(s, ' [171,', '\n]'), " ['La couronne des facteurs'", '\n]'))
+edit('src/campaign/cycle-ui.js', lambda s: cut(cut(s, 'const wind=', '\n', 'const wind=names'), ' if(isWind(c.id))Object.assign(source,', '\n'))
 edit('src/campaign/regions.js', lambda s: cut(s, " {id:'wind'", '\n]'))
 edit('src/campaign/chart.js', lambda s: cut(s, '  if(accessible(regions[2]', '  for(const sea of regions)').replace(',[3,684,1196,63,-.09]', ''))
 edit('src/campaign/music.js', lambda s: cut(s, 'export const windAlbums=', 'const playlists=', 'export const windAlbums=[]\n'))
@@ -123,4 +125,4 @@ shutil.copyfile(root/'tools/offline.mjs', out/'tools/offline.mjs')
 subprocess.run(['node',out/'tools/offline.mjs'],check=True)
 (out/'tools/offline.mjs').unlink()
 (out/'tools').rmdir()
-print(f'Démo 1.3.7 · {size} Mo · {out}')
+print(f'Démo 1.4.0 · {size} Mo · {out}')
