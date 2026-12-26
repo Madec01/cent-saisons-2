@@ -1,3 +1,4 @@
+import {villageFrame} from '../src/campaign/floating-village.js'
 import assert from 'node:assert/strict'
 import {Campaign} from '../src/campaign/chapter.js'
 import {rememberedIsland} from '../src/campaign/title-island.js'
@@ -33,5 +34,27 @@ for(const aspect of [.45,1,2.1])for(const reduced of [true,false]){
  }
  assert.deepEqual(seasons,[0,1,2,3,1])
  assert(last.growth<.01&&last.life===0)
+}
+// Seule coupe caméra, sous le fondu opaque de la lettre de 38 à 51 s.
+for(const aspect of [.39,.48,1,2.1])for(const reduced of [true,false]){
+ const frame=t=>villageFrame(t,aspect,reduced)
+ for(const [a,b] of [[0,38.05],[51,62.6]]){
+  let last=frame(a)
+  for(let i=1;i<=(b-a)*60;i++){
+   const shot=frame(a+i/60)
+   assert(shot.eye.distanceTo(shot.focus)>2)
+   assert(shot.eye.distanceTo(last.eye)<.21)
+   assert(shot.focus.distanceTo(last.focus)<.06)
+   assert(shot.boat.z>=last.boat.z)
+   if(reduced){
+    assert.equal(shot.flash,0)
+    if(a===0)assert(shot.eye.equals(last.eye))
+   }
+   last=shot
+  }
+ }
+ assert(frame(24).rain>.9&&frame(31).rain===0)
+ assert(frame(26).roots===0&&frame(35.6).roots>=1)
+ assert(frame(52).dawn===1)
 }
 console.log('Prologue, ancienne sauvegarde, réinitialisation et continuité des plans OK')

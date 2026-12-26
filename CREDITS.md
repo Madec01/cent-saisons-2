@@ -14,9 +14,9 @@ Le [chêne et son îlot](kit/Studio.blend) sont modélisés dans Blender avec [d
 
 ## Ce dont la mer se souvient
 
-Le jeu anime l’île et le voilier avec Three.js. Le décor de la lettre de Jeanne a été modélisé et rendu dans Blender Cycles avec [jeanne.py](tools/jeanne.py). Le texte manuscrit utilise Italianno.
+Le jeu anime l’île et le voilier avec Three.js. Le décor de du message des anciens a été modélisé et rendu dans Blender Cycles avec [jeanne.py](tools/jeanne.py). Le texte manuscrit utilise Italianno.
 
-Sound a généré la musique originale (*maree.mp3*) et les bruitages du papier et du bateau. La piste d’ambiance (*greement.mp3*) reprend aussi les enregistrements *birds*, *sea* et *winter_air* du jeu, crédités ci-dessous. Les trois pistes sont dans [assets/studio](assets/studio/).
+Sound a généré la musique originale (*maree.mp3*) et les bruitages du papier et du bateau. La piste d’ambiance (*greement.mp3*) reprend aussi les enregistrements *sea*, *harbour*, *wind*, *rain* et *brinde_seed* du jeu, crédités ci-dessous. Les deux pistes sont dans [assets/studio](assets/studio/).
 
 ## Arbres du Souvenir
 

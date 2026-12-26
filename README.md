@@ -1,8 +1,8 @@
-# Cent Saisons 2 · V4.28.0
+# Cent Saisons 2 · V4.29.0
 
 Cartographe d’un village flottant, tu suis la racine lumineuse du dernier arbre connu. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
-À la première campagne, *Ce dont la mer se souvient* raconte le départ du cartographe. Tu peux mettre le prologue en pause pour lire le message des anciens, ou toucher **Passer** pour ouvrir la carte. Si tu as déjà commencé à jouer ou si ton appareil réduit les animations, choisis **Journal de bord → Revoir le prologue**. Le récit manuscrit se dévoile au fil des saisons. **Son et image** permet de régler séparément la musique et les ambiances.
+À la première campagne, *Ce dont la mer se souvient* raconte le départ du cartographe depuis le village flottant. Un orage brise le ponton, une racine s’éclaire sous les embarcations et la mer rend une carte au village. Tu peux mettre le prologue en pause pour lire le message des anciens, ou toucher **Passer** pour ouvrir la carte. Si tu as déjà commencé à jouer ou si ton appareil réduit les animations, choisis **Journal de bord → Revoir le prologue**. Le récit manuscrit se dévoile au fil des saisons. **Son et image** permet de régler séparément la musique et les ambiances.
 
 Au premier hameau, touche l’**Arbre du Souvenir** pour retrouver un instant de la vie de l’île. Chaque pose le fait grandir. Le chêne du Nord, le saule argenté d’Opale et le cerisier des Hautes-Voiles changent au fil des saisons. Dans le menu développeur, la scène **Arbre du Souvenir** permet de choisir le tour.
 

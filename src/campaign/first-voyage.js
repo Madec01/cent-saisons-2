@@ -1,17 +1,16 @@
+import {floatingVillage} from './floating-village.js'
 import {duration,ease} from './remembrance.js'
 
 const $=id=>document.getElementById(id)
 const starts=[38,38.82,39.81,40.62,41.62,42.49,43.32,44.48,45.45,46.27]
 const words=[
- [1.5,7.44,'Chez nous, les anciens disent','que des îles flottaient ici.'],
- [7.54,11.02,'Des villages à même la terre.'],
- [11.12,14.18,'Des arbres par milliers.'],
- [14.28,18.05,'À l’automne, les forêts','prenaient feu sans brûler.'],
- [18.15,21.94,'Et la neige tenait','sur les branches.'],
- [22.04,25.99,'De tout cela, il nous reste','un arbre sur une barque.'],
- [26.09,29.8,'On a oublié qui l’a planté.'],
- [29.9,32.85,'Hier, l’orage a fendu le pont.'],
- [32.95,37.75,'Sous les racines,','j’ai trouvé une carte.'],
+ [1.5,7.23,'Chez nous, les enfants','apprennent à marcher en mer.'],
+ [7.45,12.58,'Les anciens disent qu’ici,','des îles flottaient autrefois.'],
+ [12.8,17.58,'Un souvenir suffisait','à les garder à flot.'],
+ [17.75,22.58,'De leurs forêts, il nous reste','un arbre. Un seul.'],
+ [22.8,27.46,'Cette nuit, l’orage','a fendu notre ponton.'],
+ [27.6,32.25,'Sous l’eau, une racine','brillait dans la nuit.'],
+ [32.42,37.66,'Entre deux racines,','j’ai trouvé une carte.'],
  [54.1,58.4,'Alors, j’ai pris la mer.']
 ]
 
@@ -56,14 +55,14 @@ function soundtrack(ctx){
  return {position,set,prepared,close(){set(false);closed=true;abort.abort();tracks.length=0}}
 }
 
-export function firstFilm({context,drawIsland,drawSea,chart,finish}){
+export function firstFilm({context,renderer,ship,chart,finish}){
  const film=$('memoryFilm'),hold=$('holdFilm'),skip=$('skipFilm')
  const find=key=>film.querySelector('.'+key)
  const letter=find('cabin'),desk=find('desk'),sub=find('journalLine'),title=find('chapterZero')
  const veil=find('tideVeil'),shade=find('vignetteFilm'),lines=[...desk.querySelectorAll('span')]
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  let stopped=false,ended=false,primed=false,opened=false,frame=0,last=-1,ready=false,loaded=false
- let current=null
+ let current=null,village
  const music=soundtrack(context())
  function render(t,force=false){
   const e=(a,b)=>ease(t,a,b)
@@ -89,7 +88,7 @@ export function firstFilm({context,drawIsland,drawSea,chart,finish}){
   title.style.opacity=1-e(4.44,6.6)
   film.style.backgroundColor='rgba(6,23,34,'+(1-entry)+')'
   shade.style.opacity=(1-paper)*(1-.66*cabin*e(42,44))
-  veil.style.opacity=(.28*(1-e(4,8))+.44*e(29,35)*(1-cabin)+.23*e(51,53))*(1-paper)
+  veil.style.opacity=(.035*(1-e(4,8))+.11*e(29,35)*(1-cabin)+.23*e(51,53))*(1-paper)
   letter.style.opacity=cabin
   if(cabin>0){
    const zoom=reduced?1:1.04-.092*e(34,40)+.115*e(40,50.75)
@@ -107,11 +106,12 @@ export function firstFilm({context,drawIsland,drawSea,chart,finish}){
   if(t>=duration){end();return}
   if(!force&&t-last<(reduced?.25:.016))return
   last=t
-  if(t<38.05)drawIsland(t)
+  village??=floatingVillage(renderer,ship)
+  if(t<38.05)village.draw(t,reduced)
   // Préparer le voilier sous la table opaque, hors du raccord avec la mer.
   else if(!primed||force||t>=50.85&&paper<1){
    primed=true
-   drawSea(reduced?4.7:Math.max(0,t-51))
+   village.draw(reduced?55.7:Math.max(51,t),reduced)
   }
  }
  function update(){
@@ -133,6 +133,7 @@ export function firstFilm({context,drawIsland,drawSea,chart,finish}){
   ended=true;cancelAnimationFrame(frame);music.close()
   document.removeEventListener('visibilitychange',sync)
   skip.onclick=hold.onclick=film.oncancel=film.onkeydown=null
+  village?.dispose()
   film.close()
   finish(opened)
  }
