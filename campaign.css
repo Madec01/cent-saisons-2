@@ -690,6 +690,12 @@ body.trackingHouse #rover{top:9px}
 .reading .correspondence button{background:#fffae5;color:#664220;border:1px solid #bb9769;width:44px;height:44px;border-radius:50%;font:24px Georgia;box-shadow:none}
 .reading .correspondence h3{text-align:center;font:normal 22px/1.1 Georgia;color:#30524c;margin:12px 0}
 #tale .correspondence p{font:italic 17px/1.44 Georgia;margin:12px 0}
+#treeNotice{position:fixed;z-index:10;bottom:max(21%,135px);left:50%;transform:translateX(-50%);pointer-events:none;
+ width:min(340px,88vw);padding:12px 18px 16px;color:#fffbec;background:radial-gradient(ellipse at center,#0b2936df,transparent 71%);
+ font:italic 16px/1.26 Georgia,serif;text-shadow:0 1px 3px #01171e,0 1px 8px #01171e,0 1px 12px #01171e;text-align:center;text-wrap:balance}
+#treeNotice b{display:block;color:#ffebae;font:normal 34px/1.04 Italianno,cursive}
+@media(max-height:520px){#treeNotice{bottom:18%;font-size:14px}}
+@media(prefers-reduced-motion:no-preference){#treeNotice:not([hidden]){animation:deliverLetter 5.2s both}}
 #mailNotice{position:fixed;z-index:10;top:calc(26% + 24px);left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;border:1px solid #ffd99080;border-radius:22px;color:#ffe9b6;background:#0a3539ed;padding:8px 15px;font:italic 16px Georgia;box-shadow:0 3px 12px #112c392e}
 @media(prefers-reduced-motion:no-preference){
  #mailNotice:not([hidden]){animation:deliverLetter 3.1s both}
