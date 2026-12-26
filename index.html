@@ -25,6 +25,7 @@
   <span id="seasonTitle"></span><span id="pips"></span>
   <span id="branchTip" hidden><svg viewBox="0 0 42 17" aria-hidden="true"><path d="M37 1Q36 14 7 15M28 10q5-8 9-6M21 13q-4-7-10-5q3 6 10 5"/></svg>Touche le nom du pouvoir</span>
  </span>
+ <div id="powerShade" aria-hidden="true"></div>
  <div id="giftsBar" role="group" aria-label="Pouvoir et don disponibles" hidden>
   <button id="quickPower" hidden></button><button id="quickGift" hidden></button>
   <div id="powerOptions" hidden></div>
@@ -59,7 +60,7 @@
  <button id="cycleClose" aria-label="Fermer">×</button>
  <div id="cycleContent"></div>
 </dialog>
-<dialog id="housePlay" aria-labelledby="houseTitle">
+<dialog id="housePlay" data-dismiss="houseCancel" aria-labelledby="houseTitle">
  <strong id="houseTitle">La maison aux volets bleus</strong>
  <p id="gardenLine" aria-live="polite"></p>
  <div><button id="houseCancel">Autre case</button><button id="housePlace" class="primary">Poser ici</button></div>
@@ -206,7 +207,7 @@
  <div class="kicker">Cent Saisons</div><h2 id="atlasMenuTitle">Journal de bord</h2>
  <div class="mapOptions"><button id="readJournal" aria-haspopup="dialog">La mémoire du monde</button><button id="replayFilm">▷ Revoir le prologue</button><button id="backup">Sauvegardes</button><button id="preferences">Son et image</button><button id="installGame">Installer</button>
  <button id="devMap" class="devEntry" aria-haspopup="dialog">Développeur</button></div>
- <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.42.2</small></div>
+ <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.42.3</small></div>
  <div id="updateStatus" role="status"></div>
  <form method="dialog" class="actions"><button class="primary">Fermer</button></form>
 </dialog>
@@ -236,7 +237,7 @@
   <button id="resetFromMenu" class="erase" aria-haspopup="dialog">Réinitialiser le jeu</button>
  </div>
 </dialog>
-<dialog id="residents" aria-label="Vœux des habitants">
+<dialog id="residents" data-dismiss="leaveWishes" aria-label="Vœux des habitants">
  <div id="wishesList">
   <div class="row"><div class="kicker" id="wishIsland"></div><button id="leaveWishes" aria-label="Fermer" autofocus>×</button></div>
   <h2>Vœux des habitants</h2>
@@ -248,7 +249,7 @@
   <div class="actions"><button id="backWishes">Vœux</button><button class="primary" id="leaveVisit">Retour à l’île</button></div>
  </div>
 </dialog>
-<dialog id="notebook" aria-labelledby="bookTitle">
+<dialog id="notebook" data-dismiss="closeBook" aria-labelledby="bookTitle">
  <div id="bookList">
   <div class="kicker" id="collection"></div>
   <h2 id="bookTitle">Carnet des découvertes</h2>
@@ -350,7 +351,7 @@
   </div>
  </div>
 </dialog>
-<dialog id="treasure" aria-labelledby="treasureTitle">
+<dialog id="treasure" data-dismiss="shelve" aria-labelledby="treasureTitle">
  <div class="reward">
   <div class="rewardArt"></div>
   <div class="rewardStory">
@@ -395,7 +396,7 @@
  <p id="devError" role="alert" hidden></p>
 </dialog>
 <dialog id="saves">
- <div class="kicker">Cent Saisons · V4.42.2</div><h2>Sauvegardes</h2>
+ <div class="kicker">Cent Saisons · V4.42.3</div><h2>Sauvegardes</h2>
  <p>Chaque pose est sauvegardée dans ce navigateur. La progression reste propre à cet appareil et à cette adresse web.</p>
  <p>Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil. L’import remplace la progression de la campagne après confirmation.</p>
  <input id="loadfile" type="file" accept=".json,application/json" hidden>

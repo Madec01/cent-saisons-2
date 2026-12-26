@@ -1605,3 +1605,11 @@ body:has(#dragTile) #tray .canKeep{opacity:.35}
 .navigator #settings :is(#dayLength,#nightMode415){
  display:block;margin-top:6px;max-width:100%;width:100%;min-height:42px
 }
+
+/* Le choix rapide reste sous la branche. Un toucher ailleurs ne joue pas de graine. */
+#powerShade{display:none}
+.navigator main nav:has(#powerOptions:not([hidden])){z-index:6}
+.navigator nav:has(#powerOptions:not([hidden])) #powerShade{
+ display:block;position:fixed;inset:0;pointer-events:auto;z-index:1;touch-action:manipulation
+}
+.navigator main nav #giftsBar:has(#powerOptions:not([hidden])){z-index:2;pointer-events:auto}
