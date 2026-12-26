@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict'
 import {Campaign} from '../src/campaign/chapter.js'
 import {courses,links,lesson,teaching,breakdown} from '../src/campaign/lessons.js'
+import {unlockedUpTo} from '../src/data/campaign.js'
+
+// Une seule visite terminée par île suffit, même sans étoile.
+const calm={plays:{},stars:{}}
+for(let id=1;id<=12;id++){
+ assert.equal(unlockedUpTo(calm),id)
+ calm.plays[id]=1
+}
 
 const empty={getItem(){},setItem(){}}
 const c=new Campaign(empty)

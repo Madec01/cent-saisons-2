@@ -90,7 +90,8 @@ export function teach(c,ghost,shown,choosing,mode,preview){
   if(active&&c.target){
    title.textContent=nonzero.length>1?nonzero.map(([,v],i)=>i?signed(v):v).join('  ')+'  =  '+preview.total:nonzero[0]?.[0]||'Aperçu'
    title.hidden=false
-   if(!tip.textContent.includes('·'))tip.textContent='Retouche la même case pour planter cette graine.'
+   if(!g.placements)tip.textContent='Chaque tuile est une graine du Souvenir. Retouche la même case pour la planter.'
+   else if(!tip.textContent.includes('·'))tip.textContent='Retouche la même case pour planter cette graine.'
   }
   return
  }

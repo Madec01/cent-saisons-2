@@ -29,7 +29,7 @@ export function breakdown(g,q,r,p){
 // utiliser un don et comparer deux rives ne font pas avancer une leçon.
 export const courses=[
  {name:'Brindelune',theme:'Les premières graines',lessons:[
-  [0,'La première graine','Chaque tuile est une graine du Souvenir. La plus grande est prête à germer. Touche le point doré pour voir son effet.','tray'],
+  [0,'À ton rythme','Regarde ton île reprendre vie, vise les étoiles ou essaie de battre ton record. Touche le point doré pour voir ta première graine.','tray'],
   [1,'Les voisins','Deux terres sont voisines si elles partagent un côté. Plante la forêt au point doré, contre la prairie, pour gagner 1 point.','tray'],
   [2,'Les affinités','Place le champ contre le hameau. Ce côté vaut +2. Dans l’aperçu, le vert indique un gain et le rouge une perte.','tray'],
   [3,'Additionne les liens','Ce hameau touchera le champ (+2), le village (+2) et la mer (+1). Touche le point doré puis « Détail » pour vérifier les 5 points.'],
@@ -38,7 +38,7 @@ export const courses=[
   [6,'Les indices du récit','Pose le verger près des arbres. Dans le Livre, les mots dorés suggèrent les voisins à réunir pour retrouver les objets.','storyButton'],
   [7,'Marée basse','Touche la branche sous le score, puis « Explorer les hauts-fonds ». Pose au large. Une plage reliera ta graine à la rive.','seasonTitle'],
   [8,'Les rives libres','Chaque terre ouvre ses rives. Compare deux points blancs, puis retouche ton préféré pour planter. Touche le large pour annuler.'],
-  [9,'Les étoiles','Touche le score en haut. Tu verras les points du dernier tour et les seuils des étoiles. Finir tes graines suffit pour continuer.','stats'],
+  [9,'Les étoiles','Aucune étoile n’est nécessaire pour continuer. Il suffit de planter toutes tes graines. Touche le score pour voir les seuils et les points du dernier tour.','stats'],
   [10,'La réserve','Touche la réserve à gauche pour garder ta graine. Après une pose, touche sa miniature pour la reprendre. Un seul échange par tour.','pocket'],
   [11,'Préparer la récolte','À l’arrivée de l’automne, chaque verger rapporte 2 points par hameau voisin. Laisse une place près des maisons.'],
   [12,'Abondance','Touche la branche puis choisis la deuxième ou la troisième graine. Elle passe en tête, sans dépenser de tour.','seasonTitle'],
@@ -114,7 +114,7 @@ export function lesson(c,mode,ghost){
  const course=courses[c.id-1],row=course.lessons.find(([at])=>at===n)
  if(c.id===1&&n<7&&!c.target){
   const firstFree=[
-   'Les deux petites graines attendent leur tour. Touche un point blanc, puis retouche-le pour planter la grande.',
+   'Regarde ton île reprendre vie, vise les étoiles ou essaie de battre ton record. Touche un point blanc, puis retouche-le pour planter ta graine.',
    'Les terrains qui partagent un côté sont voisins. Essaie une forêt contre une prairie pour gagner 1 point.',
    'Un champ contre un hameau vaut +2 hors hiver. Le vert indique un gain, le rouge une perte.',
    'Chaque voisin compte. Touche « Détail » pour comparer les points avant de confirmer.',

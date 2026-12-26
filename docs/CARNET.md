@@ -12,6 +12,11 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.40.2 · À ton rythme
+
+- Brindelune accueille les joueurs après le gros plan sur l’arbre. Chacun peut contempler son île, viser les trois étoiles ou chercher à battre son record, sans choisir de mode. Le premier aperçu explique la graine du Souvenir.
+- Le conseil sur les étoiles et le guide rappellent qu’aucun score minimum ne conditionne la suite. Les règles et les sauvegardes restent inchangées. Également dans la démo 1.5.2.
+
 ## V4.40.1 · Les trois îles du guide
 
 - 52 leçons écrites réparties sur les trois premières îles, dans le jeu et la démo 1.5.1. Chaque leçon suit le nombre de graines posées. Les actions de réserve et les pouvoirs ont des indications adaptées à leur état. Les sept emplacements guidés de Brindelune restent facultatifs.

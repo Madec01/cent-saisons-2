@@ -70,10 +70,14 @@ window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
  assert p.evaluate('state()[0]===0&&!state()[4]')
  for i in range(7):
   assert p.is_visible('#lessonName')
+  if i==0:
+   assert 'ton record' in p.inner_text('#tip')
+   snap('rythme',True)
   x,y,ok=p.evaluate('targetTest()')
   assert ok,(i,x,y)
   p.touchscreen.tap(x,y)
   assert p.is_visible('#explainPose')
+  if i==0:assert 'graine du Souvenir' in p.inner_text('#tip')
   if i==3:
    assert '+5' in p.inner_text('#explainPose')
    snap('apercu',True)
@@ -95,6 +99,7 @@ window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
  p.tap('#help')
  p.tap('#howTo')
  assert p.locator('#lessonList details').count()==3
+ assert 'Aucun score' in p.inner_text('#lessonBook')
  p.select_option('#linkTile','hamlet')
  assert 'Champ' in p.inner_text('#linkPairs') and '-1' in p.inner_text('#linkPairs')
  p.tap('#lessonToggle')
@@ -103,7 +108,7 @@ window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
  p.tap('#howTo')
  p.tap('#lessonToggle')
  assert p.is_visible('#lessonName')
- for id,n,text in [(1,10,'réserve'),(1,12,'Abondance'),(1,18,'Grand gel'),(1,24,'Éclosion'),(2,1,'promesse'),(2,6,'saison'),(3,3,'Carnet'),(3,36,'passage des oies')]:
+ for id,n,text in [(1,9,'Aucune étoile'),(1,10,'réserve'),(1,12,'Abondance'),(1,18,'Grand gel'),(1,24,'Éclosion'),(2,1,'promesse'),(2,6,'saison'),(3,3,'Carnet'),(3,36,'passage des oies')]:
   result=p.evaluate('([id,n])=>islandTrial(id,n)',[id,n])
   assert result[:2]==[id,n],result
   assert text in p.inner_text('#advice'),p.inner_text('#advice')

@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.40.1
+# Cent Saisons 2 · V4.40.2
 
 Cartographe d’un village flottant, tu suis la racine lumineuse du dernier arbre connu. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
@@ -36,7 +36,7 @@ Dans le menu de l’île, **Masquer les fonds immergés** conserve les contours 
 
 ![Brindelune, un chapitre et la découverte de la clé](docs/brindelune.jpg)
 
-Le premier chapitre réunit les trois îles de l’Archipel du Nord. Il suffit de terminer une île pour ouvrir la suivante. Les étoiles indiquent la qualité du score. Le deuxième chapitre relie Portécume, Selbrune, Hautvent et Encremer dans cet ordre. Chaque région compte une île de plus que la précédente. Aucun seuil d’étoiles ne bloque la traversée.
+Le premier chapitre réunit les trois îles de l’Archipel du Nord. Il suffit de terminer une île pour ouvrir la suivante. Prends le temps de regarder ton île vivre, vise les trois étoiles ou cherche à battre ton record. Tu peux changer d’envie en cours de partie. Aucun score minimum n’est requis. Le deuxième chapitre relie Portécume, Selbrune, Hautvent et Encremer dans cet ordre. Chaque région compte une île de plus que la précédente. Aucun seuil d’étoiles ne bloque la traversée.
 
 | Île | Terrains au départ | Tuiles à poser | Saison | Seuils des étoiles |
 | --- | --- | ---: | ---: | --- |
@@ -434,7 +434,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.5.1
+## Démo 1.5.2
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/cent-saisons-2/demo/)
 
