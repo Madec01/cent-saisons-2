@@ -61,7 +61,8 @@ export function windLife({tiles,homes,lib,batch,stamp,motion,rise,gust,feature,f
   motion.push(sec=>{
    const a=sec*.85+x,b=gust(x,z,sec)
    const u=.72+.13*b+.114*sin(a),v=1.38+.104*cos(a)+.11*b,w=.26*sin(.68*a)
-   kite.scale.setScalar(rise(x,z,1.17)*(1-.65*weather.storm))
+   kite.scale.setScalar(rise(x,z,1.17)*(1-weather.storm))
+   kite.visible=weather.storm<.99
    silk.position.set(u,v,w);silk.rotation.set(-.71,.56,.27*sin(a))
    thread.position.set(.5*u,.5*v,.5*w)
    thread.rotation.order='YXZ';thread.rotation.y=Math.atan2(u,w);thread.rotation.x=Math.atan2(hypot(u,w),v)
@@ -97,8 +98,10 @@ export function windLife({tiles,homes,lib,batch,stamp,motion,rise,gust,feature,f
    feature('Les grues blanches',crane,2.52,a+.63)
    motion.push(sec=>{
     const f=((sec+phase)%27)/27,flight=min(1,max(0,sin((f-.52)*PI/.48))),q=(f-.52)*PI*2/.48
-    const lift=flight*flight
-    crane.scale.setScalar(rise(x,z,.86))
+    const hide=min(1,max(0,(weather.storm-.14-.013*phase)*1.8))
+    const lift=flight*flight*(1-hide)
+    crane.visible=hide<1
+    crane.scale.setScalar(rise(x,z,.86)*min(1,4*(1-hide)))
     crane.position.set(x+.89*sin(q)*lift,y+1.13*lift,z+.75*cos(q)*lift)
     crane.rotation.y=lift>.03?PI/2+q:a+PI
     body.position.y=.158+.006*sin(sec*2+x)

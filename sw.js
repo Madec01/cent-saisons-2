@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='f91e0e557f82ed3f'
+const version='5a0ad9a3f817972e'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/registre.webp": "8380886a7419db9168d01947bf8c4d82f24c0d685fe53cde11ec9504c067deee",
@@ -97,7 +97,7 @@ const revisions={
  "assets/studio/matin.mp3": "ef1a032d7895af3dd9e99154290d51e600dfc17518e8785a8bb8697231ac854e",
  "assets/studio/onde.mp3": "b9d1a8b53d2ac9daa3bff3596056cf0eb25d6c614a5249fceb43ae1e8b62ce5d",
  "campaign.css": "b4c6ad4c65e9315052561960f21250b87e30d041c26cad44cff0937e41b1eca9",
- "index.html": "e9f88948f5b092d22be8558d35f395c6db7e0df386ba6f6bca0f42b38c05fb09",
+ "index.html": "07785733cd0782295128bdc5246d30759c80fabe0a9fef6c6dda64268f02f345",
  "loom.css": "7345790a42291710968db0aa208aa9431dd499a2462fdb11a26d81cff22da3c3",
  "manifest.webmanifest": "993aceb498b4eec50c32005bc19798d392ac08e354c7e3738bd8d0294054102d",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
@@ -178,7 +178,7 @@ const revisions={
  "src/campaign/voyage.js": "044abae5f41f3d6a068f42bc1a54d716f7c545d4d707cffa35254b63769a9881",
  "src/campaign/waterfront.js": "472921a834a8a01a0e945a422a843adda64d3652f7991d64a9a085cd6d99d90c",
  "src/campaign/wind-land.js": "1c6311019905bc156eca157a749632441bc59ceb1f5d98859f1b19851d0b064d",
- "src/campaign/wind-life.js": "0bf5a07758ccc2450c47749bceeaa5317dd5bb52fb205fde877eb0da10e7447a",
+ "src/campaign/wind-life.js": "a50ce59bc4d790e456a32ef485436e78f4b004a74255d28575de79bff95a48ba",
  "src/campaign/wind-models.js": "3a5998e38b99c355293479519f7de3604f6911b06be3be4f440feb6bd31841f5",
  "src/campaign/wind-monuments.js": "ff75d3ebe4de88ae38ce8731bcb054112a95a591aedeeed1e59e5e163373089b",
  "src/campaign/wind-paths.js": "dcb3a76443af26fb4e07598344359d9e9a03c8c601f885903be051fc6787d0e5",
@@ -220,11 +220,12 @@ const revisions={
  "src/game/wishes.js": "e90ee65b3dc2f0465725445866cb42bc67eb497c2d96f10e4241d777f494c725",
  "src/install.js": "c72366a62027bb2aa57d56497703eb512162210f39289114f906485c517c8eac",
  "src/landmarks.js": "697a385b06a493302b0313df1fb4f8dd6b3169536fc141cf638481487a98c80c",
- "src/main.js": "0ba8b8c5894d231e3ca099e92507e7e5e01cb0786d5ee08ca7c61c2c91df544f",
+ "src/main.js": "da8667344e22dfc3576b7f9780fac625028046b874825cc906b59e1db61f9cb4",
  "src/screen.js": "a4db11d4f7896163b6785053b39446cf373f3b5bc1a48689a926cee8d581ce5e",
  "src/update.js": "f1e40eff128ff3a14aba21fc6e71c5c4ab8b0dce1881d75e0ffd5c11c78e7e04",
  "src/village/celebrations.js": "a78561a6ac733c5a617da76994dad0bc02d476a77f8c5d9c762fa3bda90065bb",
  "src/village/daily.js": "95857beea255afa3dc1d4400e18b61dcff891ef83f4c2c600055b42a3cbb7674",
+ "src/village/squall.js": "745d74e795bcc83dd43fd49cf500d779bb15a4584436120b3fa8f4bda82b0e3f",
  "style.css": "ceea32e93b9da7ce6cd1ae3c4b6c71dc30f2f55312665ed9929c47618ffa2280",
  "vendor/three.module.min.js": "08fd7545d13d2c7fb65ab691530a802dafefd638596501854f267d0fb13c39e7"
 }

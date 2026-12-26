@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.33.1
+# Cent Saisons 2 · V4.33.2
 
 Cartographe d’un village flottant, tu suis la racine lumineuse du dernier arbre connu. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
@@ -323,6 +323,10 @@ La pause et la préférence de réduction des animations donnent un changement i
 
 L’icône du ciel, près de la saison au bilan et de l’heure en jeu, ouvre les réglages de météo. Par défaut, **Selon la saison** fait évoluer le temps avec la saison, l’heure et la région. Tu peux aussi choisir un ciel dégagé, des nuages, de la pluie, un orage, de la neige ou de la brume. Ce réglage agit sur le paysage et les ambiances sonores.
 
+Pendant un orage, les habitants regagnent les maisons et le bétail se rapproche des abris. Éclairs et tonnerre se répondent selon la distance de la décharge. Dans **Son et image**, règle le volume du tonnerre ou coche **Atténuer les éclairs** pour garder une lueur diffuse. Les appareils qui réduisent les animations appliquent ce réglage automatiquement.
+
+Pour tester, choisis **Orage · Quatre éclairs** dans le mode développeur. **Enracinement · Pose animée** lance une pose sur l’île choisie.
+
 **Détails** montre ton record, les régions de l’île, les fusions et ta meilleure pose. Le bouton de relecture relance le survol et l’icône de paysage enregistre une carte postale au format JPEG. Tu peux retrouver ces commandes depuis **Revoir mon île → Bilan**.
 
 <img src="docs/bilan-v486.png" width="216" alt="Bilan tactile de Brindelune au printemps"> <img src="docs/hiver-v486.png" width="444" alt="Le même souvenir en hiver, en paysage">
@@ -387,7 +391,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.3.1
+## Démo 1.3.2
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/cent-saisons-2/demo/)
 

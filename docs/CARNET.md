@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.33.2 · Tous à l’abri
+
+- Les habitants suivent les chemins et les ponts pour rejoindre un porche. Les troupeaux cherchent un couvert dans leur enclos, les oiseaux quittent les quais. Retour progressif à la normale après l’averse.
+- Les rafales agitent les arbres, les lanternes et les bateaux. Écume et embruns suivent les caps et récifs, avec un maximum de 26 zones actives.
+- Contrôles dans Chromium avec `tests/run.py orage`, simulations de la vie, des métiers et des ambiances. Vérification du terrain régional avec `tests/wind-land.mjs`.
+- Campagne et démo 1.3.2.
+
 ## V4.33.1 · L’orage en mer
 
 - Éclairs lointains, proches, multiples et lueurs dans les nuages. Décharges ramifiées en 3D, reflets sur les vagues et éclairage du terrain, des maisons et de la pluie. Orages possibles en été et en automne, orage manuel en toute saison.
