@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#113e39">
+<title>Mettre à jour · Cent Saisons</title>
+<link rel="icon" href="./assets/icons/icon-192.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;display:grid;place-items:center;min-height:100vh;min-height:100dvh;padding:24px;color:#143f37;text-align:center;background:radial-gradient(ellipse at top,#fefbf0,#f6ebd0);font:16px/1.5 system-ui,sans-serif}
+main{width:min(360px,100%)}
+img{border-radius:26%;box-shadow:0 12px 30px #14453c30}
+h1{font:normal 45px/1.15 Georgia,serif;letter-spacing:-.05em;margin:19px 0 2px}
+small{font:italic 20px Georgia,serif;color:#447462}
+p{margin:30px auto 20px}
+button{border:0;border-radius:16px;background:#174d41;color:white;font:650 16px system-ui;padding:16px 27px;cursor:pointer;width:100%}
+button:disabled{opacity:.6}
+#updateStatus{font-size:14px;min-height:3.7em;margin:13px 0 5px}
+a{color:#275b4b;text-underline-offset:4px}
+</style>
+<script type="module" src="./src/update.js"></script>
+</head>
+<body>
+<main id="updateLauncher">
+<img src="./assets/icons/icon-192.png" width="102" height="102" alt="">
+<h1>Cent Saisons</h1>
+<small>L’île qui se souvient</small>
+<p>Installe la dernière version du jeu. Tes îles et tes sauvegardes restent sur cet appareil.</p>
+<button id="updateGame" type="button">Mettre à jour</button>
+<div id="updateStatus" role="status">Le jeu s’ouvrira après la vérification.</div>
+<a href="./">Ouvrir le jeu</a>
+</main>
+</body>
+</html>

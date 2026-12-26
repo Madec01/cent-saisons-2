@@ -379,7 +379,13 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Préparer la démo
+## Démo 1.0
+
+[Ouvrir la démo sur téléphone](https://madec01.github.io/cent-saisons-2/demo/)
+
+Les sept îles des deux premières régions sont jouables, y compris leurs histoires et leurs tuiles légendaires. Après Encremer, tu peux continuer à explorer ou à rejouer les îles. Le journal de bord conserve les découvertes. Dans **Sauvegardes**, **Exporter** permet de poursuivre plus tard dans le jeu complet. **Importer** remplace la progression de destination après confirmation.
+
+### Préparer la démo
 
 Après avoir régénéré le cache du jeu complet, lance `python tools/demo.py ../essai-demo` dans un dossier de sortie neuf puis `node tests/demo.mjs ../essai-demo`. Le script produit une installation autonome et limitée au Nord et aux Brumes d’Opale. Les anciennes pistes OGG de la bande-son restent archivées dans le dépôt. Seules les pistes utilisées par le lecteur et les effets sont téléchargés pour jouer hors connexion.
 

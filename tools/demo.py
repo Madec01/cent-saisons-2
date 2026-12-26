@@ -103,6 +103,12 @@ def credits(s):
     s = s.replace('Le chêne, le saule argenté et le cerisier', 'Le chêne et le saule argenté')
     return re.sub(r'\[([^\]]+)\]\((?:tools|kit)/[^)]+\)',r'\1',s).replace('jeanne.py','le script de rendu')
 edit('CREDITS.md', credits)
+def styles(s):
+    s = cut(s, '/* Mode développeur */', '@media(max-width:359px){.release')
+    return cut(s, '/* Sur le dernier pli du papier', '.marginSketch{')
+edit('campaign.css', styles)
+for file in [out/'LICENSE',out/'index.html',*(out/'src').rglob('*.js')]:
+    edit(file, lambda s: '\n'.join(line.rstrip() for line in s.split('\n')).rstrip()+'\n')
 size = round(sum(f.stat().st_size for f in out.rglob('*') if f.is_file())/1e6)
 edit('index.html', lambda s: re.sub('Environ [0-9]+ Mo', f'Environ {size} Mo', s))
 (out/'tools').mkdir()
