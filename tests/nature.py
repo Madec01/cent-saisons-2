@@ -41,6 +41,28 @@ window.testAlbum=()=>{
  campaign.developer=false;campaign.storage=localStorage;campaign.save()
 }
 window.testView=()=>({ready:nature.list().filter(r=>r.ready).map(r=>r.sp.id),data:campaign.data.nature,id:campaign.id,score:campaign.game.score})
+window.testAnimalTap=()=>{
+ // Viser un corps dans le paysage, sans passer par le carnet.
+ paint()
+ const r=cv.getBoundingClientRect()
+ for(const a of fauna){
+  if(!a.body.visible||a.body.scale.x<.01)continue
+  const p=a.body.getWorldPosition(new T.Vector3())
+  p.y+=a.k;p.project(camera)
+  const x=(1+p.x)*r.width/2,y=(1-p.y)*r.height/2
+  if(document.elementFromPoint(x+r.left,y+r.top)!==cv)continue
+  const hit=nature.pick(camera,x,y,r.width,r.height)
+  if(hit?.root===a.body)return [x+r.left,y+r.top]
+ }
+ // Une île sans troupeau peut aussi accueillir des visiteurs du carnet.
+ for(let y=.30*r.height;y<.70*r.height;y+=6){
+  for(let x=.20*r.width;x<.80*r.width;x+=6){
+   if(document.elementFromPoint(x+r.left,y+r.top)!==cv)continue
+   const hit=nature.pick(camera,x,y,r.width,r.height)
+   if(hit&&!hit.trace&&hit.dist<5)return [x+r.left,y+r.top]
+  }
+ }
+}
 window.testFrame=()=>{paint();return [cx,cy,cz,span,shown]}
 window.restoreTest=()=>{const copy=new Campaign({getItem(){},setItem(){}});copy.import(campaign.export());return copy.data.nature}
 window.testOpen=id=>nature.open(id)
@@ -181,6 +203,16 @@ window.testAdvance=()=>{
   assert 'Déjà découverte' in p.text_content('.natState')
   assert 'Présente actuellement' in p.text_content('.natState')
   p.tap('.natClose')
+ # Un toucher direct reste possible sur un animal du paysage.
+ p.evaluate("go(1,'nature')")
+ p.tap('.natClose')
+ xy=p.evaluate('testAnimalTap()')
+ assert xy, 'Aucun animal visible dans le scénario naturaliste'
+ before=p.evaluate('testView().score')
+ p.touchscreen.tap(*xy)
+ assert p.is_visible('#fieldReturn')
+ assert p.evaluate('testView().score')==before
+ p.tap('#fieldReturn')
  p.evaluate("go(1,'nature');testAlbum()")
  p.tap('[data-species="kingfisher"]')
  p.tap('.natGo')

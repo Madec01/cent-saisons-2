@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.75.5 · Toucher l’animal que l’on voit
+
+- La cible est mémorisée au contact du doigt puis validée au relâchement. Le glissement, le pincement et l’annulation du geste ne lancent aucune observation.
+- Chaque individu a sa cible, y compris les petits et les dauphins. La zone tactile s’adapte au zoom. Les animaux masqués sont écartés. Le point de pose et la confirmation de la graine gardent la priorité.
+- On peut suivre les animaux du paysage même hors des conditions du Carnet. La première condition manquante est indiquée si une fiche existe sur cette île. Aucun croquis ni portrait de fiche n’est attribué dans ce cas.
+- Démo 1.34.5 mise à jour. Simulations de toucher et de suivi vérifiées, rendu tactile sur appareil à confirmer.
+
 ## V4.75.4 · De l’arbre au rivage
 
 - Le recul commence avec la sève et rejoint directement la vue de l’île. La largeur, l’inclinaison et le recentrage suivent une seule courbe qui traverse le départ des hirondelles.

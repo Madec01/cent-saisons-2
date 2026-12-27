@@ -6371,6 +6371,7 @@ function launch45(){
  }
  // La petite nage en retrait, côté large. Sa remontée suit celle de sa mère.
  const calf=cast33(theatre,'Baleine')
+ visitors45[0].calf=calf
  calf.name='Baleineau'
  calf.material=swimmers45
  calf.visible=false
@@ -7306,7 +7307,11 @@ function listenToTree(arrival=false){
  treeTimer=setTimeout(hideTreeNotice,islandTree.ratio===0?8200:5200)
  playSound('seed_leaf',.14)
 }
-function tap(x,y){
+function canObserve(){
+ return nature&&!onMap&&!tour44&&!departure&&!drop&&!seasonMode&&!choosingHouse&&!trackingHouse&&
+  !travelTools?.active&&!nature.watching&&!$('final').open
+}
+function tap(x,y,pressed,waking=false){
  if(onMap||tour44)return
  if(nature?.watching){$('fieldReturn').click();return}
  balcony?.stop()
@@ -7317,7 +7322,21 @@ function tap(x,y){
  if(travelTools?.active&&travelTools.tap(travelModels.pick(camera,x-r.left,y-r.top,r.width,r.height)))return
  if(visitingHouse&&knockHouse(x,y,r))return
  if($('final').open&&chapterUI.dismissReview(x,y))return
- if(!seasonMode&&wanderer&&!choosingHouse&&(!shown||!ray.intersectObjects(targets,false).length)&&knockHouse(x,y,r))return
+ const plot=shown&&ray.intersectObjects(targets,false)[0]?.object.userData
+ const hit=canObserve()&&(pressed||nature.pick(camera,x-r.left,y-r.top,r.width,r.height))
+ // Ne jamais détourner la confirmation d’une graine ou le point doré du guide.
+ const reserved=plot&&(campaign?.target||ghost&&ghost.q===plot.q&&ghost.r===plot.r)
+ if(hit&&!hit.trace&&!reserved){
+  let precise=hit.direct
+  if(plot){
+   const p=new T.Vector3(plot.x,.015,plot.z).project(camera)
+   const dot=hypot(x-r.left-(1+p.x)*r.width/2,y-r.top-(1-p.y)*r.height/2)
+   precise=dot>8&&(hit.direct||hit.dist+3<dot)
+  }
+  if(precise&&nature.observe(hit))return
+ }
+ if(waking)return
+ if(!seasonMode&&wanderer&&!choosingHouse&&!plot&&knockHouse(x,y,r))return
  if(!seasonMode&&!choosingHouse&&relicViews.length){
   // Laisser la priorité aux cases à poser. En vue libre, élargir le toucher.
   const hit=ray.intersectObjects(relicViews,false)[0]
@@ -7325,22 +7344,21 @@ function tap(x,y){
    const p=o.position.clone().project(camera)
    return o.scale.x>0&&hypot(x-r.left-(p.x+1)*r.width/2,y-r.top-(1-p.y)*r.height/2)<(shown?14:20)
   })
-  if(found&&(!shown||!ray.intersectObjects(targets,false).length)){
+  if(found&&!plot){
    collectRelic(found.userData.item.id)
    return
   }
  }
  // De près, le tronc masque parfois un banc de sable derrière le hameau.
- if(!seasonMode&&islandTree&&!choosingHouse&&!ghost&&!drop&&(!shown||span<=7||!ray.intersectObjects(targets,false).length)&&
+ if(!seasonMode&&islandTree&&!choosingHouse&&!ghost&&!drop&&(!plot||span<=7)&&
     islandTree.hit(camera,x-r.left,y-r.top,r.width,r.height,span)){
   listenToTree()
   return
  }
- if(!seasonMode&&!choosingHouse&&!ghost&&!campaign?.target&&!drop&&!trackingHouse&&!travelTools?.active&&
-    (!shown||!ray.intersectObjects(targets,false).length)&&nature?.pick(camera,x-r.left,y-r.top,r.width,r.height))return
+ if(hit&&!plot&&!ghost&&!campaign?.target&&nature.observe(hit))return
  hideTreeNotice()
  if(!shown)return
- let t=ray.intersectObjects(targets,false)[0]?.object.userData
+ let t=plot||undefined
  // Au centre d’un hexagone, les six triangles partagent un sommet.
  // Si le rayon passe entre eux par arrondi, vérifier la case sur son plan.
  if(!t&&ray.ray.intersectPlane(plane,point)){
@@ -7355,7 +7373,7 @@ function tap(x,y){
  if(hasShoals()&&ghost)playSound('shoal',.13)
  refreshPreview()
 }
-let fingers=new Map(),moved=false,origin,swipe=false
+let fingers=new Map(),moved=false,origin,swipe=false,pressedAnimal
 cv.onpointerdown=e=>{
  if(treeVisit){
   const close=treeVisit.zoom>.04
@@ -7365,6 +7383,11 @@ cv.onpointerdown=e=>{
  finishLanding()
  follow=null;cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,e)
  moved=fingers.size>1;origin=e
+ pressedAnimal=null
+ if(!moved&&canObserve()){
+  const r=cv.getBoundingClientRect()
+  pressedAnimal=nature.pick(camera,e.clientX-r.left,e.clientY-r.top,r.width,r.height)
+ }
  swipe=!balcony?.active&&!moved&&e.pointerType==='touch'&&campaign?.memory&&!onMap&&!tour44&&
   (span>=overviewSpan*.94||$('final').open&&!$('houseVisit').hidden)
 }
@@ -7404,6 +7427,7 @@ cv.onpointermove=e=>{
 }
 cv.onpointerup=e=>{
  if(!fingers.delete(e.pointerId))return
+ const hit=pressedAnimal;pressedAnimal=null
  if(swipe){
   swipe=false
   const dx=e.clientX-origin.clientX,dy=e.clientY-origin.clientY
@@ -7412,10 +7436,11 @@ cv.onpointerup=e=>{
    return
   }
  }
- if(!hud419?.consumed(e)&&!moved&&!fingers.size&&e.button===0&&distance([origin,e])<=7)
-  tap(e.clientX,e.clientY)
+ const waking=hud419?.consumed(e)
+ if((!waking||hit&&!hit.trace)&&!moved&&!fingers.size&&e.button===0&&distance([origin,e])<=7)
+  tap(hit?origin.clientX:e.clientX,hit?origin.clientY:e.clientY,hit,waking)
 }
-cv.onpointercancel=e=>{fingers.delete(e.pointerId);moved=true;swipe=false}
+cv.onpointercancel=e=>{pressedAnimal=null;fingers.delete(e.pointerId);moved=true;swipe=false}
 cv.onwheel=e=>{if(treeVisit)hideTreeNotice();e.preventDefault();hud419?.move();zoom(e.deltaY<0?.89:1.12,true)}
 // Réserver les deux lisières du bilan sans rogner l’île ni bloquer les gestes.
 let reviewFrame=null,landing=null
@@ -8411,9 +8436,10 @@ if(campaignRoot){
   wait:meetWildlife,cancelWait:endFieldTime,
   name:id=>id<=campaign.limit?chapter[id-1]?.name:null,
   playing:()=>!onMap&&!foyer&&!sailing419&&!!campaign.game,
+  animalName:id=>habitats[id]?.[0],
   prefer:()=>preferThread(campaign),
   period:()=>season*25+floor(solar),
-  state:()=>({tiles:tileList,old:fauna.concat(visitors45.slice(0,2).map((v,i)=>({s:i?'dolphin':'whale',body:v.target}))),season,hour:solar,sites:travelTools.visible(),preview:travelTools.preview}),
+  state:()=>({tiles:tileList,old:fauna.concat(visitors45.slice(0,2).flatMap((v,i)=>[...v.members,...(v.calf?[v.calf]:[])].map(body=>({s:i?'dolphin':'whale',body,marine:true})))),season,hour:solar,sites:travelTools.visible(),preview:travelTools.preview}),
   hints:()=>!onMap&&(shown||campaign.memory)&&!ghost&&!seasonMode&&!choosingHouse&&!departure&&!campaign.pending&&!travelTools.active,
   refresh(){ui();paint()},
   sound(type){

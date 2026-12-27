@@ -51,7 +51,7 @@ function actor(row,tiles,old,season,spawn,formation,snowStep){
   const root=existing.body
   if(spawn&&season===0&&families.has(sp.type)){
    const child=animalArt(sp,true),group=child.root
-   return {row,root,group,brood:true,dispose(){group.removeFromParent();child.dispose()},update(time,near){
+   return {row,root,group,companions:[group],brood:true,dispose(){group.removeFromParent();child.dispose()},update(time,near){
     const pos=root.position,dir=root.rotation.y
     group.position.set(pos.x-.23*cos(dir)+.14*sin(dir),pos.y,pos.z+.23*sin(dir)+.14*cos(dir))
     group.rotation.y=dir
@@ -122,15 +122,17 @@ function actor(row,tiles,old,season,spawn,formation,snowStep){
    k.move(time+i*.32+.31,action,phase,near)
   }
  }
- return {row,root,group,brood,flock,update,dispose(){group.removeFromParent();track?.dispose();art.dispose();for(const k of kin)k.dispose()}}
+ return {row,root,group,companions:kin.map(k=>k.root),brood,flock,update,dispose(){group.removeFromParent();track?.dispose();art.dispose();for(const k of kin)k.dispose()}}
 }
 
 export function fieldScene(scene,snowStep){
  const group=new T.Group(),point=new T.Vector3(),actors=new Map()
+ let residents=[]
  group.name='Les hôtes de l’île'
  scene.add(group)
- function clear(){for(const a of actors.values())a.dispose();actors.clear()}
+ function clear(){residents=[];for(const a of actors.values())a.dispose();actors.clear()}
  function compose(rows,tiles,old,season,prefer){
+  residents=old
   const map=new Map(tiles.map(t=>[key(t.q,t.r),t]))
   const priority=r=>r.sp.id===prefer?100:r.pinned?50:(r.sp.group==='commune'?0:5)+(r.found?0:2)+r.stage
   const sorted=rows.filter(r=>r.tile&&(r.ready||r.trail)).sort((a,b)=>priority(b)-priority(a))
@@ -162,31 +164,62 @@ export function fieldScene(scene,snowStep){
    if(a.group)group.add(a.group)
   }
  }
- // Même point de visée pour l’invitation et le toucher.
- function project(a,camera){
-  const root=a.root
-  if(!root.visible)return false
-  root.getWorldPosition(point);point.y+=a.row.ready?.09:.015
+ // Les animaux du paysage peuvent partager une fiche, mais chaque corps
+ // garde sa position, y compris les petits et les membres d’un banc.
+ function eachBody(cb){
+  for(const a of actors.values()){
+   if(!a.row.ready)continue
+   if(!residents.some(v=>v.s===a.row.sp.id))cb(a.root,a.row.sp.id)
+   for(const root of a.companions||[])cb(root,a.row.sp.id)
+  }
+  for(const v of residents)cb(v.body,v.s,v)
+ }
+ function project(root,camera,height){
+  if(root.scale.x<.01)return false
+  for(let n=root;n;n=n.parent)if(!n.visible)return false
+  root.getWorldPosition(point)
+  point.y+=height
   point.project(camera)
   return Math.abs(point.z)<=1
  }
  return {clear,compose,group,
   hasVisitor(camera){
-   for(const a of actors.values()){
-    if(!a.row.ready||a.root.scale.x<.01||!project(a,camera))continue
-    if(Math.abs(point.x)<.76&&Math.abs(point.y)<.5)return true
-   }
-   return false
+   let found=false
+   eachBody((root,id,v)=>{
+    if(found||!actors.get(id)?.row.ready||v?.marine&&root.position.y<-.17)return
+    if(project(root,camera,.09)&&Math.abs(point.x)<.76&&Math.abs(point.y)<.5)found=true
+   })
+   return found
+  },
+  contains(hit){
+   if(hit.trace)return actors.get(hit.id)?.root===hit.root
+   let present=false
+   eachBody((root,id)=>{if(root===hit.root&&id===hit.id)present=true})
+   return present
   },
   update(t,near){for(const a of actors.values())a.update(t,near)},
   find:id=>actors.get(id),
   pick(camera,x,y,w,h){
+   if(!group.visible)return
    let best=Infinity,match
-   for(const a of actors.values()){
-    if(!project(a,camera))continue
+   const pixels=w/(camera.right-camera.left)
+   function consider(root,id,v,trace=false){
+    if(v?.marine&&root.position.y<-.17)return
+    const height=trace?.015:v?.marine?0:v?.k?v.k:.09
+    if(!project(root,camera,height))return
     const dist=hypot((1+point.x)*w/2-x,(1-point.y)*h/2-y)
-    if(dist<19&&dist<best){best=dist;match=a.row}
+    // À fort zoom, inclure la tête et les ailes, avec une limite pour
+    // laisser les voisins accessibles. Mesures en pixels CSS.
+    const mesh=v?.marine?root:root.children[0]
+    const radius=v?.k?v.k*1.65:(mesh?.geometry?.boundingSphere?.radius||.14)*(mesh?.scale.x||1)
+    const core=trace?6:Math.min(v?.marine?70:45,Math.max(9,radius*pixels))
+    const margin=dist-core
+    if(margin>(trace?12:15))return
+    const rank=Math.max(0,margin)+.55*dist+(trace?12:0)
+    if(rank<best){best=rank;match={root,id,trace,dist,direct:margin<=3}}
    }
+   eachBody(consider)
+   for(const a of actors.values())if(!a.row.ready)consider(a.root,a.row.sp.id,null,true)
    return match
   }
  }

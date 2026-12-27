@@ -194,6 +194,31 @@ export function naturalist(c,scene,view){
   document.body.classList.remove('inField')
   view.end(old.view,restore)
  }
+ function observe(hit){
+  if(!hit||!island()||focus||!field.group.visible||!field.contains(hit))return false
+  const row=rows.find(r=>r.sp.id===hit.id)
+  if(hit.trace){
+   if(!row?.trail)return false
+   visit(hit.id)
+   return !!focus
+  }
+  // Un résident visible reste observable hors de son créneau de dessin.
+  // Seule une vraie rencontre prête peut ajouter une fiche ou un portrait.
+  if(row?.ready)consultedPage(hit.id)
+  const previous=view.start()
+  focus={id:hit.id,root:hit.root,view:previous,start:performance.now(),done:false,trace:false,free:!row?.ready}
+  document.body.classList.add('inField')
+  feather.hidden=true;back.hidden=false
+  if(row?.ready)tell(hit.id,row.found?row.sp.name:'Observation…')
+  else{
+   const name=view.animalName(hit.id)||row?.sp.name||'En promenade'
+   const missing=row?.checks.find(c=>!c.ok)
+   tell(hit.id,missing?name+' · Croquis · '+missing.text:name)
+   if(!row)note.onclick=()=>back.click()
+  }
+  view.refresh()
+  return true
+ }
  function visit(id){
   const row=rows.find(r=>r.sp.id===id)
   if(!row||!island()||!(row.ready||row.trail))return
@@ -219,8 +244,9 @@ export function naturalist(c,scene,view){
   view.refresh()
  }
  function complete(){
-  if(!focus||focus.trace||focus.done)return
-  const {id}=focus,r=field.find(id).row
+  if(!focus||focus.free||focus.trace||focus.done)return
+  const {id}=focus,r=rows.find(row=>row.sp.id===id)
+  if(!r?.ready)return
   focus.done=true
   const first=!r.found
   if(record(log,id,c.id)){
@@ -247,9 +273,11 @@ export function naturalist(c,scene,view){
   field.update(t,near)
   if(!focus)return
   const a=field.find(focus.id)
-  if(!a){stop();return}
+  const root=focus.root||a?.root
+  if(!root){stop();return}
   const age=performance.now()-focus.start
-  view.track(focus.view,a.root.position,age,focus.trace?null:a.row.sp.type)
+  view.track(focus.view,root.position,age,focus.trace?null:a?.row.sp.type||focus.id)
+  if(focus.free){focus.done=age>=900;return}
   if(age>=1900)complete()
  }
  const ui=natureUI({
@@ -266,14 +294,10 @@ export function naturalist(c,scene,view){
   hasVisitor:camera=>!focus&&!waiting&&note.hidden&&field.group.visible&&view.hints()&&field.hasVisitor(camera),
   get watching(){return !!focus},
   get moving(){return focus&&!focus.done&&(!focus.trace||performance.now()-focus.start<950)},
-  pick(...args){
-   if(focus){back.click();return true}
-   const r=field.pick(...args)
-   if(!r)return false
-   visit(r.sp.id);return true
-  },
+  pick:(...args)=>!focus&&island()?field.pick(...args):null,
+  observe,
   photo(canvas){
-   if(!focus||focus.trace)return
+   if(!focus||focus.trace||focus.free)return
    complete()
    const id=focus.id
    if(c.developer){
