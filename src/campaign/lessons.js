@@ -43,6 +43,7 @@ export const courses=[
   [6,'Les indices du récit','Pose le verger près des arbres. Dans le Livre, les mots dorés suggèrent les voisins à réunir pour retrouver les objets.','storyButton'],
   [7,'Les vœux','À toi de choisir tes rives. Touche le cœur puis « Suivre ce vœu » pour le garder en vue. Les vœux exaucés se replient.','wishes'],
   [9,'Les étoiles','Aucune étoile n’est nécessaire pour continuer. Plante toutes tes graines à ton rythme. Touche le score pour revoir tes points.','stats'],
+  [11,'Une plume sur l’île','Une plume colorée signale un animal à découvrir. Touche-la pour ouvrir sa fiche. Tu peux aussi retrouver le Carnet du naturaliste dans ☰.','help','feather'],
   [13,'À l’heure de l’île','Touche l’heure à gauche pour régler la durée du jour. Dans « Nuit », choisis « Accélérer chaque nuit » pour rejoindre automatiquement le matin.','clock','day'],
   [15,'Jusqu’à l’aube','Le soir, touche « Jusqu’à l’aube » pour passer la nuit en mode manuel. Maintiens pour aller quatre fois plus vite. Relâche pour reprendre le rythme précédent.','clock','night'],
   [20,'La légende','Les trois objets du Livre réveillent la Maison vagabonde. Pose-la sans dépenser de graine. Elle change de jardin la nuit.','storyButton','legend'],
@@ -55,9 +56,9 @@ export const courses=[
  ]},
  {name:'Rocambre',theme:'Les rivières',lessons:[
   [0,'À la source','Essaie l’eau au pied du mont. Prolonge la source avec une autre graine d’eau pour voir naître une rivière.','tray'],
-  [4,'Le Carnet du naturaliste','Ouvre ☰ puis Faune. Touche une silhouette et glisse de côté pour feuilleter le carnet. Épingle une piste ou touche les empreintes sur l’île. Les Notes montrent les terres à réunir.','help','animals'],
+  [4,'Le Carnet du naturaliste','Dans ☰, ouvre le Carnet du naturaliste. Touche une silhouette puis « Comment l’attirer ? » pour voir les terres à réunir. Glisse de côté pour feuilleter.','help','animals'],
   [8,'Les sentiers','Relie deux hameaux par une à trois terres ouvertes, comme des champs ou des prairies. Chaque sentier rapporte 1 point au changement de saison.','stats'],
-  [14,'Une rencontre','Dans Faune, choisis « Observer ». Suis l’animal un instant pour compléter sa fiche. Touche l’appareil photo pour l’illustrer. Les animaux reviennent à la bonne saison.','photo'],
+  [14,'Une rencontre','Dans le carnet, touche « Observer ». Regarde l’animal un instant pour le dessiner. L’appareil photo garde un portrait par espèce sur ton téléphone.','photo'],
   [21,'Les veillées','En hiver, deux hameaux au bord de la même eau gelée rapportent ensemble 3 points.','branch']
  ],extra:[
   ['Jusqu’à la mer','Une nouvelle embouchure vaut +3. Un étang près d’une prairie ou d’un marais rapporte 1 point au changement de saison.'],
@@ -67,7 +68,7 @@ export const courses=[
  ]},
  {name:'Plumepré',theme:'La réserve et les habitats',lessons:[
   [0,'La réserve','Touche la réserve à gauche pour garder ta graine dans la cosse. Après une pose, touche sa miniature pour la reprendre.','pocket'],
-  [6,'Les habitats','Trois forêts reliées au pied d’une montagne attirent un ours. Ouvre ☰ puis Faune pour chercher les animaux de ton île.','help','animals'],
+  [6,'Les habitats','Trois forêts reliées au pied d’une montagne attirent un ours. Dans le Carnet du naturaliste, épingle sa piste. Sur une île restaurée, tu peux y attendre sa venue.','help','animals'],
   [22,'Au village','Dans ☰ puis Vie, suis un habitant ou observe une activité. Glisse sur le paysage pour reprendre la caméra.','help','life'],
   [31,'Plusieurs fins','Le plus grand groupe de forêts, de montagnes ou de hameaux influence la fin. Le Livre conserve toutes les versions découvertes.','storyButton']
  ],extra:[

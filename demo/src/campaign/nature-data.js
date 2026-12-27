@@ -21,7 +21,7 @@ function entry(islands,group){
   const hours=moment+' · '+start+' h – '+end+' h'
   const range=seasonText(times)
   species.push({id,name,type,color,trace,group,islands:islands.filter(n=>!rule.except?.includes(n)),
-   pattern,habitat,times,start,end,range,hours,period:range+' · '+hours,behavior,hints,witness,...rule})
+   pattern,habitat,times,start,end,when,range,hours,period:range+' · '+hours,behavior,hints,witness,...rule})
  }
 }
 const common=entry(all,'commune')

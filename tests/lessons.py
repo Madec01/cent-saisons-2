@@ -119,7 +119,8 @@ window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
  p.tap('#cycleClose')
  p.tap('#help')
  p.tap('#howTo')
- assert p.locator('#lessonList details').count()==1
+ lessons=p.locator('#lessonList details summary').all_text_contents()
+ assert len(lessons)==3 and lessons[0].startswith('Brindelune') and lessons[1:]==['Carnet du naturaliste','Album du voyageur'],lessons
  assert 'Réserve' not in p.inner_text('#guide')
  assert 'Aucun score' in p.inner_text('#lessonBook')
  p.select_option('#linkTile','hamlet')

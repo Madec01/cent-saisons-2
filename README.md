@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.67.2
+# Cent Saisons 2 · V4.68.0
 
 Après dix années en mer, ton expédition retrouve le Grand Arbre. Le cœur des Sylvènes bat au rythme du sien. Il te confie les dernières graines du Souvenir. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
@@ -26,15 +26,15 @@ Pour un essai dans le jeu complet, ouvre le **Mode développeur**, choisis une �
 
 ## Carnet du naturaliste
 
-Dans **Collections** ou **☰ → Faune**, choisis une espèce et glisse le doigt de côté pour tourner les pages. Les flèches suivent aussi le filtre choisi. Touche le ruban rouge pour retrouver le sommaire. Sur les écrans larges, le carnet s’ouvre en double page.
+Dès Brindelune, une plume colorée t’invite à ouvrir la fiche d’un animal que tu n’as pas encore observé sur cette île. Tu peux aussi toucher une empreinte ou un visiteur sur le terrain. Le guide de Rocambre explique les indices et la photo. À Plumepré, il aborde les habitats et l’attente.
 
-Une fois l’animal observé, son croquis à l’encre et à l’aquarelle remplace la silhouette dans le carnet. Ta photo peut l’accompagner sur la même page.
+Ouvre **☰ → Carnet du naturaliste** ou **Collections**. Sur l’île, son emblème ouvre le sommaire. Choisis une espèce et glisse de côté pour tourner les pages. Les flèches suivent le filtre choisi. Touche le ruban rouge pour retrouver le sommaire. Sur les écrans larges, le carnet s’ouvre en double page.
 
-Sur l’île, ouvre **☰ → Faune**. Les animaux arrivent dès Brindelune. Tu peux aussi toucher une empreinte, une plume ou un visiteur sur le terrain. Le guide de Rocambre te montre comment faire.
+**Comment l’attirer ?** révèle les agencements de terres, la saison et l’heure. Choisis **Épingler** pour garder un indice dans le bandeau, à la place du vœu ou de l’indice du Livre suivi précédemment. Après le survol, choisis **Explorer**. Quand l’habitat convient, tu peux rejoindre la saison et l’heure attendues depuis la fiche.
 
-Choisis une silhouette et **Épingler** pour garder son indice en vue. Une seule piste, un vœu ou un indice du Livre peut occuper le bandeau de l’île. Les **Notes du naturaliste** donnent le croquis, la saison et l’heure si tu souhaites plus d’aide. Certains Sylvènes confient aussi des anecdotes après un vœu. Après le survol, tu peux changer de saison, puis régler l’heure dans Son et image.
+Touche **Observer** et regarde l’animal un instant. Son croquis à l’encre et à l’aquarelle remplace alors la silhouette. Chaque espèce emblématique découverte révèle un souvenir personnel d’un Sylvène. D’autres témoignages arrivent après un vœu.
 
-Touche **Observer** et regarde l’animal un instant. Il reviendra si tu le manques. L’appareil photo permet d’illustrer sa fiche. Les photos restent sur cet appareil dans l’album des douze derniers clichés. Délier une photo la conserve dans cet album. Les fiches et les îles visitées suivent ta sauvegarde, sans les images. Pour relire le carnet, ouvre **Collections** depuis l’accueil.
+Pendant une observation, l’appareil photo remplace le portrait de cette espèce. Ce portrait reste sur cet appareil, indépendamment des douze derniers clichés de l’album. Délier une photo conserve le cliché dans l’album s’il y figure encore. Les fiches et les îles visitées suivent ta sauvegarde, sans les images.
 
 Le jeu complet abrite 20 espèces communes, 8 régionales, 18 emblématiques et 4 merveilleuses. Deux de ces dernières viennent sur les anciennes îles après une transformation confirmée avec une Graine voyageuse. Les rencontres sont facultatives et ne rapportent aucun point.
 
@@ -147,7 +147,7 @@ Touche ou clique à côté d’une fenêtre pour la fermer. Si une confirmation 
 1. Choisis une île. Les sept premières poses de Brindelune sont guidées. Tu peux quitter le guide quand tu veux.
 2. Les points blancs marquent les hauts-fonds accessibles. Pendant le guide, suis le point doré. Touche une case pour voir le reflet du terrain et les points. Les côtés verts indiquent les bonus et les rouges les pénalités. **Touche à nouveau la même case pour poser, sans limite de temps.** Une autre case déplace l’aperçu. Touche le vide pour annuler.
 3. Chaque feuille de la branche marque un tour de saison. En bas, le trait doré entoure la tuile à poser. Les deux suivantes se trouvent à sa droite. Touche le score pour connaître les points du dernier tour et les seuils des étoiles.
-4. L’œil lance une promenade rapprochée. Touche **Rester ici** pour t’arrêter ou retouche l’œil pour retrouver ton cadrage. Dans le menu **☰**, **Vie** et **Faune** rapprochent la caméra des habitants et des animaux. Fais glisser l’île pour reprendre la main. À deux doigts, pince pour zoomer et tourne pour pivoter. Ouvre **☰ → Recentrer** pour retrouver la vue générale.
+4. L’œil lance une promenade rapprochée. Touche **Rester ici** pour t’arrêter ou retouche l’œil pour retrouver ton cadrage. Dans le menu **☰**, **Vie** et **Carnet du naturaliste** rapprochent la caméra des habitants et des animaux. Fais glisser l’île pour reprendre la main. À deux doigts, pince pour zoomer et tourne pour pivoter. Ouvre **☰ → Recentrer** pour retrouver la vue générale.
 5. Le bilan conserve ton record et le dernier paysage terminé. **Revoir mon île** réouvre ce souvenir, même si tu as entamé une nouvelle tentative.
 
 Sur Brindelune, la Maison vagabonde peut prendre place sur un haut-fond et ouvrir de nouveaux rivages sans consommer de tuile.
@@ -376,7 +376,7 @@ Une fois débloquée, l’harmonie de l’île se lit aussi dans les feuilles et
 
 ## Au large
 
-Dans **Faune**, suis la baleine, le groupe de dauphins ou le voilier. Glisse sur la mer pour reprendre la caméra. **Construire** revient au plateau pendant la partie. Si les animations sont en pause, touche **Animer**.
+Dans **Carnet du naturaliste → Autres animaux et voilier**, suis la baleine, le groupe de dauphins ou le voilier. Glisse sur la mer pour reprendre la caméra. **Construire** revient au plateau pendant la partie. Si les animations sont en pause, touche **Animer**.
 
 ## Mode développeur
 
@@ -506,7 +506,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.26.2
+## Démo 1.27.0
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/cent-saisons-2/demo/)
 

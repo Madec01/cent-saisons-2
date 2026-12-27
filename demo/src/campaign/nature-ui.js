@@ -13,7 +13,27 @@ const btn=(label,fn,cls)=>{
  b.type='button';b.onclick=fn
  return b
 }
-const status=r=>r.ready?'À observer':r.trail?'Trace repérée':r.found?'Observée':r.stage?'Sur sa piste':'À découvrir'
+// La découverte vaut pour tout le voyage. La présence et l’habitat
+// décrivent seulement ce que l’on peut observer ici, à cet instant.
+const emblem=r=>r.here&&r.sp.group==='emblématique'
+function rank(r,island){
+ if(emblem(r))return 0
+ if(r.pinned)return 1
+ if(r.ready&&!r.seen.includes(island))return 2
+ if(r.ready)return 3
+ if(r.here&&r.checks?.[0]?.ok)return 4
+ return r.trail?5:6
+}
+function status(r,island){
+ const labels=[]
+ if(r.pinned)labels.push('Épinglée')
+ if(r.found)labels.push('Déjà découverte')
+ if(r.ready)labels.push('Présente actuellement')
+ else if(r.here&&r.checks?.[0]?.ok)labels.push('Habitat prêt')
+ else if(r.trail)labels.push('Trace repérée')
+ if(r.here&&r.found&&!r.seen.includes(island))labels.push('Jamais observée ici')
+ return labels.join(' · ')||(r.stage?'Sur sa piste':'À découvrir')
+}
 const heading=r=>r.found?r.sp.name:'Silhouette '+r.sp.group
 const pad=i=>String(i).padStart(2,'0')
 const clue=r=>r.sp.hints[Math.min(2,r.stage||0)]
@@ -184,7 +204,8 @@ export function natureUI(api){
  function filtered(rows){
   const subset=rows.filter(r=>mode==='here'?r.here:mode==='seen'?r.found:true)
   const shown=group?subset.filter(r=>r.sp.group===groups[group]):subset
-  return shown.sort((a,b)=>Number(b.pinned)-Number(a.pinned)||Number(b.ready)-Number(a.ready)||Number(b.trail)-Number(a.trail))
+  const island=api.island()
+  return shown.sort((a,b)=>rank(a,island)-rank(b,island))
  }
  function showList(returning=false){
   leaf?.remove()
@@ -223,8 +244,9 @@ export function natureUI(api){
    const image=el('span','natThumb')
    illustrate(image,r)
    const lines=el('span')
-   const state=el('span','natState',(r.pinned?'Épinglée · ':'')+status(r))
-   if(r.ready||r.trail)state.classList.add('natHot')
+   if(emblem(r))image.append(el('span','natEmblem','Emblème'))
+   const state=el('span','natState',status(r,island))
+   if(r.ready)state.classList.add('natHot')
    lines.append(state,el('strong',null,heading(r)),el('span','natClue',r.found?r.sp.habitat:clue(r)))
    const arrow=el('span','natArrow','›')
    arrow.setAttribute('aria-hidden','true')
@@ -261,7 +283,7 @@ export function natureUI(api){
     if(picture===serial){clean();parent.textContent='Photo déliée.'}
    }catch{forget.textContent='Réessayer';forget.disabled=false}
   })
-  parent.append(img,link,forget)
+  parent.append(img,link,forget,el('p',null,'Une nouvelle photo de cette espèce remplacera ce portrait dans le carnet.'))
  }
  function detail(id,refresh=false){
   const rows=api.list(),n=rows.findIndex(r=>r.sp.id===id)
@@ -270,6 +292,7 @@ export function natureUI(api){
   const keep=refresh&&current===id,scroll=keep?body.scrollTop:0
   const expanded=keep&&body.querySelector('.natNotes')?.open
   current=id
+  if(r.ready)api.consultedPage?.(id)
   clear(true)
   const index=order.indexOf(id)
   folio.textContent=pad(index+1)+' / '+pad(order.length)
@@ -282,31 +305,44 @@ export function natureUI(api){
   if(r.found)main.classList.add('natObserved')
   main.append(el('div','natRubric','Planche '+pad(n+1)+' · Espèce '+sp.group),art,
    el('h3',null,r.found?sp.name:'Espèce à découvrir'))
-  if(r.found)main.append(el('p','natBehavior',sp.behavior))
-  else{
+  const timing=local&&(r.timing||r.wait?.message)
+  const behavior=r.found&&el('p','natBehavior',sp.behavior)
+  let earlier
+  if(r.found){
+   const state=el('div','natState',status(r,island))
+   if(r.ready)state.classList.add('natHot')
+   main.append(state)
+   if(wide.matches&&!timing)main.append(behavior)
+  }else{
    const clues=el('div','natHints')
    const k=Math.min(2,r.stage||0)
    clues.append(el('div','natRubric','Indice '+roman[k]+' sur III'),el('p',null,clue(r)))
    if(k){
-    const earlier=el('details')
+    earlier=el('details','natHints')
     earlier.append(el('summary',null,'Indices précédents'))
     for(let i=0;i<k;i++)earlier.append(el('p',null,sp.hints[i]))
-    clues.append(earlier)
    }
-   main.append(clues)
+   if(timing)text.append(clues)
+   else main.append(clues)
+  }
+  if(timing){
+   main.append(el('p','natWhen',timing))
+   if(r.wait)main.append(btn(r.wait.label,()=>depart(()=>api.wait(id)),'natWait'))
   }
   const place=el('p','natPlace')
   const islands=r.found?r.seen:sp.islands
   const places=islands.map(i=>api.name(i)).filter(Boolean)
   const location=!r.found&&places.length>6&&local?api.name(island)+' et '+(places.length-1)+' autres îles':places.join(' · ')||'Une nouvelle région'
   place.append(el('b',null,r.found?'Observée sur ':'Présence possible · '),location)
-  if(r.found)text.append(place)
-  if(r.witness)text.append(el('blockquote','natQuote',sp.witness))
   const notes=el('details','natNotes')
-  notes.open=keep?!!expanded:wide.matches
-  notes.append(el('summary',null,'Notes du naturaliste'))
+  // Même en double page, le premier indice reste libre de toute solution.
+  notes.open=keep?!!expanded:wide.matches&&r.found
+  const reveal=el('summary',null,'Comment l’attirer ?')
+  reveal.onclick=()=>requestAnimationFrame(()=>{
+   if(notes.open&&notes.isConnected)notes.scrollIntoView({block:notes.offsetHeight>body.clientHeight?'start':'nearest',behavior:reduced.matches?'instant':'smooth'})
+  })
+  notes.append(reveal)
   if(!local||!r.checks?.length)notes.append(el('p',null,sp.habitat),el('p',null,sp.period))
-  if(!r.found)notes.append(place)
   if(sp.pattern.length)notes.insertAdjacentHTML('beforeend',diagram(sp.pattern,local?island:sp.islands[0],sp.cluster))
   if(local&&r.checks?.length){
    const checks=el('ul','natChecks')
@@ -318,7 +354,15 @@ export function natureUI(api){
    }
    notes.append(checks)
   }
-  text.append(notes)
+  if(!r.found)notes.append(place)
+  text.prepend(notes)
+  if(earlier)text.append(earlier)
+  if(r.found){
+   if(!wide.matches||timing)text.append(behavior)
+   text.append(place)
+   if(r.memoryNote)text.append(el('blockquote','natQuote natMemory',r.memoryNote))
+  }
+  if(r.witness)text.append(el('blockquote','natQuote',sp.witness))
   if(r.found){
    const frame=el('div','natPhoto')
    text.append(frame)
@@ -330,7 +374,7 @@ export function natureUI(api){
    const pin=btn(r.pinned?'Détacher':'Épingler',()=>{api.pin(id);detail(id,true)},'natPin')
    pin.setAttribute('aria-pressed',r.pinned)
    foot.append(pin)
-   if(r.ready)foot.append(btn('Observer',()=>depart(()=>api.observe(id)),'natGo'))
+   if(r.ready)foot.append(btn(r.seen.includes(island)?'Revoir':'Observer',()=>depart(()=>api.observe(id)),'natGo'))
    else if(r.trail)foot.append(btn('Suivre la trace',()=>depart(()=>api.trace(id)),'natGo'))
    else foot.append(el('span','natMessage',r.pinned?'Piste épinglée sur l’île':'À rechercher sur l’île'))
   }else foot.append(btn('Retour au carnet',()=>showList(true),'natLink'))

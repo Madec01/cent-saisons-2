@@ -1,4 +1,7 @@
 import {species,assess} from './nature-data.js'
+import {quillHint} from './tutorial.js'
+import {memoryNote} from './nature-memories.js'
+import {rendezvous} from './nature-time.js'
 import {fieldScene} from './nature-scene.js'
 import {natureUI} from './nature-ui.js'
 import {freshLog,record} from './nature-log.js'
@@ -11,7 +14,28 @@ const quill='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="cur
 export function naturalist(c,scene,view){
  const field=fieldScene(scene),note=$('fieldNote'),back=$('fieldReturn'),legacy=$('animals').onclick
  const album=new Map()
- let data,log,rows=[],dirty=true,key='',timer,focus,asked=false
+ const feather=$('fieldQuill'),consulted=new Set()
+ let data,log,rows=[],dirty=true,key='',timer,focus,offered,waiting
+ feather.innerHTML=quill
+ feather.onclick=()=>{if(offered)open(offered)}
+ // Un seul appel à la fois. Une fiche consultée ne sollicite plus le
+ // joueur sur cette île, même si le visiteur revient la nuit suivante.
+ function invite(){
+  const choice=rows.filter(r=>r.ready&&!r.seen.includes(c.id)&&!consulted.has(r.sp.id))
+  const row=choice.find(r=>r.pinned)||choice.find(r=>r.sp.group==='emblématique')||
+   choice.find(r=>r.sp.id===offered)||choice.find(r=>!r.found)||choice[0]
+  const id=row?.sp.id
+  if(id&&id!==offered){
+   feather.style.setProperty('--inkFeather',row.sp.color)
+   feather.dataset.speciesId=id
+  }
+  offered=id
+  feather.hidden=!id||!!focus||!!waiting||!view.hints()||!!c.target
+ }
+ function consultedPage(id){
+  consulted.add(id)
+  if(offered===id){offered=null;feather.hidden=true;quillHint()}
+ }
  const island=()=>view.playing()?c.id:0
  function journal(){
   if(data!==c.data){data=c.data;log=data.nature||freshLog();album.clear()}
@@ -21,19 +45,23 @@ export function naturalist(c,scene,view){
   if(c.blocked)return
   data.nature=log;c.save()
  }
- function hide(){clearTimeout(timer);note.hidden=true}
- function tell(id,text,keep=false){
+ function hide(){
+  clearTimeout(timer);note.hidden=true
+  note.classList.remove('newSpecies','fieldArrival')
+  note.style.removeProperty('--inkFeather')
+ }
+ function tell(id,text){
   hide()
   note.innerHTML=quill
   note.append(document.createTextNode(text))
   note.hidden=false
   note.onclick=()=>{if(!focus)hide();open(id)}
-  if(!keep)timer=setTimeout(hide,4800)
  }
  function updateRow(r){
   const id=r.sp.id
   r.seen=log.seen[id]||[]
   r.found=!!r.seen.length
+  r.memoryNote=r.found?memoryNote(id):undefined
   r.pinned=!!log.pin&&log.pin.island===c.id&&log.pin.id===id
   r.witness=!!log.witnesses[id]
   r.photo=c.developer?album.has(id):!!portraitOf(id)
@@ -51,6 +79,8 @@ export function naturalist(c,scene,view){
   })
  }
  function hint(){
+  if(offered)feather.hidden=note.classList.contains('fieldArrival')||!!focus||!!waiting||!view.hints()||!!c.target
+  quillHint()
   const r=log?.pin&&log.pin.island===c.id&&rows.find(a=>a.sp.id===log.pin.id),advice=$('advice')
   if(!r||!view.hints()||focus||advice.classList.contains('teaching')||c.failed||c.blocked||c.target)return
   const line=document.createElement('button')
@@ -66,15 +96,14 @@ export function naturalist(c,scene,view){
   journal()
   if(!island())return
   const stamp=view.period()
-  if(!dirty&&key===stamp)return
+  if(!dirty&&(key===stamp||waiting))return
   if(focus&&!dirty)return // Le visiteur attend la fin de l’observation.
   const {hour,season,tiles,old,sites,preview}=view.state()
   const redraw=dirty
   dirty=false;key=stamp
-  const previous=rows
   const ctx={id:c.id,season,hour,board:c.game.board,sites:preview?[]:sites,ended:c.memory}
   const alive=c.game.placements>0||c.memory
-  let change=false,arrival
+  let change=false
   rows=[]
   for(const sp of species){
    if(!sp.islands.includes(c.id)||sp.seed&&c.limit<=12)continue
@@ -82,14 +111,12 @@ export function naturalist(c,scene,view){
    const {stage,tile}=test
    const ready=!!(alive&&test.ready&&tile)
    const trail=!!(alive&&!ready&&tile&&stage&&!sp.seed)
-   const r=updateRow({...test,sp,here:true,ready,trail})
+   const r=updateRow({...test,...rendezvous(sp,test,ctx),sp,here:true,ready,trail})
    rows.push(r)
-   if(!alive||preview)continue
+   if(!alive||preview||waiting)continue
    if(stage>(log.clues[sp.id]||0)){log.clues[sp.id]=stage;change=true}
-   if(ready&&!r.seen.includes(c.id)&&!previous.some(a=>a.sp===sp&&a.ready)&&
-      (!arrival||r.pinned||sp.group==='emblématique'))arrival=r
   }
-  if(alive&&!preview&&redraw&&c.knows('wishes')){
+  if(alive&&!preview&&!waiting&&redraw&&c.knows('wishes')){
    const wishes=c.wishes
    const reports=[...rows.filter(r=>r.sp.group==='emblématique'),...rows.filter(r=>r.sp.group==='régionale'),...rows.filter(r=>r.sp.group==='commune'||r.sp.group==='merveilleuse')]
    reports.forEach((r,i)=>{
@@ -100,17 +127,42 @@ export function naturalist(c,scene,view){
   }
   if(change)save()
   field.compose(rows,tiles,old,season,focus?.id)
-  const count=rows.filter(r=>r.ready).length
-  $('animals').textContent=count?'Faune · '+count:'Faune'
-  if(arrival&&!focus&&!preview&&view.hints()&&c.game.placements>=5&&!c.target&&!$('advice').classList.contains('teaching')&&
-     (arrival.pinned||!asked||arrival.sp.group==='emblématique')){
-   asked=true
-   tell(arrival.sp.id,arrival.pinned?'Ta piste s’anime':'Une présence sur l’île')
-  }
+  if(!preview&&!note.classList.contains('fieldArrival'))invite()
   hint()
  }
+ function wait(id){
+  const r=rows.find(a=>a.sp.id===id)
+  if(!r?.wait||!c.memory||!island())return
+  stop()
+  hide()
+  waiting=id
+  feather.hidden=true
+  view.wait(r.wait)
+ }
+ // La commande avance la lumière sans collecter l’animal à la place du joueur.
+ function arrived(){
+  const id=waiting
+  waiting=null
+  if(!id||!island())return
+  dirty=true
+  scan()
+  const r=rows.find(a=>a.sp.id===id)
+  if(!r?.ready||focus){view.cancelWait();return}
+  const {tiles,old,season}=view.state()
+  field.compose(rows,tiles,old,season,id)
+  feather.hidden=true
+  tell(id,'Une présence · Observer ›')
+  note.classList.add('fieldArrival')
+  note.style.setProperty('--inkFeather',r.sp.color)
+  note.onclick=()=>{hide();visit(id)}
+  timer=setTimeout(()=>{view.cancelWait();invite()},12000)
+ }
+ function cancelWait(){
+  waiting=null
+  if(note.classList.contains('fieldArrival'))hide()
+ }
  function open(id){
-  if(island())scan()
+  if(island()){view.cancelWait();scan()}
   ui.open(id||null)
  }
  function pin(id){
@@ -133,6 +185,7 @@ export function naturalist(c,scene,view){
   if(!focus)return
   const old=focus
   focus=null;back.hidden=true;hide()
+  dirty=true
   document.body.classList.remove('inField')
   view.end(old.view,restore)
  }
@@ -145,15 +198,17 @@ export function naturalist(c,scene,view){
   field.compose(rows,tiles,old,season,id)
   const a=field.find(id)
   if(!a)return
+  if(row.ready)consultedPage(id)
+  feather.hidden=true
   const previous=view.start()
   focus={id,view:previous,start:performance.now(),done:false,trace:!row.ready}
   document.body.classList.add('inField')
   back.hidden=false
-  if(row.ready)tell(id,row.found?row.sp.name:'Observation…',true)
+  if(row.ready)tell(id,row.found?row.sp.name:'Observation…')
   else{
    const next=Math.min(2,row.stage+1)
    if((log.clues[id]||0)<next){log.clues[id]=row.stage=next;save()}
-   tell(id,row.sp.hints[next]+' ›',true)
+   tell(id,row.sp.hints[next]+' ›')
    view.sound('trace')
   }
   view.refresh()
@@ -162,11 +217,23 @@ export function naturalist(c,scene,view){
   if(!focus||focus.trace||focus.done)return
   const {id}=focus,r=field.find(id).row
   focus.done=true
+  const first=!r.found
   if(record(log,id,c.id)){
    save();updateRow(r)
    view.sound(r.sp.type)
   }
-  tell(id,r.sp.name+' · Fiche ›',true)
+  tell(id,r.sp.name+' · Fiche ›')
+  if(first){
+   const line=document.createElement('span')
+   line.textContent='Nouvelle espèce découverte !'
+   note.prepend(line)
+   note.classList.add('newSpecies')
+   note.style.setProperty('--inkFeather',r.sp.color)
+   timer=setTimeout(()=>{
+    line.remove()
+    note.classList.remove('newSpecies')
+   },4500)
+  }
  }
  function tick(t,near,visible){
   field.group.visible=visible
@@ -181,7 +248,7 @@ export function naturalist(c,scene,view){
   if(age>=1900)complete()
  }
  const ui=natureUI({
-  list,island,name:view.name,turn:view.turn,pin,observe:visit,trace:visit,legacy,
+  list,island,wait,consultedPage,name:view.name,turn:view.turn,pin,observe:visit,trace:visit,legacy,
   photo:id=>c.developer?album.get(id):portraitOf(id),
   forget:id=>c.developer?album.delete(id):detachPortrait(id)
  })
@@ -190,7 +257,7 @@ export function naturalist(c,scene,view){
  document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&focus&&!document.querySelector('dialog[open]'))back.click()
  })
- return {open,tick,hint,stop,list,
+ return {open,tick,hint,stop,list,arrived,cancelWait,
   get watching(){return !!focus},
   get moving(){return focus&&!focus.done&&(!focus.trace||performance.now()-focus.start<950)},
   pick(...args){
@@ -210,10 +277,12 @@ export function naturalist(c,scene,view){
    return id
   },
   invalidate(){
-   stop();hide();field.clear();dirty=true
+   if(note.classList.contains('fieldArrival'))view.cancelWait()
+   stop();hide();feather.hidden=true;field.clear();dirty=true
   },
   clear(){
-   stop(false);field.clear();dirty=true;rows=[];asked=false;hide()
+   stop(false);field.clear();dirty=true;rows=[];hide()
+   offered=waiting=null;feather.hidden=true;consulted.clear()
   }
  }
 }

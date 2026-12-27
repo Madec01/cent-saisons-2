@@ -21,6 +21,15 @@ function highlight(id,next,description='tip'){
  if(description)node.setAttribute('aria-describedby',description)
 }
 
+// La plume peut se poser après le premier rendu du conseil, ou repartir.
+export function quillHint(){
+ if(highlighted?.next!=='feather')return
+ const id=$('fieldQuill').hidden?'help':'fieldQuill'
+ if(highlighted.node.id===id)return
+ clearHint()
+ highlight(id,'feather')
+}
+
 // La nuit peut tomber pendant la lecture du conseil.
 export function nightHint(){
  if(highlighted?.next!=='night')return
@@ -48,7 +57,7 @@ export function guidePanel(c,panel){
   if(next==='day')selector='#dayLength,#nightMode415'
   if(next==='night')selector='#nightMode415'
  }else if(panel.id==='islandMenu'){
-  selector={fit:'#fit',animals:'#animals',life:'#life33'}[next]
+  selector={fit:'#fit',feather:'#animals',animals:'#animals',life:'#life33'}[next]
  }
  if(!selector)return
  const choices=panel.querySelectorAll(selector)
@@ -135,9 +144,13 @@ export function manual(c,refresh){
    add(line,'p',text)
   }
  }
+ const nature=add(list,'details','')
+ add(nature,'summary','Carnet du naturaliste')
+ add(nature,'p','La plume ouvre la fiche d’un animal présent. Dans ☰, retrouve toutes les pistes. L’emblème de l’île est en tête. Touche « Comment l’attirer ? » pour voir son habitat, sa saison et son heure.')
+ add(nature,'p','Épingle une piste pour garder son indice à l’écran. Touche « Observer » ou un animal dans le paysage pour le dessiner. Sur une île restaurée, choisis « Explorer ». Si le refuge est prêt, sa fiche te permet de rejoindre la bonne saison et la bonne heure.')
  const photos=add(list,'details','')
  add(photos,'summary','Album du voyageur')
- add(photos,'p','Touche l’appareil photo pour télécharger une vue. L’album du Journal de bord garde tes 12 dernières photos et cartes postales sur cet appareil.')
+ add(photos,'p','Touche l’appareil photo pour télécharger une vue. L’album du Journal de bord garde tes 12 dernières photos et cartes postales sur cet appareil. Pendant une observation, la dernière photo de l’espèce remplace aussi son portrait dans le carnet. Il y reste même si le cliché quitte l’album.')
  if(c.data.plays[16]){
   const seeds=add(list,'details','')
   add(seeds,'summary','Graines voyageuses')
@@ -162,7 +175,7 @@ export function manual(c,refresh){
 }
 
 export function preferThread(c){
- if(!teaching(c))return
+ if(!teaching(c)||!c.run?.cycle)return
  if((c.book.thread||c.data.nature?.pin?.island===c.id)&&!c.target){
   const step=lesson(c)
   if(step)dismissed={game:c.game,at:c.game.placements,title:step.title}
@@ -208,7 +221,8 @@ export function teach(c,ghost,shown,choosing,mode,preview){
  if(step.focus){
   const legend=step.next==='legend'&&!$('playHouse').hidden
   const fallback=step.focus==='quickPower'&&$('quickPower').hidden
-  highlight(legend?'playHouse':fallback?'branch':step.focus,step.next)
+  const plume=step.next==='feather'&&!$('fieldQuill').hidden
+  highlight(plume?'fieldQuill':legend?'playHouse':fallback?'branch':step.focus,step.next)
   nightHint()
  }
  $('branchTip').hidden=$('pocketTip').hidden=true

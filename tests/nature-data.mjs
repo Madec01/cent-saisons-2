@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import {species,assess} from '../src/campaign/nature-data.js'
 import {Campaign,chapter} from '../src/campaign/chapter.js'
+import {rendezvous} from '../src/campaign/nature-time.js'
+import {memoryNote} from '../src/campaign/nature-memories.js'
+import {preferThread} from '../src/campaign/tutorial.js'
 import {FreeBoard} from '../src/campaign/free-island.js'
 import {neighbors,hexDist} from '../src/game/hex.js'
 import {seedSite} from '../src/campaign/travellers.js'
@@ -11,6 +14,8 @@ for(const field of ['id','name','witness','behavior'])assert.equal(new Set(speci
 for(const [group,count] of Object.entries({commune:20,régionale:8,emblématique:18,merveilleuse:4}))
  assert.equal(species.filter(s=>s.group===group).length,count)
 for(const sp of species){
+ assert.equal(!!memoryNote(sp.id),sp.group==='emblématique')
+ assert.notEqual(memoryNote(sp.id),sp.witness)
  assert.match(sp.color,/^#[a-f0-9]{6}$/i)
  assert.ok(sp.islands.length&&sp.islands.every(id=>id>=1&&id<=chapter.length))
  assert.ok(sp.pattern.length<=3)
@@ -35,6 +40,8 @@ board.place(0,2,{family:'forest'})
 assert.equal(check('silverfox').ready,false)
 board.place(-1,1,{family:'forest'})
 assert.equal(check('silverfox').ready,true)
+assert.equal(rendezvous(get('silverfox'),check('silverfox'),ctx).wait,undefined)
+assert.equal(rendezvous(get('silverfox'),check('silverfox',{season:0}),{...ctx,season:0}).wait,undefined)
 assert.equal(check('silverfox',{id:2}).ready,false)
 assert.equal(check('silverfox',{season:3,hour:19}).ready,true)
 assert.equal(check('silverfox',{season:1}).stage,2)
@@ -115,6 +122,11 @@ for(const {def:{id},name} of chapter){
    const opts={id,board:b,ended:true,sites,hour:sp.start+.25,season:sp.times[0]}
    const result=assess(sp,opts)
    if(!result.ready)continue
+   // Heure de fin exclue, même lorsqu’une fenêtre enjambe minuit.
+   const late={...opts,season:(sp.times[0]+1)%4,hour:sp.end}
+   const {wait}=rendezvous(sp,assess(sp,late),late)
+   assert(wait?.label&&wait.message&&!wait.message.includes('undefined'))
+   assert(assess(sp,{...late,...wait}).ready,sp.id)
    assert.equal(result.stage,2)
    assert(result.tile&&b.get(result.tile.q,result.tile.r))
    assert(result.checks.every(c=>c.ok))
@@ -134,3 +146,30 @@ for(const {def:{id},name} of chapter){
 }
 assert.equal(total,species.reduce((n,s)=>n+s.islands.length,0))
 console.log('Naturaliste · 50 espèces et '+total+' rencontres possibles sur les 18 îles avec les files du jeu.')
+
+// Reprise d’une ancienne partie sans cycle puis épinglage dans le souvenir.
+const initial=new Campaign({getItem(){},setItem(){}})
+initial.open(1)
+initial.place(1,0)
+const old=JSON.parse(initial.export())
+delete old.runs[1].cycle
+old.runs[1].score=0
+const prior=new Campaign({getItem:()=>JSON.stringify(old),setItem(){}})
+assert(prior.open(1))
+function tryPin(c){
+ c.data.nature={seen:{},clues:{},witnesses:{},pin:{id:'rabbit',island:1}}
+ const before=c.export()
+ assert(!c.run.cycle)
+ preferThread(c)
+ assert.equal(c.export(),before)
+}
+tryPin(prior)
+while(!prior.game.ended){
+ const p=prior.game.board.legalCells().find(t=>prior.allowed(t.q,t.r))
+ assert(prior.place(p.q,p.r))
+}
+if(prior.pending)prior.finish()
+const restored=new Campaign({getItem(){},setItem(){}})
+restored.import(prior.export())
+assert(restored.open(1,{memory:true}))
+tryPin(restored)
