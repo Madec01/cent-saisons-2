@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='46563b9d2779dba4'
+const version='d7e918a583d94e8f'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/naturalist-cover.webp": "aca9f3b260b6c7f3737ebdbdb3ce34010241333bc3a424c0e2373b9d6c0c646c",
@@ -166,7 +166,7 @@ const revisions={
  "assets/studio/onde.mp3": "82acde28e5546f0359ab6f54a7e4a58465fe4d21a0bac7978935468d1099a076",
  "assets/studio/paume.mp3": "b9a9febc171a1c2d2e09219c1b7b30f0c21966298d51f183eb056ee113ee76be",
  "campaign.css": "8a6290548f2061f57a64baa218356f79f711f3f3a3b1874ed9a7415aad2377e3",
- "index.html": "e6840b98b395e7b9bf0bd33cca5d6f0961914f94e5adcb1357eec556da2aae22",
+ "index.html": "89970afb475df1102cacb0f87f45f47772a2379cba1c7ee9949ee82bfd969c8c",
  "loom.css": "7345790a42291710968db0aa208aa9431dd499a2462fdb11a26d81cff22da3c3",
  "manifest.webmanifest": "f36b0e5e0a0d3eabd26e12b951c132fcb2224833fd2d828a2a4f235d59a5677a",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
@@ -203,7 +203,7 @@ const revisions={
  "src/campaign/encremer.js": "7764b058427d8370687742976aea84d2506e2c40ce7fdf5ce0718126520816eb",
  "src/campaign/engraving.js": "320d073a17f1f20a8015e5a8f00a2927dce8baa2dd7c050f1cbb84d604ad705a",
  "src/campaign/feedback.js": "ef86c9e7e23de2f4b6b2ec0366d919104c25397ad258d5ed59369ef073ec717e",
- "src/campaign/first-voyage.js": "d4345e7005baced12bbf037bf25559f52130936ec363d0cff9ff197818e1e381",
+ "src/campaign/first-voyage.js": "8a49047e57e74e02c15905170d708b2de32d60755bd5411eb9078b191abe9cde",
  "src/campaign/floating-village.js": "6029a2a4f1251b90ff2864c4266fd8e91ba4634f7c7786f219e1ee6cd21f1416",
  "src/campaign/free-island.js": "adad315b293973d5d714e88d4b3cb247b00b60f36e2f1cc762d8cbecd346e3b1",
  "src/campaign/frost.js": "853f78c904ad5b907ee9c5f06278c8b8e9dea6a6ed70f0c3f7913e01a0ef4ebb",
@@ -227,7 +227,7 @@ const revisions={
  "src/campaign/house.js": "469f3a20a3ac80e8495310e4969e9205fcfaeb37d73597da747de0eaccc765d9",
  "src/campaign/immersion.js": "2ffdff78fb2ea340f6306060c873b4302beea3c06f8fb16e3a843221d6f97ae4",
  "src/campaign/inlets.js": "373152125fc72241a12680a35bbf0e9b8572a296effb1556dce759b75ccea430",
- "src/campaign/interface.js": "6f83b108a09f3c32c233b489ffe10c82bbf46ff50d95b7d251364eafbf0d8af4",
+ "src/campaign/interface.js": "366fa4203a31cb70f5fb8b36c1290c79fc870fdc41f5437f30dbcb1f6709b009",
  "src/campaign/journal.js": "a628812f17f24350e92263cfb59228659cc4e064f38783ef12a769cd07f888f3",
  "src/campaign/landscape.js": "db3cefd4feee6fd227508ef0b64405091e147d9ba3286f54d8e1a5c6753a237c",
  "src/campaign/last-leaf.js": "74fd61c1db9959743840621000db2e86b8f19ef991314749fd6a2f3580fef534",

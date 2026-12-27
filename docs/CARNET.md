@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.75.1 · Un écho au nord
+
+- Le dernier plan du prologue reprend le battement du Grand Arbre. Le navigateur a une direction, mais il ignore encore quelle île il découvrira. Le nom de Brindelune se révèle pendant l’approche en bateau.
+- Le texte de réinitialisation garde lui aussi la première destination secrète. Même correction dans la démo 1.34.1.
+- Contrôle du dernier sous-titre, du raccord à la carte et de la première escale. Durée du prologue, plans, musique et parties sauvegardées inchangés.
+
 ## V4.75 · La neige et les pas
 
 - Le sol enneigé utilise deux échelles irrégulières ancrées dans le paysage. Le vent accumule la neige à l’abri des reliefs et des arbres. Reflets au soleil et grain fin s’estompent avec le recul de la caméra. Quelques brins secs traversent la neige.
