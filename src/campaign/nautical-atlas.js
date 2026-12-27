@@ -355,16 +355,20 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
  }
  $('startCollection').onclick=()=>{$('emptyCollection').close();begin()}
  $('titleSettings').onclick=()=>$('settings').showModal()
- $('titleOptions').onclick=()=>menu.showModal()
+ function openJournal(){
+  $('replayStudio').hidden=root.dataset.view!=='title'
+  menu.showModal()
+ }
+ $('titleOptions').onclick=openJournal
  $('mapScale').onclick=back
  for(const sea of regions)$(sea.button||sea.id).onclick=e=>change(false,e,sea)
- $('mapMenu').onclick=()=>menu.showModal()
+ $('mapMenu').onclick=openJournal
  menu.addEventListener('click',e=>{
   if(e.target.closest('.mapOptions button'))menu.close()
  },true)
  $('skipPassage').onclick=()=>finish()
  document.addEventListener('keydown',e=>{
-  if(root.hidden||document.querySelector('dialog[open]')||e.key!=='Escape')return
+  if(root.hidden||root.inert||document.querySelector('dialog[open]')||e.key!=='Escape')return
   back()
  })
  // Seul le dézoom régional quitte la mer. Sur papier, le geste reste continu.

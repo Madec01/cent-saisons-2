@@ -44,6 +44,9 @@ with sync_playwright() as pw:
     body='throw Error("test")' if mode=='error' else stub))
   p.add_init_script("""document.addEventListener('DOMContentLoaded',()=>{
    const element=document.getElementById('prologue')
+   window.bootTime=performance.now()
+   new MutationObserver(()=>{if(!element.isConnected)window.menuTime??=performance.now()})
+    .observe(document.body,{childList:true})
    if(element.classList.contains('loading')) window.crossingStart=performance.now()
    new MutationObserver(()=>{
     if(element.classList.contains('loading')) window.crossingStart??=performance.now()
@@ -59,7 +62,8 @@ with sync_playwright() as pw:
    p.reload()
    p.wait_for_selector('#prologue.returning.signed')
    p.wait_for_selector('#prologue',state='detached',timeout=15000)
-   assert p.evaluate('crossingStart>=1960 && crossingStart<4000 && performance.now()-crossingStart>=3900 && performance.now()-crossingStart<6000')
+   times=p.evaluate('[crossingStart-bootTime,menuTime-crossingStart]')
+   assert 1900<=times[0]<4000 and 3900<=times[1]<6000,times
   if mode=='normal':
    p.wait_for_function('document.getElementById("dawn").currentTime>0')
    assert p.evaluate('dawn.videoWidth===720 && dawn.videoHeight===1200 && Math.abs(dawn.duration-9)<.02')
@@ -79,7 +83,25 @@ with sync_playwright() as pw:
     assert p.evaluate('window.started>=crossingStart-30 && crossingStart>10500')
    p.wait_for_selector('#prologue',state='detached')
    assert p.evaluate('endTime-crossingStart>=9970 && performance.now()-endTime>=1950')
-  elif mode=='warm':pass
+  elif mode=='warm':
+   # Le mode court ne doit pas écourter la relecture. Le passage suivi
+   # d'une deuxième lecture ne doit laisser ni minuterie ni doublon sonore.
+   p.touchscreen.tap(22,120)
+   p.wait_for_function('!media[2].paused')
+   p.evaluate('media[2].currentTime=18')
+   for i in range(2):
+    p.evaluate('''window.sawLeaf=false
+    new MutationObserver(()=>{if(document.querySelector('#prologue .emblem canvas'))window.sawLeaf=true})
+     .observe(document.body,{childList:true,subtree:true})
+    replayStudio.click()''')
+    p.wait_for_function('dawn.currentTime>0 && media[2].paused')
+    if i:
+     p.wait_for_selector('#prologue.loading',timeout=45000)
+     assert p.evaluate('sawLeaf')
+    p.tap('#skipLogo')
+    p.wait_for_selector('#prologue',state='detached')
+    p.wait_for_function('!media[2].paused && media[2].currentTime>=18')
+   assert not p.evaluate("localStorage.getItem('cent-saisons-2.campaign.v1')")
   elif mode=='early':
    p.evaluate('skipLogo.click()')
    p.wait_for_selector('#prologue',state='detached',timeout=4000)

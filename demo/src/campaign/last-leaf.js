@@ -2,10 +2,10 @@
 // de la mer. Reprendre sa trajectoire dans le repère du film, même en paysage.
 export function lastLeaf(movie){
  const impact=8.81
- let layer,ctx,stamp
+ let layer,ctx,stamp,stopped=false
  const ease=n=>{n=Math.max(0,Math.min(1,n));return n*n*(3-2*n)}
  function draw(time){
-  if(!movie.isConnected||!movie.src||time<8.51)return
+  if(stopped||!movie.isConnected||!movie.src||time<8.51)return
   if(!layer){
    layer=document.createElement('canvas')
    layer.setAttribute('aria-hidden','true')
@@ -82,13 +82,20 @@ export function lastLeaf(movie){
   // Aux faibles cadences la tête de lecture peut devancer de plusieurs
   // images la feuille réellement affichée. Suivre la frame décodée.
   function frame(_,info){
-   if(!movie.isConnected||!movie.src||movie.ended)return
+   if(stopped||!movie.isConnected||!movie.src||movie.ended)return
    draw(info?.mediaTime??movie.currentTime)
    schedule(frame)
   }
   const schedule=movie.requestVideoFrameCallback?.bind(movie)||requestAnimationFrame
-  movie.addEventListener('ended',()=>draw(movie.currentTime),{once:true})
+  movie.addEventListener('ended',finish,{once:true})
   schedule(frame)
  }
+ function finish(){draw(movie.currentTime)}
  movie.addEventListener('timeupdate',watch)
+ return ()=>{
+  stopped=true
+  movie.removeEventListener('timeupdate',watch)
+  movie.removeEventListener('ended',finish)
+  layer?.remove()
+ }
 }

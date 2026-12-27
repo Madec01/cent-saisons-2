@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.71.0 · Revoir l’éveil
+
+- Depuis l’accueil, le Journal de bord distingue Revoir l’ouverture (MaDeC puis le paysage du menu) et Revoir le prologue (le récit du Grand Arbre). La carte conserve le seul raccourci vers le récit. Le retour au menu garde l’île affichée, la position du thème et la partie sauvegardée. La réduction des animations reste prioritaire.
+- La relecture réutilise le moteur actif. Chaque passage libère le lecteur, la feuille et ses animations. Si le joueur passe l’ouverture, le démarrage suivant reste court.
+- Le village flottant et le maillage du Grand Arbre sont importés à la demande du prologue. Le cache hors ligne garde les deux modules. Le décodage du bois utilise un tableau d’octets préalloué. Démo 1.30.0.
+- Vérifications en navigateur tactile simulé en portrait et paysage, dont accueil 320 × 568, relectures successives, reprise du thème, récit, passage à la carte, réduction des animations et erreur de chargement. Import du modèle et lecture partielle du film hors ligne dans les deux éditions. La fluidité sur Galaxy reste à apprécier sur appareil.
+
 ## V4.70.0 · Le dernier battement
 
 - La feuille cuivrée de la signature rejoint la mer. Trois cercles gagnent les bords de l’écran avant la levée de l’île. Les hautes lumières sont adoucies, le film reste à 60 images par seconde sur neuf secondes, en 720 × 1 200. Le fichier passe de 4 968 225 à 4 197 489 octets.

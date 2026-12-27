@@ -179,7 +179,7 @@ dialog#settings,dialog#atlasMenu{
 dialog#atlasMenu .mapOptions button{font:600 13px/1.24 system-ui;min-height:44px;padding:7px 9px;text-wrap:balance}
 #atlasMenu .release{margin:0}
 #atlasMenu .release small{font-size:12px}
-#atlasMenu .mapOptions button:only-child,#atlasMenu .mapOptions:has(#installGame[hidden]) #preferences{grid-column:1/-1}
+#atlasMenu #replayStudio:not([hidden]) ~ #giveFeedback,#atlasMenu .mapOptions button:only-child,#atlasMenu .mapOptions:has(#installGame[hidden]) #preferences{grid-column:1/-1}
 @media(max-width:359px){
  dialog#settings,dialog#atlasMenu{padding-inline:13px}
  dialog#atlasMenu .mapOptions button{font-size:12px;padding-inline:6px}

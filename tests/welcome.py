@@ -48,6 +48,12 @@ window.testStay=n=>{campaign.data.ink=n?{1:1}:{};campaign.save();showMap(true)}
  p.tap('#titleFull')
  p.wait_for_function('!!document.fullscreenElement')
  p.evaluate('document.exitFullscreen()')
+ p.tap('#titleOptions')
+ p.tap('#replayStudio')
+ p.wait_for_function('dawn.currentTime>0')
+ p.tap('#skipLogo')
+ p.wait_for_selector('#prologue',state='detached')
+ assert p.is_hidden('#continueGame') and not p.evaluate("localStorage.getItem('cent-saisons-2.campaign.v1')")
  p.tap('#collections')
  assert p.is_hidden('#collectionHint')
  p.evaluate("""async()=>{
@@ -64,6 +70,8 @@ window.testStay=n=>{campaign.data.ink=n?{1:1}:{};campaign.save();showMap(true)}
  p.evaluate('testStay(false)')
  p.tap('#continueGame')
  assert p.is_visible('#chart')
+ p.tap('#mapMenu')
+ assert p.is_hidden('#replayStudio')
  print('Accueil, plein écran, sommaire, prochaine escale et relevé en attente OK')
  assert not errors,errors
  b.close()

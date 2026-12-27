@@ -1,4 +1,3 @@
-import {floatingVillage} from './floating-village.js'
 import {distant,strike} from './breakwater.js'
 import {duration,ease} from './remembrance.js'
 
@@ -85,8 +84,13 @@ export function firstFilm({context,renderer,ship,chart,finish}){
  const veil=find('tideVeil'),shade=find('vignetteFilm'),lines=[...desk.querySelectorAll('span')]
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
  let stopped=false,ended=false,primed=false,opened=false,frame=0,last=-1,ready=false,loaded=false
- let current=null,village
+ let current=null,village,floatingVillage
  const music=soundtrack(context())
+ // L’arbre reste disponible hors ligne. Décoder sa géométrie seulement pour
+ // le prologue, en parallèle de la préparation des pistes.
+ const sceneReady=import('./floating-village.js').then(module=>{
+  floatingVillage=module.floatingVillage
+ })
  function render(t,force=false){
   const e=(a,b)=>ease(t,a,b)
   const entry=e(0,1.35),paper=e(58.1,62.6)
@@ -128,6 +132,7 @@ export function firstFilm({context,renderer,ship,chart,finish}){
    chart.blend(paper,reduced)
   }
   if(t>=duration){end();return}
+  if(!floatingVillage)return
   if(!force&&t-last<(reduced?.25:.016))return
   last=t
   village??=floatingVillage(renderer,ship)
@@ -182,6 +187,8 @@ export function firstFilm({context,renderer,ship,chart,finish}){
  film.style.backgroundColor='#061722'
  film.showModal();hold.focus({preventScroll:true})
  sync()
- music.prepared.then(()=>{if(!ended){loaded=true;sync()}})
+ Promise.all([music.prepared,sceneReady]).then(()=>{
+  if(!ended){loaded=true;sync()}
+ },()=>{if(!ended)end()})
  return {resize(){if(ready&&!ended)render(music.position(),true)}}
 }

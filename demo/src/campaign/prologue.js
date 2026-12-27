@@ -5,7 +5,7 @@ const $=id=>document.getElementById(id)
 const cover=$('prologue'),atlas=$('voyage'),main=document.querySelector('main')
 const skip=$('skipLogo'),sound=$('introSound'),movie=$('dawn'),progress=$('bootBar')
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
-if(!reduce)lastLeaf(movie)
+let cleanLeaf,releaseMovie,animation,replaying=false
 const tips=[
  'Là où la rivière rejoint la mer, une crique peut naître.',
  'À la nuit tombée, suis les lumières des maisons.',
@@ -21,8 +21,8 @@ try{
 }catch{}
 const stages=['La terre émerge…','Les arbres prennent racine…','Les villages s’éveillent…','L’île reprend vie…']
 const warmKey='openingSeen'
-const returning=setting(warmKey,false)===true
-const studioSeconds=returning?2:9
+let returning=setting(warmKey,false)===true
+
 if(returning)cover.classList.add('returning')
 let ready=false,waiting=false,failed=false,started=false
 let age=0,last=performance.now(),stage=-1,position=0,stalled=0
@@ -38,7 +38,7 @@ function setting(key,fallback){
 const tracks=['madec','onde','matin'].map(name=>new Audio('./assets/studio/'+name+'.mp3'))
 const levels=()=>[setting('vol31music',37),setting('vol33effectsVolume',27),setting('vol31music',37)]
 const theme=tracks[2]
-let leaving=false,preview=false,rest=false,fadeFrame
+let leaving=false,preview=false,rest=false
 function titleLabel(){
  if(leaving||preview||opening.phase==='studio')return
  $('trackTitle').textContent=!+$('music').value?'Musique coupée':rest?'Pause musicale':'Le premier matin'
@@ -59,11 +59,12 @@ opening.preview=active=>{
 }
 opening.titleLabel=titleLabel
 function play(){
- if(leaving||preview||rest||document.hidden)return
+ if(leaving||preview||document.hidden)return
  const volumes=levels()
  if(!setting('audio3',true))volumes[1]=0
  tracks.forEach((track,i)=>{
   const logo=i!==2
+  if(!logo&&(rest||replaying&&opening.phase==='studio'))return
   if(logo&&(returning||opening.phase!=='studio'||(movie.src?movie.currentTime:age)>(i===0?8.2:6.5)))return
   track.volume=volumes[i]/100
   if(!volumes[i]){track.pause();return}
@@ -81,14 +82,15 @@ function play(){
   })
  })
 }
+const fades=new Map()
 function fade(track){
+ cancelAnimationFrame(fades.get(track))
  const from=track.volume,start=performance.now()
  function next(){
   const k=Math.max(0,1-(performance.now()-start)/580)
   track.volume=from*k
   if(k&&!track.paused){
-   const frame=requestAnimationFrame(next)
-   if(track===theme)fadeFrame=frame
+   fades.set(track,requestAnimationFrame(next))
   }
   else track.pause()
  }
@@ -114,7 +116,7 @@ const screenChange=new MutationObserver(()=>{
  leaving=away
  if(away)fade(theme)
  else{
-  cancelAnimationFrame(fadeFrame)
+  cancelAnimationFrame(fades.get(theme))
   titleLabel();play()
  }
 })
@@ -135,6 +137,7 @@ async function studio(){
  if(reduce||returning)return begin(true)
  try{
   // Le film est encodé en faststart. Le cache accepte aussi les lectures partielles.
+  cleanLeaf=lastLeaf(movie)
   movie.src='./assets/studio/aube.mp4'
   movie.onwaiting=()=>{
    if(opening.phase==='studio')tracks.slice(0,2).forEach(track=>track.pause())
@@ -150,9 +153,13 @@ function reveal(){
  cover.classList.add('ready')
  skip.textContent='Menu ›'
  progress.setAttribute('aria-label','Éveil du paysage')
- setTimeout(()=>{
-  movie.removeAttribute('src');movie.load()
- },1050)
+ releaseMovie=setTimeout(release,1050)
+}
+function release(){
+ clearTimeout(releaseMovie)
+ cleanLeaf?.();cleanLeaf=null
+ movie.onplaying=movie.onwaiting=null
+ if(movie.src){movie.removeAttribute('src');movie.load()}
 }
 function crossing(){
  if(opening.phase!=='studio')return
@@ -178,7 +185,10 @@ function dismiss(){
  }
  opening.age=islandSeconds+transition;opening.phase='menu'
  atlas.inert=main.inert=false
+ cancelAnimationFrame(animation)
+ release()
  cover.remove()
+ if(replaying){replaying=false;$('titleOptions').focus({preventScroll:true})}
 }
 function tick(){
  if(failed||opening.phase==='menu')return
@@ -187,11 +197,12 @@ function tick(){
  const dt=document.hidden?0:Math.max(0,(now-last)/1000)
  last=now
  if(opening.phase==='studio'){
+  const studioSeconds=returning?2:9
   age+=dt
   if(!started){
    if(movie.currentTime>0)begin()
    else if(age>6)begin(true)
-   return requestAnimationFrame(tick)
+   return animation=requestAnimationFrame(tick)
   }
   if(movie.currentTime>=4.37&&!cover.classList.contains('signed'))cover.classList.add('signed')
   // Un décodeur en retard doit pouvoir finir le film. Ne déclencher le
@@ -220,7 +231,7 @@ function tick(){
   }
   if(age>=islandSeconds+transition)return dismiss()
  }
- requestAnimationFrame(tick)
+ animation=requestAnimationFrame(tick)
 }
 skip.onclick=()=>{
  if(failed){location.reload();return}
@@ -228,6 +239,34 @@ skip.onclick=()=>{
  if(ready)return dismiss()
  cover.dataset.age='menu'
  waiting=true;skip.disabled=true;skip.textContent='Ouverture…'
+}
+// Reprendre le même paysage, sans relancer le moteur ou la campagne.
+$('replayStudio').onclick=()=>{
+ if(!ready||opening.phase!=='menu'||leaving)return
+ replaying=true
+ returning=started=waiting=false
+ stage=-1
+ opening.age=age=position=stalled=0
+ last=performance.now()
+ opening.phase='studio'
+ atlas.inert=main.inert=true
+ for(const track of tracks){
+  cancelAnimationFrame(fades.get(track))
+  track.pause()
+  if(track!==theme)track.currentTime=0
+ }
+ movie.removeAttribute('poster')
+ cover.className=''
+ cover.dataset.phase='studio'
+ delete cover.dataset.age
+ progress.value=0
+ progress.parentNode.style.setProperty('--tide','0%')
+ skip.disabled=false;skip.textContent='Passer ›'
+ document.body.append(cover)
+ $('bootStage').textContent=stages[0]
+ studio()
+ animation=requestAnimationFrame(tick)
+ skip.focus({preventScroll:true})
 }
 const resume=document.body.dataset.updateStep
 if(resume!==undefined){
@@ -240,7 +279,7 @@ if(resume!==undefined){
  cover.dataset.phase='studio'
  studio()
 }
-requestAnimationFrame(tick)
+animation=requestAnimationFrame(tick)
 const milestone=e=>{$('bootStage').textContent=e.detail+'…'}
 document.addEventListener('island-load',milestone)
 import('../main.js').then(()=>{
