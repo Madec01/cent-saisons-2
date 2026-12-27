@@ -527,11 +527,39 @@ export class Campaign {
   const t=this.target,h=this.run.house
   return !(h&&h.q===q&&h.r===r)&&(!t||q===t[0]&&r===t[1])&&this.game.canPlace(q,r)
  }
+ // Une seule reprise en mémoire. Les pouvoirs, trouvailles et étapes du récit
+ // invalident le retour. Le plateau et les points sont reconstruits ensemble.
+ get mayUndo(){
+  const m=this.lastSeed
+  return !!m&&m.game===this.game&&!this.game.ended&&!this.memory&&!this.blocked&&
+   !this.run.house&&this.run===this.data.runs[this.id]&&this.undoGuard()===m.after
+ }
+ undoGuard(){
+  const {hour,...rest}=this.run
+  return JSON.stringify([rest,this.book.items,this.book.count,this.book.lock])
+ }
+ undoSeed(){
+  if(!this.mayUndo)return false
+  const run=this.lastSeed.before
+  const {game,turns}=rebuild(this.id,run)
+  this.lastSeed=null
+  this.run=this.data.runs[this.id]=run
+  Object.assign(this,{game,turns})
+  this.save()
+  return true
+ }
  place(q,r){
   if(!this.allowed(q,r))return null
+  const before=this.run.cycle&&!this.target&&!this.run.house&&this.game.inSeason+1<this.game.seasonLength?structuredClone(this.run):null
+  this.lastSeed=null
+  const oldCount=this.book.count
   const {game,run}=this,turn=play(game,q,r)
   this.turns.push(turn);run.moves.push([q,r]);run.score=game.score
   this.recordSeals()
+  if(before&&!game.ended&&oldCount===this.book.count&&
+    (before.picked?.length||0)===(run.picked?.length||0)){
+   this.lastSeed={before,game,after:this.undoGuard()}
+  }
   if(game.ended){
    run.pending=true
    if(!available(game,run.fusions)&&(run.house||!canCompleteCollection(this.book,game,this.id))){this.finish();return turn}

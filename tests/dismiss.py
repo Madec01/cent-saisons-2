@@ -74,6 +74,7 @@ with sync_playwright() as pw:
   outside(panel)
   assert p.evaluate('snapshot()')==before
  p.tap('#wishes')
+ if p.is_visible('#wishCards details:not([open]) summary'):p.tap('#wishCards summary')
  p.tap('[data-reward="simple"]')
  assert p.is_visible('#wishVisit')
  outside('residents')

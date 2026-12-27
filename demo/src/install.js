@@ -43,6 +43,23 @@ if('serviceWorker' in navigator&&isSecureContext){
    track()
   })
  }).then(()=>{
-  statusText.textContent='Prêt hors connexion, musiques et sons compris.'
+  statusText.textContent='Prêt hors connexion. Pour emporter tous les albums, ouvre Son et image.'
  }).catch(failed)
 }else statusText.textContent='Pour jouer hors connexion, ouvre le jeu en HTTPS dans un navigateur compatible.'
+
+const albums=document.getElementById('allAlbums')
+albums.onclick=async()=>{
+ const state=document.getElementById('audioProgress')
+ const worker=navigator.serviceWorker?.controller
+ if(!worker){state.textContent='Rouvre le jeu après son installation.';return}
+ albums.disabled=true
+ state.textContent='Préparation des albums…'
+ const channel=new MessageChannel()
+ function done(text){
+  clearTimeout(timer);channel.port1.close()
+  albums.disabled=false;state.textContent=text
+ }
+ const timer=setTimeout(()=>done('Téléchargement en cours. Tu peux vérifier à nouveau.'),120000)
+ channel.port1.onmessage=e=>done(e.data.failed?'Certaines pistes manquent encore. Réessaie en ligne.':'Tous les albums sont disponibles hors connexion.')
+ worker.postMessage({type:'ALBUMS'},[channel.port2])
+}

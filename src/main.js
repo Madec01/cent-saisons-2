@@ -5133,6 +5133,8 @@ $('stats').onclick=()=>{
  if(mode===4||campaign)for(let t of ledger)if(t.to!==null)line('Passage en '+seasonNames[t.to].toLowerCase(),signed(t.extra))
  if(campaign){
   for(const r of campaign.discoveries)if(r.built)line(r.name,signed(r.bonus))
+  const next=campaign.game.thresholds.find(value=>value>score)
+  if(next)line('Prochaine étoile · facultative','Encore '+(next-score)+' pts',true)
   line('Seuils des étoiles',campaign.game.thresholds.join(' · '),true)
   line('Étoile d’or',campaign.game.goldThreshold)
   line('Record',campaign.data.best[campaign.id]||'—')
@@ -7837,6 +7839,7 @@ function release419(){
  grid.visible=shown
 }
 function openIsland(id,options={}){
+ if(id>=4)navigator.serviceWorker?.controller?.postMessage({type:'ALBUMS',area:id<8?'opal':id<13?'wind':'gorges'})
  if(!options.prepared){
   if(!prepare419(id,options))return
   release419()
@@ -8391,7 +8394,18 @@ if(campaignRoot){
  document.addEventListener('pointerdown',e=>{
   if(treeVisit&&e.target!==cv){hideTreeNotice();paint()}
  },true)
- $('help').onclick=()=>{menu.showModal();guidePanel(campaign,menu)}
+ $('help').onclick=()=>{
+  $('undoSeed').hidden=!campaign.mayUndo||!!seasonMode||choosingHouse
+  menu.showModal();guidePanel(campaign,menu)
+ }
+ $('undoSeed').onclick=()=>{
+  if(!campaign.mayUndo||seasonMode||choosingHouse)return
+  finishPose();finishSeason()
+  if(!campaign.undoSeed())return
+  clearTimeout(announceTimer);chapterUI.clearNews();relicBirths.clear()
+  syncCampaign(false,autoFrame)
+  if(autoFrame)fit()
+ }
  menu.addEventListener('click',e=>{if(e.target.closest('.tools42 button'))menu.close()},true)
  $('howTo').onclick=()=>{
   manual(campaign,()=>{ghost=null;refreshPreview()})

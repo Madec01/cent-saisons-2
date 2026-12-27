@@ -67,11 +67,13 @@ with sync_playwright() as pw:
  p.evaluate('previewWish(0,-1)')
  assert 'fleurs' in p.inner_text('#tip')
  p.tap('#wishes')
+ if p.is_visible('#wishCards details:not([open]) summary'):p.tap('#wishCards summary')
  p.tap('[data-reward="simple"]')
  p.tap('#leaveVisit')
  assert p.evaluate('wishState()')==[['simple'],0,7]
  p.touchscreen.tap(*p.evaluate('wishPoint()'))
  p.tap('#wishes')
+ if p.is_visible('#wishCards details:not([open]) summary'):p.tap('#wishCards summary')
  p.tap('[data-reward="story"]')
  assert 'fleurs' in p.inner_text('#wishPlace')
  capture('village-fleurs')
@@ -81,6 +83,7 @@ with sync_playwright() as pw:
  p.tap('#wishes')
  capture('voeux-remplis')
  for id in ['story','simple','season']:
+  if p.is_visible('#wishCards details:not([open]) summary'):p.tap('#wishCards summary')
   p.tap('[data-reward="'+id+'"]')
   if id=='story':assert 'lampions' in p.inner_text('#wishPlace')
   capture('village-'+id)

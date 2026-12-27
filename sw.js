@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='db188078ebcf513a'
+const version='ef2e10b84a2f23c9'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/registre.webp": "8380886a7419db9168d01947bf8c4d82f24c0d685fe53cde11ec9504c067deee",
@@ -108,8 +108,8 @@ const revisions={
  "assets/studio/maree.mp3": "dbeef420b3f36ff59dbf4341c0fce2a10528f01cb93b6e78e9ae0cc7aa3349a6",
  "assets/studio/matin.mp3": "ef1a032d7895af3dd9e99154290d51e600dfc17518e8785a8bb8697231ac854e",
  "assets/studio/onde.mp3": "82acde28e5546f0359ab6f54a7e4a58465fe4d21a0bac7978935468d1099a076",
- "campaign.css": "06e2d64a2e5aa1a56686da55a12f659f2b710a1ab00b994d888c2b9a2d81da2f",
- "index.html": "59e1b716f0b0de0c00fcf9a90ee7433eb070beca0383faa70ec16bee3951d4aa",
+ "campaign.css": "b6e2e8fecdb21e275a8bd846caebc586b4205de51bf8bb502b585fb8b00dbfe9",
+ "index.html": "e4a75fea5968714149db9b8a06d6b38f881af377e05f07e7adf7cf770d8c228d",
  "loom.css": "7345790a42291710968db0aa208aa9431dd499a2462fdb11a26d81cff22da3c3",
  "manifest.webmanifest": "993aceb498b4eec50c32005bc19798d392ac08e354c7e3738bd8d0294054102d",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
@@ -126,7 +126,7 @@ const revisions={
  "src/campaign/breakwater.js": "cb3acd631771cf9903bfb4e999cf1539486eb2a819836378c58918226dbd1015",
  "src/campaign/brindelune.js": "525d761c305d69562629feaa5893761bacd217eb4b7427036bcbffa470578f7e",
  "src/campaign/camera.js": "f7802c5596c8f7b233c9320c7260063f92850c57c0e0b44753c3fb301d5170bc",
- "src/campaign/chapter.js": "ad6166d075f8e3ee8bba54b5a8df943f017c3fa842736aa6cb6fc93ddb37fddf",
+ "src/campaign/chapter.js": "ad1455f0451ad0cd13a203ee97c774a1baeccd6752dcd7af830b36de0f4b59b4",
  "src/campaign/chart.js": "6054942e7df03cb143cd81c1b13f578d87f51b8dc0bc11510acacbb373969717",
  "src/campaign/chronicle.js": "d913790d142a34b73327000dbf07ae747502bc4b2a29b92885250cc2ecc0917d",
  "src/campaign/coastal-tales.js": "8209d158dea269cf18545f315c60078336a64ee3db90930662a94ff087d12a1a",
@@ -155,11 +155,11 @@ const revisions={
  "src/campaign/house.js": "469f3a20a3ac80e8495310e4969e9205fcfaeb37d73597da747de0eaccc765d9",
  "src/campaign/immersion.js": "2ffdff78fb2ea340f6306060c873b4302beea3c06f8fb16e3a843221d6f97ae4",
  "src/campaign/inlets.js": "373152125fc72241a12680a35bbf0e9b8572a296effb1556dce759b75ccea430",
- "src/campaign/interface.js": "f243e578e4eae1e8aa14477b899cb86f8550e2aa99582ca466b81dd11a12eaa3",
+ "src/campaign/interface.js": "fbb40362c17a54dbb75d85c73cef1a357c6671fba152f14e7169ecc8221604e7",
  "src/campaign/journal.js": "6d556392604d5b39546f16dd3af8e2ee0439994ce0a49fb2e4ed149a6c77e461",
  "src/campaign/landscape.js": "b5b79bdc6b162af23869db7317c6901864d54ef354f2feef956db271bb421b17",
  "src/campaign/learning.js": "744464ab100a59f6581e6230de3cf37e1c2bf327e97caada813c8784d5881482",
- "src/campaign/lessons.js": "8c93d06b756e05b59959fbdfe6e2e5f38994532278c6efbdc94bf21601aea304",
+ "src/campaign/lessons.js": "cad0f86b0853f9eaa1a6da5a44a96242cd1c5f1ad3210ceb4f8c47451d9ca716",
  "src/campaign/letters.js": "66772bed33ab95b57fef2a5b1be790bff5925bb72f241f6574af77c71d779ef0",
  "src/campaign/lock-panel.js": "121925d72c4a217fbac368ba2a95490014a35abc17855bbb1f79e0bbf931f817",
  "src/campaign/lock-view.js": "433694ffd280f3f40f312dbf292e4fe4622999a427e9ce7e6d1571572439f360",
@@ -221,7 +221,7 @@ const revisions={
  "src/campaign/wind-tales.js": "3ddd251c5c04d967f549e835d73fd22427e14708f9f1244c6f52395e15282f24",
  "src/campaign/wind-tree.js": "8729eaf8e30515085d9d20054101fab0a9b88879b3b530817f084fcc03b6f860",
  "src/campaign/wind-wishes.js": "d3143be378b664dd188fb4806e5d364723c91e02701d08faee8eab2c065a91aa",
- "src/campaign/wish-panel.js": "4c4d44adc12d01c0af51122cc274b8515ebc644b143d712135048430ceb2be40",
+ "src/campaign/wish-panel.js": "f176b7329d2a9683fd992d14d5ec2e8e9989182b4438100412a44ab2d0f002cc",
  "src/core/math.js": "a41b6622fd1bc48df80eabedc1f605e8dca2419b2f3e9736e97fb4ff8398d29c",
  "src/data/archetypes.js": "dc82ef9ce930aa6eb2606fd48f4bda28bec9ed43c7d49072696be122c4dd97d5",
  "src/data/archipel.js": "22668c982dd0e4bfda20357879055ea0ca838763129b1498229bf48a055e9ebf",
@@ -253,9 +253,9 @@ const revisions={
  "src/game/seasons.js": "a97d549a4ddaf4d9a65c6e33d7badfd434505fb8bc3445b4334c2e8c1281cc6c",
  "src/game/water.js": "4887548cfbe1f94f95bbf1be319a22cf199c4d498c9cb55f6b70322fe91f8c8d",
  "src/game/wishes.js": "e90ee65b3dc2f0465725445866cb42bc67eb497c2d96f10e4241d777f494c725",
- "src/install.js": "c72366a62027bb2aa57d56497703eb512162210f39289114f906485c517c8eac",
+ "src/install.js": "97f9c6750c3d793918d72c109618ed3602372a1346539cf8e8a39ed4483d43c0",
  "src/landmarks.js": "697a385b06a493302b0313df1fb4f8dd6b3169536fc141cf638481487a98c80c",
- "src/main.js": "96798176494a32597cc7d4abed09f4f1cfffa9683e37bb7ad49414305eaee404",
+ "src/main.js": "23752089bf4d4be9103839609a231f766735162f50dfbc60413d99508f4c8405",
  "src/screen.js": "a4db11d4f7896163b6785053b39446cf373f3b5bc1a48689a926cee8d581ce5e",
  "src/update.js": "f1e40eff128ff3a14aba21fc6e71c5c4ab8b0dce1881d75e0ffd5c11c78e7e04",
  "src/village/banks.js": "1bf6cf89cc211ed174201f257866c47d35f1f6c3dae9d701e82a7be86026aa70",
@@ -276,6 +276,21 @@ async function matches(response,hash){
  const bytes=await crypto.subtle.digest('SHA-256',await response.clone().arrayBuffer())
  return Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,'0')).join('')===hash
 }
+const regional=path=>/^assets\/audio\/soundtrack\/(V[1-9ABC]|cimes|voiles|G[0-9A-C]+|gorges|opale)\.mp3$/.test(path)
+const filling=new Map()
+function loadAlbumFile(path){
+ if(!filling.has(path))filling.set(path,(async()=>{
+  const cache=await caches.open(cacheName),url=new URL(path,root),source=new URL(url)
+  const hit=await cache.match(url)
+  if(hit)return hit
+  source.searchParams.set('v',revisions[path].slice(0,16))
+  const response=await fetch(source,{cache:'no-store'})
+  if(!await matches(response,revisions[path]))throw Error('Album incomplet')
+  await cache.put(url,response.clone())
+  return response
+ })().finally(()=>filling.delete(path)))
+ return filling.get(path).then(r=>r.clone())
+}
 async function prepare(){
  const cache=await caches.open(cacheName)
  const older=(await caches.keys()).find(name=>name.startsWith(prefix)&&name!==cacheName)
@@ -286,6 +301,7 @@ async function prepare(){
   while(queue.length){
    const [path,hash]=queue.shift(),url=new URL(path,root)
    let response=previous&&await previous.match(url)
+   if(regional(path)&&!response)continue
    if(!await matches(response,hash)){
     const source=new URL(url)
     source.searchParams.set('v',hash.slice(0,16))
@@ -303,6 +319,15 @@ async function prepare(){
 }
 self.addEventListener('install',event=>event.waitUntil(prepare()))
 self.addEventListener('message',event=>{
+ if(event.data?.type==='ALBUMS'){
+  const paths=Object.keys(revisions).filter(regional).filter(p=>!event.data.area||p.split('/').pop().match(
+   event.data.area==='opal'?/^opale/:event.data.area==='wind'?/^(V|voiles|cimes)/:/^(G|gorges)/))
+  event.waitUntil((async()=>{
+   let failed=0
+   for(const p of paths)try{await loadAlbumFile(p)}catch{failed++}
+   event.ports[0]?.postMessage({failed})
+  })())
+ }
  if(event.data?.type==='ACTIVATE_UPDATE')event.waitUntil(self.skipWaiting())
 })
 self.addEventListener('activate',event=>{
@@ -330,7 +355,8 @@ self.addEventListener('fetch',event=>{
  if(req.mode==='navigate')url.search=''
  if(!resources.has(url.href))return
  event.respondWith((async()=>{
-  const hit=await (await caches.open(cacheName)).match(url.href)
+  const path=url.href.slice(root.href.length)
+  const hit=regional(path)?await loadAlbumFile(path):await (await caches.open(cacheName)).match(url.href)
   if(!hit)return fetch(req)
   const range=req.headers.get('range')
   return range?audio(hit,range):hit
