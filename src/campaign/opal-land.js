@@ -20,7 +20,7 @@ export function graniteRelief(mount,links,x,z,h,noise){
  for(const {p,dx,dz,len,bend,saddle} of links){
   const k=max(0,min(1,((u-p.x)*dx+(v-p.z)*dz)/len)),s=sin(Math.PI*k)
   const d=hypot(u-p.x-k*dx*len+dz*bend*s,v-p.z-k*dz*len-dx*bend*s)
-  crest=max(crest,saddle*ease((1.35-d)/1.11))
+  crest=max(crest,saddle*(.61*ease((1.49-d)/1.02)+.39*ease((.87-d)/.49)))
  }
  const cracks=.117*noise(x*4,z*4)+.053*sin(13*u+5*v)+.19*noise(2*x,2*z)
  return max(h,crest+cracks*ease(crest/.55))
