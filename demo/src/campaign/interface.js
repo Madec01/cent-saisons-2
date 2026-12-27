@@ -1,6 +1,7 @@
 import {locks,fragmentCount} from './locks.js'
 import {isWind,isOpal,homeSea,regions} from './regions.js'
 import {nauticalAtlas} from './nautical-atlas.js'
+import {alternateUI,branchLabel} from './alternate-ui.js'
 import {gardens} from './house.js'
 import {volumes} from './volumes.js'
 import {illustration} from './relic-view.js'
@@ -29,7 +30,7 @@ export function campaignUI(c,{refreshThread,renderer,atlasKit,onSail,open,home,s
   if(id>c.limit)return
   const story=chapter[id-1],run=c.data.runs[id]
   if(c.developer&&!c.atlasTrial&&c.free&&id===1){open(id,{restart});return}
-  if((run?.moves.length||run?.house)&&!restart){atlas.sail(id);return}
+  if((run?.moves.length||run?.house||run?.branch)&&!restart){atlas.sail(id);return}
   const {def,free,poses}=c.setup(id,restart)
   $('startTitle').textContent=label(id)+'  ·  '+poses+' graines à semer'
   $('firstPurpose').hidden=id!==1||!!c.data.plays[1]
@@ -49,6 +50,7 @@ export function campaignUI(c,{refreshThread,renderer,atlasKit,onSail,open,home,s
   const goals=free&&(!run||restart||run.cycle)?thresholds(id,!run||restart||!!run.regional):free?def.starFactors.map(x=>Math.round(x*def.cells)):islandThresholds(def)
   $('goals').innerHTML=goals.slice(0,3).map((value,i)=>'<span><b>'+stars(i+1)+'</b>'+value+' pts</span>').join('')
   $('begin').onclick=()=>{$('opening').close();atlas.sail(id,{restart})}
+  alternateUI(c,id,atlas.sail)
   $('opening').showModal()
  }
  const cards=()=>{
@@ -300,8 +302,12 @@ export function campaignUI(c,{refreshThread,renderer,atlasKit,onSail,open,home,s
    }
    $('records').textContent+=' · '+(h.done?'✿ Harmonie parfaite':h.title+' '+h.progress+'/'+h.target)
   }
+  if(c.run.branch){
+   $('endTitle').textContent='Variante · '+branchLabel(id,c.run.branch)
+   $('records').textContent='Hors classement · '+$('records').textContent
+  }
   tales.end()
-  const fresh=(!c.developer||c.atlasTrial)&&c.data.plays[id]>(c.data.ink?.[id]||0)
+  const fresh=!c.run.branch&&(!c.developer||c.atlasTrial)&&c.data.plays[id]>(c.data.ink?.[id]||0)
   $('mapMark').toggleAttribute('hidden',!fresh)
   $('next').setAttribute('aria-label',fresh?'Carte mise à jour · Voir le tracé':'Retour à la carte')
   document.body.classList.add('review')
@@ -332,6 +338,7 @@ export function campaignUI(c,{refreshThread,renderer,atlasKit,onSail,open,home,s
   $('pips').innerHTML=Array.from({length:g.seasonLength},(_,i)=>'<i'+(i<g.inSeason?' class="filled"':'')+'></i>').join('')
   $('pips').setAttribute('aria-label',g.inSeason+' poses sur '+g.seasonLength+' dans la saison')
   $('reserve').textContent=c.pending?'Dernier choix':done?'Île terminée':g.queue.remaining+' graine'+(g.queue.remaining>1?'s':'')+' à semer'
+  if(c.run.branch&&!done)$('reserve').textContent=branchLabel(id,c.run.branch)+' · '+$('reserve').textContent
   if(!document.body.classList.contains('contemplating')){
    $('grid').textContent=$('grid').title=shown||done?'Contempler l’île':'Reprendre la construction'
   }

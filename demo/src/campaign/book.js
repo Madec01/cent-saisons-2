@@ -247,6 +247,7 @@ export function storyBook(c,{refreshThread,sound,icons,names,bookNames,collect,c
    }else note('✦ Réunis les trois objets pour poser la tuile légendaire pendant la partie.')
   }else{
    note('La plus grande chaîne de tuiles de même type décide de la fin. Les côtés doivent se toucher. En cas d’égalité, le premier des chemins à égalité l’emporte. Sans paire, le dernier chemin est choisi.')
+   if(b.ends.length&&b.ends.length<3&&c.data.memories[island])note('Sur la carte, retrouve « Les chemins du souvenir » au départ de cette île pour explorer une autre fin.')
    if(run)note((run.ending?'Sur cette île':'Pour le moment')+' · '+endings.map((e,i)=>e.label+' '+run.sizes[i]).join(' · '))
    endings.forEach((e,i)=>{
     const known=b.ends.includes(e.id)

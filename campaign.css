@@ -1696,3 +1696,19 @@ body:has(dialog[open],#taleNews:not([hidden]),#wishNews:not([hidden])) #gestureH
 
 .navigator footer:has(#playHouse:not([hidden])) #advice:has(.threadNote){bottom:calc(var(--deck) + 88px)}
 @media(max-height:500px){.navigator footer:has(#playHouse:not([hidden])) #advice:has(.threadNote){bottom:117px}}
+
+/* Le volet reste dans le papier du départ, sans ajouter de bouton sur l'île. */
+#paths51{border-top:1px solid #856e4a42;margin-top:8px;padding-top:8px}
+#paths51 button{padding:5px 3px;min-height:42px;width:100%;font-size:13px;background:transparent;color:var(--pine);border:0;box-shadow:none}
+#paths51 .pathLink,#paths51 h3{font:italic 20px/1.12 Georgia,serif;color:#715024;margin:0;text-align:left}
+#paths51 .pathLink{text-align:center;background:#e8ddbd73}
+#paths51 p{font-size:13px;line-height:1.35;margin:7px 0}
+#paths51 .from51{display:flex;gap:2px;border-block:1px solid #8a785844;padding-block:4px}
+#paths51 .from51 button{font-size:clamp(11px,3.2vw,13px);padding-inline:1px}
+#paths51 .pick51{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:9px}
+#paths51 .pick51 button{font:italic 16px/1.12 Georgia,serif;background:#e3ddbd61;min-height:62px;padding:5px}
+#paths51 small{color:inherit;letter-spacing:normal;display:block;font:11px system-ui;margin-top:4px}
+#paths51 .pick51 button:disabled{opacity:.55}
+#paths51 :is(.pick51,.from51) button[aria-pressed=true]{color:#fff8df;background:#20554c}
+#paths51 .note51{min-height:2.6em;color:#604522}
+#opening:has(.pick51) .actions{position:sticky;bottom:-18px;padding:10px 0 16px;background:#fff9e9;margin-top:0}
