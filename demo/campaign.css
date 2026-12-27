@@ -134,7 +134,15 @@ nav>*{padding:0}
 #prologue.ready{background:transparent}
 #prologue.away{opacity:0}
 .emblem{position:absolute;inset:0;--frame:min(123vw,60dvh);opacity:1;transition:opacity .94s ease-in-out;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#337595 0%,#0e3651 46%,#061930 83%)}
-#dawn{position:absolute;left:50%;top:50%;translate:-50% -50%;width:var(--frame);height:auto;aspect-ratio:3/5;mask-image:linear-gradient(90deg,transparent,#000 11%,#000 89%,transparent),linear-gradient(transparent,#000 8%,#000 92%,transparent);mask-composite:intersect}
+#dawn,.studioWater{position:absolute;left:50%;top:50%;translate:-50% -50%;width:var(--frame);height:auto;aspect-ratio:3/5}
+/* Repère du film 720 × 1200. Le masque ne touche que l’onde, jamais la feuille. */
+.studioWater{pointer-events:none;overflow:hidden}
+.studioWater canvas,.studioWater span{position:absolute;left:46.25%;top:60.33333%;translate:-50% -50%}
+.studioWater canvas{width:40%;height:24%}
+.studioWater>div{position:absolute;inset:0;mask-image:linear-gradient(transparent 56.5%,#000 60%,#000 63%,transparent 65.5%)}
+.studioWater span{width:96%;height:19%;background:radial-gradient(ellipse closest-side,transparent 89%,#032d493d 92%,#a7f4ff59 94%,#d1fffed9 95.5%,#71dae943 97%,transparent)}
+.studioWater span:first-child{background:radial-gradient(ellipse closest-side,transparent 88%,#01395933 91%,#7ce4f567 93%,#fff5ceeb 95%,#a2f5fd70 97%,transparent)}
+#dawn,.studioWater{mask-image:linear-gradient(90deg,transparent,#000 11%,#000 89%,transparent),linear-gradient(transparent,#000 8%,#000 92%,transparent);mask-composite:intersect}
 .wordmark{position:absolute;left:50%;top:calc(50% + .255 * var(--frame));width:calc(.584 * var(--frame));height:auto;translate:-50% 7px;filter:drop-shadow(0 2px 6px #00121d);opacity:0;transition:opacity 1.35s,translate 1.65s ease-out}
 .signed .wordmark{opacity:1;translate:-50% 0}
 .instantTitle :is(.titleActions,.gameTitle){transition:none!important}
@@ -143,7 +151,8 @@ nav>*{padding:0}
 .loading.ready .emblem{opacity:0}
 @media(orientation:landscape) and (min-aspect-ratio:6/5){
  .emblem{--frame: min(57vw,85dvh);background:radial-gradient(ellipse at 33% 44%,#347c99,#113b53 46%,#05192d 95%)}
- #dawn{left:32%;top:56%;mask-image:linear-gradient(90deg,transparent,#000 15%,#000 84%,transparent)}
+ .studioWater>div{mask-image:linear-gradient(transparent 56.5%,#000 60%,#000 69%,transparent 74%)}
+ #dawn,.studioWater{left:32%;top:56%;mask-image:linear-gradient(90deg,transparent,#000 15%,#000 84%,transparent)}
  .wordmark{left:72%;width:min(35vw,58dvh);top:45%}
 }
 @media(prefers-reduced-motion:reduce){.wordmark{transition:none}}

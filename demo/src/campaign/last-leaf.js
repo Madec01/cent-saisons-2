@@ -2,65 +2,48 @@
 // de la mer. Reprendre sa trajectoire dans le repère du film, même en paysage.
 export function lastLeaf(movie){
  const impact=8.81
- let layer,ctx,stamp,stopped=false
+ let layer,leaf,ctx,stopped=false,splashed=false
  const ease=n=>{n=Math.max(0,Math.min(1,n));return n*n*(3-2*n)}
+ // La perspective de la mer reste fixe. Le compositeur peut terminer les
+ // rides même pendant la création du premier paysage WebGL.
+ function splash(t){
+  splashed=true
+  const water=document.createElement('div')
+  layer.prepend(water)
+  for(let i=0;i<3;i++){
+   const ring=document.createElement('span')
+   water.append(ring)
+   const strength=.9-.21*i
+   ring.animate([
+    {transform:'scale(.025)',opacity:0},
+    {transform:'scale(.19)',opacity:strength,offset:.10},
+    {transform:'scale(.60)',opacity:strength*.55,offset:.43},
+    {transform:'scale(1)',opacity:0}
+   ],{duration:1060,delay:135*i-t*1000,fill:'both'})
+  }
+  leaf.animate([{opacity:1},{opacity:0}],{duration:340,delay:-t*1000,fill:'both'})
+ }
  function draw(time){
   if(stopped||!movie.isConnected||!movie.src||time<8.51)return
   if(!layer){
-   layer=document.createElement('canvas')
+   layer=document.createElement('div')
+   layer.className='studioWater'
    layer.setAttribute('aria-hidden','true')
-   layer.style.cssText='position:absolute;inset:0;pointer-events:none'
+   leaf=document.createElement('canvas')
+   leaf.width=leaf.height=288
+   layer.append(leaf)
    movie.after(layer)
-   ctx=layer.getContext('2d')
-   if(!ctx)return
+   ctx=leaf.getContext('2d')
   }
+  const t=time-impact
+  if(t>=0&&!splashed)splash(t)
   if(!ctx)return
-  // Une fois la lecture terminée, la mer poursuit son mouvement à travers
-  // le fondu de l’emblème. Aucune autre horloge pendant la lecture du film.
-  if(movie.ended)stamp??=performance.now()
-  const t=time-impact+(stamp?(performance.now()-stamp)*.001:0)
-  const {left,top,width,height}=movie.getBoundingClientRect()
-  const w=layer.clientWidth,h=layer.clientHeight
-  const k=Math.min(devicePixelRatio,900/Math.max(w,h))
-  if(!width||!w||!h)return
-  if(layer.width!==Math.round(w*k)||layer.height!==Math.round(h*k)){
-   layer.width=Math.round(w*k);layer.height=Math.round(h*k)
-  }
-  ctx.resetTransform();ctx.clearRect(0,0,layer.width,layer.height)
-  ctx.setTransform(k*width/720,0,0,k*height/1200,k*left,k*top)
-  // Contact avec la mer. La teinte vient de l'eau du menu.
-  ctx.translate(333,724)
-  if(t>0){
-   const r=740*t+340*t*t
-   ctx.save()
-   ctx.scale(1,.34+.63*ease(t/1.03))
-   const mist=ctx.createRadialGradient(0,0,0,0,0,r)
-   mist.addColorStop(0,'#0b5165')
-   mist.addColorStop(.58,'#126377ed')
-   mist.addColorStop(.86,'#1381959c')
-   mist.addColorStop(1,'#44aaa700')
-   ctx.globalAlpha=.91*ease(t/.72)
-   ctx.fillStyle=mist
-   ctx.fillRect(-r,-r,r*2,r*2)
-   for(let i=0;i<3;i++){
-    const a=t-.09*i
-    if(a<=0)continue
-    const radius=700*a+290*a*a
-    ctx.globalAlpha=(1-.19*i)*ease(a/.05)*(1-ease(a/.83))
-    const ring=ctx.createRadialGradient(0,0,.81*radius,0,0,radius)
-    ring.addColorStop(0,'#5de9f700')
-    ring.addColorStop(.64,'#65ecfe1f')
-    ring.addColorStop(.79,i?'#c5fffa87':'#fff0bfab')
-    ring.addColorStop(1,'#d7f9ff00')
-    ctx.fillStyle=ring
-    ctx.fillRect(-radius,-radius,2*radius,2*radius)
-   }
-   ctx.restore()
-  }
+  ctx.resetTransform();ctx.clearRect(0,0,288,288)
+  ctx.translate(144,144)
   const m=Math.min(0,t),wet=ease(t/.18)
-  ctx.globalAlpha=ease((t+.30)/.18)*(1-ease(t/.36))
+  ctx.globalAlpha=ease((t+.30)/.26)
   ctx.translate(410*m+310*m*m+7*wet,155*m-3*wet)
-  ctx.rotate(-1.33-3.1*m+.88*wet)
+  ctx.rotate(-2.04-3*m-1.10*wet)
   ctx.scale(1,.91-wet*.5)
   const halo=ctx.createRadialGradient(0,0,0,0,0,52)
   halo.addColorStop(0,'#fff2a1c9')
@@ -72,8 +55,6 @@ export function lastLeaf(movie){
    ctx.beginPath();ctx.moveTo(-26,0);ctx.lineTo(22,0)
    ctx.strokeStyle='#fff5b4';ctx.lineWidth=1.5;ctx.stroke()
   }
-  if(stamp&&t<1.17)requestAnimationFrame(()=>draw(time))
-  else if(stamp)layer.remove()
  }
  // Activation à l'approche de l'hiver uniquement.
  function watch(){

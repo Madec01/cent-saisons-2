@@ -123,10 +123,15 @@ screenChange.observe(atlas,{attributes:true,attributeFilter:['hidden','data-view
 // compilation WebGL et la création du monde à la fin du film ou à « Passer ».
 let startEngine
 opening.beforeGraphics=new Promise(resolve=>{startEngine=resolve})
+function still(){
+ cleanLeaf?.();cleanLeaf=null
+ movie.pause();movie.removeAttribute('src');movie.poster='./assets/studio/aube.webp';movie.load()
+ cover.classList.add('signed')
+}
 function begin(poster=false){
  if(started||opening.phase!=='studio')return
  started=true;last=performance.now();age=0
- if(poster){movie.pause();movie.removeAttribute('src');movie.load();movie.poster='./assets/studio/aube.webp';cover.classList.add('signed')}
+ if(poster)still()
  play()
  if(poster)startEngine()
 }
@@ -165,9 +170,7 @@ function crossing(){
  startEngine()
  opening.phase='loading';age=0;last=performance.now()
  movie.pause()
- if(!movie.ended&&!ready){
-  movie.removeAttribute('src');movie.poster='./assets/studio/aube.webp';movie.load()
- }
+ if(!movie.ended&&!ready)still()
  tracks.slice(0,2).forEach(fade)
  cover.classList.add('loading')
  titleLabel()
@@ -206,8 +209,7 @@ function tick(){
    stalled=movie.currentTime===position?stalled+dt:0
    position=movie.currentTime
    if(movie.error||stalled>=5){
-    movie.pause();movie.removeAttribute('src');movie.poster='./assets/studio/aube.webp';movie.load()
-    cover.classList.add('signed')
+    still()
     age=Math.min(age,studioSeconds-2)
    }
   }
