@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='59a9b71676a11079'
+const version='6f911981d920a293'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/naturalist-cover.webp": "aca9f3b260b6c7f3737ebdbdb3ce34010241333bc3a424c0e2373b9d6c0c646c",
@@ -131,7 +131,7 @@ const revisions={
  "assets/studio/onde.mp3": "82acde28e5546f0359ab6f54a7e4a58465fe4d21a0bac7978935468d1099a076",
  "assets/studio/paume.mp3": "b9a9febc171a1c2d2e09219c1b7b30f0c21966298d51f183eb056ee113ee76be",
  "campaign.css": "a21831aa50bf8357af05bc6cc7b6a1c03e64d8e62eccd528ca5f28f4ebde396d",
- "index.html": "0ed18592d57a1d3e56d4ecb332987534818c630051bc547d5a2af914c439dc02",
+ "index.html": "3e0ce744ee81d9fb440dcc12887f1ba8944e5599de0c87d24e3e25b3f2e6fe1e",
  "manifest.webmanifest": "71fe78a6a135ce8715d7b25ab2215a1d4ba315410f295cec4e97b95f86b6d26d",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
  "nature.css": "aa904176be022e0b156db72832b06e8b5f766f3339aefd51ee61e1f1905d67f3",
@@ -195,7 +195,7 @@ const revisions={
  "src/campaign/marine.js": "6ed55e4a7c003517ea52a6a2b24b23f3d8130bfaffff78d7d12aed62533b81f7",
  "src/campaign/memory-tree.js": "bcfafd9d6d96323ef1fb2b4ffd82e59fded589161195bb7062d571c46c0553a0",
  "src/campaign/monuments.js": "616d9f9e5909002b112946303b05f11fbfb8de9b5e06086d66f6a28a66a69e10",
- "src/campaign/music.js": "74f5e4d86ee26b7181998155992396413686539a5cb66effc9f5ae07fc52b5fd",
+ "src/campaign/music.js": "3e06dd506fa55d0317dd1a0466c74b26fc8b4d148b092efcf339b2f60119938e",
  "src/campaign/nature-art.js": "1e96cd504ce06f5f2d7358b4a313e00d63a08c9f831d270469ae7947eba5fca2",
  "src/campaign/nature-data.js": "d756b17552a61709d4e046fe822813301e750093d548ebfbe0393f1543c640cf",
  "src/campaign/nature-ink.js": "828d08c9b3ae8f55393c66a9a72da6d0241ed275d1acc4562ccbcadf8d77116e",
@@ -283,7 +283,7 @@ const revisions={
  "src/game/wishes.js": "e90ee65b3dc2f0465725445866cb42bc67eb497c2d96f10e4241d777f494c725",
  "src/install.js": "a3466bf1422d5cb8116c91a9ad59321e4d14870768c65b2594ee97f2a2a64e0b",
  "src/landmarks.js": "697a385b06a493302b0313df1fb4f8dd6b3169536fc141cf638481487a98c80c",
- "src/main.js": "f23ddf0107d1a5d02b96cfeaf8c620e495d834a821db99b7de22d5675b2aa8b2",
+ "src/main.js": "7c565ed5bf521fffb3e3f515eb9db153ad2269467832d2c5d6e52d793dac8d49",
  "src/screen.js": "c91c990d89607d8762f5fc2b99a451844d8783e4d5614dedf001bb31fe723194",
  "src/travel-seed-art.js": "abc3109334db13741d9a82ac103bfe4a6fbbb9911cc1dfa4f3fe6909802f234c",
  "src/update.js": "d4e9bcd279d36d54167ae9085bc5d56aa72e9867b612e76dbd06208fcda73e64",

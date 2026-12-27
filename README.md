@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.76.1
+# Cent Saisons 2 · V4.76.2
 
 Après dix années en mer, ton expédition retrouve le Grand Arbre. Le cœur des Sylvènes bat au rythme du sien. Il te confie les dernières graines du Souvenir. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
@@ -484,7 +484,7 @@ Dans **Son et image → Musiques des régions**, touche un nom pour écouter son
 
 Les Hautes-Voiles disposent de trois thèmes par saison, soit douze morceaux originaux. Dans les deux premières régions, les quatre saisons proposent 18 morceaux pour environ 37 minutes de musique. Le printemps et l’automne en proposent cinq chacun, l’été et l’hiver quatre. Les morceaux d’une saison passent dans un ordre aléatoire sans répétition avant la fin de la sélection. Le jeu garde cet ordre sur l’appareil entre les parties.
 
-Dans **Son et image**, la saison et le titre apparaissent sous le volume de la musique. **Suivant** permet de passer à un autre air de cette saison ou d’abréger un moment calme. Le passage entre deux titres dure de 5 à 8 secondes. Lorsqu’un morceau se termine naturellement, les sons de l’île restent seuls pendant 15 à 35 secondes. La carte conserve la musique de la dernière saison jouée. Le survol a son propre thème, *Le retour des hirondelles*. Il accompagne le passage des saisons et le retour du matin. Le fondu laisse ensuite revenir la musique de saison. Le curseur **Musique** règle aussi le survol.
+Dans **Son et image**, la saison et le titre apparaissent sous le volume de la musique. **Suivant** permet de passer à un autre air de cette saison ou d’abréger un moment calme. Le passage entre deux titres dure de 5 à 8 secondes. Lorsqu’un morceau se termine naturellement, le jeu prépare le titre suivant pendant une respiration de 4 à 8 secondes. Un changement de saison écourte cette pause. Si la région est indisponible hors connexion, le jeu cherche un autre thème de la même saison parmi les morceaux installés. La carte conserve la musique de la dernière saison jouée. Le survol a son propre thème, *Le retour des hirondelles*. Il accompagne le passage des saisons et le retour du matin. Le fondu laisse ensuite revenir la musique de saison. Le curseur **Musique** règle aussi le survol.
 
 Dans **Son et image**, règle **Ambiances des lieux** pour la nature, les troupeaux et le village. **Bruitages de jeu** règle les effets des poses, du score et des événements. La musique garde son propre réglage. Les niveaux enregistrés sont conservés.
 
@@ -516,7 +516,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.36.1
+## Démo 1.36.2
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/100-saisons-2-demo/)
 

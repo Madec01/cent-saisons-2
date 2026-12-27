@@ -12,6 +12,14 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.76.2 et démo 1.36.2 · Le retour de la musique
+
+- Signalement d’une coupure après une étoile filante. Sur Brindelune à 23 h dans Chromium mobile simulé, le même morceau reste audible pendant et après le phénomène, au même réglage de volume. La cause exacte sur le téléphone reste à confirmer.
+- Entre deux morceaux saisonniers, le lecteur prépare la suite pendant 4 à 8 secondes de respiration, contre 15 à 35 auparavant. Une nouvelle saison ou **Suivant** écourte l’attente. Seul un titre réellement démarré est décompté de la rotation.
+- Au bout de neuf secondes sans réponse du chargement ou du décodeur, le lecteur essaie un autre titre. Si un album régional manque, il cherche un morceau installé de la même saison. Une réponse tardive ne peut pas remplacer la piste déjà lancée.
+- À la reprise de l’application ou après une suspension audio, le jeu tente de réveiller le son sans recommencer le morceau. Le survol et la traversée rendent la main aux saisons dès la fin de leur musique.
+- Contrôles de la rotation, des fondus, de la veille, des chargements bloqués et des pistes régionales manquantes. Mesures de sortie Web Audio, lecture automatique, changement de volume et préécoutes régionales dans Chromium tactile simulé.
+
 ## V4.76.1 et démo 1.36.1 · Les heures des animaux
 
 - Les animaux du paysage qui ont une fiche suivent désormais les mêmes heures et les mêmes saisons que le Carnet du naturaliste. Le hibou sort à 21 h et se retire à 5 h. Les traces restent des indices entre deux visites. Les moutons gardent leur vie au pâturage.

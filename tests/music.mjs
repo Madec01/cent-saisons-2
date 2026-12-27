@@ -51,14 +51,14 @@ assert(sw.includes('assets/audio/soundtrack/G0.mp3'))
 console.log('34 titres saisonniers et thème des Gorges, rotations avec redémarrages OK')
 
 const ctx={currentTime:0,createGain:()=>({connect(){},disconnect(){},gain:{
- setTargetAtTime(){},setValueAtTime(v){this.value=v},cancelScheduledValues(){},
+ setTargetAtTime(v){this.value=v},setValueAtTime(v){this.value=v},cancelScheduledValues(){},
  linearRampToValueAtTime(v,time){this.end=time;this.value=v}
 }}),createBufferSource:()=>({
  connect(gain){this.ramp=gain.gain},disconnect(){},stop(){active.delete(this)},
  start(_,offset){this.offset=offset;active.add(this);started.push(this);assert.ok(active.size<=2)}
 })}
 const active=new Set(),started=[],timers=new Map()
-let title,latest,failure,blocked,resolveFetch
+let title,latest,failure,blocked,resolveFetch,offline=false
 const flush=()=>new Promise(resolve=>setImmediate(resolve))
 const advance=async seconds=>{
  ctx.currentTime+=seconds
@@ -69,7 +69,7 @@ globalThis.setTimeout=(fn,ms)=>{timers.set(fn,ctx.currentTime+ms/1000);return fn
 globalThis.clearTimeout=fn=>timers.delete(fn)
 globalThis.fetch=async id=>{
  if(blocked)await new Promise(r=>resolveFetch=r)
- return {ok:id!==failure,arrayBuffer:async()=>id}
+ return {ok:id!==failure&&!(offline&&id.startsWith("V")),arrayBuffer:async()=>id}
 }
 globalThis.OfflineAudioContext=class{async decodeAudioData(id){return {id,duration:130}}}
 const player=seasonalMusic(ctx,{},{
@@ -99,14 +99,20 @@ await advance(7)
 assert.equal(active.size,1)
 started.at(-1).onended()
 assert.equal(title,'Pause musicale')
-await advance(14)
-player.update(2,.37)
-player.update(2,0)
-await advance(80)
-player.update(2,.37)
-await advance(10)
+await advance(2)
 assert.equal(active.size,0)
-await advance(1.1)
+assert.equal(latest[3].last,'H1')
+player.update(3,0)
+await advance(80)
+player.update(3,.37)
+await advance(3.9)
+assert.equal(active.size,0)
+await advance(.2)
+assert.equal(title,albums[3].H2)
+started.at(-1).onended()
+await flush()
+player.update(2,.37)
+await flush()
 assert.equal(title,albums[2].A1)
 failure='A2'
 player.next()
@@ -116,8 +122,10 @@ assert.ok(latest[2].left.includes('A2'))
 await advance(9)
 blocked=true
 player.update(0,.37)
-player.update(1,.37)
 blocked=false
+player.update(1,.37)
+await flush()
+assert.equal(title,albums[1].E2)
 resolveFetch()
 await flush()
 assert.equal(title,albums[1].E2)
@@ -126,6 +134,50 @@ player.update(1,0)
 assert.equal(active.size,0)
 assert.equal(timers.size,0)
 console.log('Fondu, mise en veille, reprise, respiration, changements rapides et piste absente OK')
+
+// Un chargement bloqué ne monopolise pas le lecteur. Son retour tardif
+// ne doit ni remplacer le morceau de secours, ni le compter deux fois.
+blocked=true
+player.update(0,.37)
+blocked=false
+await advance(9.1)
+assert.equal(title,albums[0].P3)
+const rescue=started.at(-1)
+resolveFetch()
+await flush()
+assert.equal(started.at(-1),rescue)
+assert.equal(active.size,1)
+rescue.onended()
+await flush()
+assert.equal(title,'Pause musicale')
+player.next()
+await flush()
+assert.equal(title,albums[0].P2)
+player.update(0,0)
+offline=true
+player.update(4,.37)
+await flush()
+assert(Object.values(albums[0]).includes(title))
+assert.equal(active.size,1)
+assert.equal(latest[4].last,null)
+player.update(4,0)
+offline=false
+blocked=true
+player.update(5,.37)
+blocked=false
+await advance(9.1)
+assert(Object.values(albums[1]).includes(title))
+resolveFetch()
+await flush()
+started.at(-1).onended()
+await flush()
+assert.equal(title,'Pause musicale')
+ctx.currentTime+=7 // Pas de minuterie déclenchée pendant cette avance.
+player.update(5,.37)
+assert(Object.values(windAlbums[1]).includes(title))
+player.update(5,0)
+assert.equal(timers.size,0)
+console.log('Délai dépassé, retour tardif, pause abrégée et repli saisonnier hors ligne OK')
 
 const cue='assets/audio/soundtrack/survol.mp3'
 assert.ok(existsSync(cue)&&sw.includes('"'+cue+'"'))
@@ -155,8 +207,14 @@ flight.update(null,.37)
 assert.equal(active.size,0)
 flight.prepare('voiles')
 await flush()
-flight.update({elapsed:3},.37)
+const crossing={elapsed:3}
+flight.update(crossing,.37)
 assert.equal(started.at(-1).buffer.id,'voiles')
+const end=started.at(-1)
+active.delete(end);end.onended()
+assert.equal(flight.seasons.gain.value,1)
+flight.update(crossing,.37)
+assert.equal(active.size,0)
 assert.equal(started.at(-1).offset,3)
 flight.update(null,.37)
 console.log('Thème du survol, veille, interruption et relecture OK')

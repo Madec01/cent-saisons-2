@@ -5390,10 +5390,25 @@ function audioOutput(){
  }
  return audioBus
 }
+// Android peut suspendre le contexte pendant une interruption ou le
+// retour au premier plan. Garder les sources et leur position de lecture.
+function resumeAudio(){
+ if(!hasGesture||document.hidden||!audioCtx)return
+ if(audioCtx.state==='suspended'||audioCtx.state==='interrupted')audioCtx.resume().catch(()=>{})
+}
+function createAudio(){
+ const ctx=new AudioContext()
+ ctx.addEventListener('statechange',()=>{
+  if(document.hidden)return
+  if(ctx.state==='running'){mixAt=-1;mix31()}
+  else resumeAudio()
+ })
+ return ctx
+}
 function unlockSound(){
  if(!soundEnabled||prepared||!window.AudioContext)return
  try{
-  audioCtx??=new AudioContext();prepared=true
+  audioCtx??=createAudio();prepared=true
   for(let [name,s] of Object.entries(clips)){
    fetch(asset('audio/'+s.file)).then(r=>r.arrayBuffer()).then(buf=>audioCtx.decodeAudioData(buf))
     .then(b=>bank[name]=b).catch(()=>console.warn('Son indisponible',name))
@@ -5489,19 +5504,21 @@ async function thunder(name){
 function unlock31(){
  hasGesture=true
  if(!audioCtx&&window.AudioContext){
-  try{audioCtx=new AudioContext()}catch{}
+  try{audioCtx=createAudio()}catch{}
  }
  unlockSound()
- if(audioCtx?.state==='suspended'||audioCtx?.state==='interrupted')audioCtx.resume().catch(()=>{})
+ resumeAudio()
  mixAt=-1;mix31()
 }
 document.addEventListener('pointerdown',unlock31)
 document.addEventListener('keydown',unlock31)
-document.addEventListener('click',()=>{if(!hasGesture||audioCtx?.state==='suspended')unlock31()})
+document.addEventListener('click',()=>{if(!hasGesture||audioCtx?.state!=='running')unlock31()})
+window.addEventListener('pageshow',resumeAudio)
+window.addEventListener('focus',resumeAudio)
 document.addEventListener('visibilitychange',()=>{
  stamp=performance.now()
  if(document.hidden){quietSky();wave.stop();storeHour();ambiences?.pause();flightScore?.update(tour44,0);seaScore?.update(null,0);regionScore?.stop(true);scoreMusic?.update(lastMusicSeason,0,true);for(let src of sources)src.stop()}
- else{mixAt=-1;mix31()}
+ else{resumeAudio();mixAt=-1;mix31()}
 })
 // Courtes fenêtres espacées, légèrement différentes à chaque passage.
 // Les pistes déjà ouvertes restent muettes entre deux fenêtres puis se mettent en pause.

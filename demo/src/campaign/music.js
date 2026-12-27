@@ -41,13 +41,13 @@ export function seasonalMusic(ctx,output,{url,order,display,random=Math.random})
  const bus=ctx.createGain(),failed=new Set()
  bus.gain.value=0
  bus.connect(output)
- let target=-1,decoder,current,outgoing,pending,season=0,volume=-1,hidden=false
- let wake,restUntil=0,fadeUntil=0,pausedAt=0,skip=false
+ let target=-1,decoder,current,outgoing,pending,ready,season=0,volume=-1,hidden=false
+ let wake,restUntil=0,fadeUntil=0,pausedAt=0,skip=false,preferLocal=false
  const now=()=>ctx.currentTime
  const enabled=()=>!hidden&&volume>0
  function label(){
-  display(!volume?'Musique coupée':restUntil?'Pause musicale':current?playlists[current.season][current.id]:
-   failed.size&&!pending?'Reprise dans un instant…':'Chargement…',(current?.season??season)%4,!!volume&&!pending&&!outgoing)
+  display(!volume?'Musique coupée':restUntil?'Pause musicale':current?playlists[current.album][current.id]:
+   failed.size&&!pending?'Reprise dans un instant…':'Chargement…',(current?.season??season)%4,!!volume&&!outgoing&&(!pending||!!restUntil))
  }
  function release(track){
   if(!track?.node)return
@@ -67,11 +67,13 @@ export function seasonalMusic(ctx,output,{url,order,display,random=Math.random})
   node.connect(gain);gain.connect(bus)
   Object.assign(track,{node,gain,started:t})
   node.onended=()=>{
-   if(track!==current)return
+   if(track!==current||node!==track.node)return
    release(track)
    current=null
-   restUntil=now()+15+20*random()
-   label();tick()
+   // Préparer le prochain air pendant la respiration, sans retarder
+   // un changement de saison ou un passage demandé par le joueur.
+   if(!skip&&!pending&&season===track.season)restUntil=now()+4+4*random()
+   tick()
   }
   node.start(t,track.offset)
  }
@@ -87,69 +89,100 @@ export function seasonalMusic(ctx,output,{url,order,display,random=Math.random})
   }
   current=track
   play(track,outgoing?duration:1.6)
-  order.played(track.season,track.id)
+  order.played(track.album,track.id)
   skip=false
-  label()
+ }
+ // Le réseau et le décodeur peuvent rester en attente, même après
+ // abort(). Seule la demande courante peut choisir le prochain titre.
+ function cancel(){
+  if(!pending)return
+  const job=pending
+  pending=null
+  clearTimeout(job.timeout)
+  job.controller.abort()
+ }
+ function unavailable(job){
+  if(pending!==job)return
+  cancel()
+  failed.add(job.id)
+  console.warn('Musique indisponible',job.id)
+  tick()
  }
  async function load(job){
+  job.timeout=setTimeout(()=>{
+   if(pending!==job)return
+   if(job.album>=4)preferLocal=true
+   if(job.decoding)decoder=null
+   unavailable(job)
+  },9000)
   try{
    const r=await fetch(url(job.id),{signal:job.controller.signal})
    if(!r.ok)throw Error(r.status)
    const bytes=await r.arrayBuffer()
-   if(job.cancelled)return
+   if(pending!==job)return
    decoder??=new OfflineAudioContext(2,1,32000)
+   job.decoding=true
    const buffer=await decoder.decodeAudioData(bytes)
-   if(!job.cancelled&&enabled()&&season===job.season)switchTo({id:job.id,season,buffer,offset:0})
-  }catch{
-   if(!job.cancelled){
-    failed.add(job.id)
-    console.warn('Musique indisponible',job.id)
-   }
-  }finally{
+   if(pending!==job)return
+   clearTimeout(job.timeout)
    pending=null
-   label();tick()
-  }
- }
- function cancel(){
-  if(!pending)return
-  pending.cancelled=true
-  pending.controller.abort()
+   ready={id:job.id,season:job.season,album:job.album,buffer,offset:0}
+   tick()
+  }catch{unavailable(job)}
  }
  function tick(){
   clearTimeout(wake)
   if(!enabled())return
   const t=now()
   if(outgoing&&t>=fadeUntil){
-   release(outgoing);outgoing=null;label()
+   release(outgoing);outgoing=null
   }
-  if(restUntil&&t>=restUntil){restUntil=0;failed.clear();label()}
-  if(pending&&pending.season!==season)cancel()
-  if(!pending&&!outgoing&&!restUntil&&(!current||current.season!==season||skip)){
-   const id=order.pick(season,failed)
-   if(id){
-    pending={id,season,controller:new AbortController()}
-    load(pending)
-   }else{
-    failed.clear()
-    restUntil=t+12
+  if(restUntil&&t>=restUntil)restUntil=0
+  if(!pending&&!outgoing&&(!current||current.season!==season||skip)){
+   if(!ready){
+    let album=season,id=preferLocal?null:order.pick(album,failed)
+    // Si les pistes régionales ne sont pas en cache hors connexion,
+    // les quatre saisons de base sont installées avec le jeu.
+    if(!id&&season>=4){
+     album=season%4
+     id=order.pick(album,failed)
+    }
+    if(id){
+     pending={id,season,album,controller:new AbortController()}
+     load(pending)
+    }else{
+     failed.clear();preferLocal=false
+     restUntil=t+12
+    }
+   }else if(!restUntil){
+    const track=ready
+    ready=null
+    failed.clear();preferLocal=false
+    switchTo(track)
    }
-   label()
   }
+  label()
   if(outgoing||restUntil){
    const next=outgoing?fadeUntil:restUntil
    wake=setTimeout(tick,Math.max(50,(next-now())*1000))
   }
  }
  function update(nextSeason,level,away=false){
-  if(nextSeason===season&&level===volume&&away===hidden)return
+  // Certains navigateurs retardent les minuteries après la mise en
+  // veille. Le mixage peut lui aussi constater la fin du délai.
+  const due=enabled()&&((restUntil&&now()>=restUntil)||(outgoing&&now()>=fadeUntil))
+  if(nextSeason===season&&level===volume&&away===hidden&&!due)return
   const was=enabled(),t=now(),changed=nextSeason!==season
+  if(changed){
+   cancel();ready=null;restUntil=0;failed.clear();preferLocal=false
+  }
   season=nextSeason;hidden=away
   if(Math.abs(target-level)>.0005||!level||!target){
    target=level
    bus.gain.setTargetAtTime(level,t,.29)
   }
   volume=level
-  if(was===enabled()&&!changed)return
+  if(was===enabled()&&!changed&&!due)return
   if(was&&!enabled()){
    pausedAt=t
    cancel()
@@ -161,12 +194,14 @@ export function seasonalMusic(ctx,output,{url,order,display,random=Math.random})
    }
   }else if(!was&&enabled()){
    if(restUntil)restUntil+=t-pausedAt
-   if(current)play(current,.65)
+   if(current&&current.season===season)play(current,.65)
+   else current=null
   }
-  label();tick()
+  if(!enabled())label()
+  tick()
  }
  function next(){
-  if(!enabled()||pending||outgoing)return
+  if(!enabled()||outgoing||pending&&!restUntil)return
   restUntil=0
   skip=true
   tick()
@@ -179,11 +214,11 @@ export function seasonalMusic(ctx,output,{url,order,display,random=Math.random})
 export function flightMusic(ctx,output,url){
  const seasons=ctx.createGain()
  seasons.connect(output)
- let buffer,loading,node,flight,level,cue,source=url
+ let buffer,loading,node,flight,finished,level,cue,source=url
  function prepare(next=source){
   if(source!==next){
    stop(false)
-   source=next;buffer=loading=null
+   source=next;buffer=loading=finished=null
   }
   if(!loading)loading=fetch(next).then(r=>{
    if(!r.ok)throw Error(r.status)
@@ -200,9 +235,10 @@ export function flightMusic(ctx,output,url){
   seasons.gain.setTargetAtTime(1,t,immediate ? .06 : 1.04)
  }
  function update(trip,volume){
+  if(trip!==flight)finished=null
   if(trip!==flight||!volume)stop(!volume)
   flight=trip
-  if(!trip||!volume)return
+  if(!trip||!volume||trip===finished)return
   prepare()
   if(!buffer||trip.elapsed>=buffer.duration)return
   if(!node){
@@ -210,8 +246,14 @@ export function flightMusic(ctx,output,url){
    cue=ctx.createGain()
    cue.connect(output)
    node=ctx.createBufferSource()
-   const gain=cue
-   node.onended=()=>gain.disconnect()
+   const gain=cue,playing=node
+   node.onended=()=>{
+    gain.disconnect()
+    if(node!==playing)return
+    finished=trip
+    node=null
+    seasons.gain.setTargetAtTime(1,ctx.currentTime,1.04)
+   }
    node.buffer=buffer
    node.connect(cue)
    seasons.gain.setTargetAtTime(0,t,.39)
