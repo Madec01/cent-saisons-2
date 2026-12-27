@@ -307,7 +307,8 @@ export function villageFrame(t,aspect,reduced,soft=false){
 // Maillage indexé des contreforts, cicatrices et ramures. Les attributs
 // suivent le fil du bois pour que la lumière ne coupe jamais la silhouette.
 function ancientOak(){
- const raw=atob(packed),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0))
+ const raw=atob(packed),bytes=new Uint8Array(raw.length)
+ for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i)
  const src=new DataView(bytes.buffer),g=new T.BufferGeometry()
  const positions=new Float32Array(count*3),fibres=new Float32Array(count*4)
  for(let i=0;i<count;i++){
