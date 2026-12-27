@@ -1350,8 +1350,8 @@ body:has(#updateStatus:not(:empty)) #mapMenu:after{content:"";position:absolute;
 .navigator .seasonLine.hasCycle #seasonTitle:after{content:"";width:6px;height:6px;transform:rotate(45deg) translateY(-2px);border:solid #ffe6a5;border-width:0 1.4px 1.4px 0}
 .navigator #seasonTitle svg{width:20px;height:20px;color:#ebf1d7;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;opacity:.63;filter:drop-shadow(0 1px 3px #002b40)}
 .navigator .powerReady #seasonTitle svg{color:#ffe09a;opacity:1}
-.navigator .hasCycle #pips:after{content:"";position:absolute;right:-17px;top:0;width:8px;height:6px;border:1px solid #fffae4;background:var(--leaf);border-radius:88% 8%;transform:rotate(-12deg)}
-.navigator .powerReady #pips:after{width:9px;height:9px;right:-18px;border-radius:80% 40% 70% 40%;background:radial-gradient(circle at 42% 42%,#fffbe0 8%,#ffd777 25%,var(--bud) 56%);border-color:#fff1cc;box-shadow:0 0 6px var(--bud);transform:rotate(18deg)}
+/* Le bourgeon signale un pouvoir disponible. Seules les poses colorent les feuilles. */
+.navigator .powerReady #pips:after{content:"";position:absolute;right:-21px;top:1px;width:9px;height:9px;border-radius:50%;background:radial-gradient(circle,#fffbe0 14%,#ffd777 28%,var(--bud) 58%);border:1px solid #fff1cc;box-shadow:0 0 6px var(--bud)}
 .navigator .hasGift #pips:before{box-shadow:0 1px 4px #ffdf99}
 .navigator .hasGift #seasonTitle:before{content:"✦";font-size:13px;color:#ffe08c}
 .navigator.quiet .seasonLine.hasCycle,.navigator.quiet #tray .canKeep{pointer-events:none}
