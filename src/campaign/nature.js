@@ -11,7 +11,7 @@ const $=id=>document.getElementById(id)
 const quill='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 22 17 7M7 17C4 10 14 2 22 2L19 10 14 12 17 13Q13 19 7 17Z"/></svg>'
 
 export function naturalist(c,scene,view){
- const field=fieldScene(scene),note=$('fieldNote'),back=$('fieldReturn'),legacy=$('animals').onclick
+ const field=fieldScene(scene,view.snowStep),note=$('fieldNote'),back=$('fieldReturn'),legacy=$('animals').onclick
  const album=new Map()
  const feather=$('fieldQuill'),consulted=new Set()
  let data,log,rows=[],dirty=true,key='',timer,focus,offered,waiting

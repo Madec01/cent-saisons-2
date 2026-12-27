@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.75 · La neige et les pas
+
+- Le sol enneigé utilise deux échelles irrégulières ancrées dans le paysage. Le vent accumule la neige à l’abri des reliefs et des arbres. Reflets au soleil et grain fin s’estompent avec le recul de la caméra. Quelques brins secs traversent la neige.
+- La neige se tasse sur les chemins. Les pas des Sylvènes et les pistes d’animaux suivent leurs déplacements. Un lot de 384 empreintes au maximum par île s’efface en 24 secondes de jeu par temps calme, en quatre secondes sous une neige soutenue. Aucune trace dans les sauvegardes.
+- Au retour du printemps en partie, les terres humides se découvrent par endroits avant les premières fleurs. Les hauteurs et les zones abritées conservent une couche de neige plus longtemps.
+- Vérification sur une rivière de quatre cases et un hameau voisin de pâturages. Rendu uniquement, sans changement du tracé de l’eau, des règles, des découvertes ou des points. Également dans la démo 1.34.
+
 ## V4.74 · Rivières vivantes
 
 - Le lit traverse les frontières des tuiles avec un décalage et une pente partagés. Les courbes se prolongent sur plusieurs cases. Deux échelles de relief font varier la largeur et creusent des bassins. Les ponts, la naissance de la cascade et le débouché restent ancrés.
