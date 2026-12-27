@@ -194,7 +194,7 @@
  <div class="mapOptions"><button id="readJournal" aria-haspopup="dialog">La mémoire du monde</button><button id="replayFilm">▷ Revoir le prologue</button><button id="backup">Sauvegardes</button><button id="preferences">Son et image</button><button id="installGame">Installer</button>
  <button id="giveFeedback" aria-haspopup="dialog">Donner mon avis</button>
  </div>
- <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>Démo 1.17.0</small></div>
+ <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>Démo 1.18.0</small></div>
  <div id="updateStatus" role="status"></div>
  <form method="dialog" class="actions"><button class="primary">Fermer</button></form>
 </dialog>
@@ -218,7 +218,7 @@
 <dialog id="installInfo" aria-labelledby="installTitle">
  <img src="./assets/icons/icon-192.png" width="64" height="64" alt="" style="border-radius:16px">
  <h2 id="installTitle">Installer Cent Saisons</h2>
- <p id="offlineStatus" role="status">Préparation du jeu hors connexion… Environ 58 Mo à télécharger lors de la première visite.</p>
+ <p id="offlineStatus" role="status">Préparation du jeu hors connexion… Les musiques des autres régions se chargeront au fil du voyage.</p>
  <p><strong>Android</strong> · Dans Chrome, ouvre le menu ⋮ et choisis « Ajouter à l’écran d’accueil », puis « Installer ».</p>
  <p><strong>iPhone</strong> · Dans Safari, touche Partager puis « Sur l’écran d’accueil ».</p>
  <p>Pour retrouver ta partie sur un autre appareil, utilise « Sauvegardes ».</p>
@@ -234,6 +234,7 @@
   <button id="sites">Bâtiments</button><button id="lighting">Son et image</button>
   <button id="satchel" hidden aria-haspopup="dialog" aria-controls="tale"><svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6" aria-hidden="true"><path d="M8 5V3Q8 1 10 1h4q2 0 2 2v2M3 5h18l1 11q0 3-3 3H5q-3 0-3-3ZM3 8q9 7 18 0"/><rect x="10" y="10" width="4" height="4" rx="1"/></svg> Sacoche</button>
   <button id="islandFeedback" aria-haspopup="dialog">Donner mon avis</button>
+  <button id="undoSeed" hidden>Annuler la dernière pose</button>
   <button id="howTo">Aide et objectif</button><button class="primary">Fermer</button>
  </div>
  <button id="shoals" hidden aria-pressed="true">Fonds immergés</button>
@@ -383,7 +384,7 @@
 </dialog>
 
 <dialog id="saves">
- <div class="kicker">Cent Saisons · Démo 1.17.0</div><h2>Sauvegardes</h2>
+ <div class="kicker">Cent Saisons · Démo 1.18.0</div><h2>Sauvegardes</h2>
  <p>Chaque pose est sauvegardée dans ce navigateur. La progression reste propre à cet appareil et à cette adresse web.</p>
  <p>Exporte ta partie pour la reprendre dans le jeu complet ou sur un autre appareil. L’import remplace la progression de la campagne après confirmation.</p>
  <input id="loadfile" type="file" accept=".json,application/json" hidden>
@@ -420,6 +421,7 @@
 <option value="normal">Durée normale</option>
 </select></label>
 <p>Le soir, touche « Jusqu’à l’aube » pour avancer jusqu’au matin. Maintiens le bouton pour aller quatre fois plus vite. Relâche pour reprendre le rythme précédent. « Accélérer chaque nuit » lance le passage automatiquement.</p><label hidden><input disabled id=year36 type=checkbox style="display:inline;width:auto"> Année en boucle · 1 min par saison</label><label>Soleil direct<output id=directText></output><input id=direct type=range min=0 max=100 value=78></label><label>Lueurs du village<output id=lampsText></output><input id=lamps type=range min=0 max=100 value=52></label><label>Qualité graphique <output id=level34></output><select id=quality34 aria-label="Qualité graphique"><option value=auto>Automatique</option><option value=rich>Détaillé</option><option value=normal>Équilibré</option><option value=lean>Léger</option></select></label><label>Musique<output id=musicText></output><input type=range id=music min=0 max=100></label>
+<button type="button" id="allAlbums">Télécharger toutes les musiques</button><small id="audioProgress" role="status"></small>
 <div class="nowPlaying"><div><small id="trackSeason">Musique</small><strong id="trackTitle">Les airs de l’île</strong></div><button id="nextMusic" type="button" disabled aria-label="Morceau suivant">Suivant <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path fill="currentColor" d="M1 1L9 6L1 11ZM9 1H11V11H9Z"/></svg></button></div>
 <details id="regionTunes">
  <summary>Musiques des régions</summary>

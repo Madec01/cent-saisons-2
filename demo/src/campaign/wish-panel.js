@@ -121,7 +121,12 @@ export function wishPanel(c,visit,refreshThread){
   const i=c.id-1
   $('wishIsland').textContent=c.story.name
   $('wishCards').replaceChildren()
-  for(const w of c.wishes){
+  const wishes=c.wishes,completed=wishes.filter(w=>w.done)
+  const fold=document.createElement('details')
+  if(completed.length&&completed.length<wishes.length){
+   fold.innerHTML='<summary>Vœux exaucés · '+completed.length+'  ›</summary>'
+  }
+  for(const w of wishes){
    const el=document.createElement('article')
    el.className='wish'+(w.done?' fulfilled':'')
    const note=!w.possible?(c.game.ended?'Vœu inachevé':'Impossible avec les tuiles et les cases restantes.'):
@@ -137,8 +142,10 @@ export function wishPanel(c,visit,refreshThread){
     el.append(show)
    }
    if(!w.done&&(w.possible||c.book.thread===w.id))pin(c,el,w.id,refreshThread)
-   $('wishCards').append(el)
+   const parent=w.done&&fold.firstChild?fold:$('wishCards')
+   parent.append(el)
   }
+  if(fold.firstChild)$('wishCards').append(fold)
   if(!dialog.open)dialog.showModal()
   dialog.scrollTop=0
   $('leaveWishes').focus({preventScroll:true})

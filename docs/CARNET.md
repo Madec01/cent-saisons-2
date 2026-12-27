@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.53.0 · Les gestes du voyageur
+
+- Les vœux accomplis se replient quand d’autres attendent. Le détail du score indique l’écart jusqu’à l’étoile suivante. L’aide explique le rôle des collections déjà ouvertes.
+- Le menu d’île permet de défaire une pose ordinaire en mémoire. Les poses guidées, transitions, chapitres, prises d’objet, pouvoirs et monuments protègent le résultat. Le moteur rejoue les choix avant de sauvegarder le plateau et les points.
+- Les albums régionaux se chargent lors de l’arrivée et restent hors ligne. Son et image permet de les télécharger d’avance. Les anciens fichiers déjà disponibles sont conservés à la mise à jour. Démo 1.18.0.
+
 ## V4.52.0 · La démo entre les mains des joueurs
 
 - Au terme des sept îles, le bilan de la démo remercie le joueur et donne accès à l’export dans Détails. Les cinq îles des Hautes-Voiles restent réservées au jeu complet.

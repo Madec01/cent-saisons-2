@@ -1693,3 +1693,10 @@ body:has(dialog[open],#taleNews:not([hidden]),#wishNews:not([hidden])) #gestureH
 #opening:has(.pick51) #paths51{border:0;margin:0;padding:0}
 #demoFarewell button{padding:7px 10px;margin-top:8px}
 #endDetails:has(#demoFarewell:not([hidden])){max-height:min(45dvh,310px)}
+
+#wishCards summary{padding:14px 10px;color:#24504b;cursor:pointer;border-block:1px solid #8e6e3933}
+#wishCards details .wish{margin-top:8px}
+#islandMenu #undoSeed{grid-column:1/-1;color:#594421;background:#fae6b9}
+#allAlbums{width:100%;margin-top:10px;min-height:44px}
+#audioProgress{display:block;color:#26574f;margin-block:5px}
+.navigator main :is(#wishes,#storyButton,#discover,#help,#home,#clock,#dawn415){min-width:44px}
