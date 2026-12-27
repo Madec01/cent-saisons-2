@@ -62,6 +62,7 @@ with sync_playwright() as pw:
  p.tap('[data-island="1"]')
  p.wait_for_function('document.querySelector("#storyCount").textContent==="1/5"')
  p.evaluate('snapshot()')
+ if p.locator('body.quiet').count():p.touchscreen.tap(22,355)
  p.tap('#storyButton')
  assert p.locator('.sealed').count()==4
  p.tap('.taleTabs button:nth-child(2)')
@@ -107,6 +108,7 @@ with sync_playwright() as pw:
  p.wait_for_function('audio481.filter(id=>id==="find").length===2')
  assert p.evaluate('storyStatus().models')==['shutter']
  assert 'Entre forêt et verger' in p.inner_text('#taleNews') and 'Ramasser' in p.inner_text('#taleNews')
+ if p.locator('body.quiet').count():p.touchscreen.tap(22,355)
  p.tap('#storyButton')
  p.tap('.taleTabs button:nth-child(2)')
  assert 'Entre forêt et verger · Ramasser' in p.inner_text('#taleBody')
@@ -141,6 +143,7 @@ with sync_playwright() as pw:
  p.wait_for_timeout(900)
  assert p.evaluate('audio481.filter(id=>id==="find").length')==3
  p.evaluate('snapshot()')
+ if p.locator('body.quiet').count():p.touchscreen.tap(22,355)
  p.tap('#storyButton')
  shot('livre481')
  assert p.locator('.sealed').count()==1
@@ -187,6 +190,7 @@ with sync_playwright() as pw:
    notice=p.inner_text('#taleNews')
    assert 'Lire' in notice and 'scintille' not in notice and 'Ramasser' not in notice,notice
  assert set(p.evaluate('audio481'))<={'page'}
+ if p.locator('body.quiet').count():p.touchscreen.tap(22,355)
  p.tap('#storyButton')
  p.tap('.taleTabs button:nth-child(2)')
  assert 'Collection complète' in p.inner_text('#taleBody')
