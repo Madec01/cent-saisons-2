@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.49.0
+# Cent Saisons 2 · V4.50.0
 
 Après dix années en mer, ton expédition retrouve le Grand Arbre. Le cœur des Sylvènes bat au rythme du sien. Il te confie les dernières graines du Souvenir. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
@@ -63,19 +63,21 @@ Au premier toucher, le terrain apparaît en aperçu sous l’eau. Choisis une au
 
 À la première visite, les conseils suivent les poses. **Passer le guide** libère immédiatement le placement et masque les leçons, tout en conservant le rythme des découvertes. Les étoiles restent facultatives.
 
-- **Archipel du Nord**. Sème tes premières graines, observe les liens, les saisons et les points. À Brindelune, le Livre apparaît après quatre poses et les vœux après sept. Les premières poses comptent déjà. Rocambre et Plumepré te laissent explorer les légendes, les régions closes et les habitats.
-- **Brumes d’Opale**. Le dernier arbre du Nord te confie une cosse. À partir de Portécume, tu peux conserver une graine en réserve. Les coffres dissimulent les fragments des tuiles légendaires.
+- **Archipel du Nord**. Sème tes premières graines, observe les liens, les saisons et les points. À Brindelune, le Livre apparaît après quatre poses et les vœux après sept. Les premières poses comptent déjà. Rocambre et Plumepré te laissent explorer les légendes, les régions closes et les habitats. Rocambre te confie une cosse pour conserver une graine en réserve dès Plumepré.
+- **Brumes d’Opale**. À Portécume, les coffres dissimulent les fragments des tuiles légendaires. Dès le printemps de Selbrune, Éclosion te permet de faire pousser une terre supplémentaire.
 - **Hautes-Voiles**. Réunis les fils et découvre le tissage. Les arbres transmettent un pouvoir de saison à la fois.
 
 | Arbre restauré | Capacité transmise | Première occasion dans la suite du voyage |
 | --- | --- | --- |
-| Plumepré | Réserve | Portécume |
-| Encremer | Éclosion | Printemps de Séliane |
+| Rocambre | Réserve | Plumepré |
+| Portécume | Éclosion | Printemps de Selbrune |
 | Séliane | Marée basse | Été de Hautes-Ronces |
 | Hautes-Ronces | Abondance | Automne de Miralys |
 | Miralys | Grand gel | Hiver d’Oréane |
 
 Le don est acquis dès la restauration, même si tu passes le survol. Tu peux relire les mots de l’arbre dans **Détails** ou revoir son geste en relançant le survol. Quand tu recommences une île, tu conserves les capacités apprises. Les parties suspendues et les souvenirs gardent leurs propres règles et seuils. Les records sont conservés.
+
+Chaque île propose un défi de paysage facultatif. Consulte sa règle et ta progression dans le guide ou le détail du score. Les défis ne changent ni les étoiles ni le déblocage de la suite.
 
 Touche **Détail** pendant un aperçu pour lire le calcul par voisin, les primes et les éventuelles fermetures. Ferme le détail pour revenir à la même case. Les points supplémentaires de fin de saison apparaissent ensuite dans le score en haut.
 
@@ -466,11 +468,11 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.14.0
+## Démo 1.15.0
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/cent-saisons-2/demo/)
 
-Les sept îles des deux premières régions sont jouables, y compris leurs histoires et leurs tuiles légendaires. Dans une nouvelle partie de la démo, tu découvres la réserve et les coffres. Éclosion devient disponible en transférant la démo terminée vers le jeu complet. Après Encremer, tu peux continuer à explorer ou à rejouer les îles. Le journal de bord conserve les découvertes. Dans **Sauvegardes**, **Exporter** permet de poursuivre plus tard dans le jeu complet. **Importer** remplace la progression de destination après confirmation.
+Les sept îles des deux premières régions sont jouables, y compris leurs histoires et leurs tuiles légendaires. Dans une nouvelle partie de la démo, tu découvres la réserve, les coffres et le pouvoir Éclosion. Après Encremer, tu peux continuer à explorer ou à rejouer les îles. Le journal de bord conserve les découvertes. Dans **Sauvegardes**, **Exporter** permet de poursuivre plus tard dans le jeu complet. **Importer** remplace la progression de destination après confirmation.
 
 ### Préparer la démo
 

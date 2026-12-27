@@ -43,26 +43,26 @@ for(const [i,p] of moves.entries()){
 }
 if(c.pending)assert.ok(c.finish())
 
-const gifts={3:'La réserve',7:'Éclosion',8:'Marée basse',9:'Abondance',10:'Grand gel'}
+const gifts={2:'La réserve',4:'Éclosion',8:'Marée basse',9:'Abondance',10:'Grand gel'}
 for(let id=2;id<=12;id++){
  assert.ok(c.open(id))
  const g=c.game
- assert.equal(c.knows('pocket'),id>=4)
- assert.equal(c.act('keep'),id>=4)
+ assert.equal(c.knows('pocket'),id>=3)
+ assert.equal(c.act('keep'),id>=3)
  const seen=new Set()
  while(!g.ended){
   const n=g.placements
   assert.ok(!c.knows('ripe')&&!c.knows('promises')&&!c.knows('build')&&!c.knows('harmony'))
   assert.ok(!g.cycle.next&&!g.cycle.gift&&!g.queue.held?.memoryBloom)
   assert.deepEqual(g.cycle.recipes,[])
-  const unlock={spring:8,summer:9,autumn:10,winter:11}[g.season]
+  const unlock={spring:5,summer:9,autumn:10,winter:11}[g.season]
   assert.equal(c.knows('power'),id>=unlock)
   if(g.season==='spring'&&!seen.has('spring')){
    const p=nearestPlot(c)
-   assert.equal(c.act('forest',p.q,p.r),id>=8)
+   assert.equal(c.act('forest',p.q,p.r),id>=5)
   }
   seen.add(g.season)
-  if(n===g.seasonLength&&id>=4)assert.ok(c.act('release'))
+  if(n===g.seasonLength&&id>=3)assert.ok(c.act('release'))
   const {q,r}=nearestPlot(c)
   assert.ok(c.place(q,r))
  }
@@ -72,17 +72,28 @@ for(let id=2;id<=12;id++){
  assert.ok(!g.cycle.events.some(e=>e.type==='festival'))
  resume()
  assert.equal(bequest(c)?.[0],gifts[id])
- if(id===3||id===7||id===11){
+ if(id===2||id===4||id===10){
   assert.ok(c.open(1,{restart:true}))
   assert.equal(c.act('keep'),true)
-  assert.equal(c.act('forest',1,0),id>=7)
-  assert.equal(c.knows('winter'),id>=11)
+  assert.equal(c.act('forest',1,0),id>=4)
+  assert.equal(c.knows('winter'),id>=10)
   resume()
  }
 }
 assert.equal(c.data.learned,stage.winter)
 assert.equal(c.knows('ripe'),false)
 
+// Les anciens arbres rejouent encore les dons des versions régionales.
+{
+ const old=JSON.parse(raw)
+ for(const id of [2,4])delete old.memories[id].bequest
+ old.memories[3].bequest=old.memories[7].bequest=true
+ const earlier=new Campaign({getItem:()=>JSON.stringify(old),setItem(){}})
+ for(const [id,title] of [[3,'La réserve'],[7,'Éclosion']]){
+  assert.ok(earlier.open(id,{memory:true}))
+  assert.equal(bequest(earlier)?.[0],title)
+ }
+}
 // Tous les anciens paliers restent acquis, notamment les quatre pouvoirs
 // qui partageaient le même palier en V4.43.
 for(const [i,level] of previous.entries()){

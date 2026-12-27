@@ -59,17 +59,24 @@ const novice=new Campaign(store)
 for(let id=1;id<=7;id++){
  assert.ok(novice.open(id))
  novice.skip()
- assert.equal(novice.knows('pocket'),id>=4)
+ assert.equal(novice.knows('pocket'),id>=3)
  while(!novice.game.ended){
-  assert.ok(!novice.knows('power')&&!novice.knows('promises'))
+  assert.equal(novice.knows('power'),id>=5&&novice.game.season==='spring')
+  assert.ok(!novice.knows('promises'))
+  if(id===5&&!novice.game.placements){
+   const {q,r}=novice.game.board.legalCells()[0]
+   assert.ok(novice.act('forest',q,r))
+   assert.equal(novice.game.placements,0)
+   assert.ok(!novice.act('meadow',q,r))
+  }
   const {q,r}=novice.game.board.legalCells()[0]
   assert.ok(novice.place(q,r))
  }
  if(novice.pending)assert.ok(novice.finish())
- assert.equal(!!novice.run.bequest,id===3)
+ assert.equal(!!novice.run.bequest,id===2||id===4)
 }
 main.import(novice.export())
 assert.ok(main.open(8))
 assert.ok(main.knows('power')&&main.knows('pocket'))
 assert.ok(!main.knows('summer')&&!main.knows('ripe'))
-console.log('Démo · réserve au sortir du Nord, Éclosion après transfert OK')
+console.log('Démo · réserve à Plumepré, Éclosion à Selbrune et après transfert OK')

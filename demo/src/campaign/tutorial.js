@@ -1,3 +1,4 @@
+import {landscapeGoal} from './harmony.js'
 import {courses,terrain,links,lesson,teaching,breakdown,tileName,signed} from './lessons.js'
 
 const $=id=>document.getElementById(id)
@@ -65,7 +66,8 @@ function add(parent,tag,text){
  return node
 }
 
-function openScore(g,rows,total){
+function openScore(c,rows,total,candidate){
+ const g=c.game
  const body=$('balance')
  body.replaceChildren()
  const row=(title,value)=>{
@@ -78,6 +80,13 @@ function openScore(g,rows,total){
  for(const [text,pts] of rows)row(text,pts)
  row('Total de la pose',total).className='subtotal'
  add(body,'p','Chaque côté compte une fois. Les points du changement de saison sont calculés séparément. Rien n’est posé tant que tu ne retouches pas la case.')
+ if(!c.knows('harmony')&&!c.target){
+  const before=landscapeGoal(g),after=landscapeGoal(g,candidate)
+  if(before.progress!==after.progress){
+   add(body,'h3',after.title+' · '+before.progress+' → '+after.progress+' / '+after.target)
+   add(body,'p','Défi facultatif · '+after.rule)
+  }
+ }
  $('account').showModal()
  $('account').scrollTop=0
 }
@@ -101,6 +110,12 @@ export function manual(c,refresh){
  }
  select.onchange()
  list.replaceChildren()
+ if(c.game.cycle&&!c.knows('harmony')&&!c.target){
+  const h=landscapeGoal(c.game)
+  const note=add(list,'div','')
+  add(note,'b',h.title+' · '+(h.done?'✓':h.progress+' / '+h.target))
+  add(note,'p','Défi facultatif · '+h.rule+' Touche le score pour suivre ce paysage.')
+ }
  for(const [i,course] of courses.entries()){
   if(i>=c.limit||i+1!==c.id&&!c.data.plays[i+1])continue
   const current=c.id===i+1&&!c.data.plays[c.id]
@@ -156,7 +171,7 @@ export function teach(c,ghost,shown,choosing,mode,preview){
   const rows=breakdown(g,ghost.q,ghost.r,preview)
   const nonzero=rows.filter(([,v])=>v)
   detail.textContent='Aperçu  '+signed(preview.total)+' pts  ·  Détail ›'
-  detail.onclick=()=>openScore(g,rows,preview.total)
+  detail.onclick=()=>openScore(c,rows,preview.total,{q:ghost.q,r:ghost.r,tile:g.current})
   detail.hidden=false
   $('info').hidden=true
   const step=active&&lesson(c)

@@ -26,6 +26,7 @@ with sync_playwright() as pw:
   body=Path('src/'+source+'.js').read_text().replace('requestAnimationFrame(animate)','void 0').replace(call,'if(window.takeShot)ren.render(scene,camera)' if source=='main' else 'void 0')
 
   if source=='main':body+='''
+window.campaignKnowsPower=()=>campaign.knows("power")
 window.nightTick=dt=>{timeOfDay415(dt);refreshClock();return {age:dawn415?.age??null}}
 window.land=()=>openIsland(1)
 window.sprouts=()=>[homes.length,visitors45.length,fauna.length,!!islandTree]
@@ -131,9 +132,9 @@ window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
  p.tap('#lessonToggle')
  assert p.is_visible('#lessonName')
  for id,n,text in [(1,9,'Aucune étoile'),(1,13,'durée'),(1,15,'quatre fois'),
-                   (2,0,'source'),(2,8,'sentiers'),(2,21,'veillées'),(3,6,'habitats'),(3,22,'village'),(3,31,'fins'),
-                   (4,0,'réserve'),(5,3,'coffres'),(6,4,'brise-vent'),(7,0,'encre'),
-                   (8,0,'Éclosion'),(9,3,'métier'),(9,13,'Marée basse'),(10,28,'Abondance'),(11,42,'Grand gel'),(12,7,'cycle des saisons')]:
+                   (2,0,'source'),(2,8,'sentiers'),(2,21,'veillées'),(3,0,'réserve'),(3,6,'habitats'),(3,22,'village'),(3,31,'fins'),
+                   (4,3,'coffres'),(5,0,'Éclosion'),(6,4,'brise-vent'),(7,0,'encre'),
+                   (8,3,'métier'),(9,13,'Marée basse'),(10,28,'Abondance'),(11,42,'Grand gel'),(12,7,'cycle des saisons')]:
   result=p.evaluate('([id,n])=>islandTrial(id,n)',[id,n])
   assert result[:2]==[id,n],result
   assert text in p.inner_text('#advice'),p.inner_text('#advice')
@@ -198,27 +199,27 @@ window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
    ctx.detach()
    print('Heure, réglages, toucher, maintien ×4, annulation et aube OK')
   assert p.is_hidden('#discover') and p.is_hidden('#quickGift')
-  assert p.is_visible('#pocket')==(id>=4)
-  assert p.is_visible('#quickPower')==(id>=8)
-  if id<=7:
+  assert p.is_visible('#pocket')==(id>=3)
+  assert p.is_visible('#quickPower')==p.evaluate('campaignKnowsPower()')
+  if id<=4:
    assert p.is_hidden('#giftsBar')
    p.tap('.seasonLine')
-   assert ('Réserve' in p.inner_text('#cycleContent'))==(id>=4)
+   assert ('Réserve' in p.inner_text('#cycleContent'))==(id>=3)
    assert not p.locator('#cycleContent [data-do],#cycleContent [data-guide]').count()
    p.tap('#cycleClose')
   if id==3 and n in (6,22):
    p.tap('#help')
    assert p.is_visible('#animals.lessonChoice' if n==6 else '#life33.lessonChoice')
    p.tap('#islandMenu .primary')
-  if id==4:
+  if id==3 and n==0:
    assert p.is_visible('#pocket.lessonFocus')
    snap('reserve',True)
    p.tap('#pocket')
    assert 'gardé' in p.inner_text('#tip')
    assert not p.is_visible('#pocket.lessonFocus')
-  if id==5 or id==9 and n==3:
+  if id in (4,8) and n==3:
    assert p.is_visible('#storyButton.lessonFocus') or p.is_visible('#playHouse.lessonFocus')
-  if (id,n) in ((8,0),(9,13),(10,28),(11,42)):
+  if (id,n) in ((5,0),(9,13),(10,28),(11,42)):
    assert p.is_visible('#quickPower.lessonFocus')
    assert text in p.inner_text('#quickPower')
    p.tap('.seasonLine')
@@ -233,7 +234,7 @@ window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
    assert 'Hautes-Ronces' not in p.inner_text('#lessonBook')
    p.tap('#back')
    if p.is_visible('#islandMenu'):p.tap('#islandMenu .primary')
-   snap('eclosion',True)
+   snap('metier',True)
   if id==9 and n==13:
    snap('maree',True)
    p.tap('#quickPower')

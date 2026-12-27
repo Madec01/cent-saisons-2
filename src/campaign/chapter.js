@@ -181,7 +181,9 @@ function decode(raw){
    out[k][id]={moves:run.moves.map(([q,r])=>[q,r]),score:game.score,guide:run.guide,fusions}
    if(run.cycle)out[k][id].cycle=run.cycle
    if(run.cycle&&run.regional===true)out[k][id].regional=true
-   if(k==='memories'&&run.bequest===true&&id<chapter.length&&milestone(id+1,0)>milestone(id,game.placements))out[k][id].bequest=true
+   // Une ancienne transmission reste visible au survol de Plumepré et d’Encremer.
+   if(k==='memories'&&run.bequest===true&&
+      (id===3||id===7||id<chapter.length&&milestone(id+1,0)>milestone(id,game.placements)))out[k][id].bequest=true
    if(run.cycle&&run.intro!==undefined)out[k][id].intro=run.intro
    if(value.learned===undefined&&!out.learned&&id===1&&run.cycle&&!run.moves.length&&!run.cycle.length&&!run.house)Object.assign(out[k][id],{intro:0,regional:true})
    if(run.free)out[k][id].free=true
