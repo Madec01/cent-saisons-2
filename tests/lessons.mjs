@@ -14,6 +14,11 @@ const empty={getItem(){},setItem(){}}
 const c=new Campaign(empty)
 let count=0,previews=0
 assert.equal(courses.length,18)
+const firstAnimal={id:1,game:{placements:11,cycle:{}},run:{cycle:[]},data:{}}
+assert.match(lesson(firstAnimal).text,/Touche un animal.*deux secondes/)
+firstAnimal.data.nature={seen:{kingfisher:[1]}}
+assert.match(lesson(firstAnimal).text,/croquis/)
+assert.equal(lesson(firstAnimal).focus,'fieldQuill')
 const powers={5:'spring',9:'summer',10:'autumn',11:'winter'}
 for(const [i,course] of courses.entries()){
  const text=JSON.stringify(course)

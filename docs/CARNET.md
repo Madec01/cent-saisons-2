@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.75.3 · Le premier animal
+
+- À Brindelune, un conseil discret explique le toucher direct dès qu’un animal se trouve dans la partie centrale de la vue, une fois les poses guidées terminées et le bandeau libre. Les empreintes seules ne le déclenchent pas.
+- Le conseil s’efface à l’observation. Le joueur peut continuer à semer. La leçon de la plume explique le geste ou invite à retrouver les premiers croquis si une espèce a déjà été observée.
+- Le guide rappelle comment observer et revenir au paysage. Même tutoriel dans la démo 1.34.3.
+
 ## V4.75.2 · Observer Brindelune
 
 - Après deux poses, le guide explique comment déplacer la vue, zoomer, dézoomer, tourner et retrouver le cadrage d’ensemble. Le menu indique où toucher pour recentrer. Le champ explique son bonus lors de l’aperçu. La promenade avec l’œil arrive après huit poses au lieu de vingt-trois.

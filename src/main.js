@@ -3,7 +3,7 @@ import {snowLight} from './campaign/snow.js'
 import {bindAlbum,keepPhoto} from './campaign/album.js'
 import {coastalModels,distanceModel} from './campaign/distance.js'
 import {dismissOnBackdrop} from './campaign/dismiss.js'
-import {teach,preferThread,manual,guidePanel,nightHint,firstGesture,clearGesture} from './campaign/tutorial.js'
+import {teach,preferThread,manual,guidePanel,nightHint,firstGesture,clearGesture,observationHint} from './campaign/tutorial.js'
 import {sapGLSL,sapVisible} from './campaign/roots.js'
 import {tempest,tideLight} from './campaign/storm.js'
 import {sowing,firstDrift,touchWater} from './campaign/seeds.js'
@@ -4584,6 +4584,7 @@ function paint(){
  camera.lookAt(tx,ty,tz);camera.updateProjectionMatrix();camera.updateMatrixWorld()
  travelModels.face(camera,span/cv.clientWidth,clock)
  seeds444.tick(clock,camera,cv,yaw,paused||reducedHouse.matches,drop)
+ if(campaignRoot&&shown&&!drop&&!ghost&&!trackingHouse&&!fingers.size)observationHint(campaign,nature,camera)
  hud419?.track(span<overviewSpan*.68);atmosphere();prepare34();vista39.value=smooth01((span/max(1,cv.width)-.021)/.021);ren.render(scene,camera)
  perfMeter?.frame(ren.info,profile34.title,paused,undefined,performance.now()-renderStart,requested34==='auto')
  if(campaign&&ghost&&!$('cycleHint').hidden){
@@ -8417,6 +8418,7 @@ if(campaignRoot){
    if(['owl','kingfisher','gull','swallow','crane','heron'].includes(type))playSound('brinde_bird',.065,.27)
   },
   start(){
+   clearGesture()
    endFieldTime()
    finishPose();finishLanding();hideTreeNotice()
    if(ghost){ghost=null;guides()}

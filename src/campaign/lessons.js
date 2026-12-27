@@ -48,7 +48,7 @@ export const courses=[
   [7,'Les vœux','À toi de choisir tes rives. Touche le cœur puis « Suivre ce vœu » pour le garder en vue. Les vœux exaucés se replient.','wishes'],
   [8,'Une promenade',cameraWalk,'grid'],
   [9,'Les étoiles','Aucune étoile n’est nécessaire pour continuer. Plante toutes tes graines à ton rythme. Touche le score pour revoir tes points.','stats'],
-  [11,'Une plume sur l’île','Touche la plume à droite pour ouvrir le Carnet du naturaliste. Quand elle se colore, un animal est à découvrir sur l’île.','fieldQuill'],
+  [11,'Une plume sur l’île','Touche un animal sur l’île. En deux secondes, son portrait rejoint le Carnet du naturaliste. Ouvre-le avec la plume à droite.','fieldQuill'],
   [13,'À l’heure de l’île','Touche l’heure à gauche pour régler la durée du jour. Dans « Nuit », choisis « Accélérer chaque nuit » pour rejoindre automatiquement le matin.','clock','day'],
   [15,'Jusqu’à l’aube','Le soir, touche « Jusqu’à l’aube » pour passer la nuit en mode manuel. Maintiens pour aller quatre fois plus vite. Relâche pour reprendre le rythme précédent.','clock','night'],
   [20,'La légende','Les trois objets du Livre réveillent la Maison vagabonde. Pose-la sans dépenser de graine. Elle change de jardin la nuit.','storyButton','legend'],
@@ -144,6 +144,8 @@ export function lesson(c,mode,ghost){
   if(last[1]==='move')return note('Grand gel','La terre a changé de place. Tes points sont conservés. Observe les nouveaux voisins.')
   return note('Une terre offerte','Ta main et la saison n’ont pas avancé. Pense aux nouvelles associations possibles.','tray')
  }
+ if(c.id===1&&n===11&&Object.keys(c.data.nature?.seen||{}).length)
+  return note(row[1],'La plume à droite ouvre le Carnet du naturaliste. Retrouve tes croquis ici. Quand elle se colore, un autre animal est à découvrir sur l’île.','fieldQuill')
  if(c.id===1&&n===4&&c.book.items.includes('key'))
   return note('La clé est à toi','Tu peux la revoir dans le Livre. Les mots dorés du récit te guideront vers les autres objets.','storyButton')
  if(c.id===1&&n<7&&!c.target){

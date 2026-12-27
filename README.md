@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.75.2
+# Cent Saisons 2 · V4.75.3
 
 Après dix années en mer, ton expédition retrouve le Grand Arbre. Le cœur des Sylvènes bat au rythme du sien. Il te confie les dernières graines du Souvenir. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
@@ -38,7 +38,7 @@ Le carnet reste aussi accessible depuis **☰ → Carnet du naturaliste** ou **C
 
 **Comment l’attirer ?** révèle les agencements de terres, la saison et l’heure. Choisis **Épingler** pour garder un indice dans le bandeau, à la place du vœu ou de l’indice du Livre suivi précédemment. Après le survol, choisis **Explorer**. Quand l’habitat convient, tu peux rejoindre la saison et l’heure attendues depuis la fiche.
 
-Touche **Observer** et regarde l’animal un instant. Son croquis à l’encre et à l’aquarelle remplace alors la silhouette. Chaque espèce emblématique découverte révèle un souvenir personnel d’un Sylvène. D’autres témoignages arrivent après un vœu.
+Touche **une fois l’animal sur l’île** ou choisis **Observer** dans sa fiche. Laisse la caméra le suivre deux secondes, sans maintenir le doigt. Pour revenir, touche à nouveau le paysage. Son croquis à l’encre et à l’aquarelle remplace alors la silhouette. Chaque espèce emblématique découverte révèle un souvenir personnel d’un Sylvène. D’autres témoignages arrivent après un vœu.
 
 Pendant une observation, l’appareil photo remplace le portrait de cette espèce. Ce portrait reste sur cet appareil, indépendamment des douze derniers clichés de l’album. Délier une photo conserve le cliché dans l’album s’il y figure encore. Les fiches et les îles visitées suivent ta sauvegarde, sans les images.
 
@@ -516,7 +516,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.34.2
+## Démo 1.34.3
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/100-saisons-2-demo/)
 

@@ -263,6 +263,7 @@ export function naturalist(c,scene,view){
   if(e.key==='Escape'&&focus&&!document.querySelector('dialog[open]'))back.click()
  })
  return {open,tick,updateQuill,hint,stop,list,arrived,cancelWait,
+  hasVisitor:camera=>!focus&&!waiting&&note.hidden&&field.group.visible&&view.hints()&&field.hasVisitor(camera),
   get watching(){return !!focus},
   get moving(){return focus&&!focus.done&&(!focus.trace||performance.now()-focus.start<950)},
   pick(...args){

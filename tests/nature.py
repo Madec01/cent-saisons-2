@@ -81,6 +81,7 @@ window.testAdvance=()=>{
  assert 'plume' in p.inner_text('#lessonName')
  assert p.is_visible('#fieldQuill.lessonFocus')
  assert 'Carnet du naturaliste' in p.inner_text('#tip')
+ assert 'Touche un animal' in p.inner_text('#tip')
  save('lecon')
  assert p.evaluate("go(2,'tutorial',4)")==[2,4]
  assert p.is_visible('#fieldQuill.lessonFocus')

@@ -142,7 +142,7 @@ export function manual(c,refresh){
  const nature=add(list,'details','')
  add(nature,'summary','Carnet du naturaliste')
  add(nature,'p','Touche la plume à droite pour ouvrir le carnet de l’île. Quand elle se colore, cherche une étoile dans le sommaire. L’emblème de l’île est en tête. Touche « Comment l’attirer ? » pour voir son habitat, sa saison et son heure.')
- add(nature,'p','Épingle une piste pour garder son indice à l’écran. Touche « Observer » ou un animal dans le paysage pour le dessiner. Sur une île restaurée, choisis « Explorer ». Si le refuge est prêt, sa fiche te permet de rejoindre la bonne saison et la bonne heure.')
+ add(nature,'p','Épingle une piste pour garder son indice à l’écran. Touche une fois un animal sur l’île ou choisis « Observer » dans sa fiche. Laisse la caméra le suivre deux secondes pour dessiner son portrait. Touche l’île pour revenir. Sur une île restaurée, choisis « Explorer ». Si le refuge est prêt, sa fiche te permet de rejoindre la bonne saison et la bonne heure.')
  const photos=add(list,'details','')
  add(photos,'summary','Album du voyageur')
  add(photos,'p','Touche l’appareil photo pour télécharger une vue. L’album du Journal de bord garde tes 12 dernières photos et cartes postales sur cet appareil. Pendant une observation, la dernière photo de l’espèce remplace aussi son portrait dans le carnet. Il y reste même si le cliché quitte l’album.')
@@ -248,6 +248,17 @@ export function clearGesture(kind){
  gesture.remove()
  gesture=null
 }
+// Une empreinte seule ne suffit pas. Attendre une trouée entre deux leçons.
+let nextLook=0
+export function observationHint(c,nature,camera){
+ if(c?.id!==1||!nature||gesture||highlighted||seen.get(c.data)?.has('animal'))return
+ const now=performance.now()
+ if(now<nextLook)return
+ nextLook=now+500
+ if(!teaching(c)||c.target||c.failed||c.blocked||!$('advice').hidden||
+    Object.keys(c.data.nature?.seen||{}).length||document.body.matches('.sowing'))return
+ if(nature.hasVisitor(camera))firstGesture(c,'animal')
+}
 export function firstGesture(c,kind){
  if(!c?.game||c.id!==1||!teaching(c)||gesture||!c.game.placements||highlighted||
     !$('advice').hidden||!$('info').hidden||!$('playHouse').hidden||
@@ -261,7 +272,8 @@ export function firstGesture(c,kind){
  gesture.id='gestureHint'
  gesture.setAttribute('role','status')
  gesture.dataset.hint=kind
- gesture.textContent=kind==='night'?'Maintiens « Jusqu’à l’aube » pour accélérer la nuit ×4. Touche l’heure pour les réglages.':'Pour revoir toute l’île, touche ☰ puis Recentrer.'
+ gesture.textContent=kind==='animal'?'Tu vois un animal ? Touche-le une fois, puis laisse la caméra le suivre deux secondes.':
+  kind==='night'?'Maintiens « Jusqu’à l’aube » pour accélérer la nuit ×4. Touche l’heure pour les réglages.':'Pour revoir toute l’île, touche ☰ puis Recentrer.'
  $('advice').after(gesture)
  gestureTimer=setTimeout(()=>clearGesture(),6200)
 }

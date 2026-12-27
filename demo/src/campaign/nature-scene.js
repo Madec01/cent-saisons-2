@@ -162,17 +162,28 @@ export function fieldScene(scene,snowStep){
    if(a.group)group.add(a.group)
   }
  }
+ // Même point de visée pour l’invitation et le toucher.
+ function project(a,camera){
+  const root=a.root
+  if(!root.visible)return false
+  root.getWorldPosition(point);point.y+=a.row.ready?.09:.015
+  point.project(camera)
+  return Math.abs(point.z)<=1
+ }
  return {clear,compose,group,
+  hasVisitor(camera){
+   for(const a of actors.values()){
+    if(!a.row.ready||a.root.scale.x<.01||!project(a,camera))continue
+    if(Math.abs(point.x)<.76&&Math.abs(point.y)<.5)return true
+   }
+   return false
+  },
   update(t,near){for(const a of actors.values())a.update(t,near)},
   find:id=>actors.get(id),
   pick(camera,x,y,w,h){
    let best=Infinity,match
    for(const a of actors.values()){
-    const root=a.root
-    if(!root.visible)continue
-    root.getWorldPosition(point);point.y+=a.row.ready?.09:.015
-    point.project(camera)
-    if(Math.abs(point.z)>1)continue
+    if(!project(a,camera))continue
     const dist=hypot((1+point.x)*w/2-x,(1-point.y)*h/2-y)
     if(dist<19&&dist<best){best=dist;match=a.row}
    }
