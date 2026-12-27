@@ -130,7 +130,8 @@ Les licences applicables sont [CC BY 4.0](https://creativecommons.org/licenses/b
 | brinde_key | [keys jingling.wav](https://freesound.org/people/Fenodyrie/sounds/565909/) · [bunny sneeze](https://freesound.org/people/lucyve/sounds/205576/) | Fenodyrie · lucyve | CC0 1.0 |
 | brinde_shutter | [Footsteps with floor creak](https://freesound.org/people/TheBuilder15/sounds/367050/) · [Turdus_merula_19.wav](https://freesound.org/people/tinga/sounds/189549/) | TheBuilder15 · tinga | CC0 1.0 |
 | brinde_seed | [CHIMES (KOSHI) - 2](https://freesound.org/people/SamuelGremaud/sounds/459403/) | SamuelGremaud | CC0 1.0 |
-| brinde_reveal | [CHIMES (KOSHI) - 2](https://freesound.org/people/SamuelGremaud/sounds/459403/) | SamuelGremaud | CC0 1.0 |
+| brinde_find | Bois et goutte · apparition | MaDeC Games avec Sound | Création originale |
+| brinde_reveal | Bois et goutte · ramassage | MaDeC Games avec Sound | Création originale |
 | brinde_shelve | [Page turned](https://freesound.org/people/Beussa/sounds/749880/) | Beussa | CC0 1.0 |
 | brinde_house | [CHIMES (KOSHI) - 1](https://freesound.org/people/SamuelGremaud/sounds/459402/) · [Footsteps on a wooden floor.wav](https://freesound.org/people/doctorphil/sounds/536770/) | SamuelGremaud · doctorphil | CC0 1.0 |
 | plume | [Writing with Pencil on Paper](https://freesound.org/people/parkersenk/sounds/444479/) | parkersenk | CC0 1.0 |

@@ -22,6 +22,13 @@ with sync_playwright() as pw:
  p.set_default_timeout(180000)
  # Les clics conservent le vrai parcours. Réserver les passes WebGL aux captures.
  script=Path('src/main.js').read_text().replace('ren.render(scene,camera)','if(window.takeShot)ren.render(scene,camera)')+'''
+ // La récompense peut avoir fini de jouer avant le contrôle du panneau.
+ window.rewards=[]
+ const startLockAudio=AudioBufferSourceNode.prototype.start
+ AudioBufferSourceNode.prototype.start=function(...args){
+  for(const name of ['brinde_bell','brinde_reveal'])if(this.buffer===bank[name])rewards.push(name)
+  return startLockAudio.apply(this,args)
+ }
  window.audioLock=()=>[...storySounds.keys()].map(node=>Object.keys(bank).find(key=>bank[key]===node.buffer))
  window.previewChime=()=>inspectHousePlot(campaign.game.board.legalCells()[0])
  window.soundLock=()=>({ring:!!ringing,ambient:mixLevels().carillon||0,placed:tileList.some(t=>t.chime),
@@ -94,7 +101,7 @@ with sync_playwright() as pw:
   assert p.evaluate("lockMarkers().length") == 2
   tap('#lockClose')
   for slot in [1,2]:
-   p.evaluate('takeAt('+str(slot)+')')
+   p.evaluate('rewards.length=0;takeAt('+str(slot)+')')
    p.wait_for_selector('#lockPanel')
    assert p.evaluate("lockMarkers().length") == 2-slot
    tap('#lockHint')
@@ -105,7 +112,7 @@ with sync_playwright() as pw:
    if slot==1:tap('#lockClose')
   p.wait_for_timeout(650)
   assert 'débloquée' in p.inner_text('#lockFolio').lower()
-  assert ('brinde_bell' if id=='4' else 'brinde_reveal') in p.evaluate('audioLock()'),id
+  assert p.evaluate('rewards')==['brinde_bell' if id=='4' else 'brinde_reveal'],id
   frame('opened'+id)
   tap('#lockClose')
   p.wait_for_timeout(200)

@@ -56,6 +56,7 @@ with sync_playwright() as pw:
   assert p.evaluate("e=>e.scrollWidth<=e.clientWidth",p.query_selector('#tale') if p.is_visible('#tale') else p.query_selector('html'))
   p.screenshot(path='captures/'+name+'.png')
   print(name,flush=True)
+ p.add_init_script("document.addEventListener('DOMContentLoaded',()=>skipLogo.click())")
  p.goto(url)
  p.tap('#campaignStart');p.tap('#north')
  p.tap('[data-island="1"]')
@@ -69,7 +70,8 @@ with sync_playwright() as pw:
  shot('indice481')
  p.tap('#taleClose')
  p.evaluate('lastScene(4)')
- p.wait_for_function('audio481.includes("key")')
+ p.wait_for_function('audio481.filter(id=>id==="find").length===1')
+ p.wait_for_timeout(320)
  assert p.evaluate('storyStatus().items')==[]
  assert 'Ramasser' in p.inner_text('#taleNews')
  assert 'Printemps' in p.inner_text('#seasonTitle')
@@ -93,7 +95,7 @@ with sync_playwright() as pw:
  p.wait_for_selector('#taleNews')
  assert not p.is_visible('#tale')
  assert 'Lire' in p.inner_text('#taleNews')
- assert p.evaluate("e=>e.getBoundingClientRect().top-e.parentNode.getBoundingClientRect().top<20",p.query_selector('#taleNews'))
+ assert p.evaluate("e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<innerHeight/2&&document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('#taleNews')===e}",p.query_selector('#taleNews'))
  shot('page483')
  p.tap('#taleNews b')
  assert 'quatrième' in p.inner_text('.reading h2')
@@ -102,7 +104,7 @@ with sync_playwright() as pw:
  p.tap('#taleClose')
  assert p.locator('#storyButton.hasPage').count()==1
  p.evaluate('lastScene(7)')
- p.wait_for_function('audio481.includes("shutter")')
+ p.wait_for_function('audio481.filter(id=>id==="find").length===2')
  assert p.evaluate('storyStatus().models')==['shutter']
  assert 'Entre forêt et verger' in p.inner_text('#taleNews') and 'Ramasser' in p.inner_text('#taleNews')
  p.tap('#storyButton')
@@ -112,7 +114,6 @@ with sync_playwright() as pw:
  p.tap('#taleClose')
  p.evaluate('snapshot()')
  p.emulate_media(reduced_motion='no-preference')
- p.tap('#grid')
  p.touchscreen.tap(*p.evaluate('touchRelic()'))
  p.wait_for_selector('#treasure')
  p.wait_for_timeout(620)
@@ -133,12 +134,12 @@ with sync_playwright() as pw:
  p.evaluate('lastScene(12)')
  assert p.evaluate('storyStatus().models')==[]
  p.evaluate('lastScene(13)')
- p.wait_for_function('audio481.includes("seed")')
+ p.wait_for_function('audio481.filter(id=>id==="find").length===3')
  assert p.evaluate('storyStatus().models')==['seed']
  assert 'Ramasser' in p.inner_text('#taleNews')
  p.evaluate('lastScene(18)')
  p.wait_for_timeout(900)
- assert p.evaluate('audio481.filter(id=>id==="seed").length')==1
+ assert p.evaluate('audio481.filter(id=>id==="find").length')==3
  p.evaluate('snapshot()')
  p.tap('#storyButton')
  shot('livre481')
@@ -151,7 +152,7 @@ with sync_playwright() as pw:
  p.tap('#taleClose')
  assert p.evaluate('storyStatus().waiting')==1
  print('Sons',p.evaluate('audio481'),flush=True)
- assert set(p.evaluate('audio481'))=={'key','shutter','seed','page','reveal','shelve'}
+ assert set(p.evaluate('audio481'))=={'find','page','reveal','shelve'}
  p.evaluate('lastScene()')
  assert not p.is_visible('#notebook')
  p.tap('#place')

@@ -49,6 +49,12 @@ window.checkEffects=()=>{
  check(!events.length,'silence')
  for(const name of ['seed_drop','seed_leaf','rise','tile_place_2','point_1'])playSound(name,.1)
  check(events.length===5,'superposition de la pose')
+ const n0=events.length
+ storySound('find');storySound('reveal')
+ check(events.length===n0+1&&events.at(-1).name==='brinde_find','ramassage immédiat')
+ lastFind-=.5
+ storySound('reveal')
+ check(events.length===n0+2&&events.at(-1).name==='brinde_reveal','ramassage différé')
  for(const key of [0,1,2])storySound('tone'+key)
  check(events.slice(-3).map(e=>e.name).join()==='brinde_tone0,brinde_tone1,brinde_tone2','coffre')
  for(const name of ['brinde_page','brinde_bird']){

@@ -26,7 +26,7 @@ Les 39 musiques validées restent identiques. Les sources et licences figurent d
 | 0:21,0 | Départ des animaux · pas dans les feuilles mortes | GirlWithSoundRecorder | `fauna_leave.ogg` |
 | 0:22,4 | Atlas · crayon sur papier | parkersenk | `plume.ogg` |
 | 0:26,1 | Nouveau chapitre · trois pages de livre | aunrea | `brinde_page.mp3` |
-| 0:29,4 | Clé de Brindelune · trousseau et éternuement de lapin | Fenodyrie et lucyve | `brinde_key.mp3` |
+| 0:29,4 | Ancien signal de la clé (archive) · trousseau et éternuement de lapin | Fenodyrie et lucyve | `brinde_key.mp3` |
 | 0:31,1 | Volet bleu · grincement et merle | TheBuilder15 et tinga | `brinde_shutter.mp3` |
 | 0:33,4 | Merle · deux chants enregistrés le matin | tinga | `brinde_bird.mp3` |
 | 0:36,6 | Cheminée · petit éternuement de lapin | lucyve | `brinde_sneeze.mp3` |
@@ -51,7 +51,8 @@ Les 39 musiques validées restent identiques. Les sources et licences figurent d
 | — | Arrivée d’un animal · petite cloche | Fenodyrie | `fauna_arrive.ogg` |
 | — | Changement de saison · vent dans les buissons | felix.blume | `season_sweep.ogg` |
 | — | Graine d’étoile et réveil de l’arbre · carillon | SamuelGremaud | `brinde_seed.mp3` |
-| — | Découverte d’un objet · carillon | SamuelGremaud | `brinde_reveal.mp3` |
+| — | Apparition · bois et goutte | MaDeC Games avec Sound | `brinde_find.mp3` |
+| — | Ramassage · bois et goutte plus graves | MaDeC Games avec Sound | `brinde_reveal.mp3` |
 | — | Rangement dans le Livre · page tournée | Beussa | `brinde_shelve.mp3` |
 | — | Clochette de bord · récompense du coffret | Sojan | `brinde_bell.mp3` |
 | — | Carillon des brumes · volée de pose | gsparrysound | `brinde_chime.mp3` |

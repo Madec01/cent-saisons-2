@@ -30,7 +30,7 @@ export function storyBook(c,{refreshThread,sound,icons,names,bookNames,collect,c
   if(!fresh&&!found.length)return
   // Le Livre garde son repère de lecture pendant les explications du guide.
   if(c.run.intro!==undefined&&$('advice').classList.contains('teaching')){
-   if(fresh)sound('page',.5)
+   if(fresh&&!found.length)sound('page',.5)
    return
   }
   news.classList.toggle('introPage',first)
@@ -44,7 +44,6 @@ export function storyBook(c,{refreshThread,sound,icons,names,bookNames,collect,c
    news.innerHTML='<span><small>'+label+'</small><strong>'+(fresh?pages[i].name:cfg.echo||cfg.loom?cfg.name:cfg.chests[slot].name)+'</strong></span><b>'+(fresh?'Lire':ready?(cfg.echo?'Éveiller':locks[c.id].loom?'Tisser':'Ouvrir'):'Voir')+' ›</b>'
    news.onclick=()=>{clear();if(fresh)open(true,pages[i]);else collect(cfg.echo||cfg.loom?'casket':found[0].id)}
    news.hidden=false
-   if(fresh)sound('page',.62)
    timer=setTimeout(clear,5200)
    return
   }
@@ -58,7 +57,7 @@ export function storyBook(c,{refreshThread,sound,icons,names,bookNames,collect,c
    else{clear();collect(found[0].id)}
   }
   news.hidden=false
-  if(fresh)sound('page',found.length ? .62 : 0)
+  if(fresh&&!found.length)sound('page')
   timer=setTimeout(clear,first?5100:4200)
  }
  function hud(){

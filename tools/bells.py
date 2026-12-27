@@ -77,7 +77,6 @@ effect('fauna_arrive', 583947, .22, 1.13, 1900, .75, -18, 'arrivée d’un anima
 effect('brinde_bell', 353233, .075, 1.93, 2300, .92, -15, 'cloche du petit mousse')
 effect('brinde_chime', 582523, .43, 4.9, 2500, 1.45, -15, 'pose du carillon des brumes')
 effect('brinde_seed', 459403, 10.64, 2.32, 2150, .86, -16, 'graine')
-effect('brinde_reveal', 459403, 2.27, 3.99, 2150, 1.3, -16, 'découverte')
 effect('brinde_shelve', 749880, 0, .66, 5400, .08, -16, 'retour au Livre')
 credits.write_text(json.dumps(clips, ensure_ascii=False, indent=2)+'\n')
 

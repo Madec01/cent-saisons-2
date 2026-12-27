@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.75.6 et démo 1.35.1 · Un objet à portée de main
+
+- Un coup de bois suivi d’une goutte accompagne l’apparition d’un objet (0,49 s). À la collecte, la même paire plus grave et espacée (0,60 s) remplace le carillon de quatre secondes. Les deux bruitages ont été créés avec Sound. Le froissement du rangement est deux fois moins fort en gain.
+- Un toucher dans les 300 premières millisecondes laisse finir le premier signal. Sur cette pose, les cloches de points, de territoire et d’arrivée d’un animal ainsi que le bruit de page du chapitre simultané laissent la place à l’objet. Les indications visuelles restent disponibles.
+- Les coffrets, les fils et les pierres partagent le repère. Les notes des énigmes et le carillon légendaire conservent leurs sons.
+- Contrôles sur Chrome avec écran tactile simulé de 360 × 740, décodage de la banque, apparition des trois objets de Brindelune, collecte immédiate et différée, absence de répétition sur la pose suivante. À écouter sur téléphone avec musique et ambiance.
+
 ## Démo 1.35 · Au-delà d’Encremer
 
 - Quatre gravures animées sur le papier de l’atlas montrent le métier à tisser, la marée basse, les trois échos de pierre et le retour d’une Graine des Gorges à Brindelune. Durée totale de 25,6 secondes. L’ambiance du jeu continue.

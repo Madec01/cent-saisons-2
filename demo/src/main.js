@@ -5938,7 +5938,7 @@ function beginPose(action,prior){
  }
  if(result.total>0)item('stars',center,a.surge?1.08:.26,.9,{count:7,color:gold})
  if(result.total<0)sound('point_bad',.39,.4)
- if(result.total>=3)sound('point_'+min(4,Math.ceil(result.total/3)),.43,.30)
+ if(!action.discovery&&result.total>=3)sound('point_'+min(4,Math.ceil(result.total/3)),.43,.30)
  let delay=a.surge?1.32:1.02
  for(let e of result.edges){
   let other=atCell(e),p={x:(center.x+other.x)/2,z:(center.z+other.z)/2}
@@ -5962,7 +5962,7 @@ function beginPose(action,prior){
   cells.forEach((v,i)=>item('ring',v,time+span*i/cells.length,.8,{color:gold,radius:1.58}))
   item('stars',p,time+.09,1.17,{count:min(32,10+reg.size*3),color:gold})
   label(p,'Région close  '+signed(reg.bonus),gold,time+.15,-28-special*22,false,1.27)
-  if(special===0)sound(reg.size>=5?'region_big':'region_close',time+.11,.39)
+  if(!action.discovery&&special===0)sound(reg.size>=5?'region_big':'region_close',time+.11,.39)
   if(reg.size>=5){
    cells.slice(0,12).forEach((v,i)=>item('stars',v,time+.15+i*.076,1.08,{count:6,color:gold}))
    item('banner',center,1.45,1.7,{text:(reg.size>=10?'Immense région':'Grande région')+' · '+reg.size+' cases',color:gold})
@@ -5987,7 +5987,7 @@ function beginPose(action,prior){
   a.spawned.push({animal,t})
   item('stars',p,t,.86,{count:9,color:'#fff6da'})
   if(animal.s!=='sheep'||a.spawned.filter(v=>v.animal.s==='sheep').length===1)label(p,habitats[animal.s][0],good,t+.09,-18,false,1.15)
-  if(a.spawned.length===1)sound('fauna_arrive',t,.35)
+  if(!action.discovery&&a.spawned.length===1)sound('fauna_arrive',t,.35)
  }
  if(before.length){sound('fauna_leave',.94,.26);label(atCell(before[0]),habitats[before[0].species]?.[0]+' · départ','#fff5dc',.98,-20)}
  if(to!==null){
@@ -6001,7 +6001,7 @@ function beginPose(action,prior){
    item('ring',p,when,.68,{color:ice,radius:.94})
    if(line<2)label(p,(reasons[e.type]||e.type)+' '+signed(e.pts),ice,when,-6-line*24,false,.93)
    flight(p,e.pts,when+.39,ice)
-   if(i===0)sound('point_2',when+.99,.20)
+   if(!action.discovery&&i===0)sound('point_2',when+.99,.20)
   })
  }
  tickPose()
@@ -7493,7 +7493,8 @@ const campaignRoot=$('voyage')
 let wishViews=[],relicViews=[]
 const relicBirths=new Map()
 let housePreview=null,choosingHouse=false,reframeHouse=null
-const storyLevels={chest:.235,bell:.25,chime:.31,house:.31,page:.125,key:.30,shutter:.19,seed:.28,reveal:.42,shelve:.18}
+const storyLevels={chest:.235,bell:.25,chime:.31,house:.31,page:.125,find:.20,reveal:.24,shelve:.09}
+let lastFind=-1
 const storySounds=new Map()
 function storySound(id,delay=0){
  if(!soundEnabled||document.hidden||!audioCtx)return
@@ -7501,14 +7502,12 @@ function storySound(id,delay=0){
   playSound('brinde_'+id,.23,delay)
   return
  }
- const index=campaign?.volume?.objects.findIndex(o=>o.id===id)
- if(index>=0&&id!=='bell'){
-  // La clé enrhumée et le volet au merle appartiennent à Brindelune.
-  id=campaign.id===1?['key','shutter','seed'][index]:['chest','page','seed'][index]
- }
+ // Un ramassage immédiat laisse finir le premier signal, sans le doubler.
+ if(id==='reveal'&&audioCtx.currentTime-lastFind<.30)return
+ if(id==='find')lastFind=audioCtx.currentTime
  const name='brinde_'+id
  // Éteindre la résonance précédente avant une nouvelle découverte.
- if(['reveal','shelve','bell','chime'].includes(id))for(const [node,gain] of storySounds){
+ if(['find','reveal','shelve','chest','bell','chime'].includes(id))for(const [node,gain] of storySounds){
   gain.gain.setTargetAtTime(0,audioCtx.currentTime,.032)
   node.stop(audioCtx.currentTime+.14)
  }
@@ -7600,7 +7599,7 @@ function storyProgress(found,first=false){
    return
   }
   if(!ghost)chapterUI.tales.announce(active,first)
-  if(active.length&&!document.querySelector('dialog[open]'))storySound(active[0].id)
+  if(active.length&&!document.querySelector('dialog[open]'))storySound('find')
  },first?390:paused?120:760)
 }
 let campaign,chapterUI,bookUI,onMap=false,showEnd=false,tour44=null
@@ -7627,6 +7626,8 @@ function syncCampaign(placed,reframe=false,seedOrigin=null){
  bookUI.refresh()
  const items=locks[campaign.id]?campaign.book.items.map(id=>({id})):campaign.waitingItems
  const found=placed?items.filter(o=>!priorRelics.includes(o.id)):[]
+ // Une découverte garde la priorité sonore sur les récompenses de cette pose.
+ if(queued&&found.length&&!g.ended)queued.discovery=true
  priorRelics=items.map(o=>o.id)
  for(const o of found)if(!paused)relicBirths.set(o.id,clock+.48)
  showEnd=placed&&g.ended
