@@ -1,5 +1,5 @@
 import {DIRS,key} from '../game/hex.js'
-const {abs,min,max,sqrt,hypot,sin,PI}=Math
+const {abs,min,max,sqrt,hypot,sin}=Math
 
 // Le village choisit ses quais sur le contour des terres. Un bras de mer
 // prolonge la rade, même si sa case a désormais un fond et des berges.
@@ -57,9 +57,17 @@ export function harbourBed(berths,x,z,d){
  return d
 }
 
-// Chaque demi-méandre est une cubique. En traversant une case on garde
-// une tangente commune au centre, et la normale du côté au raccord suivant.
-// Les reflets, le courant et le lit empruntent les mêmes échantillons.
+// Déplacement et pente sont évalués dans le même repère des deux côtés
+// d'une frontière. Une pose en aval ne redessine pas le cours en amont.
+function meander(x,z,dx,dz){
+ const sign=(abs(dx)>abs(dz)?dx:dz)<0?-1:1
+ const along=sign*(x*dx+z*dz),across=sign*(z*dx-x*dz)
+ const a=.87*along+.63*across+1.14,b=1.47*along-.58*across+.32
+ return {offset:sign*(.55*sin(a)+.21*sin(b)),slope:.48*Math.cos(a)+.31*Math.cos(b)}
+}
+
+// Deux cubiques par traversée, avec des tangentes communes au milieu
+// et aux raccords. Source, pont, lac et sortie en mer gardent leurs ancrages.
 export function streamBed(t,ends,noise){
  const targets=t.outlet?[...ends,t.outlet]:ends
  const arms=targets.map(to=>{
@@ -69,25 +77,25 @@ export function streamBed(t,ends,noise){
  })
  for(const a of arms){
   const {to,x,z,L,nx,nz}=a,other=arms.length===2?arms.find(b=>b!==a):null
-  const tx=nx-(other?.nx||0),tz=nz-(other?.nz||0)
-  // La phase varie avec la position dans le paysage, indépendamment de l’ordre des voisins.
-  // Une inflexion peut traverser le centre de la case sans y être attirée.
-  const norm=hypot(tx,tz)||1
-  const sign=(abs(tx)>abs(tz)?tx:tz)<0?-1:1
-  const dx=sign*tx/norm,dz=sign*tz/norm
-  const phase=.72*(t.x*dx+t.z*dz)+.39*(t.z*dx-t.x*dz)+1.2
+  const tx=nx-(other?.nx||0),tz=nz-(other?.nz||0),norm=hypot(tx,tz)||1
+  const dx=tx/norm,dz=tz/norm
   const straight=other?max(0,-nx*other.nx-nz*other.nz):0
-  const offset=t.bridge?0:straight*(.41*sin(phase)+.07*sin(2.4*phase))
-  const inset=other&&!t.bridge?.22:0
+  const center=meander(t.x,t.z,dx,dz),rim=meander(t.x+x,t.z+z,nx,nz)
+  const inset=other&&!t.bridge?.27:0
+  const offset=t.bridge?0:straight*center.offset
   const mx=inset*(nx+(other?.nx||0))-offset*dz
   const mz=inset*(nz+(other?.nz||0))+offset*dx
-  const tilt=straight*(t.bridge?.1:.64)*Math.cos(phase)
-  const s=.43*L/norm
-  const bend=(other?.052:.16)*sin(t.x+1.6*t.z+2*nx+nz)
+  const tilt=straight*(t.bridge?.22:1)*center.slope
+  const free=to!==t.outlet&&!to.spring&&(!to.waterKind||to.waterKind==='river')
+  const e=free?.81*rim.offset:0,slope=free?.75*rim.slope:0
+  const ex=x-e*nz,ez=z+e*nx
+  if(free)a.seam={x:t.x+ex,z:t.z+ez,dx:(nx-slope*nz)/hypot(1,slope),dz:(nz+slope*nx)/hypot(1,slope)}
   const points=a.points=[],segments=a.segments=[]
   for(let i=0;i<=16;i++){
-   const u=i/16,v=1-u,c=3*v*v*u*s,d=u*u*(u+1.86*v),w=bend*sin(PI*u)**2
-   const p={x:t.x+(v*v*v+3*v*v*u)*mx+c*(tx-tilt*tz)+d*x-w*nz,z:t.z+(v*v*v+3*v*v*u)*mz+c*(tz+tilt*tx)+d*z+w*nx}
+   const u=i/16,v=1-u,c=3*v*v*u*.39*L,d=3*v*u*u*.35*L
+   const start=v*v*(1+2*u),end=u*u*(1+2*v)
+   const p={x:t.x+start*mx+c*(dx-tilt*dz)+end*ex-d*(nx-slope*nz),
+            z:t.z+start*mz+c*(dz+tilt*dx)+end*ez-d*(nz+slope*nx)}
    const last=points.at(-1)
    if(last){
     const dx=p.x-last.x,dz=p.z-last.z
@@ -96,8 +104,10 @@ export function streamBed(t,ends,noise){
    points.push(p)
   }
  }
+ // Un champ fixe à deux échelles creuse les anses de façon asymétrique.
  function width(x,z){
-  return max(.23,min(.37,.293+.041*sin(1.37*x+.84*z)+.085*noise(1.13*x,1.13*z)+.024*noise(3*x,3*z)))
+  const hollow=max(0,noise(.66*x+11,.66*z-3)+.04)
+  return max(.212,min(.415,.242+.036*sin(1.58*x+.94*z)+.115*noise(1.35*x,1.35*z)+.045*noise(4*x,4*z)+.64*hollow*hollow))
  }
  function distance(x,z){
   const radius=width(x,z)
@@ -108,9 +118,17 @@ export function streamBed(t,ends,noise){
     const u=x-p.x,v=z-p.z,k=max(0,min(1,(u*p.dx+v*p.dz)*p.inv))
     best=min(best,(u-k*p.dx)**2+(v-k*p.dz)**2)
    }
-   const progress=max(0,min(1,((x-t.x)*a.nx+(z-t.z)*a.nz)/a.L))
-   const spread=a.to===t.outlet?.19:a.to.waterKind==='lake'?.29:0
-   const bank=sqrt(best)-radius-spread*progress**2
+   const axial=(x-t.x)*a.nx+(z-t.z)*a.nz
+   // Au raccord, la normale à la tangente commune mesure les deux rives.
+   // Le segment le plus proche peut appartenir à la case voisine.
+   if(a.seam&&axial>a.L-.22){
+    const s=a.seam,side=(x-s.x)*s.dz-(z-s.z)*s.dx
+    const f=max(0,(a.L-axial)/.22)
+    best=side*side+(best-side*side)*f*f*(3-2*f)
+   }
+   const progress=max(0,min(1,axial/a.L))
+   const spread=a.to===t.outlet?.32+.14*noise(x*1.6,z*1.6):a.to.waterKind==='lake'?.29:0
+   const bank=sqrt(best)-radius-spread*progress*progress*(2-progress)
    d=arms.length>2?union(d,bank):min(d,bank)
   }
   return d

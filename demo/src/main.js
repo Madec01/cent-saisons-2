@@ -3094,7 +3094,7 @@ function terrain(t,map){
     // L’eau des reliefs reste plus claire que les estuaires et les tourbières.
     v.depth415=smooth01((.032-h)/.20)*(t.wind&&!marine&&f===4?.72:1)
    }
-   geoInfo.waterUV.push(2*j++,t.flood43?-3:v.silt415,v.depth415)
+   geoInfo.waterUV.push(2*j++,t.flood43?-3:v.silt415,river?-1-v.depth415:v.depth415)
   }
  }
  submeshes.push(geoInfo)
@@ -3933,7 +3933,7 @@ solid.onBeforeCompile=shader=>{
  if(groundFace>.5&&id39.x<-.5){
    vec2 q=site.xz;
    float silt=id39.x< -2.5?0.:clamp(-1.-id39.x,0.,1.);
-   float deep=id39.y;
+   float deep=id39.y<-.5?-1.-id39.y:id39.y;
    float moving=1.-.6*silt;
    vec4 drift=texture2D(detail39,q*.19+seconds*vec2(.014,.004));
    vec4 surf=texture2D(detail39,q*vec2(.34,.75)+.09*drift.rg+seconds*vec2(-.011,.008));
@@ -3959,7 +3959,26 @@ solid.onBeforeCompile=shader=>{
    }
    float surge=streamPulse.z*exp(-dot(q-streamPulse.xy,q-streamPulse.xy)*.91);
    pool+=vec3(.19,.42,.49)*surge;
-   diffuseColor.rgb=mix(vec3(.42,.71,.83)*(.97+.24*patch415),pool,ice415);
+   if(ice415<.999&&id39.y<-.5){
+    // Givre fixé au monde, indépendant des textures de courant qui défilent.
+    vec4 frost=texture2D(detail39,q*.28);
+    vec4 grit=texture2D(detail39,q*.83+.03*frost.rg);
+    float shelf=1.-smoothstep(.15,.83,deep+.35*(frost.r-.5));
+    float veil=.49*frost.r+.24*frost.g+.19*grit.r+.08*grit.b;
+    vec3 glass=mix(pool,vec3(.39,.64,.74),clamp(.24+.78*veil+.22*shelf,.28,.91));
+    glass*=.65+.54*veil+.16*(grit.g-.5);
+    // Fissures fines et discontinues. Leur contraste baisse avec le zoom.
+    vec2 stress=q*vec2(1.7,1.3)+.19*frost.rg+.028*grit.rg;
+    float fault=abs(fract(stress.x+.69*stress.y+.32*abs(fract(stress.y*1.6)-.5))-.5);
+    float branch=abs(fract(stress.y-.41*stress.x+.069*grit.g)-.5);
+    fault=min(fault,branch+.13*smoothstep(.03,.24,fault));
+    float crack=(1.-smoothstep(.004,.035,fault))*smoothstep(.21,.56,frost.g)*(1.-.71*vista39);
+    float snow=smoothstep(.555,.74,veil+.101*shelf+.068*(grit.a-.5));
+    glass=mix(glass,vec3(.78,.89,.92),min(1.,.79*crack+.74*snow));
+    float openWater=smoothstep(.74,.99,deep)*smoothstep(.42,.69,1.-veil+.11*grit.g);
+    pool=mix(glass,pool,ice415+(1.-ice415)*.74*openWater);
+   }else pool=mix(vec3(.42,.71,.83)*(.97+.24*patch415),pool,ice415);
+   diffuseColor.rgb=pool;
  }else if(groundFace>.5){
  float ao=texture2D(contactMap,site.xz*mapUV.x+mapUV.yz).r;
  vec2 dist31=abs(site.xz-arrival.xy);
@@ -4193,6 +4212,11 @@ solid.onBeforeCompile=shader=>{
    }
    if(current>.001){
     float blend=smoothstep(.02,.94,current+.055*sin(site.z*9.+site.x*6.-seconds*1.3));
+    if(id39.y<-.5){
+     vec4 sand=texture2D(detail39,site.xz*.6);
+     float bar=4.*blend*(1.-blend)*smoothstep(.34,.75,sand.r+.18*sand.g);
+     gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.45,.81,.72)*(1.-.85*nightMix),.46*bar);
+    }
     gl_FragColor.rgb=mix(gl_FragColor.rgb,seaSurface35(site,seconds),blend);
    }
  }
@@ -4869,6 +4893,36 @@ function riverRoute(map){
     else append(x,-.004,z,.52*t.stream.width(x,z),0)
    }
   }
+  // Un seuil rocheux de temps en temps, hors des ponts et de l'estuaire.
+  // Le ruban du courant épouse le haut des pierres puis retombe dans la vasque.
+  let nextDrop=pool+1.18+.42*sin(first.x*3+first.z)
+  for(let i=descent.length;i<path.length-4;i++){
+   const a=path[i]
+   if(a.len<nextDrop||path.at(-1).len-a.len<1.6)continue
+   const tile=groundAt(a.x,a.z)
+   if(!tile?.stream||tile.bridge||tile.berths||tile.channels415.length||margin(a.x-tile.x,a.z-tile.z)<.57)continue
+   if(a.r>.151&&a.len-nextDrop<1.15)continue
+   const dx=path[i+1].x-path[i-1].x,dz=path[i+1].z-path[i-1].z,L=hypot(dx,dz)
+   if(L<.001)continue
+   const phase=sin(a.x*4.2-a.z*1.31)
+   const height=.109+.055*phase
+   for(const side of [-1,1]){
+    for(let j=0;j<3;j++){
+     const sideway=side*(.092+j*.089+.023*phase)
+     const along=.105*sin(i*3+j*4+side)+side*.077*phase
+     const x=a.x+(dz*sideway+dx*along)/L,z=a.z+(dz*along-dx*sideway)/L
+     obj('WetRoc-0'+(1+(j+i)%3),x,-.062,z,.45+.14*j+.21*sin(i+j*3+side),i+side*j)
+    }
+   }
+   for(let j=max(descent.length,i-5);j<=i+6&&j<path.length;j++){
+    const p=path[j],s=p.len-a.len
+    const lift=smooth01((s+.46)/.4)*(1-smooth01((s+.045)/.23))
+    p.y+=height*lift
+    p.rapid=smooth01((s+.49)/.38)*(1-smooth01((s-.12)/.5))
+    p.r*=1+.34*p.rapid
+   }
+   nextDrop=a.len+4.9+1.67*phase
+  }
   body.streamPath=path.slice(descent.length-1)
   if(season===2)body.drift415=path.filter(v=>!v.fall&&v.y>-.011)
   let P=[],uv=[],indices=[],flowTime=0
@@ -4876,11 +4930,11 @@ function riverRoute(map){
    let prev=path[max(0,i-1)],next=path[min(path.length-1,i+1)]
    let vx=next.x-prev.x,vz=next.z-prev.z,k=a.r/max(.01,hypot(vx,vz))
    const segment=a.len-prev.len,grade=max(0,(prev.y-a.y)/max(.001,segment))
-   flowTime+=segment/(.48+.38*a.fall+1.6*grade)
+   flowTime+=segment/(.48+.38*a.fall+1.6*grade+.45*(a.rapid||0))
    for(let side of [-1,1]){
     const width=k*side*(1+a.fall*(.12*sin(a.len*14+side*2)+.066*cos(a.len*8)))
     P.push(a.x+vz*width,a.y,a.z-vx*width)
-    uv.push(side,a.len,a.fall*(m.gorge?1+.81*grade:1),flowTime)
+    uv.push(side,a.len,a.rapid?-a.rapid:a.fall*(m.gorge?1+.81*grade:1),flowTime)
    }
    let n=i*2
    if(i)indices.push(n-2,n-1,n,n-1,n+1,n)
@@ -4897,7 +4951,7 @@ function riverRoute(map){
     uniform sampler2D detail39;
     uniform float sec,day,melt,pool,reach35,dusk,cloudMix;uniform vec3 growth,warmTint;
     void main(){
-     float x=stream.x,d=stream.y,f=min(1.,stream.z),plunge=max(0.,stream.z-1.);
+     float x=stream.x,d=stream.y,rapid=max(0.,-stream.z),f=clamp(stream.z,0.,1.),plunge=max(0.,stream.z-1.);
      // Deux échelles de remous entraînées par le courant, plus rapides sur les pentes.
      float run=stream.w-sec;
      vec4 swash=texture2D(detail39,vec2(.18*x,.31*run)+.033*location);
@@ -4912,14 +4966,18 @@ function riverRoute(map){
      vec3 tone=freshWater(.37+.39*(swash.g-.5),0.);
      tone*=.84+.55*(eddy-.5)+.095*curl*f;
      tone=mix(tone,warmTint,dusk*.16);
+     foam+=rapid*(.39+.38*eddy+.27*curl+.48*crest);
      tone=mix(tone,vec3(.78,.89,.83),min(.91,foam*(.54+.64*impact)+.29*glint+.12*impact));
      tone*=1.-.33*cloudMix;
      tone=mix(tone,vec3(.004,.016,.034)+tone*vec3(.047,.094,.145),day);
      float opacity=mix(.105*foam+.041*glint+impact*(.12+.53*foam),.69+.21*foam,f);
+     opacity=mix(opacity,.86+.13*crest,rapid);
+     float winter=max(.46*f,max(.77*rapid,.55*impact));
+     opacity=mix(max(opacity*winter,.19*impact),opacity,melt);
      vec2 offset=abs(location-growth.xy);
      float placed=smoothstep(1.65,1.8,max(offset.x,offset.x*.5+offset.y*.866));
      float alpha=opacity*(1.-smoothstep(.76,1.,abs(lane)))*smoothstep(0.,.16,d)*smoothstep(0.,.75,reach35-d);
-     gl_FragColor=vec4(tone,alpha*melt*max(placed,smoothstep(.55,1.2,growth.z)));
+     gl_FragColor=vec4(tone,alpha*max(placed,smoothstep(.55,1.2,growth.z)));
      #include <colorspace_fragment>
     }`})
   rapids.add(new T.Mesh(geom,material))

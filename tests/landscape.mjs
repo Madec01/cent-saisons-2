@@ -65,7 +65,7 @@ close(jade(middle,2),.1)
 // raccordent et le même lit revient quelle que soit l’ordre des voisins.
 for(const angle of [0,Math.PI/3,2*Math.PI/3]){
  const x=cos(angle),z=sin(angle),cell=i=>({x:x*i*Math.sqrt(12),z:z*i*Math.sqrt(12)})
- const bends=[]
+ const bends=[],crossings=[],widths=[]
  let last
  for(let i=0;i<5;i++){
   const t=cell(i),ends=[cell(i-1),cell(i+1)]
@@ -75,12 +75,19 @@ for(const angle of [0,Math.PI/3,2*Math.PI/3]){
   assert.deepEqual(a.points,streamBed(t,ends.reverse(),noise).arms[1].points)
   bends.push(p.z*x-p.x*z)
   for(const arm of bed.arms)for(const {x,z} of arm.points){
-   assert.ok(bed.distance(x,z)<-.22)
-   assert.ok(bed.width(x,z)>=.23&&bed.width(x,z)<=.37)
+   assert.ok(bed.distance(x,z)<-.20)
+   widths.push(bed.width(x,z))
+   assert.ok(bed.width(x,z)>=.212&&bed.width(x,z)<=.415)
   }
   if(last){
    const edge=a.points.at(-1),prev=last.arms[1].points.at(-1)
    close(edge.x,prev.x);close(edge.z,prev.z)
+   crossings.push(edge.z*x-edge.x*z)
+   const prevArm=last.arms[1]
+   close(a.seam.dx,-prevArm.seam.dx);close(a.seam.dz,-prevArm.seam.dz)
+   const v1=a.points.at(-2),v2=prevArm.points.at(-2)
+   const dot=(v1.x-edge.x)*(v2.x-edge.x)+(v1.z-edge.z)*(v2.z-edge.z)
+   assert.ok(dot<-.95*hypot(v1.x-edge.x,v1.z-edge.z)*hypot(v2.x-edge.x,v2.z-edge.z))
    for(const side of [-.3,0,.3]){
     const u=edge.x-z*side,v=edge.z+x*side
     assert.ok(abs(bed.distance(u,v)-last.distance(u,v))<.003)
@@ -88,9 +95,21 @@ for(const angle of [0,Math.PI/3,2*Math.PI/3]){
   }
   last=bed
   const bridge=streamBed({...t,bridge:true},ends,noise)
-  assert.ok(bridge.distance(t.x,t.z)<-.22)
+  assert.ok(bridge.distance(t.x,t.z)<-.20)
   assert.notEqual(bridge.signature,bed.signature)
  }
+ assert.ok(Math.max(...widths)-Math.min(...widths)>.08)
+ assert.ok(Math.max(...crossings)-Math.min(...crossings)>.5)
  assert.ok(Math.max(...bends)>.25&&Math.min(...bends)<-.25)
 }
 console.log('Méandres des trois axes, raccord des rives et passage sous les ponts OK')
+
+// La source et la sortie restent à la position calculée par la côte.
+const estuary={x:0,z:0,outlet:{x:1.75,z:.09}},spring={x:-1.1,z:0,spring:true}
+const mouth=streamBed(estuary,[spring],noise)
+for(const arm of mouth.arms){
+ const end=arm.points.at(-1)
+ close(end.x,arm.to.x);close(end.z,arm.to.z)
+}
+assert.ok(mouth.distance(1.75,.09)<mouth.distance(-1.1,0)-.16)
+console.log('Ancrage de la cascade et évasement de l’embouchure OK')

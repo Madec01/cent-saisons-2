@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.74 · Rivières vivantes
+
+- Le lit traverse les frontières des tuiles avec un décalage et une pente partagés. Les courbes se prolongent sur plusieurs cases. Deux échelles de relief font varier la largeur et creusent des bassins. Les ponts, la naissance de la cascade et le débouché restent ancrés.
+- Des groupes de galets et quelques roselières ponctuent les rives. Là où le courant se resserre, il franchit de petits seuils rocheux en relief avec accélération et écume. Les seuils évitent les ponts, les quais, les jonctions de marais et la sortie en mer.
+- En hiver, les berges gèlent autour de zones d’eau libre. La glace laisse voir la couleur de l’eau et porte du givre, des fissures et des plaques de neige. Le courant reste visible dans les rapides. Le lit s’évase progressivement vers les hauts-fonds de l’estuaire.
+- Le calcul des scores, les règles de placement, la classification des eaux et les sauvegardes sont inchangés. Tests de raccord, de largeur et d’ancrage ajoutés. Scène de test des ports adaptée au moteur actuel. Contrôles sur quatre saisons, en modes Léger et Équilibré, et hors connexion. Même rendu dans la Démo 1.33.
+
 ## V4.73 · MaDeC et méandres
 
 - La signature de neuf secondes est tournée sur une prairie du moteur avec la mer du jeu, sa lumière, son écume et le chêne du Souvenir. Une goutte soulève une onde, l’îlot émerge, le chêne traverse les quatre saisons, puis le printemps revient. Le lettrage crème et or reste vectoriel. La dernière feuille rejoint la mer devant la rive.
