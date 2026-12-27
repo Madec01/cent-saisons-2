@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.71.0
+# Cent Saisons 2 · V4.71.1
 
 Après dix années en mer, ton expédition retrouve le Grand Arbre. Le cœur des Sylvènes bat au rythme du sien. Il te confie les dernières graines du Souvenir. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
@@ -406,7 +406,7 @@ Les scènes de l’île proposent aussi le choix de l’heure et de la météo.
 
 ## Ouverture et survol de fin de partie
 
-La signature de MaDeC Games dure neuf secondes à 60 images par seconde. Une goutte fait surgir un îlot de la mer et un chêne traverse les quatre saisons au lever du soleil. Le jeu prépare les fichiers pendant le film, puis démarre la 3D à la fin de la vidéo ou quand tu la passes. Une fois la scène prête, l’île se forme pendant dix secondes, des premières terres à l’arrivée des habitants. La caméra se rapproche ensuite du menu pendant deux secondes. **Passer** permet de sauter chaque séquence séparément. Si ton appareil demande un geste pour jouer la musique, touche **Son**. Le mode de réduction des animations conserve ces durées avec un décor fixe.
+À chaque nouveau lancement, la signature de MaDeC Games dure neuf secondes à 60 images par seconde. Une goutte fait surgir un îlot de la mer et un chêne traverse les quatre saisons au lever du soleil. Le jeu prépare les fichiers pendant le film, puis démarre la 3D à la fin de la vidéo ou quand tu la passes. Une fois la scène prête, l’île se forme pendant dix secondes, des premières terres à l’arrivée des habitants. La caméra se rapproche ensuite du menu pendant deux secondes. Un seul toucher sur **Passer** rejoint le menu dès que le moteur est prêt. Si ton appareil demande un geste pour jouer la musique, touche **Son**. Le mode de réduction des animations conserve ces durées avec un décor fixe.
 
 Le modèle de l’ouverture se trouve dans `kit/Studio.blend`. Depuis la racine, `python tools/render-dawn.py` reconstruit le modèle, le film et son image fixe. Il faut Blender 4.3, FFmpeg avec libx264, OpenGL 3.3 avec EGL et les modules Python NumPy, Pillow et ModernGL. Le jeu ajoute le lettrage et les deux pistes audio à la lecture. Après un rendu, régénérer le cache avec `node tools/offline.mjs`.
 
@@ -508,7 +508,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.30.0
+## Démo 1.30.1
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/cent-saisons-2/demo/)
 

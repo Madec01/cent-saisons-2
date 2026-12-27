@@ -22,7 +22,8 @@ class Quiet(SimpleHTTPRequestHandler):
    try:self.wfile.write(data[first:last+1])
    except (ConnectionResetError,BrokenPipeError):pass
    return
-  super().do_GET()
+  try:super().do_GET()
+  except (BrokenPipeError,ConnectionResetError):pass
 server=ThreadingHTTPServer(('127.0.0.1',0),Quiet)
 threading.Thread(target=server.serve_forever,daemon=True).start()
 url='http://127.0.0.1:%s/'%server.server_port
@@ -59,11 +60,18 @@ with sync_playwright() as pw:
   if mode=='warm':
    p.evaluate('skipLogo.click()')
    p.wait_for_selector('#prologue',state='detached')
+   # Une installation antérieure doit aussi rejouer MaDeC après un passage.
+   p.evaluate("localStorage.setItem('cent-saisons-2.lab.openingSeen','true')")
    p.reload()
-   p.wait_for_selector('#prologue.returning.signed')
-   p.wait_for_selector('#prologue',state='detached',timeout=15000)
+   p.wait_for_function('dawn.currentTime>0 && !dawn.paused')
+   p.touchscreen.tap(22,120)
+   p.wait_for_function('media.slice(0,2).every(t=>!t.paused && t.currentTime>0)')
+   p.wait_for_selector('#prologue.signed')
+   assert p.evaluate('dawn.currentTime>=4.3 && !window.started')
+   p.wait_for_selector('#prologue.loading',timeout=45000)
+   p.wait_for_selector('#prologue',state='detached',timeout=25000)
    times=p.evaluate('[crossingStart-bootTime,menuTime-crossingStart]')
-   assert 1900<=times[0]<4000 and 3900<=times[1]<6000,times
+   assert times[0]>=8850 and times[1]>=11900,times
   if mode=='normal':
    p.wait_for_function('document.getElementById("dawn").currentTime>0')
    assert p.evaluate('dawn.videoWidth===720 && dawn.videoHeight===1200 && Math.abs(dawn.duration-9)<.02')
@@ -84,7 +92,7 @@ with sync_playwright() as pw:
    p.wait_for_selector('#prologue',state='detached')
    assert p.evaluate('endTime-crossingStart>=9970 && performance.now()-endTime>=1950')
   elif mode=='warm':
-   # Le mode court ne doit pas écourter la relecture. Le passage suivi
+   # Le passage suivi
    # d'une deuxième lecture ne doit laisser ni minuterie ni doublon sonore.
    p.touchscreen.tap(22,120)
    p.wait_for_function('!media[2].paused')

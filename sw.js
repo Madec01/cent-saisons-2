@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='5cf598e7d5471d25'
+const version='3042f97278464eb7'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/naturalist-cover.webp": "aca9f3b260b6c7f3737ebdbdb3ce34010241333bc3a424c0e2373b9d6c0c646c",
@@ -165,8 +165,8 @@ const revisions={
  "assets/studio/maree.mp3": "dbeef420b3f36ff59dbf4341c0fce2a10528f01cb93b6e78e9ae0cc7aa3349a6",
  "assets/studio/matin.mp3": "ef1a032d7895af3dd9e99154290d51e600dfc17518e8785a8bb8697231ac854e",
  "assets/studio/onde.mp3": "82acde28e5546f0359ab6f54a7e4a58465fe4d21a0bac7978935468d1099a076",
- "campaign.css": "f2fd29edd4024f921b00487f5839e1486eebed4ff1b20538bd1568e15dd37f62",
- "index.html": "694be1e2da238eda2d72a916186acf50ca621aae42572ebbd31c35d4e1687d46",
+ "campaign.css": "392a01306a41428798463ff6f2e5fa2ddd4f736f422cbe627a06c78d2aec2a6a",
+ "index.html": "65dfec386f2c44c8f263d16e84673482e9f7f9f12b1e390a122d40cf6cae07ea",
  "loom.css": "7345790a42291710968db0aa208aa9431dd499a2462fdb11a26d81cff22da3c3",
  "manifest.webmanifest": "993aceb498b4eec50c32005bc19798d392ac08e354c7e3738bd8d0294054102d",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
@@ -266,7 +266,7 @@ const revisions={
  "src/campaign/performance.js": "52fdf069ad29e893773b9ec3c148dd634b3250afd5f619574761882a2f7a0472",
  "src/campaign/portolan.js": "537bc4c2814c8a3ccf855161a2b498e4eadc2c13e91b586781c88671d1793ce8",
  "src/campaign/portraits.js": "4b26956b559f0ecf539bbc7c6e8ca88b61737f47ab7ff3e687cbd8ef737c6a95",
- "src/campaign/prologue.js": "9326623712f0928318997519edee57d4b72b9690d301c185e9c7ebc31ca90283",
+ "src/campaign/prologue.js": "616850f77436f3e4a3532c3b024aa67ffa5101bd0c502f787efe71dfa3b39899",
  "src/campaign/regions.js": "ce0e2ce36abc35b05ee69aac81358bbd64619ddbdaad0a90f38fc851a0674b41",
  "src/campaign/relic-view.js": "a5bed9461f70d10bc30cd7fb6cfb37b8c3a1836a3b14ef6967cbb24fac2af805",
  "src/campaign/relics.js": "7b5cf40f260f8624826362ed8b13268d2d8977b8da2027a581c9f6976e6bedc9",
