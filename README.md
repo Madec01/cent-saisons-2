@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.76.2
+# Cent Saisons 2 · V4.76.3
 
 Après dix années en mer, ton expédition retrouve le Grand Arbre. Le cœur des Sylvènes bat au rythme du sien. Il te confie les dernières graines du Souvenir. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
@@ -158,7 +158,7 @@ Touche ou clique à côté d’une fenêtre pour la fermer. Si une confirmation 
 4. L’œil lance une promenade rapprochée. Touche **Rester ici** pour t’arrêter ou retouche l’œil pour retrouver ton cadrage. Dans le menu **☰**, **Vie** et **Carnet du naturaliste** rapprochent la caméra des habitants et des animaux. Fais glisser l’île pour reprendre la main. Écarte deux doigts pour zoomer, pince pour reculer et tourne les deux doigts pour pivoter. Brindelune explique ces gestes dès la deuxième pose. Retrouve-les dans **☰ → Aide et objectif → Observer et déplacer la vue**. Ouvre **☰ → Recentrer** pour retrouver la vue générale.
 5. Le bilan conserve ton record et le dernier paysage terminé. **Revoir mon île** réouvre ce souvenir, même si tu as entamé une nouvelle tentative.
 
-Sur Brindelune, la Maison vagabonde peut prendre place sur un haut-fond et ouvrir de nouveaux rivages sans consommer de tuile.
+Chaque tuile légendaire agrandit l’île. Touche un point doré pour voir la terre émerger et le monument apparaître. **Autre rive** remet la côte dans son état initial. **Poser ici** fixe la terre et ouvre de nouveaux rivages sans consommer de graine.
 
 Hors guide et en dehors des choix en cours, les commandes s’effacent après quelques secondes. Un premier toucher les réveille sans jouer. La boussole en haut à gauche revient à la sélection des îles. Utilise **☰ → Aide et objectif** pour relire les règles et **☰ → Recommencer l’île** pour repartir de la première tuile. Après confirmation, seule la tentative de cette île est remplacée. Les records, les souvenirs et les découvertes restent disponibles. Les réglages de son, lumière et météo restent disponibles. Les saisons suivent les poses. Le bouton **Animer** lance les mouvements si le navigateur a demandé de les réduire.
 
@@ -330,8 +330,8 @@ Au réveil, le facteur et le boulanger viennent à tour de rôle saluer la maiso
 
 Dès que la clé, le volet et la graine sont dans le Livre, **Poser la maison** apparaît en partie sur Brindelune. Tu peux réunir les objets sur plusieurs parties. Si le guide est actif, termine ses sept poses ou touche **Passer le guide**.
 
-1. Touche **Poser la maison** puis une case dorée pour voir la maison et le nom de son jardin.
-2. Essaie **Autre case** ou confirme avec **Poser ici**. Ce jardin reste le sien pendant toute la partie.
+1. Touche **Poser la maison** puis un point doré pour voir le jardin émerger et la maison s’y installer.
+2. Essaie **Autre rive** ou confirme avec **Poser ici**. Ce jardin reste le sien pendant toute la partie.
 3. Touche **Continuer**. Ta prochaine tuile t’attend. Tu gardes tes 27 poses, tes points et tes vœux.
 
 Au crépuscule, touche **Maison** pour la suivre. Quand l’île dort, la maison se lève sur ses quatre pattes. Un merle l’accompagne certaines nuits. Au matin, Nila découvre son nouveau perron. Elle contourne les troncs et les constructions, se glisse sous les branches assez hautes et lève les pattes pour enjamber les petites pierres. Elle ralentit dans les virages et s’arrête parfois pour regarder autour d’elle. Touche son toit pour lui faire semer des étoiles.
@@ -516,7 +516,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.36.2
+## Démo 1.36.3
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/100-saisons-2-demo/)
 

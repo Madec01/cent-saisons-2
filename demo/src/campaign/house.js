@@ -12,10 +12,6 @@ export const gardens={
 }
 const ceramic=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.88})
 const ghost=new T.MeshStandardMaterial({vertexColors:true,emissive:0x492c14,side:T.DoubleSide})
-const rim=new T.RingGeometry(1.81,1.88,6,1,Math.PI/6)
-const pad=new T.CircleGeometry(1.83,6,Math.PI/6)
-const honey=new T.MeshBasicMaterial({color:0xffdd85,side:T.DoubleSide})
-const mist=new T.MeshBasicMaterial({color:0x75eddb,side:T.DoubleSide,transparent:true,opacity:.31,depthWrite:false})
 const bubble=new T.IcosahedronGeometry(1,1)
 const star=new T.OctahedronGeometry(1)
 const pane=new T.BoxGeometry(1,1,1)
@@ -216,7 +212,7 @@ export function blueHouse({site,tile,night,lamps,glowTex,season,pose}){
  const preview=!site.placed
  const root=new T.Group(),mobile=new T.Group(),chimney=new T.Vector3()
  root.name=preview?'Aperçu de la maison':'Maison aux volets bleus'
- root.position.set(tile.x,preview?.14:tile.H(tile.x,tile.z),tile.z)
+ root.position.set(tile.x,tile.H(tile.x,tile.z),tile.z)
  pose??={x:tile.x,y:root.position.y,z:tile.z,walk:0,steps:0,awake:1,rain:0,tap:-100,heading:0}
  root.add(mobile)
  mobile.scale.setScalar(scale)
@@ -226,10 +222,7 @@ export function blueHouse({site,tile,night,lamps,glowTex,season,pose}){
  else mesh(mobile,shape('house'),ghost)
  mesh(mobile,shape('panes'),glass)
  if(season===3)mesh(mobile,shape('snowcap'),snow)
- if(preview){
-  mesh(root,rim,honey).rotation.x=-Math.PI/2
-  mesh(root,pad,mist).rotation.x=-Math.PI/2
- }else{
+ if(!preview){
   aura.map=glowTex
   for(const side of [-1,1]){
    const halo=new T.Sprite(aura)
@@ -294,7 +287,7 @@ export function blueHouse({site,tile,night,lamps,glowTex,season,pose}){
   const stretch=sin(awake*PI)*(1-walk)
   const breath=sin(time*2.15)*(.012+.014*(1-awake))*(1-walk)
   const height=1.016-.115*(1-awake)*(1-walk)+.064*stretch+breath-.024*abs(sin(phase))*walk-.097*bend
-  const lift=preview?.10+.014*sin(time*2):.102*jump
+  const lift=.102*jump
   mobile.position.set(pose.x-root.position.x,pose.y-root.position.y+scale*height+lift,pose.z-root.position.z)
   const tilt=.043*sin(phase)*walk+.072*shake+.11*jump+.085*look
   mobile.rotation.set(-.047*stretch-.08*jump,yaw+.14*shake,preview?.032*sin(time*2):tilt,'YXZ')

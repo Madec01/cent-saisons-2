@@ -4,8 +4,6 @@ import {bellMounts} from './opale-models.js'
 import {shape} from './relic-view.js'
 
 const timber=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.83})
-const pad=new T.CircleGeometry(1.82,6,Math.PI/6)
-const shallow=new T.MeshBasicMaterial({color:0x9de4d8,transparent:true,opacity:.37,side:T.DoubleSide})
 const lens=new T.SpriteMaterial({depthWrite:false,transparent:true,blending:T.AdditiveBlending,color:0xffe399})
 const glass=new T.CylinderGeometry(.209,.209,.198,12)
 const amber=new T.MeshStandardMaterial({color:0xfff2af,emissive:0xffb337})
@@ -54,14 +52,10 @@ function carillon(part,body,night,lamps,glowTex,rain,mist){
 }
 
 // Les modèles du livre et ceux du paysage partagent la même géométrie.
-export function monument({kind,tile,preview,night,lamps,glowTex,rain,mist=()=>0,beamGeo,beamMat}){
+export function monument({kind,tile,night,lamps,glowTex,rain,mist=()=>0,beamGeo,beamMat}){
  const mill=kind==='mill',root=new T.Group(),body=new T.Group()
  root.name=kind
- root.position.set(tile.x,preview?.14:tile.H(tile.x,tile.z),tile.z)
- if(preview){
-  const base=new T.Mesh(pad,shallow)
-  base.rotation.x=-Math.PI/2;root.add(base)
- }
+ root.position.set(tile.x,tile.H(tile.x,tile.z),tile.z)
  root.add(body)
  body.scale.setScalar(.66);body.position.y=.53
  const part=id=>{

@@ -31,6 +31,26 @@ import {stage} from './campaign/learning.js'
 window.land=()=>{campaign.data.learned=stage.harmony;openIsland(1);hideTreeNotice();chapterUI.clearNews()}
 window.completePose=()=>{finishPose();finishSeason()}
 window.state=()=>[campaign.game.placements,campaign.game.season,campaign.game.cycle.used,seasonMode?.kind,!!ghost,span,board.placed]
+window.emergence=()=>{
+ const a=drop
+ if(!a?.surge)return false
+ const {tile,sand}=a
+ function height(t){
+  const b=t.bank,xyz=b.geo.attributes.position.array
+  let d=99,y=0
+  for(const i of b.faces){
+   const dist=Math.hypot(xyz[i]-t.x,xyz[i+2]-t.z)
+   if(dist<d){d=dist;y=xyz[i+1]}
+  }
+  return y
+ }
+ const lands=sand?[sand,tile]:[tile]
+ const submerged=lands.every(t=>height(t)<0)
+ clock=a.start+1.6;tickPose()
+ return [tile.family,submerged,lands.every(t=>height(t)>0),sand?.family,
+  !sand||sand.bank.geo===tile.bank.geo,!!a.growing.length,
+  a.flights.length===0&&a.display===score]
+}
 window.advance=n=>{
  window.completePose()
  while(campaign.game.placements<n){
@@ -134,6 +154,7 @@ window.plot=()=>{
  touch()
  touch()
  assert p.evaluate('state().at(-1)')==3
+ assert p.evaluate('emergence()')==['forest',True,True,None,True,True,True]
  assert not p.locator('.seasonLine.powerReady').count()
  branch(1,False)
  p.evaluate('advance(5)')
@@ -157,6 +178,8 @@ window.plot=()=>{
  snap('tide',True)
  touch()
  assert p.evaluate('state().slice(0,3)')==[7,'summer',True]
+ tide=p.evaluate('emergence()')
+ assert tide[1:5]==[True,True,'sand',True],tide
  p.tap('#pocket')
  assert p.is_visible('#pocket img')
  p.evaluate('advance(8)')

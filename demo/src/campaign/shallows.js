@@ -267,13 +267,13 @@ export const blendDepth=/*glsl*/`
 const ease=t=>{const u=clamp(t);return u*u*(3-2*u)}
 const key=t=>t.q+','+t.r
 const stone=/^(Roc-|WetRoc-|Bloc39|Ecueil37|Aiguille39)/
-function nearStones(world,x,z){
+function nearStones(world,x,z,sand){
  const found=new Map()
  for(const mesh of world.children){
   if(!mesh.isInstancedMesh||!stone.test(mesh.name))continue
   const a=mesh.instanceMatrix.array
   for(let i=0;i<a.length;i+=16){
-   if((a[i+12]-x)**2+(a[i+14]-z)**2>9)continue
+   if((a[i+12]-x)**2+(a[i+14]-z)**2>9&&(!sand||(a[i+12]-sand.x)**2+(a[i+14]-sand.z)**2>9))continue
    const id=mesh.name+'@'+a[i+12]+','+a[i+14]
    found.set(id,{mesh,i})
   }
@@ -281,7 +281,7 @@ function nearStones(world,x,z){
  return found
 }
 
-export function rememberCoast({x,z},tiles,world,canvas,uv){
+export function rememberCoast({x,z},tiles,world,canvas,uv,sand){
  if(!foamPatch){
   foamPatch=new T.CanvasTexture(document.createElement('canvas'))
   foamPatch.image.width=foamPatch.image.height=384
@@ -293,18 +293,18 @@ export function rememberCoast({x,z},tiles,world,canvas,uv){
  ctx.drawImage(canvas,canvas.width*uv.y+size*(x-4),canvas.height*uv.z+size*(z-4),8*size,8*size,0,0,384,384)
  foamPatch.needsUpdate=true
  const stones=new Map()
- for(const [id,{mesh,i}] of nearStones(world,x,z)){
+ for(const [id,{mesh,i}] of nearStones(world,x,z,sand)){
   stones.set(id,{geometry:mesh.geometry,material:mesh.material,name:mesh.name,matrix:mesh.instanceMatrix.array.slice(i,i+16)})
  }
  const coast=new Map()
  for(const t of tiles){
-  if(Math.hypot(t.x-x,t.z-z)>3.5||!t.bank.faces)continue
+  if(!t.bank.faces||Math.hypot(t.x-x,t.z-z)>3.5&&(!sand||Math.hypot(t.x-sand.x,t.z-sand.z)>3.5))continue
   const {faces,geo}=t.bank
   const indices=[],data=[]
   const {position,color,normal}=geo.attributes
   for(let f=0;f<faces.length;f++){
    const j=faces[f],a=position.array
-   if((a[j]-x)**2+(a[j+2]-z)**2>3.65**2)continue
+   if((a[j]-x)**2+(a[j+2]-z)**2>3.65**2&&(!sand||(a[j]-sand.x)**2+(a[j+2]-sand.z)**2>3.65**2))continue
    indices.push(f)
    for(const attr of [position,color,normal])for(let i=j;i<j+9;i++)data.push(attr.array[i])
   }
@@ -315,8 +315,8 @@ export function rememberCoast({x,z},tiles,world,canvas,uv){
 
 // Seuls les rochers qui perdent leur place rentrent dans le sol. Les blocs
 // conservés ne sont jamais doublés, même en rejouant la dernière pose.
-function retreatStones(before,world,x,z){
- const next=nearStones(world,x,z),groups=new Map()
+function retreatStones(before,world,x,z,sand){
+ const next=nearStones(world,x,z,sand),groups=new Map()
  for(const [id,rock] of before){
   if(next.has(id))continue
   const {name}=rock
@@ -448,9 +448,11 @@ function joinCoast(before,adjacent,bank,along,season){
  return {apply,restore}
 }
 
-export function raiseCoast(tile,tiles,before,world,season){
+export function raiseCoast(tile,tiles,before,world,season,sand){
  const {x,z,bank}=tile
- const adjacent=tiles.filter(t=>t!==tile&&Math.hypot(t.x-x,t.z-z)<3.5)
+ // La plage de Marée basse appartient au même lot que la graine.
+ // Mesurer le front depuis les anciennes rives, jamais depuis la plage neuve.
+ const adjacent=tiles.filter(t=>t!==tile&&t!==sand&&(Math.hypot(t.x-x,t.z-z)<3.5||sand&&Math.hypot(t.x-sand.x,t.z-sand.z)<3.5))
  if(!adjacent.length)return
  const attr=bank.geo.attributes.position,xyz=attr.array
  function distance(x,z){
@@ -459,13 +461,14 @@ export function raiseCoast(tile,tiles,before,world,season){
   return Math.max(0,Math.sqrt(d)-1.73205)
  }
  let reach=1.74
- for(const v of tile.rim)reach=Math.max(reach,distance(v[0],v[2]))
+ for(const v of sand?tile.rim.concat(sand.rim):tile.rim)reach=Math.max(reach,distance(v[0],v[2]))
  const depth=new Float32Array(attr.count),delay=new Float32Array(attr.count)
  const source=new Float32Array(xyz.length)
  const along=(x,z)=>Math.min(1,distance(x,z)/reach)
- const join=joinCoast(before,adjacent,bank,along,season)
- const stones=retreatStones(before.stones,world,x,z)
- // Ce lot contient exactement la nouvelle tuile, y compris les routes.
+ const surface=sand?{geo:bank.geo,faces:bank.faces.concat(sand.bank.faces)}:bank
+ const join=joinCoast(before,adjacent,surface,along,season)
+ const stones=retreatStones(before.stones,world,x,z,sand)
+ // Ce lot contient seulement les nouvelles terres et leurs routes.
  for(let i=0;i<attr.count;i++){
   const px=xyz[3*i],pz=xyz[3*i+2]
   // Tout le sol hors raccord commence sous l’eau, y compris les

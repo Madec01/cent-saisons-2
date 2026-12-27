@@ -70,7 +70,7 @@ with sync_playwright() as pw:
  tap('#playHouse')
  frame('choixMaison')
  p.touchscreen.tap(*p.evaluate('housePoint(2,1)'))
- assert p.evaluate('houseState()')[:4]==[True,20,20,False]
+ assert p.evaluate('houseState()')[:4]==[True,21,20,False]
  frame('avantMaison')
  tap('#houseCancel')
  tap('#place')

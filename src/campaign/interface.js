@@ -427,7 +427,7 @@ export function campaignUI(c,{refreshThread,renderer,atlasKit,onSail,open,home,s
    if(p.closes.length)explain.unshift('Région close')
    info='Aperçu  '+(p.total>0?'+':'')+p.total+' pts'+(explain.length?'  ·  '+explain.slice(0,2).join(' · '):'')
   }
-  if(choosing)info='Touche une case dorée pour voir '+c.volume.short+'.'
+  if(choosing)info='Touche un point doré pour faire émerger une nouvelle terre.'
   $('info').textContent=c.failed||c.blocked?warn:info
   return p
  }

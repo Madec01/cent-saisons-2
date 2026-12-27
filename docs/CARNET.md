@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.76.3 et démo 1.36.3 · Les terres offertes
+
+- Éclosion et les dons Bois sauvage, Source vive et Maison commune utilisent la pousse de la terre choisie. Le score reste fixe et la saison ne progresse pas. Grand gel conserve son trajet.
+- Avec Marée basse, la plage et la graine émergent ensemble depuis les anciennes rives. Une seule pose entre dans le décompte.
+- Les points dorés restent sur les hauts-fonds. Le premier toucher fait émerger la terre légendaire et le monument pousse ensuite. **Autre rive** retire tout l’aperçu. **Poser ici** ancre la terre et ouvre ses rives, sans consommer de graine. Les anciens socles hexagonaux ont été retirés. Aide et tutoriel actualisés.
+- Contrôles sous Chromium tactile simulé en 360 × 740. Hauteur du sol pendant la pousse, plage et graine, trois dons, aperçu, annulation et confirmation immédiate puis relecture de sauvegarde sur les îles 1, 4, 8 et 13. Rendu WebGL vérifié sur Brindelune et Portécume. Fluidité sur téléphone physique à vérifier.
+
 ## V4.76.2 et démo 1.36.2 · Le retour de la musique
 
 - Signalement d’une coupure après une étoile filante. Sur Brindelune à 23 h dans Chromium mobile simulé, le même morceau reste audible pendant et après le phénomène, au même réglage de volume. La cause exacte sur le téléphone reste à confirmer.

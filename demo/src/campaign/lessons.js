@@ -51,7 +51,7 @@ export const courses=[
   [11,'Une plume sur l’île','Touche un animal sur l’île. En deux secondes, son portrait rejoint le Carnet du naturaliste. Ouvre-le avec la plume à droite.','fieldQuill'],
   [13,'À l’heure de l’île','Touche l’heure à gauche pour régler la durée du jour. Dans « Nuit », choisis « Accélérer chaque nuit » pour rejoindre automatiquement le matin.','clock','day'],
   [15,'Jusqu’à l’aube','Le soir, touche « Jusqu’à l’aube » pour passer la nuit en mode manuel. Maintiens pour aller quatre fois plus vite. Relâche pour reprendre le rythme précédent.','clock','night'],
-  [20,'La légende','Les trois objets du Livre réveillent la Maison vagabonde. Pose-la sans dépenser de graine. Elle change de jardin la nuit.','storyButton','legend'],
+  [20,'La légende','Les trois objets du Livre réveillent la Maison vagabonde. Touche un point doré pour voir son jardin émerger sans dépenser de graine. La nuit, elle se déplace.','storyButton','legend'],
   [26,'La traversée','Après le survol, balaie pour changer de saison. Touche « Carte » pour découvrir la suite. Sur le papier, le Grand Arbre grandit à chaque île restaurée.']
  ],extra:[
   ['Les rives libres','Compare deux points blancs, puis retouche ton préféré pour planter. Touche le large pour annuler.'],
@@ -144,7 +144,7 @@ export function lesson(c,mode,ghost){
  }
  if(c.id===13&&row&&c.book.lock?.open){
   if(c.legend)return
-  return note('L’orgue du défilé','Les échos sont réunis. Tu peux maintenant poser ton orgue sur une rive.','storyButton','legend')
+  return note('L’orgue du défilé','Les échos sont réunis. Touche un point doré pour faire émerger la terre de ton orgue.','storyButton','legend')
  }
  if(c.id===14&&c.knows('ripe')){
   const held=g.queue.held
