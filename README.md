@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.71.1
+# Cent Saisons 2 · V4.71.2
 
 Après dix années en mer, ton expédition retrouve le Grand Arbre. Le cœur des Sylvènes bat au rythme du sien. Il te confie les dernières graines du Souvenir. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
@@ -162,7 +162,9 @@ Près de l’eau, les champs deviennent des jardins irrigués. Les maraîchers y
 
 ## Les livres des îles
 
-En partie, **Livre** rassemble les chapitres de cette tentative, les objets du Nord, le coffret des Brumes d’Opale ou le métier des Hautes-Voiles et les fins que tu as déjà découvertes. Dans la vue régionale, **Livres des îles** permet de passer d’une île visitée à l’autre et de relire toutes les pages. Le premier chapitre s’ouvre à l’arrivée. Les autres se dévoilent au fil des poses. Le parchemin te laisse choisir quand lire.
+En partie, **Livre** rassemble les chapitres de cette tentative, les objets du Nord, les coffres des Brumes d’Opale, les fils des Hautes-Voiles ou les pierres des Gorges et les fins que tu as déjà découvertes. Dans la vue régionale, **Livres des îles** permet de passer d’une île visitée à l’autre et de relire toutes les pages. Le premier chapitre s’ouvre à l’arrivée. Les autres se dévoilent au fil des poses. Le parchemin te laisse choisir quand lire.
+
+Dans le sommaire, une coche marque les découvertes des trois premiers chapitres. Sous les mots dorés, touche **Ramasser** si l’objet scintille sur ton île, ou **Revoir** pour ouvrir sa fiche et le faire tourner. Dans les Brumes d’Opale, tu peux aussi ouvrir un coffre ou reprendre son énigme depuis le chapitre. La coche apparaît quand le fragment est à toi.
 
 | Île | Chapitres aux poses | Groupes qui orientent la fin | Tuile légendaire |
 | --- | --- | --- | --- |
@@ -508,7 +510,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.30.1
+## Démo 1.30.2
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/cent-saisons-2/demo/)
 

@@ -13,7 +13,7 @@ const roman=['I','II','III','IV','V']
 export function storyBook(c,{refreshThread,sound,icons,names,bookNames,collect,coffer}){
  const dialog=$('tale'),content=$('taleBody'),button=$('storyButton'),news=$('taleNews')
  const art=new Map()
- let timer,tab=0,local=false,detail=false
+ let timer,tab=0,local=false,returnPage=null
  let island=1
  const book=()=>c.bookFor(island)
  const name=()=>chapter[island-1].name
@@ -135,8 +135,68 @@ export function storyBook(c,{refreshThread,sound,icons,names,bookNames,collect,c
   if(local&&i>=0&&i<3&&i<limit()&&!book().items.includes(c.volume.objects[i].id))
    pin(c,el,'clue'+i,refreshThread)
  }
+ // Les trois indices suivent l’ordre des pages, jamais celui de la collecte.
+ // La collection est permanente. Seule la partie en cours peut encore scintiller.
+ function discovery(i,waiting){
+  const object=volumes[island].objects[i]
+  if(!object)return
+  const b=book(),lock=locks[island]
+  if(!b.items.includes(object.id)){
+   if(waiting.some(o=>o.id===object.id))return {status:'Objet à ramasser',title:volumes[island].places[i],
+    action:'Ramasser',open:()=>{dialog.close();collect(object.id)}}
+   const status=lock?.echo?'Pierre à éveiller':lock?.loom?'Fil à retrouver':lock?'Coffre à trouver':'Objet à trouver'
+   return {status}
+  }
+  if(lock?.chests&&!solved(island,b.lock,i)){
+   const held=b.lock.pieces[i]
+   return {status:held?'Coffre en cours':'Coffre découvert',model:'casket',title:lock.chests[i].name,
+    action:held?'Reprendre':'Ouvrir',open:()=>coffer(island,()=>{
+     read(volumes[island].pages[i])
+     if(!local)cards();else if(c.memory)end()
+     focusDiscovery()
+    },i)}
+  }
+  const status=lock?.echo?'Pierre éveillée':lock?.loom?'Fil retrouvé':lock?'Fragment retrouvé':'Objet trouvé'
+  return {status,done:true,title:object.name,model:object.id,action:'Revoir',open:()=>read(object,i)}
+ }
+ function focusDiscovery(){
+  const link=content.querySelector('.chapterFind')
+  link?.focus({preventScroll:true})
+  link?.scrollIntoView({block:'center'})
+ }
+ function chapterFind(page,i){
+  const find=discovery(i,local?c.waitingItems:[])
+  if(!find)return
+  const el=document.createElement(find.open?'button':'div')
+  el.className='chapterFind'+(find.done?' found':find.open?' available':'')
+  if(find.open){
+   el.onclick=find.open
+   const icon=document.createElement('span')
+   icon.className='relicIcon'
+   if(find.model){
+    if(!art.has(find.model))art.set(find.model,illustration(find.model))
+    icon.append(art.get(find.model))
+   }else icon.textContent='✦'
+   el.append(icon)
+  }
+  const label=document.createElement('span')
+  label.textContent=(find.done?'✓ ':'')+find.status
+  if(find.title){
+   const title=document.createElement('strong')
+   title.textContent=find.title
+   label.append(title)
+  }
+  el.append(label)
+  if(find.action){
+   const action=document.createElement('i')
+   action.textContent=find.action+' ›'
+   el.append(action)
+  }
+  page.append(el)
+  if(!find.open)follow(page,i)
+ }
  function list(){
-  detail=false
+  returnPage=null
   const b=book(),run=local?c.tale:null
   const {title,pages,objects,endings,secret,layouts,places,hero,cover,action,effect}=volumes[island]
   const labels=pages.map(p=>p.at?p.at+' poses':'Au départ')
@@ -179,9 +239,18 @@ export function storyBook(c,{refreshThread,sound,icons,names,bookNames,collect,c
   if(complete(b)&&limit()===pages.length)note('✦ Conte complet · Toutes les pages, les trois fins et le secret sont à toi.')
   if(tab===0){
    if(run)note((c.memory?'Souvenir':'Cette partie')+' · '+c.game.placements+' / '+c.setup(island).poses+' poses. Retrouve toutes tes lectures depuis la carte des îles.')
+   const waiting=local?c.waitingItems:[]
    pages.forEach((p,i)=>{
     const unlocked=i<limit(),fresh=unlocked&&!b.read.includes(i)
-    row(p,unlocked?p.name:'Chapitre '+(i+1),labels[i]+(fresh?' · À lire':''),num(i),unlocked).classList.toggle('unread',fresh)
+    const line=row(p,unlocked?p.name:'Chapitre '+(i+1),labels[i]+(fresh?' · À lire':''),num(i),unlocked)
+    line.classList.toggle('unread',fresh)
+    const find=unlocked&&discovery(i,waiting)
+    if(find){
+     const mark=document.createElement('span')
+     mark.className='chapterMark'+(find.done?' found':find.open?' available':'')
+     mark.textContent=(find.done?'✓ ':find.open?'✦ ':'')+find.status
+     line.children[1].append(mark)
+    }
    })
    if(run?.ending)row(run.ending,run.ending.name,'Fin de cette île','✦',true)
   }else if(tab===1&&lock){
@@ -264,15 +333,20 @@ export function storyBook(c,{refreshThread,sound,icons,names,bookNames,collect,c
   }
   top()
  }
- function read(entry){
-  detail=true
+ function read(entry,fromChapter=null){
   const {pages,objects,endings,secret}=volumes[island]
   const b=book(),i=pages.indexOf(entry),item=objects.includes(entry)
   if(i>=0){c.markRead(i,island);if(local)hud();else cards()}
   const heading=i>=0?'Chapitre '+num(i):item?(locks[island]?.echo?'Pierre des échos':locks[island]?.loom?'Fil du métier':locks[island]?'Note du coffret':'Inventaire'):entry===secret?'Épilogue secret':'Dénouement'
   content.innerHTML='<div class="reading"><button id="contents">‹ Sommaire</button><div class="folio">'+heading+'</div><h2>'+entry.name+'</h2></div>'
   const page=content.firstChild
-  $('contents').onclick=list
+  function backToChapter(){
+   read(pages[fromChapter])
+   focusDiscovery()
+  }
+  returnPage=fromChapter===null?list:backToChapter
+  $('contents').onclick=returnPage
+  if(fromChapter!==null)$('contents').textContent='‹ Chapitre '+num(fromChapter)
   if(item&&(!locks[island]||locks[island].echo||locks[island].loom||solved(island,b.lock,objects.indexOf(entry)))){
    const stage=document.createElement('div')
    stage.className='objectStage'
@@ -288,7 +362,7 @@ export function storyBook(c,{refreshThread,sound,icons,names,bookNames,collect,c
    }
    page.append(p)
   }
-  follow(page,i)
+  if(i>=0&&i<objects.length)chapterFind(page,i)
   if(entry===secret&&b.mail?.length)correspondence(page,b.mail)
   if(locks[island]&&i===0){
    const clue=document.createElement('div')
@@ -296,7 +370,7 @@ export function storyBook(c,{refreshThread,sound,icons,names,bookNames,collect,c
    clue.textContent='✦ Les mots dorés indiquent les terrains à rapprocher. '+(locks[island].echo?'':locks[island].loom?'Trois fils permettent de tisser le motif. ':'Touche chaque coffre pour gagner un fragment de la tuile légendaire en résolvant son énigme. ')+locks[island].tale
    page.append(clue)
   }
-  if(!locks[island]&&i===0&&!b.ends.length)page.insertAdjacentHTML('beforeend','<div class="condition"><b>✦ Les secrets de l’île</b><br>Les mots dorés suggèrent quelles tuiles rapprocher. Quand un objet scintille, touche-le pour le ramasser. Les indices restent dans l’inventaire.</div>')
+  if(!locks[island]&&i===0&&!b.ends.length)page.insertAdjacentHTML('beforeend','<div class="condition"><b>✦ Les secrets de l’île</b><br>Les mots dorés suggèrent quelles tuiles rapprocher. Quand un objet scintille, touche-le pour le ramasser. Une coche dans le sommaire marque chaque objet trouvé.</div>')
   if(item)page.insertAdjacentHTML('beforeend','<div class="condition">'+entry.rule+'</div>')
   if(i>=0&&i===limit()-1){
    const hint=pages[i+1]?'La suite se dévoile après '+pages[i+1].at+' poses.':'Termine les '+c.setup(island).poses+' poses de '+name()+' pour découvrir la fin de cette île.'
@@ -307,7 +381,9 @@ export function storyBook(c,{refreshThread,sound,icons,names,bookNames,collect,c
   const ending=local&&c.tale.ending
   const after=i>=0&&i<limit()-1?pages[i+1]:i===4&&ending?ending:endings.includes(entry)&&hasSecret(b)?secret:null
   next.textContent=after?(after===secret?'Lire l’épilogue':after===ending?'Lire la fin':'Chapitre suivant')+' ›':i===4?'Explorer les fins':'Retour au sommaire'
+  if(fromChapter!==null)next.textContent='Retour au chapitre '+num(fromChapter)
   next.onclick=()=>{
+   if(fromChapter!==null)return backToChapter()
    if(after){tab=pages.includes(after)?0:2;read(after)}
    else{if(i===4)tab=2;list()}
   }
@@ -320,6 +396,6 @@ export function storyBook(c,{refreshThread,sound,icons,names,bookNames,collect,c
  }
  $('readEnding').onclick=()=>open(true,c.tale.ending)
  $('taleClose').onclick=()=>dialog.close()
- dialog.oncancel=e=>{if(detail){e.preventDefault();list()}}
+ dialog.oncancel=e=>{if(returnPage){e.preventDefault();returnPage()}}
  return {cards,end,hud,announce,clear,machine,object:id=>open(true,c.volume.objects.find(o=>o.id===id))}
 }
