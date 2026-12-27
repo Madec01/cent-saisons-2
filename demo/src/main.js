@@ -5123,6 +5123,7 @@ function ui(){
   $('shoals').setAttribute('aria-pressed',String(showBanks))
   const estimate=chapterUI.hud(seasonMode?null:ghost,shown,choosingHouse)
   seasonHUD(campaign,ghost,seasonMode,seasonChoice,choosingHouse)
+  nature?.updateQuill()
   teach(campaign,ghost,shown,choosingHouse,seasonMode,estimate)
   if(campaign.memory)chapterUI.seasonButtons(season)
   travelTools?.hud()

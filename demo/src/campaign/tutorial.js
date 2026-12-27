@@ -21,15 +21,6 @@ function highlight(id,next,description='tip'){
  if(description)node.setAttribute('aria-describedby',description)
 }
 
-// La plume peut se poser après le premier rendu du conseil, ou repartir.
-export function quillHint(){
- if(highlighted?.next!=='feather')return
- const id=$('fieldQuill').hidden?'help':'fieldQuill'
- if(highlighted.node.id===id)return
- clearHint()
- highlight(id,'feather')
-}
-
 // La nuit peut tomber pendant la lecture du conseil.
 export function nightHint(){
  if(highlighted?.next!=='night')return
@@ -57,7 +48,7 @@ export function guidePanel(c,panel){
   if(next==='day')selector='#dayLength,#nightMode415'
   if(next==='night')selector='#nightMode415'
  }else if(panel.id==='islandMenu'){
-  selector={fit:'#fit',feather:'#animals',animals:'#animals',life:'#life33'}[next]
+  selector={fit:'#fit',life:'#life33'}[next]
  }
  if(!selector)return
  const choices=panel.querySelectorAll(selector)
@@ -146,7 +137,7 @@ export function manual(c,refresh){
  }
  const nature=add(list,'details','')
  add(nature,'summary','Carnet du naturaliste')
- add(nature,'p','La plume ouvre la fiche d’un animal présent. Dans ☰, retrouve toutes les pistes. L’emblème de l’île est en tête. Touche « Comment l’attirer ? » pour voir son habitat, sa saison et son heure.')
+ add(nature,'p','Touche la plume à droite pour ouvrir le carnet de l’île. Quand elle se colore, cherche une étoile dans le sommaire. L’emblème de l’île est en tête. Touche « Comment l’attirer ? » pour voir son habitat, sa saison et son heure.')
  add(nature,'p','Épingle une piste pour garder son indice à l’écran. Touche « Observer » ou un animal dans le paysage pour le dessiner. Sur une île restaurée, choisis « Explorer ». Si le refuge est prêt, sa fiche te permet de rejoindre la bonne saison et la bonne heure.')
  const photos=add(list,'details','')
  add(photos,'summary','Album du voyageur')
@@ -221,8 +212,7 @@ export function teach(c,ghost,shown,choosing,mode,preview){
  if(step.focus){
   const legend=step.next==='legend'&&!$('playHouse').hidden
   const fallback=step.focus==='quickPower'&&$('quickPower').hidden
-  const plume=step.next==='feather'&&!$('fieldQuill').hidden
-  highlight(plume?'fieldQuill':legend?'playHouse':fallback?'branch':step.focus,step.next)
+  highlight(legend?'playHouse':fallback?'branch':step.focus,step.next)
   nightHint()
  }
  $('branchTip').hidden=$('pocketTip').hidden=true
