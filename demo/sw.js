@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='c15877eff8cc7515'
+const version='7ba4828b9a818a37'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/registre.webp": "8380886a7419db9168d01947bf8c4d82f24c0d685fe53cde11ec9504c067deee",
@@ -94,8 +94,8 @@ const revisions={
  "assets/studio/maree.mp3": "dbeef420b3f36ff59dbf4341c0fce2a10528f01cb93b6e78e9ae0cc7aa3349a6",
  "assets/studio/matin.mp3": "ef1a032d7895af3dd9e99154290d51e600dfc17518e8785a8bb8697231ac854e",
  "assets/studio/onde.mp3": "82acde28e5546f0359ab6f54a7e4a58465fe4d21a0bac7978935468d1099a076",
- "campaign.css": "27f38a7a03cbd9fbcfb84ece9acd075c3d00e145b622537423973fe4f116be61",
- "index.html": "d5e8ff779180c302859737de6ea2b6cf6d5e380b835d90b2fbbaed7eea9e90e2",
+ "campaign.css": "8a57bd30b049c0484a322e1b3d70a87c313f9f02fe3f429d283ef48791c8f29d",
+ "index.html": "960e6d4b54ad52afda9327f32afca0d95e5f4e9d6c4efecbdd76ddcdebd9cc6f",
  "manifest.webmanifest": "71fe78a6a135ce8715d7b25ab2215a1d4ba315410f295cec4e97b95f86b6d26d",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
  "src/campaign/afterword.js": "ccf96efd13fdce7cb724a0dcd25d385b3d42efc6d04e08b7262df871f64e59d0",
@@ -125,6 +125,7 @@ const revisions={
  "src/campaign/enchantment.js": "608d9c1e43fed6f0d73cfe27fc72ec5c84e806d6e1335a9ebb9c890d5ead08c7",
  "src/campaign/encremer.js": "7764b058427d8370687742976aea84d2506e2c40ce7fdf5ce0718126520816eb",
  "src/campaign/engraving.js": "2e92a4f4bc15f3d33693749fa875c98d516eb5d445bec63455bb02c335e7c341",
+ "src/campaign/feedback.js": "ef86c9e7e23de2f4b6b2ec0366d919104c25397ad258d5ed59369ef073ec717e",
  "src/campaign/first-voyage.js": "c70f4feda506126289447037a40bdea85a0aa0f1488cabc2ccbde806a45bcd92",
  "src/campaign/floating-village.js": "920b5800768e1b2d490e09174e1304f6f529e8d6bda3741f8f31004cdf62007b",
  "src/campaign/free-island.js": "adad315b293973d5d714e88d4b3cb247b00b60f36e2f1cc762d8cbecd346e3b1",
@@ -138,7 +139,7 @@ const revisions={
  "src/campaign/house.js": "469f3a20a3ac80e8495310e4969e9205fcfaeb37d73597da747de0eaccc765d9",
  "src/campaign/immersion.js": "2ffdff78fb2ea340f6306060c873b4302beea3c06f8fb16e3a843221d6f97ae4",
  "src/campaign/inlets.js": "373152125fc72241a12680a35bbf0e9b8572a296effb1556dce759b75ccea430",
- "src/campaign/interface.js": "539c82c7d602874346cf6886e090deda8c255e2f54a9bfa273f95bea195ef4e3",
+ "src/campaign/interface.js": "584c763fb68fa0f6a3078e1ed36739ce6a9c03156091ee1ba9bf1cc7060ab306",
  "src/campaign/journal.js": "429f95be973a89c0282b6421c0502b2b74e4036839331880fb73dd41ae4c431a",
  "src/campaign/landscape.js": "b5b79bdc6b162af23869db7317c6901864d54ef354f2feef956db271bb421b17",
  "src/campaign/learning.js": "744464ab100a59f6581e6230de3cf37e1c2bf327e97caada813c8784d5881482",

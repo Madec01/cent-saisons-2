@@ -206,10 +206,28 @@
 <dialog id="atlasMenu" aria-labelledby="atlasMenuTitle">
  <div class="kicker">Cent Saisons</div><h2 id="atlasMenuTitle">Journal de bord</h2>
  <div class="mapOptions"><button id="readJournal" aria-haspopup="dialog">La mémoire du monde</button><button id="replayFilm">▷ Revoir le prologue</button><button id="backup">Sauvegardes</button><button id="preferences">Son et image</button><button id="installGame">Installer</button>
+ <button id="giveFeedback" aria-haspopup="dialog">Donner mon avis</button>
  <button id="devMap" class="devEntry" aria-haspopup="dialog">Développeur</button></div>
- <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.51.0</small></div>
+ <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.52.0</small></div>
  <div id="updateStatus" role="status"></div>
  <form method="dialog" class="actions"><button class="primary">Fermer</button></form>
+</dialog>
+<dialog id="impressions" aria-labelledby="feedbackTitle">
+ <div class="kicker">Journal de bord</div><h2 id="feedbackTitle">Ton voyage</h2>
+ <p>Tes réponses sont libres. Elles restent ici jusqu’à la fermeture du jeu. Aucun envoi automatique.</p>
+ <label for="feedbackIsland">Quelle île as-tu explorée ?</label>
+ <select id="feedbackIsland"><option value="">Tout le voyage</option></select>
+ <label for="firstThought">À l’arrivée, que voulais-tu faire ?</label>
+ <textarea id="firstThought" maxlength="500" rows="2"></textarea>
+ <label for="stuck">Où as-tu hésité ?</label>
+ <textarea id="stuck" maxlength="500" rows="2"></textarea>
+ <label for="favorite">Quel moment aimerais-tu revivre ?</label>
+ <textarea id="favorite" maxlength="500" rows="2"></textarea>
+ <button id="prepareLetter">Préparer mon avis</button>
+ <p id="letterText" hidden></p>
+ <p id="letterState" role="status"></p>
+ <button class="primary" id="copyLetter" hidden>Copier mon avis</button>
+ <form method="dialog" class="actions"><button type="button" id="clearLetter">Effacer</button><button>Fermer</button></form>
 </dialog>
 <dialog id="installInfo" aria-labelledby="installTitle">
  <img src="./assets/icons/icon-192.png" width="64" height="64" alt="" style="border-radius:16px">
@@ -229,6 +247,7 @@
   <button id=life33>Vie</button><button id=animals>Faune</button>
   <button id="sites">Bâtiments</button><button id="lighting">Son et image</button>
   <button id="satchel" hidden aria-haspopup="dialog" aria-controls="tale"><svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6" aria-hidden="true"><path d="M8 5V3Q8 1 10 1h4q2 0 2 2v2M3 5h18l1 11q0 3-3 3H5q-3 0-3-3ZM3 8q9 7 18 0"/><rect x="10" y="10" width="4" height="4" rx="1"/></svg> Sacoche</button>
+  <button id="islandFeedback" aria-haspopup="dialog">Donner mon avis</button>
   <button id="howTo">Aide et objectif</button><button class="primary">Fermer</button>
  </div>
  <button id="shoals" hidden aria-pressed="true">Fonds immergés</button>
@@ -321,6 +340,7 @@
     <button id="legend" hidden></button>
    </div>
    <div id="endDetails" hidden>
+    <div id="demoFarewell" hidden><strong>Merci pour ce voyage</strong><p>Sept îles flottent à nouveau. Retrouve les autres fins sur la carte ou conserve ta progression pour le jeu complet.</p><button id="demoExport">Exporter ma partie</button><button id="demoFeedback">Donner mon avis</button></div>
     <p id="records"></p><div id="highlights"></div><p class="story" id="memory"></p>
    </div>
    <div class="endActions">
@@ -400,7 +420,7 @@
  <p id="devError" role="alert" hidden></p>
 </dialog>
 <dialog id="saves">
- <div class="kicker">Cent Saisons · V4.51.0</div><h2>Sauvegardes</h2>
+ <div class="kicker">Cent Saisons · V4.52.0</div><h2>Sauvegardes</h2>
  <p>Chaque pose est sauvegardée dans ce navigateur. La progression reste propre à cet appareil et à cette adresse web.</p>
  <p>Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil. L’import remplace la progression de la campagne après confirmation.</p>
  <input id="loadfile" type="file" accept=".json,application/json" hidden>

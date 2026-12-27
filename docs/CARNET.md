@@ -12,6 +12,14 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.52.0 · La démo entre les mains des joueurs
+
+- Au terme des sept îles, le bilan de la démo remercie le joueur et donne accès à l’export dans Détails. Les cinq îles des Hautes-Voiles restent réservées au jeu complet.
+- Dans le Journal de bord et le menu de l’île, « Donner mon avis » propose trois questions facultatives. Le texte reste dans la session. Le joueur choisit de le copier et de le transmettre. Aucun envoi automatique ni suivi des sessions.
+- Démo 1.17.0. Fiche d’observation locale pour trois personnes dans docs/ESSAI-DEMO.html. Les essais humains restent à organiser. Le sélecteur des chemins masque le haut de la fiche de départ pour éviter les lignes coupées sur petit écran.
+- Simulations reproductibles sur 564 poses par parcours, sans réserve ni pouvoirs. Hasard, points immédiats et indices donnent respectivement 7, 27 et 27 étoiles sur 36 et révèlent 32, 33 et 36 emplacements. Ces mesures ne comptent pas la résolution des énigmes. Les trois parcours terminent les douze îles, sans ajustement des seuils.
+- Vérifications de la série 4.48 à 4.52. Les 49 scripts JavaScript sont passés. Dans Chromium tactile simulé en 320 × 568, contrôle du choix de saison, du brouillon, de la copie et de l’effacement, puis de l’export des sept souvenirs au bilan d’Encremer. Les essais sur téléphone physique restent à faire.
+
 ## V4.51.0 · Les chemins du souvenir
 
 - Depuis l’atlas, une île terminée propose le libre choix ou trois intentions inspirées de ses vraies fins. L’intention favorise jusqu’à deux graines. Une piste grisée invite à remonter plus tôt si la recherche ne confirme aucun chemin.

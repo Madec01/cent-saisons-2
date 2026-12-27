@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.51.0
+# Cent Saisons 2 · V4.52.0
 
 Après dix années en mer, ton expédition retrouve le Grand Arbre. Le cœur des Sylvènes bat au rythme du sien. Il te confie les dernières graines du Souvenir. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
@@ -472,9 +472,11 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.16.0
+## Démo 1.17.0
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/cent-saisons-2/demo/)
+
+Dans **Journal de bord → Donner mon avis** ou le menu de partie, tu peux rédiger quelques mots et les copier toi-même. Le brouillon reste en mémoire pendant la session. À la fin de la démo, ouvre **Détails** pour exporter ta progression ou donner ton avis. Pour organiser trois premières parties sur Brindelune, la [fiche d’observation](docs/ESSAI-DEMO.html) fonctionne aussi hors ligne une fois téléchargée.
 
 Les sept îles des deux premières régions sont jouables, y compris leurs histoires et leurs tuiles légendaires. Dans une nouvelle partie de la démo, tu découvres la réserve, les coffres et le pouvoir Éclosion. Après Encremer, tu peux continuer à explorer ou à rejouer les îles. Le journal de bord conserve les découvertes. Dans **Sauvegardes**, **Exporter** permet de poursuivre plus tard dans le jeu complet. **Importer** remplace la progression de destination après confirmation.
 
