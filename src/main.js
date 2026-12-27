@@ -11,7 +11,7 @@ import {anchoring} from './campaign/anchoring.js'
 import {grove,memoryTree} from './campaign/memory-tree.js'
 import {beachCover} from './campaign/beach.js'
 import {frameIsland,buildPitch,viewpoints,lookout} from './campaign/camera.js'
-import {furrows,clearing,strand,bankside} from './campaign/landscape.js'
+import {furrows,clearing,strand,bankside,dryCover} from './campaign/landscape.js'
 import {immersion,miniatures} from './campaign/immersion.js'
 import {crossingStage,surfUniforms,surfShader,handover} from './campaign/arrival.js'
 import {opalBuilding,localHome,buildOpal} from './campaign/opal-homes.js'
@@ -22,7 +22,7 @@ import {registerGorge,gorgeBuilding,gorgeCrops,saffron} from './campaign/gorge-m
 import {windModels} from './campaign/wind-models.js'
 import {registerWind,windNames,windGrass,windSoils,windBuilding,windForecast,karst,windSurface,windHabitat,rice,riceHeight} from './campaign/wind-land.js'
 import {registerOpal,graniteRelief,headland,cliffProfile,cliffColors,opalGrass,opalSoils,opalSurface,bocage} from './campaign/opal-land.js'
-import {planHarbour,streamBed,slipway,harbourBed} from './campaign/waterfront.js'
+import {planHarbour,streamBed,streamWidth,slipway,harbourBed} from './campaign/waterfront.js'
 import {shallows,shoreTime,wakeUniforms,shelfShader,shelfNight,raiseCoast,emergence,rememberCoast,blendDepth} from './campaign/shallows.js'
 import {frostFlight} from './campaign/frost.js'
 import {seasonWave} from './campaign/season-wave.js'
@@ -49,7 +49,7 @@ import {landscapeGoal} from './campaign/harmony.js'
 import {voyage,takeoffTime,awakeningTime,awakeningFrame,postcard} from './campaign/voyage.js'
 import {marineModels} from './campaign/marine-models.js'
 import {seaLane} from './campaign/marine.js'
-import {inlets} from './campaign/inlets.js'
+import {watershed} from './campaign/watershed.js'
 import {linkVillages,trailNodes,countryBend} from './campaign/trails.js'
 import {makeToken,waterPreview} from './campaign/token.js'
 import {naturalist} from './campaign/nature.js'
@@ -1011,50 +1011,40 @@ function drawDepth(all){
 // Le bord du plateau sert au score. Le bord visible évolue à chaque pose.
 // Remonter les cases vides depuis la mer pour exclure les trous intérieurs.
 function estuaries35(map){
- const radius=1+max(3,...tileList.map(({q,r})=>max(abs(q),abs(r),abs(q+r))))
- const open=new Set(),queue=[[radius,0]]
- for(let j=0;j<queue.length;j++){
-  const [q,r]=queue[j],id=key(q,r)
-  if(open.has(id)||map.has(id)||max(abs(q),abs(r),abs(q+r))>radius)continue
-  open.add(id)
-  for(const [u,v] of DIRS)queue.push([q+u,r+v])
- }
+ const open=waterMap.open
  for(const body of waterMap.bodies){
   if(body.kind!=='river'||body.inlet43)continue
-  // Une sortie par cours d'eau. Privilégier l'aval, puis la direction
-  // du courant et les deux berges les plus dégagées.
-  for(let i=body.chain.length-1;i>=0;i--){
-   const t=map.get(body.chain[i]),before=map.get(body.chain[i-1])||
-    DIRS.map(([u,v])=>map.get(key(t.q+u,t.r+v))).find(c=>c?.f===0||c?.f===6)||t
-   let best=-Infinity,exit
-   for(let j=0;j<6;j++){
-    const [u,v]=DIRS[j],q=t.q+u,r=t.r+v
-    if(!open.has(key(q,r)))continue
-    const a=cell(q,r,4),edge=t.border[(5-j+6)%6],p=edge.samples[9]
-    const score=((a.x-t.x)*(t.x-before.x)+(a.z-t.z)*(t.z-before.z))/12-p.cliff*.43
-    if(score>best){
-     best=score
-     exit={q,r,x:p.x+p.dx,z:p.z+p.dz,nx:p.nx,nz:p.nz,index:i,edge}
-    }
+  // L’aval est déjà choisi. Garder la sortie la plus naturelle de sa côte.
+  const i=body.chain.length-1
+  const t=map.get(body.chain[i]),before=map.get(body.chain[i-1])||
+   DIRS.map(([u,v])=>map.get(key(t.q+u,t.r+v))).find(c=>c?.f===0||c?.f===6)||t
+  let best=-Infinity,exit
+  for(let j=0;j<6;j++){
+   const [u,v]=DIRS[j],q=t.q+u,r=t.r+v
+   if(!open.has(key(q,r)))continue
+   const a=cell(q,r,4),edge=t.border[(5-j+6)%6],p=edge.samples[9]
+   const score=((a.x-t.x)*(t.x-before.x)+(a.z-t.z)*(t.z-before.z))/12-p.cliff*.43
+   if(score>best){
+    best=score
+    exit={q,r,x:p.x+p.dx,z:p.z+p.dz,nx:p.nx,nz:p.nz,index:i,edge}
    }
-   if(!exit)continue
-   const e=t.outlet=body.exit35=exit
-   const vx=e.x-t.x,vz=e.z-t.z,L=hypot(vx,vz)
-   e.dx=vx/L;e.dz=vz/L
-   // Le canal vert du masque de profondeur porte le mélange des eaux.
-   coast43.overlays.push(()=>{
-   ctx.save()
-   ctx.globalCompositeOperation='lighter'
-   ctx.translate(768+48*e.x,768+48*e.z);ctx.rotate(Math.atan2(vz,vx))
-   ctx.scale(48,48*.84)
-   let g=ctx.createRadialGradient(.21,0,.0,.21,0,1.98)
-   for(let [n,a] of [[0,1],[.46,1],[.59,.77],[.76,.32],[1,0]])g.addColorStop(n,'rgba(0,255,0,'+a+')')
-   ctx.fillStyle=g;ctx.fillRect(-2,-2,4.4,4);ctx.restore()
-   })
-   const target=new T.Object3D();target.position.set(e.x-.34*e.dx,.025,e.z-.34*e.dz)
-   feature('Embouchure',target,4.95,Math.atan2(e.dx,e.dz)-.37)
-   break
   }
+  if(!exit)continue
+  const e=t.outlet=body.exit35=exit
+  const vx=e.x-t.x,vz=e.z-t.z,L=hypot(vx,vz)
+  e.dx=vx/L;e.dz=vz/L
+  // Le canal vert du masque de profondeur porte le mélange des eaux.
+  coast43.overlays.push(()=>{
+  ctx.save()
+  ctx.globalCompositeOperation='lighter'
+  ctx.translate(768+48*e.x,768+48*e.z);ctx.rotate(Math.atan2(vz,vx))
+  ctx.scale(48,48*.84)
+  let g=ctx.createRadialGradient(.21,0,.0,.21,0,1.98)
+  for(let [n,a] of [[0,1],[.46,1],[.59,.77],[.76,.32],[1,0]])g.addColorStop(n,'rgba(0,255,0,'+a+')')
+  ctx.fillStyle=g;ctx.fillRect(-2,-2,4.4,4);ctx.restore()
+  })
+  const target=new T.Object3D();target.position.set(e.x-.34*e.dx,.025,e.z-.34*e.dz)
+  feature('Embouchure',target,4.95,Math.atan2(e.dx,e.dz)-.37)
  }
 }
 function shoreLevel(t,x,z,h){
@@ -2482,7 +2472,7 @@ function mixLand37(t,x,z){
  let w=0
  for(const a of t.near37)if(a.f!==t.f){
   const u=(x-t.x)*(a.x-t.x)/D+(z-t.z)*(a.z-t.z)/D
-  w=max(w,smooth01((u-1.11+.22*noise(x*1.7,z*1.7))/.81))
+  w=max(w,smooth01((u-.92+.26*noise(x*1.7,z*1.7))/.69))
  }
  return 1-w
 }
@@ -2578,7 +2568,7 @@ function shadeLand37(t,a,d,b,season,f=t.f){
  const moss=rgb(season===3?'bed5d7':f===7?'637e45':f===9?'bd994d':'7b9239')
  for(let [i,v] of [a,d,b].entries()){
   const [x,y,z]=v
-  const w=f===9?v[5]*smooth01((.62-y)/.26):.15+.85*mixLand37(t,x,z)
+  const w=f===9?v[5]*smooth01((.62-y)/.26):mixLand37(t,x,z)
   if(!w)continue
   const local=noise(x*1.36,z*1.36),patch=.5+.5*sin(x*1.96+z*2.47+3*local)
   let k=f===9?.19*(1-patch):.26*patch
@@ -2934,9 +2924,10 @@ function terrain(t,map){
  let body=waterMap.get(key(q,r)),river=body?.kind==='river'&&!t.inlet
  let ends=wet.filter(a=>a!==t)
  if(f===4&&!river)for(let a of near)if(a.lagoon37===t)ends.push(a)
- if(river&&body.chain[0]===key(q,r)&&(mount.length||hills.length)){
-  t.source=mount[0]||hills[0]
-  ends.push({x:X+.32*(t.source.x-X),z:Z+.32*(t.source.z-Z),spring:true})
+ if(!t.inlet&&body?.spring===key(q,r)){
+  t.source=map.get(body.peak)
+  t.springPoint={x:X+.32*(t.source.x-X),z:Z+.32*(t.source.z-Z),spring:true}
+  ends.push(t.springPoint)
  }
  if(river)t.stream=streamBed(t,ends,noise)
 
@@ -2983,12 +2974,23 @@ function terrain(t,map){
  if(f===7)return fen37(t,x,z)
  if(f===9&&t.lagoon37)return bay37(t,x,z)
  if(f!==4)return 10
- let u=x+.47*noise(.92*x,.92*z)+.27*sin(z*1.72),v=z+.47*noise(x*.92+5,z*.92)+.29*sin(x*1.6)
- let d=hypot(u-X,v-Z)-1.04
+ let u=x+.45*noise(.92*x,.92*z)+.19*sin(z*1.72),v=z+.45*noise(x*.92+5,z*.92)+.21*sin(x*1.6)
+ const pool=body.fedBy?1.04:body.kind==='pond'?.99:1.17
+ let d=hypot(u-X,v-Z)-pool
  for(let a of ends){let dx=a.x-X,dz=a.z-Z,m=max(0,min(1,((u-X)*dx+(v-Z)*dz)/(dx*dx+dz*dz)))
- d=min(d,hypot(u-X-m*dx,v-Z-m*dz)-.72)}
+ if(a.waterKind==='river'){
+  // La bouche du bras est commune aux deux lits, jusqu’à sa largeur au joint.
+  const along=((x-X)*dx+(z-Z)*dz)/D
+  const side=((x-X)*dz-(z-Z)*dx)/D
+  const rim=streamWidth(x,z,noise)+.29
+  const channel=hypot(side,min(0,along))-rim-.21*smooth01((1.69-along)/.87)
+  d=min(d,channel-.104*noise(4*x,4*z))
+ }else{
+  const neck=a.spring?.46:.87+.17*noise(x*.83,z*.83)
+  d=min(d,hypot(u-X-m*dx,v-Z-m*dz)-neck)
+ }}
  if(ends.length){
- for(let a of ends)for(let b of ends)if(a.x<b.x&&hypot(a.x-b.x,a.z-b.z)<3.5)
+ for(let a of ends)for(let b of ends)if(!a.spring&&!b.spring&&a.x<b.x&&hypot(a.x-b.x,a.z-b.z)<3.5)
  d=min(d,hypot(x-(X+a.x+b.x)/3,z-(Z+a.z+b.z)/3)-.97)}
  if(t.channels415.length){
   const seam=reeds415(t,x,z)
@@ -3116,7 +3118,8 @@ function terrain(t,map){
  // Calculer les deux palettes sur les mêmes sommets, sans reconstruire le plateau.
  const affected=seasonSource?.placed
  const outgoing=seasonSource&&(t.rim||affected&&near.some(n=>n.q===affected.q&&n.r===affected.r))?[]:null
- const grassFor=s=>s===1&&board.get(q,r)?.dry?['c7aa66','ceb270','c5b362']:(t.gorge?gorgeGrass:t.wind?windGrass:t.opal?opalGrass:ground)[s]
+ const patches=near.filter(a=>a.dry)
+ const grassFor=s=>(t.gorge?gorgeGrass:t.wind?windGrass:t.opal?opalGrass:ground)[s]
  const grassNow=grassFor(season),grassThen=outgoing&&grassFor(seasonSource.season)
  function paintFace(a,b,d,season,grass){
  const win=season===3
@@ -3156,7 +3159,13 @@ function terrain(t,map){
   const fresh=smooth01(.43+1.85*noise(.51*x+13,.51*z-9)+.52*noise(1.7*x,1.7*z))
   if(fresh>0)col=col.clone().lerp(rgb(t.wind?'74974e':t.opal?'82924f':'809948'),fresh*.87)
  }
- for(let i=0;i<3;i++)c.push(col.r,col.g,col.b)
+ if(season===1&&patches.length&&grass.includes(h)){
+  const straw=rgb(['c7aa66','ceb270','c5b362'][floor(j*3)])
+  for(const v of [a,d,b]){
+   const w=v.dryCover??=dryCover(patches,v[0],v[2],noise)
+   c.push(col.r+(straw.r-col.r)*w,col.g+(straw.g-col.g)*w,col.b+(straw.b-col.b)*w)
+  }
+ }else for(let i=0;i<3;i++)c.push(col.r,col.g,col.b)
  if(f>=7&&f!==9&&y<.63)shadeLand37(t,a,d,b,season)
  if(!t.wind&&f===5&&!win&&y>.078&&y<.495){
   const garden=t.crop36==='maraichage',hay=t.crop36==='foin'
@@ -3195,7 +3204,8 @@ function terrain(t,map){
  }
  if(a[5]||d[5]||b[5])shadeLand37(t,a,d,b,season,9)
  if(t.dormant&&y>.06&&!win){
-  const k=(firstSpring===0?.89:.46)*smooth01((y-.06)/.067)
+  const k=(firstSpring===0?.89:.46)*smooth01((y-.06)/.067)*
+   smooth01((1.84-hypot(x-X,z-Z)+.33*noise(x*1.6,z*1.6))/.72)
   const stone=rgb(noise(x*1.72,z*1.72)+.13*j>.07?'ab9678':'928574')
   for(let i=c.length-9;i<c.length;i+=3){
    c[i]+=(stone.r-c[i])*k;c[i+1]+=(stone.g-c[i+1])*k;c[i+2]+=(stone.b-c[i+2])*k
@@ -3226,14 +3236,22 @@ function terrain(t,map){
  if(inner&&cached)for(let i=p.length-9;i<p.length;i++){
   cached.positions.push(p[i]);cached.colors.push(c[i])
  }
- if(waterDistance<.18&&(!marine||t.flood43))surface415(a,d,b)
+ // Pendant le retrait, conserver une surface sous les anciennes berges.
+ // La terre qui remonte la masque naturellement au fil de la transition.
+ const before=t.oldBed
+ let retreat=false
+ if(before&&waterDistance>=.18){
+  const i=before.bed36[t.bed36.length-1],pos=before.bank.geo.attributes.position.array
+  retreat=min(pos[i+1],pos[i+4],pos[i+7])<-.007
+ }
+ if((waterDistance<.18||retreat)&&(!marine||t.flood43))surface415(a,d,b)
  }
  for(let k=0;k<6;k++){
  let a=PI/6+k*PI/3,b=a+PI/3,L=[];
  for(let i=0;i<=n;i++){L[i]=[];for(let j=0;j<=n-i;j++){
  if(reuse&&i+j<n-1)continue
  let x=X+2*(i*cos(a)+j*cos(b))/n,z=Z+2*(i*sin(a)+j*sin(b))/n;
- if(i*j&&i+j<n){const jitter=river?.036:.09;x+=jitter*(hash(712*k+51*i+j)-.5);z+=jitter*(hash(73*k+90*i+j)-.5)}
+ if(i*j&&i+j<n){const jitter=f===4?.036:.09;x+=jitter*(hash(712*k+51*i+j)-.5);z+=jitter*(hash(73*k+90*i+j)-.5)}
  let [u,v,e,rock]=tide(t,x,z),sand=cover(u,v),height=H(u,v,sand)
  if(i+j===n){
   const id=cid(x,z)
@@ -3278,6 +3296,7 @@ function terrain(t,map){
    for(let i=0;i<3;i++)obj('WetRoc-0'+(1+i),x+i*m.dx*.14,-.066,z+i*m.dz*.14,.79-.19*i,hash(771+j+i)*6)
   }
  }
+ delete t.oldBed
  dryGround.finish(cached)
  geoInfo.end=p.length
  if(outgoing&&seasonSource.ground.get(key(q,r))?.length!==geoInfo.end-geoInfo.start){
@@ -3606,6 +3625,24 @@ function terrain(t,map){
  }
  habitat37(t,map,hash,onPath,trees,win,cover)
  if(river)bankside(t,hash,noise,margin,onPath,(id,x,z,k,r,dy)=>obj(id,x,H(x,z)+dy,z,k,r),win)
+ if(f===4&&!river&&!t.inlet){
+  const village=adj.find(a=>a?.f===2&&!a.dormant)
+  if(village&&!t.berths&&!village.port&&!village.lakePier){
+   const dx=(village.x-X)/D,dz=(village.z-Z)/D
+   for(let r=1.48;r>.7;r-=.055){
+    const x=X+r*dx,z=Z+r*dz,y=H(x,z)
+    if(y<.075||y>.16||H(x-.28*dx,z-.28*dz)>.01||water(x-.73*dx,z-.73*dz)>-.14)continue
+    obj('Ponton37',x,y-.012,z,.72,Math.atan2(-dx,-dz))
+    village.lakePier=true;lots.push({x,z,rad:.32});break
+   }
+  }
+  for(let i=0;i<36;i++){
+   const a=i*2.4,r=.78+.75*hash(i+2283),x=X+r*cos(a),z=Z+r*sin(a),h=H(x,z)
+   if(h<.013||h>.131||water(x,z)>.16||onPath(x,z)||noise(x*1.12,z*1.12)<.02)continue
+   if(win||i%3===0)obj('Roc-02',x,h-.02,z,.23+hash(i+114)*.25,a)
+   else obj(i%2?'Roseaux':'Massette37',x,h-.017,z,.59+hash(i+154)*.41,a)
+  }
+ }
  meadow39(t,hash,(x,z)=>onPath(x,z)||f===2&&hypot(x-center.x,z-center.z)<(t.market||t.church?.505:.325))
  if(f>=7)return
  // Une silhouette dominante sur le bord de la clairière, loin des
@@ -3671,7 +3708,7 @@ function terrain(t,map){
  springGarden(t,hash,onPath,trees,(x,z)=>margin(x-X,z-Z),center,crop)
 }
 import {evaluate} from './game/fauna.js'
-import {classifyWater,KIND_LABEL} from './game/water.js'
+import {KIND_LABEL} from './game/water.js'
 const habitats={sheep:['Mouton','Dans les pâturages'],cow:['Vache','Deux prairies ou pâturages reliés en bordure de lande'],frog:['Grenouille','Marais au bord de l’eau'],horse:['Cheval','Deux collines reliées au bord d’une prairie'],rabbit:['Lapin','3 prairies reliées'],moose:['Élan','5 forêts reliées'],bear:['Ours','3 forêts reliées au pied d’une montagne'],owl:['Hibou','Forêt voisine d’un hameau'],chicken:['Poule','Hameau bordé par 2 champs'],duck:['Canard','3 eaux reliées non gelées'],penguin:['Manchot','4 eaux reliées gelées en hiver']}
 let fauna=[],waterMap,clock=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,drop=null,live=new T.Group(),grainTime={value:0}
 scene.add(live)
@@ -3828,10 +3865,11 @@ function populate(){
  paths28=[];chimneys=[];walkers=[];live.clear();fauna=[];let b=new Board(board.free?tileList.map(t=>key(t.q,t.r)):board.mask)
  for(let t of tileList){b.place(t.q,t.r,board.get(t.q,t.r)||spec(t.f)).dry=!!board.get(t.q,t.r)?.dry;if(t.f===4&&season===3)b.get(t.q,t.r).frozen=true}
  prints.bind(live,board,season===3)
- waterMap=classifyWater(b)
- const coastal=inlets(b,waterMap)
+ waterMap=watershed(b)
+ const coastal=waterMap.coastal
  for(const t of tileList){
   const id=key(t.q,t.r)
+  t.dry=!!board.get(t.q,t.r)?.dry
   if(t.f===4)t.waterKind=waterMap.get(id)?.kind
   if(!coastal.has(id))continue
   t.inlet=coastal.get(id)
@@ -3839,7 +3877,12 @@ function populate(){
   b.get(t.q,t.r).frozen=false
  }
  for(let a of evaluate(b,SEASONS[season]).values()){
- const t=tileList.find(t=>t.q===a.q&&t.r===a.r)
+ let t=tileList.find(t=>t.q===a.q&&t.r===a.r)
+ if(a.species==='duck'&&t?.waterKind==='river'){
+  const group=waterMap.get(key(t.q,t.r))
+  const pools=tileList.filter(v=>!v.inlet&&waterMap.get(key(v.q,v.r))?.fedBy===group.id)
+  if(pools.length)t=pools.sort((u,v)=>hypot(u.x-t.x,u.z-t.z)-hypot(v.x-t.x,v.z-t.z))[0]
+ }
  if(!t.legend&&!t.dormant)(t.animals??=[]).push(a)
  }
 }
@@ -3973,7 +4016,7 @@ solid.onBeforeCompile=shader=>{
    }
    float surge=streamPulse.z*exp(-dot(q-streamPulse.xy,q-streamPulse.xy)*.91);
    pool+=vec3(.19,.42,.49)*surge;
-   if(ice415<.999&&id39.y<-.5){
+   if(ice415<.999){
     // Givre fixé au monde, indépendant des textures de courant qui défilent.
     vec4 frost=texture2D(detail39,q*.28);
     vec4 grit=texture2D(detail39,q*.83+.03*frost.rg);
@@ -3989,9 +4032,9 @@ solid.onBeforeCompile=shader=>{
     float crack=(1.-smoothstep(.004,.035,fault))*smoothstep(.21,.56,frost.g)*(1.-.71*vista39);
     float snow=smoothstep(.555,.74,veil+.101*shelf+.068*(grit.a-.5));
     glass=mix(glass,vec3(.78,.89,.92),min(1.,.79*crack+.74*snow));
-    float openWater=smoothstep(.74,.99,deep)*smoothstep(.42,.69,1.-veil+.11*grit.g);
+    float openWater=id39.y<-.5?smoothstep(.74,.99,deep)*smoothstep(.42,.69,1.-veil+.11*grit.g):0.;
     pool=mix(glass,pool,ice415+(1.-ice415)*.74*openWater);
-   }else pool=mix(vec3(.42,.71,.83)*(.97+.24*patch415),pool,ice415);
+   }
    diffuseColor.rgb=pool;
  }else if(groundFace>.5){
  float ao=texture2D(contactMap,site.xz*mapUV.x+mapUV.yz).r;
@@ -4007,12 +4050,12 @@ solid.onBeforeCompile=shader=>{
  float flecks=(grain.b-.5)*.18+(mottled.b-.5)*.13+(grain.a-.5)*.12;
  vec3 rockN=normalize(cross(dFdx(site),dFdy(site)));
  float slope39=1.-abs(rockN.y);
- float green39=step(vColor.r,vColor.g)*step(vColor.b,vColor.r);
+ float green39=smoothstep(-.105,.075,vColor.g-vColor.r)*smoothstep(0.,.08,vColor.r-vColor.b);
  vec3 palette=mix(vec3(.58,.8,.91),vec3(1.17,1.08,.67),smoothstep(-.4,.42,patch39));
  vec3 base39=diffuseColor.rgb;
- if(green39>.5){
-   base39*=palette*(1.+flecks+patch39*.12);
-   base39+=vec3(.118,.108,.023)*smoothstep(.59,.87,mottled.g+.16*grain.g)*max(0.,patch39+.38);
+ if(green39>0.){
+   base39*=mix(vec3(1.,.98,.93),palette,green39)*(1.+flecks+patch39*.12);
+   base39+=green39*vec3(.118,.108,.023)*smoothstep(.59,.87,mottled.g+.16*grain.g)*max(0.,patch39+.38);
  }else if(site.y>.36||slope39>.38){
    vec4 stone=texture2D(detail39,vec2(q.x*.62+q.y*.38,site.y*.91+.154*q.x+.091*q.y));
    float seam=abs(fract(site.y*7.9+q.x*.47+q.y*.38+stone.r*.82+stone.g*.27)-.5);
@@ -4852,8 +4895,8 @@ for(const id of ['Roc-01','Roc-02','Roc-03']){
 function riverRoute(map){
  clear(rapids)
  for(const body of waterMap.bodies){
-  if(body.kind!=='river'||body.inlet43)continue
-  const cells=body.chain.map(id=>map.get(id)),first=cells[0],last=cells.at(-1),m=first.source
+  if(body.inlet43||!body.spring)continue
+  const cells=body.chain.map(id=>map.get(id)),first=map.get(body.spring),m=first.source
   if(!m)continue
   const path=[]
   function append(x,y,z,r,fall){
@@ -4861,7 +4904,7 @@ function riverRoute(map){
    path.push({x,y,z,r,fall,len:b?b.len+hypot(x-b.x,y-b.y,z-b.z):0})
   }
   const dx=m.x-first.x,dz=m.z-first.z
-  const {x:tx,z:tz}=first.stream.arms.find(a=>a.to.spring).points.at(-1)
+  const {x:tx,z:tz}=first.springPoint
   let bottom=-.004
   const descent=[]
   for(let i=0;i<=36;i++){
@@ -4896,6 +4939,8 @@ function riverRoute(map){
   for(const a of descent.reverse())append(...a)
   const pool=path.at(-1).len; springs.push(path.at(-1))
   const exit=body.exit35
+  // La chute continue dans la vasque, puis son écume se dissipe sur place.
+  if(!cells.length)append(first.x,-.012,first.z,.19,0)
   for(let i=0;i<=(exit?.index??cells.length-1);i++){
    const t=cells[i],arms=t.stream.arms
    const incoming=arms.find(a=>i?a.to===cells[i-1]:a.to.spring)
@@ -4943,7 +4988,7 @@ function riverRoute(map){
    nextDrop=a.len+4.9+1.67*phase
   }
   body.streamPath=path.slice(descent.length-1)
-  if(season===2)body.drift415=path.filter(v=>!v.fall&&v.y>-.011)
+  if(cells.length&&season===2)body.drift415=path.filter(v=>!v.fall&&v.y>-.011)
   let P=[],uv=[],indices=[],flowTime=0
   for(let [i,a] of path.entries()){
    let prev=path[max(0,i-1)],next=path[min(path.length-1,i+1)]
@@ -5009,29 +5054,34 @@ let banks36=[],bankStart36=0,bankMode36=-1
 function beginBanks36(previous,action){
  const pending=banks36
  banks36=[]
- if(!paused&&!preparing&&bankMode36===mode&&!seasonSource){
+ if(!paused&&!preparing&&bankMode36===mode){
   for(const t of tileList){
    if(!t.bed36||action?.tile===t)continue
    const old=previous.find(v=>v.q===t.q&&v.r===t.r&&v.bed36)
    if(!old)continue
    const a=old.outlet,b=t.outlet
-   if(!t.flood43&&t.stream?.signature===old.stream?.signature&&t.inlet?.name===old.inlet?.name&&a?.q===b?.q&&a?.r===b?.r&&!pending.some(x=>x.t===old))continue
+   if(!t.flood43&&t.waterKind===old.waterKind&&t.stream?.signature===old.stream?.signature&&
+      t.inlet?.name===old.inlet?.name&&a?.q===b?.q&&a?.r===b?.r&&
+      t.near37.filter(n=>n.f===4).length===old.near37.filter(n=>n.f===4).length&&
+      t.source?.x===old.source?.x&&t.source?.z===old.source?.z&&!pending.some(x=>x.t===old))continue
    const from=old.bank.geo.attributes,to=t.bank.geo.attributes
    let points=[]
+   const origin=action?.tile||t
    for(let j=0;j<t.bed36.length;j++){
     const u=t.bed36[j],v=old.bed36[j]
     for(let k=0;k<9;k+=3){
      const idx=u+k,prev=v+k,src=from.position.array,dest=to.position.array
-     const x=dest[idx],z=dest[idx+2],h=dest[idx+1],dist=hypot(x-t.x,z-t.z)
+     const x=dest[idx],z=dest[idx+2],h=dest[idx+1],dist=hypot(x-origin.x,z-origin.z)
      const depth=src[prev+1]-h
      if(abs(depth)<.002||max(h,src[prev+1])>.35)continue
-     const w=smooth01(margin(x-t.x,z-t.z)/.16)
+     const edge=margin(x-t.x,z-t.z)
+     const w=edge>.16||t.near37.some(n=>n.f===4&&n!==origin&&margin(x-n.x,z-n.z)>-.19)?1:smooth01(edge/.16)
      if(!w)continue
-     const wait=depth>0?.27*dist:.36+.25*(2-dist)
+     const wait=.24+min(.66,.049*dist)+(depth>0?0:.05)
      points.push({idx,start:h+depth*w,h,wait,old:from.color.array.slice(prev,prev+3),goal:to.color.array.slice(idx,idx+3)})
     }
    }
-   if(points.length)banks36.push({t,to,points})
+   if(points.length)banks36.push({t,to,points,tint:!seasonSource})
   }
  }
  bankMode36=mode;bankStart36=clock
@@ -5040,11 +5090,11 @@ function beginBanks36(previous,action){
 function moveBanks36(finish=false){
  if(!banks36.length)return
  const dt=finish?3:clock-bankStart36
- for(const {to,points} of banks36){
+ for(const {to,points,tint} of banks36){
   for(const {idx,start,h,wait,old,goal} of points){
    const f=smooth01((dt-wait)/.76)
    to.position.array[idx+1]=start+(h-start)*f
-   for(let c=0;c<3;c++)to.color.array[idx+c]=old[c]+(goal[c]-old[c])*f
+   if(tint)for(let c=0;c<3;c++)to.color.array[idx+c]=old[c]+(goal[c]-old[c])*f
   }
   to.position.needsUpdate=to.color.needsUpdate=true
  }
@@ -5092,9 +5142,12 @@ function draw(arrival=false,deferPaint=false){
  reset33();rows33.length=fleet.length=pollinators.length=hands33.length=birds33.length=0;
  populate();ren.shadowMap.needsUpdate=true;let map=new Map(tileList.map(t=>[key(t.q,t.r),t]));
  map.joints=new Map();connectDistricts(map);farms36(map);shores=outline(map);estuaries35(map);ecology37(map);planSites(map);linkVillages(map);map.ridges41=ridges41(map);let last=action&&!paused?history.at(-1):null
- if(last&&action.f===4){
-  for(const t of tileList)if(marineSurface(t)){
-   t.flood43=prev36.some(old=>old.q===t.q&&old.r===t.r&&(old.f===4||old.lagoon37)&&!marineSurface(old))
+ if(!paused&&!preparing&&bankMode36===mode){
+  for(const t of tileList)if(t.f===4||t.lagoon37){
+   const old=prev36.find(v=>v.q===t.q&&v.r===t.r)
+   if(!old)continue
+   if(last&&marineSurface(t)&&(old.f===4||old.lagoon37)&&!marineSurface(old))t.flood43=true
+   if(t.f===4&&old.bed36&&(!marineSurface(t)||t.flood43))t.oldBed=old
   }
  }
  for(let t of tileList)if(!last||last[0]!==t.q||last[1]!==t.r)terrain(t,map)
@@ -6904,7 +6957,8 @@ function pondLife415(){
  if(season===3)return
  const shoals=[],wings=[]
  const trails=waterMap.bodies.map(b=>b.drift415).filter(p=>p?.length>6).slice(0,3)
- for(const t of tileList){
+ const calm=t=>t.f===4&&!t.inlet&&!t.stream
+ for(const t of tileList.slice().sort((a,b)=>Number(calm(b))-Number(calm(a)))){
   if(t.f===7&&season<2&&wings.length<4)wings.push(t)
   if(t.f!==4||t.bridge||shoals.length>=4)continue
   const phi=t.q*3.71+t.r*5.2

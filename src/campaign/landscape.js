@@ -85,3 +85,19 @@ export function bankside(t,hash,noise,margin,onPath,place,winter){
   }
  }
 }
+
+// Les taches de sécheresse débordent sur les bords des terrains voisins.
+// Portée inférieure au second anneau, avec les mêmes poids de part et d’autre.
+export function dryCover(patches,x,z,noise){
+ let weight=0
+ for(const a of patches){
+  const dx=x-a.x,dz=z-a.z,r2=dx*dx+dz*dz
+  if(r2>=6.76)continue
+  const w=Math.min(1,(2.6-Math.sqrt(r2))/2.08)
+  weight+=w*w*(3-2*w)
+ }
+ if(!weight)return 0
+ const cloud=noise(.94*x+17,.94*z-6),tufts=noise(2.38*x,2.38*z+11)
+ const blend=Math.max(0,Math.min(1,weight+.54*cloud+.29*tufts))
+ return Math.min(1,weight*3)*blend*blend*(3-2*blend)*(.86+.21*tufts)
+}

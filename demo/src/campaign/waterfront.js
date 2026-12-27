@@ -66,6 +66,12 @@ function meander(x,z,dx,dz){
  return {offset:sign*(.55*sin(a)+.21*sin(b)),slope:.48*Math.cos(a)+.31*Math.cos(b)}
 }
 
+// Un champ fixe à deux échelles creuse les anses de façon asymétrique.
+export function streamWidth(x,z,noise){
+ const hollow=max(0,noise(.66*x+11,.66*z-3)+.04)
+ return max(.212,min(.415,.242+.036*sin(1.58*x+.94*z)+.115*noise(1.35*x,1.35*z)+.045*noise(4*x,4*z)+.64*hollow*hollow))
+}
+
 // Deux cubiques par traversée, avec des tangentes communes au milieu
 // et aux raccords. Source, pont, lac et sortie en mer gardent leurs ancrages.
 export function streamBed(t,ends,noise){
@@ -104,11 +110,7 @@ export function streamBed(t,ends,noise){
    points.push(p)
   }
  }
- // Un champ fixe à deux échelles creuse les anses de façon asymétrique.
- function width(x,z){
-  const hollow=max(0,noise(.66*x+11,.66*z-3)+.04)
-  return max(.212,min(.415,.242+.036*sin(1.58*x+.94*z)+.115*noise(1.35*x,1.35*z)+.045*noise(4*x,4*z)+.64*hollow*hollow))
- }
+ const width=(x,z)=>streamWidth(x,z,noise)
  function distance(x,z){
   const radius=width(x,z)
   let d=10

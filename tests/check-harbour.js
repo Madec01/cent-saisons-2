@@ -70,4 +70,29 @@ window.check=()=>{
  check(tileList.some(t=>t.outlet),'embouchure attendue '+tileList.map(t=>t.waterKind))
  const after=harbour()
  check(after===before,'port à l’embouchure '+before+' → '+after)
+ // Raccorder la mer, la fermer, puis reprendre la pose en sens inverse.
+ const strip=[[-2,0,0],[-1,0,4],[0,0,4],[1,0,4]]
+ const flanks=[[-1,-1,3],[0,-1,3],[1,-1,3],[2,-1,3],[-2,1,3],[-1,1,3],[0,1,3],[1,1,3]]
+ build([...strip,...flanks])
+ const mid=()=>tileList.find(t=>!t.q&&!t.r)
+ check(mid().stream&&springs.length===1,'source en amont')
+ preparing=false;paused=false
+ function morph(){
+  draw(false,true)
+  const bank=banks36.find(b=>b.t===mid())
+  check(bank?.points.length,'transition des berges absente')
+  const point=bank.points.find(p=>Math.abs(p.h-p.start)>.12)
+  check(point,'aucune variation de profondeur')
+  const at=()=>bank.to.position.array[point.idx+1]
+  check(abs(at()-point.start)<.001,'saut initial')
+  clock+=point.wait+.38;moveBanks36()
+  check(abs(at()-(point.start+point.h)*.5)<.001,'interpolation du lit')
+  clock+=2;moveBanks36()
+  check(!banks36.length&&abs(at()-point.h)<.001,'lit final')
+ }
+ board.place(2,0,spec(3));morph()
+ check(waterMap.bodies[0].kind==='mountainLake'&&!mid().stream&&springs.length===1,'lac sans chute')
+ board.remove(2,0)
+ morph()
+ check(mid().stream&&waterMap.bodies[0].exit35,'réouverture en mer')
 }

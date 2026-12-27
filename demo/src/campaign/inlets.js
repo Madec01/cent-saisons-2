@@ -1,7 +1,7 @@
 // Géographie visuelle. Les familles et les régions du jeu gardent leurs points.
 import {DIRS,key} from '../game/hex.js'
 
-export function inlets(board,water){
+export function inlets(board,water,open){
  const result=new Map()
  for(const body of water.bodies){
   const coasts=[], mouths=new Map()
@@ -9,7 +9,7 @@ export function inlets(board,water){
   for(const {q,r} of body.cells){
    const id=key(q,r),sides=[],rocks=[],links=[]
    DIRS.forEach(([u,v],j)=>{
-    if(board.isSea(q+u,r+v)){
+    if(board.isSea(q+u,r+v)&&(!open||open.has(key(q+u,r+v)))){
      sides.push(j)
      coasts.push({q,r,j})
     }

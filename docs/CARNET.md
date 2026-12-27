@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.76 et démo 1.36 · Des rivières jusqu’à la mer
+
+- Le paysage suit l’eau du relief jusqu’à la mer. Le calcul part du large pour distinguer la côte des cases vides enfermées dans les terres. Sans débouché, l’eau forme un étang ou un lac que peut alimenter une cascade. Les bras sans issue s’élargissent en bassins. Les chenaux ouverts conservent leurs entrées maritimes.
+- Lorsqu’une pose ferme ou ouvre une embouchure, les berges se déplacent progressivement. Les pontons, les roseaux, les canards, les poissons et les ambiances sonores suivent le type d’eau visible. Les règles des points et des vœux ainsi que les sauvegardes restent inchangées.
+- En été, la teinte des prairies sèches se mélange aux terrains voisins, y compris au-delà du bord des hexagones. Le cache des sols suit aussi les changements de sécheresse des voisins.
+- Contrôles sur les six orientations, les bras secondaires, les poches fermées et les ports. Vérification du début, du milieu et de la fin de la transition dans les deux sens, puis comparaison des sols avec et sans cache. Captures du moteur sur rivière, lac, glace et prairie sèche. Test sur téléphone physique à faire.
+
 ## V4.75.6 et démo 1.35.1 · Un objet à portée de main
 
 - Un coup de bois suivi d’une goutte accompagne l’apparition d’un objet (0,49 s). À la collecte, la même paire plus grave et espacée (0,60 s) remplace le carillon de quatre secondes. Les deux bruitages ont été créés avec Sound. Le froissement du rangement est deux fois moins fort en gain.

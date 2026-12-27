@@ -4,7 +4,7 @@ window.check=()=>{
  function verify(coords,expected){
   const b=new Board(mask),map=new Map()
   for(let [q,r,f] of coords){b.place(q,r,spec(f));map.set(key(q,r),cell(q,r,f))}
-  waterMap=classifyWater(b)
+  waterMap=watershed(b)
   for(const t of map.values()){
    t.border={}
    DIRS.forEach(([u,v],d)=>{
@@ -17,7 +17,13 @@ window.check=()=>{
   }
   estuaries35(map)
   const river=waterMap.bodies.find(b=>b.kind==='river')
-  check(river,'rivière absente')
+  if(expected<0){
+   check(!river&&waterMap.bodies[0].kind==='mountainLake','lac fermé attendu')
+   count++
+   return
+  }
+  check(river&&river.chain.length===expected+1,'tronc vers la mer')
+  if(expected<2)check(waterMap.bodies.some(b=>b.kind==='lake'),'bras mort sans lac')
   check((river.exit35?.index??-1)===expected,'sortie attendue '+expected+' obtenue '+river.exit35?.index)
   if(river.exit35)check(!map.has(key(river.exit35.q,river.exit35.r)),'sortie sur terre')
   count++
