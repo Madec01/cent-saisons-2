@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## Démo 1.35 · Au-delà d’Encremer
+
+- Quatre gravures animées sur le papier de l’atlas montrent le métier à tisser, la marée basse, les trois échos de pierre et le retour d’une Graine des Gorges à Brindelune. Durée totale de 25,6 secondes. L’ambiance du jeu continue.
+- Après la première restauration d’Encremer, le survol et son atterrissage restent intacts. Une action dans le bilan laisse la priorité au joueur. Pause, passage et relecture depuis Détails. Images fixes avec la réduction des animations.
+- Les sept îles, la sauvegarde, le transfert et la version complète restent inchangés. Les dessins sont produits localement et disponibles hors connexion. Le générateur de démo ajoute le module et ses raccords.
+- Contrôles simulés du déroulement, du retour au bilan, de la relecture et des interruptions. Le rendu sur téléphone reste à vérifier.
+
 ## V4.75.5 · Toucher l’animal que l’on voit
 
 - La cible est mémorisée au contact du doigt puis validée au relâchement. Le glissement, le pincement et l’annulation du geste ne lancent aucune observation.

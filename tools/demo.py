@@ -42,7 +42,7 @@ def html(s):
     s = s.replace('Le réveil des îles', 'Démo · Sept îles')
     s = s.replace('Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil.',
                   'Exporte ta partie pour la reprendre dans le jeu complet ou sur un autre appareil.')
-    return re.sub(r"V4[.]\d+(?:[.]\d+)?", "Démo 1.34.5", s)
+    return re.sub(r"V4[.]\d+(?:[.]\d+)?", "Démo 1.35", s)
 
 edit('index.html', html)
 manifest = json.loads((out/'manifest.webmanifest').read_text())
@@ -133,6 +133,33 @@ def styles(s):
 edit('campaign.css', styles)
 for file in [out/'LICENSE',out/'index.html',*(out/'src').rglob('*.js')]:
     edit(file, lambda s: '\n'.join(line.rstrip() for line in s.split('\n')).rstrip()+'\n')
+# Les planches de la démo sont indépendantes des régions jouables.
+# Ajouter l’épilogue après le contrôle des modules de la campagne.
+def preview_edits(name, pairs):
+    def apply(text):
+        for before, after in pairs:
+            if text.count(before) != 1:
+                raise ValueError(f'Raccord de la démo introuvable dans {name} : {before}')
+            text = text.replace(before, after)
+        return text
+    edit(name, apply)
+
+preview_edits('src/main.js', [
+    ("import {snowTracks}", "import {previewBeyond} from './campaign/epilogue.js'\nimport {snowTracks}"),
+    ("if(graphicsLost||reading){stamp=now;return}", "if(graphicsLost||reading||$('beyond')?.open){stamp=now;return}"),
+    ("clearDeparture();ui();openResult()}", "clearDeparture();ui();openResult(true)}"),
+    ("function openResult(){\n unfollowHouse()\n chapterUI.end()", "function openResult(first=false){\n unfollowHouse()\n chapterUI.end()\n previewBeyond(campaign,first)"),
+    (" const dawn=complete&&!tour44.replay", " const first=!tour44.replay\n const dawn=complete&&first"),
+    (" try{openResult()}finally{preparing=false}", " try{openResult(first)}finally{preparing=false}"),
+])
+preview_edits('src/campaign/engraving.js', [
+    ("export function engraving(canvas,id){", "export function engraving(canvas,id,extra){"),
+    ("const tick=still?0:Math.floor(seconds*16)", "const tick=still?0:Math.floor(seconds*(extra?30:16))"),
+    ("last=tick;t=still?13:seconds;age=still?22:seconds;rnd=random(932)", "last=tick;t=still&&!extra?13:seconds;age=still&&!extra?22:seconds;rnd=random(932)"),
+    ("  from(0,4.43,()=>dry('ciel',0,0,W,491,sky))\n  landscape()", "  from(0,extra?.9:4.43,()=>dry('ciel',0,0,W,491,sky))\n  if(extra)extra({age,pen,oval,fade,group,glow,star,ship,ground,birds,cottage,leaf,hatch,ease,ink,blue,green,paper,gold,rust,sun})\n  else landscape()"),
+])
+shutil.copyfile(root/'tools/demo-epilogue.js',out/'src/campaign/epilogue.js')
+
 size = round(sum(f.stat().st_size for f in out.rglob('*') if f.is_file())/1e6)
 edit('index.html', lambda s: re.sub('Environ [0-9]+ Mo', f'Environ {size} Mo', s))
 (out/'tools').mkdir()
@@ -140,4 +167,4 @@ shutil.copyfile(root/'tools/offline.mjs', out/'tools/offline.mjs')
 subprocess.run(['node',out/'tools/offline.mjs'],check=True)
 (out/'tools/offline.mjs').unlink()
 (out/'tools').rmdir()
-print(f'Démo 1.34.5 · {size} Mo · {out}')
+print(f'Démo 1.35 · {size} Mo · {out}')

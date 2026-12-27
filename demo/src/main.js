@@ -1,3 +1,4 @@
+import {previewBeyond} from './campaign/epilogue.js'
 import {snowTracks} from './campaign/snow-tracks.js'
 import {snowLight} from './campaign/snow.js'
 import {bindAlbum,keepPhoto} from './campaign/album.js'
@@ -3880,7 +3881,7 @@ const reading45=new MutationObserver(()=>{
 for(const id of pages45)if($(id))reading45.observe($(id),{attributes:true,attributeFilter:['open','class']})
 function animate(now){
  requestAnimationFrame(animate)
- if(graphicsLost||reading){stamp=now;return}
+ if(graphicsLost||reading||$('beyond')?.open){stamp=now;return}
  if(onMap){
   if(!document.hidden){chapterUI.atlas.tick(now);mix31()}
   stamp=now;return
@@ -7725,12 +7726,13 @@ function finishChapter(){
   return
  }
  if(campaign.pending)return
- if(paused||reducedHouse.matches){clearDeparture();ui();openResult()}
+ if(paused||reducedHouse.matches){clearDeparture();ui();openResult(true)}
  else launchTour()
 }
-function openResult(){
+function openResult(first=false){
  unfollowHouse()
  chapterUI.end()
+ previewBeyond(campaign,first)
  const box=$('highlights')
  box.replaceChildren()
  function row(title,value){
@@ -7883,7 +7885,8 @@ function moveTour(dt){
 function endTour(complete=false){
  if(!tour44)return
  const old=tour44.saved
- const dawn=complete&&!tour44.replay
+ const first=!tour44.replay
+ const dawn=complete&&first
  const from=dawn?{cx,cy,cz,span,angle}:null
  tour44=null
  finishSeason()
@@ -7908,7 +7911,7 @@ function endTour(complete=false){
  ren.setSize(cv.clientWidth,cv.clientHeight,false)
  shadowTime=-1;light();pause();ui()
  preparing=true
- try{openResult()}finally{preparing=false}
+ try{openResult(first)}finally{preparing=false}
  if(from&&!paused&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   landing={from,to:{cx,cy,cz,span,angle,reviewFrame},started:clock}
   moveLanding()

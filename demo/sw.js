@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='d92a08af5d503a45'
+const version='73c92b3b144fbcd9'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/naturalist-cover.webp": "aca9f3b260b6c7f3737ebdbdb3ce34010241333bc3a424c0e2373b9d6c0c646c",
@@ -130,7 +130,7 @@ const revisions={
  "assets/studio/onde.mp3": "82acde28e5546f0359ab6f54a7e4a58465fe4d21a0bac7978935468d1099a076",
  "assets/studio/paume.mp3": "b9a9febc171a1c2d2e09219c1b7b30f0c21966298d51f183eb056ee113ee76be",
  "campaign.css": "a21831aa50bf8357af05bc6cc7b6a1c03e64d8e62eccd528ca5f28f4ebde396d",
- "index.html": "299b62c9334e07d14162038b0c61a176518b71a407a0e2f0e5a8676fd2357fb4",
+ "index.html": "70c931a5995a1827b60efd74f2da9161a68b080ec350571564974ea682607a5c",
  "manifest.webmanifest": "71fe78a6a135ce8715d7b25ab2215a1d4ba315410f295cec4e97b95f86b6d26d",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
  "nature.css": "aa904176be022e0b156db72832b06e8b5f766f3339aefd51ee61e1f1905d67f3",
@@ -163,7 +163,8 @@ const revisions={
  "src/campaign/distance.js": "eae1c12c0a9bcccd2f26c72643f4260a2b51da077d418cb9969bab872fa011e6",
  "src/campaign/enchantment.js": "608d9c1e43fed6f0d73cfe27fc72ec5c84e806d6e1335a9ebb9c890d5ead08c7",
  "src/campaign/encremer.js": "7764b058427d8370687742976aea84d2506e2c40ce7fdf5ce0718126520816eb",
- "src/campaign/engraving.js": "f760d6b6eca6fb35692827ac9c27473a94f2c9a6c39fcbd385411e1f04f6880e",
+ "src/campaign/engraving.js": "4e6a124fdd4cdf8ba704444526c43c90632fffa4cc5ddbd70b0f2d2584d0f519",
+ "src/campaign/epilogue.js": "b5b7712d519ede3eb25ed9bdfe023c21cb7cae67bf6985a188bc1cd1f8b858d0",
  "src/campaign/feedback.js": "ef86c9e7e23de2f4b6b2ec0366d919104c25397ad258d5ed59369ef073ec717e",
  "src/campaign/first-voyage.js": "8a49047e57e74e02c15905170d708b2de32d60755bd5411eb9078b191abe9cde",
  "src/campaign/floating-village.js": "6029a2a4f1251b90ff2864c4266fd8e91ba4634f7c7786f219e1ee6cd21f1416",
@@ -280,7 +281,7 @@ const revisions={
  "src/game/wishes.js": "e90ee65b3dc2f0465725445866cb42bc67eb497c2d96f10e4241d777f494c725",
  "src/install.js": "a3466bf1422d5cb8116c91a9ad59321e4d14870768c65b2594ee97f2a2a64e0b",
  "src/landmarks.js": "697a385b06a493302b0313df1fb4f8dd6b3169536fc141cf638481487a98c80c",
- "src/main.js": "870b44d0c351965c16db06bd890238d759923117d3ab25082fc42652f3670fce",
+ "src/main.js": "c1f7e6fbdf927cfb23d09be24cb5eec4ca72fe4b30c967e09c4489b47167bd13",
  "src/screen.js": "c91c990d89607d8762f5fc2b99a451844d8783e4d5614dedf001bb31fe723194",
  "src/travel-seed-art.js": "abc3109334db13741d9a82ac103bfe4a6fbbb9911cc1dfa4f3fe6909802f234c",
  "src/update.js": "d4e9bcd279d36d54167ae9085bc5d56aa72e9867b612e76dbd06208fcda73e64",

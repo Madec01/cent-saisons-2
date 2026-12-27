@@ -11,7 +11,7 @@ function random(seed){
  return ()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
 }
 
-export function engraving(canvas,id){
+export function engraving(canvas,id,extra){
  let g=canvas.getContext('2d')
  const W=920,H=520
  const scale=canvas.width/W
@@ -574,12 +574,13 @@ export function engraving(canvas,id){
  absorb.fillStyle=edge;absorb.fillRect(-460,-520,920,1040);absorb.restore()
  function draw(seconds){
   if(closed)return
-  const tick=still?0:Math.floor(seconds*16)
+  const tick=still?0:Math.floor(seconds*(extra?30:16))
   if(tick===last)return
-  last=tick;t=still?13:seconds;age=still?22:seconds;rnd=random(932)
+  last=tick;t=still&&!extra?13:seconds;age=still&&!extra?22:seconds;rnd=random(932)
   g.save();g.setTransform(scale,0,0,canvas.height/H,0,0);g.clearRect(0,0,W,H)
-  from(0,4.43,()=>dry('ciel',0,0,W,491,sky))
-  landscape()
+  from(0,extra?.9:4.43,()=>dry('ciel',0,0,W,491,sky))
+  if(extra)extra({age,pen,oval,fade,group,glow,star,ship,ground,birds,cottage,leaf,hatch,ease,ink,blue,green,paper,gold,rust,sun})
+  else landscape()
   fade(ease(age,5,11),()=>{
    for(let j=0;j<17;j++){
     const a=j*7.54+t*.04

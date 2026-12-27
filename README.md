@@ -516,11 +516,11 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.34.5
+## Démo 1.35
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/100-saisons-2-demo/)
 
-Dans **Journal de bord → Donner mon avis** ou le menu de partie, tu peux rédiger quelques mots et les copier toi-même. Le brouillon reste en mémoire pendant la session. À la fin de la démo, ouvre **Détails** pour exporter ta progression ou donner ton avis. Pour organiser trois premières parties sur Brindelune, la [fiche d’observation](docs/ESSAI-DEMO.html) fonctionne aussi hors ligne une fois téléchargée.
+Dans **Journal de bord → Donner mon avis** ou le menu de partie, tu peux rédiger quelques mots et les copier toi-même. Le brouillon reste en mémoire pendant la session. Après le premier survol d’Encremer, **Au-delà d’Encremer** dévoile quatre scènes animées du prochain voyage. Tu peux faire une pause, passer la séquence ou la revoir via **Détails → Voir la suite du voyage** au bilan d’Encremer. Dans **Détails**, tu peux aussi exporter ta progression ou donner ton avis. Pour organiser trois premières parties sur Brindelune, la [fiche d’observation](docs/ESSAI-DEMO.html) fonctionne aussi hors ligne une fois téléchargée.
 
 Les sept îles des deux premières régions sont jouables, y compris leurs histoires et leurs tuiles légendaires. Dans une nouvelle partie de la démo, tu découvres la réserve, les coffres et le pouvoir Éclosion. Après Encremer, tu peux continuer à explorer ou à rejouer les îles. Le journal de bord conserve les découvertes. Dans **Sauvegardes**, **Exporter** permet de poursuivre plus tard dans le jeu complet. **Importer** remplace la progression de destination après confirmation.
 
