@@ -43,7 +43,7 @@ export const courses=[
   [13,'À l’heure de l’île','Touche l’heure à gauche pour régler la durée du jour. Dans « Nuit », choisis « Accélérer chaque nuit » pour rejoindre automatiquement le matin.','clock','day'],
   [15,'Jusqu’à l’aube','Le soir, touche « Jusqu’à l’aube » pour passer la nuit en mode manuel. Maintiens pour aller quatre fois plus vite. Relâche pour reprendre le rythme précédent.','clock','night'],
   [20,'La légende','Les trois objets du Livre réveillent la Maison vagabonde. Pose-la sans dépenser de graine. Elle change de jardin la nuit.','storyButton','legend'],
-  [23,'Observer l’île','Pince pour zoomer, tourne avec deux doigts. L’œil masque les cases. Dans ☰, « Recentrer » retrouve la vue entière.','grid','fit'],
+  [23,'Observer l’île','Touche l’œil pour contempler l’île. Glisse pour rester sur un lieu, pince pour zoomer. Retouche l’œil pour construire. Dans ☰, « Recentrer » retrouve l’île entière.','grid','fit'],
   [26,'La traversée','Après le survol, balaie l’île pour changer de saison. Touche « Carte » pour voir son dessin et découvrir la suite du récit.']
  ],extra:[
   ['Les rives libres','Compare deux points blancs, puis retouche ton préféré pour planter. Touche le large pour annuler.'],

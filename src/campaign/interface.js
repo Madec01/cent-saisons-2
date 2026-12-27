@@ -311,6 +311,7 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
   $('howToPlace').textContent=(g.board.free?'Chaque pose ouvre les cases voisines. ':'Les contours fins dessinent toute l’île. ')+
    (wet?'Touche un point blanc, ou le point doré pendant le guide, pour voir le terrain en reflet et les points. ':'Touche une case claire, ou la case dorée pendant le guide, pour voir la miniature et les points. ')+
    'Les côtés verts indiquent un bonus, les rouges une pénalité. Touche à nouveau la même case pour poser. Une autre case déplace l’aperçu. Touche le vide pour annuler. Une pose validée est définitive.'
+  $('howToPlace').textContent+=' Touche l’œil pour contempler les lieux. Glisse pour arrêter la caméra, pince pour zoomer. Retouche l’œil pour revenir.'
   $('fusionHelp').hidden=!c.knows('build')
   if(g.cycle&&c.knows('pocket'))$('howToPlace').textContent+=' Glisse une graine en réserve. Dès la pose suivante, touche sa miniature pour la reprendre.'
   if(g.cycle&&c.knows('power'))$('howToPlace').textContent+=' Touche le nom du pouvoir sous la branche pour l’utiliser.'
@@ -325,8 +326,10 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
   $('pips').innerHTML=Array.from({length:g.seasonLength},(_,i)=>'<i'+(i<g.inSeason?' class="filled"':'')+'></i>').join('')
   $('pips').setAttribute('aria-label',g.inSeason+' poses sur '+g.seasonLength+' dans la saison')
   $('reserve').textContent=c.pending?'Dernier choix':done?'Île terminée':g.queue.remaining+' graine'+(g.queue.remaining>1?'s':'')+' à semer'
-  $('grid').textContent=shown?'Vue libre':'Cases'
-  $('grid').hidden=done||choosing
+  if(!document.body.classList.contains('contemplating')){
+   $('grid').textContent=$('grid').title=shown||done?'Contempler l’île':'Reprendre la construction'
+  }
+  $('grid').hidden=c.pending||choosing
   $('label').textContent=(g.board.tiles.size+Number(!!c.legend?.placed))+' / '+g.board.cells+' cases'
   if(g.board.free){
    $('label').textContent=done?(g.board.placed+Number(!!c.legend))+' cases':g.placements+' / '+(g.placements+g.queue.remaining)+' poses'

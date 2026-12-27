@@ -49,7 +49,7 @@ export function cliffColors(x,z,noise){
 
 export const opalGrass=[
  ['84b862','8ab964','79b363'],['94af52','a1b25a','90ac54'],
- ['a8a056','aca65e','ad9956'],['d4e4e6','dbeae7','cbdcdb']]
+ ['96a15e','a8a75d','ad9956'],['d4e4e6','dbeae7','cbdcdb']]
 export const opalSoils=[
  ['5c966e','739552','aa6949','a4c4bf'],['908061','957259','a26b47','c2cece'],
  ['f4dbae','f6e1bb','eacc9c','e5ddcb'],['86b465','8da857','be954c','d5e5e6'],

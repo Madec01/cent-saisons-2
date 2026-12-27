@@ -7,6 +7,7 @@ import {sowing,firstDrift,touchWater} from './campaign/seeds.js'
 import {anchoring} from './campaign/anchoring.js'
 import {grove,memoryTree} from './campaign/memory-tree.js'
 import {beachCover} from './campaign/beach.js'
+import {frameIsland,buildPitch,viewpoints,lookout} from './campaign/camera.js'
 import {immersion,miniatures} from './campaign/immersion.js'
 import {crossingStage,surfUniforms,surfShader,handover} from './campaign/arrival.js'
 import {opalBuilding,localHome,buildOpal} from './campaign/opal-homes.js'
@@ -760,7 +761,7 @@ function refreshClock(){
  if(dial.textContent!==time)dial.textContent=time
  if(dial.title!==label)dial.title=label
 }
-const moonTint=new T.Color(0x9fbeff),nightSky=new T.Color(0x829edb),nightGround=new T.Color(0x575576)
+const moonTint=new T.Color(0x9fbeff),nightSky=new T.Color(0x91ade3),nightGround=new T.Color(0x626482)
 const sunsetSky=new T.Color(0xf9a4a1),sunsetGround=new T.Color(0xce6754),twilight=new T.Color(0x9098da)
 let lastMinute=-1,shadowTime=-1,shadowSeason=-1
 function light(dt=0){
@@ -785,9 +786,9 @@ function light(dt=0){
   if(shadowSeason!==season||!dt||clock-lastShadow34>=profile34.delay)ren.shadowMap.needsUpdate=true
   shadowTime=solar;shadowSeason=season
  }
- sun.color.set([0xffedd5,0xffedcb,0xffcc89,0xe3efff][season]).lerp(tint.value,warm*.84).lerp(moonTint,n)
- sun.intensity=((1.87+elev*.57)*direct.value*(1-n)+.46*n)*(1-.55*cloud.value)
- sky.intensity=((1.14+elev*.32)*(1-.26*fade)*(1-n)+.81*n)*(1-.13*cloud.value)
+ sun.color.set([0xffedd5,0xffedcb,0xffdeac,0xe3efff][season]).lerp(tint.value,warm*.84).lerp(moonTint,n)
+ sun.intensity=((1.87+elev*.57)*direct.value*(1-n)+.556*n)*(1-.55*cloud.value)
+ sky.intensity=((1.14+elev*.32)*(1-.26*fade)*(1-n)+.966*n)*(1-.13*cloud.value)
  sky.color.set([0xd6e8fe,0xdbeaff,0xeee2da,0xc3dafe][season]).lerp(sunsetSky,warm*.69).lerp(twilight,fade).lerp(nightSky,n)
  sky.groundColor.set(0xe4c498).lerp(sunsetGround,warm).lerp(nightGround,n)
  lampPower.value=n*lamps.value
@@ -869,7 +870,7 @@ function noise(x,z){let a=floor(x),b=floor(z),u=x-a,v=z-b;u*=u*(3-2*u);v*=v*(3-2
 function cell(q,r,f){return {q,r,f,x:D*(q+r/2),z:3*r}}
 function margin(x,z){return A-max(abs(x),abs(.5*x+.8660254*z),abs(.5*x-.8660254*z))}
 function line(x,z,a,b){let dx=b.x-a.x,dz=b.z-a.z,t=max(0,min(1,((x-a.x)*dx+(z-a.z)*dz)/12));return hypot(x-a.x-t*dx,z-a.z-t*dz)}
-const ground=['9ec861 94ba53 91ba55','99bb4e a7c357 92b24d','b9a14e c9a650 d2ae54','deebed eef3ef c9dce6'].map(s=>s.split(' '));
+const ground=['9ec966 8db960 95c35a','9cb655 b1c25b 90ae4d','a69c50 c1a456 beaa5c','dbe9ed f1f4ef c7dbe8'].map(s=>s.split(' '));
 const cid=(x,z)=>Math.round(x*10000)+','+Math.round(z*10000)
 function connectDistricts(map){
  let id=0,visited=new Set()
@@ -1226,10 +1227,10 @@ model('Champignon',(box,cyl,roof,put)=>{
 // Hauteur, rayon, forme, printemps (ombre et soleil), été, automne.
 const woods35={
  Erable:[.64,.211,'fan','8cba42','c2d960','58863c','d82f1b'],
- Hetre:[.74,.224,'dome','598e3b','9bb84e','366c3a','bd5525'],
+ Hetre:[.74,.224,'dome','598e3b','9bb84e','366c3a','ad6936'],
  Chataignier:[.68,.255,'fork','749737','c0c955','4a712f','dc881b'],
- Aulne:[.57,.156,'fork','497e40','83b454','286150','9a9133'],
- Meleze:[.87,.171,'spire','83b54b','bed950','568d4b','f5ad21'],
+ Aulne:[.57,.156,'fork','497e40','83b454','286150','799046'],
+ Meleze:[.87,.171,'spire','83b54b','bed950','568d4b','eeb336'],
  PinMaritime:[.67,.24,'table','255749','588452','315e46','365d42'],
  Cypres:[.84,.084,'spire','285444','467a42','295a3e','3a623c'],
  Olivier:[.44,.202,'fork','698564','a3b381','788e66','8a935d'],
@@ -3067,7 +3068,12 @@ function terrain(t,map){
  }
  if(t.wind)h=windSurface(x,y,z,slope,j,season,h,noise)
  if(t.opal)h=opalSurface(x,y,z,slope,j,season,h,noise)
- const col=rgb(h)
+ // Les prairies fraîches restent vertes par endroits, sans frontières entre cases.
+ let col=rgb(h)
+ if(season===2&&(grass.includes(h)||h==='9a753d')){
+  const fresh=smooth01(.43+1.85*noise(.51*x+13,.51*z-9)+.52*noise(1.7*x,1.7*z))
+  if(fresh>0)col=col.clone().lerp(rgb(t.wind?'74974e':t.opal?'82924f':'809948'),fresh*.87)
+ }
  for(let i=0;i<3;i++)c.push(col.r,col.g,col.b)
  if(f>=7&&f!==9&&y<.63)shadeLand37(t,a,d,b,season)
  if(!t.wind&&f===5&&!win&&y>.078&&y<.495){
@@ -3783,6 +3789,9 @@ function animate(now){
  if(frost?.frame)framePose(frost,clock-frost.start-frost.duration)
  if(drop)tickPose()
  if(landing)moveLanding()
+ if(balcony?.active&&!fingers.size&&!document.querySelector('dialog[open]')){
+  placeCamera(balcony.advance(dt))
+ }
  moveBanks36();if(seasonFade)moveSeason();nextSeason36()
  paint()
 }
@@ -4434,20 +4443,20 @@ function fit(glide=false){
  if(drop)drop.frame=null
  if(trackingHouse)unfollowHouse()
  follow=null
- // Le cadrage reste stable quand la frontière des poses avance.
- const plan=campaign&&!onMap&&shown
- const frame=plan?Array.from(board.mask,k=>cell(...parse(k),0)):tileList
- if(plan&&seasonMode?.kind==="tide")for(const t of seasonMode.spots)frame.push(atCell(t))
- let X=[],Y=[];for(let t of frame){X.push(t.x*cos(yaw)-t.z*sin(yaw));let y=-(t.x*sin(yaw)+t.z*cos(yaw))*sin(angle);Y.push(y-1.6,y+(t.f===0?2.36:1.55))}
- let x0=min(...X),x1=max(...X),a=(x0+x1)/2,b=-(min(...Y)+max(...Y))/2/sin(angle);
- cx=a*cos(yaw)+b*sin(yaw);cz=-a*sin(yaw)+b*cos(yaw);cy=0;
- span=max(8,x1-x0+6.6,(max(...Y)-min(...Y)+3)*cv.clientWidth/cv.clientHeight)
- if(reviewFrame)span=max((x1-x0+5.7)*cv.clientWidth/reviewFrame.w,(max(...Y)-min(...Y)+2)*cv.clientWidth/reviewFrame.h)
- if(plan){
-  const h=cv.clientHeight
-  const gap=min(h*.24,h<520?64:126)
-  const pad=campaign.game.cycle?min(5.3,1.9+.38*campaign.game.placements):5.3
-  span=max(x1-x0+pad,(max(...Y)-min(...Y)+.6)*cv.clientWidth/max(1,h-2*gap))
+ if(campaign&&!onMap){
+  const w=cv.clientWidth,h=cv.clientHeight,playing=shown&&!campaign.game.ended
+  const guided=playing&&!!campaign.target
+  // Tous les points permis restent accessibles. Le guide peut ignorer les
+  // rivages encore interdits, même quand ils dépassent de part et d’autre.
+  const spots=playing||choosingHouse?targets.map(t=>t.userData):[]
+  angle=buildPitch(w,h)
+  ;({cx,cy,cz,span}=frameIsland(tileList,spots,reviewFrame?.w||w,reviewFrame?.h||h,yaw,angle,
+   {guided,playing,review:!!reviewFrame}))
+ }else{
+  let X=[],Y=[];for(let t of tileList){X.push(t.x*cos(yaw)-t.z*sin(yaw));let y=-(t.x*sin(yaw)+t.z*cos(yaw))*sin(angle);Y.push(y-1.6,y+(t.f===0?2.36:1.55))}
+  let x0=min(...X),x1=max(...X),a=(x0+x1)/2,b=-(min(...Y)+max(...Y))/2/sin(angle)
+  cx=a*cos(yaw)+b*sin(yaw);cz=-a*sin(yaw)+b*cos(yaw);cy=0
+  span=max(8,x1-x0+6.6,(max(...Y)-min(...Y)+3)*cv.clientWidth/cv.clientHeight)
  }
  overviewSpan=span
  if(glide&&(drop||frost)){
@@ -5334,7 +5343,7 @@ for(const [id,g] of Object.entries(lib)){
   let ny=normal.getY(i),l=.48+.68*sqrt(c.g)+.12*ny
   let bright=gold||species==='Pommier'
   let summer=pine?c.clone().multiplyScalar(.92):rgb(bright?'82a338':species==='Oak'?'4b8338':'609641').clone().multiplyScalar(l)
-  let autumn=pine?c.clone().multiplyScalar(.85):rgb(gold?'eda326':species==='Sakura'?'c04026':species==='Oak'?'da6124':'d07f30').clone().multiplyScalar(l)
+  let autumn=pine?c.clone().multiplyScalar(.85):rgb(gold?'dbb53b':species==='Sakura'?'b64032':species==='Oak'?'ba692d':'c59343').clone().multiplyScalar(l)
   let wood=woods35[species.slice(6)]
   if(wood){
    summer=rgb(wood[5]).clone().multiplyScalar(l*(.64+.62*c.g))
@@ -7002,9 +7011,42 @@ if($('undo'))$('undo').onclick=()=>{finishPose();history.pop();replay();fit()};
 $('reset').onclick=()=>{if(!history.length||confirm('Effacer les poses de cette scène ?'))start(true)};
 $('preset').onchange=()=>{const i=$('preset').selectedIndex;if([31,41,42,43].includes(i)){preferredSeason=i===42?1:i===43?0:2;$('season').selectedIndex=preferredSeason}start()};$('season').onchange=()=>{if(!paused)takeSeasonSnapshot();draw()};
 $('rotate').onclick=()=>{follow=null;yaw+=PI/3;fit()};$('fit').onclick=fit;
-$('grid').onclick=()=>{if(!campaign&&!shown&&span<6)fit();shown=!shown;grid.visible=shown;if(campaign&&shown)fit();if(ghost){ghost=null;draw()}else{ui();paint()}};
+let balcony=null
+function cameraView(){return {cx,cy,cz,span,yaw,angle,aspect:cv.clientWidth/cv.clientHeight,autoFrame}}
+function placeCamera(view){
+ if(view)({cx,cy,cz,span,yaw,angle}=view)
+}
+function endLookout(){
+ const previous=balcony?.close()
+ if(!previous)return
+ shown=grid.visible=!campaign.game.ended
+ autoFrame=previous.autoFrame
+ placeCamera(previous)
+ ui()
+ if(autoFrame&&abs(previous.aspect-cv.clientWidth/cv.clientHeight)>.001)fit()
+ else paint()
+}
+$('grid').onclick=()=>{
+ if(!campaign){
+  if(!shown&&span<6)fit()
+  shown=grid.visible=!shown
+  if(ghost){ghost=null;draw()}else{ui();paint()}
+  return
+ }
+ if(balcony.active){endLookout();return}
+ if(!shown&&!campaign.game.ended){shown=grid.visible=true;autoFrame=true;ui();fit();return}
+ if(tour44||departure||onMap||seasonMode||choosingHouse||campaign.pending)return
+ finishPose();finishLanding();hideTreeNotice()
+ if(trackingHouse)unfollowHouse()
+ follow=null;ghost=null;shown=grid.visible=false
+ refreshPreview()
+ const view=cameraView(),sites=viewpoints(tileList,islandTree?.origin,homes,monuments)
+ placeCamera(balcony.start(view,cameraView,sites,view.aspect,paused||reducedHouse.matches,campaign.game.ended))
+ hud419.wake()
+ paint()
+}
 $('photo').onclick=()=>{grid.visible=false;paint();let a=document.createElement('a');a.download='Cent-Saisons-'+SEASONS[season]+'.png';a.href=cv.toDataURL();a.click();grid.visible=shown;paint()};
-function zoom(k,queue=false){finishLanding();if(trackingHouse)unfollowHouse();autoFrame=false;mixAt=-1;span=min(board.free?max(65,overviewSpan*1.4):65,max(1.15,span*k));if(queue)cameraDirty34=true;else paint()}
+function zoom(k,queue=false){balcony?.stop();finishLanding();if(trackingHouse)unfollowHouse();autoFrame=false;mixAt=-1;span=min(board.free?max(65,overviewSpan*1.4):65,max(1.15,span*k));if(queue)cameraDirty34=true;else paint()}
 $('plus').onclick=()=>zoom(.79);$('minus').onclick=()=>zoom(1.26);
 let treeTimer
 let treeVisit=null
@@ -7027,6 +7069,7 @@ function listenToTree(){
 }
 function tap(x,y){
  if(onMap||tour44)return
+ balcony?.stop()
  if(frost){frost.frame=null;finishFrost();paint()}
  if(cameraDirty34)paint()
  const r=cv.getBoundingClientRect()
@@ -7079,7 +7122,7 @@ cv.onpointerdown=e=>{
  finishLanding()
  follow=null;cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,e)
  moved=fingers.size>1;origin=e
- swipe=!moved&&e.pointerType==='touch'&&campaign?.memory&&!onMap&&!tour44&&
+ swipe=!balcony?.active&&!moved&&e.pointerType==='touch'&&campaign?.memory&&!onMap&&!tour44&&
   (span>=overviewSpan*.94||$('final').open&&!$('houseVisit').hidden)
 }
 const distance=([a,b])=>hypot(a.clientX-b.clientX,a.clientY-b.clientY)
@@ -7108,6 +7151,7 @@ cv.onpointermove=e=>{
  }
  if(hypot(e.clientX-origin.clientX,e.clientY-origin.clientY)>7)moved=true
  if(!moved)return
+ balcony?.stop()
  hud419?.move()
  if(trackingHouse)unfollowHouse()
  autoFrame=false
@@ -7174,7 +7218,7 @@ function viewSeason(direction=1){
  draw()
  if(wave.active&&bank.season_sweep)playSound('season_sweep',.23)
 }
-function resize(){if(reviewFrame){chapterUI.reframe();return}ren.setSize(cv.clientWidth,cv.clientHeight,false);if(tileList){if(tour44){moveTour(0);paint()}else if(departure)paint();else if(onMap)mapView();else if(reframeHouse)reframeHouse();else fit()}}
+function resize(){if(balcony?.active){ren.setSize(cv.clientWidth,cv.clientHeight,false);balcony.stop();paint();return}if(reviewFrame){chapterUI.reframe();return}ren.setSize(cv.clientWidth,cv.clientHeight,false);if(tileList){if(tour44){moveTour(0);paint()}else if(departure)paint();else if(onMap)mapView();else if(reframeHouse)reframeHouse();else fit()}}
 const campaignRoot=$('voyage')
 let wishViews=[],relicViews=[]
 const relicBirths=new Map()
@@ -7616,6 +7660,7 @@ function sendCard(){
 }
 function clearIsland(){
  dryGround.clear()
+ balcony?.close()
  encounters.reset(clock)
  passing=null
  skyReflection(null)
@@ -7637,7 +7682,7 @@ function clearIsland(){
 }
 // Le modèle de campagne est reconstruit une seule fois. L’atlas conserve
 // l’horloge de la traversée et le bouton Passer jusqu’au dernier plan.
-const hud419=campaignRoot&&immersion(cv,()=>!onMap&&!ghost&&!seasonMode&&!choosingHouse&&!campaign.target&&
+const hud419=campaignRoot&&immersion(cv,()=>balcony?.active||!onMap&&!ghost&&!seasonMode&&!choosingHouse&&!campaign.target&&
  !campaign.pending&&!campaign.game.ended&&!tour44&&!fingers.size&&$('playHouse').hidden&&!$('advice').classList.contains('teaching'))
 const stage419=crossingStage(scene,sea)
 let aspect419,marks419,light419
@@ -8094,6 +8139,10 @@ function drawTitle(elapsed){
 let autoFrame=true
 if(campaignRoot){
  campaign=new Campaign()
+ balcony=lookout($('toolbar'),$('grid'),reducedHouse)
+ window.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&balcony.active&&!document.querySelector('dialog[open]'))endLookout()
+ })
  const updateSky=skyControls()
  $('leaveFlight').onclick=()=>endTour()
  $('replayFlight').onclick=launchTour
@@ -8259,6 +8308,7 @@ if(campaignRoot){
   $('settings').querySelectorAll('.lessonChoice').forEach(el=>el.classList.remove('lessonChoice'))
  })
  const menu=$('islandMenu')
+ $('satchel').onclick=()=>chapterUI.tales.machine(campaign.id)
  document.addEventListener('pointerdown',e=>{
   if(treeVisit&&e.target!==cv){hideTreeNotice();paint()}
  },true)

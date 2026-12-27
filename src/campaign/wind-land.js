@@ -5,7 +5,7 @@ function ease(t){t=min(1,max(0,t));return t*t*(3-2*t)}
 export const windNames=['Pic de jade','Bambouseraie','Village suspendu','Prairie de hautes herbes','Bassin de montagne','Rizière en terrasses','Colline','Étang aux lotus','Lande','Rive de galets','Bosquet de cerisiers','Pâturage']
 export const windGrass=[
  ['8fbb72','8dbc69','85b66c'],['76a752','81aa56','7ba458'],
- ['b7a256','bc9959','c8a05d'],['d4e7e8','e9f2f1','c8dde3']]
+ ['a2a557','b1985c','c5a962'],['d4e7e8','e9f2f1','c8dde3']]
 export const windSoils=[
  ['72a57c','609368','a58c52','c7e4e6'],['868f59','859450','ba7841','d0dbe1'],
  ['9da49b','a5a799','aea591','d3d9dc'],['92ba6b','77a254','b48b4d','dae7e8'],

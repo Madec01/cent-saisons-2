@@ -62,6 +62,7 @@ export function storyBook(c,{sound,icons,names,bookNames,collect,coffer}){
  }
  function hud(){
   button.hidden=!c.knows('book')
+  $('satchel').hidden=button.hidden
   if(button.hidden){clear();return}
   const count=c.tale.count,pending=unread(c.book,count)
   $('storyCount').textContent=count+'/5'
@@ -135,7 +136,7 @@ export function storyBook(c,{sound,icons,names,bookNames,collect,coffer}){
   const lock=locks[island]
   const categories=['Chapitres',lock?.loom?'Métier':lock?'Coffres':'Inventaire','Fins'],counts=[limit(),lock?.chests?fragmentCount(island,b.lock):b.items.length,b.ends.length]
   content.innerHTML='<div class="taleCover"><div><div class="folio">'+name()+'</div><h2>'+title+'</h2></div></div>'+
-   '<div class="taleTabs">'+categories.map((s,i)=>'<button aria-pressed="'+(i===tab)+'">'+s+'<b>'+counts[i]+' / '+(i===0?5:3)+'</b></button>').join('')+'</div>'
+   '<div class="taleTabs">'+categories.map((s,i)=>'<button aria-pressed="'+(i===tab)+'">'+(i===1?'<svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6" aria-hidden="true"><path d="M8 5V3Q8 1 10 1h4q2 0 2 2v2M3 5h18l1 11q0 3-3 3H5q-3 0-3-3ZM3 8q9 7 18 0"/><rect x="10" y="10" width="4" height="4" rx="1"/></svg>':'')+s+'<b>'+counts[i]+' / '+(i===0?5:3)+'</b></button>').join('')+'</div>'
   if(!art.has(cover))art.set(cover,illustration(cover))
   const front=content.querySelector('.taleCover')
   front.append(art.get(cover))
