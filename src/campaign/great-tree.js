@@ -32,7 +32,7 @@ export function treeInk(count){
 export function chartTree(count,regions,memories){
  const $=id=>document.getElementById(id)
  const button=$('greatTreeEntry'),drawing=treeInk(count)
- button.innerHTML=drawing+'Grand Arbre'
+ button.innerHTML=drawing+'<span>Grand Arbre ›</span>'
  button.onclick=()=>{
   const [,title,text]=lines.filter(([n])=>count>=n).at(-1)
   $('treeDrawing').innerHTML=drawing

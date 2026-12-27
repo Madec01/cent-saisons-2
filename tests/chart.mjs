@@ -143,3 +143,28 @@ for(const [w,h] of [[320,740],[393,852],[740,360],[1920,1080]]){
  const end=passage(area,3,4,1,16)
  assert(end.position.distanceTo(anchor(area,4).add(end.offset))<1e-9)
 }
+
+import {guide,destination,routePath} from '../src/campaign/atlas-guide.js'
+const log={runs:{},plays:{},stars:{},port:0}
+assert.equal(guide(log,1).action,'Explorer l’Archipel du Nord')
+for(const sea of regions){
+ for(const id of sea.islands){
+  assert.equal(destination(log,id),id)
+  assert.equal(guide(log,id,sea).id,id)
+  for(const [w,h] of [[320,568],[568,320],[390,844],[844,390]]){
+   const area=layout(w,h,sea)
+   const d=routePath(area,w,h,log.port,id)
+   assert(d.startsWith('M')&&!d.includes('NaN'),sea.id+' '+id+' '+w)
+   assert.equal(routePath(area,w,h,id,id),'')
+  }
+  log.port=id
+  log.plays[id]=1
+  if(id===3)assert.equal(guide(log,4,sea).action,'Découvrir les Brumes d’Opale')
+ }
+}
+assert.equal(destination(log,18),null)
+assert.equal(guide(log,18,regions.at(-1)).action,'Retour à la carte')
+log.runs[1]={moves:[]}
+assert.equal(destination(log,18),1)
+assert.equal(destination(log,18,opal),null)
+console.log('Cap vers chaque escale, zéro étoile, reprise et fin de campagne vérifiés')

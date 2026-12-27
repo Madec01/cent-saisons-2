@@ -55,7 +55,7 @@ export function travellerUI(c,{draw,open,sound,markers=draw}){
   const editing=!library&&visiting(c)
   list.replaceChildren()
   $('travellerProse').textContent=editing?'Essaie les Gorges sur l’eau ou les Bâtisseurs près des villages. Ton souvenir d’origine est conservé.':
-   'Sur la carte régionale, touche « Revoir mon île », puis « Faire grandir ». Chaque île restaurée peut accueillir tes graines.'
+   'Sur la carte régionale, touche une île restaurée, puis « Faire grandir ». Chaque île restaurée peut accueillir tes graines.'
   $('travellerHelp').open=editing&&!c.data.travellers?.found.length
   $('travellerHelp').lastElementChild.textContent=instructions
   const unlocked=unlockedSeeds(c.data)

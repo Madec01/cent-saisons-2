@@ -174,6 +174,7 @@ with sync_playwright() as pw:
  p.tap('#taleClose')
  p.set_viewport_size({'width':360,'height':740})
  p.tap('[data-island="1"]')
+ p.tap("#visitPlay")
  p.tap('#begin')
  p.evaluate('audio481.length=0')
  for n in (4,7,12,13,18):

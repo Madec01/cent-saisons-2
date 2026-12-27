@@ -67,6 +67,7 @@ with sync_playwright() as pw:
  tap('#home')
  p.tap('#north')
  tap('.memory')
+ tap('#visitOriginal')
  tap('#discover')
  assert p.is_hidden('#settle')
  assert p.locator('#recipes button').count()==3

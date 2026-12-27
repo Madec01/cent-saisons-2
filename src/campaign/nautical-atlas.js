@@ -1,3 +1,5 @@
+import {islandDone} from '../data/campaign.js'
+import {destination,guide,restored,routePath} from './atlas-guide.js'
 import {unlockedSeeds} from './travellers.js'
 import {firstFilm} from './first-voyage.js'
 import {firstVoyage} from './remembrance.js'
@@ -43,11 +45,14 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   region.height=h
   if(film){film.resize();return}
   if(root.dataset.view==='world'&&!zoom){paper.redraw();return}
+  const path=routePath(region,w,h,c.data.port,destination(c.data,c.limit,selected))
+  $('portCourse').setAttribute('d',path)
   for(const [i,row] of [...$('archipelago').children].entries()){
    const p=region.points[i]
    if(!p)continue
    row.style.left=p.left+'px'
-   row.style.setProperty('--shift',Math.max(100-p.left,Math.min(w-p.left-100,0))+'px')
+   const margin=Math.min(w*.247,97)
+   row.style.setProperty('--shift',Math.max(margin-p.left,Math.min(w-p.left-margin,0))+'px')
    row.style.top=p.top+'px'
    row.style.setProperty('--diameter',Math.max(46,p.size)+'px')
   }
@@ -96,7 +101,7 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   $('mapHeading').textContent=world?'Carte retrouvée':selected.name
   $('mapScale').querySelector('span').textContent=world?'Accueil':'Monde'
   $('mapScale').setAttribute('aria-label',world?'Menu principal':'Carte du monde')
-  $('mapHint').textContent=world?'Pince pour zoomer · Touche le nom entouré':'Choisis ton escale'
+  if(world||name==='region')directions(world)
  }
  function home(title,trial){
   zoom?.cancel();zoom=null;paper.close()
@@ -174,48 +179,77 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   zoom={cancel:clean}
   layer.onfinish=()=>{clean();finish()}
  }
+ function choose(id){
+  if(!c.data.memories[id]){c.data.runs[id]?sail(id):present(id);return}
+  const sheet=$('visitMode'),run=c.data.runs[id]
+  $('visitName').textContent=chapter[id-1].name
+  $('visitOriginal').onclick=()=>{sheet.close();sail(id,{memory:true,original:true})}
+  $('gardenChoice').hidden=c.blocked||!unlockedSeeds(c.data).length
+  $('visitGarden').onclick=()=>{sheet.close();sail(id,{memory:true,grow:true})}
+  $('visitPlay').textContent=run?'Reprendre ma partie':'Rejouer'
+  $('visitPlay').onclick=()=>{sheet.close();run?sail(id):present(id)}
+  sheet.showModal()
+  sheet.scrollTop=0
+ }
+ function directions(world){
+  const {area,id,action}=guide(c.data,c.limit,world?null:selected)
+  const button=$('nextPort')
+  const count=restored(c.data,selected)
+  $('total').textContent=count+' / '+selected.islands.length+' îles restaurées'
+  $('mapHint').textContent=world?'Pince pour zoomer':selected.name
+  if(world){
+   button.textContent=action+' ›'
+   button.onclick=()=>change(false,null,area)
+  }else if(id){
+   button.textContent=(c.data.runs[id]?'Reprendre '+chapter[id-1].name:'Partir vers les terres inconnues')+' ›'
+   button.onclick=()=>c.data.runs[id]?sail(id):present(id)
+  }else{
+   button.textContent=action+' ›'
+   button.onclick=()=>{
+    if(!area){change(true);return}
+    selected=area
+    view('region');ports();resize()
+    if(!reduce.matches)root.animate([{opacity:.25},{opacity:1}],{duration:420,easing:'ease-out'})
+   }
+  }
+ }
  function ports(){
-  const {stars,plays,best,runs,memories}=c.data
-  $('total').textContent='★ '+selected.islands.reduce((n,id)=>n+(stars[id]||0),0)+' / '+selected.islands.length*3
+  const {stars,runs,memories}=c.data
   const list=$('archipelago')
-  // Une reprise ou un import peut remplacer le terrain à nombre de poses égal.
+  const target=destination(c.data,c.limit,selected)
   list.replaceChildren()
-  selected.islands.forEach(nr=>{
-   const {def,name}=chapter[nr-1]
-   const id=def.id,locked=id>c.limit
-   const n=runs[id]?.moves.length||0,done=!!plays[id]
+  selected.islands.forEach(id=>{
+   const {name}=chapter[id-1],locked=id>c.limit
    const row=document.createElement('div'),b=document.createElement('button')
    row.className=id===c.data.port?'escale docked':'escale'
    b.disabled=locked;b.className='island';b.dataset.island=id
    row.append(b);list.append(row)
-   // Garder les indices de placement stables sans laisser de cible ni de
-   // nom accessible pour les escales qui ne sont pas encore ouvertes.
-   if(locked){row.hidden=true;return}
-   const known=done||!!runs[id]
-   row.classList.add(done?'complete':known?'underway':'uncharted')
-   const state=runs[id]?.branch?'Reprendre ma variante':n?'Reprendre · '+n+' pose'+(n>1?'s':''):done?'Rejouer · '+best[id]+' pts':'Commencer · '+c.setup(id).poses+' poses'
+   if(locked){
+    b.hidden=true
+    const lock=document.createElement('span')
+    lock.className='mistLock'
+    lock.setAttribute('role','img')
+    lock.setAttribute('aria-label','Île verrouillée · Restaure les îles précédentes')
+    lock.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>'
+    row.append(lock)
+    return
+   }
+   const done=islandDone(c.data,id),run=runs[id],known=done||!!run
+   row.classList.add(run?'underway':done?'complete':'uncharted')
+   row.classList.toggle('recommended',id===target)
+   const state=run?'◐ En cours · Reprendre':done?'✓ Restaurée':'✧ Nouvelle escale'
    const rank=done?'★'.repeat(stars[id]||0)+'☆'.repeat(3-(stars[id]||0)):''
+   if(memories[id]){
+    b.classList.add('memory')
+    b.setAttribute('aria-haspopup','dialog')
+   }
    b.innerHTML='<span class="islandPlate"><b>'+(known?name:'Terres inconnues')+'</b><span>'+state+'</span></span>'
-   b.querySelector('.islandPlate').insertAdjacentHTML('afterbegin',
+   if(id===target)b.querySelector('.islandPlate').insertAdjacentHTML('afterbegin',
     '<svg class="portRing" aria-hidden="true" viewBox="0 0 162 36" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="M133 5 C92 -1 13 3 4 17 S62 38 122 31 C180 24 164 1 77 3 M8 24 Q22 34 74 34"/></svg>')
    if(done)b.insertAdjacentHTML('beforeend','<span class="islandStars">'+rank+(c.data.harmonies?.[id]?' ✿':'')+'</span>')
-   b.onclick=()=>present(id)
-   if(memories[id]){
-    const visit=document.createElement('button')
-    visit.className='memory'
-    visit.textContent='Revoir mon île'
-    visit.setAttribute('aria-label','Revoir '+name+' · '+memories[id].score+' points')
-    visit.onclick=()=>{
-     if(!unlockedSeeds(c.data).length||c.blocked){sail(id,{memory:true});return}
-     const sheet=$('visitMode')
-     $('visitName').textContent=name
-     $('visitOriginal').onclick=()=>{sheet.close();sail(id,{memory:true,original:true})}
-     $('visitGarden').onclick=()=>{sheet.close();sail(id,{memory:true,grow:true})}
-     sheet.showModal()
-    }
-    row.append(visit)
-   }
+   b.onclick=()=>choose(id)
   })
+  directions(root.dataset.view==='world')
  }
  function refresh(){
   updateContinue()
@@ -337,7 +371,7 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
     if(opened)page.classList.remove('unfold')
     else paper.reveal(false,reduce.matches?0:920)
     if(!reduce.matches)for(const el of [hud,$('paperTools')])el.animate([{opacity:0},{opacity:1}],{duration:790})
-    $('north').focus({preventScroll:true})
+    $('nextPort').focus({preventScroll:true})
    }
   })
  }

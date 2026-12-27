@@ -75,7 +75,7 @@ export function storyBook(c,{refreshThread,sound,icons,names,bookNames,collect,c
   button.hidden=!ids.length
   if(!ids.length)return
   button.classList.toggle('hasPage',ids.some(id=>unread(c.bookFor(id))))
-  button.firstElementChild.textContent=ids.length===1?'✦ Livre de '+chapter[ids[0]-1].name:'✦ Livres des îles'
+  button.setAttribute('aria-label',ids.length===1?'Livre de '+chapter[ids[0]-1].name:'Livres des îles')
   $('mapProgress').textContent=ids.length===1?progress(c.bookFor(ids[0]),ids[0]):
    ids.length+' récits · '+ids.filter(id=>!locks[id]).reduce((n,id)=>n+c.bookFor(id).items.length,0)+'/9 objets'+
     (ids.some(id=>locks[id])?' · '+ids.reduce((n,id)=>n+fragmentCount(id,c.bookFor(id).lock),0)+'/12 coffres':'')+
@@ -90,6 +90,7 @@ export function storyBook(c,{refreshThread,sound,icons,names,bookNames,collect,c
  }
  function open(active,entry=null,id=c.id){
   clear();local=active;island=id
+  $('mapProgress').hidden=active
   $('natureCollection').hidden=active
   $('seedCollection').hidden=active||!c.data.plays[16]
   dialog.setAttribute('aria-label','Livre de '+name())
