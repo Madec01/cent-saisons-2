@@ -12,6 +12,16 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.68.0 · Sur les traces du vivant
+
+- À Brindelune, le guide explique la plume après la onzième pose et montre le menu si aucun visiteur ne se présente. La plume ouvre une fiche sans imposer de lecture. Rocambre introduit les conditions, le feuilletage et le portrait. Plumepré relie les pistes aux habitats et à l’attente. L’aide reprend ces gestes.
+- Sur l’île, le Carnet du naturaliste présente d’abord l’emblème, la piste épinglée et les nouvelles rencontres. Le statut distingue découverte, présence et première rencontre sur cette île. « Comment l’attirer ? » donne accès au schéma et aux conditions avant les témoignages.
+- Dans Explorer, sur une île restaurée dont l’habitat convient, l’attente utilise la vague de saison et la lumière du jour. Le jeu respecte la pause, les animations réduites et les réglages de nuit. Il reste à observer soi-même le visiteur. Ni les poses ni le score du souvenir ne changent.
+- La première observation affiche une plume aux couleurs de l’espèce avec un trait et le son du crayon. Les 18 emblèmes révèlent chacun une anecdote personnelle, y compris pour les découvertes déjà enregistrées. La démo 1.27.0 conserve ses 33 espèces et ses sept anecdotes.
+- IndexedDB passe en version 2. Le carnet garde un portrait par espèce en dehors des 12 dernières vues. La migration reprend le dernier cliché encore lié. Un ancien cliché déjà évincé est irrécupérable par le jeu. Les photos restent locales, hors export JSON.
+
+Contrôles du parcours sur écran tactile simulé de 320 × 568, avec test de changement de saison et d’heure pour le martin-pêcheur. Vérification des 469 rencontres sur 18 îles, de la reprise sans cycle de saison, de l’épinglage et de la migration des photos après douze nouveaux clichés. Les essais ne mesurent pas la fluidité sur téléphone réel.
+
 ## V4.67.2 · Le carnet de terrain
 
 - Couverture en cuir vert à l’hirondelle dorée, papier vieilli et ruban de retour au sommaire. Le carnet s’ouvre seul à la première consultation de la session. Une fiche appelée depuis l’île s’ouvre directement.

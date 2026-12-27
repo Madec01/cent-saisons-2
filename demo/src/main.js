@@ -708,6 +708,7 @@ function canDawn415(){
 }
 function startDawn415(){
  if(dawn415||!canDawn415()||onMap)return
+ endFieldTime()
  const rise=rises415[season]
  const start=solar>=sets415[season]?solar-24:solar
  // Le temps solaire est continu à minuit. Seule sa vitesse change.
@@ -716,7 +717,34 @@ function startDawn415(){
  if(paused){paused=false;pause()}
  refreshClock()
 }
+// Parenthèse de contemplation sur un souvenir. La vitesse du jour et
+// le passage automatique des nuits reprennent après la rencontre.
+let fieldTime=null
+function endFieldTime(){
+ if(!fieldTime)return
+ fieldTime=null
+ nature?.cancelWait()
+}
+function meetWildlife({season:target,hour}){
+ if(!campaign.memory||tour44||onMap){nature.cancelWait();return}
+ cancelDawn415()
+ if(trackingHouse)unfollowHouse()
+ if(balcony.active)endLookout()
+ follow=null
+ if(season!==target)viewSeason(1,target)
+ const hours=(hour-solar+24)%24
+ fieldTime={start:solar,hours,age:0,duration:min(3.6,1.3+hours*.12),done:false}
+ if(paused||reducedHouse.matches){
+  solar=hour
+  wanderer?.advance(solar,clock)
+  light()
+  fieldTime.done=true
+  nature.arrived()
+  paint()
+ }
+}
 function cancelDawn415(){
+ endFieldTime()
  const restore=dawn415?.resumePause
  if(dawn415?.walk)$('houseNight').textContent='☾ Suivre une nuit'
  dawn415=null
@@ -724,6 +752,19 @@ function cancelDawn415(){
  if(restore){paused=true;pause()}
 }
 function timeOfDay415(dt){
+ if(fieldTime){
+  const t=fieldTime
+  if(!t.done){
+   t.age+=dt
+   const f=min(1,t.age/t.duration)
+   solar=(t.start+smooth01(f)*t.hours)%24
+   if(f===1&&!wave.active){
+    t.done=true
+    nature.arrived()
+   }
+  }
+  return
+ }
  if(dawn415&&dawn415.season!==season)cancelDawn415()
  if(!dawn415&&autoSun){
   solar=(solar+dt*24/dayLength)%24
@@ -765,7 +806,7 @@ function refreshClock(){
  if(minutes!==lastMinute){
   lastMinute=minutes
   $('hourText').textContent=floor(minutes/60)+' h '+String(minutes%60).padStart(2,'0')
-  if(autoSun||dawn415)$('hour').value=minutes/60
+  if(autoSun||dawn415||fieldTime)$('hour').value=minutes/60
  }
  let label=$('hourText').textContent+' · '+profiles[weatherType].name+(front?'…':'')
  const dial=$('clock')
@@ -3848,7 +3889,7 @@ function animate(now){
   moveTour((now-stamp)*.001)
   if(!tour44)return
   light(dt)
- }else if(autoSun||dawn415||front){
+ }else if(autoSun||dawn415||fieldTime||front){
   const before=solar
   if(!onMap)timeOfDay415(min(.25,(now-stamp)*.001))
   if(wanderer&&solar!==before)wanderer.advance(solar,clock)
@@ -4996,7 +5037,7 @@ function draw(arrival=false,deferPaint=false){
  drawDepth(shores.values())
  for(let t of tileList)for(let a of t.animals||[])spawn(a,t)
  for(let m of wheels)m.rotation.z=-clock*.63;for(let m of rotors)m.rotation.z=clock*.83;for(let a of fauna)a.update(clock)
- $('animals').textContent='Faune · '+fauna.length
+ if(!campaign)$('animals').textContent='Faune · '+fauna.length
  $('water').textContent=[...new Set(waterMap.bodies.map(b=>b.inlet43||KIND_LABEL[b.kind]+(b.kind==='river'&&b.exit35?' → mer':'')))].join(' · ')
 
  flush();riverRoute(map);flush();shadowField.needsUpdate=true;light();buildLife();gather33()
@@ -6843,10 +6884,7 @@ function gather33(){
   breakers({tiles:tileList,reefs:reefs37,batch:batch33,stamp:stamp33,motion,stone,froth,weather:weatherNow,rise:riseAt})
   return
  }
- if(campaign&&(!onMap||foyer)){
-  launch45()
-  $('animals').textContent='Faune · '+(fauna.length+4)
- }
+ if(campaign&&(!onMap||foyer))launch45()
  pondLife415()
  for(let t of tileList)if(t.port)launch33(t)
  for(let r of rows33){
@@ -7332,11 +7370,11 @@ function frameReview(){
  }
  fit()
 }
-function viewSeason(direction=1){
+function viewSeason(direction=1,target){
  finishLanding()
  if(!campaign.memory||tour44||onMap)return
  cancelDawn415()
- const next=(season+direction+4)%4
+ const next=target??(season+direction+4)%4
  if(!paused&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   // Conserver exactement ce qui est visible, même au milieu d’une autre vague.
   // Une saison en avant correspond à un doigt allant de droite à gauche.
@@ -8287,6 +8325,7 @@ if(campaignRoot){
  })
  nature=naturalist(campaign,scene,{
   turn:()=>playSound('brinde_page',.085),
+  wait:meetWildlife,cancelWait:endFieldTime,
   name:id=>id<=campaign.limit?chapter[id-1]?.name:null,
   playing:()=>!onMap&&!foyer&&!sailing419&&!!campaign.game,
   prefer:()=>preferThread(campaign),
@@ -8299,6 +8338,7 @@ if(campaignRoot){
    if(['owl','kingfisher','gull','swallow','crane','heron'].includes(type))playSound('brinde_bird',.065,.27)
   },
   start(){
+   endFieldTime()
    finishPose();finishLanding();hideTreeNotice()
    if(ghost){ghost=null;guides()}
    if(trackingHouse)unfollowHouse()

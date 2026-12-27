@@ -44,6 +44,19 @@ window.testView=()=>({ready:nature.list().filter(r=>r.ready).map(r=>r.sp.id),dat
 window.testFrame=()=>{paint();return [cx,cy,cz,span,shown]}
 window.restoreTest=()=>{const copy=new Campaign({getItem(){},setItem(){}});copy.import(campaign.export());return copy.data.nature}
 window.testOpen=id=>nature.open(id)
+window.natureIdentity=id=>document.querySelector('.natPlate .natRubric').textContent.startsWith('Planche '+String(1+nature.list().findIndex(r=>r.sp.id===id)).padStart(2,'0'))
+window.setTestPause=value=>{paused=value;pause()}
+window.testTime=()=>({hour:solar,season,autoSun,paused,ready:nature.list().filter(r=>r.ready).map(r=>r.sp.id)})
+window.testEvening=()=>{
+ viewSeason(1,1)
+ $('hour').value=18;$('hour').oninput()
+ return nature.list().find(r=>r.sp.id==='kingfisher').wait
+}
+window.testAdvance=()=>{
+ const samples=[]
+ for(let i=0;i<25;i++){clock+=.25;timeOfDay415(.25);light(.25);paint();samples.push(solar)}
+ return samples
+}
 '''
   p.route('**/src/'+source+'.js',lambda route,request,body=body:route.fulfill(content_type='application/javascript',body=body))
  p.goto(url)
@@ -52,6 +65,11 @@ window.testOpen=id=>nature.open(id)
  def save(name):
   p.screenshot(path='captures/nature-'+name+'.png')
   print(name,p.evaluate('[...document.querySelectorAll("dialog[open]")].map(x=>x.id)'),flush=True)
+ assert p.evaluate("go(1,'tutorial',11)")==[1,11]
+ assert 'plume' in p.inner_text('#lessonName')
+ assert p.is_visible('#fieldQuill.lessonFocus') or p.is_visible('#help.lessonFocus')
+ assert 'Carnet du naturaliste' in p.inner_text('#tip')
+ save('lecon')
  assert p.evaluate("go(2,'tutorial',4)")==[2,4]
  assert p.is_visible('#help.lessonFocus')
  p.tap('#help')
@@ -64,7 +82,10 @@ window.testOpen=id=>nature.open(id)
  p.tap('.natCover')
  entries=p.locator('.natEntry')
  assert entries.count()>1
+ assert entries.first.get_attribute('data-species')=='miststag'
  entries.first.tap()
+ p.tap('.natNotes summary')
+ assert p.is_visible('.natChecks')
  assert p.is_disabled('[aria-label="Page précédente"]')
  label=p.inner_text('.natPlate .natRubric')
  p.tap('[aria-label="Page suivante"]')
@@ -74,6 +95,41 @@ window.testOpen=id=>nature.open(id)
  p.tap('.natTop .natBack:not(.natBinding)')
  assert entries.first.is_visible()
  p.tap('.natClose')
+ # Retour depuis une plume et rendez-vous sur une île restaurée.
+ p.evaluate("go(1,'nature')")
+ p.tap('.natClose')
+ p.wait_for_selector('#fieldQuill')
+ sid=p.get_attribute('#fieldQuill','data-species-id')
+ save('plume')
+ p.tap('#fieldQuill')
+ assert p.is_visible('.natDetail')
+ assert p.evaluate('id=>natureIdentity(id)',sid)
+ assert p.is_hidden('#fieldQuill')
+ assert p.is_visible('.natGo')
+ p.tap('.natClose')
+ wait='kingfisher'
+ assert p.evaluate('testEvening()'),p.evaluate('testTime()')
+ p.evaluate('id=>testOpen(id)',wait)
+ score=p.evaluate('testView().score')
+ save('attente')
+ p.emulate_media(reduced_motion='no-preference')
+ p.evaluate('setTestPause(false)')
+ before=p.evaluate('testTime()')
+ assert not before['paused']
+ p.tap('.natWait')
+ samples=p.evaluate('testAdvance()')
+ assert len(set(samples))>3,samples
+ p.wait_for_selector('#fieldNote.fieldArrival')
+ after=p.evaluate('testTime()')
+ assert wait in after['ready'] and before['season']!=after['season'] and before['hour']!=after['hour'],(before,after)
+ assert before['autoSun']==after['autoSun'] and before['paused']==after['paused']
+ assert p.evaluate('testView().score')==score
+ p.emulate_media(reduced_motion='reduce')
+ p.evaluate('setTestPause(true)')
+ assert wait not in p.evaluate('testView().data.seen')
+ p.tap('#fieldNote')
+ assert p.is_visible('#fieldReturn')
+ p.tap('#fieldReturn')
  for i in [1,4,8,13]:
   print(p.evaluate(f"go({i},'nature')"),flush=True)
   assert p.is_visible('#naturalist')
@@ -91,6 +147,7 @@ window.testOpen=id=>nature.open(id)
   p.wait_for_timeout(2000)
   print(p.evaluate('testFrame()'),flush=True)
   save('suivi'+str(i))
+  assert 'Nouvelle espèce découverte' in p.inner_text('#fieldNote')
   assert p.is_visible('#photo')
   end=p.evaluate('testView()')
   assert end['data']['seen'][sid]==[i] and end['score']==start['score']
@@ -105,6 +162,8 @@ window.testOpen=id=>nature.open(id)
   p.tap('#fieldReturn')
   p.evaluate('testOpen("'+sid+'")')
   assert p.is_visible('.natPhoto')
+  assert 'Déjà découverte' in p.text_content('.natState')
+  assert 'Présente actuellement' in p.text_content('.natState')
   p.tap('.natClose')
  p.evaluate("go(1,'nature');testAlbum()")
  p.tap('[data-species="kingfisher"]')
