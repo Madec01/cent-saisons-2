@@ -97,6 +97,28 @@ window.endTest=()=>{
  p.set_viewport_size(dict(width=740,height=360))
  p.evaluate('window.onresize()')
  for i in range(7):
+  if i==2:
+   p.evaluate('point()')
+   start=p.evaluate('take()')
+   touch=p.context.new_cdp_session(p)
+   def gesture(kind,*points):
+    touch.send('Input.dispatchTouchEvent',dict(type='touch'+kind,touchPoints=[dict(id=k,x=x,y=y) for k,(x,y) in enumerate(points)]))
+   gesture('Start',(310,160),(430,160))
+   gesture('Move',(275,130),(465,190))
+   near=p.evaluate('take()')
+   assert near['span']<start['span'] and abs(near['yaw']-start['yaw'])>.1,(start,near)
+   gesture('Move',(310,160),(430,160))
+   gesture('End')
+   assert p.evaluate('take().span')>near['span']
+   gesture('Start',(310,160))
+   gesture('Move',(372,148))
+   gesture('End')
+   touch.detach()
+   assert abs(p.evaluate('take().cx')-start['cx'])>.01
+   assert not p.evaluate('point()[5]') and p.evaluate('take().placed')==2
+   p.tap('#help')
+   p.tap('#fit')
+   print('Pincement, rotation, déplacement sans pose puis recentrage OK',flush=True)
   for j in [0,1]:
    x,y,ok,node,guided,preview=p.evaluate('point()')
    if (i,j) in [(0,0),(3,1)]:snap('paysage'+str(i))

@@ -1604,13 +1604,20 @@ body:has(#dragTile) #tray .canKeep{opacity:.35}
 .navigator main #dawn415{min-height:42px}
 .navigator main :is(#skip,#dismissLesson){min-height:36px}
 .navigator main #dismissLesson{min-width:36px}
-#gestureHint{position:absolute;z-index:6;left:50%;translate:-50% 0;top:calc(var(--north) + 145px);
- width:min(248px,100% - 166px);color:#fff3ce;font:italic 15px/1.25 Georgia,serif;text-align:center;text-wrap:balance;
- background:radial-gradient(ellipse,#0626309e,transparent 71%);text-shadow:0 1px 3px #01171e,0 1px 7px #01171e;pointer-events:none}
-body:is(.atlas,.review,.quiet,.contemplating,.departing,.previewing,.meetingTree) #gestureHint,
-body:has(dialog[open],#taleNews:not([hidden]),#wishNews:not([hidden])) #gestureHint{visibility:hidden}
+/* Même emplacement que le guide, hors des commandes latérales.
+   Le centrage reste indépendant du mouvement vertical de deliverLetter. */
+.navigator footer #gestureHint{
+ position:absolute;inset-inline:var(--west) var(--east);margin-inline:auto;
+ bottom:calc(var(--deck) + 39px);width:min(380px,90vw);max-width:calc(100% - var(--west) - var(--east));
+ box-sizing:border-box;padding:7px 12px;color:#fff3ce;font:italic 15px/1.3 Georgia,serif;
+ text-align:center;text-wrap:balance;background:#082b3da8;border-radius:16px;
+ text-shadow:0 1px 3px #01171e;pointer-events:none
+}
+body:is(.atlas,.review,.quiet,.contemplating,.departing,.previewing,.meetingTree,.sowing,.inField) #gestureHint,
+body:has(dialog[open],#taleNews:not([hidden]),#wishNews:not([hidden]),#treeNotice:not([hidden])) #gestureHint,
+footer:has(:is(#advice,#info,#playHouse,#explainPose):not([hidden])) #gestureHint{visibility:hidden}
 @media(max-height:520px) and (orientation:landscape){
- #gestureHint{top:calc(var(--north) + 58px);width:min(380px,100% - 180px);font-size:13px}
+ .navigator footer #gestureHint{bottom:66px;font-size:13px;width:min(380px,74vw)}
 }
 @media(prefers-reduced-motion:no-preference){
  #gestureHint{animation:deliverLetter 6.2s both}

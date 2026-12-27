@@ -681,6 +681,7 @@ function bindDawn(button){
   if(!e.isPrimary||e.button!==0||dawnPress)return
   skipClick=false
   if(dawn415?.walk||(!dawn415&&!canDawn415()))return
+  clearGesture('night')
   const press=dawnPress={id:e.pointerId,initial:dawn415}
   button.setPointerCapture(e.pointerId)
   press.timer=setTimeout(()=>{
@@ -5196,6 +5197,7 @@ function ui(){
   if(campaign.memory)chapterUI.seasonButtons(season)
   travelTools?.hud()
   nature?.hint()
+  if(shown&&!ghost&&!choosingHouse&&!dawn415&&!trackingHouse&&!$('dawn415').hidden)firstGesture(campaign,'night')
   return
  }
  const done=board.tiles.size===37,challenge=mode===4;

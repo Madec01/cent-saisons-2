@@ -30,24 +30,28 @@ export function breakdown(g,q,r,p){
  return rows
 }
 
+export const cameraGestures='Glisse un doigt pour explorer. Écarte deux doigts pour zoomer, pince pour reculer. Tourne-les pour pivoter. ☰ → Recentrer.'
+export const cameraWalk='Touche l’œil pour te promener. Glisse pour t’arrêter et observer les habitants. Retouche l’œil pour reprendre la construction.'
+export const fieldLinks='Un champ contre un hameau rapporte 2 points hors hiver. Le vert indique un gain et le rouge une perte.'
+
 // Les numéros sont les poses déjà effectuées. Réserver, ouvrir un livre,
 // comparer deux rives et utiliser un pouvoir ne font pas avancer une leçon.
 export const courses=[
  {name:'Brindelune',theme:'Les premières graines',lessons:[
   [0,'À ton rythme','Sème tes graines pour réveiller Brindelune. Touche le point doré pour voir ta future prairie.','tray'],
   [1,'Premières pousses','Les étoiles sont facultatives. Deux terres qui partagent un côté sont voisines. Essaie la forêt près de la prairie pour gagner 1 point.','tray'],
-  [2,'Les affinités','Le hameau renaît. Place le champ à côté pour gagner 2 points. Dans l’aperçu, le vert indique un gain et le rouge une perte.','tray'],
+  [2,'Observe le hameau',cameraGestures,'help','fit'],
   [3,'Additionne les liens','Ce hameau touchera le champ (+2), le village (+2) et la mer (+1). Touche le point doré puis « Détail » pour vérifier les 5 points.','tray','detail'],
   [4,'Le Livre','Deux hameaux voisins font briller une clé. Touche-la sur l’île pour la recueillir. Le Livre garde tes trouvailles.','storyButton'],
   [5,'La branche des saisons','Une feuille pousse à chaque pose. La sixième annonce l’été. Touche la branche pour découvrir comment protéger tes prairies.','branch'],
   [6,'Les indices du récit','Pose le verger près des arbres. Dans le Livre, les mots dorés suggèrent les voisins à réunir pour retrouver les objets.','storyButton'],
   [7,'Les vœux','À toi de choisir tes rives. Touche le cœur puis « Suivre ce vœu » pour le garder en vue. Les vœux exaucés se replient.','wishes'],
+  [8,'Une promenade',cameraWalk,'grid'],
   [9,'Les étoiles','Aucune étoile n’est nécessaire pour continuer. Plante toutes tes graines à ton rythme. Touche le score pour revoir tes points.','stats'],
   [11,'Une plume sur l’île','Touche la plume à droite pour ouvrir le Carnet du naturaliste. Quand elle se colore, un animal est à découvrir sur l’île.','fieldQuill'],
   [13,'À l’heure de l’île','Touche l’heure à gauche pour régler la durée du jour. Dans « Nuit », choisis « Accélérer chaque nuit » pour rejoindre automatiquement le matin.','clock','day'],
   [15,'Jusqu’à l’aube','Le soir, touche « Jusqu’à l’aube » pour passer la nuit en mode manuel. Maintiens pour aller quatre fois plus vite. Relâche pour reprendre le rythme précédent.','clock','night'],
   [20,'La légende','Les trois objets du Livre réveillent la Maison vagabonde. Pose-la sans dépenser de graine. Elle change de jardin la nuit.','storyButton','legend'],
-  [23,'Observer l’île','Touche l’œil pour contempler l’île. Glisse pour rester sur un lieu, pince pour zoomer. Retouche l’œil pour construire. Dans ☰, « Recentrer » retrouve l’île entière.','grid','fit'],
   [26,'La traversée','Après le survol, balaie pour changer de saison. Touche « Carte » pour découvrir la suite. Sur le papier, le Grand Arbre grandit à chaque île restaurée.']
  ],extra:[
   ['Les rives libres','Compare deux points blancs, puis retouche ton préféré pour planter. Touche le large pour annuler.'],
@@ -128,7 +132,7 @@ export function lesson(c,mode,ghost){
   const firstFree=[
    'Réveille l’île en semant tes graines. Touche un point blanc pour voir ta prairie, puis retouche-le pour planter.',
    'Les étoiles sont facultatives. Deux terres qui partagent un côté sont voisines. Essaie une forêt contre une prairie pour gagner 1 point.',
-   'Un champ contre un hameau vaut +2 hors hiver. Le vert indique un gain, le rouge une perte.',
+   cameraGestures,
    'Chaque voisin compte. Touche « Détail » pour comparer les points avant de confirmer.',
    'Ouvre le Livre en haut à droite. Les mots dorés indiquent les terrains à rapprocher pour trouver les objets.'
   ]

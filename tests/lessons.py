@@ -29,6 +29,10 @@ with sync_playwright() as pw:
 window.campaignKnowsPower=()=>campaign.knows("power")
 window.nightTick=dt=>{timeOfDay415(dt);refreshClock();return {age:dawn415?.age??null}}
 window.land=()=>openIsland(1)
+window.nightAtSeven=()=>{
+ finishPose();finishSeason();chapterUI.clearNews()
+ solar=22+50/60;refreshClock()
+}
 window.sprouts=()=>[homes.length,visitors45.length,fauna.length,!!islandTree]
 window.islandTrial=(id,n)=>{
  if(!$('devPanel').open)$('devMenu').click()
@@ -83,7 +87,13 @@ window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
   if i==1:
    assert 'facultatives' in p.inner_text('#tip')
    assert '☆' not in p.inner_text('#stats')
-  if i==2:assert '☆' in p.inner_text('#stats')
+  if i==2:
+   assert '☆' in p.inner_text('#stats')
+   assert all(x in p.inner_text('#tip') for x in ('Glisse','Écarte','pince','pivoter','Recentrer'))
+   assert p.is_visible('#help.lessonFocus')
+   p.tap('#help')
+   assert p.is_visible('#fit.lessonChoice')
+   p.tap('#fit')
   if i==4:
    assert p.is_visible('#storyButton.lessonFocus')
    snap('livre',True)
@@ -96,6 +106,7 @@ window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
   p.touchscreen.tap(x,y)
   assert p.is_visible('#explainPose')
   if i==0:assert 'graine du Souvenir' in p.inner_text('#tip')
+  if i==2:assert 'hameau (+2)' in p.inner_text('#tip') and 'rouge' in p.inner_text('#tip')
   if i==3:
    assert p.is_visible('#explainPose.lessonFocus')
    assert '+5' in p.inner_text('#explainPose')
@@ -111,7 +122,14 @@ window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
  assert 'vœux' in p.inner_text('#advice')
  assert p.is_visible('#wishes.lessonFocus')
  assert p.is_hidden('#discover') and p.is_hidden('#pocket') and p.is_hidden('#giftsBar')
+ p.evaluate('nightAtSeven()')
+ assert p.is_visible('#dawn415') and p.is_hidden('#gestureHint')
+ assert p.is_visible('#wishes.lessonFocus') and 'vœux' in p.inner_text('#tip')
  snap('ete',True)
+ p.tap('#dismissLesson')
+ # L’invitation d’Alba est prioritaire même après avoir fermé la leçon.
+ assert 'Alba' in p.inner_text('#tip') and p.is_hidden('#gestureHint')
+ assert not p.locator('main .lessonFocus').count()
  p.tap('.seasonLine')
  assert not p.locator('#cycleContent [data-do],#cycleContent [data-guide]').count()
  assert 'Réserve' not in p.inner_text('#cycleContent')
@@ -123,6 +141,7 @@ window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
  assert len(lessons)==3 and lessons[0].startswith('Brindelune') and lessons[1:]==['Carnet du naturaliste','Album du voyageur'],lessons
  assert 'Réserve' not in p.inner_text('#guide')
  assert 'Aucun score' in p.inner_text('#lessonBook')
+ assert all(x in p.text_content('#cameraGuide') for x in ('pivoter','Recentrer','l’œil'))
  p.select_option('#linkTile','hamlet')
  assert 'Champ' in p.inner_text('#linkPairs') and '-1' in p.inner_text('#linkPairs')
  p.tap('#lessonToggle')
@@ -132,7 +151,7 @@ window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
  p.tap('#howTo')
  p.tap('#lessonToggle')
  assert p.is_visible('#lessonName')
- for id,n,text in [(1,9,'Aucune étoile'),(1,13,'durée'),(1,15,'quatre fois'),
+ for id,n,text in [(1,8,'l’œil'),(1,9,'Aucune étoile'),(1,13,'durée'),(1,15,'quatre fois'),
                    (2,0,'source'),(2,8,'sentiers'),(2,21,'veillées'),(3,0,'réserve'),(3,6,'habitats'),(3,22,'village'),(3,31,'fins'),
                    (4,3,'coffres'),(5,0,'Éclosion'),(6,4,'brise-vent'),(7,0,'encre'),
                    (8,3,'métier'),(9,13,'Marée basse'),(10,28,'Abondance'),(11,42,'Grand gel'),(13,2,'pierres'),(14,0,'cédraie'),(14,13,'cosse'),
@@ -263,6 +282,6 @@ window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
  p.tap('#dismissLesson')
  assert not p.locator('main .lessonFocus').count()
  assert not errors,errors[:2]
- print('Zoom, sept poses, calcul des liens, pouvoirs, relecture et douze îles OK')
+ print('Zoom, sept poses, calcul des liens, pouvoirs, relecture et dix-huit îles OK')
  b.close()
 srv.shutdown()

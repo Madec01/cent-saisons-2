@@ -358,7 +358,6 @@ export function campaignUI(c,{refreshThread,renderer,atlasKit,onSail,open,home,s
   $('howToPlace').textContent=(g.board.free?'Chaque pose ouvre les cases voisines. ':'Les contours fins dessinent toute l’île. ')+
    (wet?'Touche un point blanc, ou le point doré pendant le guide, pour voir le terrain en reflet et les points. ':'Touche une case claire, ou la case dorée pendant le guide, pour voir la miniature et les points. ')+
    'Les côtés verts indiquent un bonus, les rouges une pénalité. Touche à nouveau la même case pour poser. Une autre case déplace l’aperçu. Touche le vide pour annuler. Une pose validée est définitive.'
-  $('howToPlace').textContent+=' Touche l’œil pour contempler les lieux. Glisse pour arrêter la caméra, pince pour zoomer. Retouche l’œil pour revenir.'
   $('howToPlace').textContent+=' La plume à droite ouvre le Carnet du naturaliste. Elle se colore quand un visiteur est à découvrir. Épingle une piste, suis une trace ou observe un visiteur.'
   if(c.knows('book'))$('howToPlace').textContent+=' Le Livre raconte cette île. La Sacoche contient ses trouvailles. Sur la carte, le Journal du cartographe raconte le monde.'
   if(c.knows('build'))$('howToPlace').textContent+=' Le Carnet réunit les découvertes de construction.'

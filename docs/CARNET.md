@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.75.2 · Observer Brindelune
+
+- Après deux poses, le guide explique comment déplacer la vue, zoomer, dézoomer, tourner et retrouver le cadrage d’ensemble. Le menu indique où toucher pour recentrer. Le champ explique son bonus lors de l’aperçu. La promenade avec l’œil arrive après huit poses au lieu de vingt-trois.
+- Les gestes restent consultables dans **☰ → Aide et objectif → Observer et déplacer la vue**. Aucune manipulation de caméra n’est imposée pour avancer.
+- Les rappels brefs sur la nuit et le zoom utilisent la place du bandeau quand elle est libre. Les leçons et indices ont priorité. Le centrage horizontal ne dépend plus de l’animation verticale.
+- La démo 1.34.2 reprend ces changements. Double toucher, progression, sons et sauvegardes inchangés.
+
 ## V4.75.1 · Un écho au nord
 
 - Le dernier plan du prologue reprend le battement du Grand Arbre. Le navigateur a une direction, mais il ignore encore quelle île il découvrira. Le nom de Brindelune se révèle pendant l’approche en bateau.

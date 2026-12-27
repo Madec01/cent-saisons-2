@@ -1,5 +1,5 @@
 import {landscapeGoal} from './harmony.js'
-import {courses,terrain,links,lesson,teaching,breakdown,tileName,signed} from './lessons.js'
+import {cameraGestures,cameraWalk,fieldLinks,courses,terrain,links,lesson,teaching,breakdown,tileName,signed} from './lessons.js'
 
 const $=id=>document.getElementById(id)
 let dismissed,highlighted
@@ -118,6 +118,7 @@ export function manual(c,refresh){
   add(note,'b',h.title+' · '+(h.done?'✓':h.progress+' / '+h.target))
   add(note,'p','Défi facultatif · '+h.rule+' Touche le score pour suivre ce paysage.')
  }
+ $('cameraGuide').textContent=cameraGestures+' '+cameraWalk
  for(const [i,course] of courses.entries()){
   if(i>=c.limit||i+1!==c.id&&!c.data.plays[i+1])continue
   const current=c.id===i+1&&!c.data.plays[c.id]
@@ -129,6 +130,7 @@ export function manual(c,refresh){
    const line=add(chapter,'div','')
    add(line,'b',title)
    add(line,'p',text)
+   if(i===0&&at===2)add(line,'p',fieldLinks)
    if(c.id===i+1&&c.game.placements===at)line.className='currentLesson'
   }
   if(!current)for(const [title,text] of course.extra||[]){
@@ -198,6 +200,8 @@ export function teach(c,ghost,shown,choosing,mode,preview){
    title.textContent=nonzero.length>1?nonzero.map(([,v],i)=>i?signed(v):v).join('  ')+'  =  '+preview.total:nonzero[0]?.[0]||'Aperçu'
    title.hidden=false
    if(!g.placements&&g.current.family==='meadow')tip.textContent='Chaque tuile est une graine du Souvenir. Retouche la même case pour y envoyer ta graine de prairie.'
+   else if(c.id===1&&g.placements===2&&g.current.family==='field')
+    tip.textContent='Le champ touche le hameau (+2). Vert pour un gain, rouge pour une perte. Retouche la case pour planter.'
    else if(!tip.textContent.includes('·'))tip.textContent='Retouche la même case pour planter cette graine.'
   }
   return
@@ -210,6 +214,7 @@ export function teach(c,ghost,shown,choosing,mode,preview){
  title.hidden=false
  tip.textContent=step.text
  advice.hidden=false
+ clearGesture()
  advice.classList.add('teaching')
  if(step.focus){
   const legend=step.next==='legend'&&!$('playHouse').hidden
@@ -228,6 +233,7 @@ export function teach(c,ghost,shown,choosing,mode,preview){
    clearHint()
    if(prior)tip.replaceChildren(...prior)
    else advice.hidden=true
+   if(!$('dawn415').hidden)firstGesture(c,'night')
   }
  }
 }
@@ -243,18 +249,19 @@ export function clearGesture(kind){
  gesture=null
 }
 export function firstGesture(c,kind){
- if(!c?.game||c.id!==1||!teaching(c)||gesture||!c.game.placements||
-    document.body.matches('.previewing,.contemplating,.meetingTree,.departing,.atlas,.review')||
+ if(!c?.game||c.id!==1||!teaching(c)||gesture||!c.game.placements||highlighted||
+    !$('advice').hidden||!$('info').hidden||!$('playHouse').hidden||
+    document.body.matches('.previewing,.contemplating,.meetingTree,.departing,.atlas,.review,.inField,.trackingHouse,.quiet')||
     document.querySelector('dialog[open],#treeNotice:not([hidden]),#taleNews:not([hidden]),#wishNews:not([hidden])'))return
  let hints=seen.get(c.data)
  if(!hints)seen.set(c.data,hints=new Set())
- if(hints.has(kind)||kind==='night'&&highlighted?.next==='night')return
+ if(hints.has(kind))return
  hints.add(kind)
  gesture=document.createElement('span')
  gesture.id='gestureHint'
  gesture.setAttribute('role','status')
  gesture.dataset.hint=kind
- gesture.textContent=kind==='night'?'Jusqu’à l’aube · Maintiens pour avancer ×4. Touche l’heure pour régler les nuits.':'Pour revoir toute l’île, touche ☰ puis Recentrer.'
- document.querySelector('main').append(gesture)
+ gesture.textContent=kind==='night'?'Maintiens « Jusqu’à l’aube » pour accélérer la nuit ×4. Touche l’heure pour les réglages.':'Pour revoir toute l’île, touche ☰ puis Recentrer.'
+ $('advice').after(gesture)
  gestureTimer=setTimeout(()=>clearGesture(),6200)
 }
