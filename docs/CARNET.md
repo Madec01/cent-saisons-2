@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.71.6 · Le don du Grand Arbre
+
+- Le prologue conserve ses 63 secondes, le voyage en 3D, les trois battements, la musique et le raccord avec la carte. Après le dernier battement, l’aventurier ferme les yeux. Une vision illustrée remplace la lettre de la cabine. Les paroles restent sous-titrées sans voix off.
+- Le visage du Grand Arbre se dessine dans le bois. Il tend une feuille portant neuf graines, puis la penche au-dessus des mains du voyageur. Les mêmes graines y restent visibles jusqu’au retour en mer. Le premier feuillet du Journal raconte la rencontre.
+- Le carillon du prologue cède la place au son des graines et des feuilles. Les passages de papier sont coupés dans le mixage. Le réglage des bruitages s’applique au don. Les sons du jeu sur les îles restent inchangés.
+- Même scène dans la démo 1.30.6. Aucun changement de sauvegarde. Pour la revoir, ouvrir le Journal de bord puis « Revoir le prologue ».
+
 ## V4.71.5 · Un casque avant le large
 
 - Une pousse dorée entre les écouteurs accompagne un conseil d’écoute pendant cinq secondes avant MaDeC. Le temps passé en arrière-plan ne compte pas. La vidéo et la musique démarrent ensuite ensemble. « Passer » mène toujours au menu en un geste.

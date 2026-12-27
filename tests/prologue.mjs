@@ -35,10 +35,10 @@ for(const aspect of [.45,1,2.1])for(const reduced of [true,false]){
  assert.deepEqual(seasons,[0,1,2,3,1])
  assert(last.growth<.01&&last.life===0)
 }
-// Seule coupe caméra, sous le fondu opaque du manuscrit de 37,4 à 50,65 s.
+// Seule coupe caméra, sous la vision opaque de 33,32 à 50,65 s.
 for(const aspect of [.39,.48,1,2.1])for(const reduced of [true,false]){
  const frame=t=>villageFrame(t,aspect,reduced)
- for(const [a,b] of [[0,37.4],[50.65,62.6]]){
+ for(const [a,b] of [[0,33.32],[50.65,62.6]]){
   let last=frame(a)
   for(let i=1;i<=(b-a)*60;i++){
    const shot=frame(a+i/60)
@@ -87,3 +87,23 @@ for(let i=0;i<12;i++){
  assert(Math.abs(prev.x)>.9)
 }
 console.log('Éclair atténué, chute du mât, rupture successive des douze planches et dérive OK')
+
+const {journey,offeringAt}=await import('../src/campaign/vision.js')
+for(const reduced of [true,false]){
+ const arrivals=new Set()
+ for(let i=0;i<9;i++){
+  const initial=journey(38,i,reduced),final=journey(45,i,reduced)
+  assert.deepEqual(initial,journey(offeringAt,i,reduced))
+  assert(initial.y<330&&final.landed&&final.y>=430&&final.y<471)
+  assert.deepEqual(final,journey(50,i,reduced))
+  let last=initial
+  for(let n=0;n<120;n++){
+   const p=journey(offeringAt+n/60,i,reduced)
+   assert(p.y>=last.y&&Math.hypot(p.x-last.x,p.y-last.y)<7)
+   if(p.landed&&!last.landed)arrivals.add(n)
+   last=p
+  }
+ }
+ assert.equal(arrivals.size,9)
+}
+console.log('Neuf trajectoires continues depuis la feuille vers les deux paumes OK')
