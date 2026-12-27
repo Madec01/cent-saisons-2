@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.48.0
+# Cent Saisons 2 · V4.49.0
 
 Après dix années en mer, ton expédition retrouve le Grand Arbre. Le cœur des Sylvènes bat au rythme du sien. Il te confie les dernières graines du Souvenir. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
@@ -304,6 +304,8 @@ Au bilan, touche **Voir la maison**, puis **Suivre une nuit** pour découvrir le
 
 ## Vœux des habitants
 
+**Le fil du souvenir** permet de garder en vue un indice du Livre ou un vœu. Touche la plume pour suivre une piste. Une nouvelle piste remplace la précédente et la note disparaît quand tu réussis.
+
 Sur chaque île, ouvre **Vœux** pour suivre les trois habitants. Quand tu choisis une case, l’aperçu indique à qui ta pose va faire plaisir. Tu peux changer de case avant de confirmer.
 
 - **Lison** te fait découvrir un voisinage. Sur la première île, pose un champ contre un hameau pour recevoir sa jardinière.
@@ -464,7 +466,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.13.0
+## Démo 1.14.0
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/cent-saisons-2/demo/)
 

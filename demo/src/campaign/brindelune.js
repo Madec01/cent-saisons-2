@@ -143,6 +143,7 @@ export function readBook(book,{pages,objects,endings,patterns}=original){
  const read=book.read===undefined?[]:book.read
  if(!Array.isArray(read)||new Set(read).size!==read.length||read.some(i=>!Number.isInteger(i)||i<0||i>=book.count))throw Error('Lecture invalide')
  const out={count:book.count,items:[...book.items],ends:[...book.ends],read:[...read]}
+ if(['clue0','clue1','clue2','simple','season','story'].includes(book.thread))out.thread=book.thread
  if(book.mail!==undefined){
   if(patterns||book.items.length!==objects.length||!valid(book.mail,letters))throw Error('Courrier de Brindelune invalide')
   out.mail=[...book.mail]

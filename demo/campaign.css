@@ -1637,3 +1637,26 @@ body:has(dialog[open],#taleNews:not([hidden]),#wishNews:not([hidden])) #gestureH
  #gestureHint{animation:deliverLetter 6.2s both}
  #treeNotice.firstTree span{display:block;animation:arrive419 1.25s .3s backwards}
 }
+/* Fil du souvenir. Les indications reprennent le bandeau et l’aperçu existants. */
+:is(#residents,#tale) .threadPin{
+ display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;
+ margin:7px auto;color:#62441e;font:italic 16px Georgia,serif;
+ border:1px solid #c8b487;border-radius:22px;padding:7px 15px;background:#fff9e9
+}
+:is(#residents,#tale) .threadPin[aria-pressed=true]{color:#fff3c6;background:#20554c}
+.threadPin svg,.threadNote svg,.navigator #cycleHint>svg{width:18px;height:18px;flex:none;vertical-align:middle}
+.threadNote{display:inline-flex;align-items:center;gap:7px;font:italic 15px/1.2 Georgia,serif;color:#ffefc6}
+.threadNote.stirred svg,.navigator main :is(#storyButton,#wishes).threaded{color:#ffdc81}
+.navigator #cycleHint{white-space:normal;max-width:min(86vw,350px);width:max-content;text-align:center}
+.navigator #cycleHint>svg,.navigator #tip>.wish-portrait{display:inline-block;vertical-align:middle;margin-right:6px}
+.navigator #tip>.wish-portrait{width:25px;height:25px}
+.navigator #advice:has(.threadNote):not(.teaching){background:#082f3ba3}
+@media (prefers-reduced-motion:no-preference){
+ .threadNote.stirred svg{animation:quill49 .68s ease-in-out 2}
+ .navigator main #storyButton.stirred svg{animation:quill49 .68s ease-in-out 2}
+}
+@keyframes quill49{35%{rotate:-12deg;translate:0 -2px}65%{rotate:7deg}}
+@media(max-height:500px),(max-width:355px){.threadNote{font-size:13px}}
+
+.navigator footer:has(#playHouse:not([hidden])) #advice:has(.threadNote){bottom:calc(var(--deck) + 88px)}
+@media(max-height:500px){.navigator footer:has(#playHouse:not([hidden])) #advice:has(.threadNote){bottom:117px}}

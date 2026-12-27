@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.49.0 · Le fil du souvenir
+
+- Une plume dans le Livre et les vœux permet de suivre une seule piste par île. La sauvegarde en conserve le choix. La note se retire à la découverte ou à la réalisation du vœu.
+- Le premier toucher signale les effets sur la piste, les cours d’eau et les habitants. Le second confirme toujours la pose. Les prochaines pages restent secrètes.
+- Démo 1.14.0. Contrôles sur les 36 indices et sur petit écran tactile simulé, avec changement de piste, aperçu et retrait.
+
 ## V4.48.0 · Les premiers pas
 
 - La mission de Brindelune reste lisible sur la fiche de départ. Le rapprochement de l’Arbre relie les racines, les graines et le retour de l’île. Les premiers points arrivent avec la prairie et les étoiles après leur présentation comme défi facultatif.

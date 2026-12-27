@@ -1,6 +1,6 @@
 import {coastalModels,distanceModel} from './campaign/distance.js'
 import {dismissOnBackdrop} from './campaign/dismiss.js'
-import {teach,manual,guidePanel,nightHint,firstGesture,clearGesture} from './campaign/tutorial.js'
+import {teach,preferThread,manual,guidePanel,nightHint,firstGesture,clearGesture} from './campaign/tutorial.js'
 import {sapGLSL,sapVisible} from './campaign/roots.js'
 import {tempest,tideLight} from './campaign/storm.js'
 import {sowing,firstDrift,touchWater} from './campaign/seeds.js'
@@ -8216,6 +8216,7 @@ if(campaignRoot){
  const icon=miniatures(ren,lib)
  const tileNames=new Proxy(names,{get:(base,key)=>isWind(campaign.id)?windNames[key]??base[key]:base[key]})
  chapterUI=campaignUI(campaign,{
+  refreshThread:()=>{preferThread(campaign);ui();paint()},
   renderer:ren,atlasKit:{title:drawTitle,leaveTitle,context:()=>{unlock31();return audioCtx},keys,icon:f=>icon(isWind(campaign.id)?'wind:'+f:f),prepare:prepare419,prime:prime419,approach:approach419,release:release419,lib,detail39,cloudCode,seaCode:seaCode35(),noise,
    ink:()=>{if(bank.plume)playSound('plume',.49)}},
   onSail:()=>playSound('sail',.19),
