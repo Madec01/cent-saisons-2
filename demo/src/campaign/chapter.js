@@ -281,6 +281,7 @@ function decode(raw){
  if(value.treeMet===true)out.treeMet=true
  if(value.sawSeason===true)out.sawSeason=true
  if(value.usedPocket===true)out.usedPocket=true
+ if(Number.isInteger(value.lastRestored)&&out.memories[value.lastRestored])out.lastRestored=value.lastRestored
  if(Number.isInteger(value.port)&&(out.runs[value.port]||out.memories[value.port]))out.port=value.port
  if(value.nature)out.nature=readNature(value.nature,out,chapter.length)
  return out
@@ -614,6 +615,7 @@ export class Campaign {
    if(game.cycle?.events.some(e=>e.type==='festival'))(data.harmonies??={})[id]=true
    data.seeds+=game.result.seeds
    data.memories[id]=run
+   data.lastRestored=id
   }
   cacheSurvey(id,run,game)
   delete data.runs[id]

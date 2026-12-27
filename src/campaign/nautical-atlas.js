@@ -67,8 +67,18 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   const {port,runs}=c.data
   const id=runs[port]?port:Object.keys(runs).map(Number).filter(n=>n<=c.limit).at(-1)
   const button=$('continueGame')
-  button.hidden=!id
-  button.onclick=id?()=>enter(id,{}):null
+  const next=chapter.find(({def})=>def.id<=c.limit&&!c.data.plays[def.id])?.def.id
+  button.hidden=!id&&(!next||!Object.keys(c.data.memories).length)
+  button.onclick=()=>{
+   if(id){enter(id,{});return}
+   // Les dessins et les feuillets en attente passent avant la prochaine escale.
+   const untraced=Object.keys(c.data.memories).some(n=>(c.data.ink?.[n]??0)<c.data.plays[n])
+   if(untraced){change(true);return}
+   selected=homeSea(next)
+   view('region');ports();resize()
+   $('archipelago').querySelector('[data-island="'+next+'"]')?.focus({preventScroll:true})
+  }
+  try{$('collectionHint').hidden=localStorage.getItem('cent-saisons-2.lab.seenCollections')==='1'}catch{}
  }
  function view(name){
   if(name==='title')updateContinue()
@@ -338,6 +348,8 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
  $('campaignStart').onclick=begin
  $('readFilm').onclick=$('replayFilm').onclick=()=>playFilm()
  $('collections').onclick=()=>{
+  $('collectionHint').hidden=true
+  try{localStorage.setItem('cent-saisons-2.lab.seenCollections','1')}catch{}
   if(!$('mapBook').hidden)$('mapBook').click()
   else $('emptyCollection').showModal()
  }

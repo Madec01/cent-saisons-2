@@ -5003,7 +5003,8 @@ function draw(arrival=false,deferPaint=false){
 
  seaRegion.value=isGorge(campaign?.id)?3:isWind(campaign?.id)?2:isOpal(campaign?.id)?1:0
  tileList=[...board.tiles.values()].map(t=>({...cell(t.q,t.r,visualTile(t)),family:t.family,ruin:t.family==='ruins',discovery:t.discovery}));
- if(travelTools&&!onMap&&!foyer)travelModels.prepare(campaign,tileList,travelTools)
+ const scenery=foyer?foyer.scenery:!onMap&&travelTools
+ if(scenery)travelModels.prepare(campaign,tileList,scenery)
  firstSpring=campaign?.game?.queue&&!foyer?.story&&!campaign.game.ended?campaign.game.placements:null
  if(firstSpring===0||firstSpring===1)for(const t of tileList){
   t.dormant=!t.discovery&&((!t.q&&!t.r)||(firstSpring===0&&campaign.game.def.start.some(s=>s.q===t.q&&s.r===t.r)))
@@ -5068,7 +5069,7 @@ function draw(arrival=false,deferPaint=false){
   riverside(env)
   migration(env)
  }
- if(travelTools&&!onMap&&!foyer)travelModels.populate(campaign,tileList,travelTools,season,theatre)
+ if(scenery)travelModels.populate(campaign,tileList,scenery,season,theatre)
  if(legend?.placed)bringHouse(legend,arrival===true)
  else wanderer=null
  if(campaign)$('rover').hidden=!wanderer
@@ -5272,6 +5273,7 @@ if(playRegions){
  }
  $('settings').addEventListener('close',()=>regionScore?.endPreview())
  $('regionTunes').ontoggle=()=>{if(!$('regionTunes').open)regionScore?.endPreview()}
+ $('soundSettings').ontoggle=()=>{if(!$('soundSettings').open)regionScore?.endPreview()}
 }
 function showTune(track){
  activeTune=track
@@ -8532,14 +8534,17 @@ if(campaignRoot){
   refreshClock()
  }
  bindDawn($('dawn415'))
- $('clock').onclick=$('lighting').onclick=()=>{
+ $('clock').onclick=$('lighting').onclick=e=>{
   clearGesture()
+  if(e?.currentTarget===$('clock'))$('timeSettings').open=true
   const settings=$('settings')
   settings.showModal()
   guidePanel(campaign,settings)
  }
  $('settings').addEventListener('close',()=>{
   $('settings').querySelectorAll('.lessonChoice').forEach(el=>el.classList.remove('lessonChoice'))
+  $('soundSettings').open=true
+  for(const body of $('settings').querySelectorAll('.adjust'))body.scrollTop=0
  })
  const menu=$('islandMenu')
  $('satchel').onclick=()=>chapterUI.tales.machine(campaign.id)

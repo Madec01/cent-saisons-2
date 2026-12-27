@@ -47,6 +47,7 @@ export function guidePanel(c,panel){
  }else if(panel.id==='settings'){
   if(next==='day')selector='#dayLength,#nightMode415'
   if(next==='night')selector='#nightMode415'
+  if(selector)$('timeSettings').open=true
  }else if(panel.id==='islandMenu'){
   selector={fit:'#fit',life:'#life33'}[next]
  }
@@ -54,8 +55,9 @@ export function guidePanel(c,panel){
  const choices=panel.querySelectorAll(selector)
  for(const node of choices)node.classList.add('lessonChoice')
  if(choices.length){
-  const node=choices[0],box=node.getBoundingClientRect(),frame=panel.getBoundingClientRect()
-  if(panel.id==='settings'||box.bottom>frame.bottom-12)panel.scrollTop+=box.top-frame.top-54
+  const node=choices[0],scroller=node.closest('.adjust')||panel
+  const box=node.getBoundingClientRect(),frame=scroller.getBoundingClientRect()
+  if(scroller!==panel||box.bottom>frame.bottom-12)scroller.scrollTop+=box.top-frame.top-(scroller===panel?54:32)
  }
 }
 
