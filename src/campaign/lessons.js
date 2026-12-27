@@ -60,7 +60,7 @@ export const courses=[
  ]},
  {name:'Rocambre',theme:'Les rivières',lessons:[
   [0,'À la source','Essaie l’eau au pied du mont. Prolonge la source avec une autre graine d’eau pour voir naître une rivière.','tray'],
-  [4,'Le Carnet du naturaliste','Touche la plume à droite. Touche une silhouette puis « Comment l’attirer ? » pour voir les terres à réunir. Glisse de côté pour feuilleter.','fieldQuill'],
+  [4,'Le Carnet du naturaliste','Touche la plume à droite, puis une silhouette. « Comment l’attirer ? » indique son habitat, sa saison et ses heures de visite.','fieldQuill'],
   [8,'Les sentiers','Relie deux hameaux par une à trois terres ouvertes, comme des champs ou des prairies. Chaque sentier rapporte 1 point au changement de saison.','stats'],
   [14,'Une rencontre','Dans le carnet, touche « Observer ». Regarde l’animal un instant pour le dessiner. L’appareil photo garde un portrait par espèce sur ton téléphone.','photo'],
   [21,'Les veillées','En hiver, deux hameaux au bord de la même eau gelée rapportent ensemble 3 points.','branch']

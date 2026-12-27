@@ -29,6 +29,7 @@ assert.equal(scene(4,{thaw:0,winter:true}).stream,0)
 assert.ok(scene(0,{springs:[{x:0,z:0}]}).stream>.08)
 assert.ok(scene(9).sea>.11)
 assert.ok(scene(5,{animals:[{s:'sheep',body:{position:{x:.5,z:0}}}]}).herd>.02)
+assert.equal(scene(5,{animals:[{s:'cow',body:{visible:false,position:{x:.5,z:0}}}]}).herd,0)
 // Le niveau d’un lieu décroît dès le premier recul et s’éteint avant
 // la vue d’ensemble. Le zoom extrême ne fait pas remonter le volume.
 for(const [f,id] of [[2,'village'],[4,'lake'],[1,'birds'],[9,'sea']]){

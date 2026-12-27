@@ -28,7 +28,7 @@ export function bankWalk(water,land,groundAt){
 }
 
 export function riverside({tiles,season,groundAt,figure,person,part,block,basket,path,job,stone,motion,
- light,rise,smooth,weather,hour,night,working}){
+ light,rise,smooth,weather,hour,night,working,heronAwake}){
  if(season===3)return
  let drinking,bird,angler
  for(const t of tiles){
@@ -101,7 +101,7 @@ export function riverside({tiles,season,groundAt,figure,person,part,block,basket
   motion.push(sec=>{
    const t=(sec+4)%8.7
    root.scale.setScalar(rise(x,z,1.21)*(1-smooth(weather.rain*1.35))*(1-smooth(night.value*1.41)))
-   root.visible=root.scale.x>.03
+   root.visible=root.scale.x>.03&&heronAwake()
    const dart=smooth((t-6.02)/.33)*(1-smooth((t-6.54)/.7))
    neck.rotation.x=.08*sin(sec*1.8)+1.88*dart
    neck.rotation.y=(1-dart)*.54*sin(sec*.93)

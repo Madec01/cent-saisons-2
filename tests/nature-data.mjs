@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {species,assess} from '../src/campaign/nature-data.js'
+import {species,assess,inSeasonAndTime} from '../src/campaign/nature-data.js'
 import {Campaign,chapter} from '../src/campaign/chapter.js'
 import {rendezvous} from '../src/campaign/nature-time.js'
 import {memoryNote} from '../src/campaign/nature-memories.js'
@@ -23,6 +23,15 @@ for(const sp of species){
  assert.ok(sp.hints.every(h=>h.length>=25))
  assert.match(sp.witness,/^« .+ » — .+/)
  assert.ok(sp.behavior.split('. ').length>=2)
+ // Chaque fenêtre est semi-ouverte, y compris au passage de minuit.
+ for(let season=0;season<4;season++){
+  for(const hour of [sp.start-1/60,sp.start,sp.end-1/60,sp.end,0,24]){
+   const elapsed=(hour-sp.start+24)%24
+   const awake=elapsed<(sp.end-sp.start+24)%24
+   assert.equal(inSeasonAndTime(sp,season,hour),awake&&sp.times.includes(season),sp.id)
+   assert.equal(assess(sp,{id:sp.islands[0],season,hour}).checks.at(-1).ok,awake,sp.id)
+  }
+ }
  const empty=assess(sp,{id:sp.islands[0]})
  assert.equal(empty.stage,0)
  assert.equal(empty.tile,null)

@@ -53,6 +53,7 @@ import {watershed} from './campaign/watershed.js'
 import {linkVillages,trailNodes,countryBend} from './campaign/trails.js'
 import {makeToken,waterPreview} from './campaign/token.js'
 import {naturalist} from './campaign/nature.js'
+import {species as fieldSpecies,dialMinute,inSeasonAndTime} from './campaign/nature-data.js'
 import { Campaign,chapter } from './campaign/chapter.js'
 import {travellerUI} from './campaign/traveller-ui.js'
 import {travellerScene} from './campaign/traveller-scene.js'
@@ -757,6 +758,9 @@ function cancelDawn415(){
  if(restore){paused=true;pause()}
 }
 function timeOfDay415(dt){
+ // Un animal touché à la dernière minute laisse finir le croquis.
+ // Les animations continuent, seule l’heure de l’île attend le retour.
+ if(nature?.observing)return
  if(fieldTime){
   const t=fieldTime
   if(!t.done){
@@ -788,7 +792,7 @@ function timeOfDay415(dt){
  }
 }
 function refreshClock(){
- const minutes=floor(solar*60+1e-7)%1440
+ const minutes=dialMinute(solar)
  const btn=$('dawn415')
  if(btn){
   const hide=!dawn415&&!trackingHouse&&(nightMode415!=='manual'||!canDawn415())
@@ -3719,6 +3723,20 @@ function part(parent,x,y,z,w,h,d,color,shape=round){
  let mat=tones[color]??=new T.MeshStandardMaterial({color:'#'+color,flatShading:true})
  let m=new T.Mesh(shape,mat);m.position.set(x,y,z);m.scale.set(w,h,d);m.castShadow=false;parent.add(m);return m
 }
+// Les animaux des habitats continuent de compter pour le score pendant
+// leur repos. Les moutons et les autres figurines sans fiche restent libres.
+const calendars=new Map(fieldSpecies.map(sp=>[sp.id,sp]))
+function onSchedule(id){
+ const sp=calendars.get(id)
+ return !sp||!campaign||!!foyer||inSeasonAndTime(sp,season,solar)
+}
+function showWildlife(){
+ for(const a of fauna){
+  const visible=onSchedule(a.s)
+  a.body.visible=visible
+  a.footprint.visible=visible&&a.shadow
+ }
+}
 function spawn(a,t){
  let s=a.species,sheep=s==='sheep',cow=s==='cow',frog=s==='frog',horse=s==='horse',bird=['duck','chicken','owl','penguin'].includes(s),owl=s==='owl',hare=s==='rabbit',bear=s==='bear',elk=s==='moose',duck=s==='duck',hen=s==='chicken',peng=s==='penguin'
  let body=new T.Group(),head=new T.Group(),legs=[],fur=sheep?'fff8dc':cow?'f9eacc':frog?'83ac39':horse?'a3552a':hare?'ead2ac':bear?'61382a':elk?'955130':duck?'a58360':owl?'704426':hen?'fff1ce':'243340',dark='30201e',cream='fff1cc',gold='ff9e22'
@@ -3804,7 +3822,7 @@ function spawn(a,t){
   if(!owl&&[.25,.5,.75,1].every(f=>valid(px+f*(old.tx-px),pz+f*(old.tz-pz)))){tx=old.tx;tz=old.tz}
  }
  let hiding=false,cover=null
- fauna.push({s,x,z,body,footprint,k,q:t.q,r:t.r,snapshot:()=>({s,index:a.index,q:t.q,r:t.r,px,pz,tx,tz,dir,wait,walk,seedWalk,rest}),update(v,dt=0){
+ fauna.push({s,x,z,body,footprint,shadow:true,k,q:t.q,r:t.r,snapshot:()=>({s,index:a.index,q:t.q,r:t.r,px,pz,tx,tz,dir,wait,walk,seedWalk,rest}),update(v,dt=0){
  if(this.dive38)return
  const storm=weatherNow.storm
  const flee=storm>.18&&!owl&&!duck&&!peng&&!frog
@@ -3850,7 +3868,7 @@ function spawn(a,t){
  this.x=px;this.z=pz
  body.position.set(px,owl?.668:duck?-.007+.009*sin(3*v):peng?-.006:(groundAt(px,pz)||t).H(px,pz)-.005+hop-rest38*.036,pz)
  body.rotation.y+=Math.atan2(sin(dir-body.rotation.y),cos(dir-body.rotation.y))*(dt?min(1,dt*6):1)
- if(dt&&moving&&!duck&&!peng&&!frog)prints.follow(body,s,px,body.position.y-hop+.005,pz)
+ if(dt&&moving&&!duck&&!peng&&!frog&&onSchedule(s))prints.follow(body,s,px,body.position.y-hop+.005,pz)
  footprint.position.set(px,owl?t.H(px,pz)+.012:duck?.001:body.position.y-hop+.012,pz)
  footprint.rotation.z=body.rotation.y
  head.rotation.z=(!moving&&(sheep||cow||rest>.44)&&!owl?(cow||sheep?-1.07:-.65)*max(0,sin(v*2.8+seedWalk)):0)+.064*sin(v*2.1+x)
@@ -3889,6 +3907,7 @@ function populate(){
 $('animals').onclick=()=>{
  let box=$('list');box.replaceChildren()
  for(const v of visitors45){
+  if(!v.target.visible)continue
   const row=document.createElement('div'),b=document.createElement('button')
   row.innerHTML='<b>'+v.title+'</b><br>'+v.hint
   b.textContent='Suivre'
@@ -3901,7 +3920,8 @@ $('animals').onclick=()=>{
   row.prepend(b);box.append(row)
  }
  for(let [s,[name,hint]] of Object.entries(habitats)){
- let row=document.createElement('div'),arr=fauna.filter(a=>a.s===s)
+ if(!onSchedule(s))continue
+ let row=document.createElement('div'),arr=fauna.filter(a=>a.s===s&&a.body.visible)
  row.innerHTML='<b>'+name+'</b><br>'+hint
  arr.forEach((a,i)=>{let b=document.createElement('button');b.textContent='Voir'+(arr.length>1?' '+(i+1):'');b.onclick=()=>{follow=null;cx=a.x;cz=a.z;span=max(3.1,3.8*cv.clientWidth/cv.clientHeight);$('book').close();paint()};row.prepend(b)})
  box.append(row)
@@ -5179,7 +5199,7 @@ function draw(arrival=false,deferPaint=false){
  if(campaign&&!onMap&&!foyer&&campaign.game?.queue&&firstSpring!==0){
   const env={tiles:tileList,season,night,weather:weatherNow,figure,person:person38,offset:offset38,part,
    block:block38,job:job38,basket:basket38,path:path38,motion,light:workLight38,rise:riseAt,smooth:smooth01,
-   hour:()=>solar,dusk:sets415[season],working:seasonalClock36,groundAt,stone,lib,batch:batch33,stamp:stamp33,
+   hour:()=>solar,heronAwake:()=>onSchedule('heron'),dusk:sets415[season],working:seasonalClock36,groundAt,stone,lib,batch:batch33,stamp:stamp33,
    painted,fires,widths:widths310,detail:()=>cv.width/span,lean:()=>tier34==='lean',event:()=>passing,
    progress:islandTree?.ratio||0,wishes:campaign.wishes.filter(w=>w.done).length,
    glow(x,y,z,k){
@@ -5197,7 +5217,7 @@ function draw(arrival=false,deferPaint=false){
  if(campaign)$('rover').hidden=!wanderer
  if(last&&campaign?.game?.cycle?.bud===campaign?.game?.placements)islandTree?.touch(clock)
  if(campaign?.game?.cycle&&!onMap)bloomArt({wishes:wishViews,tiles:tileList,events:campaign.game.cycle.events,theatre,figure,part,block:block38,stone,night,motion,rise:riseAt,clock,season,lib,detail:detail39,reduced:paused||reducedHouse.matches,tree:islandTree,turn:action&&last?campaign.game.placements:-1,person:person38,feature,weather:weatherNow})
- poolActors34();moveLife(0);guides(action?.tile)
+ poolActors34();showWildlife();moveLife(0);guides(action?.tile)
  beginBanks36(prev36,action)
  if(last){beginPose(action,prev36);moveLife(0)}
  if(seasonSource)startSeason();else {tintCrop36();tintLeaves();thaw.value=season===3?0:1}
@@ -6029,8 +6049,9 @@ function beginPose(action,prior){
   let end=a.wave.at(-1)
   if(river.exit35)item('ring',end,1.21,.82,{color:ice,radius:1.55})
  }
- const before=[...previous]
+ const before=previous.filter(a=>onSchedule(a.species))
  for(let animal of fauna){
+  if(!onSchedule(animal.s))continue
   if(animal.s==='sheep'&&(tile.q!==animal.q||tile.r!==animal.r))continue
   let i=before.findIndex(v=>v.species===animal.s&&v.q===animal.q&&v.r===animal.r)
   if(i<0)i=before.findIndex(v=>v.species===animal.s)
@@ -6068,7 +6089,7 @@ function restorePose(a){
  for(let {m,original} of a.growing){
   m.instanceMatrix.array.set(original);m.instanceMatrix.needsUpdate=true;m.frustumCulled=true
  }
- for(let {animal} of a.spawned){animal.body.scale.setScalar(animal.k);animal.footprint.visible=true}
+ for(let {animal} of a.spawned){animal.body.scale.setScalar(animal.k);animal.shadow=true}
  for(let m of a.extras)m.visible=true
  streamPulse.value.z=0;construction.value.z=4;ren.shadowMap.needsUpdate=true
 }
@@ -6157,7 +6178,7 @@ function tickPose(){
  }
  for(let {animal,t:start} of a.spawned){
   let g=smooth01((t-start)/.34)
-  animal.body.scale.setScalar(animal.k*g);animal.footprint.visible=g>.55
+  animal.body.scale.setScalar(animal.k*g);animal.shadow=g>.55
  }
  if(!a.impact&&t>=(a.surge?.74:.21)){
   a.impact=true
@@ -6391,9 +6412,13 @@ function launch45(){
    return body
   })
   const target=figure()
-  const view={title,hint,size,target,pitch:.52,members}
+  const species=boat?null:pod?'dolphin':'whale'
+  const view={title,hint,size,target,pitch:.52,members,species}
   visitors45.push(view)
   motion.push(sec=>{
+   target.visible=onSchedule(species)
+   for(const body of members)body.visible=target.visible
+   if(!target.visible)return
    swimTime45.value=sec
    const center=lane.at(sec,phase)
    target.position.set(center.x,boat?.32:.126,center.z)
@@ -6430,7 +6455,7 @@ function launch45(){
  calf.visible=false
  motion.push(sec=>{
   const e=passing
-  calf.visible=e?.name==='calf'&&e.opacity>.015
+  calf.visible=visitors45[0].target.visible&&e?.name==='calf'&&e.opacity>.015
   if(!calf.visible)return
   const p=lane.at(sec-.76,.04,.65+.12*sin(sec*1.6))
   const t=(sec+1.24)%10
@@ -6451,7 +6476,7 @@ function launch45(){
     stamp33(spray,count++,p.x,-.027,p.z,.019*sin(PI*u),.005,.047,0,p.yaw)
    }
   }
-  if(t>2.42&&t<4.17){
+  if(whale.target.visible&&t>2.42&&t<4.17){
    for(let j=0;j<30;j++){
     const u=(t-2.42-j*.023)/1.04
     if(u<0||u>1)continue
@@ -6462,7 +6487,7 @@ function launch45(){
   }
   for(const [group,phase,width] of [[boat,.7,.14],[pod,.37,.056],[whale,.04,.16]]){
    for(const [i,body] of group.members.entries()){
-    if(body.position.y<-.17)continue
+    if(!body.visible||body.position.y<-.17)continue
     const splash=group===pod
     if(splash&&body.position.y>.094)continue
     for(let j=0;j<(splash?8:20);j++){
@@ -6572,7 +6597,7 @@ function birdsOver33(){
    root.rotation.y=Math.atan2(dx,dz)+(back?PI:0)+PI*smooth01(((phase%leg)-duration-.9)/1.58)+(!back?PI*hide:0)
    root.rotation.x=-.37*cos(f*PI)*spread
    root.scale.setScalar(.60*riseAt(x,z,1.05)*(1-smooth01((hide-.75)*4)))
-   root.visible=hide<1
+   root.visible=hide<1&&onSchedule('swallow')
    let flap=sin(sec*27+i)*(.9-.79*smooth01((f-.28)*6)*smooth01((.89-f)*10))
    for(let [j,m] of wings.entries()){
     let s=j?1:-1;m.scale.x=s*(.52+.48*spread)
@@ -6895,6 +6920,7 @@ function insects33(){
    pollinators.push({a,body,bee})
    feature('Papillons et abeilles',body,1.85,.15)
    motion.push(sec=>{
+    body.visible=onSchedule(bee?'bee':'butterfly')
     let phase=sec*(bee?.64:.42)+i*.47+j*.33,n=floor(phase),t=smooth01((phase-n-.19)/.81)
     let p=stops[n%4],q=stops[(n+1)%4],lift=sin(t*PI)
     let x=p.x+(q.x-p.x)*t+.06*lift*sin(sec*5+i),z=p.z+(q.z-p.z)*t+.065*lift*cos(sec*5+j)
@@ -7054,8 +7080,9 @@ function gather33(){
  }
 }
 function tick33(){
+ showWildlife()
  passing=encounters.tick(clock,season,night.value,weatherNow,
-  !campaign||firstSpring===0||!!(foyer||onMap||sailing419||tour44||departure||campaign.target),reducedHouse.matches)
+  !campaign||firstSpring===0||!!(foyer||onMap||sailing419||tour44||departure||campaign.target),reducedHouse.matches,onSchedule('whale'))
  skyReflection(passing,span,cv.clientWidth/max(1,cv.clientHeight))
 
  squall.value=weatherNow.storm
@@ -8493,8 +8520,8 @@ if(campaignRoot){
   playing:()=>!onMap&&!foyer&&!sailing419&&!!campaign.game,
   animalName:id=>habitats[id]?.[0],
   prefer:()=>preferThread(campaign),
-  period:()=>season*25+floor(solar),
-  state:()=>({tiles:tileList,old:fauna.concat(visitors45.slice(0,2).flatMap((v,i)=>[...v.members,...(v.calf?[v.calf]:[])].map(body=>({s:i?'dolphin':'whale',body,marine:true})))),season,hour:solar,sites:travelTools.visible(),preview:travelTools.preview}),
+  period:()=>season*24+floor(dialMinute(solar)/60),
+  state:()=>({tiles:tileList,old:fauna.concat(visitors45.slice(0,2).flatMap(v=>[...v.members,...(v.calf?[v.calf]:[])].map(body=>({s:v.species,body,marine:true})))),season,hour:solar,sites:travelTools.visible(),preview:travelTools.preview}),
   hints:()=>!onMap&&(shown||campaign.memory)&&!ghost&&!seasonMode&&!choosingHouse&&!departure&&!campaign.pending&&!travelTools.active,
   refresh(){ui();paint()},
   sound(type){
@@ -9100,9 +9127,9 @@ function frog38(animal,t){
   body.position.set(x,h,z);animal.x=x;animal.z=z
   body.rotation.y=-p.a+PI*(smooth01((time-5.8)/.71)-smooth01((time-8.09)/1.07))
   body.rotation.z=.51*sin(2*PI*d)*(time>5?-1:1)
-  animal.footprint.visible=d<.02;animal.footprint.position.set(x,h+.007,z)
+  animal.shadow=d<.02;eye.visible=body.visible;animal.footprint.position.set(x,h+.007,z)
   const r=(time-2.84)/1.52
-  ring.position.set(p.u,.006,p.v);ring.visible=r>0&&r<1;ring.scale.set(.4+1.6*r,1-smooth01(r),.4+1.6*r)
+  ring.position.set(p.u,.006,p.v);ring.visible=body.visible&&r>0&&r<1;ring.scale.set(.4+1.6*r,1-smooth01(r),.4+1.6*r)
  })
 }
 function wild38(){

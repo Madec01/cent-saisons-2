@@ -24,7 +24,7 @@ export function passages(random=Math.random){
    trial=name
    show(name,now)
   },
-  tick(now,season,night,w,blocked,reduced){
+  tick(now,season,night,w,blocked,reduced,whaleAwake=true){
    if(blocked){active=trial=null;wet=false;clearing=-Infinity;due=max(due,now+8);return}
    if(w.rain>.51)wet=true
    if(wet&&w.rain<.13){
@@ -39,7 +39,11 @@ export function passages(random=Math.random){
      show('rainbow',now)
     }else if(now>=due&&w.storm<.05&&w.rain<.12&&w.snow<.24&&w.haze<.53){
      if(night>.8&&w.cloud<.57)show(season===3&&random()<.76?'aurora':'meteor',now)
-     else if(night<.27)show((season===0||season===2)&&random()<.72?'migration':'calf',now)
+     else if(night<.27){
+      if((season===0||season===2)&&random()<.72)show('migration',now)
+      else if(whaleAwake)show('calf',now)
+      else due=now+8
+     }
     }
    }
    if(!active)return

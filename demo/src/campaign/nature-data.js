@@ -91,13 +91,22 @@ function locate(sp,board,sites,ended){
  return {tile:partial}
 }
 
+// Même minute que l’horloge du plateau. Début inclus, fin exclue.
+export const dialMinute=hour=>Math.floor(hour*60+1e-7)%1440
+function inWindow(sp,hour){
+ const m=dialMinute(hour),from=sp.start*60,to=sp.end*60
+ return sp.start<sp.end?m>=from&&m<to:m>=from||m<to
+}
+export function inSeasonAndTime(sp,season,hour){
+ return sp.times.includes(season)&&inWindow(sp,hour)
+}
+
 export function assess(sp,{id,board,sites,ended,season,hour}){
  const local=sp.islands.includes(id)
  const {tile,ok}=local?locate(sp,board,sites,ended):{}
  const checks=[{text:sp.habitat,ok:!!ok}]
  if(sp.times.length<4)checks.push({text:sp.range,ok:sp.times.includes(season)})
- const h=hour===24?0:hour
- checks.push({text:sp.hours,ok:sp.start<sp.end?h>=sp.start&&h<sp.end:h>=sp.start||h<sp.end})
+ checks.push({text:sp.hours,ok:inWindow(sp,hour)})
  return {stage:ok?2:tile?1:0,ready:checks.every(c=>c.ok),checks,tile:tile?{q:tile.q,r:tile.r}:null}
 }
 

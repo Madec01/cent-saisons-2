@@ -14,7 +14,7 @@ const observations={
  rainbow:['Arc-en-ciel sur la mer',1,14],
  meteor:['Étoile filante',1,23],
  aurora:['Aurore d’hiver',3,23],
- calf:['Baleine et baleineau',1,14]
+ calf:['Baleine et baleineau',1,9]
 }
 const scenes=[
  ['turn','Tour au choix'],['takeoff','Dernière vague · Île libre'],['final','Dernière tuile à poser'],['flight','Réveil de l’arbre et survol'],['result','Bilan de l’île'],

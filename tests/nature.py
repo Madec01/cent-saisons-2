@@ -68,6 +68,44 @@ window.restoreTest=()=>{const copy=new Campaign({getItem(){},setItem(){}});copy.
 window.testOpen=id=>nature.open(id)
 window.natureIdentity=id=>document.querySelector('.natPlate .natRubric').textContent.startsWith('Planche '+String(1+nature.list().findIndex(r=>r.sp.id===id)).padStart(2,'0'))
 window.setTestPause=value=>{paused=value;pause()}
+window.scheduleTest=()=>{
+ const [whale,pod,boat]=visitors45,score=campaign.game.score
+ const check=(ok,message)=>{if(!ok)throw Error(message+' · '+solar)}
+ const set=hour=>{
+  solar=hour;light();paint()
+  const rows=nature.list()
+  for(const a of fauna){
+   const sp=calendars.get(a.s)
+   if(!sp)continue
+   const row=rows.find(v=>v.sp.id===a.s)
+   const visible=sp.times.includes(season)&&row.checks.at(-1).ok
+   check(visible===a.body.visible,a.s)
+   if(!visible)check(!a.footprint.visible,'Ombre de '+a.s)
+  }
+  for(const v of [whale,pod]){
+   const ready=rows.find(r=>r.sp.id===v.species).ready
+   check(v.target.visible===ready&&v.members.every(body=>body.visible===ready),v.title)
+  }
+  check(boat.members[0].visible&&campaign.game.score===score,'Voilier ou points')
+ }
+ check(fauna.some(a=>calendars.has(a.s)),'Pas de résident à tester')
+ for(const h of [5,6,9,12,17,18,19,21,23.99,0,4.99,5.5])set(h)
+ set(11+59/60)
+ const hit={id:'whale',root:whale.members[0]}
+ check(nature.observe(hit),'Baleine avant midi')
+ const old=autoSun,now=solar
+ autoSun=true
+ timeOfDay415(1)
+ check(solar===now,'Heure de la rencontre')
+ $('fieldReturn').click()
+ timeOfDay415(1)
+ check(solar>now,'Reprise du cycle')
+ autoSun=old
+ set(12)
+ check(!nature.observe(hit),'Ancien toucher encore actif')
+ set(9)
+ return fauna.map(a=>a.s)
+}
 window.testTime=()=>({hour:solar,season,autoSun,paused,ready:nature.list().filter(r=>r.ready).map(r=>r.sp.id)})
 window.testEvening=()=>{
  viewSeason(1,1)
@@ -132,6 +170,7 @@ window.testAdvance=()=>{
  p.evaluate("go(1,'nature')")
  p.tap('.natClose')
  p.wait_for_selector('#fieldQuill[data-species-id]')
+ print('Horaires et suivi',p.evaluate('scheduleTest()'),flush=True)
  sid=p.get_attribute('#fieldQuill','data-species-id')
  save('plume')
  p.tap('#fieldQuill')

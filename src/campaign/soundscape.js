@@ -58,6 +58,7 @@ export function closeMix({tiles,animals,springs,cx,cz,width,night,rain,wind,mist
  }
  for(const p of springs)stream=max(stream,near(p,.68,2.1))
  for(const a of animals){
+  if(a.body.visible===false)continue
   if(a.s==='cow'||a.s==='sheep')herd=max(herd,near(a.body.position,.63,2.2))
  }
  const local={

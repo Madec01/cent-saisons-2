@@ -172,7 +172,7 @@ export function fieldScene(scene,snowStep){
    if(!residents.some(v=>v.s===a.row.sp.id))cb(a.root,a.row.sp.id)
    for(const root of a.companions||[])cb(root,a.row.sp.id)
   }
-  for(const v of residents)cb(v.body,v.s,v)
+  for(const v of residents)if(v.body.visible)cb(v.body,v.s,v)
  }
  function project(root,camera,height){
   if(root.scale.x<.01)return false

@@ -101,8 +101,9 @@ export function naturalist(c,scene,view){
   journal()
   if(!island())return
   const stamp=view.period()
-  if(!dirty&&(key===stamp||waiting))return
-  if(focus&&!dirty)return // Le visiteur attend la fin de l’observation.
+  if(!dirty&&key===stamp)return
+  // Changement manuel de lumière pendant le suivi.
+  if(focus)stop()
   const {hour,season,tiles,old,sites,preview}=view.state()
   const redraw=dirty
   dirty=false;key=stamp
@@ -132,6 +133,7 @@ export function naturalist(c,scene,view){
   }
   if(change)save()
   field.compose(rows,tiles,old,season,focus?.id)
+  if(waiting)return
   if(!preview&&!note.classList.contains('fieldArrival'))invite()
   hint()
  }
@@ -202,8 +204,8 @@ export function naturalist(c,scene,view){
    visit(hit.id)
    return !!focus
   }
-  // Un résident visible reste observable hors de son créneau de dessin.
-  // Seule une vraie rencontre prête peut ajouter une fiche ou un portrait.
+  // Un toucher commencé avant la fin du créneau peut arriver après.
+  if(row&&!row.checks.at(-1).ok)return false
   if(row?.ready)consultedPage(hit.id)
   const previous=view.start()
   focus={id:hit.id,root:hit.root,view:previous,start:performance.now(),done:false,trace:false,free:!row?.ready}
@@ -293,6 +295,7 @@ export function naturalist(c,scene,view){
  return {open,tick,updateQuill,hint,stop,list,arrived,cancelWait,
   hasVisitor:camera=>!focus&&!waiting&&note.hidden&&field.group.visible&&view.hints()&&field.hasVisitor(camera),
   get watching(){return !!focus},
+  get observing(){return !!focus&&!focus.trace&&!focus.free},
   get moving(){return focus&&!focus.done&&(!focus.trace||performance.now()-focus.start<950)},
   pick:(...args)=>!focus&&island()?field.pick(...args):null,
   observe,

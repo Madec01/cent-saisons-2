@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.76.1 et démo 1.36.1 · Les heures des animaux
+
+- Les animaux du paysage qui ont une fiche suivent désormais les mêmes heures et les mêmes saisons que le Carnet du naturaliste. Le hibou sort à 21 h et se retire à 5 h. Les traces restent des indices entre deux visites. Les moutons gardent leur vie au pâturage.
+- Les ombres, les sillages, le souffle de la baleine, les commandes de suivi et les zones tactiles suivent les départs. Le baleineau accompagne sa mère le matin. Le scénario développeur correspondant démarre à 9 h.
+- L’heure de l’île s’arrête pendant une observation qui permet un croquis. Les mouvements continuent et l’heure repart au retour. La leçon de Rocambre précise où lire les horaires. La simulation des habitats, les points et les sauvegardes ne changent pas.
+- Contrôles sur les 50 calendriers, les limites de chaque plage horaire, minuit, les 469 rencontres possibles, le suivi à 11 h 59, les photos et leur restauration en format mobile simulé. Le rendu sur téléphone physique reste à confirmer.
+
 ## V4.76 et démo 1.36 · Des rivières jusqu’à la mer
 
 - Le paysage suit l’eau du relief jusqu’à la mer. Le calcul part du large pour distinguer la côte des cases vides enfermées dans les terres. Sans débouché, l’eau forme un étang ou un lac que peut alimenter une cascade. Les bras sans issue s’élargissent en bassins. Les chenaux ouverts conservent leurs entrées maritimes.
