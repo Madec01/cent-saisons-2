@@ -1,3 +1,5 @@
+import {snowTracks} from './campaign/snow-tracks.js'
+import {snowLight} from './campaign/snow.js'
 import {bindAlbum,keepPhoto} from './campaign/album.js'
 import {coastalModels,distanceModel} from './campaign/distance.js'
 import {dismissOnBackdrop} from './campaign/dismiss.js'
@@ -373,6 +375,7 @@ function buildLife(){
  root.rotation.x=.21*stride*storm
  const gait=dist*(31+3*rnd(i,71))
  root.position.set(x,y+.002+(1.-cos(gait*2))*.0023*stride,z);foot.position.set(x,y+.004,z)
+ if(dt&&foot.visible)prints.follow(root,"boot",x,y,z)
  root.rotation.z=.046*sin(gait)*stride
  face.rotation.y=(.08+.43*(1-stride))*sin(clock*1.94+i*4)
  face.rotation.x=.072*sin(clock*1.54+i)
@@ -596,6 +599,7 @@ scene.add(sheet)
 const lightning433=tempest(scene,sheet)
 function climate(dt){
  const w=weatherNow,layer=deposits.value
+ prints.tick(dt,w.snow)
  const dry=[.037,.067,.028,.018][season]
  layer.x=min(1,max(0,layer.x+dt*(w.rain*(.095+.031*w.storm)-dry*(1-w.rain))))
  layer.y=min(1,max(0,layer.y+dt*(w.snow*.096-(1-w.snow)*(dry+.099*w.rain))))
@@ -2696,7 +2700,12 @@ function meadow39(t,hash,onPath){
     }
     continue
   }
-  if(season===3||y>.64||f===11&&hypot(x-X,z-Z)<.45)continue
+  if(y>.64||f===11&&hypot(x-X,z-Z)<.45)continue
+  if(season===3){
+   // Quelques brins secs sur les bosses balayées par le vent.
+   if(patch>.13&&d<.105&&y>.08)obj('Touffe393',x,y-.021,z,.37+.22*k,i)
+   continue
+  }
   const size=(.32+.54*k+.37*patch)*(f===11?.69:f===1?1.28:1)
   let j=season===2?2:season===1&&patch<.06?3:(f===1||d<.38)?1:0
   obj('Touffe39'+j,x,y-.016,z,size,i)
@@ -3141,6 +3150,7 @@ function terrain(t,map){
  if(t.opal)h=opalSurface(x,y,z,slope,j,season,h,noise)
  // Les prairies fraîches restent vertes par endroits, sans frontières entre cases.
  let col=rgb(h)
+ if(win&&grass.includes(h))col=col.clone().lerp(rgb("dce7ed"),.71)
  if(season===2&&(grass.includes(h)||h==='9a753d')){
   const fresh=smooth01(.43+1.85*noise(.51*x+13,.51*z-9)+.52*noise(1.7*x,1.7*z))
   if(fresh>0)col=col.clone().lerp(rgb(t.wind?'74974e':t.opal?'82924f':'809948'),fresh*.87)
@@ -3664,6 +3674,7 @@ import {classifyWater,KIND_LABEL} from './game/water.js'
 const habitats={sheep:['Mouton','Dans les pâturages'],cow:['Vache','Deux prairies ou pâturages reliés en bordure de lande'],frog:['Grenouille','Marais au bord de l’eau'],horse:['Cheval','Deux collines reliées au bord d’une prairie'],rabbit:['Lapin','3 prairies reliées'],moose:['Élan','5 forêts reliées'],bear:['Ours','3 forêts reliées au pied d’une montagne'],owl:['Hibou','Forêt voisine d’un hameau'],chicken:['Poule','Hameau bordé par 2 champs'],duck:['Canard','3 eaux reliées non gelées'],penguin:['Manchot','4 eaux reliées gelées en hiver']}
 let fauna=[],waterMap,clock=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,drop=null,live=new T.Group(),grainTime={value:0}
 scene.add(live)
+const prints=snowTracks(groundAt)
 const contact=new T.CircleGeometry(1,20),shade=new T.MeshBasicMaterial({transparent:true,opacity:.23,color:0x372721,depthWrite:false,side:T.DoubleSide})
 const stone=new T.IcosahedronGeometry(1,0),round=new T.DodecahedronGeometry(1,0),tones={}
 function part(parent,x,y,z,w,h,d,color,shape=round){
@@ -3801,6 +3812,7 @@ function spawn(a,t){
  this.x=px;this.z=pz
  body.position.set(px,owl?.668:duck?-.007+.009*sin(3*v):peng?-.006:(groundAt(px,pz)||t).H(px,pz)-.005+hop-rest38*.036,pz)
  body.rotation.y+=Math.atan2(sin(dir-body.rotation.y),cos(dir-body.rotation.y))*(dt?min(1,dt*6):1)
+ if(dt&&moving&&!duck&&!peng&&!frog)prints.follow(body,s,px,body.position.y-hop+.005,pz)
  footprint.position.set(px,owl?t.H(px,pz)+.012:duck?.001:body.position.y-hop+.012,pz)
  footprint.rotation.z=body.rotation.y
  head.rotation.z=(!moving&&(sheep||cow||rest>.44)&&!owl?(cow||sheep?-1.07:-.65)*max(0,sin(v*2.8+seedWalk)):0)+.064*sin(v*2.1+x)
@@ -3814,6 +3826,7 @@ function populate(){
  previousFauna=fauna.map(v=>v.snapshot());previousSteps=tracks.map(f=>f());tracks=[]
  paths28=[];chimneys=[];walkers=[];live.clear();fauna=[];let b=new Board(board.free?tileList.map(t=>key(t.q,t.r)):board.mask)
  for(let t of tileList){b.place(t.q,t.r,board.get(t.q,t.r)||spec(t.f)).dry=!!board.get(t.q,t.r)?.dry;if(t.f===4&&season===3)b.get(t.q,t.r).frozen=true}
+ prints.bind(live,board,season===3)
  waterMap=classifyWater(b)
  const coastal=inlets(b,waterMap)
  for(const t of tileList){
@@ -4092,21 +4105,25 @@ solid.onBeforeCompile=shader=>{
  }
 `)
  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
- if(world29.y>.007&&(deposits.x+deposits.y>.001)){
+ if(world29.y>.007&&deposits.x>.001){
    vec2 p32=world29.xz;
    vec3 norm32=normalize(cross(dFdx(world29),dFdy(world29)));
    float up32=smoothstep(.57,.98,norm32.y);
    float hollow=sin(p32.x*5.+sin(p32.y*7.))*cos(p32.y*6.+.8*sin(p32.x*4.));
    float pattern32=sin(14.*p32.x+sin(25.*p32.y))*cos(17.*p32.y+sin(11.*p32.x));
    float lowland=groundFace*(1.-smoothstep(.15,.26,world29.y));
+   if(ice415<.999||deposits.y>.001){
+     vec2 wetGrain=texture2D(detail39,mat2(.103,-.063,.073,.12)*p32).rg;
+     hollow=3.*(wetGrain.r-.5);
+     pattern32=2.*(wetGrain.g-.5);
+   }
    float film=smoothstep(1.11,1.31,hollow+.23*pattern32+.21*deposits.x)*up32*lowland*deposits.x;
    float sheen=deposits.x*up32*(.45+.32*pattern32);
    outgoingLight*=1.-deposits.x*(.067+.129*up32);
    outgoingLight+=vec3(.014,.021,.022)*sheen*(1.-.8*nightMix);
    outgoingLight=mix(outgoingLight,vec3(.19,.26,.27)*(1.-.83*nightMix),film*.39);
-   float pack=smoothstep(.07,.69,deposits.y+.22*hollow+.09*pattern32)*up32*smoothstep(0.,.21,deposits.y);
-   outgoingLight=mix(outgoingLight,vec3(.68,.77,.84)*(.87+.09*pattern32)*(1.-.81*nightMix),pack*.87);
  }
+ ${snowLight}
  if(groundFace>.5&&world29.y>.39){
    float stoneMask=1.-smoothstep(.045,.15,abs(vColor.r-vColor.g)+abs(vColor.g-vColor.b));
    float stratum=world29.y*17.+world29.x*3.1-world29.z*1.63+sin(world29.x*5.+world29.z);
@@ -5647,7 +5664,10 @@ function startSeason(){
   const src=m.instanceMatrix.array.slice(),delays=new Float32Array(m.count)
   for(let i=0;i<m.count;i++){
    let k=signature(m.name,src,i*16);retained.add(k)
-   delays[i]=known.has(k)?-2:frontAt(src[i*16+12],src[i*16+14])
+   const x=src[i*16+12],z=src[i*16+14]
+   delays[i]=known.has(k)?-2:frontAt(x,z)
+   if(delays[i]>=0&&source.season===3&&season===0&&/^(Bouquet|Corolles39|Fleurs|Boutons)/.test(m.name))
+    delays[i]+=.31+.23*noise(x,z)
   }
   if(!tiles.has(m))fade.flora.push({m,src,delays,old:false})
  }
@@ -5697,6 +5717,7 @@ function moveSeason(done=false){
  }
  tintLeaves(fade.source.leaves,t);tintCrop36(fade.source.cropStates,t)
  thaw.value=fade.source.waterState+((season===3?0:1)-fade.source.waterState)*smooth01(t/2.5)
+ if(fade.source.season===3&&season===0)deposits.value.y=min(deposits.value.y,1-thaw.value)
  for(let {target,prior,attr,start,delay} of fade.ground){
   for(let j=0;j<delay.length;j++){
    let f=smooth01((t-delay[j]+.44)/1.52)
@@ -7177,6 +7198,7 @@ function subset34(m){
  m.layers.disable(0);view.visible=view.count>0
 }
 function prepare34(){
+ prints.view(cv.width/span,1-thaw.value)
  const glow=wanderer?.pose
  if(glow&&(!onMap||sailing419||foyer))houseLight.value.set(glow.x,glow.y,glow.z,1)
  else houseLight.value.w=0
@@ -7883,6 +7905,7 @@ function sendCard(){
  }
 }
 function clearIsland(){
+ prints.reset()
  nature?.clear()
  travelTools?.reset()
  travelModels.clear()
@@ -8377,6 +8400,7 @@ if(campaignRoot){
   open:openIsland,sound:()=>playSound('seed_leaf',.16)
  })
  nature=naturalist(campaign,scene,{
+  snowStep:prints.follow,
   turn:()=>playSound('brinde_page',.085),
   wait:meetWildlife,cancelWait:endFieldTime,
   name:id=>id<=campaign.limit?chapter[id-1]?.name:null,
@@ -8579,6 +8603,7 @@ function person38(title,x,y,z,yaw,coat,hat='ce8d39',size=1.36,look=.68,pitch=.46
   const k=riseAt(a,c,1.15)*light
   root.visible=k>.01;root.scale.setScalar(k);root.rotation.y=rot
   root.position.set(a,b+.003+abs(sin(step))*.005*walk,c)
+  if(k>.5&&walk)prints.follow(root,"boot",a,b,c)
   shadow.visible=k>.43;shadow.position.set(a,b+.005,c)
   legs[0].rotation.x=walk*.5*sin(step);legs[1].rotation.x=-legs[0].rotation.x
   L.rotation.x=-legs[0].rotation.x;R.rotation.x=legs[0].rotation.x
@@ -8984,6 +9009,7 @@ function deer38(){
   g.visible=g.scale.x>.01
   neck.rotation.x=.21+1.85*max(0,sin(sec*.88))*f
   legs.forEach((v,i)=>v.rotation.x=sin(f*trail.len*44+PI*(i%3?1:0))*.44*sin(PI*f))
+  if(g.scale.x>.43)prints.follow(g,"deer",p.x,p.y,p.z)
   dropShadow.visible=g.scale.x>.43;dropShadow.position.set(p.x,p.y+.009,p.z)
  })
 }

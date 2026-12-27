@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.74
+# Cent Saisons 2 · V4.75
 
 Après dix années en mer, ton expédition retrouve le Grand Arbre. Le cœur des Sylvènes bat au rythme du sien. Il te confie les dernières graines du Souvenir. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
@@ -49,6 +49,8 @@ Le jeu complet abrite 20 espèces communes, 8 régionales, 18 emblématiques et 
 Les racines de l’Arbre du Souvenir soutiennent ton île. À ta première arrivée à Brindelune, tu découvres le rôle du chêne avant le premier chapitre de Nila. Touche-le avant la première pose pour relire le message. À chaque pose, une racine remonte de la mer du côté de l’arbre. La terre la recouvre en émergeant. Dès la deuxième pose, des racines peuvent affleurer au bord des caps. Jusqu’à cinq groupes restent visibles selon la forme de l’île. En gros plan, on distingue aussi leurs ramifications sous l’eau. Le chêne du Nord, le saule argenté des Brumes d’Opale et le cerisier des Hautes-Voiles ont chacun une silhouette et des teintes différentes. À chaque pose, une légère lueur de sève passe dans l’écorce.
 
 Quand tu poses de l’eau devant le village, le phare, le ponton et le chantier naval restent sur leur rive tant que le port communique avec la mer. Le courant suit les courbes de la rivière jusqu’à son embouchure.
+
+En hiver, approche-toi des chemins pour distinguer les pas des Sylvènes et les pistes des animaux. Les flocons les recouvrent peu à peu. Au premier dégel, la neige persiste plus longtemps au pied des arbres et sur les hauteurs.
 
 **Les dix-huit îles de la campagne prennent forme au fil des poses.** Chaque nouvelle terre ouvre les hauts-fonds voisins. Touche un point pour voir le terrain en reflet dans l’eau. La côte s’étire et le sable se fond dans la nouvelle terre au passage de la vague. Les nouveaux fonds remontent sous la surface tandis que la vague poursuit sa course et s’atténue au large.
 
@@ -514,7 +516,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.33
+## Démo 1.34
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/100-saisons-2-demo/)
 

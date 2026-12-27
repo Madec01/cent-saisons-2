@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='74e9c14f2a127c8a'
+const version='46563b9d2779dba4'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/naturalist-cover.webp": "aca9f3b260b6c7f3737ebdbdb3ce34010241333bc3a424c0e2373b9d6c0c646c",
@@ -166,7 +166,7 @@ const revisions={
  "assets/studio/onde.mp3": "82acde28e5546f0359ab6f54a7e4a58465fe4d21a0bac7978935468d1099a076",
  "assets/studio/paume.mp3": "b9a9febc171a1c2d2e09219c1b7b30f0c21966298d51f183eb056ee113ee76be",
  "campaign.css": "8a6290548f2061f57a64baa218356f79f711f3f3a3b1874ed9a7415aad2377e3",
- "index.html": "2e00a5a5b8992d261beba6e6733ddc2ce9ca8998e1ee1836be1c0010d9e2fd60",
+ "index.html": "e6840b98b395e7b9bf0bd33cca5d6f0961914f94e5adcb1357eec556da2aae22",
  "loom.css": "7345790a42291710968db0aa208aa9431dd499a2462fdb11a26d81cff22da3c3",
  "manifest.webmanifest": "f36b0e5e0a0d3eabd26e12b951c132fcb2224833fd2d828a2a4f235d59a5677a",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
@@ -250,10 +250,10 @@ const revisions={
  "src/campaign/nature-ink.js": "828d08c9b3ae8f55393c66a9a72da6d0241ed275d1acc4562ccbcadf8d77116e",
  "src/campaign/nature-log.js": "c36d96d4f35105e55b2833cb44ddec1b177de0a8f4183e1a820a403f43637737",
  "src/campaign/nature-memories.js": "6d092c7ec401e94edcbb3f9fc1d11874d26d46e363a63066e2a11f23437d57ab",
- "src/campaign/nature-scene.js": "a39842c27958e4c97237611baf6fa5f981a9c1315114251643c4834279d8d081",
+ "src/campaign/nature-scene.js": "f7e35f1545929db6643b3f216baf506e429e614cf6a8fb760875d263af98d071",
  "src/campaign/nature-time.js": "dd8418d1ed3902d8a50c4efda3f0f6dd3928b7b439eb9486ca18ee66671e1e6b",
  "src/campaign/nature-ui.js": "bc27053befe01c3b01eb73c1d38b4bf720685c9488191bb9a969b26a5fa00452",
- "src/campaign/nature.js": "bcf8825a6ba2ca6f7b854e06bc026421083bb90a3f828919b93c27fd8db37a2a",
+ "src/campaign/nature.js": "cecd3db32ed967c9c5fe3f66050b77aa8072f7d87fd1ea747571d3f0dd07a989",
  "src/campaign/nautical-atlas.js": "3c1a9d30adafc470612cc096daffaecbe1b8a76f8bbc0baf44b8cacbf6bf857a",
  "src/campaign/nord-models.js": "24c624a22a626c3b4cdec4f815cf18aade9826de6fcf4d6e06d6321c4756e70a",
  "src/campaign/notebook.js": "5dd6336e133f9b6b023ea6a9b671f8f55f8b3502892465fd2d6e16c08cb8ddbf",
@@ -282,6 +282,8 @@ const revisions={
  "src/campaign/shallows.js": "4bf87a65caaabe9136e3dc560a41f4cafbe8df20a27a12af4d85c1a9bac1b28f",
  "src/campaign/shoreline.js": "0b4bda7861f097dceef5fd2778ba45ab2ab03dfc445e6c702ad51c318a946900",
  "src/campaign/sky.js": "ef9fdc9a15129bba07ba373735bd2efc13142466309ac8e5a3f1d66154f0830c",
+ "src/campaign/snow-tracks.js": "79b0a74f6008190ee26fd9a45cb0fab345be282c9d523af48e852d059490e7f9",
+ "src/campaign/snow.js": "3393b22cf222f25d9854a0fbe849e7a8813a618a9d4aa689e98dae14956944d6",
  "src/campaign/soundscape.js": "fd82a682bcc640d548ecbab8c93a5b93158a73e83e646eea8c40071b3645a59e",
  "src/campaign/storm.js": "58c68dab846078c925d7e2c5894ed7bbf078d759f11fe795dbb1a6e69d5b2479",
  "src/campaign/thread.js": "86fdeb13fae47ce9825d39966514a32d78ab0a89a050e6748afc87a168aac982",
@@ -343,7 +345,7 @@ const revisions={
  "src/game/wishes.js": "e90ee65b3dc2f0465725445866cb42bc67eb497c2d96f10e4241d777f494c725",
  "src/install.js": "031f4395e7b357d6c51db19961beb56c9ff0146df770f6f77b6a6fa4c9f6f00f",
  "src/landmarks.js": "697a385b06a493302b0313df1fb4f8dd6b3169536fc141cf638481487a98c80c",
- "src/main.js": "e4fd40d2a409025d545374e3f3d78cc7222743ced62e1af079dbcfa1bd65e0a2",
+ "src/main.js": "86aa1e81ff5b8bb65f299f5ed52c755037d4e0dcf80007d7f4fd28cacf7b851c",
  "src/screen.js": "10a88411f2dcee8d7e5d1c7b0ab03117694cacb3afdf43be77e1bcd29c3ad58b",
  "src/travel-seed-art.js": "abc3109334db13741d9a82ac103bfe4a6fbbb9911cc1dfa4f3fe6909802f234c",
  "src/update.js": "f1e40eff128ff3a14aba21fc6e71c5c4ab8b0dce1881d75e0ffd5c11c78e7e04",

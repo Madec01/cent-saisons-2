@@ -37,7 +37,7 @@ function berth(t,tiles){
  }
  return place
 }
-function actor(row,tiles,old,season,spawn,formation){
+function actor(row,tiles,old,season,spawn,formation,snowStep){
  const {sp,tile,ready}=row,trace=!ready
  let t=tiles.get(key(tile.q,tile.r))
  // La semelle de la montagne offre une surface plus lisible que son sommet.
@@ -111,6 +111,7 @@ function actor(row,tiles,old,season,spawn,formation){
   if(dive)h-=type==='whale'?.15*sin((cycle-.69)/.31*PI):h*.955*sin(cycle/.24*PI)
   if(jump)h+=(sea?.41:.107)*sin(cycle/(sea?.27:.12)*PI)
   root.position.set(u,h,v);root.rotation.y=dir
+  if(action==="walk"&&!wet&&!sea&&!flying)snowStep?.(root,type,u,h,v)
   const phase=jump?cycle/(sea?.27:.12):dive?(type==='whale'?(cycle-.69)/.31:cycle/.24):cycle
   art.move(time,action,phase,near)
   for(const [i,k] of kin.entries()){
@@ -124,7 +125,7 @@ function actor(row,tiles,old,season,spawn,formation){
  return {row,root,group,brood,flock,update,dispose(){group.removeFromParent();track?.dispose();art.dispose();for(const k of kin)k.dispose()}}
 }
 
-export function fieldScene(scene){
+export function fieldScene(scene,snowStep){
  const group=new T.Group(),point=new T.Vector3(),actors=new Map()
  group.name='Les hôtes de l’île'
  scene.add(group)
@@ -154,7 +155,7 @@ export function fieldScene(scene){
   for(const a of actors.values()){brood||=a.brood;flock||=a.flock}
   for(const r of desired){
    if(actors.has(r.sp.id))continue
-   const a=actor(r,map,old,season,!brood,!flock)
+   const a=actor(r,map,old,season,!brood,!flock,snowStep)
    if(!a)continue
    actors.set(r.sp.id,a)
    brood||=a.brood;flock||=a.flock
