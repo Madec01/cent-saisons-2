@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.71.2 · Les découvertes dans le Livre
+
+- Les trois premiers chapitres de chaque île portent dans le sommaire le statut de leur propre indice. Les chapitres encore fermés gardent leur secret. Les deux derniers chapitres et les fins restent inchangés.
+- Sous l’indice, une découverte acquise apparaît avec sa miniature et son nom. Revoir ouvre sa fiche en 3D et permet de revenir au passage. Un objet du Nord qui scintille peut être ramassé depuis son chapitre. Les coffres d’Opale distinguent la découverte, la résolution en cours et le fragment obtenu. Les fils et les pierres gardent les termes de leur région.
+- Le Livre s’appuie sur les collections existantes, même pour les objets trouvés dans le désordre, à la fin de l’île ou lors d’une autre partie. Pas de nouveau format de sauvegarde. Démo 1.30.2.
+
 ## V4.71.1 · Le retour de MaDeC
 
 - Correction du démarrage sur les appareils qui ont déjà vu l’ouverture. L’ancien indicateur `openingSeen` remplaçait le film par une image fixe et accélérait le paysage. Le jeu et la démo 1.30.1 l’ignorent désormais. La signature de neuf secondes retrouve son accompagnement, suivie des douze secondes de naissance de l’île et de rapprochement.

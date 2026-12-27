@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='523cc3850b8595fa'
+const version='95ce48dc5d527d81'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/naturalist-cover.webp": "aca9f3b260b6c7f3737ebdbdb3ce34010241333bc3a424c0e2373b9d6c0c646c",
@@ -129,8 +129,8 @@ const revisions={
  "assets/studio/maree.mp3": "dbeef420b3f36ff59dbf4341c0fce2a10528f01cb93b6e78e9ae0cc7aa3349a6",
  "assets/studio/matin.mp3": "ef1a032d7895af3dd9e99154290d51e600dfc17518e8785a8bb8697231ac854e",
  "assets/studio/onde.mp3": "82acde28e5546f0359ab6f54a7e4a58465fe4d21a0bac7978935468d1099a076",
- "campaign.css": "bc9e7c87e876bdc215ab95c8683063abbb1b2c1a352d41d6f7c0e86b53fb4922",
- "index.html": "5127b374bc02db51a1d7acafa06da0b7ac1f440d345d6b2d24b4434b0520d51d",
+ "campaign.css": "fd692d6e98e66668463d3ab1e6fbcc55337daf9fb6e86f09bae9d7a3097a726c",
+ "index.html": "cf573b7f4059cb36c4fe60d2cc5b5c9eb08f3f3e6474f2c251ad38660610afed",
  "manifest.webmanifest": "71fe78a6a135ce8715d7b25ab2215a1d4ba315410f295cec4e97b95f86b6d26d",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
  "nature.css": "aa904176be022e0b156db72832b06e8b5f766f3339aefd51ee61e1f1905d67f3",
@@ -145,7 +145,7 @@ const revisions={
  "src/campaign/atlas-sea.js": "6226029967ef20e28df6d02e1a7416036b6490746460dc00461515ff51705280",
  "src/campaign/beach.js": "a5ec32c40e368fdce8313a295a169f24d4be05d7293c4500ebe7471813fb5a32",
  "src/campaign/bequest.js": "b37a522658dbe40551a29fe0ada8d679a621bd4fcbfb94bd34f734f84b022635",
- "src/campaign/book.js": "d02dbc1369e8ad38d015c8a20a7ee66faa753b5a84a5776ef31f4cd4b6569936",
+ "src/campaign/book.js": "9df98f7ee19561bcd4fc040447ce8527f77a16a92488c7e791953573816436d7",
  "src/campaign/breakwater.js": "cb3acd631771cf9903bfb4e999cf1539486eb2a819836378c58918226dbd1015",
  "src/campaign/brindelune.js": "525d761c305d69562629feaa5893761bacd217eb4b7427036bcbffa470578f7e",
  "src/campaign/camera.js": "f7802c5596c8f7b233c9320c7260063f92850c57c0e0b44753c3fb301d5170bc",
