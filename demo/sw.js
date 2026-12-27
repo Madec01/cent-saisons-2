@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='975b2d9af10f0e26'
+const version='461142765c9b4420'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/registre.webp": "8380886a7419db9168d01947bf8c4d82f24c0d685fe53cde11ec9504c067deee",
@@ -95,7 +95,7 @@ const revisions={
  "assets/studio/matin.mp3": "ef1a032d7895af3dd9e99154290d51e600dfc17518e8785a8bb8697231ac854e",
  "assets/studio/onde.mp3": "82acde28e5546f0359ab6f54a7e4a58465fe4d21a0bac7978935468d1099a076",
  "campaign.css": "166cfed3951012a09ef42588383b83626495c8a6875ce71285d0e15963dbf8b7",
- "index.html": "ba4a2ddf92a57bb7c20361e528d902eb9b856b9ffd229d464873ec37da55a54b",
+ "index.html": "4b1b7d74a2f8ae31aaed5230d2e1e5dd8bcbfa9b0165539fe895f9c1edd82a40",
  "manifest.webmanifest": "71fe78a6a135ce8715d7b25ab2215a1d4ba315410f295cec4e97b95f86b6d26d",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
  "src/campaign/afterword.js": "ccf96efd13fdce7cb724a0dcd25d385b3d42efc6d04e08b7262df871f64e59d0",
@@ -167,7 +167,7 @@ const revisions={
  "src/campaign/roots.js": "f2484114638a65b3dee2bab3a6fab51db38545bea0051e89f9e3161784689686",
  "src/campaign/season-wave.js": "c48350ee5c92f08c39398a1fabedc581c37e05278d23687f4963efc2c54ca845",
  "src/campaign/seasonal-art.js": "2899311899960e764b366a7281d54fd966f67b03769ef55191d458ca6e39fdd4",
- "src/campaign/seeds.js": "db67ffab10b2f8a2c5b927e6b79de0cd3cd240784e6c16d04e4bdb99609056f8",
+ "src/campaign/seeds.js": "df5ec3ca88b83c16cb2c0011da63f900fd1477a5ac765be0c588dc134d01c2ff",
  "src/campaign/shallows.js": "4bf87a65caaabe9136e3dc560a41f4cafbe8df20a27a12af4d85c1a9bac1b28f",
  "src/campaign/shoreline.js": "0b4bda7861f097dceef5fd2778ba45ab2ab03dfc445e6c702ad51c318a946900",
  "src/campaign/sky.js": "ef9fdc9a15129bba07ba373735bd2efc13142466309ac8e5a3f1d66154f0830c",

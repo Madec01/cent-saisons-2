@@ -129,7 +129,9 @@ export function sowing(scene){
   const age=clock-start,hit=clock-drop.start-touchWater
   const k=min(1,max(0,age/(touchWater+drop.start-start))),u=ease(k)
   const w=canvas.clientWidth,h=canvas.clientHeight,unit=(camera.right-camera.left)/w
-  const light=ease(age/.08),size=unit*min(17,max(12,w*.036))
+  const light=ease(age/.08),dive=ease((k-.74)/.26)
+  // Vol plus discret, même échelle au contact de l’eau pour le pollen et le germe.
+  const size=unit*min(17,max(12,w*.036))*(.8+.2*dive)
   body.visible=hit<.12
   if(hit<0){
    point.copy(root.position);point.y=-.029;point.project(camera)
@@ -141,7 +143,7 @@ export function sowing(scene){
    body.position.copy(point.unproject(camera)).sub(root.position)
   }else body.position.set(0,-.029-hit*2.1,0)
   body.rotation.set(.16+.51*u,angle+.42*age+2.01*u,-.58+1.26*u,'YXZ')
-  body.scale.setScalar(size*(.52+.48*light)*(1-.59*ease((k-.74)/.26)))
+  body.scale.setScalar(size*(.52+.48*light)*(1-.59*dive))
   const wave=shadow.material.uniforms
   wave.pulse.value=ease(hit/.57);wave.opacity.value=ease((k-.85)/.15)
   shadow.scale.setScalar(1.05+.33*wave.pulse.value)
