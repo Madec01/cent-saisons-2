@@ -1,3 +1,4 @@
+import {readNature} from './nature-log.js'
 import {readTravellers,archiveLandscape} from './travellers.js'
 import {branchRun,accent,witness} from './alternate.js'
 import {stage,learned,knows,previous,milestone} from './learning.js'
@@ -281,6 +282,7 @@ function decode(raw){
  if(value.sawSeason===true)out.sawSeason=true
  if(value.usedPocket===true)out.usedPocket=true
  if(Number.isInteger(value.port)&&(out.runs[value.port]||out.memories[value.port]))out.port=value.port
+ if(value.nature)out.nature=readNature(value.nature,out,chapter.length)
  return out
 }
 // La validation a déjà reconstruit chaque plateau. Réutiliser ses coordonnées

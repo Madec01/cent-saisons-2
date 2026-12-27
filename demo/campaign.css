@@ -1761,3 +1761,17 @@ body:has(dialog[open],#taleNews:not([hidden]),#wishNews:not([hidden])) #gestureH
 #photoAlbum[open]{display:flex;flex-direction:column}
 #photoAlbum #albumGrid{overflow:auto;min-height:0;padding:4px}
 #photoAlbum form{padding:6px 0 0}
+
+/* Le suivi de la faune partage l’espace des conseils de construction. */
+.navigator main .fieldPin{background:none;border:0;min-height:36px;color:#ffefc6;pointer-events:auto;padding:2px 6px}
+#fieldNote,#fieldReturn{position:fixed;z-index:18;left:50%;transform:translateX(-50%);background:rgba(9,43,47,.84);border:1px solid #ffebae4a;color:#fff4cd;max-width:min(76vw,350px);width:max-content;border-radius:26px;font:italic 16px/1.26 Georgia,serif;padding:10px 15px;min-height:44px;text-align:center;backdrop-filter:blur(4px)}
+#fieldNote{top:calc(29% + env(safe-area-inset-top))}
+#fieldNote svg{display:inline-block;vertical-align:middle;width:19px;height:19px;margin-right:6px;color:#ffd880}
+#fieldReturn{bottom:calc(14px + env(safe-area-inset-bottom))}
+#fieldNote[hidden],#fieldReturn[hidden],body:is(.atlas,.review,.sowing,.previewing,.meetingTree) #fieldNote{display:none}
+.inField #fieldNote{top:calc(env(safe-area-inset-top) + 10px)}
+.inField main :is(header,nav,.skyTools,#place,#travellerEntry,#travellerBar,#rover,#cycleHint,#treeNotice,#advice,#tray,#info,#reserve,#label,#again,#grid,#help,#wishes,#discover,#storyButton,#dawn415,#clock,#giftsBar,#pocket,#quickPower,#playHouse){visibility:hidden}
+.inField main #photo,.inField main #pause{visibility:visible;opacity:1;pointer-events:auto}
+#natureCollection,#firstNature{font:italic 18px Georgia,serif;min-height:44px;margin:6px auto 10px;padding:8px 18px;color:#284f43;border:1px solid #7d693f66;background:#c4a7701c;border-radius:22px}
+@media(max-height:500px){#fieldNote{top:22%;font-size:14px}.inField #fieldNote{max-width:65vw}}
+@media(prefers-reduced-motion:no-preference){#fieldNote:not([hidden]) svg{animation:quill49 .8s ease-in-out 2}}

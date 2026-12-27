@@ -162,7 +162,7 @@ export function manual(c,refresh){
 }
 
 export function preferThread(c){
- if(c.book.thread&&!c.target){
+ if((c.book.thread||c.data.nature?.pin?.island===c.id)&&!c.target){
   const step=lesson(c)
   if(step)dismissed={game:c.game,at:c.game.placements,title:step.title}
  }

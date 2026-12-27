@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.61.0
+# Cent Saisons 2 · V4.67.0
 
 Après dix années en mer, ton expédition retrouve le Grand Arbre. Le cœur des Sylvènes bat au rythme du sien. Il te confie les dernières graines du Souvenir. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
@@ -23,6 +23,16 @@ Une fois le premier tracé de chaque île terminé, la carte raconte un chapitre
 Les chapitres se retrouvent dans **Feuillets** sur la carte ou dans **Journal de bord → La mémoire du monde** depuis l’accueil. **Revoir le récit** rejoue le chapitre choisi. **Revoir le tracé** reste réservé au dessin de la carte. Les livres propres à chaque île gardent leurs histoires et leurs fins. Avec la réduction des animations, la lecture est immédiate.
 
 Pour un essai dans le jeu complet, ouvre le **Mode développeur**, choisis une île puis **Atlas · Tracé et récit**. Pour voir la sève parcourir les racines au départ des hirondelles, lance **Réveil de l’arbre et survol**.
+
+## Carnet du naturaliste
+
+Sur l’île, ouvre **☰ → Faune**. Les animaux arrivent dès Brindelune. Tu peux aussi toucher une empreinte, une plume ou un visiteur sur le terrain. Le guide de Rocambre te montre comment faire.
+
+Choisis une silhouette et **Épingler** pour garder son indice en vue. Une seule piste, un vœu ou un indice du Livre peut occuper le bandeau de l’île. Les **Notes du naturaliste** donnent le croquis, la saison et l’heure si tu souhaites plus d’aide. Certains Sylvènes confient aussi des anecdotes après un vœu. Après le survol, tu peux changer de saison, puis régler l’heure dans Son et image.
+
+Touche **Observer** et regarde l’animal un instant. Il reviendra si tu le manques. L’appareil photo permet d’illustrer sa fiche. Les photos restent sur cet appareil dans l’album des douze derniers clichés. Délier une photo la conserve dans cet album. Les fiches et les îles visitées suivent ta sauvegarde, sans les images. Pour relire le carnet, ouvre **Collections** depuis l’accueil.
+
+Le jeu complet abrite 20 espèces communes, 8 régionales, 18 emblématiques et 4 merveilleuses. Deux de ces dernières viennent sur les anciennes îles après une transformation confirmée avec une Graine voyageuse. Les rencontres sont facultatives et ne rapportent aucun point.
 
 ## Restaurer une île
 
@@ -492,7 +502,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.20.0
+## Démo 1.26.0
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/cent-saisons-2/demo/)
 

@@ -55,7 +55,9 @@ export const courses=[
  ]},
  {name:'Rocambre',theme:'Les rivières',lessons:[
   [0,'À la source','Essaie l’eau au pied du mont. Prolonge la source avec une autre graine d’eau pour voir naître une rivière.','tray'],
+  [4,'Le Carnet du naturaliste','Ouvre ☰ puis Faune. Une silhouette te donne un indice. Épingle une piste ou touche les empreintes dans le paysage. Les Notes montrent les terres à réunir.','help','animals'],
   [8,'Les sentiers','Relie deux hameaux par une à trois terres ouvertes, comme des champs ou des prairies. Chaque sentier rapporte 1 point au changement de saison.','stats'],
+  [14,'Une rencontre','Dans Faune, choisis « Observer ». Suis l’animal un instant pour compléter sa fiche. Touche l’appareil photo pour l’illustrer. Les animaux reviennent à la bonne saison.','photo'],
   [21,'Les veillées','En hiver, deux hameaux au bord de la même eau gelée rapportent ensemble 3 points.','branch']
  ],extra:[
   ['Jusqu’à la mer','Une nouvelle embouchure vaut +3. Un étang près d’une prairie ou d’un marais rapporte 1 point au changement de saison.'],

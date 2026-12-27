@@ -9,7 +9,7 @@
 <link rel="modulepreload" href="./src/main.js">
 <link rel="modulepreload" href="./vendor/three.module.min.js">
 <script type="module" src="./src/install.js"></script>
-<link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./campaign.css"><link rel="stylesheet" href="./loom.css"></head>
+<link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./campaign.css"><link rel="stylesheet" href="./loom.css"><link rel="stylesheet" href="./nature.css"></head>
 
 <body class="atlas navigator">
 <main>
@@ -245,9 +245,12 @@
 </dialog>
 <dialog id="emptyCollection" aria-labelledby="emptyTitle">
  <div class="kicker">Collections</div><h2 id="emptyTitle">Les premières pages</h2>
+ <button id="firstNature">Carnet du naturaliste</button>
  <p>En restaurant les îles, tu découvriras des histoires, des objets et des légendes. Tu pourras les retrouver ici.</p>
  <form method="dialog" class="actions"><button>Retour</button><button type="button" class="primary" id="startCollection">Campagne</button></form>
 </dialog>
+<button id="fieldNote" hidden aria-live="polite"></button>
+<button id="fieldReturn" hidden>Retour à l’île</button>
 <div id="albumHint" hidden role="status"></div>
 <dialog id="photoAlbum" aria-labelledby="albumTitle">
  <h2 id="albumTitle">Album du voyageur</h2>
@@ -260,7 +263,7 @@
  <div class="mapOptions"><button id="readJournal" aria-haspopup="dialog">La mémoire du monde</button><button id="openAlbum" aria-haspopup="dialog">Album du voyageur</button><button id="replayFilm">▷ Revoir le prologue</button><button id="backup">Sauvegardes</button><button id="preferences">Son et image</button><button id="installGame">Installer</button>
  <button id="giveFeedback" aria-haspopup="dialog">Donner mon avis</button>
  <button id="devMap" class="devEntry" aria-haspopup="dialog">Développeur</button></div>
- <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.61.0</small></div>
+ <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.67.0</small></div>
  <div id="updateStatus" role="status"></div>
  <form method="dialog" class="actions"><button class="primary">Fermer</button></form>
 </dialog>
@@ -443,6 +446,7 @@
 </dialog>
 <dialog id="tale" aria-label="Le livre de Brindelune">
  <button id="taleClose" aria-label="Fermer le livre" autofocus>×</button>
+ <button id="natureCollection">Carnet du naturaliste</button>
  <button id="seedCollection" hidden>☙ Graines voyageuses</button>
  <div id="taleBody"></div>
 </dialog>
@@ -475,7 +479,7 @@
  <p id="devError" role="alert" hidden></p>
 </dialog>
 <dialog id="saves">
- <div class="kicker">Cent Saisons · V4.61.0</div><h2>Sauvegardes</h2>
+ <div class="kicker">Cent Saisons · V4.67.0</div><h2>Sauvegardes</h2>
  <p>Chaque pose est sauvegardée dans ce navigateur. La progression reste propre à cet appareil et à cette adresse web.</p>
  <p>Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil. L’import remplace la progression de la campagne après confirmation.</p>
  <input id="loadfile" type="file" accept=".json,application/json" hidden>

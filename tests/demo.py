@@ -63,7 +63,8 @@ with sync_playwright() as pw:
             assert not page.evaluate('window.seen')
         else:
             page.wait_for_function("window.seen?.includes('À suivre')")
-            page.tap('#leaveChapter')
+            # À la quatrième ligne, « Passer » cède la place au bouton de fin.
+            page.locator('#leaveChapter:visible, #leaveChapter[hidden] ~ #advanceChapter:visible').first.tap()
             page.wait_for_selector('#chronicle',state='hidden')
         assert page.evaluate("localStorage.getItem('cent-saisons-2.campaign.v1')")=='test'
         assert not page.locator('#devPanel,#devMap,#windSea').count()
@@ -74,7 +75,8 @@ with sync_playwright() as pw:
         if offline:
             page.locator('.reread').last.tap()
             page.wait_for_selector('#chronicle[open]')
-            page.tap('#advanceChapter')
+            if page.locator('#chapterText .legible').count()<4:
+                page.tap('#advanceChapter')
             assert page.locator('#chapterText .legible').count()==4
             page.tap('#advanceChapter')
             page.wait_for_selector('#chronicle',state='hidden')

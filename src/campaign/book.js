@@ -90,6 +90,7 @@ export function storyBook(c,{refreshThread,sound,icons,names,bookNames,collect,c
  }
  function open(active,entry=null,id=c.id){
   clear();local=active;island=id
+  $('natureCollection').hidden=active
   $('seedCollection').hidden=active||!c.data.plays[16]
   dialog.setAttribute('aria-label','Livre de '+name())
   dialog.dataset.island=id

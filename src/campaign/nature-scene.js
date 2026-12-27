@@ -1,0 +1,181 @@
+import * as T from '../../vendor/three.module.min.js'
+import {neighbors,key} from '../game/hex.js'
+import {animalArt,traceArt} from './nature-art.js'
+
+const {sin,cos,hypot,PI}=Math
+const fly=new Set('vulture eagle gull swallow kingfisher butterfly bee bat'.split(' '))
+const small=new Set(['bee','butterfly'])
+const swimmers=new Set('duck fish frog beaver otter'.split(' '))
+const families=new Set('rabbit deer goat duck bear moose fox boar'.split(' '))
+const travelers=new Set(['gull','crane','heron','swallow','duck'])
+// Un cercle dégagé à l’intérieur de la tuile. L’eau et les arbres sont
+// échantillonnés à la création du sentier, jamais dans la boucle graphique.
+function clearing(t,water,seed){
+ let best=-Infinity,place
+ for(let j=0;j<24;j++){
+  const a=j*2.4+seed,d=.32+j*.048,x=t.x+cos(a)*d,z=t.z+sin(a)*d
+  let room=1.64-d
+  for(const [u,v] of t.trunks||[])room=Math.min(room,hypot(x-u,z-v)-.19)
+  for(const lot of t.lots||[])room=Math.min(room,hypot(x-lot.x,z-lot.z)-(lot.rad||.28))
+  const y=t.H(x,z)
+  const clearance=Math.min(room,water?-t.water(x,z):t.water(x,z))
+  const slope=water?0:Math.max(...[[-.22,0],[.22,0],[0,.22],[0,-.22]].map(([u,v])=>Math.abs(t.H(x+u,z+v)-y)))
+  const score=clearance+((water?y<.01:y>.045)?1:0)-4*slope
+  if(score>best){
+   best=score;place={x,z,r:Math.max(.05,Math.min(.34,clearance*.68)),y}
+  }
+ }
+ return place
+}
+function berth(t,tiles){
+ const options=neighbors(t.q,t.r).filter(p=>!tiles.has(key(...p)))
+ let best=-Infinity,place
+ for(const [q,r] of options){
+  const x=Math.sqrt(12)*(q+r/2),z=3*r
+  const gap=hypot(x,z)
+  if(gap>best){best=gap;place={x,z,r:1.04,y:0}}
+ }
+ return place
+}
+function actor(row,tiles,old,season,spawn,formation){
+ const {sp,tile,ready}=row,trace=!ready
+ let t=tiles.get(key(tile.q,tile.r))
+ // La semelle de la montagne offre une surface plus lisible que son sommet.
+ if(trace&&t?.family==='rock'){
+  const bank=neighbors(t.q,t.r).map(p=>tiles.get(key(...p))).filter(v=>v?.H&&v.water&&!['water','rock','marsh'].includes(v.family))
+  t=bank.find(v=>sp.pattern.includes(v.family))||bank[0]||t
+ }
+ if(!t?.H||!t.water)return
+ const existing=ready&&old.find(a=>a.s===sp.id)
+ if(existing){
+  const root=existing.body
+  if(spawn&&season===0&&families.has(sp.type)){
+   const child=animalArt(sp,true),group=child.root
+   return {row,root,group,brood:true,dispose(){group.removeFromParent();child.dispose()},update(time,near){
+    const pos=root.position,dir=root.rotation.y
+    group.position.set(pos.x-.23*cos(dir)+.14*sin(dir),pos.y,pos.z+.23*sin(dir)+.14*cos(dir))
+    group.rotation.y=dir
+    child.move(time,sp.type==='duck'?'swim':'walk',time%1,near)
+   }}
+  }
+  return {row,root,update(){},dispose(){}}
+ }
+ const id=sp.id,type=sp.type
+ const seed=Array.from(id).reduce((n,c)=>n+c.charCodeAt(0),0)*.81
+ const flock=!trace&&formation&&season===2&&travelers.has(type)
+ const brood=!trace&&spawn&&season===0&&families.has(type)
+ const flying=!trace&&(fly.has(type)||flock)
+ const sea=sp.sea&&(!trace||sp.trace==='vague')
+ const wet=sea||!trace&&swimmers.has(type)&&(t.family==='water'||t.water(t.x,t.z)<0)
+ const base=(sea&&berth(t,tiles))||clearing(t,wet,seed)
+ const art=trace?traceArt(sp):animalArt(sp),root=art.root
+ const kin=flock?[animalArt(sp),animalArt(sp)]:brood?[animalArt(sp,true)]:[]
+ const group=new T.Group()
+ group.add(root)
+ for(const k of kin)group.add(k.root)
+ const {x,z,r}=base
+ let track
+ if(trace){
+  root.position.set(x,Math.max(0,base.y)+.018,z)
+  root.rotation.y=seed
+  // Une petite empreinte peut chevaucher un talus. Plaquer uniquement
+  // ses sommets sur le terrain, sans toucher à la géométrie partagée.
+  if(!sea&&sp.trace!=='vague'){
+   const mesh=root.children[0]
+   track=mesh.geometry=mesh.geometry.clone()
+   const p=track.attributes.position
+   for(let j=0;j<p.count;j++){
+    const u=p.getX(j),v=p.getZ(j)
+    const h=t.H(x+u*cos(seed)+v*sin(seed),z-u*sin(seed)+v*cos(seed))
+    p.setY(j,p.getY(j)+Math.max(0,h)-Math.max(0,base.y))
+   }
+   track.computeBoundingSphere()
+  }
+ }
+ const radius=flying?small.has(type)?.42:flock?2.45:1.37:r
+ function update(time,near){
+  if(trace){
+   art.move(time)
+   return
+  }
+  const pace=flying?small.has(type)?1.21:.62:sea?.35:.64
+  const tick=time*pace+seed,wait=wet||flying?0:Math.min(1,Math.max(0,cos(tick)*3))
+  const angle=tick-(wet||flying?0:.94*sin(tick))
+  const cycle=(time*.22+seed)%1
+  const jump=type==='dolphin'&&cycle<.27||['frog','rabbit'].includes(type)&&wait<.5&&cycle<.12
+  const dive=type==='whale'&&cycle>.69||type==='kingfisher'&&cycle<.24
+  const action=jump?'jump':dive?'dive':flying?'fly':wet?'swim':wait>.6?'graze':'walk'
+  const u=x+radius*cos(angle),v=z+radius*.69*sin(angle),dir=Math.atan2(-.69*cos(angle),-sin(angle))
+  let h=wet?.008+.014*sin(tick*5):Math.max(.005,t.H(u,v))
+  if(flying)h=Math.max(0,base.y)+(small.has(type)?.33:flock?2.32:1.48)+.12*sin(tick*3)
+  if(dive)h-=type==='whale'?.15*sin((cycle-.69)/.31*PI):h*.955*sin(cycle/.24*PI)
+  if(jump)h+=(sea?.41:.107)*sin(cycle/(sea?.27:.12)*PI)
+  root.position.set(u,h,v);root.rotation.y=dir
+  const phase=jump?cycle/(sea?.27:.12):dive?(type==='whale'?(cycle-.69)/.31:cycle/.24):cycle
+  art.move(time,action,phase,near)
+  for(const [i,k] of kin.entries()){
+   const behind=flock?.62:.22,side=flock?(i?1:-1)*.52:.085
+   const a=u-behind*cos(dir)+side*sin(dir),b=v+behind*sin(dir)+side*cos(dir)
+   k.root.position.set(a,flock||wet?h:Math.max(.01,t.H(a,b)),b)
+   k.root.rotation.y=dir
+   k.move(time+i*.32+.31,action,phase,near)
+  }
+ }
+ return {row,root,group,brood,flock,update,dispose(){group.removeFromParent();track?.dispose();art.dispose();for(const k of kin)k.dispose()}}
+}
+
+export function fieldScene(scene){
+ const group=new T.Group(),point=new T.Vector3(),actors=new Map()
+ group.name='Les hôtes de l’île'
+ scene.add(group)
+ function clear(){for(const a of actors.values())a.dispose();actors.clear()}
+ function compose(rows,tiles,old,season,prefer){
+  const map=new Map(tiles.map(t=>[key(t.q,t.r),t]))
+  const priority=r=>r.sp.id===prefer?100:r.pinned?50:(r.sp.group==='commune'?0:5)+(r.found?0:2)+r.stage
+  const sorted=rows.filter(r=>r.tile&&(r.ready||r.trail)).sort((a,b)=>priority(b)-priority(a))
+  const desired=[...sorted.filter(r=>r.ready).slice(0,7)]
+  const tracks=new Set()
+  for(const row of sorted){
+   if(row.ready)continue
+   const at=key(row.tile.q,row.tile.r)
+   if(tracks.has(at))continue
+   tracks.add(at);desired.push(row)
+   if(tracks.size===3)break
+  }
+  // Les figurines du moteur de points restent touchables hors du budget
+  // des rencontres supplémentaires. Elles ne sont jamais clonées.
+  for(const r of sorted)if(r.ready&&old.some(a=>a.s===r.sp.id)&&!desired.includes(r))desired.push(r)
+  for(const [id,a] of actors){
+   const b=desired.find(r=>r.sp.id===id)
+   if(!b||a.row.ready!==b.ready){a.dispose();actors.delete(id)}
+   else a.row=b
+  }
+  let brood=false,flock=false
+  for(const a of actors.values()){brood||=a.brood;flock||=a.flock}
+  for(const r of desired){
+   if(actors.has(r.sp.id))continue
+   const a=actor(r,map,old,season,!brood,!flock)
+   if(!a)continue
+   actors.set(r.sp.id,a)
+   brood||=a.brood;flock||=a.flock
+   if(a.group)group.add(a.group)
+  }
+ }
+ return {clear,compose,group,
+  update(t,near){for(const a of actors.values())a.update(t,near)},
+  find:id=>actors.get(id),
+  pick(camera,x,y,w,h){
+   let best=Infinity,match
+   for(const a of actors.values()){
+    const root=a.root
+    if(!root.visible)continue
+    root.getWorldPosition(point);point.y+=a.row.ready?.09:.015
+    point.project(camera)
+    if(Math.abs(point.z)>1)continue
+    const dist=hypot((1+point.x)*w/2-x,(1-point.y)*h/2-y)
+    if(dist<19&&dist<best){best=dist;match=a.row}
+   }
+   return match
+  }
+ }
+}

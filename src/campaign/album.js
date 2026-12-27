@@ -27,7 +27,28 @@ function notice(text){
  clearTimeout(timer)
  timer=setTimeout(()=>tip.hidden=true,3700)
 }
-export function keepPhoto(source,caption){
+// Les liens restent locaux. Délier ne supprime pas le cliché de l’album.
+const portraits=new Map()
+async function readPortraits(){
+ const photos=await transaction('readonly',store=>store.getAll())
+ portraits.clear()
+ for(const {species,blob} of photos)if(species)portraits.set(species,blob)
+}
+export const portraitOf=id=>portraits.get(id)
+export async function detachPortrait(id){
+ await transaction('readwrite',store=>{
+  const request=store.openCursor()
+  request.onsuccess=()=>{
+   const cur=request.result
+   if(!cur)return
+   const row=cur.value
+   if(row.species===id){delete row.species;cur.update(row)}
+   cur.continue()
+  }
+ })
+ portraits.delete(id)
+}
+export function keepPhoto(source,caption,species){
  if(!$('albumHint'))return
  try{
   const sheet=document.createElement('canvas'),s=Math.min(1,1080/Math.max(source.width,source.height))
@@ -36,16 +57,17 @@ export function keepPhoto(source,caption){
   sheet.toBlob(blob=>{
    if(!blob){notice('Copie indisponible dans l’album');return}
    transaction('readwrite',store=>{
-    store.add({caption,blob})
+    store.add({caption,blob,species})
     const keys=store.getAllKeys()
     keys.onsuccess=()=>{for(const key of keys.result.slice(0,-limit))store.delete(key)}
     return keys
-   }).then(keys=>notice(keys.length===1?'Photo conservée dans Journal de bord → Album du voyageur':'Photo ajoutée à l’album'))
+   }).then(keys=>notice(keys.length===1?'Photo conservée dans Journal de bord → Album du voyageur':'Photo ajoutée à l’album')).then(readPortraits)
     .catch(()=>notice('Album local indisponible'))
   },'image/jpeg',.88)
  }catch{notice('Copie indisponible dans l’album')}
 }
 export function bindAlbum(){
+ readPortraits().catch(()=>{})
  const panel=$('photoAlbum'),list=$('albumGrid'),urls=[]
  function clear(){
   list.replaceChildren()
@@ -77,7 +99,7 @@ export function bindAlbum(){
     remove.textContent='Retirer'
     remove.onclick=()=>{
      if(remove.textContent==='Retirer'){remove.textContent='Confirmer';return}
-     transaction('readwrite',store=>store.delete(key)).then(render).catch(()=>remove.textContent='Réessayer')
+     transaction('readwrite',store=>store.delete(key)).then(readPortraits).then(render).catch(()=>remove.textContent='Réessayer')
     }
     figure.append(img,name,save,remove)
     list.append(figure)
