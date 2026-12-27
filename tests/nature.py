@@ -58,6 +58,21 @@ window.testOpen=id=>nature.open(id)
  assert p.is_visible('#animals.lessonChoice')
  p.tap('#animals')
  save('debut')
+ # La couverture reste accessible même avec les animations désactivées.
+ p.tap('.natBinding')
+ assert p.is_visible('.natCover')
+ p.tap('.natCover')
+ entries=p.locator('.natEntry')
+ assert entries.count()>1
+ entries.first.tap()
+ assert p.is_disabled('[aria-label="Page précédente"]')
+ label=p.inner_text('.natPlate .natRubric')
+ p.tap('[aria-label="Page suivante"]')
+ assert p.inner_text('.natPlate .natRubric')!=label
+ p.keyboard.press('ArrowLeft')
+ assert p.inner_text('.natPlate .natRubric')==label
+ p.tap('.natTop .natBack:not(.natBinding)')
+ assert entries.first.is_visible()
  p.tap('.natClose')
  for i in [1,4,8,13]:
   print(p.evaluate(f"go({i},'nature')"),flush=True)

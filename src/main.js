@@ -8286,6 +8286,7 @@ if(campaignRoot){
   open:openIsland,sound:()=>playSound('seed_leaf',.16)
  })
  nature=naturalist(campaign,scene,{
+  turn:()=>playSound('brinde_page',.085),
   name:id=>id<=campaign.limit?chapter[id-1]?.name:null,
   playing:()=>!onMap&&!foyer&&!sailing419&&!!campaign.game,
   prefer:()=>preferThread(campaign),
