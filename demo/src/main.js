@@ -7645,15 +7645,18 @@ function clearDeparture(){
  for(const name of ['--hud','--controls','--points','--titles'])document.body.style.removeProperty(name)
  document.querySelector('main').inert=!!tour44
 }
-function takeOff(trip){
- const d=departure,t=trip.elapsed,u=smooth01(t/takeoffTime),old=d.lift||trip.saved
- if(!d.lift&&t<=3.5){
+function takeOff(trip,shot){
+ const d=departure,t=trip.elapsed,u=smooth01(t/takeoffTime),old=trip.saved
+ if(!trip.ritual&&t<=3.5){
   lastWave(d.lead+t)
   document.body.style.setProperty('--titles',smooth01((t-.52)/.98))
   if(d.lead+t>=3.25)document.body.classList.add('flying')
  }
  d.shift=d.offset*(1-u)
- if(u<1){
+ if(trip.ritual&&t<takeoffTime){
+  const frame=awakeningFrame(awakeningTime+t,old,trip.ritual.origin,cv.clientWidth/cv.clientHeight,shot)
+  ;({cx,cy,cz,angle,span,yaw}=frame)
+ }else if(u<1){
   // À fort zoom, ne parcourir la distance qu’à mesure que la vue s’élargit.
   const width=old.span*(span/old.span)**u
   const pan=u*min(1,width/span)
@@ -7786,7 +7789,8 @@ function travelPalette(trip,palette,elapsed,start){
 function awakenTree(trip,dt){
  const r=trip.ritual,d=departure,before=r.age
  r.age=min(awakeningTime,before+dt)
- const frame=awakeningFrame(r.age,trip.saved,r.origin,cv.clientWidth/cv.clientHeight)
+ const aspect=cv.clientWidth/cv.clientHeight
+ const frame=awakeningFrame(r.age,trip.saved,r.origin,aspect,trip.plan.frame(0,aspect,true))
  ;({cx,cy,cz,angle,span,yaw}=frame)
  solar=8.35
  d.shift=d.offset*(1-smooth01(r.age/1.6))
@@ -7802,7 +7806,6 @@ function awakenTree(trip,dt){
  $('flyFocus').style.opacity=trip.gift?0:smooth01((r.age-1.6)/.7)*(1-smooth01((r.age-3.64)/.85))
  if(before<2.1&&r.age>=2.1)playSound('brinde_seed',.16)
  if(r.age===awakeningTime){
-  d.lift=frame
   d.x=r.origin.x;d.z=r.origin.z;d.offset=0
   mixAt=-1
  }
@@ -7831,7 +7834,7 @@ function moveTour(dt){
  thaw.value=1-frost*(1-morning)
  deposits.value.y=trip.saved.deposit.y*(1-summer+morning)+.36*frost*(1-morning)
  yaw=shot.yaw;angle=shot.pitch;span=shot.width;cx=shot.x;cz=shot.z;cy=.27
- if(departure)takeOff(trip)
+ if(departure)takeOff(trip,shot)
  if(trip.focus!==shot.stop||trip.index!==palette){
   trip.focus=shot.stop;trip.index=palette
   $('flySeason').textContent=seasonNames[season]

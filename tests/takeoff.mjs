@@ -19,18 +19,29 @@ for(let id=1;id<=3;id++){
   assert.ok(c.place(cell.q,cell.r))
  }
  if(c.pending)assert.ok(c.finish())
- const plan=voyage(c.game.board,{bodies:[]},c.story.name,1.3)
+ const plan=voyage(c.game.board,{bodies:[]},c.story.name,3.9)
  for(const aspect of [.49,1.86]){
   const init={cx:28,cz:-12,cy:.24,span:3,angle:.76,yaw:3.9}
   const tree={x:-.7,y:.73,z:-.6}
-  const camera=t=>awakeningFrame(t,init,tree,aspect)
+  const shot=t=>plan.frame(t,aspect,true)
+  const camera=t=>awakeningFrame(t,init,tree,aspect,shot(Math.max(0,t-awakeningTime)))
   for(const key in init)assert(Math.abs(camera(0)[key]-init[key])<1e-8)
-  for(const t of [2.4,3.8,awakeningTime]){
+  for(const t of [2.4,2.95,3.36]){
    assert(Math.hypot(camera(t).cx-tree.x,camera(t).cz-tree.z)<1e-8)
    assert(camera(t).span/aspect>2.7)
   }
   assert.equal(camera(awakeningTime).yaw,init.yaw)
-  const shot=t=>plan.frame(t,aspect,true)
+  // La vitesse reste positive et continue au raccord entre l’arbre et le survol.
+  const end=awakeningTime+takeoffTime
+  for(let t=3.38;t<end;t+=1/60)assert(camera(t).span>camera(t-1/60).span)
+  const h=.0001
+  for(const key in init){
+   const before=camera(awakeningTime-h)[key],after=camera(awakeningTime+h)[key]
+   assert(Math.abs(after+before-2*camera(awakeningTime)[key])<1e-6,key)
+  }
+  const last=camera(end),wide=shot(takeoffTime)
+  for(const [key,value] of Object.entries({cx:wide.x,cz:wide.z,cy:.27,span:wide.width,angle:wide.pitch,yaw:wide.yaw}))
+   assert(Math.abs(last[key]-value)<1e-8,key)
   const origin=shot(0)
   assert.equal(shot(takeoffTime).width,origin.width)
   assert.equal(shot(1).opacity,0)

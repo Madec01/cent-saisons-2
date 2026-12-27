@@ -1,3 +1,5 @@
+import {sapStart} from './roots.js'
+
 export const takeoffTime=1.72
 // Plan de caméra déterministe, indépendant du score et de la simulation.
 const duration=23
@@ -6,19 +8,26 @@ const smooth=x=>clamp(x)**2*(3-2*clamp(x))
 const mix=(a,b,t)=>a+(b-a)*t
 // Avant le survol, retrouver le vrai bosquet, même depuis un bord de l’île.
 export const awakeningTime=5
-export function awakeningFrame(t,old,tree,aspect){
+export function awakeningFrame(t,old,tree,aspect,shot){
  const scale=Math.max(1,aspect*1.12)
  const distance=Math.hypot(old.cx-tree.x,old.cz-tree.z)
  const wide=Math.max(old.span,1.35*distance*scale)
  const approach=smooth(t/2.42),pan=smooth(t/1.94)
- const lift=smooth((t-3.63)/(awakeningTime-3.63))
+ // La sève et la caméra continuent sans palier pendant l’envol des hirondelles.
+ // Interpoler la racine carrée de la largeur garde le pied de l’arbre lisible
+ // au départ, puis dévoile les caps avant que la lumière ne s’éteigne.
+ const lift=smooth((t-sapStart)/(awakeningTime+takeoffTime-sapStart))
  const width=old.span*(wide/old.span)**smooth(t/.94)
+ const close=width*(2.84*scale/width)**approach
+ const span=mix(Math.sqrt(close),Math.sqrt(shot.width),lift)**2
+ const drift=lift*(Math.sqrt(close)+Math.sqrt(span))/(Math.sqrt(close)+Math.sqrt(shot.width))
  return {
-  cx:mix(old.cx,tree.x,pan),cz:mix(old.cz,tree.z,pan),
-  cy:mix(old.cy,tree.y+.1,approach),
-  angle:mix(old.angle,.61,approach)+.12*lift,
-  yaw:old.yaw-.27*smooth(t/2.12)*(1-smooth((t-2.12)/(awakeningTime-2.12))),
-  span:width*(2.84*scale/width)**approach*(1+1.14*lift)
+  cx:mix(mix(old.cx,tree.x,pan),shot.x,drift),
+  cz:mix(mix(old.cz,tree.z,pan),shot.z,drift),
+  cy:mix(mix(old.cy,tree.y+.1,approach),.27,lift),
+  angle:mix(mix(old.angle,.61,approach),shot.pitch,lift),
+  yaw:shot.yaw-.27*smooth(t/2.12)*(1-smooth((t-2.12)/(awakeningTime-2.12))),
+  span
  }
 }
 const loc=({q,r})=>({x:Math.sqrt(3)*(2*q+r),z:3*r})

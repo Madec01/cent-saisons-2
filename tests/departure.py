@@ -64,6 +64,10 @@ with sync_playwright() as pw:
   if t=='flight':end=state['end']
   print(t,state['veins'],state['roots'],state['span'],flush=True)
   if t=='preview': start=state
+  if t==2.95: previous_width=state['span']
+  if t in [3.55,4,4.65,5,5.55,6.1,6.5]:
+   assert state['span']>previous_width,(t,state['span'],previous_width)
+   previous_width=state['span']
   if t in ['pose',.8,1.9,'before','flight']:
    for key in ['center','last','angle','span','sun']:assert start[key]==state[key],(key,state)
    assert state['banks']==1
