@@ -4,28 +4,57 @@ const button=document.getElementById('installGame')
 const panel=document.getElementById('installInfo')
 const statusText=document.getElementById('offlineStatus')
 const promptButton=document.getElementById('confirmInstall')
-let invitation
+const offer=document.getElementById('installOffer')
+const install=document.getElementById('titleInstall')
+const later=document.getElementById('laterInstall')
+const key='cent-saisons-2.installOffer'
+const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1
+const android=/Android/.test(navigator.userAgent)
+document.getElementById('installApple').hidden=!apple
+document.getElementById('installAndroid').hidden=!android
+document.getElementById('installDesktop').hidden=apple||android
+let invitation,busy=false
+function hideOffer(){
+ offer.hidden=true
+ try{localStorage.setItem(key,'hidden')}catch{}
+}
+function complete(){
+ hideOffer()
+ button.hidden=true
+ invitation=null
+ promptButton.hidden=true
+ panel.close()
+}
 button.hidden=installed
+if(!installed){
+ offer.hidden=false
+ try{offer.hidden=localStorage.getItem(key)==='hidden'}catch{}
+}
+later.onclick=hideOffer
 button.onclick=()=>panel.showModal()
 window.addEventListener('beforeinstallprompt',event=>{
  event.preventDefault()
+ if(installed)return
  invitation=event
  promptButton.hidden=false
 })
-promptButton.onclick=async()=>{
- if(!invitation)return
+async function requestInstall(){
+ if(busy)return
+ if(!invitation){panel.showModal();return}
  const prompt=invitation
  invitation=null
  promptButton.hidden=true
+ busy=install.disabled=true
  try{
   await prompt.prompt()
-  if((await prompt.userChoice).outcome==='accepted')panel.close()
- }catch{ /* Le menu du navigateur reste accessible. */ }
+  if((await prompt.userChoice).outcome==='accepted')complete()
+  else hideOffer()
+ }catch{
+  if(!button.hidden&&!panel.open)panel.showModal()
+ }finally{busy=install.disabled=false}
 }
-window.addEventListener('appinstalled',()=>{
- button.hidden=true
- panel.close()
-})
+install.onclick=promptButton.onclick=requestInstall
+window.addEventListener('appinstalled',complete)
 if('serviceWorker' in navigator&&isSecureContext){
  const failed=()=>statusText.textContent='Téléchargement incomplet. Rouvre le jeu en ligne pour réessayer.'
  connect().then(registration=>{

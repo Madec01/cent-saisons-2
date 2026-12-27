@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='9adf4f141a43eedf'
+const version='9c9fb2665446b4da'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/naturalist-cover.webp": "aca9f3b260b6c7f3737ebdbdb3ce34010241333bc3a424c0e2373b9d6c0c646c",
@@ -129,8 +129,8 @@ const revisions={
  "assets/studio/maree.mp3": "dbeef420b3f36ff59dbf4341c0fce2a10528f01cb93b6e78e9ae0cc7aa3349a6",
  "assets/studio/matin.mp3": "ef1a032d7895af3dd9e99154290d51e600dfc17518e8785a8bb8697231ac854e",
  "assets/studio/onde.mp3": "82acde28e5546f0359ab6f54a7e4a58465fe4d21a0bac7978935468d1099a076",
- "campaign.css": "5c4c68e1511e3a5ec4588784bcb683f29bbb3266f240d310bdeba66d89bc5947",
- "index.html": "2ce88ff7bafade641ccd78a0064cbe9e13152028bf1ac8fcf385b9c5c33a56a5",
+ "campaign.css": "d2f0f998939c9259b141ef6abd4a8d75e1e2ad0919d8c83a30348f3f382a1b73",
+ "index.html": "6f2d5b8518a402c88464401f344a4ea73ecb0908249c3fceb32bc1cdd286cfcc",
  "manifest.webmanifest": "71fe78a6a135ce8715d7b25ab2215a1d4ba315410f295cec4e97b95f86b6d26d",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
  "nature.css": "aa904176be022e0b156db72832b06e8b5f766f3339aefd51ee61e1f1905d67f3",
@@ -214,7 +214,7 @@ const revisions={
  "src/campaign/passage.js": "71b2ee551ed50646653192f8e2d3ad0e5153c573a4925cb23d3fc31337255df4",
  "src/campaign/portolan.js": "537bc4c2814c8a3ccf855161a2b498e4eadc2c13e91b586781c88671d1793ce8",
  "src/campaign/portraits.js": "72e8d11cbc4a223c7f8b208180775a80e60a7f989bdffd4dcaabd359e96a5c27",
- "src/campaign/prologue.js": "e5c492222a8665b195837e74ce052792b873e15be55741ea5057a4c943505148",
+ "src/campaign/prologue.js": "48aa24b0a5409375f1d5352e43960beb41ab148d3e7fcb1eaa05bdd3ffb2cc8b",
  "src/campaign/regions.js": "1994f9ca100c6daacc819608185b859217f56a20b1b19cca02573be490742e78",
  "src/campaign/relic-view.js": "5a168828bf0eda5733760d1fe9a381a301d583cb80ae2df5d11d33d0e1d37542",
  "src/campaign/relics.js": "7b5cf40f260f8624826362ed8b13268d2d8977b8da2027a581c9f6976e6bedc9",
@@ -274,7 +274,7 @@ const revisions={
  "src/game/seasons.js": "9b4660d79a89942292419b9433691255826b7fa6ecda1c6b74570f2f5768dd44",
  "src/game/water.js": "fb5e29fc4f2e6ba567f9043f4657c5dc1cd80e376d49597ec695ce7d157f2a87",
  "src/game/wishes.js": "e90ee65b3dc2f0465725445866cb42bc67eb497c2d96f10e4241d777f494c725",
- "src/install.js": "97f9c6750c3d793918d72c109618ed3602372a1346539cf8e8a39ed4483d43c0",
+ "src/install.js": "a3466bf1422d5cb8116c91a9ad59321e4d14870768c65b2594ee97f2a2a64e0b",
  "src/landmarks.js": "697a385b06a493302b0313df1fb4f8dd6b3169536fc141cf638481487a98c80c",
  "src/main.js": "bd66a908ef92fc5c9088cc3e0f1c1bc85a7e7a8b2fb6c8f4f9910acfa33a7e72",
  "src/screen.js": "c91c990d89607d8762f5fc2b99a451844d8783e4d5614dedf001bb31fe723194",

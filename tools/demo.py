@@ -38,10 +38,11 @@ def html(s):
     s = re.sub(r'<dialog id="devPanel".*?</dialog>', '', s, flags=re.S)
     s = re.sub(r'<button [^>]*(?:id="(?:devMap|devEnd|devMenu|windSea|gorges)"|data-tune="(?:wind|gorges)")[^>]*>.*?</button>', '', s, flags=re.S)
     s = s.replace('Cent Saisons · Le réveil des îles', 'Cent Saisons · Démo')
+    s = s.replace('Installer le jeu', 'Installer la démo').replace('Installer Cent Saisons', 'Installer la démo de Cent Saisons')
     s = s.replace('Le réveil des îles', 'Démo · Sept îles')
     s = s.replace('Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil.',
                   'Exporte ta partie pour la reprendre dans le jeu complet ou sur un autre appareil.')
-    return re.sub(r'V4\.\d+\.\d+', 'Démo 1.30.4', s)
+    return re.sub(r'V4\.\d+\.\d+', 'Démo 1.30.5', s)
 
 edit('index.html', html)
 manifest = json.loads((out/'manifest.webmanifest').read_text())
@@ -139,4 +140,4 @@ shutil.copyfile(root/'tools/offline.mjs', out/'tools/offline.mjs')
 subprocess.run(['node',out/'tools/offline.mjs'],check=True)
 (out/'tools/offline.mjs').unlink()
 (out/'tools').rmdir()
-print(f'Démo 1.30.4 · {size} Mo · {out}')
+print(f'Démo 1.30.5 · {size} Mo · {out}')

@@ -4,6 +4,7 @@ import {opening,islandSeconds,transition,titleProgress} from './opening.js'
 const $=id=>document.getElementById(id)
 const cover=$('prologue'),atlas=$('voyage'),main=document.querySelector('main')
 const skip=$('skipLogo'),sound=$('introSound'),movie=$('dawn'),progress=$('bootBar')
+const headphones=$('headphones')
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 let cleanLeaf,releaseMovie,animation,replaying=false
 const tips=[
@@ -20,7 +21,7 @@ try{
  if(saves?.plays?.[16])tips.push('Une rivière de tes premières îles pourrait cacher une gorge.')
 }catch{}
 const stages=['La terre émerge…','Les arbres prennent racine…','Les villages s’éveillent…','L’île reprend vie…']
-const studioSeconds=9
+const studioSeconds=9,headphoneSeconds=5
 let ready=false,waiting=false,failed=false,started=false
 let age=0,last=performance.now(),stage=-1,position=0,stalled=0
 atlas.inert=main.inert=true
@@ -135,6 +136,12 @@ function begin(poster=false){
  play()
  if(poster)startEngine()
 }
+function introduce(){
+ headphones.style.opacity=''
+ cover.classList.add('listening')
+ cover.dataset.phase='studio'
+ age=0;last=performance.now()
+}
 async function studio(){
  if(reduce)return begin(true)
  try{
@@ -165,6 +172,7 @@ function release(){
 }
 function crossing(){
  if(opening.phase!=='studio')return
+ cover.classList.remove('listening')
  cover.dataset.phase='loading'
  document.dispatchEvent(new Event('studio-end'))
  startEngine()
@@ -197,6 +205,15 @@ function tick(){
  last=now
  if(opening.phase==='studio'){
   age+=dt
+  if(cover.classList.contains('listening')){
+   if(!reduce&&age>headphoneSeconds-.45)headphones.style.opacity=Math.max(0,(headphoneSeconds-age)/.45)
+   if(age>=headphoneSeconds){
+    cover.classList.remove('listening')
+    age=0
+    studio()
+   }
+   return animation=requestAnimationFrame(tick)
+  }
   if(!started){
    if(movie.currentTime>0)begin()
    else if(age>6)begin(true)
@@ -254,14 +271,13 @@ $('replayStudio').onclick=()=>{
  }
  movie.removeAttribute('poster')
  cover.className=''
- cover.dataset.phase='studio'
  delete cover.dataset.age
  progress.value=0
  progress.parentNode.style.setProperty('--tide','0%')
  skip.disabled=false;skip.textContent='Passer ›'
  document.body.append(cover)
  $('bootStage').textContent=stages[0]
- studio()
+ introduce()
  animation=requestAnimationFrame(tick)
  skip.focus({preventScroll:true})
 }
@@ -272,10 +288,7 @@ if(resume!==undefined){
  crossing()
  if(resume==='menu'){waiting=true;cover.dataset.age='menu'}
  else opening.age=age=Math.max(0,Math.min(islandSeconds,Number(resume)||0))
-}else{
- cover.dataset.phase='studio'
- studio()
-}
+}else introduce()
 animation=requestAnimationFrame(tick)
 const milestone=e=>{$('bootStage').textContent=e.detail+'…'}
 document.addEventListener('island-load',milestone)
