@@ -1,6 +1,11 @@
 import {FreeBoard as HarbourBoard} from './campaign/free-island.js'
 
 window.check=()=>{
+ // Utiliser le plateau de démonstration du moteur sans ouvrir une partie.
+ leaveTitle()
+ foyer=titleIsland({memories:{}})
+ campaign=foyer.demo
+ preparing=true
  function check(cond,msg){if(!cond)throw Error(msg)}
  const town=[[0,0,2],[1,0,2],[-1,0,3],[0,-1,1],[1,-1,5],[2,-1,1],[2,0,5]]
  const bay=[[0,1,4],[-1,1,4],[1,1,4]]
@@ -8,7 +13,8 @@ window.check=()=>{
   mode=0;history=[];paused=true;season=$('season').selectedIndex=s
   board=new HarbourBoard(30);ghost=null;shown=false
   for(const [q,r,f] of cells)board.place(q,r,spec(f))
-  draw()
+  campaign.game.board=board
+  draw(false,true)
  }
  function harbour(){
   const [a,b]=tileList

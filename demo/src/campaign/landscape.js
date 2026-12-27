@@ -67,7 +67,7 @@ export function bankside(t,hash,noise,margin,onPath,place,winter){
     const seed=61000+i*4+side
     // Les lisières alternent entre des rives nues et des roselières.
     const patch=noise(p.x*1.17+nx,p.z*1.17+nz)
-    if(patch<-.09)continue
+    if(patch<-.09||hash(seed+3)>.76)continue
     const d=t.stream.width(p.x,p.z)+.09+.12*hash(seed)
     const x=p.x+d*nx,z=p.z+d*nz
     if(margin(x-X,z-Z)<.17||onPath(x,z))continue
@@ -76,7 +76,7 @@ export function bankside(t,hash,noise,margin,onPath,place,winter){
     const h=H(x,z)
     if(h<.013||h>.176)continue
     if(winter||patch<.033){
-     if(hash(seed+1)<.47)place(t.wind?'GaletsVent':t.opal?'Bloc39Opale1':'Roc-02',x,z,t.wind?.67:.22,i,-.026)
+     if(hash(seed+1)<.59)place(t.wind?'GaletsVent':t.opal?'Bloc39Opale1':'Roc-02',x,z,t.wind?.67:.23+.23*hash(seed+2),i,-.020)
      continue
     }
     const model=t.opal&&depth<.1?'SalicorneOpale':t.wind&&depth>.11?'Touffe39HautesHerbes':i%4===1?'Roseaux':'Massette37'
