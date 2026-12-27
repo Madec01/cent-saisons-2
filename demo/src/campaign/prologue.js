@@ -5,11 +5,18 @@ const cover=$('prologue'),atlas=$('voyage'),main=document.querySelector('main')
 const skip=$('skipLogo'),sound=$('introSound'),movie=$('dawn'),progress=$('bootBar')
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
 const tips=[
- 'Touche à nouveau la même case pour poser, à ton rythme.',
- 'Au bord de l’île, une tuile d’eau peut ouvrir une crique.',
- 'Les chemins se dessinent entre les villages au fil des poses.',
- 'Une prairie près d’une forêt résiste à la sécheresse de l’été.'
+ 'Là où la rivière rejoint la mer, une crique peut naître.',
+ 'À la nuit tombée, suis les lumières des maisons.',
+ 'Une plume colorée annonce un visiteur sur ton île.',
+ 'Entre deux hameaux, les premiers pas dessinent un chemin.'
 ]
+try{
+ const saves=JSON.parse(localStorage.getItem('cent-saisons-demo.campaign.v1'))
+ const restored=Object.keys(saves?.memories||{}).length
+ if(restored)tips.push('Le même paysage peut raconter trois fins différentes.')
+ if(restored>=3)tips.push('Dans la brume, certains coffres attendent une main patiente.')
+ if(saves?.plays?.[16])tips.push('Une rivière de tes premières îles pourrait cacher une gorge.')
+}catch{}
 const stages=['La terre émerge…','Les arbres prennent racine…','Les villages s’éveillent…','L’île reprend vie…']
 const warmKey='openingSeen'
 const returning=setting(warmKey,false)===true
@@ -139,6 +146,8 @@ async function studio(){
 }
 function reveal(){
  cover.classList.add('ready')
+ skip.textContent='Menu ›'
+ progress.setAttribute('aria-label','Éveil du paysage')
  setTimeout(()=>{
   movie.removeAttribute('src');movie.load()
  },1050)
@@ -213,8 +222,9 @@ function tick(){
 }
 skip.onclick=()=>{
  if(failed){location.reload();return}
- if(opening.phase==='studio')return crossing()
+ if(opening.phase==='studio'){cover.dataset.age='menu';crossing()}
  if(ready)return dismiss()
+ cover.dataset.age='menu'
  waiting=true;skip.disabled=true;skip.textContent='Ouverture…'
 }
 const resume=document.body.dataset.updateStep
@@ -222,7 +232,7 @@ if(resume!==undefined){
  // Une ancienne installation ne transmet que le drapeau de mise à jour.
  cover.classList.add('resuming')
  crossing()
- if(resume==='menu')waiting=true
+ if(resume==='menu'){waiting=true;cover.dataset.age='menu'}
  else opening.age=age=Math.max(0,Math.min(islandSeconds,Number(resume)||0))
 }else{
  cover.dataset.phase='studio'

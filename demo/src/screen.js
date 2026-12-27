@@ -32,7 +32,11 @@ toggle.addEventListener('click',switchScreen)
 // Android signale chaque entrée par un bandeau système.
 const intro=document.getElementById('introFull')
 if(intro){
- const show=()=>{intro.hidden=!document.fullscreenEnabled||fullscreen.matches||!!document.fullscreenElement}
+ const home= intro.cloneNode(true)
+ home.id='titleFull'
+ document.getElementById('titleScreen').append(home)
+ home.onclick=switchScreen
+ const show=()=>{home.hidden=intro.hidden=!document.fullscreenEnabled||fullscreen.matches||!!document.fullscreenElement}
  intro.onclick=switchScreen
  document.addEventListener('fullscreenchange',show)
  fullscreen.addEventListener('change',show)

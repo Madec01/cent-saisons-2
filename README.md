@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.68.1
+# Cent Saisons 2 · V4.69.0
 
 Après dix années en mer, ton expédition retrouve le Grand Arbre. Le cœur des Sylvènes bat au rythme du sien. Il te confie les dernières graines du Souvenir. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
@@ -450,7 +450,7 @@ Dans **Son et image → Nuit**, choisis le bouton manuel, l’accélération cha
 
 Sur téléphone, garde la qualité automatique pour commencer. Le jeu plafonne la résolution WebGL et simplifie les modèles lointains. L’interface garde sa définition. Le profil **Léger** limite aussi les particules et la fréquence des rafraîchissements.
 
-Au premier lancement, le film du studio et la naissance de l’île sont complets. Ensuite, compte environ deux secondes pour la signature et quatre pour la naissance de l’île, en plus du chargement. Tu peux toujours passer ces deux moments.
+Au premier lancement, le film du studio et la naissance de l’île sont complets. Ensuite, compte environ deux secondes pour la signature et quatre pour la naissance de l’île, en plus du chargement. Touche **Passer** une seule fois pour rejoindre le menu dès que le moteur est prêt. L’île d’accueil est ton dernier souvenir restauré, avec les transformations de tes Graines voyageuses. **Continuer l’aventure** reprend ta partie ou rejoint la prochaine région à explorer. Les cartes à compléter et leurs histoires passent en premier.
 
 Le jeu attend le retour du rendu si le téléphone interrompt WebGL. Si la reprise tarde, il propose de relancer après avoir vérifié la sauvegarde. Si le stockage est plein, conserve une copie de secours avant de quitter.
 
@@ -482,7 +482,7 @@ Dans **Son et image**, règle **Ambiances des lieux** pour la nature, les troupe
 
 Après publication sur GitHub Pages, ouvre [Cent Saisons](https://madec01.github.io/cent-saisons-2/) en HTTPS. Choisis **☰ → Installer** sur la carte des îles et suis les indications du navigateur. Attends que « Prêt hors connexion » apparaisse avant de couper le réseau. La première visite télécharge environ 69 Mo avec les musiques, les ambiances et les bruitages. Si le navigateur libère du stockage, il faudra rouvrir le jeu en ligne.
 
-L’application installée demande le plein écran dès le démarrage. Si Android ouvre encore le jeu en mode autonome, le bouton en haut à droite de l’introduction ou **Son et image → Plein écran** active le mode immersif. Le navigateur peut alors afficher une brève consigne de sortie.
+L’application installée demande le plein écran dès le démarrage. Si Android ouvre encore le jeu en mode autonome, le bouton en haut à droite de l’introduction et du menu ou **Son et image → Temps et écran → Plein écran** active le mode immersif. Le navigateur peut alors afficher une brève consigne de sortie.
 
 **Garder l’écran allumé** est activé par défaut dans **Son et image**. Le jeu suspend cette demande en arrière-plan et la reprend au retour. Désactive cette option pour économiser la batterie. Le téléphone peut refuser la demande, notamment en mode économie d’énergie.
 
@@ -506,7 +506,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.27.1
+## Démo 1.28.0
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/cent-saisons-2/demo/)
 

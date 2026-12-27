@@ -54,7 +54,7 @@ with sync_playwright() as pw:
    window.Audio=class extends Audio{constructor(url){super(url);media.push(this)}}''')
   p.goto(url)
   if mode=='warm':
-   p.evaluate('skipLogo.click();skipLogo.click()')
+   p.evaluate('skipLogo.click()')
    p.wait_for_selector('#prologue',state='detached')
    p.reload()
    p.wait_for_selector('#prologue.returning.signed')
@@ -81,12 +81,9 @@ with sync_playwright() as pw:
    assert p.evaluate('endTime-crossingStart>=9970 && performance.now()-endTime>=1950')
   elif mode=='warm':pass
   elif mode=='early':
-   p.evaluate('skipLogo.click();skipLogo.click()')
+   p.evaluate('skipLogo.click()')
    p.wait_for_selector('#prologue',state='detached',timeout=4000)
   elif mode=='skip':
-   p.tap('#skipLogo')
-   p.wait_for_selector('#crossing')
-   assert p.evaluate('document.querySelector("#voyage").inert')
    p.tap('#skipLogo')
    p.wait_for_selector('#prologue',state='detached',timeout=2000)
   else:

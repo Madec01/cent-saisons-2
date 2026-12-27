@@ -136,3 +136,57 @@ footer{max-height:100dvh;overflow-y:auto}
 #regionTunes [aria-pressed=true]:before{border:5px solid currentColor;margin-right:9px}
 #regionTunes button:disabled{opacity:.5}
 #settings #keepAwake,#settings #playRegions{display:inline-block;width:18px;height:18px;vertical-align:middle}
+
+/* Le son reste à portée de main. Seul l’intérieur du volet ouvert défile. */
+dialog#settings,dialog#atlasMenu{
+ background:linear-gradient(112deg,#fffdf2,#f8f2de);padding:16px 20px;
+ overscroll-behavior:contain;max-height:92dvh
+}
+#settings h2,#atlasMenu h2{margin:2px 0 12px;font:normal 28px/1.1 Georgia,serif}
+#settings>details{border-top:1px solid #84623540}
+#settings>details>summary,#atlasMenu h3{
+ display:flex;align-items:center;gap:12px;min-height:44px;
+ font:italic 20px/1.2 Georgia,serif;color:#205248
+}
+#settings>details>summary{cursor:pointer;list-style:none;padding-inline:3px}
+#settings>details>summary::-webkit-details-marker{display:none}
+#settings>details>summary:after{
+ content:'';margin:0 6px 3px auto;width:8px;height:8px;
+ border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)
+}
+#settings>details[open]>summary{color:#865620}
+#settings>details[open]>summary:after{transform:rotate(225deg);margin-bottom:-4px}
+#settings .adjust{
+ max-height:min(480px,92dvh - 268px);overflow:auto;overscroll-behavior:contain;
+ padding:0 7px 10px 4px;scroll-padding-block:10px;scrollbar-width:thin;
+ scrollbar-color:#86613277 transparent
+}
+#settings .adjust p,#settings small[role=status]{font:13px/1.4 system-ui;letter-spacing:normal}
+#settings .adjust>label{margin:4px 0 9px}
+#settings output{font:600 13px/1.6 system-ui;color:#785420;font-variant-numeric:tabular-nums}
+#settings input[type=range]{margin:0;height:26px}
+#settings label:has([type=checkbox]){min-height:40px;display:flex;align-items:center;gap:7px}
+#settings input[type=checkbox]{min-width:18px;height:18px;flex-shrink:0;margin:0}
+#settings button,#settings summary,#settings select{min-height:44px}
+#settings #quality34{max-width:100%}
+#settings #weather{max-width:100%;margin-block:4px}
+#settings #natural,#settings #allAlbums{width:100%}
+#settings form,#atlasMenu form.actions{border-top:1px solid #84623540;padding-top:10px;margin-top:0;justify-content:end}
+#settings form button,#atlasMenu form.actions button{min-width:96px;min-height:44px}
+#atlasMenu h3{margin:5px 0 0;min-height:36px;color:#865620}
+#atlasMenu h3:after{content:'';flex:1;border-top:1px solid #84623540}
+#atlasMenu .mapOptions{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:0 0 7px}
+dialog#atlasMenu .mapOptions button{font:600 13px/1.24 system-ui;min-height:44px;padding:7px 9px;text-wrap:balance}
+#atlasMenu .release{margin:0}
+#atlasMenu .release small{font-size:12px}
+#atlasMenu .mapOptions button:only-child,#atlasMenu .mapOptions:has(#installGame[hidden]) #preferences{grid-column:1/-1}
+@media(max-width:359px){
+ dialog#settings,dialog#atlasMenu{padding-inline:13px}
+ dialog#atlasMenu .mapOptions button{font-size:12px;padding-inline:6px}
+}
+@media(max-height:500px){
+ dialog#settings,dialog#atlasMenu{padding-block:7px;max-height:96dvh}
+ #settings h2{position:absolute;clip-path:inset(100%);height:1px;overflow:hidden}
+ #settings .adjust{max-height:max(106px,96dvh - 204px)}
+ #settings form{padding-top:4px}
+}

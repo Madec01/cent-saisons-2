@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.69.0 · Au mouillage
+
+- Un seul toucher sur Passer rejoint le menu dès que le moteur est prêt, y compris si une mise à jour prend le relais. Sans intervention, le film et la naissance du paysage suivent leur rythme. La ligne d’or accompagne l’éveil après la préparation réelle. Les conseils évoquent les découvertes de la campagne.
+- Un vallon de vingt terres accueille le premier voyage. Ensuite, le dernier souvenir restauré revient avec ses décors des Graines voyageuses, sans commandes d’atelier. Un champ facultatif conserve cette escale à travers l’export. Les anciennes parties utilisent le dernier port restauré connu ou, à défaut, le souvenir le plus avancé.
+- Continuer reprend la partie en cours ou présente la région de la prochaine île. Un relevé en attente reste prioritaire pour préserver le dessin et le récit. Collections donne un aperçu de son contenu avant sa première ouverture. Le plein écran reste proposé dans le menu si le navigateur le permet.
+- Le journal regroupe Voyage, Appareil et Avancé. Son et image s’ouvre sur le volume. Les réglages de qualité et de temps ont chacun un volet. L’horloge et le guide ciblent directement Temps et écran. Démo 1.28.0.
+
 ## V4.68.1 · La plume à portée de main
 
 - La plume « Naturaliste » reste à droite en construction et en exploration, même sans visiteur ou après lecture. Un toucher ouvre le sommaire de l’île. Sa couleur et une étoile signalent une rencontre inédite sur l’île. La fiche reste accessible en touchant l’animal.

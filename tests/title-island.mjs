@@ -8,12 +8,17 @@ assert.equal(surfUniforms.bow419.value.w,0,'L’horizon du voyage doit rester in
 const seasons=new Set()
 for(let i=0;i<20;i++){
  const {demo,season}=titleIsland({memories:{}},()=>i/20)
- seasons.add(season)
+ assert.equal(season,0)
  assert.equal(demo.id,1)
  assert.equal(demo.game.board.tiles.size,demo.game.board.cells)
  assert.equal(demo.game.board.get(0,0).family,'hamlet')
 }
+const finished=prepare({id:3,scene:'result'})
+for(let i=0;i<4;i++)seasons.add(titleIsland(finished.data,()=>i/4).season)
 assert.equal(seasons.size,4)
+const memories={...finished.data.memories,1:prepare({id:1,scene:'result'}).data.memories[1]}
+assert.equal(titleIsland({...finished.data,memories,lastRestored:1,port:3}).demo.id,1)
+assert.equal(titleIsland({...finished.data,memories,lastRestored:undefined,port:3}).demo.id,3)
 for(let id=1;id<=7;id++){
  const c=prepare({id,scene:'result'})
  const original=c.export()

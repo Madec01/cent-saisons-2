@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {Campaign,chapter} from '../src/campaign/chapter.js'
+import {titleIsland} from '../src/campaign/title-island.js'
 import {Board} from '../src/game/board.js'
 import {neighbors} from '../src/game/hex.js'
 import {seedSite,unlockedSeeds,changeSite,visiting,landscapes,savedSites} from '../src/campaign/travellers.js'
@@ -61,6 +62,10 @@ for(const seed of ['gorges','builders']){
  sites.push(site)
 }
 assert.deepEqual(landscapes(c),sites)
+const welcome=titleIsland({...c.data,lastRestored:1},()=>0)
+assert.deepEqual(welcome.scenery.visible(),sites)
+assert.deepEqual(welcome.scenery.points,[])
+assert.equal(restore(c.export()).data.lastRestored,18)
 assert.deepEqual(c.data.memories[1],original)
 assert.equal(c.data.travellers.found.length,2)
 assert.deepEqual({...c.data,travellers:undefined},{...JSON.parse(snapshot),travellers:undefined})

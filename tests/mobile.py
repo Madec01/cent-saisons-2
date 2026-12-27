@@ -58,6 +58,7 @@ with sync_playwright() as p:
  button('#help')
  assert t.is_visible('#plus')
  button('#lighting')
+ button('#timeSettings > summary')
  assert t.is_hidden('#plus') and t.is_visible('#settings')
  assert t.is_checked('#cycle') and t.input_value('#dayLength')=='90'
  button('#dark')
