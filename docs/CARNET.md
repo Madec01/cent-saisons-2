@@ -12,6 +12,11 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.61.0 · Le chant du défilé
+
+- Les cinq compositions validées pour les Gorges accompagnent la traversée et les quatre saisons. Priorité au nouvel air à la première écoute, puis trois titres par saison. Les albums restent téléchargeables hors connexion. La démo 1.20.0 exclut ces fichiers.
+- Audit faune. Le moteur de points évalue les habitats indépendamment de la scène. Les animaux du plateau, les visiteurs marins et les passages du ciel ont leurs propres horloges. Le futur carnet enregistrera ses observations à part, sans changer les points ni le tirage des graines.
+
 ## V4.60.0 · Les Terres des Gorges
 
 Les étapes V4.54 à V4.59 ont été réunies dans la V4.60 pour publier ensemble la nouvelle région et la sauvegarde des paysages.

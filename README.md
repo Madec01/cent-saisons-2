@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.60.0
+# Cent Saisons 2 · V4.61.0
 
 Après dix années en mer, ton expédition retrouve le Grand Arbre. Le cœur des Sylvènes bat au rythme du sien. Il te confie les dernières graines du Souvenir. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
@@ -452,6 +452,8 @@ Zoome sur une tuile pour distinguer les détails du lieu. Au village, écoute le
 
 ### Musiques des régions
 
+Dans les Terres des Gorges, *Le chant du défilé* accompagne le voyage. À la première découverte de chaque saison, son nouveau morceau joue en priorité. Deux airs familiers complètent ensuite chaque rotation. L’album se télécharge à l’arrivée ou dans **Son et image**.
+
 Dans **Son et image → Musiques des régions**, touche un nom pour écouter son thème, puis touche-le à nouveau pour arrêter. L’option **Jouer ces thèmes à l’entrée des régions** est désactivée au départ. Si tu la coches, *Le vent dans les haubans* accompagne le Nord et *Par-delà les brumes* accompagne les Brumes d’Opale. Les Hautes-Voiles ont leur propre thème, *Carte des cimes*. Le voyage vers ces cinq îles utilise *Au vent des voiles*. La traversée suspend le thème, qui reprend au débarquement et laisse ensuite la place aux airs de saison.
 
 ### Les airs de l’île
@@ -490,7 +492,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.19.0
+## Démo 1.20.0
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/cent-saisons-2/demo/)
 

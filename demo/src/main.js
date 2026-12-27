@@ -5376,7 +5376,7 @@ function mix31(){
  for(const button of tuneButtons)if(button.disabled!==!volume)button.disabled=!volume
  regionScore.update(area,volume*.78,!!(onMap&&chapterUI.atlas.crossing),playRegions?.checked)
  // La rotation des titres ne suit pas les changements de plan du survol.
- if(!onMap&&!tour44)lastMusicSeason=season+(isWind(campaign?.id)?4:0)
+ if(!onMap&&!tour44)lastMusicSeason=season+(isGorge(campaign?.id)?8:isWind(campaign?.id)?4:0)
  scoreMusic.update(lastMusicSeason,levels[themes[season]])
  delete levels[themes[season]]
  ambiences.update(levels)

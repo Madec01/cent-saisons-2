@@ -5233,7 +5233,7 @@ function showTune(track){
  opening.preview?.(!!track?.preview)
  for(const button of tuneButtons)button.setAttribute('aria-pressed',String(track?.area===button.dataset.tune))
  if(!track){if(seasonLabel)showMusic(...seasonLabel);return}
- $('trackTitle').textContent=track.area==='wind'?'Carte des cimes':track.area==='north'?'Le vent dans les haubans':'Par-delà les brumes'
+ $('trackTitle').textContent=track.area==='gorges'?'Le chant du défilé':track.area==='wind'?'Carte des cimes':track.area==='north'?'Le vent dans les haubans':'Par-delà les brumes'
  $('trackSeason').textContent=track.preview?'Écoute · Région':'Thème régional'
  $('nextMusic').disabled=false
 }
@@ -5363,7 +5363,7 @@ function mix31(){
  flightScore??=flightMusic(audioCtx,output,asset('audio/soundtrack/survol.mp3'))
  seaScore??=flightMusic(audioCtx,flightScore.seasons,asset('audio/soundtrack/large.mp3'))
  regionScore??=regionalMusic(audioCtx,seaScore.seasons,
-  area=>asset('audio/soundtrack/'+(area==='wind'?'cimes':area==='north'?'nord':'opale')+'.mp3'),showTune)
+  area=>asset('audio/soundtrack/'+(area==='gorges'?'G0':area==='wind'?'cimes':area==='north'?'nord':'opale')+'.mp3'),showTune)
  scoreMusic??=seasonalMusic(audioCtx,regionScore.seasons,{
   url:id=>asset('audio/soundtrack/'+id+'.mp3'),order:musicOrder,display:showMusic
  })
@@ -5371,12 +5371,12 @@ function mix31(){
  if(volume&&!onMap&&campaign?.game?.queue.remaining<=1)flightScore.prepare()
  flightScore.update(tour44?.ritual?.age<awakeningTime?null:tour44,volume)
  const area=$('memoryFilm')?.open||$('chronicle')?.open?null:onMap?chapterUI.atlas.region:undefined
- if(onMap&&volume&&area)seaScore.prepare(asset('audio/soundtrack/'+(area==='wind'?'voiles':'large')+'.mp3'))
+ if(onMap&&volume&&area)seaScore.prepare(asset('audio/soundtrack/'+(area==='gorges'?'G0':area==='wind'?'voiles':'large')+'.mp3'))
  seaScore.update(onMap||sailing419?chapterUI.atlas.crossing:null,volume)
  for(const button of tuneButtons)if(button.disabled!==!volume)button.disabled=!volume
  regionScore.update(area,volume*.78,!!(onMap&&chapterUI.atlas.crossing),playRegions?.checked)
  // La rotation des titres ne suit pas les changements de plan du survol.
- if(!onMap&&!tour44)lastMusicSeason=season+(isWind(campaign?.id)?4:0)
+ if(!onMap&&!tour44)lastMusicSeason=season+(isGorge(campaign?.id)?8:isWind(campaign?.id)?4:0)
  scoreMusic.update(lastMusicSeason,levels[themes[season]])
  delete levels[themes[season]]
  ambiences.update(levels)

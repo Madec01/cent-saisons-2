@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='eddfaadec8d85719'
+const version='212aaadd1b129809'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/registre.webp": "8380886a7419db9168d01947bf8c4d82f24c0d685fe53cde11ec9504c067deee",
@@ -48,6 +48,11 @@ const revisions={
  "assets/audio/soundtrack/E1.mp3": "10cfbd92e83cef60d2d6b174e90f327d1f5b939ed8bca4f54933d7a220a39d52",
  "assets/audio/soundtrack/E2.mp3": "fc1bb85a0d26843f80153a292c5f8bf135808d0db0f7e72b24114266bc0ed349",
  "assets/audio/soundtrack/E3.mp3": "76b921c2620964be4118a0f80363e2011ad4cb4621bbdbb2d1af5f4580c2f5b7",
+ "assets/audio/soundtrack/G0.mp3": "65bfb2c12e291690a65185a8f21374f45f415ad13e3eef2ee6b7c9b8acdff97a",
+ "assets/audio/soundtrack/G1.mp3": "a674cc6f5db1274c89dc45e8e7af9a8ffe80c63657fb96987f080ee96c06591a",
+ "assets/audio/soundtrack/G2.mp3": "6c57265d6d49fc6b043235784702267f3bc85a4937b86b1625d2c1f134e482e7",
+ "assets/audio/soundtrack/G3.mp3": "f5274dacaa6feb658804a6923cccf3c01c49e4e147fe5c5740c48a6559a936e3",
+ "assets/audio/soundtrack/G4.mp3": "efae6333352a86d188a9c86b187c1a1c2e98c4ebd769fec393055c21367ee4df",
  "assets/audio/soundtrack/H1.mp3": "e385c18ee3546f9799851a882bfd88cec39c0faa414232e60ad9925090e10d65",
  "assets/audio/soundtrack/H2.mp3": "1b7af7d498f0e25c45c02cff2e562cc7336d7cd966cb940cbc36b3920d10d6aa",
  "assets/audio/soundtrack/H3.mp3": "047c017707e6fc17eb0adbca4c1b2a2dadd4f720bbbffbfdacb8d24de289734d",
@@ -109,7 +114,7 @@ const revisions={
  "assets/studio/matin.mp3": "ef1a032d7895af3dd9e99154290d51e600dfc17518e8785a8bb8697231ac854e",
  "assets/studio/onde.mp3": "82acde28e5546f0359ab6f54a7e4a58465fe4d21a0bac7978935468d1099a076",
  "campaign.css": "8ae1bff3d2a7100bc09687e1f5984261c41554cf7727dd0337b5c4fb623c9867",
- "index.html": "a718ca3aa37e9d38bf42a7735fdae61050fa000058eb303c3472ea54312000d1",
+ "index.html": "5af7aeae5812ba0c70d42e78e480bee8c97e6d14a47ed10c0fca76242e4623b2",
  "loom.css": "7345790a42291710968db0aa208aa9431dd499a2462fdb11a26d81cff22da3c3",
  "manifest.webmanifest": "993aceb498b4eec50c32005bc19798d392ac08e354c7e3738bd8d0294054102d",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
@@ -183,7 +188,7 @@ const revisions={
  "src/campaign/marine.js": "6ed55e4a7c003517ea52a6a2b24b23f3d8130bfaffff78d7d12aed62533b81f7",
  "src/campaign/memory-tree.js": "ddaa9332c119086a23b61f4749ee328bcc5718ea9e73ce89331ce3fc33ead3e2",
  "src/campaign/monuments.js": "81f9cacbdcd4b1160468c1a4f682f16c77754a3bd414e67a487106f73abcfd56",
- "src/campaign/music.js": "471b92ff1597af5bc30bd36bd5407d17e96ec20711079cb995dfce38684b4afc",
+ "src/campaign/music.js": "a487df27e73904667d060a03439db9474795b790f7e69ef3a6d354515c0816cd",
  "src/campaign/nautical-atlas.js": "f92f856bb5a1456c260c3721ba78a4e0e80a241be1009b46178cf56d9687fe8f",
  "src/campaign/nord-models.js": "24c624a22a626c3b4cdec4f815cf18aade9826de6fcf4d6e06d6321c4756e70a",
  "src/campaign/notebook.js": "5dd6336e133f9b6b023ea6a9b671f8f55f8b3502892465fd2d6e16c08cb8ddbf",
@@ -272,7 +277,7 @@ const revisions={
  "src/game/wishes.js": "e90ee65b3dc2f0465725445866cb42bc67eb497c2d96f10e4241d777f494c725",
  "src/install.js": "97f9c6750c3d793918d72c109618ed3602372a1346539cf8e8a39ed4483d43c0",
  "src/landmarks.js": "697a385b06a493302b0313df1fb4f8dd6b3169536fc141cf638481487a98c80c",
- "src/main.js": "183b2d32976d0e5174f6845950f022f17d402db255c78c3418ace45ac5838682",
+ "src/main.js": "b85d450be84bbac6d93ee666f58ea0c0dfd379cf5eda257d11ab039cded08f37",
  "src/screen.js": "a4db11d4f7896163b6785053b39446cf373f3b5bc1a48689a926cee8d581ce5e",
  "src/travel-seed-art.js": "abc3109334db13741d9a82ac103bfe4a6fbbb9911cc1dfa4f3fe6909802f234c",
  "src/update.js": "f1e40eff128ff3a14aba21fc6e71c5c4ab8b0dce1881d75e0ffd5c11c78e7e04",
