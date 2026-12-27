@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.71.1 · Le retour de MaDeC
+
+- Correction du démarrage sur les appareils qui ont déjà vu l’ouverture. L’ancien indicateur `openingSeen` remplaçait le film par une image fixe et accélérait le paysage. Le jeu et la démo 1.30.1 l’ignorent désormais. La signature de neuf secondes retrouve son accompagnement, suivie des douze secondes de naissance de l’île et de rapprochement.
+- Passer rejoint le menu en un toucher. Le retour depuis l’arrière-plan conserve l’écran en cours. La relance interne d’une mise à jour reprend à l’étape atteinte pour éviter de répéter MaDeC. La réduction des animations reste respectée.
+- Test de régression avec l’ancien indicateur, un passage manuel, un nouveau lancement et deux relectures depuis le journal. Aucune réinitialisation de la campagne.
+
 ## V4.71.0 · Revoir l’éveil
 
 - Depuis l’accueil, le Journal de bord distingue Revoir l’ouverture (MaDeC puis le paysage du menu) et Revoir le prologue (le récit du Grand Arbre). La carte conserve le seul raccourci vers le récit. Le retour au menu garde l’île affichée, la position du thème et la partie sauvegardée. La réduction des animations reste prioritaire.

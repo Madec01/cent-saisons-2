@@ -20,10 +20,7 @@ try{
  if(saves?.plays?.[16])tips.push('Une rivière de tes premières îles pourrait cacher une gorge.')
 }catch{}
 const stages=['La terre émerge…','Les arbres prennent racine…','Les villages s’éveillent…','L’île reprend vie…']
-const warmKey='openingSeen'
-let returning=setting(warmKey,false)===true
-
-if(returning)cover.classList.add('returning')
+const studioSeconds=9
 let ready=false,waiting=false,failed=false,started=false
 let age=0,last=performance.now(),stage=-1,position=0,stalled=0
 atlas.inert=main.inert=true
@@ -65,7 +62,7 @@ function play(){
  tracks.forEach((track,i)=>{
   const logo=i!==2
   if(!logo&&(rest||replaying&&opening.phase==='studio'))return
-  if(logo&&(returning||opening.phase!=='studio'||(movie.src?movie.currentTime:age)>(i===0?8.2:6.5)))return
+  if(logo&&(opening.phase!=='studio'||(movie.src?movie.currentTime:age)>(i===0?8.2:6.5)))return
   track.volume=volumes[i]/100
   if(!volumes[i]){track.pause();return}
   if(!track.paused)return
@@ -134,7 +131,7 @@ function begin(poster=false){
  if(poster)startEngine()
 }
 async function studio(){
- if(reduce||returning)return begin(true)
+ if(reduce)return begin(true)
  try{
   // Le film est encodé en faststart. Le cache accepte aussi les lectures partielles.
   cleanLeaf=lastLeaf(movie)
@@ -178,7 +175,6 @@ function crossing(){
  play()
 }
 function dismiss(){
- try{localStorage.setItem('cent-saisons-2.lab.'+warmKey,'true')}catch{}
  if(!cover.classList.contains('away')){
   atlas.classList.add('instantTitle')
   requestAnimationFrame(()=>requestAnimationFrame(()=>atlas.classList.remove('instantTitle')))
@@ -197,7 +193,6 @@ function tick(){
  const dt=document.hidden?0:Math.max(0,(now-last)/1000)
  last=now
  if(opening.phase==='studio'){
-  const studioSeconds=returning?2:9
   age+=dt
   if(!started){
    if(movie.currentTime>0)begin()
@@ -219,7 +214,7 @@ function tick(){
   if(age>=studioSeconds&&(movie.ended||!movie.src))crossing()
  }else if(ready){
   // Même après un long blocage, ne jamais sauter plusieurs étapes d’un coup.
-  age+=Math.min(dt,1)*(returning?3:1);opening.age=Math.min(age,islandSeconds+transition)
+  age+=Math.min(dt,1);opening.age=Math.min(age,islandSeconds+transition)
   cover.dataset.age=String(age)
   const i=titleProgress(age).stage
   if(i!==stage){stage=i;$('bootStage').textContent=stages[i]}
@@ -244,7 +239,7 @@ skip.onclick=()=>{
 $('replayStudio').onclick=()=>{
  if(!ready||opening.phase!=='menu'||leaving)return
  replaying=true
- returning=started=waiting=false
+ started=waiting=false
  stage=-1
  opening.age=age=position=stalled=0
  last=performance.now()
