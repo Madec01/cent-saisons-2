@@ -12,7 +12,13 @@ export const windAlbums=[
  {V7:'La récolte des lanternes',V8:'Deux rives',V9:'Sur le pont de cuivre'},
  {VA:'Neige sur les marches',VB:'La chambre du veilleur',VC:'Le dégel des cloches'}
 ]
-const playlists=[...albums,...windAlbums]
+export const gorgeAlbums=[
+ {G1:'Les amandiers',P2:albums[0].P2,P3:albums[0].P3},
+ {G2:'Sur les terrasses de safran',E1:albums[1].E1,E2:albums[1].E2},
+ {G3:'Le vent des corniches',A2:albums[2].A2,A3:albums[2].A3},
+ {G4:'Sous la pierre endormie',H1:albums[3].H1,H3:albums[3].H3}
+]
+const playlists=[...albums,...windAlbums,...gorgeAlbums]
 
 // On ne retire un titre de la réserve qu’au démarrage réel de la lecture.
 export function rotation(saved,save,random=Math.random){
@@ -25,6 +31,7 @@ export function rotation(saved,save,random=Math.random){
  function pick(i,unavailable){
   const bag=bags[i],ids=Object.keys(playlists[i])
   if(!bag.left.length)bag.left=ids
+  if(i>=8&&!bag.last&&!unavailable.has(ids[0]))return ids[0]
   let choices=bag.left.filter(id=>!unavailable.has(id))
   if(!choices.length)choices=ids.filter(id=>!unavailable.has(id)&&id!==bag.last)
   if(choices.length>1)choices=choices.filter(id=>id!==bag.last)

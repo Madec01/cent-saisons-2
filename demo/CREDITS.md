@@ -143,3 +143,7 @@ Six coups de tonnerre distincts issus de trois prises de son sur le terrain. Ext
 - **near1.ogg** — [« Thunder, Very Close, Rain, 01.wav »](https://opengameart.org/content/thunder-very-close-rain-01) by InspectorJ ([www.jshaw.co.uk](https://www.jshaw.co.uk/)). [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Extrait à 1,012 s.
 - **mid1.ogg** — [Rain + Long Thunder](https://opengameart.org/content/rain-long-thunder) de WuxiaScrub. [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Extrait à 21,33 s.
 - **near2.ogg**, **mid2.ogg**, **far1.ogg** et **far2.ogg** — [Thunder / Lightning Ambience - Field Recording](https://opengameart.org/content/thunder-lightning-ambience-field-recording) de Gregor Quendel. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Quatre passages distincts débutant respectivement à 173,404 s, 135,02 s, 85,66 s et 73,02 s.
+
+## Terres des Gorges
+
+Les cinq instrumentaux de la région ont été générés avec OpenAI Sound pour Cent Saisons 2, puis normalisés et encodés en MP3 à 112 kbit/s. G0 accompagne la traversée (*Le chant du défilé*). G1 à G4 suivent les saisons (*Les amandiers*, *Sur les terrasses de safran*, *Le vent des corniches*, *Sous la pierre endormie*).

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {existsSync,readFileSync} from 'node:fs'
-import {windAlbums,albums,rotation,seasonalMusic,flightMusic} from '../src/campaign/music.js'
+import {gorgeAlbums,windAlbums,albums,rotation,seasonalMusic,flightMusic} from '../src/campaign/music.js'
 
 const ids=albums.flatMap(Object.keys)
 assert.equal(new Set(ids).size,18)
@@ -36,7 +36,19 @@ for(const [i,album] of windAlbums.entries()){
  }
  assert.equal(heard.size,3)
 }
-console.log('30 titres disponibles, rotations avec redémarrages OK')
+for(const [i,album] of gorgeAlbums.entries()){
+ const order=rotation(state,v=>state=structuredClone(v))
+ const heard=new Set()
+ for(let n=0;n<3;n++){
+  const id=order.pick(i+8,new Set())
+  if(!n)assert.equal(id,'G'+(i+1))
+  assert(id in album&&sw.includes('assets/audio/soundtrack/'+id+'.mp3'))
+  heard.add(id);order.played(i+8,id)
+ }
+ assert.equal(heard.size,3)
+}
+assert(sw.includes('assets/audio/soundtrack/G0.mp3'))
+console.log('34 titres saisonniers et thème des Gorges, rotations avec redémarrages OK')
 
 const ctx={currentTime:0,createGain:()=>({connect(){},disconnect(){},gain:{
  setTargetAtTime(){},setValueAtTime(v){this.value=v},cancelScheduledValues(){},
