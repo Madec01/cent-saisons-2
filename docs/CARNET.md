@@ -12,6 +12,15 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.67.2 · Le carnet de terrain
+
+- Couverture en cuir vert à l’hirondelle dorée, papier vieilli et ruban de retour au sommaire. Le carnet s’ouvre seul à la première consultation de la session. Une fiche appelée depuis l’île s’ouvre directement.
+- Une grande page sur téléphone et deux pages face à face dès 651 pixels de large. Le balayage horizontal et les flèches suivent la sélection du sommaire. Un léger bruit de papier accompagne le geste. Le mode animations réduites donne accès aux mêmes pages immédiatement.
+- Le guide de Rocambre explique le geste. L’épinglage ne cherche plus la leçon en cours dans un scénario sans tutoriel. Les données des observations et des photos sont inchangées.
+- La démo 1.26.2 conserve ses 33 espèces. La couverture et le papier font partie des deux caches hors connexion.
+
+Contrôles sur écran tactile simulé. Le parcours de Rocambre couvre le ruban, la couverture et les flèches. Observation et épinglage dans les quatre régions, photo retrouvée après rechargement puis détachée sans perdre le dessin ni le cliché de l’album.
+
 ## V4.67.1 · À la plume
 
 - Chaque espèce observée a son dessin au trait brun rehaussé d’aquarelle dans la liste et sur sa fiche. Le nom est calligraphié sous le croquis. Les silhouettes restent anonymes avant la rencontre.

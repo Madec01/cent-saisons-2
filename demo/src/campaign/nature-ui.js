@@ -29,6 +29,7 @@ export function natureUI(api){
   const img=new Image()
   img.alt=full?'Croquis à la plume · '+sp.name:''
   img.className='natSketch'
+  img.draggable=false
   img.onerror=()=>{container.innerHTML=plate(sp,true,full)}
   img.onload=()=>{
    if(!full||revealed.has(sp.id)||!container.isConnected||!book.open)return
@@ -46,10 +47,111 @@ export function natureUI(api){
  title.id='naturalistTitle'
  const close=btn('×',()=>book.close(),'natClose')
  close.setAttribute('aria-label','Fermer le carnet')
- const back=btn('‹',()=>showList(true),'natBack')
+ const back=btn('☷',()=>showList(true),'natBack')
+ const cover=btn('☙',()=>bind(false),'natBack natBinding')
+ cover.setAttribute('aria-label','Voir la couverture')
+ const pages=el('div','natPages')
+ const folio=el('span')
+ folio.setAttribute('aria-live','polite')
+ const prev=btn('‹',()=>turn(-1)),next=btn('›',()=>turn(1))
+ prev.setAttribute('aria-label','Page précédente')
+ next.setAttribute('aria-label','Page suivante')
+ pages.append(prev,folio,next)
+ const spread=el('div','natSpread')
+ const front=btn(null,()=>uncover(true),'natCover')
+ front.setAttribute('aria-label','Ouvrir le carnet du naturaliste')
+ front.append(el('span',null,'Cent Saisons'),el('strong',null,'Carnet du\nnaturaliste'),el('em',null,'Ouvrir le carnet  ›'))
+ front.hidden=true
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ const wide=matchMedia('(min-width: 651px)')
+ let first=true,timer,order=[],leaf,swipe,ignoreClick=false
+ function bind(auto){
+  uncover(false)
+  book.classList.add('natClosed')
+  front.hidden=false
+  spread.inert=true
+  front.focus({preventScroll:true})
+  if(auto)timer=setTimeout(()=>uncover(true),1150)
+ }
+ function uncover(animate){
+  clearTimeout(timer)
+  front.inert=false
+  front.getAnimations().forEach(a=>a.cancel())
+  book.classList.remove('natClosed')
+  spread.inert=false
+  front.hidden=true
+  if(!animate)return
+  cover.focus({preventScroll:true})
+  api.turn?.()
+  if(reduced.matches)return
+  front.hidden=false
+  front.inert=true
+  const a=front.animate([{transform:'perspective(1200px) rotateY(0)'},{transform:'perspective(1200px) rotateY(-100deg)'}],{duration:480,easing:'ease-in'})
+  a.onfinish=()=>{front.hidden=true;front.inert=false}
+ }
+ // Tourner une copie de la page visible. Les fiches et les photos restent
+ // gérées par un seul carnet, même si on feuillette très vite.
+ function turn(step){
+  const i=order.indexOf(current)
+  if(i<0||!order[i+step])return
+  leaf?.remove()
+  if(!reduced.matches){
+   const paper=el('div','natLeaf'),copy=body.cloneNode(true)
+   leaf=paper
+   paper.inert=true
+   if(step<0)paper.classList.add('reverse')
+   paper.setAttribute('aria-hidden','true')
+   copy.querySelectorAll('.natDraw').forEach(node=>node.classList.remove('natDraw'))
+   copy.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'))
+   paper.append(copy)
+   spread.append(paper)
+   copy.scrollTop=body.scrollTop
+   const frames=[{transform:'perspective(1200px) rotateY(0)',filter:'brightness(1)'},
+    {transform:'perspective(1200px) rotateY(-94deg)',filter:'brightness(.7)'}]
+   if(step<0)frames[1].transform='perspective(1200px) rotateY(94deg)'
+   const a=paper.animate(frames,{duration:360,easing:'ease-in-out'})
+   a.onfinish=()=>{paper.remove();if(leaf===paper)leaf=null}
+  }
+  api.turn?.()
+  detail(order[i+step])
+  const arrow=step>0?next:prev
+  if(!arrow.disabled)arrow.focus({preventScroll:true})
+ }
+ book.addEventListener('keydown',e=>{
+  if(!current||e.altKey||e.ctrlKey||!['ArrowLeft','ArrowRight'].includes(e.key))return
+  e.preventDefault()
+  turn(e.key==='ArrowRight'?1:-1)
+ })
+ body.addEventListener('pointerdown',e=>{
+  ignoreClick=false
+  swipe=current&&e.isPrimary&&e.button===0&&!e.target.closest('button,a,select,summary')?e:null
+ })
+ // Un balayage rapide ne doit pas lancer l’inertie de défilement du
+ // navigateur, qui absorberait le prochain appui sur le ruban.
+ body.addEventListener('touchmove',e=>{
+  if(!swipe||!e.cancelable||e.touches.length!==1)return
+  const p=e.touches[0]
+  if(Math.abs(p.clientX-swipe.clientX)>Math.max(6,1.6*Math.abs(p.clientY-swipe.clientY)))e.preventDefault()
+ },{passive:false})
+ body.addEventListener('pointercancel',()=>{swipe=null})
+ body.addEventListener('pointerup',e=>{
+  if(swipe?.pointerId!==e.pointerId)return
+  const x=e.clientX-swipe.clientX,y=e.clientY-swipe.clientY
+  swipe=null
+  if(Math.abs(x)<Math.max(42,Math.abs(y)*1.6))return
+  ignoreClick=true
+  // Laisser le navigateur terminer le toucher avant de retirer sa cible.
+  const id=current
+  requestAnimationFrame(()=>{if(book.open&&current===id)turn(x<0?1:-1)})
+ })
+ body.addEventListener('click',e=>{
+  if(ignoreClick&&e.detail){e.preventDefault();e.stopPropagation()}
+  ignoreClick=false
+ },true)
  back.setAttribute('aria-label','Retour aux espèces')
- top.append(back,title,close)
- book.append(top,body,foot)
+ top.append(back,cover,title,pages,close)
+ spread.append(top,body,foot)
+ book.append(spread,front)
  document.body.append(book)
  let current=null,mode,group=0,position=0,url=null,picture=0
  let touch
@@ -65,9 +167,11 @@ export function natureUI(api){
   if(url)URL.revokeObjectURL(url)
   url=null
  }
- book.addEventListener('close',()=>{if(!book.open)clean()})
+ book.addEventListener('close',()=>{if(!book.open){clean();uncover(false);leaf?.remove()}})
  function clear(detail){
   clean()
+  cover.hidden=detail
+  pages.hidden=!detail
   back.hidden=!detail
   body.replaceChildren()
   foot.replaceChildren()
@@ -83,6 +187,7 @@ export function natureUI(api){
   return shown.sort((a,b)=>Number(b.pinned)-Number(a.pinned)||Number(b.ready)-Number(a.ready)||Number(b.trail)-Number(a.trail))
  }
  function showList(returning=false){
+  leaf?.remove()
   const previous=current
   current=null
   clear(false)
@@ -110,6 +215,7 @@ export function natureUI(api){
   filters.append(context,actions,select)
   body.append(filters,album)
   const shown=filtered(rows)
+  order=shown.map(r=>r.sp.id)
   if(!shown.length)album.append(el('p','natEmpty',mode==='seen'&&!seen.length?'Ton premier dessin apparaîtra ici après une observation.':'Aucune espèce pour ce choix.'))
   for(const r of shown){
    const b=btn(null,()=>{position=body.scrollTop;detail(r.sp.id)},'natEntry')
@@ -130,6 +236,7 @@ export function natureUI(api){
   body.scrollTop=returning?position:0
   if(returning){
    const selected=[...album.children].find(b=>b.dataset.species===previous)
+   selected?.scrollIntoView({block:'nearest'})
    selected?.focus({preventScroll:true})
    if(!selected)close.focus({preventScroll:true})
   }
@@ -164,6 +271,10 @@ export function natureUI(api){
   const expanded=keep&&body.querySelector('.natNotes')?.open
   current=id
   clear(true)
+  const index=order.indexOf(id)
+  folio.textContent=pad(index+1)+' / '+pad(order.length)
+  prev.disabled=index<1
+  next.disabled=index>=order.length-1
   const {sp}=r,island=api.island(),local=island&&r.here
   const main=el('div','natPlate'),text=el('div','natText')
   const art=el('div','natArt')
@@ -192,7 +303,7 @@ export function natureUI(api){
   if(r.found)text.append(place)
   if(r.witness)text.append(el('blockquote','natQuote',sp.witness))
   const notes=el('details','natNotes')
-  notes.open=!!expanded
+  notes.open=keep?!!expanded:wide.matches
   notes.append(el('summary',null,'Notes du naturaliste'))
   if(!local||!r.checks?.length)notes.append(el('p',null,sp.habitat),el('p',null,sp.period))
   if(!r.found)notes.append(place)
@@ -229,8 +340,18 @@ export function natureUI(api){
  function open(id=null){
   position=0;group=0;mode=api.island()?'here':'all'
   if(!book.open)book.showModal()
-  if(id)detail(id)
-  else showList()
+  uncover(false)
+  leaf?.remove()
+  if(id){
+   const rows=api.list()
+   if(!rows.some(r=>r.here&&r.sp.id===id))mode='all'
+   order=filtered(rows).map(r=>r.sp.id)
+   detail(id)
+  }else{
+   showList()
+   if(first&&!reduced.matches)bind(true)
+   first=false
+  }
  }
  function refresh(){
   if(!book.open)return

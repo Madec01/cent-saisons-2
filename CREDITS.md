@@ -6,7 +6,7 @@ Le dépôt contient [Three.js](https://threejs.org/) r170 sous [licence MIT](ven
 
 ## Carnet du naturaliste
 
-Les croquis animaliers de `assets/nature` ont été générés avec OpenAI ImageGen pour le jeu, dans un style de dessin à la plume et à l’aquarelle. Les noms utilisent la même écriture Italianno que la carte.
+Les textures de la couverture et du feuillet cousu dans `assets/atlas/naturalist-*.webp` ont été générées avec OpenAI ImageGen. Les croquis animaliers de `assets/nature` ont été générés avec OpenAI ImageGen pour le jeu, dans un style de dessin à la plume et à l’aquarelle. Les noms utilisent la même écriture Italianno que la carte.
 
 ## Carte retrouvée
 

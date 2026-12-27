@@ -181,7 +181,7 @@ export function naturalist(c,scene,view){
   if(age>=1900)complete()
  }
  const ui=natureUI({
-  list,island,name:view.name,pin,observe:visit,trace:visit,legacy,
+  list,island,name:view.name,turn:view.turn,pin,observe:visit,trace:visit,legacy,
   photo:id=>c.developer?album.get(id):portraitOf(id),
   forget:id=>c.developer?album.delete(id):detachPortrait(id)
  })
