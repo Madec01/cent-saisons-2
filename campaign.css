@@ -131,6 +131,12 @@ nav>*{padding:0}
 #graphicsRecovery{max-width:min(360px,90vw);border:1px solid #eac57b;border-radius:22px;padding:22px;background:#fff7e2;color:#123d3a}
 #graphicsRecovery::backdrop{background:#041a2bea}
 #graphicsRecovery button{margin:4px;padding:12px}
+#headphones{display:none}
+#prologue.listening .emblem{visibility:hidden}
+#prologue.listening #headphones{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:clamp(10px,3dvh,26px);background:radial-gradient(ellipse at 50% 46%,#124956 0%,#092a3b 42%,#061823 82%);animation:firstTide .45s ease}
+#headphones svg{height:auto;width:min(68vw,51dvh,280px);color:#ffdc94;filter:drop-shadow(0 1px 9px #f6c47135)}
+#headphones p{margin:0;width:min(86vw,410px);font:clamp(18px,3dvh,24px)/1.46 Georgia,serif;text-wrap:balance}
+#headphones strong{display:block;color:#ffdfa1;font-weight:400;font-style:italic}
 #prologue.ready{background:transparent}
 #prologue.away{opacity:0}
 .emblem{position:absolute;inset:0;--frame:min(123vw,60dvh);opacity:1;transition:opacity .94s ease-in-out;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#337595 0%,#0e3651 46%,#061930 83%)}
@@ -1883,7 +1889,18 @@ body:is(.inField,.sowing,.previewing,.meetingTree,.travellingSeeds,.choosingHous
 
 /* Le même geste à l’ouverture et au mouillage. */
 #titleFull{position:absolute;top:max(5px,env(safe-area-inset-top));right:max(5px,env(safe-area-inset-right));width:56px;height:46px;color:#fff4df;opacity:.8;background:none;border:0;filter:drop-shadow(0 1px 3px #042538)}
-body:has(#prologue) #titleFull{visibility:hidden}
+body:has(#prologue) :is(#titleFull,#installOffer){visibility:hidden}
+#installOffer{position:absolute;display:flex;align-items:center;top:max(4px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));z-index:1}
+#installOffer::before{content:"";position:absolute;inset:5px 0;border-radius:22px;border:1px solid #f8dca450;background:#062733cf;pointer-events:none}
+#installOffer button{position:relative;display:flex;align-items:center;justify-content:center;min-height:44px;background:transparent;border:none;color:#ffe4ae;gap:7px;padding:0 0 0 14px;font:15px Georgia,serif}
+#installOffer svg{width:18px;height:18px;margin:0}
+#installOffer #laterInstall{padding:0;width:44px;font:21px Georgia,serif;color:#fff4d6}
+@media(orientation:landscape){
+ #installOffer{left:auto;right:calc(58px + env(safe-area-inset-right))}
+}
+@media(orientation:portrait){
+ #titleScreen:has(#installOffer:not([hidden])) .gameTitle{top:max(7%,calc(47px + env(safe-area-inset-top)))}
+}
 #collectionHint{display:block;color:#ffebc5;font:italic 13px/1.35 Georgia,serif;margin-top:3px}
 @media (max-height:365px) and (orientation:landscape){
  .titleActions:has(#continueGame:not([hidden])) #collectionHint{display:none}

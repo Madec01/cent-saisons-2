@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.71.5 · Un casque avant le large
+
+- Une pousse dorée entre les écouteurs accompagne un conseil d’écoute pendant cinq secondes avant MaDeC. Le temps passé en arrière-plan ne compte pas. La vidéo et la musique démarrent ensuite ensemble. « Passer » mène toujours au menu en un geste.
+- Le conseil revient avec « Revoir l’ouverture ». La reprise après une mise à jour conserve l’étape atteinte. Avec les animations réduites, le conseil reste fixe.
+- Sur l’accueil dans un navigateur, « Installer le jeu » ou « Installer la démo » ouvre la demande native quand le navigateur la propose. Sinon, le jeu explique la marche à suivre sur l’appareil. Fermer l’invitation ou refuser la demande la masque pour les visites suivantes. Le Journal de bord garde la commande Installer. L’application lancée depuis son icône ne propose pas de se réinstaller.
+- Même ouverture dans la démo 1.30.5 de sept îles. Le choix de masquer l’invitation est indépendant entre la démo et le jeu complet. Aucune modification des sauvegardes.
+
 ## V4.71.4 · Les rides de MaDeC
 
 - À la fin de la signature, la feuille de cuivre rejoint l’eau. Trois rides s’élargissent en perspective et s’effacent avant le rivage et le lettrage. Le disque bleu qui recouvrait l’île puis disparaissait brusquement est supprimé.
