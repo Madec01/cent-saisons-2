@@ -124,6 +124,11 @@ nav>*{padding:0}
 
 /* Le studio recouvre le même canevas que le menu et l’île jouable. */
 #prologue{position:fixed;inset:0;z-index:2000;color:#ffefd0;text-align:center;background:#061823;transition:background .95s,opacity .75s;touch-action:manipulation}
+#graphicsRecovery{max-width:min(360px,90vw);border:1px solid #eac57b;border-radius:22px;padding:22px;background:#fff7e2;color:#123d3a}
+#graphicsRecovery::backdrop{background:#041a2bea}
+#graphicsRecovery button{margin:4px;padding:12px}
+#prologue.returning{transition-duration:.54s}
+#prologue.returning .wordmark{transition-duration:.6s}
 #prologue.ready{background:transparent}
 #prologue.away{opacity:0}
 .emblem{position:absolute;inset:0;--frame:min(123vw,60dvh);opacity:1;transition:opacity .94s ease-in-out;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#337595 0%,#0e3651 46%,#061930 83%)}

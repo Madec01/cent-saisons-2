@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.44.3
+# Cent Saisons 2 · V4.45.0
 
 Après dix années en mer, ton expédition retrouve le Grand Arbre. Le cœur des Sylvènes bat au rythme du sien. Il te confie les dernières graines du Souvenir. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
@@ -408,6 +408,12 @@ Dans **Son et image → Nuit**, choisis le bouton manuel, l’accélération cha
 
 Sur téléphone, garde la qualité automatique pour commencer. Le jeu plafonne la résolution WebGL et simplifie les modèles lointains. L’interface garde sa définition. Le profil **Léger** limite aussi les particules et la fréquence des rafraîchissements.
 
+Au premier lancement, le film du studio et la naissance de l’île sont complets. Ensuite, compte environ deux secondes pour la signature et quatre pour la naissance de l’île, en plus du chargement. Tu peux toujours passer ces deux moments.
+
+Le jeu attend le retour du rendu si le téléphone interrompt WebGL. Si la reprise tarde, il propose de relancer après avoir vérifié la sauvegarde. Si le stockage est plein, conserve une copie de secours avant de quitter.
+
+Dans les essais développeur, coche **Mesurer la fluidité sur l’île** pour suivre les FPS, le profil, les triangles, les appels de dessin et les délais de rendu et de pose. Les relevés restent sur l’appareil.
+
 ## Écouter l’île
 
 En vue d’ensemble, la brise accompagne l’île. Selon la météo, la saison et l’heure, tu peux entendre la pluie, le vent d’hiver, des oiseaux ou des grillons. Déplacer la carte conserve la même ambiance.
@@ -456,7 +462,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.9.3
+## Démo 1.10.0
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/cent-saisons-2/demo/)
 
