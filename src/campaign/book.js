@@ -1,3 +1,4 @@
+import {pin} from './thread.js'
 import {bequest} from './bequest.js'
 import {locks,fragmentCount,solved} from './locks.js'
 import {letter,letters} from './letters.js'
@@ -9,7 +10,7 @@ const $=id=>document.getElementById(id)
 const num=i=>String(i+1).padStart(2,'0')
 const progress=(b,id)=>complete(b)?'Conte complet ✓':b.count+'/5 chapitres · '+(locks[id]?.chests?fragmentCount(id,b.lock)+'/3 fragments · ':b.items.length+(locks[id]?.loom?'/3 fils · ':'/3 objets · '))+b.ends.length+'/3 fins'
 const roman=['I','II','III','IV','V']
-export function storyBook(c,{sound,icons,names,bookNames,collect,coffer}){
+export function storyBook(c,{refreshThread,sound,icons,names,bookNames,collect,coffer}){
  const dialog=$('tale'),content=$('taleBody'),button=$('storyButton'),news=$('taleNews')
  const art=new Map()
  let timer,tab=0,local=false,detail=false
@@ -127,6 +128,10 @@ export function storyBook(c,{sound,icons,names,bookNames,collect,coffer}){
   turn(mail.length-1)
   page.append(group)
  }
+ function follow(el,i){
+  if(local&&i>=0&&i<3&&i<limit()&&!book().items.includes(c.volume.objects[i].id))
+   pin(c,el,'clue'+i,refreshThread)
+ }
  function list(){
   detail=false
   const b=book(),run=local?c.tale:null
@@ -202,6 +207,7 @@ export function storyBook(c,{sound,icons,names,bookNames,collect,coffer}){
      content.append(inspect)
     }
     if(!known&&shown){
+     follow(content,i)
      const d=document.createElement('details')
      d.innerHTML='<summary>Voir les terrains à rapprocher</summary><div class="tileClue">'+layouts[i].map(t=>'<span><svg viewBox="0 0 46 34" aria-hidden="true">'+icons[t]+'</svg>'+(bookNames?.(island)[t]??names[t])+'</span>').join('')+'</div>'+o.rule
      content.append(d)
@@ -223,6 +229,7 @@ export function storyBook(c,{sound,icons,names,bookNames,collect,coffer}){
      entry.firstChild.classList.add('shadowItem')
     }
     if(unlocked&&!here&&!known){
+     follow(content,i)
      const d=document.createElement('details')
      d.innerHTML='<summary>Voir les tuiles de l’indice</summary><div class="tileClue">'+[...new Set(layouts[i])].map(t=>'<span><svg viewBox="0 0 46 34" aria-hidden="true">'+icons[t]+'</svg>'+(bookNames?.(island)[t]??names[t])+'</span>').join('')+'</div>'+clues[i]+'.'
      content.append(d)
@@ -276,6 +283,7 @@ export function storyBook(c,{sound,icons,names,bookNames,collect,coffer}){
    }
    page.append(p)
   }
+  follow(page,i)
   if(entry===secret&&b.mail?.length)correspondence(page,b.mail)
   if(locks[island]&&i===0){
    const clue=document.createElement('div')

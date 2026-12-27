@@ -1,3 +1,4 @@
+import {pin,clue,plume} from './thread.js'
 const windCast={},windRewards={},windQuote=undefined,windSteps=undefined
 import {portrait as drawPortrait} from './portraits.js'
 
@@ -88,7 +89,7 @@ function instructions(w,i){
     ['lights',i>=7?'Bambouseraie ou pic de jade → lampions':'Forêt ou montagne → lampions']
    ].map(([k,s])=>w.options.includes(k)?s:'<s>'+s+'</s>').join('<br>')+'</div>')
 }
-export function wishPanel(c,visit){
+export function wishPanel(c,visit,refreshThread){
  const person=id=>c.id>=8?windCast[id]:who[id]
  const reward=id=>c.id>=8&&windRewards[id]||titles[id]
  const portrait=id=>drawPortrait(id,c.id)
@@ -135,6 +136,7 @@ export function wishPanel(c,visit){
     show.onclick=()=>inspect(w)
     el.append(show)
    }
+   if(!w.done&&(w.possible||c.book.thread===w.id))pin(c,el,w.id,refreshThread)
    $('wishCards').append(el)
   }
   if(!dialog.open)dialog.showModal()
@@ -147,7 +149,16 @@ export function wishPanel(c,visit){
  dialog.oncancel=e=>{e.preventDefault();if(restore)list();else close()}
  function hud(ghost){
   button.hidden=!c.knows('wishes')
-  if(button.hidden){clearNews();return false}
+  const tracked=c.game.ended?null:clue(c)
+  $('storyButton').classList.toggle('threaded',!!tracked)
+  $('storyButton').classList.toggle('stirred',!!tracked?.ready)
+  button.classList.remove('threaded')
+  if(button.hidden){
+   clearNews()
+   if(!tracked||c.target||ghost)return false
+   $('tip').innerHTML=plume(tracked.text,tracked.ready)
+   return true
+  }
   const wishes=c.wishes,done=wishes.filter(w=>w.done).length
   button.querySelector('b').textContent=done+'/3'
   const advances=ghost?c.previewResidents(ghost.q,ghost.r):[]
@@ -159,8 +170,27 @@ export function wishPanel(c,visit){
    person('story')+' · '+party[offer]+' si tu poses cette tuile contre un '+village+'.':offer==='flowers'?
    person('story')+' · Pose contre un '+village+' pour la fête des fleurs, ou ailleurs pour attendre les lampions.':
    person('story')+' · Pose contre un '+village+' pour la veillée des lampions, ou ailleurs pour attendre les fleurs.'
-  if(advances.length)$('tip').textContent=advances.map(progress).join('  ·  ')+' · Retouche la case pour poser.'
-  return ghost?advances.length>0:!!offer
+  const w=wishes.find(v=>v.id===c.book.thread&&!v.done)
+  button.classList.toggle('threaded',!!w&&!c.game.ended)
+  if(ghost){
+   if(!advances.length||tracked?.ready)return false
+   const first=advances.find(a=>a.id===w?.id)
+   const visible=first?[first]:advances
+   $('tip').innerHTML=portrait(visible[0].id)+visible.map(progress).join('  ·  ')
+   return true
+  }
+  if(c.target||c.game.ended)return !!offer
+  if(tracked){
+   $('tip').innerHTML=plume(tracked.text,tracked.ready)
+   return true
+  }
+  if(!w)return !!offer
+  const i=c.id-1
+  const target=w.id==='story'?(!w.progress?'Un deuxième '+village:offer?party[offer]+' près du '+village:'Fleurs ou lampions près du '+village+' dès la 8ᵉ pose'):
+   i>=7?windSteps(c.id,w.id)[w.progress]:w.id==='simple'?pairs[i]:crops[i][w.progress]
+  const line=!w.possible?'Plus de combinaison possible':w.waiting?'Prochaine saison · '+target:target
+  $('tip').innerHTML=plume(person(w.id)+' · '+line,!!offer&&w.id==='story')
+  return true
  }
  function announce(){
   clearNews()

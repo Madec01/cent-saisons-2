@@ -137,6 +137,13 @@ export function manual(c,refresh){
  $('lessonBook').open=true
 }
 
+export function preferThread(c){
+ if(c.book.thread&&!c.target){
+  const step=lesson(c)
+  if(step)dismissed={game:c.game,at:c.game.placements,title:step.title}
+ }
+}
+
 export function teach(c,ghost,shown,choosing,mode,preview){
  const advice=$('advice'),title=$('lessonName'),tip=$('tip'),detail=$('explainPose')
  const g=c.game
@@ -167,7 +174,7 @@ export function teach(c,ghost,shown,choosing,mode,preview){
  if(!active)return
  const step=lesson(c,mode,ghost)
  if(!step||muted(c,step))return
- const prior=!advice.hidden&&!c.target&&tip.textContent
+ const prior=!advice.hidden&&!c.target&&Array.from(tip.childNodes)
  title.textContent=step.title
  title.hidden=false
  tip.textContent=step.text
@@ -188,7 +195,7 @@ export function teach(c,ghost,shown,choosing,mode,preview){
    advice.classList.remove('teaching')
    title.hidden=true
    clearHint()
-   if(prior)tip.textContent=prior
+   if(prior)tip.replaceChildren(...prior)
    else advice.hidden=true
   }
  }

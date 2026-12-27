@@ -1,3 +1,4 @@
+import {forecast,clue,plume,animalIcon} from './thread.js'
 import {terrain} from './lessons.js'
 import {neighbors,key,parse} from '../game/hex.js'
 import {changes,destination,evolution,movable,promiseAt,ripening,tideBridge} from './cycle.js'
@@ -313,7 +314,24 @@ export function seasonHUD(c,ghost,mode,choose,disabled){
   $('reserve').textContent=(gifts[mode.kind]||power[g.season])+(mode.tile?' · '+tileName(mode.tile,n):'')
   $('grid').hidden=$('again').hidden=true
  }else if(ghost){
-  el.textContent=previewLine(c,ghost)
+  // Une seule conséquence au-dessus de la rive. Le conseil de pose et
+  // le portrait du vœu ont déjà leur place dans le bandeau de jeu.
+  const tracked=clue(c)
+  const tip=$('tip')
+  const news=tracked?.ready||$('advice').hidden?forecast(c,ghost,tracked):null
+  if(news?.match){
+   el.innerHTML=plume(news.text,true)
+   $('advice').hidden=true
+  }else if(!c.target&&tip.querySelector('.wish-portrait'))el.textContent=''
+  else{
+   const line=previewLine(c,ghost)
+   if(tracked?.ready&&!c.target)el.innerHTML=plume(tracked.text,true)
+   else if(line&&(!news||line.includes('Harmonie')||line.includes('+4')))el.textContent=line
+   else if(news){
+    el.textContent=news.text
+    if(news.animal)el.insertAdjacentHTML('afterbegin',animalIcon(news.animal))
+   }else el.textContent=''
+  }
   el.hidden=!el.textContent
  }else if(!c.target&&$('advice').hidden&&$('playHouse').hidden&&
    z.bud===g.placements&&z.next){

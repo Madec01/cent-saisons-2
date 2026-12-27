@@ -21,8 +21,8 @@ const advice=[
  'En hiver, les hameaux au bord de la même eau gelée se retrouvent pour une veillée.'
 ]
 
-export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,index,names,bookNames,seasons,visit,sound,collect,coffer,frame,viewSeason,visitHouse}){
- const wishes=wishPanel(c,visit),tales=storyBook(c,{sound,collect,coffer,icons,names,bookNames})
+export function campaignUI(c,{refreshThread,renderer,atlasKit,onSail,open,home,skip,icons,index,names,bookNames,seasons,visit,sound,collect,coffer,frame,viewSeason,visitHouse}){
+ const wishes=wishPanel(c,visit,refreshThread),tales=storyBook(c,{refreshThread,sound,collect,coffer,icons,names,bookNames})
  const art=i=>'<img alt="" src="'+atlasKit.icon((isOpal(c.id)?'opal:':'')+(i===11?'pasture':atlasKit.keys[i]))+'">'
  const atlas=nauticalAtlas(renderer,c,chapter,(...args)=>present(...args),open,onSail,atlasKit)
  const present=(id,restart=false)=>{
@@ -346,7 +346,7 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
   if(g.board.free&&!t&&!ghost&&!g.placements&&id===1)$('tip').textContent='Touche un point blanc pour faire émerger la terre.'
   const wishHint=wishes.hud(ghost)
   const hint=wishHint||!!t||!g.placements&&id===1
-  $('advice').hidden=done||!shown||choosing||offer||!hint
+  $('advice').hidden=done||!shown||choosing||!hint||(offer&&!$('tip').querySelector('.threadNote'))
   $('info').hidden=!(ghost||choosing||c.pending||c.failed||c.blocked)
   tales.hud()
   if(ghost)tales.clear()
