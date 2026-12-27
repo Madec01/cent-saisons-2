@@ -12,6 +12,10 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.44.3 · Une graine plus discrète
+
+- Jeu complet et démo 1.9.3. La graine et son pollen sont 20 % plus petits pendant le vol. La descente retrouve progressivement la taille de contact précédente. Le trajet, sa durée, le son et les effets dans l’eau restent identiques.
+
 ## V4.44.2 · De la main à la mer
 
 - Jeu complet et démo 1.9.2. Le premier toucher montre le terrain sous l’eau. Au deuxième, la graine en relief quitte la tuile jouée. Son image s’efface pendant que la suivante arrive. Le prochain conseil attend la fin du trajet.
