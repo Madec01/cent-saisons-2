@@ -3,9 +3,9 @@
 export const stage={book:1,wishes:2,pocket:3,spring:4,summer:5,autumn:6,winter:7,ripe:8,promises:9,build:10,harmony:11}
 export function milestone(id,n){
  if(id===1)return n>=7?stage.wishes:n>=4?stage.book:0
- if(id<=3)return stage.wishes
- if(id<=7)return stage.pocket
- if(id===8)return stage.spring
+ if(id<=2)return stage.wishes
+ if(id<=4)return stage.pocket
+ if(id<=8)return stage.spring
  if(id===9)return stage.summer
  if(id===10)return stage.autumn
  return stage.winter

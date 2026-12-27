@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.50.0 · Un défi par île
+
+- La réserve se transmet à Rocambre et s’utilise à Plumepré. Les coffres arrivent à Portécume, Éclosion à Selbrune après 144 poses. Les anciens dons et les parties en cours sont conservés.
+- Les douze défis de paysage se consultent dès le départ puis dans le guide, les points et le bilan. Chacun valorise une forme de paysage sans imposer de score ni de pouvoir. Les files de la première partie et les seuils restent identiques.
+- Démo 1.15.0. Les sept îles incluent le pouvoir de printemps. Vérifications de la progression, des sauvegardes antérieures et du transfert vers la campagne complète.
+
 ## V4.49.0 · Le fil du souvenir
 
 - Une plume dans le Livre et les vœux permet de suivre une seule piste par île. La sauvegarde en conserve le choix. La note se retire à la découverte ou à la réalisation du vœu.

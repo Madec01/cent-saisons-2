@@ -1,16 +1,19 @@
 // La transmission se joue dans le plan de réveil existant. Son horloge est
 // celle du survol, même en pause, à la reprise ou pendant un redimensionnement.
 const gifts={
- 3:['La réserve','Garde une graine dans cette cosse. Tu sauras quand la planter.','#caf5a0'],
- 7:['Éclosion','Au printemps, je ferai pousser une terre de plus à tes côtés.','#ebacbb'],
+ 2:['La réserve','Garde une graine dans cette cosse. Tu sauras quand la planter.','#caf5a0'],
+ 4:['Éclosion','Au printemps, je ferai pousser une terre de plus à tes côtés.','#ebacbb'],
  8:['Marée basse','En été, j’écarterai les flots pour que tu puisses semer plus loin.','#86e6eb'],
  9:['Abondance','À l’automne, choisis celle de tes trois graines qui germera la première.','#ffb76d'],
  10:['Grand gel','En hiver, je soulèverai une terre. À toi de lui trouver une autre rive.','#bde3ff']
 }
-export const bequest=c=>c.run.bequest?gifts[c.id]:null
+// Les souvenirs V4.44 à V4.49 ont reçu la cosse au troisième arbre et
+// le pouvoir de printemps au septième. Ils gardent leur scène d’origine.
+const donor=id=>id===3?2:id===7?4:id
+export const bequest=c=>c.run.bequest?gifts[donor(c.id)]:null
 const draw={
- 3:'M-24 13Q-18 17 -8 19Q17 22 22-16C8-1-18-8-24 13ZM-25 16Q13 1 22-16M-24 13Q-29 12-28 7',
- 7:'M0 22C-1 6-7-2-16-4M-2 12Q-22 12-23-12Q0-10-2 12ZM-1 13Q6-5 15-12M3 4Q2-17 23-22Q21 1 3 4Z',
+ 2:'M-24 13Q-18 17 -8 19Q17 22 22-16C8-1-18-8-24 13ZM-25 16Q13 1 22-16M-24 13Q-29 12-28 7',
+ 4:'M0 22C-1 6-7-2-16-4M-2 12Q-22 12-23-12Q0-10-2 12ZM-1 13Q6-5 15-12M3 4Q2-17 23-22Q21 1 3 4Z',
  8:'M-25 8C-5 7-11-17 10-17Q22-17 23-5Q15-12 11-2Q9 8 25 8M-23 16Q-15 12-8 16T7 16T22 16M-13 9Q-3 6 1-3',
  9:'M0 22Q5 12 0 1Q-9-9 0-23Q12-10 0 1M-3 13Q-19 9-21-9Q-3-7-3 13ZM4 10Q4-8 20-12Q20 4 4 10ZM-12 14L0 21L13 13',
  10:'M0-24V24M-21-12L21 12M-21 12L21-12M-7-17L0-10L7-17M-7 17L0 10L7 17M-18-2L-9-5L-11-15M18 2L9 5L11 15M-18 2L-9 5L-11 15M18-2L9-5L11-15'
@@ -20,11 +23,11 @@ export function transmission(c,reduced){
  const gift=bequest(c)
  if(!gift)return
  const [title,line,tint]=gift,el=document.getElementById('bequest')
- const pod=c.id===3
+ const pod=donor(c.id)===2
  el.style.setProperty('--tint',tint)
  el.innerHTML='<svg viewBox="-58 -45 116 84" aria-hidden="true">'+
   '<g class="drift">'+Array.from({length:9},()=>'<circle r="1.2"/>').join('')+'</g>'+
-  '<path class="ink" pathLength="1" d="'+draw[c.id]+'"/>'+
+  '<path class="ink" pathLength="1" d="'+draw[donor(c.id)]+'"/>'+
   (pod?'<g class="kernels"><ellipse cx="-11" cy="10" rx="3.6" ry="3"/><ellipse cx="-1" cy="7" rx="3.8" ry="3.5"/><ellipse cx="9" cy="2" rx="3.3" ry="3"/></g>':'')+
   '<path class="glint" d="M0-6Q.4 0 4 0Q0 .4 0 6Q-.4 0-4 0Q0-.4 0-6"/></svg>'+
   '<div><b>'+title+'</b><p>« '+line+' »</p></div>'

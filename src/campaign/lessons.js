@@ -60,24 +60,25 @@ export const courses=[
   ['Les récoltes','Une prairie entre forêt et eau fleurit en été. Un champ près de l’eau s’irrigue. Les deux premières évolutions gagnent chacune 3 points.'],
   ['Le feu de Rocambre','Trois objets permettent de poser la tour sans dépenser de graine. Le Livre conserve tes trouvailles si tu reviens.']
  ]},
- {name:'Plumepré',theme:'Les îles vivantes',lessons:[
+ {name:'Plumepré',theme:'La réserve et les habitats',lessons:[
+  [0,'La réserve','Touche la réserve à gauche pour garder ta graine dans la cosse. Après une pose, touche sa miniature pour la reprendre.','pocket'],
   [6,'Les habitats','Trois forêts reliées au pied d’une montagne attirent un ours. Ouvre ☰ puis Faune pour chercher les animaux de ton île.','help','animals'],
   [22,'Au village','Dans ☰ puis Vie, suis un habitant ou observe une activité. Glisse sur le paysage pour reprendre la caméra.','help','life'],
   [31,'Plusieurs fins','Le plus grand groupe de forêts, de montagnes ou de hameaux influence la fin. Le Livre conserve toutes les versions découvertes.','storyButton']
  ],extra:[
+  ['Une place dans la cosse','Tu peux aussi y glisser ta graine. Elle attend aussi longtemps que tu veux et revient d’elle-même à la dernière pose.'],
   ['Les points de la faune','Au passage de saison, chaque animal compté dans un habitat rapporte 3 points. Les visiteurs comme le baleineau restent des rencontres.'],
   ['Une région close','Comble les emplacements libres autour d’un groupe. La fermeture rapporte normalement 1 point par terre, le double pour les hameaux.'],
   ['Les grands ensembles','Dès cinq terres reliées d’une même famille, chaque agrandissement rapporte +1. Dès dix, il vaut +2. La prime de fermeture augmente aussi.'],
   ['Le moulin des oies','Une fois les trois objets recueillis, choisis où poser le moulin sur une rive libre.']
  ]},
- {name:'Portécume',theme:'La réserve',lessons:[
-  [0,'La réserve','Touche la réserve à gauche pour garder ta graine dans la cosse. Après une pose, touche sa miniature pour la reprendre.','pocket']
+ {name:'Portécume',theme:'Les coffres',lessons:[
+  [3,'Les coffres','Rapproche les terrains suggérés en doré dans le Livre. Touche le coffre qui apparaît et résous son énigme pour gagner un fragment.','storyButton']
  ],extra:[
-  ['Une place dans la cosse','Tu peux aussi y glisser ta graine. Elle attend aussi longtemps que tu veux et revient d’elle-même à la dernière pose.'],
   ['Le carillon','Dans le Livre, « Coffres » permet de retrouver les énigmes et les fragments du carillon.']
  ]},
- {name:'Selbrune',theme:'Les coffres',lessons:[
-  [3,'Les coffres','Rapproche les terrains indiqués en doré dans le Livre. Touche le coffre qui apparaît et résous son énigme pour gagner un fragment.','storyButton']
+ {name:'Selbrune',theme:'Le printemps',lessons:[
+  [0,'Éclosion','Au printemps, touche « Éclosion » sous la branche. Tu peux faire pousser une prairie ou une forêt sans dépenser de graine, une fois dans la saison.','quickPower']
  ],extra:[
   ['Trois fragments','Ouvre les trois coffres pour reconstituer la girouette. Tu peux reprendre chaque énigme depuis le Livre.']
  ]},
@@ -88,13 +89,12 @@ export const courses=[
   [0,'L’encre des marées','Une graine d’eau posée à la fois contre la plage et la forêt rapporte 3 points d’encre.','tray']
  ]},
  // Hautes-Voiles
- {name:'Séliane',theme:'Le printemps',lessons:[
-  [0,'Éclosion','Au printemps, touche « Éclosion » sous la branche. Choisis des herbes ou des bambous à planter gratuitement, une fois dans la saison.','quickPower']
+ {name:'Séliane',theme:'Le métier à tisser',lessons:[
+  [3,'Le métier à tisser','Suis les indices du Livre pour réunir trois fils. Touche « Tisser », puis glisse les fils pour aligner les losanges au centre.','storyButton','legend']
  ],extra:[
   ['Les fils du vent','Trois fils retrouvés dans le paysage permettent de tisser la lettre ailée. Ouvre « Métier » dans le Livre.']
  ]},
  {name:'Hautes-Ronces',theme:'L’été',lessons:[
-  [3,'Le métier à tisser','Suis les indices du Livre pour réunir trois fils. Touche « Tisser », puis glisse les fils pour aligner les losanges au centre.','storyButton','legend'],
   [13,'Marée basse','En été, touche « Marée basse », puis un point doré au large. Une plage reliera ta graine à la rive.','quickPower']
  ]},
  {name:'Miralys',theme:'L’automne',lessons:[
@@ -124,7 +124,7 @@ export function lesson(c,mode,ghost){
  if(ghost)return
  // Une fois le geste appris, le bandeau de jeu suffit.
  const last=c.run.cycle.at(-1)
- if(c.id===4&&n<6&&z.stashAt===n&&['keep','release'].includes(last?.[1]))return g.queue.held?
+ if(c.id===3&&n<6&&z.stashAt===n&&['keep','release'].includes(last?.[1]))return g.queue.held?
   note('Graine en réserve','Tu as gardé « '+tileName(g.queue.held,c.id)+' ». Plante une autre graine avant de la reprendre. Elle reviendra automatiquement à la fin.','tray'):
   note('De retour en main','Ta graine est prête à poser. La cosse sera libre après cette pose.','tray')
  const course=courses[c.id-1],row=course?.lessons.find(([at])=>at===n)

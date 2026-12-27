@@ -7,7 +7,7 @@ import {illustration} from './relic-view.js'
 import {storyBook} from './book.js'
 import {wishPanel} from './wish-panel.js'
 import { chapter } from './chapter.js'
-import {thresholds,harmony} from './harmony.js'
+import {thresholds,harmony,invitation} from './harmony.js'
 import { islandThresholds } from '../data/campaign.js'
 const $=id=>document.getElementById(id)
 const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n)
@@ -33,6 +33,9 @@ export function campaignUI(c,{refreshThread,renderer,atlasKit,onSail,open,home,s
   const {def,free,poses}=c.setup(id,restart)
   $('startTitle').textContent=label(id)+'  ·  '+poses+' graines à semer'
   $('firstPurpose').hidden=id!==1||!!c.data.plays[1]
+  const welcome=invitation(id)
+  $('landfall').hidden=id===1||!!c.data.plays[id]
+  $('landfall').textContent=welcome.approach
   $('departureInfo').open=false
   const known=!!(run||c.data.memories[id])
   $('startName').textContent=known?story.name:'Terres inconnues'
@@ -41,6 +44,8 @@ export function campaignUI(c,{refreshThread,renderer,atlasKit,onSail,open,home,s
   $('intro').hidden=!known
   $('intro').textContent=known?story.intro.join(' '):''
   $('mission').textContent=story.def.intention+(known?' Ouvre le Livre pour suivre '+volumes[id].hero+'.':'')
+  $('islandChallenge').hidden=!free
+  $('islandChallenge').textContent='Défi facultatif · '+welcome.title+' — '+welcome.rule
   const goals=free&&(!run||restart||run.cycle)?thresholds(id,!run||restart||!!run.regional):free?def.starFactors.map(x=>Math.round(x*def.cells)):islandThresholds(def)
   $('goals').innerHTML=goals.slice(0,3).map((value,i)=>'<span><b>'+stars(i+1)+'</b>'+value+' pts</span>').join('')
   $('begin').onclick=()=>{$('opening').close();atlas.sail(id,{restart})}

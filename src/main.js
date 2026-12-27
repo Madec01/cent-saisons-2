@@ -40,6 +40,7 @@ import {landmarks} from './landmarks.js'
 import {celebrate} from './village/celebrations.js'
 import {notebook} from './campaign/notebook.js'
 import {transmission} from './campaign/bequest.js'
+import {landscapeGoal} from './campaign/harmony.js'
 import {voyage,takeoffTime,awakeningTime,awakeningFrame,postcard} from './campaign/voyage.js'
 import {marineModels} from './campaign/marine-models.js'
 import {seaLane} from './campaign/marine.js'
@@ -5135,6 +5136,13 @@ $('stats').onclick=()=>{
   line('Seuils des étoiles',campaign.game.thresholds.join(' · '),true)
   line('Étoile d’or',campaign.game.goldThreshold)
   line('Record',campaign.data.best[campaign.id]||'—')
+  if(campaign.game.cycle&&!campaign.knows('harmony')){
+   const h=landscapeGoal(campaign.game)
+   line(h.title,h.done?'✓':h.progress+' / '+h.target,true)
+   const tip=document.createElement('p')
+   tip.textContent='Défi facultatif · '+h.rule
+   $('balance').append(tip)
+  }
  }
  $('account').showModal();$('account').scrollTop=0
 }
@@ -7528,6 +7536,10 @@ function openResult(){
  function row(title,value){
   const line=document.createElement('div'),b=document.createElement('b')
   line.textContent=title;b.textContent=value;line.append(b);box.append(line)
+ }
+ if(campaign.game.cycle&&!campaign.knows('harmony')){
+  const h=landscapeGoal(campaign.game)
+  row(h.title,h.done?'✓ Réussi':h.progress+' / '+h.target)
  }
  const plan=recapPlan()
  for(const stop of plan.stops)if(stop!==plan.all)row(stop.title,tileCount(stop.count))

@@ -37,7 +37,7 @@ window.present=id=>{
 window.step=t=>{
  const dt=t-(tour44.ritual?.age||0)-tour44.elapsed
  clock+=dt;moveTour(dt);moveLife(0);light()
- window.takeShot=window.renderIt&&t===3.55&&[3,7,10].includes(campaign.id);paint();window.takeShot=false
+ window.takeShot=window.renderIt&&t===3.55&&[2,4,10].includes(campaign.id);paint();window.takeShot=false
 }
 '''
   p.route('**/src/'+source+'.js',lambda route,request,body=body:route.fulfill(content_type='application/javascript',body=body))
@@ -46,21 +46,21 @@ window.step=t=>{
  p.wait_for_function('window.land!==undefined')
  p.evaluate('land()')
  p.evaluate('window.renderIt='+('true' if os.getenv('RENDER') else 'false'))
- for id,title in [(3,'La réserve'),(7,'Éclosion'),(8,'Marée basse'),(9,'Abondance'),(10,'Grand gel')]:
+ for id,title in [(2,'La réserve'),(4,'Éclosion'),(8,'Marée basse'),(9,'Abondance'),(10,'Grand gel')]:
   if id==10:p.set_viewport_size(dict(width=740,height=360))
   p.evaluate('id=>present(id)',id)
   assert p.is_hidden('#final')
   p.evaluate('step(3.55)')
   assert p.is_visible('#bequest') and p.inner_text('#bequest b')==title
   assert p.evaluate('bequest.getBoundingClientRect().bottom<=innerHeight+1')
-  if id in (3,7,10):p.screenshot(path='captures/arbre-'+str(id)+'.png')
+  if id in (2,4,10):p.screenshot(path='captures/arbre-'+str(id)+'.png')
   p.evaluate('step(7.5)')
   assert p.is_hidden('#bequest')
   p.tap('#leaveFlight')
   assert p.is_visible('#final') and p.is_hidden('#bequest')
   assert title in p.locator('#memory').text_content()
   print(title,'OK')
-  if id==3:
+  if id==2:
    p.tap('#replayFlight')
    p.evaluate('step(3)')
    assert p.is_visible('#bequest')

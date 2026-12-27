@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {Campaign} from '../src/campaign/chapter.js'
-import {harmony,thresholds} from '../src/campaign/harmony.js'
+import {harmony,thresholds,landscapeGoal,invitation} from '../src/campaign/harmony.js'
 import {stage} from '../src/campaign/learning.js'
 import {moves as route} from '../src/campaign/scenarios.js'
 import {computeLinks} from '../src/game/paths.js'
@@ -71,6 +71,11 @@ for(const [i,plan] of plans.entries()){
  if(c.pending)c.finish()
  const result=harmony(g)
  assert.ok(result.done,result.title)
+ const state=c.export(),goal=landscapeGoal(g)
+ assert.ok(goal.done&&goal.progress===goal.target)
+ assert.equal(goal.title,invitation(id).title)
+ assert.ok(invitation(id).approach.length>32)
+ assert.equal(c.export(),state)
  assert.equal(g.cycle.events.filter(e=>e.type==='festival').length,1)
  assert.equal(c.data.harmonies[id],true)
  // Ni la fête elle-même ni la neige naturelle ne valident le défi.

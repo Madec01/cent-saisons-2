@@ -14,11 +14,13 @@ const empty={getItem(){},setItem(){}}
 const c=new Campaign(empty)
 let count=0,previews=0
 assert.equal(courses.length,12)
-const powers={8:'spring',9:'summer',10:'autumn',11:'winter'}
+const powers={5:'spring',9:'summer',10:'autumn',11:'winter'}
 for(const [i,course] of courses.entries()){
  const text=JSON.stringify(course)
- if(i<3)assert.doesNotMatch(text,/réserve|coffre|tiss/i)
- if(i<7)assert.doesNotMatch(text,/éclosion|marée basse|abondance|grand gel|pouvoir/i)
+ if(i<2)assert.doesNotMatch(text,/réserve/i)
+ if(i<3)assert.doesNotMatch(text,/coffre/i)
+ if(i<7)assert.doesNotMatch(text,/tisser/i)
+ if(i<4)assert.doesNotMatch(text,/éclosion|marée basse|abondance|grand gel|pouvoir/i)
  assert.doesNotMatch(text,/promesse|mûrir|mûri|don de l’arbre|fusion|harmonie/i)
 }
 
