@@ -1,3 +1,4 @@
+const gorgeIslands={}
 // Les chapitres publiés suivent les régions de l’atlas. Les emplacements
 // suivants réservent les anciennes définitions sans changer leurs numéros.
 import { ISLANDS, WEIGHTS, generateMask, enclosedHoles } from './islands.js';
@@ -263,7 +264,7 @@ export function chapterDone(campaign, k) { for (const n of chapterIslands(k)) if
  */
 export function gateOpen(campaign, k) {
   // La première traversée s’ouvre dès que toutes les îles du Nord sont restaurées.
-  if (k <= 3) return chapterDone(campaign, k);
+  if (k <= 4) return chapterDone(campaign, k);
   return gateStars(campaign, k) >= CHAPTER_GATE || (chapterDone(campaign, k) && chapterPlays(campaign, k) >= CHAPTER_PATIENCE);
 }
 

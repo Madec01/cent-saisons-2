@@ -48,9 +48,33 @@ export const pages=[
  ['Deux coups brefs',
   'Cette nuit, à Célestève, le fil du cerisier s’est rallumé. La lumière courait vers le large. Pour la première fois, elle partait de nous.',
   'J’ai attendu, la main contre le tronc. À l’aube, quelque chose a répondu.',
-  'Deux coups brefs. Un long. Quelque part, sous la mer, le cœur du Grand Arbre bat encore.']
+  'Deux coups brefs. Un long. Quelque part, sous la mer, le cœur du Grand Arbre bat encore.'],
+ ['Le troisième coup',
+  'À Rochebrune, les falaises me renvoient le battement de Célestève. Deux coups brefs, un long. Puis un bruit que j’avais pris pour le ressac.',
+  'J’ai fait taire les rames. Le bruit a continué.',
+  'Dans chaque barque, les enfants frappaient le plat de la main sur leur poitrine. Leur cœur répondait au sien.'],
+ ['La part des oiseaux',
+  'Le premier abricot de Sureauvent est tombé ce matin. Nous étions vingt à regarder mûrir ce fruit depuis le départ des fleurs.',
+  'Une grive l’a mangé sous nos yeux. Le cuisinier a juré si fort que j’ai dû m’asseoir.',
+  'Bien plus tard, sur le pont, j’ai trouvé le noyau. La grive nous avait laissé de quoi faire un verger.'],
+ ['Le registre du quai',
+  'À Sablune, la marée a découvert la liste des derniers départs. J’ai reconnu notre nom à la ligne du bateau des marchands de bois.',
+  'Ma grand-mère disait que son père avait sauvé tout le quartier. Ici, sa signature autorise aussi la coupe.',
+  'J’ai recopié les deux pages.'],
+ ['La corde neuve',
+  'Un câble du pont de Hautefaille a cédé sous nos caisses. Nous avions de quoi le remplacer à bord. Une longue fibre du Grand Arbre, à jamais incassable.',
+  'Je la gardais pour rentrer chez moi.',
+  'Nous avons tressé du chanvre jusqu’à la nuit. Le matin, j’ai défait la vieille corde pour voir ce qu’il en restait.'],
+ ['Ce qui voulait boire',
+  'À Sorgeline, j’ai plongé dans l’eau les brins de ma corde. Tous ont coulé, sauf un.',
+  'Il s’est déplié, a sorti deux radicelles et s’est accroché à mon doigt. Il avait attendu dans le noir, au fond de la cale, pendant toute notre traversée.',
+  'J’ai demandé aux capitaines de fouiller leurs coffres.'],
+ ['La forêt à bord',
+  'À l’aube, j’ai compté soixante et une pousses à bord des bateaux. Une parure, un manche de pioche, jusqu’au petit cheval de bois de ma sœur.',
+  'Au large d’Aubecreuse, leurs feuilles se sont tournées toutes ensemble vers le même point.',
+  'Sur le rocher du Grand Arbre, une première feuille se tournait vers nous.']
 ]
-export const messages=['Les dernières graines','Sous le chêne','Un seul cœur','Cent saisons','Le berceau','Les marchands','Sans fruit','La cloche','Les secours','Les amarres','Trois marches','Le verger','Un battement']
+export const messages=['Les dernières graines','Sous le chêne','Un seul cœur','Cent saisons','Le berceau','Les marchands','Sans fruit','La cloche','Les secours','Les amarres','Trois marches','Le verger','Un battement','Le troisième coup','Le noyau','Deux pages','La corde','Deux racines','La première feuille']
 export function sheets(memories){
  return pages.flatMap((_,i)=>!i||memories[i]?[i]:[])
 }
@@ -68,7 +92,13 @@ const drawings=[
  'M2 28H23L18 36H7ZM6 28V18L13 12L20 18V28M25 25H46L40 33H30ZM30 25V17L36 11L42 17V25M19 20Q24 24 30 20M3 40Q14 38 24 40T44 39',
  'M5 35H20V28H33V21H43L30 14H20V20H10V26H4ZM4 26L20 28M10 20L33 21M20 14L33 21M8 39Q14 36 25 39T43 37',
  'M24 22C0 16 24 -8 25 18C36 -4 52 21 27 21C51 28 27 43 25 24C15 45 0 26 22 22C3 23 1 6 24 22ZM25 24Q30 31 19 42',
- 'M8 5H40V37H8ZM12 3V41M18 3V41M30 3V41M36 3V41M5 10H43M5 33H43M24 32V13M16 23L24 12L33 23M14 28L24 18L35 28'
+ 'M8 5H40V37H8ZM12 3V41M18 3V41M30 3V41M36 3V41M5 10H43M5 33H43M24 32V13M16 23L24 12L33 23M14 28L24 18L35 28',
+ 'M6 22H14L18 11L24 35L29 16L32 22H43M11 16C6 3 21 3 24 11C30 2 45 4 38 17M10 26L24 41L38 26',
+ 'M31 9Q13 1 7 19Q3 32 19 38Q42 47 42 21Q42 13 31 9M24 13Q26 26 18 36M24 13Q28 4 39 5Q35 13 24 13M24 13L20 3',
+ 'M24 12Q14 5 4 7V35Q15 33 24 39Q31 34 44 35V7Q32 6 24 12V39M9 15L19 17M9 21L19 23M9 27L17 29M28 17L39 14M28 22L39 19M30 30L36 24L39 27',
+ 'M6 10V36M42 10V36M4 13Q24 35 44 13M4 22Q24 39 44 22M12 20V27M19 23V31M26 24V31M33 21V28M5 38Q12 35 19 38T43 38',
+ 'M24 4Q24 10 14 18Q6 29 18 35Q29 43 37 31Q43 24 24 4ZM24 23Q12 19 16 13Q24 14 24 23Q30 12 35 17Q35 23 24 23V30L19 34M24 29L30 35',
+ 'M22 40Q26 24 16 14Q8 10 4 11Q9 24 22 24M23 27Q22 5 43 4Q42 22 23 27L36 11M20 40L11 42M22 39L31 42'
 ]
 export function sketch(i){
  return '<svg viewBox="0 0 48 45" width="56" height="46" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path pathLength="1" d="'+drawings[i]+'"/></svg>'

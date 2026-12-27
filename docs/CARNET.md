@@ -6,11 +6,24 @@
 
 ## Taille des régions
 
-Chaque région comporte une île de plus que la précédente. Le Nord compte trois îles et les Brumes d’Opale quatre. Les Hautes-Voiles en comptent cinq (îles 8 à 12). La quatrième en comptera six (13 à 18), puis sept et ainsi de suite. Les trois premières régions sont jouables. La numérotation de l’atlas est calculée dans `src/campaign/regions.js` et vérifiée contre les livres publiés.
+Chaque région comporte une île de plus que la précédente. Le Nord compte trois îles et les Brumes d’Opale quatre. Les Hautes-Voiles en comptent cinq (îles 8 à 12). Les Terres des Gorges en comptent six (13 à 18). Les quatre premières régions sont jouables. La numérotation de l’atlas est calculée dans `src/campaign/regions.js` et vérifiée contre les livres publiés.
 
 ## Déblocage des tuiles légendaires
 
-Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
+Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
+
+## V4.60.0 · Les Terres des Gorges
+
+Les étapes V4.54 à V4.59 ont été réunies dans la V4.60 pour publier ensemble la nouvelle région et la sauvegarde des paysages.
+
+- Les six escales après Célestève alternent 32, 52, 24, 56, 52 et 60 poses. Falaises de grès, cédraies, abricotiers, safran, cheminées et maisons de corniche. Dix-huit dénouements, dix-huit vœux et six défis facultatifs. Les étoiles restent facultatives.
+- Les trois pierres de chaque île s’éveillent par voisinage. Le Livre conserve la progression. Le chant à reproduire au toucher dispose de repères visuels et d’un indice. Les six monuments et les trois pierres ont été modélisés avec Blender.
+- Guide de Rochebrune au deuxième tour puis à l’été, adapté si le mécanisme est résolu. La maturation arrive à Sureauvent sur la première cédraie, avec un rappel au changement de saison. Les quatre autres îles présentent leur défi en situation. Les conseils restent désactivables et consultables dans Aide et objectif.
+- Hautefaille confie la Graine des Gorges, Aubecreuse celle des Bâtisseurs. Les gains sont validés avant le survol. Dans l’atlas, Revoir mon île propose Souvenir ou Faire grandir. Aperçu, deuxième toucher, comparaison, retrait et collection des six formes. L’export conserve les transformations à part et une archive décorée par île. Une nouvelle restauration décorée remplacera cette archive, avec avertissement et possibilité d’export.
+- Le dessin du Grand Arbre suit les souvenirs distincts. La carte et le Journal gagnent six feuillets illustrés. L’album du voyageur est local à chaque édition et conserve les douze dernières photos et cartes postales, hors export de campagne.
+- Essais directs des deux graines, des pierres, des transmissions et du guide depuis Développeur. La démo 1.19.0 reste limitée aux sept premières îles avec sa sauvegarde propre. La bande-son publiée réutilise les morceaux déjà validés.
+- Essais de reprise depuis V4.53 sur Célestève au départ, à la dernière graine et après restauration. L’identité d’un souvenir tient aux poses et aux décisions de la partie. Les nouvelles haltes de la Maison vagabonde ne périment pas les décors. Le cèdre des falaises reprend le tronc du chêne avec un feuillage étagé et des racines adaptées.
+- Contrôles sur ordinateur et Chromium tactile simulé. Campagnes sans réserve ni pouvoirs de 840 poses chacune. Sur ces trois parcours, hasard 13 étoiles, priorité aux points 43, priorité au récit 42 sur 54. Fluidité, consommation et mixage à confirmer sur téléphone physique.
 
 ## V4.53.0 · Les gestes du voyageur
 

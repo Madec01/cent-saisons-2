@@ -1,3 +1,4 @@
+import {readTravellers,archiveLandscape} from './travellers.js'
 import {branchRun,accent,witness} from './alternate.js'
 import {stage,learned,knows,previous,milestone} from './learning.js'
 import {startCycle,grow,act} from './cycle.js'
@@ -134,12 +135,17 @@ function available(game,fusions){
  return knows(game,'build')&&discoveries(game.board,fusions).some(d=>d.sites.some(s=>!s.missing.length))
 }
 function decode(raw){
- const value=JSON.parse(raw),out=blank()
+ const value=JSON.parse(raw),out=blank(),landscapes=new Map()
  if(value?.version!==1||!Number.isSafeInteger(value.seeds)||value.seeds<0)throw Error('Sauvegarde incompatible')
  if(value.alternates!==undefined){
   if(!value.alternates||typeof value.alternates!=='object'||Array.isArray(value.alternates)||
      Object.keys(value.alternates).some(id=>!Object.hasOwn(volumes,id)))throw Error('Variantes incompatibles')
   out.alternates={}
+ }
+ if(value.heritage!==undefined){
+  if(!value.heritage||typeof value.heritage!=='object'||Array.isArray(value.heritage)||
+    Object.keys(value.heritage).some(id=>!Object.hasOwn(volumes,id)))throw Error('Archives incompatibles')
+  out.heritage={}
  }
  for(const k of ['plays','best','stars','runs','memories']){
   if(!value[k]||typeof value[k]!=='object'||Array.isArray(value[k])||
@@ -178,14 +184,14 @@ function decode(raw){
    if(!Number.isSafeInteger(n)||n<0||k==='stars'&&n>3)throw Error('Résultat invalide')
    if(n||Object.hasOwn(value[k],id))out[k][id]=n
   }
-  for(const k of ['runs','memories','alternates']){
+  for(const k of ['runs','memories','alternates','heritage']){
    const run=value[k]?.[id]
    if(!run)continue
    if(run.free!==undefined&&run.free!==true||chapter[id-1].def.free&&!run.free)throw Error('Forme d’île invalide')
    const def=definition(id,!!run.free)
    if(!unlocked||!Array.isArray(run.moves)||run.moves.length>Math.round(def.cells*def.tilesRatio)-def.start.length||typeof run.guide!=='boolean')throw Error('Île invalide')
    if(run.guide&&(id!==1||run.moves.slice(0,steps.length).some(([q,r],i)=>steps[i][0]!==q||steps[i][1]!==r)))throw Error('Parcours invalide')
-   if(run.branch!==undefined?(k==='memories'||!out.plays[id]):k==='alternates')throw Error('Variante sans souvenir')
+   if(run.branch!==undefined?(k==='memories'||k==='heritage'||!out.plays[id]):k==='alternates')throw Error('Variante sans souvenir')
    const {game,fusions}=rebuild(id,run)
    // Un dernier choix en attente n'a encore rapporté aucune récompense.
    if(run.pending!==undefined&&(run.pending!==true||k!=='runs'||
@@ -197,8 +203,8 @@ function decode(raw){
    if(run.cycle)out[k][id].cycle=run.cycle
    if(run.cycle&&run.regional===true)out[k][id].regional=true
    // Une ancienne transmission reste visible au survol de Plumepré et d’Encremer.
-   if(k==='memories'&&run.bequest===true&&
-      (id===3||id===7||id<chapter.length&&milestone(id+1,0)>milestone(id,game.placements)))out[k][id].bequest=true
+   if((k==='memories'||k==='heritage')&&run.bequest===true&&
+      (id===3||id===7||id===16||id===18||id<chapter.length&&milestone(id+1,0)>milestone(id,game.placements)))out[k][id].bequest=true
    if(run.cycle&&run.intro!==undefined)out[k][id].intro=run.intro
    if(value.learned===undefined&&!out.learned&&id===1&&run.cycle&&!run.moves.length&&!run.cycle.length&&!run.house)Object.assign(out[k][id],{intro:0,regional:true})
    if(run.free)out[k][id].free=true
@@ -210,7 +216,7 @@ function decode(raw){
     const legacyAt={key:7,shutter:12,seed:18}
     const collected=id===1&&value.book?.read===undefined
      ?state.items.filter(o=>game.placements>=legacyAt[o.id]).map(o=>o.id):picked
-    remember(book,state,locks[id]?state.items.map(o=>o.id):collected)
+    if(k!=='heritage')remember(book,state,locks[id]?state.items.map(o=>o.id):collected)
     if(locks[id])book.lock??=readLock(id,undefined,book.items.length)
     if(k==='runs'&&picked.length)out[k][id].picked=picked
     if(k!=='runs'&&run.found!==undefined)out[k][id].found=checkedPicks(run.found,state)
@@ -243,19 +249,22 @@ function decode(raw){
        return pair
       })
      }
-     travelMail(out.book,game.board,out[k][id].house,k!=='runs')
+     if(k!=='heritage')travelMail(out.book,game.board,out[k][id].house,k!=='runs')
     }
    }
+   if(k==='heritage'&&game.score>(out.best[id]||0))throw Error('Archive invalide')
    if(run.pending)out[k][id].pending=true
    for(const {id} of fusions)if(!out.discovered.includes(id))out.discovered.push(id)
    if(Number.isFinite(run.hour)&&run.hour>=0&&run.hour<24)out[k][id].hour=run.hour
    cacheSurvey(id,out[k][id],game)
+   if(k==='heritage'||k==='memories'&&value.travellers?.sites?.[id])landscapes.set(out[k][id],game.board)
   }
   if(out.plays[id]&&value.harmonies?.[id]===true)(out.harmonies??={})[id]=true
   if(Boolean(out.plays[id])!==Boolean(out.memories[id]))throw Error('Souvenir manquant')
   if((out.best[id]||out.stars[id])&&!out.plays[id])throw Error('Record isolé')
   if(out.memories[id]&&out.memories[id].score>(out.best[id]||0))throw Error('Record invalide')
  }
+ readTravellers(value,out,run=>landscapes.get(run))
  // Une sauvegarde de la démo peut arriver juste après sa dernière île.
  out.learned=Math.max(out.learned,milestone(Math.min(chapter.length,unlockedUpTo(out)),0))
  // -1 pour le crayon, 0 pour une visite, puis le numéro de restauration.
@@ -314,13 +323,14 @@ export class Campaign {
  get volume(){return volumes[this.id]}
  get tale(){return this.game?tale(this.game,this.memory,this.volume):null}
  settleHouse(record,hour){
+  if(this.archive)return
   this.run.house.rest=record
   this.run.hour=hour
   travelMail(this.data.book,this.game.board,this.run.house,this.memory)
   this.save()
  }
  houseSecret(id){
-  if(this.id!==1||!this.run?.house||!['bird','stitch'].includes(id)||!deliver(this.data.book,id))return false
+  if(this.archive||this.id!==1||!this.run?.house||!['bird','stitch'].includes(id)||!deliver(this.data.book,id))return false
   this.save()
   return true
  }
@@ -404,7 +414,7 @@ export class Campaign {
  get markers(){
   if(!locks[this.id])return this.waitingItems
   if(this.memory||this.book.lock?.open||!this.book.items.length)return []
-  if(locks[this.id].loom)return this.tale.items.filter(o=>this.book.items.includes(o.id))
+  if(locks[this.id].loom||locks[this.id].echo)return this.tale.items.filter(o=>this.book.items.includes(o.id))
   return this.tale.items.flatMap(o=>{
    const slot=this.volume.objects.findIndex(v=>v.id===o.id)
    return this.book.lock.pieces[slot]?[]:[{...o,slot,stage:slot+1}]
@@ -480,10 +490,12 @@ export class Campaign {
   if(source.free)rebuild(id,branchRun(source,3*spring.seasonLength),note)
   return rows
  }
- open(id,{restart=false,memory=false,branch,alternate=false}={}){
+ open(id,{restart=false,memory=false,branch,alternate=false,archive=false}={}){
   if(!Number.isInteger(id)||id<1||id>this.limit)return false
-  if(alternate)memory=true
+  if(archive&&(alternate||branch||restart))return false
+  if(alternate||archive)memory=true
   let run=memory?(alternate?this.data.alternates?.[id]:this.data.memories[id]):this.resumable(id,restart)
+  if(archive)run=this.data.heritage?.[id]
   if(branch!==undefined){
    const source=this.data.memories[id]
    if(!source||run||memory||restart||this.blocked||!Number.isInteger(branch?.season)||
@@ -504,8 +516,8 @@ export class Campaign {
   }
   const {game,turns}=rebuild(id,run)
   if(branch)run.score=game.score
-  Object.assign(this,{id,run,game,turns,memory})
-  this.recordSeals()
+  Object.assign(this,{id,run,game,turns,memory,archive})
+  if(!archive)this.recordSeals()
   // Ouvrir une sauvegarde antérieure ne doit pas la réécrire avant le premier changement.
   if(!memory&&this.data.runs[id]!==run){this.data.runs[id]=run;this.save()}
   return true
@@ -592,6 +604,8 @@ export class Campaign {
    data.alternates??={}
    data.alternates[id]=run
   }else{
+   archiveLandscape(data,id)
+   if(!data.plays[id]&&(id===16||id===18))run.bequest=true
    data.plays[id]=(data.plays[id]||0)+1
    data.best[id]=Math.max(game.score,data.best[id]||0)
    data.stars[id]=Math.max(game.result.stars,data.stars[id]||0)
@@ -621,7 +635,7 @@ export class Campaign {
   const data=blank()
   this.storage.setItem(SAVE_KEY,JSON.stringify(data))
   this.data=data
-  this.blocked=this.failed=this.memory=false
+  this.blocked=this.failed=this.memory=this.archive=false
   this.id=this.run=this.game=undefined
   this.turns=[]
  }

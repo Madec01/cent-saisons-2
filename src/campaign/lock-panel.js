@@ -8,7 +8,7 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(v,b))
 export function inspectLock(c,id,sound,refresh,slot,origin){
  const panel=$('lockPanel'),canvas=$('lockCanvas'),island=locks[id],volume=volumes[id],book=c.bookFor(id)
  if(!island||!book?.lock||panel.open)return
- const loom=island.loom,ready=!loom||book.items.length===3
+ const echo=island.echo,loom=island.loom||echo,ready=!loom||book.items.length===3
  const cfg=loom?island:island.chests[slot]
  if(!cfg||!loom&&!book.lock.pieces[slot])return
  const replaying=loom?book.lock.open:solved(id,book.lock,slot)
@@ -20,11 +20,15 @@ export function inspectLock(c,id,sound,refresh,slot,origin){
  const scene=lockView(canvas,id,volume.cover,stages,slot)
  panel.style.setProperty('--gem',island.color)
  panel.dataset.lock=id
- panel.dataset.dial=cfg.kind||'loom'
+ panel.dataset.dial=echo?'echo':cfg.kind||'loom'
  panel.classList.toggle('loom',!!loom)
- canvas.setAttribute('aria-label',(loom?'Métier à tisser':'Coffret')+' en trois dimensions')
+ canvas.setAttribute('aria-label',(echo?'Pierres des échos':loom?'Métier à tisser':'Coffret')+' en trois dimensions')
  $('lockName').textContent=cfg.name
- if(loom){
+ if(echo){
+  $('lockFolio').textContent='Les échos de pierre · '+book.items.length+' / 3'
+  $('lockTask').textContent=ready?cfg.task:'Rapproche les terrains indiqués dans le Livre pour réveiller trois pierres.'
+  $('lockGesture').textContent='Glisse pour observer les pierres'
+ }else if(loom){
   $('lockFolio').textContent=replaying?'Retisser le motif':'Métier du vent  ·  '+book.items.length+' / 3 fils'
   $('lockTask').textContent=ready?cfg.task:'Éveille trois courants sur l’île pour compléter la chaîne du métier.'
   $('lockGesture').textContent='Glisse autour du métier pour le tourner'
@@ -39,8 +43,8 @@ export function inspectLock(c,id,sound,refresh,slot,origin){
  hint.textContent='Un indice'
  hint.setAttribute('aria-expanded','false')
  const listen=document.createElement('button')
- const bell=cfg.kind==='bells'
- const tones=['grave','claire','aiguë']
+ const bell=cfg.kind==='bells'||echo&&ready
+ const tones=echo?cfg.keys:['grave','claire','aiguë']
  const timers=new Set()
  let flashing
  function later(fn,ms){
@@ -84,16 +88,16 @@ export function inspectLock(c,id,sound,refresh,slot,origin){
    status.textContent=volume.objects[i].rule+' Les autres indices sont dans le Livre.'
   }else if(!won){
    const help=hint.getAttribute('aria-expanded')==='true'
-   const assist=()=>loom?threadHint(cfg,pos):'Touche « '+cfg.keys[nextKey(cfg,pos)]+' » une fois, puis suis le prochain indice.'
+   const assist=()=>echo?'Touche la pierre « '+cfg.keys[cfg.sequence[pos[0]]]+' ».':loom?threadHint(cfg,pos):'Touche « '+cfg.keys[nextKey(cfg,pos)]+' » une fois, puis suis le prochain indice.'
    status.textContent=help?assist():cfg.guide
    for(const [i,b] of [...keys.children].entries()){
-    const n=loom?['◆','2 / 4','3 / 4','4 / 4'][pos[i]]:
+    const n=echo?'•'.repeat(i+1):loom?['◆','2 / 4','3 / 4','4 / 4'][pos[i]]:
      bell?'•'.repeat(i+1):cfg.kind==='mosaic'?'•'.repeat(i+1):
      cfg.kind==='tide'?pos[i]+' / '+cfg.goal[i]:cfg.kind==='compass'?(pos[i]+1)+' / '+(cfg.goal[i]+1):
      ['↑','→','↓','←'][pos[i]]+(cfg.kind==='gears'?'  ☞  '+['↑','→','↓','←'][cfg.goal[i]]:'')
     b.lastChild.textContent=n
-    b.classList.toggle('aligned',cfg.kind==='rings'?pos.slice(0,i+1).every((v,k)=>v===cfg.goal[k]):!bell&&pos[i]===cfg.goal[i])
-    b.classList.toggle('suggested',help&&!loom&&i===nextKey(cfg,pos))
+    b.classList.toggle('aligned',echo?false:cfg.kind==='rings'?pos.slice(0,i+1).every((v,k)=>v===cfg.goal[k]):!bell&&pos[i]===cfg.goal[i])
+    b.classList.toggle('suggested',help&&(echo?i===cfg.sequence[pos[0]]:!loom&&i===nextKey(cfg,pos)))
    }
    if(bell){
     $('lockGesture').textContent=pos[0]+' / '+cfg.sequence.length+'  ·  '+cfg.sequence.map((v,i)=>i<pos[0]?'✓':tones[v]).join(' · ')
@@ -106,7 +110,7 @@ export function inspectLock(c,id,sound,refresh,slot,origin){
   if(bell){clearNotes();strike(key)}
   if(matches(next,pos)){
    if(hint.getAttribute('aria-expanded')==='true'){describe();return}
-   status.textContent=bell?'Écoute à nouveau l’appel ou suis les perles.':cfg.kind==='mosaic'?'Cette plaque est coincée. Touche une voisine de la case vide.':'Ce bassin est vide. Envoie une goutte depuis un autre bassin.'
+   status.textContent=echo?'Reprends avec la première pierre indiquée.':bell?'Écoute à nouveau l’appel ou suis les perles.':cfg.kind==='mosaic'?'Cette plaque est coincée. Touche une voisine de la case vide.':'Ce bassin est vide. Envoie une goutte depuis un autre bassin.'
    return
   }
   if(!replaying&&!c.movePiece(id,key,step,slot)){
@@ -127,7 +131,7 @@ export function inspectLock(c,id,sound,refresh,slot,origin){
   $('lockName').textContent=complete?volume.monument:volume.objects[slot].name
   $('lockTask').textContent=complete?island.result:volume.objects[slot].text[0]
   $('lockGesture').textContent=complete?'Glisse pour admirer la tuile':'Glisse pour admirer le fragment'
-  status.textContent=replaying?(loom?'Tu as retissé le motif. Ta collection reste intacte.':'Tu as rouvert le coffre. Ta collection reste intacte.'):
+  status.textContent=replaying?(echo?'La vallée garde ton écho.':loom?'Tu as retissé le motif. Ta collection reste intacte.':'Tu as rouvert le coffre. Ta collection reste intacte.'):
    !complete?'Le fragment rejoint le carnet. Réunis les trois pour obtenir '+volume.short+'.':
    c.id===id&&c.canBuildHouse?'De retour sur l’île, touche « '+volume.action+' ». Cette pose est offerte.':'Tu pourras poser cette tuile dans ta prochaine partie sur cette île.'
   $('lockClose').textContent='Continuer'
@@ -135,7 +139,7 @@ export function inspectLock(c,id,sound,refresh,slot,origin){
  for(const [i,name] of cfg.keys.entries()){
   const b=document.createElement('button')
   b.innerHTML='<span>'+name+'</span><b></b>'
-  if(loom)b.style.setProperty('--thread',cfg.dyes[i])
+  if(loom&&!echo)b.style.setProperty('--thread',cfg.dyes[i])
   b.onclick=()=>update(i)
   keys.append(b)
  }

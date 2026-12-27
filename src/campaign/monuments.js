@@ -70,7 +70,17 @@ export function monument({kind,tile,preview,night,lamps,glowTex,rain,mist=()=>0,
   return mesh
  }
  let animate
- if(windCovers.includes(kind)){
+ if(/^gorge1[3-8]$/.test(kind)){
+  part(kind)
+  const light=new T.Sprite(lens)
+  lens.map=glowTex
+  light.position.set(0,kind==='gorge16'?.98:1.19,.1)
+  body.add(light)
+  animate=time=>{
+   light.scale.setScalar((.35+night.value*lamps.value*.46)*(1+.12*Math.sin(time*1.7)))
+   lens.opacity=.3+.45*night.value
+  }
+ }else if(windCovers.includes(kind)){
   animate=windMonument(kind,body,part,night,lamps,glowTex,rain)
  }else if(kind==='orrery'){
   part('press')

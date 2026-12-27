@@ -41,7 +41,7 @@ const store={getItem(){},setItem(){}}
 const demo=new Campaign(store),main=new Complete(store)
 assert.equal(demo.limit,1)
 const state=prepare({id:7,scene:'chart'}).data
-for(let n=8;n<=12;n++)delete state.books[n]
+for(let n=8;n<=18;n++)delete state.books[n]
 demo.import(JSON.stringify(state))
 assert.equal(demo.limit,7)
 assert.equal(demo.open(8),false)

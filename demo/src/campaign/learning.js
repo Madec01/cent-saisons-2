@@ -8,7 +8,7 @@ export function milestone(id,n){
  if(id<=8)return stage.spring
  if(id===9)return stage.summer
  if(id===10)return stage.autumn
- return stage.winter
+ return id>=14?stage.ripe:stage.winter
 }
 
 // En V4.43 les quatre pouvoirs étaient transmis ensemble. Ne jamais

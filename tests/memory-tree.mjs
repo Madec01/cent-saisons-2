@@ -13,10 +13,10 @@ assert.equal(welcome.ratio,1)
 welcome.roots.frame(2)
 assert(!welcome.roots.mesh.visible)
 const offsets=new Set()
-for(let id=1;id<=12;id++){
+for(let id=1;id<=18;id++){
  const {poses,def}=c.setup(id,true)
  assert(def.start.some(t=>t.q===0&&t.r===0&&t.family==='hamlet'))
- const site={x:0,z:0,H:()=>.12,family:'hamlet',wind:id>=8,opal:id>=4&&id<=7,grove:grove(id)}
+ const site={x:0,z:0,H:()=>.12,family:'hamlet',gorge:id>=13,wind:id>=8&&id<=12,opal:id>=4&&id<=7,grove:grove(id)}
  offsets.add(site.grove.x)
  const next={x:3,z:-2,family:'forest'}
  let last=0
@@ -24,7 +24,7 @@ for(let id=1;id<=12;id++){
   const game={placements:placed,ended:placed===poses,queue:{remaining:poses-placed}}
   const campaign={id,game,story:{name:String(id)}}
   const tree=memoryTree({campaign,tiles:[site,next],ground:()=>site,clock:0,action:placed?{tile:next}:null,season:0,night:{value:.3},reduced:false})
-  assert.equal(tree.kind,id<4?0:id<8?1:2)
+  assert.equal(tree.kind,id<4?0:id<8?1:id<=12?2:3)
   assert.equal(tree.ratio,vitality(game))
   assert.equal(tree.ratio,placed/poses)
   assert(tree.ratio>=last)
@@ -96,11 +96,11 @@ for(let id=1;id<=12;id++){
   tree.dispose()
  }
 }
-assert.equal(offsets.size,12)
+assert.equal(offsets.size,18)
 assert.match(recollection([],0),/Arbre du Souvenir.*Chaque île a le sien.*racines.*à flot/u)
 assert.match(recollection([{family:'forest'}],1),/mûres/)
 assert.match(recollection([{family:'water'}],.7),/ricochets/)
-console.log('Douze points de départ, trois essences, quatre saisons et réveil de l’arbre OK')
+console.log('Dix-huit points de départ, quatre essences, quatre saisons et réveil de l’arbre OK')
 
 // Les poses suivantes ne déplacent pas les veines déjà ancrées. Le même
 // maillage recouvre l'île en une passe, y compris les petites bifurcations.

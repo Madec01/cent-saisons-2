@@ -8,7 +8,7 @@ export function groundCache(){
      t.f===4||t.f===7||adjacent.some(n=>n?.f===4||n?.f===7)){
    plots.delete(key);return null
   }
-  const signature=[t.f,t.wind,t.opal,season,dry,...adjacent.map(n=>n?.f),
+  const signature=[t.f,t.wind,t.opal,t.gorge,season,dry,...adjacent.map(n=>n?.f),
    ...hills.map(n=>n.q+':'+n.r)].join('/')
   const shore=[]
   for(const s of t.shore)shore.push(s.x,s.z,s.dx,s.dz,s.cliff,s.bluff41,s.cap,s.isCliff39)

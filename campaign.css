@@ -1736,3 +1736,64 @@ body:has(dialog[open],#taleNews:not([hidden]),#wishNews:not([hidden])) #gestureH
 #allAlbums{width:100%;margin-top:10px;min-height:44px}
 #audioProgress{display:block;color:#26574f;margin-block:5px}
 .navigator main :is(#wishes,#storyButton,#discover,#help,#home,#clock,#dawn415){min-width:44px}
+#gorges{position:absolute;left:57%;top:34%;width:42%;height:25%;padding:0;background:none;border:none;touch-action:none}
+#gorges .regionNote{height:58%}
+#gorgesCounts{fill:#4c3626;stroke:#4c3626;stroke-width:.4px}
+#gorges:focus-visible text{text-decoration:underline}
+#lockPanel[data-dial="echo"] #lockGesture{font-weight:bold;font-size:13px}
+/* Herbier des souvenirs */
+#opening:has(.pick51) #keepLandscape{display:none}
+#keepLandscape{font:italic 15px/1.35 Georgia;color:#865725}
+#travellerSheet{width:min(94vw,410px);max-height:88dvh;color:#22453e;padding:20px}
+#travellerSheet h2{margin:5px 0 10px;font:normal 28px Georgia}
+#travellerSheet p{line-height:1.45;font-size:14px}
+#travellerHelp summary{cursor:pointer;color:#835a24;padding:8px 0;font:italic 17px Georgia}
+#travellerList{display:grid;gap:8px}
+#travellerList button,#travellerClose{min-height:44px;width:100%}
+#travellerClose{margin-top:8px}
+.seedForms{padding:10px 0;border-top:1px solid #94703b42}
+.seedForms h3{margin:0;display:flex;align-items:center;font:20px Georgia;gap:5px}
+.seedForms h3 svg{color:#89622c;width:32px;height:30px}
+.seedForms small{font:13px system-ui;color:#715127;letter-spacing:normal;margin-left:auto}
+.seedForms ul{list-style:none;padding:0;margin:7px 0 12px;font:italic 15px/1.5 Georgia;color:#6d5331}
+.seedForms li.known{color:#215849;font-style:normal}
+#tale #seedCollection{margin:3px 0 10px 10px;padding:5px 12px;min-height:42px;font:italic 17px Georgia;background:#fff0c9;border:1px solid #bc883c66;color:#634521}
+.navigator main footer #travellerEntry,.navigator main footer #travellerBar button{background:#0b353cce;min-height:44px;color:#ffe7ad;padding:5px 12px;border:1px solid #edd39b7a;border-radius:26px;font:italic 16px Georgia}
+.navigator main footer #travellerEntry{position:absolute;bottom:54px;width:max-content;max-width:calc(100vw - 120px)}
+.navigator main footer:has(#travellerEntry:not([hidden])) #tray,.navigator main:has(#travellerEntry:not([hidden])) #reserve{display:none}
+.travellingSeeds main :is(#toolbar,#reserve,#rover,#dawn415,#storyButton,#discover,#wishes,.skyTools),.travellingSeeds main footer>*:not(#travellerBar){display:none}
+.navigator main #travellerLine{color:#fff3cb;font:italic 16px/1.25 Georgia;text-align:center;padding:5px 10px;border-radius:14px;background:#082f3bbc;max-width:min(94vw,420px);margin:0 auto 6px}
+.navigator main #travellerBar{text-align:center;margin:auto}
+.navigator main footer #travellerBar button{font:600 clamp(11px,3.2vw,14px) system-ui;padding:4px 10px}
+.navigator main footer #travellerBar button[aria-pressed=true]{background:#eddda4;color:#154a43;text-shadow:none}
+@media(max-height:430px){
+ .navigator main footer #travellerEntry{bottom:0;left:calc(50% - 155px)}
+ .navigator main footer:has(#travellerEntry:not([hidden])) #place{margin-left:148px}
+}
+#chartPaper:has(#gorges:not([hidden])) #bottle{left:2%;top:30%;right:auto;width:24%}
+#chartPaper #greatTreeEntry{position:absolute;left:5%;top:73%;width:29%;min-height:44px;background:none;border:none;box-shadow:none;padding:0;display:grid;justify-items:center;color:#513520;font:clamp(16px,5.6vw,27px)/1 Italianno,cursive;transform:rotate(-5deg);text-shadow:0 1px 3px #fff3da}
+#greatTreeEntry svg{width:85%;height:9dvh}
+#greatTree{background:linear-gradient(#fff4daba,#fff3d4d9),url('./assets/atlas/registre.webp') center/cover;color:#533720;text-align:center;max-height:85dvh;width:min(92vw,420px)}
+#greatTree>div:first-child,#treeTally{font:italic 15px/1.45 Georgia;white-space:pre-line}
+#treeDrawing svg{width:100%;height:min(25dvh,180px);max-width:100%;margin-top:10px}
+#greatTree h2{color:inherit;font:clamp(30px,8vw,40px)/1.1 Italianno,cursive;margin:0}
+#treeLetter{font:16px/1.45 Georgia}
+#treeTally:not(:empty){border-top:1px solid #80624059;padding-top:10px}
+@media(prefers-reduced-motion:no-preference){
+ #greatTree[open] svg>g{animation:treeInk 1.1s ease-out both}
+ @keyframes treeInk{from{opacity:0}to{opacity:1}}
+}
+@media(orientation:landscape) and (max-height:540px){#chartPaper #greatTreeEntry{font-size:15px;width:34%}}
+#visitMode{text-align:center}
+#visitMode button{min-height:44px;width:100%}
+#visitMode p{font:15px/1.45 Georgia;margin:8px 0 20px}
+#albumHint{position:fixed;left:50%;bottom:22%;translate:-50%;max-width:85vw;width:max-content;text-align:center;padding:9px 16px;border-radius:20px;background:#082f3bd9;color:#fff4db;font:14px/1.4 Georgia;pointer-events:none;z-index:101}
+#photoAlbum{text-align:center;max-height:88dvh;width:min(94vw,640px)}
+#albumGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr));gap:16px;line-height:1.55}
+#albumGrid figure{background:#fffaef;padding:9px;margin:0;box-shadow:0 2px 6px #56410f30}
+#albumGrid img{width:100%;height:auto;max-height:50dvh;object-fit:contain}
+#albumGrid figcaption{font:italic 17px Georgia;margin-bottom:6px}
+#albumGrid a,#albumGrid button{color:#285447;padding:8px;font-size:14px;min-height:44px;display:inline-flex;align-items:center}
+#photoAlbum[open]{display:flex;flex-direction:column}
+#photoAlbum #albumGrid{overflow:auto;min-height:0;padding:4px}
+#photoAlbum form{padding:6px 0 0}

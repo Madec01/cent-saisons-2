@@ -1,3 +1,4 @@
+const gorgeStories={}
 // Cent Saisons — textes narratifs (français exclusivement).
 // La voix de l’île parle au « nous » et s’adresse à la Saison (le joueur) au « tu ».
 // Chaque « écran » tient en 1 à 3 phrases. Aucun markdown : le texte est affiché tel quel.
@@ -17,6 +18,7 @@ export const STORY = {
   archipelagos: {
     1: { name: 'Archipel du Nord', sub: 'Réveil' },
     2: { name: 'Les Brumes d’Opale', sub: 'Les voix de la côte' },
+
 
   },
 

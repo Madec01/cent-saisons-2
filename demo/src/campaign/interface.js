@@ -50,6 +50,9 @@ export function campaignUI(c,{refreshThread,renderer,atlasKit,onSail,open,home,s
   $('islandChallenge').textContent='Défi facultatif · '+welcome.title+' — '+welcome.rule
   const goals=free&&(!run||restart||run.cycle)?thresholds(id,!run||restart||!!run.regional):free?def.starFactors.map(x=>Math.round(x*def.cells)):islandThresholds(def)
   $('goals').innerHTML=goals.slice(0,3).map((value,i)=>'<span><b>'+stars(i+1)+'</b>'+value+' pts</span>').join('')
+  const old=c.data.heritage?.[id]
+  $('keepLandscape').hidden=!c.data.travellers?.sites[id]
+  $('keepLandscape').textContent=old?'En terminant cette restauration, ton paysage décoré remplacera la précédente archive de cette île. Exporte ta partie pour conserver les deux.':'Ton paysage décoré restera consultable en archive quand tu auras terminé la nouvelle restauration.'
   $('begin').onclick=()=>{$('opening').close();atlas.sail(id,{restart})}
   alternateUI(c,id,atlas.sail)
   $('opening').showModal()
@@ -92,9 +95,10 @@ export function campaignUI(c,{refreshThread,renderer,atlasKit,onSail,open,home,s
    ?'Tu repartiras de Brindelune. Tu perdras toutes tes parties, tes records, tes étoiles, tes souvenirs et tes collections sur cet appareil. Les autres îles seront à débloquer de nouveau.'
    :poses?'Tu perdras ta partie en cours sur cette île ('+poses+(poses===1?' pose).':' poses).'):'Tu repartiras de la première tuile de cette île.'
   $('resetKeep').textContent=all
-   ?'Tes réglages et le jeu hors connexion resteront disponibles. Seule une sauvegarde exportée permettra de retrouver ta progression.'
+   ?'Tes réglages, ton album photo et le jeu hors connexion resteront disponibles. Seule une sauvegarde exportée permettra de retrouver ta progression.'
    :'Tu garderas tes autres parties, tes records, tes souvenirs et toutes tes découvertes.'
-  $('exportBeforeReset').hidden=!all
+  if(!all&&c.data.travellers?.sites[island])$('resetKeep').textContent+=' À la fin, ton paysage décoré prendra la place de la précédente archive de cette île.'
+  $('exportBeforeReset').hidden=!all&&!c.data.travellers?.sites[island]
   $('applyReset').textContent=all?'Tout effacer':'Recommencer'
   $('applyReset').classList.toggle('danger',all)
   $('resetError').hidden=true
@@ -258,10 +262,10 @@ export function campaignUI(c,{refreshThread,renderer,atlasKit,onSail,open,home,s
   box.hidden=false
   if(locks[c.id]){
    const b=document.createElement('button')
-   const loom=locks[c.id].loom
-   box.innerHTML='<span>'+(loom?'Fils · '+c.book.items.length:'Fragments · '+fragmentCount(c.id,c.book.lock))+' / 3</span>'
+   const echo=locks[c.id].echo,loom=locks[c.id].loom||echo
+   box.innerHTML='<span>'+(echo?'Pierres · '+c.book.items.length:loom?'Fils · '+c.book.items.length:'Fragments · '+fragmentCount(c.id,c.book.lock))+' / 3</span>'
    b.className='endCoffer'
-   b.textContent=!loom?'Les coffres':c.book.lock.open?'✦ Rejouer':c.book.items.length===3?'Tisser':'Voir les indices'
+   b.textContent=!loom?'Les coffres':c.book.lock.open?'✦ Rejouer':c.book.items.length===3?echo?'Éveiller':'Tisser':'Voir les indices'
    function endCoffer(){treasures();tales.end()}
    b.onclick=()=>{
     if(loom&&c.book.items.length===3)return coffer(c.id,endCoffer)
@@ -295,6 +299,8 @@ export function campaignUI(c,{refreshThread,renderer,atlasKit,onSail,open,home,s
   const farewell=chapter.length===7&&id===7
   $('demoFarewell').hidden=!farewell
   if(farewell)$('endTitle').textContent='Fin de la démo · 7 îles'
+  if(c.archive)$('endTitle').textContent='Archive · Paysage précédent'
+  else if(c.run.bequest&&(id===16||id===18))$('endTitle').textContent='✦ Graine des '+(id===16?'Gorges':'Bâtisseurs')+' · Explorer'
   $('endName').textContent=story.name
   $('medals').innerHTML=[...stars(g.result.stars)].map((s,i)=>'<i style="--step:'+i*.16+'s">'+s+'</i>').join('')+(g.result.gold?'  ·  Or':'')
   $('medals').setAttribute('aria-label',g.result.stars+' étoiles sur 3')
@@ -359,8 +365,8 @@ export function campaignUI(c,{refreshThread,renderer,atlasKit,onSail,open,home,s
   const offer=(c.canBuildHouse||c.puzzleReady)&&!choosing&&!ghost
   $('playHouse').hidden=!offer
   if(offer){
-   $('playHouse').firstChild.textContent='✦ '+(c.puzzleReady?(locks[c.id].loom?'Tisser':c.book.lock.pieces[c.chestIndex()]?'Reprendre':'Ouvrir le coffre'):c.volume.action)+' '
-   $('playHouse').lastElementChild.textContent=c.puzzleReady?(locks[c.id].loom?'3 fils':fragmentCount(c.id,c.book.lock)+' / 3 fragments'):'Hors tour'
+   $('playHouse').firstChild.textContent='✦ '+(c.puzzleReady?(locks[c.id].echo?'Échos':locks[c.id].loom?'Tisser':c.book.lock.pieces[c.chestIndex()]?'Reprendre':'Ouvrir le coffre'):c.volume.action)+' '
+   $('playHouse').lastElementChild.textContent=c.puzzleReady?(locks[c.id].echo?'3 pierres':locks[c.id].loom?'3 fils':fragmentCount(c.id,c.book.lock)+' / 3 fragments'):'Hors tour'
   }
   $('advice').classList.toggle('freeCoast',wet)
   $('tip').textContent=ghost?'Touche à nouveau la même case pour poser.':t?t[2]:id===1&&g.placements===7&&c.run.guide?'À toi de jouer. Chaque point blanc ouvre de nouvelles rives.':g.inSeason===0&&id>1&&!g.placements?story.def.intention:advice[s.index]

@@ -2,6 +2,9 @@ import {seasons51} from './alternate.js'
 import {volumes} from './volumes.js'
 const $=id=>document.getElementById(id)
 const titles={
+ Falaise:'Sous les falaises',Cédraie:'À l’ombre des cèdres',Village:'Le feu des corniches',
+ Vallée:'La route fleurie',Torrent:'Au fil des rapides',Safran:'Les terrasses mauves',
+ Source:'Les sources enfouies',Grève:'L’empreinte des vagues',Abricotiers:'Le temps des abricots',
  Eau:'L’appel des sources',Forêt:'Le murmure des bois',Hameau:'Les lumières du village',
  Montagne:'Le silence des hauteurs',Prairie:'Le vent dans les herbes',Marais:'Le miroir des roseaux',
  Verger:'Le parfum des fruits',Plage:'La grève sans fin',Cerisiers:'La pluie de pétales',

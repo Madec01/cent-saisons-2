@@ -73,9 +73,10 @@ export function developer(c,{launch,location,leave,measure}){
   land.label=chapter[id-1].name
   scene.append(land,atlas)
   for(const [key,name] of scenes.slice(0,id===1?scenes.length:5))land.append(new Option(name,key))
+  land.append(new Option('Graines voyageuses · Deux graines','seeds'))
   land.append(new Option('Tutoriel · Tour au choix','tutorial'))
   land.append(new Option('Tout débloqué · Tour au choix','cycle'))
-  if(milestone(id+1,0)>milestone(id,99))land.append(new Option('Transmission de l’arbre · Survol','bequest'))
+  if(id===16||id===18||milestone(id+1,0)>milestone(id,99))land.append(new Option('Transmission de l’arbre · Survol','bequest'))
   land.append(new Option('Arbre du Souvenir · Tour au choix','tree'))
   land.append(new Option('Enracinement · Pose animée','rooting'))
   land.append(new Option('Orage · Quatre éclairs','storm'))
@@ -87,19 +88,20 @@ export function developer(c,{launch,location,leave,measure}){
   const volume=volumes[id]
   if(id>1){
    if(locks[id]){
-    if(locks[id].loom)land.append(new Option('Métier · Tisser les fils','casket'))
+    if(locks[id].echo)land.append(new Option('Trois pierres · Échos','casket'))
+    else if(locks[id].loom)land.append(new Option('Métier · Tisser les fils','casket'))
     else{
      land.append(new Option('Trois coffres sur l’île','chests'))
      locks[id].chests.forEach((v,i)=>land.append(new Option('Énigme '+(i+1)+' · '+v.name,i?'casket'+i:'casket')))
      land.append(new Option('Dernier fragment · Assemblage','lastShard'))
     }
-    locks[id].seals.forEach((s,i)=>land.append(new Option((locks[id].loom?'Fil · ':'Coffre · ')+s,volume.objects[i].id)))
+    locks[id].seals.forEach((s,i)=>land.append(new Option((locks[id].echo?'Écho · ':locks[id].loom?'Fil · ':'Coffre · ')+s,volume.objects[i].id)))
    }else for(const o of volume.objects)land.append(new Option('Découverte · '+o.name,o.id))
    land.append(new Option(volume.action,'monument'))
    land.append(new Option(volume.monument+' · Bilan','built'))
   }
   const ends=$('devPath')
-  ends.replaceChildren(new Option(locks[id]?.loom?'Trois vœux et motif tissé':locks[id]?'Trois vœux et trois fragments':id===1?'Trois vœux et trois objets':'Parcours classique','standard'))
+  ends.replaceChildren(new Option(locks[id]?.echo?'Échos de pierre':locks[id]?.loom?'Trois vœux et motif tissé':locks[id]?'Trois vœux et trois fragments':id===1?'Trois vœux et trois objets':'Parcours classique','standard'))
   for(const e of volume.endings)ends.add(new Option(e.label+' · '+e.name,e.id))
   if([...scene.options].some(o=>o.value===previous))scene.value=previous
   turn.max=c.setup(id,true).poses

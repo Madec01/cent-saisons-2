@@ -1,4 +1,4 @@
-"""Guide des douze îles et détails des points sur un écran tactile simulé."""
+"""Guide des dix-huit îles et détails des points sur un écran tactile simulé."""
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 import os,threading
 from pathlib import Path
@@ -33,7 +33,7 @@ window.sprouts=()=>[homes.length,visitors45.length,fauna.length,!!islandTree]
 window.islandTrial=(id,n)=>{
  if(!$('devPanel').open)$('devMenu').click()
  const choose=(k,v)=>{const el=$(k);el.value=v;el.dispatchEvent(new Event('change'))}
- choose('devRegion',id<=3?'north':id<=7?'opal':'wind');choose('devIsland',id);choose('devScene','tutorial')
+ choose('devRegion',id<=3?'north':id<=7?'opal':id<=12?'wind':'gorges');choose('devIsland',id);choose('devScene','tutorial')
  choose('devTurn',n)
  $('devRun').click()
  if($('devPanel').open)throw Error($('devError').textContent)
@@ -134,7 +134,8 @@ window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
  for id,n,text in [(1,9,'Aucune étoile'),(1,13,'durée'),(1,15,'quatre fois'),
                    (2,0,'source'),(2,8,'sentiers'),(2,21,'veillées'),(3,0,'réserve'),(3,6,'habitats'),(3,22,'village'),(3,31,'fins'),
                    (4,3,'coffres'),(5,0,'Éclosion'),(6,4,'brise-vent'),(7,0,'encre'),
-                   (8,3,'métier'),(9,13,'Marée basse'),(10,28,'Abondance'),(11,42,'Grand gel'),(12,7,'cycle des saisons')]:
+                   (8,3,'métier'),(9,13,'Marée basse'),(10,28,'Abondance'),(11,42,'Grand gel'),(13,2,'pierres'),(14,0,'cédraie'),(14,13,'cosse'),
+                   (15,5,'grèves'),(16,3,'villages'),(17,5,'safran'),(18,8,'soleil'),(12,7,'cycle des saisons')]:
   result=p.evaluate('([id,n])=>islandTrial(id,n)',[id,n])
   assert result[:2]==[id,n],result
   assert text in p.inner_text('#advice'),p.inner_text('#advice')
@@ -242,6 +243,11 @@ window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
    assert 'doré' in p.inner_text('#tip')
    p.tap('#cycleCancel')
    assert p.evaluate('state()[0]===13&&!state()[2]')
+  if id==14 and n==13:
+   p.tap('.seasonLine')
+   assert p.is_visible('#cyclePanel [data-guide="ripe"].lessonChoice')
+   assert 'safran' in p.inner_text('#cyclePanel [data-guide="ripe"]')
+   p.tap('#cycleClose')
   if id==12:snap('cycle',True)
  p.emulate_media(reduced_motion='reduce')
  assert p.eval_on_selector('.seasonLine.lessonFocus', "e=>getComputedStyle(e,'::before').animationName==='none'")

@@ -38,6 +38,13 @@
 <section><canvas></canvas><span id="cycleHint" hidden></span><div id=label>Préparation du paysage…</div><div id=water></div><button id="rover" hidden aria-pressed="false">✦ Maison</button><div class="skyTools"><button id=clock aria-haspopup="dialog" aria-controls="settings"></button><button id="playSky" class="sky" aria-haspopup="dialog" aria-label="Météo"></button></div><button id="dawn415" title="Toucher pour avancer jusqu’au matin, maintenir pour accélérer ×4" hidden>☾ Jusqu’à l’aube</button><div id="wishNews" role="status" hidden></div><button id="taleNews" aria-haspopup="dialog" aria-live="polite" hidden></button><div id=toolbar><button id=grid title="Afficher ou masquer les cases">Masquer les cases</button><button id=pause title="Arrêter ou reprendre les animations">Pause</button><button id=photo aria-label="Photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/></svg></button><button id=again aria-label="Revoir la pose" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 8M3 4v7h7M11 8l5 4-5 4z"/></svg></button></div></section>
 
 <footer>
+ <button id="travellerEntry" aria-haspopup="dialog" hidden></button>
+ <div id="travellerBar" hidden>
+  <div id="travellerLine" role="status"></div>
+  <button id="travellerChoose" aria-haspopup="dialog"></button>
+  <button id="travellerCompare" aria-pressed="false"></button>
+  <button id="travellerDone">Terminer</button>
+ </div>
  <button id="playHouse" hidden>✦ Poser la maison <small>Hors tour</small></button>
  <div id="advice"><div aria-live="polite"><b id="lessonName" hidden></b><span id="tip"></span></div><button id="skip">Passer le guide</button><button id="dismissLesson" aria-label="Fermer ce conseil" hidden>×</button></div>
  <button id="explainPose" aria-haspopup="dialog" aria-controls="account" hidden></button>
@@ -56,6 +63,20 @@
 </footer></main>
 <div id="treeNotice" role="status" hidden><b></b><span></span></div>
 <div id="mailNotice" role="status" hidden></div>
+<dialog id="visitMode" aria-labelledby="visitName">
+ <div class="kicker">Revoir mon île</div><h2 id="visitName"></h2>
+ <button id="visitOriginal">Souvenir</button><p>Retrouve l’île telle que tu l’as restaurée.</p>
+ <button id="visitGarden" class="primary">Faire grandir</button><p>Essaie tes Graines voyageuses. Tu peux toujours les retirer. Les points et le récit restent intacts.</p>
+ <form method="dialog"><button>Retour</button></form>
+</dialog>
+<dialog id="travellerSheet" aria-labelledby="travellerTitle">
+ <div class="kicker">Herbier des îles</div>
+ <h2 id="travellerTitle" tabindex="-1">Graines voyageuses</h2>
+ <p id="travellerProse"></p>
+ <details id="travellerHelp"><summary>Comment les semer ?</summary><p></p></details>
+ <div id="travellerList"></div>
+ <button id="travellerClose">Retour</button>
+</dialog>
 <dialog id="cyclePanel" aria-labelledby="cycleTitle">
  <button id="cycleClose" aria-label="Fermer">×</button>
  <div id="cycleContent"></div>
@@ -111,6 +132,8 @@
     </svg>
    </button>
 
+
+   <button id="greatTreeEntry" aria-haspopup="dialog" aria-label="Observer le Grand Arbre"></button>
    <button id="bottle" hidden aria-haspopup="dialog"></button>
   </div>
   <div id="paperTools">
@@ -177,6 +200,14 @@
  <button id="leaveChapter">Passer ›</button>
  <button id="advanceChapter" autofocus>Tout lire</button>
 </dialog>
+<dialog id="greatTree" aria-labelledby="treeChapter">
+ <div>Le Grand Arbre</div>
+ <div id="treeDrawing"></div>
+ <h2 id="treeChapter"></h2>
+ <p id="treeLetter"></p>
+ <p id="treeTally"></p>
+ <form method="dialog"><button>Retour à la carte</button></form>
+</dialog>
 <dialog id="logbook" aria-labelledby="logTitle">
  <div class="kicker">Journal du cartographe</div><h2 id="logTitle">La mémoire du monde</h2>
  <button id="readFilm">▷ Ce dont la mer se souvient</button>
@@ -189,12 +220,19 @@
  <p>En restaurant les îles, tu découvriras des histoires, des objets et des légendes. Tu pourras les retrouver ici.</p>
  <form method="dialog" class="actions"><button>Retour</button><button type="button" class="primary" id="startCollection">Campagne</button></form>
 </dialog>
+<div id="albumHint" hidden role="status"></div>
+<dialog id="photoAlbum" aria-labelledby="albumTitle">
+ <h2 id="albumTitle">Album du voyageur</h2>
+ <p>Les 12 dernières vues sur cet appareil. Ces copies restent ici, même après une réinitialisation. Télécharge tes préférées pour les garder.</p>
+ <div id="albumGrid"></div>
+ <form method="dialog"><button>Retour</button></form>
+</dialog>
 <dialog id="atlasMenu" aria-labelledby="atlasMenuTitle">
  <div class="kicker">Cent Saisons</div><h2 id="atlasMenuTitle">Journal de bord</h2>
- <div class="mapOptions"><button id="readJournal" aria-haspopup="dialog">La mémoire du monde</button><button id="replayFilm">▷ Revoir le prologue</button><button id="backup">Sauvegardes</button><button id="preferences">Son et image</button><button id="installGame">Installer</button>
+ <div class="mapOptions"><button id="readJournal" aria-haspopup="dialog">La mémoire du monde</button><button id="openAlbum" aria-haspopup="dialog">Album du voyageur</button><button id="replayFilm">▷ Revoir le prologue</button><button id="backup">Sauvegardes</button><button id="preferences">Son et image</button><button id="installGame">Installer</button>
  <button id="giveFeedback" aria-haspopup="dialog">Donner mon avis</button>
  </div>
- <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>Démo 1.18.0</small></div>
+ <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>Démo 1.19.0</small></div>
  <div id="updateStatus" role="status"></div>
  <form method="dialog" class="actions"><button class="primary">Fermer</button></form>
 </dialog>
@@ -300,6 +338,7 @@
  <p id="landfall" class="story" hidden></p>
  <details id="departureInfo"><summary>Récit et objectifs</summary><p class="story" id="intro"></p><p id="mission"></p><p id="islandChallenge" hidden></p>
  <div class="targets" id="goals"></div></details>
+ <p id="keepLandscape" hidden></p>
  <div class="actions"><button id="cancelStart">Retour</button><button class="primary" id="begin">Lever l’ancre</button></div>
 </dialog>
 <div id="flight" hidden>
@@ -376,6 +415,7 @@
 </dialog>
 <dialog id="tale" aria-label="Le livre de Brindelune">
  <button id="taleClose" aria-label="Fermer le livre" autofocus>×</button>
+ <button id="seedCollection" hidden>☙ Graines voyageuses</button>
  <div id="taleBody"></div>
 </dialog>
 <dialog id="skyMenu" aria-labelledby="skyTitle">
@@ -384,7 +424,7 @@
 </dialog>
 
 <dialog id="saves">
- <div class="kicker">Cent Saisons · Démo 1.18.0</div><h2>Sauvegardes</h2>
+ <div class="kicker">Cent Saisons · Démo 1.19.0</div><h2>Sauvegardes</h2>
  <p>Chaque pose est sauvegardée dans ce navigateur. La progression reste propre à cet appareil et à cette adresse web.</p>
  <p>Exporte ta partie pour la reprendre dans le jeu complet ou sur un autre appareil. L’import remplace la progression de la campagne après confirmation.</p>
  <input id="loadfile" type="file" accept=".json,application/json" hidden>

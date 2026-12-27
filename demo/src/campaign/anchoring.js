@@ -9,7 +9,8 @@ const salt=t=>t.x*8.14+t.z*13.61
 const species=[
  [0x39271f,0xb38254,0x768044],
  [0x403832,0xc0ad8e,0x658778],
- [0x442729,0xb76f53,0x78844b]
+ [0x442729,0xb76f53,0x78844b],
+ [0x4f2e21,0xc78a58,0x60744b]
 ]
 
 // Une section irrégulière tournée le long de la courbe. Les fourches prennent

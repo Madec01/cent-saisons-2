@@ -1,4 +1,5 @@
 import * as T from '../../vendor/three.module.min.js'
+import {gorgeRelics} from './gorge-relics.js'
 import {relics} from './relics.js'
 import {loomModels} from './loom-models.js'
 import {ribbon,threadDye} from './wind-ribbons.js'
@@ -10,7 +11,7 @@ const geometries=new Map()
 export function shape(id){
  if(!geometries.has(id)){
   const dye=threadDye(id)
-  const [points,groups]=relics[id]||northModels[id]||opaleModels[id]||loomModels[dye?'bobbin':id],verts=[],colors=[]
+  const [points,groups]=gorgeRelics[id]||relics[id]||northModels[id]||opaleModels[id]||loomModels[dye?'bobbin':id],verts=[],colors=[]
   for(const [hex,indices] of groups){
    const color=new T.Color(dye&&hex==='61ddc1'?dye:'#'+hex)
    for(const i of indices){
@@ -28,6 +29,7 @@ export function shape(id){
 }
 const material=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.65,emissive:0x976726})
 const lightsByItem={
+ stone1:[0x67cfcc,0xffed9b],stone2:[0xff8844,0xffda73],stone3:[0x6daee3,0xe7d3ff],
  casket:[0xffd66a,0x71fff2],
  inkpot:[0x66ccff,0xd7b7ff],type:[0xffbd61,0xffeee0],mirror:[0x74ede5,0xffe6a3],
  saltCup:[0x7dffd9,0xfffcab],lid:[0xff9a5b,0xffe379],ladle:[0x94efda,0xffc48a],

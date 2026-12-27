@@ -1,3 +1,4 @@
+const gorgeCast={},gorgeRewards={},gorgeQuote=undefined,gorgeSteps=undefined
 import {pin,clue,plume} from './thread.js'
 const windCast={},windRewards={},windQuote=undefined,windSteps=undefined
 import {portrait as drawPortrait} from './portraits.js'
@@ -27,6 +28,7 @@ const crops=[
  ['Une tuile d’eau','Du sable contre l’eau','Un verger']
 ]
 function quote(w,i){
+ if(i>=12)return gorgeQuote(i+1,w)
  if(i>=7)return windQuote(i+1,w)
  if(i===6&&w.id==='season')return [
   'Pour faire du papier, il faut d’abord de l’eau claire.',
@@ -80,18 +82,18 @@ function steps(w,items){
   (i<w.progress?'✓':i+1)+'</i>'+s+'</li>').join('')+'</ol>'
 }
 function instructions(w,i){
- if(w.id==='simple')return steps(w,i>=7?windSteps(i+1,w.id):[pairs[i]])
- if(w.id==='season')return steps(w,i>=7?windSteps(i+1,w.id):crops[i])+'<small>Une étape par saison. Les pâturages comptent comme prairies.</small>'
- const village=i>=7?'village suspendu':'hameau'
+ if(w.id==='simple')return steps(w,i>=12?gorgeSteps(i+1,w.id):i>=7?windSteps(i+1,w.id):[pairs[i]])
+ if(w.id==='season')return steps(w,i>=12?gorgeSteps(i+1,w.id):i>=7?windSteps(i+1,w.id):crops[i])+'<small>Une étape par saison. Les pâturages comptent comme '+(i>=12?'vallées':'prairies')+'.</small>'
+ const village=i>=12?'village de corniche':i>=7?'village suspendu':'hameau'
  return steps(w,['Pose un deuxième '+village,w.done?party[w.outcome]:'Dès la 8ᵉ pose, contre un '+village])+
   (w.done?'':'<div class="choices">'+[
-    ['flowers',i>=7?'Prairie, pâturage ou cerisiers → fleurs':'Prairie, pâturage ou verger → fleurs'],
-    ['lights',i>=7?'Bambouseraie ou pic de jade → lampions':'Forêt ou montagne → lampions']
+    ['flowers',i>=12?'Vallée, pâturage ou abricotiers → fleurs':i>=7?'Prairie, pâturage ou cerisiers → fleurs':'Prairie, pâturage ou verger → fleurs'],
+    ['lights',i>=12?'Cédraie ou falaise → lampions':i>=7?'Bambouseraie ou pic de jade → lampions':'Forêt ou montagne → lampions']
    ].map(([k,s])=>w.options.includes(k)?s:'<s>'+s+'</s>').join('<br>')+'</div>')
 }
 export function wishPanel(c,visit,refreshThread){
- const person=id=>c.id>=8?windCast[id]:who[id]
- const reward=id=>c.id>=8&&windRewards[id]||titles[id]
+ const person=id=>c.id>=13?gorgeCast[id]:c.id>=8?windCast[id]:who[id]
+ const reward=id=>(c.id>=13?gorgeRewards[id]:c.id>=8&&windRewards[id])||titles[id]
  const portrait=id=>drawPortrait(id,c.id)
  function progress(w){
   return person(w.id)+' · '+(w.outcome?party[w.outcome]:w.done?'Vœu exaucé':w.progress+'/'+w.total)
@@ -172,7 +174,7 @@ export function wishPanel(c,visit,refreshThread){
   button.classList.toggle('promising',!!advances.length)
   if(ghost)clearNews()
   const {offer,options}=wishes.find(w=>w.id==='story')
-  const village=c.id>=8?'village suspendu':'hameau'
+  const village=c.id>=13?'village de corniche':c.id>=8?'village suspendu':'hameau'
   if(!ghost&&offer)$('tip').textContent=options.length===1?
    person('story')+' · '+party[offer]+' si tu poses cette tuile contre un '+village+'.':offer==='flowers'?
    person('story')+' · Pose contre un '+village+' pour la fête des fleurs, ou ailleurs pour attendre les lampions.':
@@ -194,7 +196,7 @@ export function wishPanel(c,visit,refreshThread){
   if(!w)return !!offer
   const i=c.id-1
   const target=w.id==='story'?(!w.progress?'Un deuxième '+village:offer?party[offer]+' près du '+village:'Fleurs ou lampions près du '+village+' dès la 8ᵉ pose'):
-   i>=7?windSteps(c.id,w.id)[w.progress]:w.id==='simple'?pairs[i]:crops[i][w.progress]
+   i>=12?gorgeSteps(c.id,w.id)[w.progress]:i>=7?windSteps(c.id,w.id)[w.progress]:w.id==='simple'?pairs[i]:crops[i][w.progress]
   const line=!w.possible?'Plus de combinaison possible':w.waiting?'Prochaine saison · '+target:target
   $('tip').innerHTML=plume(person(w.id)+' · '+line,!!offer&&w.id==='story')
   return true

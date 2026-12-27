@@ -9,7 +9,7 @@ for(const id of [1,2,3,4,5,6,7,8,9,10,11,12]){
  const ready=prepare({id,scene:'result'})
  assert(ready.memory)
  assert(ready.wishes.every(w=>w.done))
- assert.equal(ready.game.placements,[27,31,42,44,46,48,50,52,52,56,56,60][id-1])
+ assert.equal(ready.game.placements,[27,31,42,44,46,48,50,52,52,56,56,60,32,52,24,56,52,60][id-1])
  assert.equal(ready.data.plays[id],1)
  assert(sandbox(ready.export()).open(id,{memory:true}))
 }
@@ -53,7 +53,7 @@ for(const sea of regions)for(const id of sea.islands){
  assert(game.developer&&game.game.board.free&&!game.memory)
  assert.equal(game.data.port,id)
  assert.equal(game.game.placements,0)
- assert.equal(game.game.queue.remaining,[27,31,42,44,46,48,50,52,52,56,56,60][id-1])
+ assert.equal(game.game.queue.remaining,[27,31,42,44,46,48,50,52,52,56,56,60,32,52,24,56,52,60][id-1])
  assert.equal(game.game.score,0)
  assert.equal(game.target,null)
  assert.equal(game.data.memories[id],undefined)

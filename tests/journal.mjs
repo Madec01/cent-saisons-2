@@ -24,4 +24,4 @@ for(let i=1;i<pages.length;i++){
 assert.match(pages[2].join(' '),/Grand Arbre/)
 assert.match(pages[3].join(' '),/Cent saisons/)
 assert.match(pages[12].join(' '),/bat encore/)
-console.log('12 fragments illustrés, ordre, relectures et anciennes sauvegardes OK')
+console.log('18 fragments illustrés, ordre, relectures et anciennes sauvegardes OK')

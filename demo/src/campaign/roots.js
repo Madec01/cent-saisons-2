@@ -6,7 +6,8 @@ const palettes=[
  // Ombre de l'écorce, crête sèche, mousse.
  [0x513827,0xb58855,0x829154],
  [0x48515a,0xdacdb1,0x89b4a1],
- [0x562b35,0xd17553,0xab704a]
+ [0x562b35,0xd17553,0xab704a],
+ [0x5c3524,0xc28350,0x718859]
 ]
 
 // Une seule horloge du pied de l’arbre à la dernière pointe immergée.

@@ -10,7 +10,7 @@ os.chdir(Path(__file__).resolve().parents[1])
 slot = subprocess.check_output(['node','--input-type=module','-e',"""
 import {prepare} from './src/campaign/scenarios.js'
 const data=prepare({id:7,scene:'chart'}).data
-for(let n=8;n<=12;n++)delete data.books[n]
+for(let n=8;n<=18;n++)delete data.books[n]
 console.log(JSON.stringify(data))
 """],text=True)
 

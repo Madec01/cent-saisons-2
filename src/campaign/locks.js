@@ -1,5 +1,6 @@
 // Un sceau d’Opale correspond à son propre coffre. Le rang suit l’ordre des
 // objets du récit, même si on découvre les trois agencements dans le désordre.
+import {echoes,echoTurn} from './gorge-echo.js'
 import {looms,moveThreads} from './looms.js'
 export const matches=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i])
 export const awakened=b=>!b.lock||b.lock.open
@@ -38,7 +39,7 @@ function mosaic(name,steps){
  return cfg
 }
 export const locks={
- ...looms,
+ ...looms,...echoes,
  4:{
   name:'Le cœur des marées',color:'#61e4e6',seals:['La source','Le chenal','La cloche'],
   tale:'Le fondeur avait caché dans trois coffres le plan du carillon. Chaque apprenti ne connaissait qu’une partie du secret.',
@@ -84,6 +85,7 @@ export const locks={
 export function turn(cfg,pos,key,step=1){
  const next=pos.slice()
  if(!Number.isInteger(key)||key<0||key>=cfg.keys.length||![1,-1].includes(step))return next
+ if(cfg.echo)return echoTurn(cfg,pos,key)
  if(cfg.loom)return moveThreads(cfg,pos,key,step)
  const other=(key+1)%3
  if(cfg.kind==='tide'){
@@ -135,12 +137,12 @@ export function solved(id,lock,slot){
 export const fragmentCount=(id,lock)=>[0,1,2].filter(i=>solved(id,lock,i)).length
 function valid(cfg,pos){
  return Array.isArray(pos)&&pos.length===cfg.start.length&&pos.every(Number.isInteger)&&
-  (cfg.loom?pos.every(n=>n>=0&&n<=3):routes(cfg).has(String(pos)))
+  (cfg.echo?pos[0]>=0&&pos[0]<=cfg.goal[0]:cfg.loom?pos.every(n=>n>=0&&n<=3):routes(cfg).has(String(pos)))
 }
 export function readLock(id,raw,n,known=[true,true,true]){
  const cfg=locks[id]
  const invalid=()=>{throw Error('Coffret invalide')}
- if(cfg.loom){
+ if(cfg.loom||cfg.echo){
   if(raw===undefined)return {pos:cfg.start.slice(),open:false}
   const {pos,open}=raw||{}
   if(!valid(cfg,pos)||open!==matches(pos,cfg.goal)||n<3&&!matches(pos,cfg.start))invalid()

@@ -1,0 +1,8 @@
+export const gorgeStories={
+ rochebrune:{name:'Rochebrune',intro:['Dans la carrière, les cris reviennent avec un jour de retard.','Ce matin, Isa a entendu son propre appel au secours. Elle ne l’a pas encore poussé.'],memory:['On frappe trois fois avant de détacher une pierre. Si elle répond, on la laisse dormir.'],tutorial:[]},
+ sureauvent:{name:'Sureauvent',intro:['Berthe a mis le vent en pot.','Il lui reste deux douzaines de bocaux et un moulin qui ne tourne plus.'],memory:['Les pots de confiture se rangent sur le rayon du bas, loin des courants d’air.'],tutorial:[]},
+ sablune:{name:'Sablune',intro:['À marée basse, les traces de ceux qui ont quitté l’île reparaissent dans le sable.','Nour voudrait effacer les siennes.'],memory:['Sur la grève de Sablune, deux paires de pas vont désormais dans le même sens.'],tutorial:[]},
+ hautefaille:{name:'Hautefaille',intro:['Le torrent vient d’emporter le pont. Sur l’autre rive, douze lanternes s’éteignent une à une.','Il faut faire passer le remède avant la dernière.'],memory:['La treizième lanterne reste allumée pour les gens en chemin.'],tutorial:[]},
+ sorgeline:{name:'Sorgeline',intro:['La nuit où les fontaines ont tari, un poisson a frappé à la porte de Solal.','Il voulait louer une chambre au sec.'],memory:['La chambre du rez-de-chaussée se loue à la marée.'],tutorial:[]},
+ aubecreuse:{name:'Aubecreuse',intro:['Sur l’île où le soleil ne se lève plus, Anou répare les réveils.','Ce soir, une racine a soulevé le plancher de son atelier. Au bout, il y a un œil.'],memory:['On ouvre les volets au premier battement des racines.'],tutorial:[]}
+}

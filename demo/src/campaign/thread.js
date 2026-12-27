@@ -70,7 +70,7 @@ export function forecast(c,{q,r},tracked){
     }
    }
    if((fam==='water'&&near.some(t=>t.family==='field'))||(fam==='field'&&near.some(t=>t.family==='water')))
-    return {text:c.id>=8?'L’eau rejoint la rizière':'L’eau irrigue le champ'}
+    return {text:c.id>=13?'Le torrent irrigue le safran':c.id>=8?'L’eau rejoint la rizière':'L’eau irrigue le champ'}
    const counts=new Map()
    for(const a of g.fauna.values())counts.set(a.species,(counts.get(a.species)||0)+1)
    for(const {species} of evaluate(board,g.season,g.rule).values()){
