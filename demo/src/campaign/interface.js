@@ -1,3 +1,4 @@
+import {commentCard} from './feedback.js'
 import {locks,fragmentCount} from './locks.js'
 import {isWind,isOpal,homeSea,regions} from './regions.js'
 import {nauticalAtlas} from './nautical-atlas.js'
@@ -58,6 +59,8 @@ export function campaignUI(c,{refreshThread,renderer,atlasKit,onSail,open,home,s
   tales.cards()
   $('welcome').textContent=c.failed||c.blocked?warn:''
  }
+ $('islandFeedback').onclick=$('demoFeedback').onclick=commentCard(c,chapter)
+ $('demoExport').onclick=()=>$('writefile').click()
  $('home').onclick=home
  $('cancelStart').onclick=()=>$('opening').close()
  $('skip').onclick=skip
@@ -289,6 +292,9 @@ export function campaignUI(c,{refreshThread,renderer,atlasKit,onSail,open,home,s
   const sea=homeSea(id),next=regions[regions.indexOf(sea)+1]
   $('endTitle').textContent=id!==sea.islands.at(-1)?label(id)+' terminée':
    next?'Cap sur '+next.name.replace(/^Les /,'les '):sea.name
+  const farewell=chapter.length===7&&id===7
+  $('demoFarewell').hidden=!farewell
+  if(farewell)$('endTitle').textContent='Fin de la démo · 7 îles'
   $('endName').textContent=story.name
   $('medals').innerHTML=[...stars(g.result.stars)].map((s,i)=>'<i style="--step:'+i*.16+'s">'+s+'</i>').join('')+(g.result.gold?'  ·  Or':'')
   $('medals').setAttribute('aria-label',g.result.stars+' étoiles sur 3')
