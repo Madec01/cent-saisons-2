@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 process.chdir(fileURLToPath(new URL('../',import.meta.url)))
 const paths=['assets/audio/sfx/credits.json','mise-a-jour.html','index.html','manifest.webmanifest','campaign.css','style.css','vendor/three.module.min.js']
+if(existsSync('nature.css'))paths.push('nature.css')
 if(existsSync('loom.css'))paths.push('loom.css')
 for(const dir of ['assets','src'])for(const name of readdirSync(dir,{recursive:true})){
  // Les ambiances historiques subsistent comme sources. Le lecteur ne demande

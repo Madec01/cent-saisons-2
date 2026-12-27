@@ -17,7 +17,10 @@ export function pin(c,el,id,refresh){
  btn.innerHTML=feather+(active?'Ne plus suivre':id.startsWith('clue')?'Suivre cet indice':'Suivre ce vœu')
  btn.onclick=()=>{
   if(active)delete c.book.thread
-  else c.book.thread=id
+  else {
+   c.book.thread=id
+   if(c.data.nature?.pin?.island===c.id)delete c.data.nature.pin
+  }
   c.save()
   btn.closest('dialog').close()
   refresh()

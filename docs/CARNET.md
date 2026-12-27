@@ -12,6 +12,21 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.67.0 · Le Carnet du naturaliste
+
+Les étapes V4.62 à V4.67 partagent une livraison et un format de sauvegarde. Aucun score, vœu ou dénouement ne dépend des observations.
+
+- **V4.62** • Collections et menu Faune. Les silhouettes deviennent des planches en couleurs après une observation. Indices en trois temps, croquis des voisinages et conditions détaillées à la demande. Les photos du téléphone restent dans l’album local, hors du fichier de transfert.
+- **V4.63** • Les premiers visiteurs du Nord. Le renard argenté de Brindelune cherche deux forêts voisines au pied d’une montagne. À Rocambre, le guide explique les pistes après quatre poses et la photo après quatorze.
+- **V4.64** • Les Brumes d’Opale accueillent le phoque marbré, la loutre blanche, le macareux d’Opale et la raie des marées. Les conditions distinguent les grèves maritimes et les rives d’eau douce.
+- **V4.65** • Cinq emblèmes dans les Hautes-Voiles et six dans les Gorges. Les notes utilisent le vocabulaire local des terrains.
+- **V4.66** • Des petits au printemps, des vols groupés à l’automne et quatre visiteurs merveilleux. L’Arbre réveillé et le monument ont chacun un hôte. Le Poisson-lune des racines et l’Hirondelle de cuivre recherchent les paysages transformés par les Graines voyageuses.
+- **V4.67** • 50 espèces dont 18 emblématiques. 469 couples île et espèce vérifiés avec les files de graines de la campagne. Les observations et pistes accompagnent la sauvegarde. Les modèles proches et éloignés partagent leurs géométries. Démo 1.26.0 limitée aux sept premières îles, avec 33 espèces. Mode développeur → Îles vivantes → Carnet du naturaliste.
+
+Contrôles effectués sur ordinateur. Les 56 scripts JavaScript sont passés. Dans Chromium tactile à 320 × 568, le parcours a couvert le guide de Rocambre et une observation par région, la restauration après rechargement, la photo locale et son retrait de la fiche. Les essais des deux Graines voyageuses ont distingué l’aperçu, le paysage confirmé et le souvenir d’origine. La démo a redémarré sans réseau. Les vues WebGL ont servi à corriger les empreintes en pente. Le débit réel sur téléphone reste à mesurer.
+
+Pour tester sur téléphone, ouvrir une île terminée, épingler une espèce, suivre une trace, changer la saison et régler l’heure solaire. Observer puis photographier un animal. Revenir aux Collections après fermeture de l’application et vérifier la photo. Vérifier également la fluidité pendant une pose sur une grande île.
+
 ## V4.61.0 · Le chant du défilé
 
 - Les cinq compositions validées pour les Gorges accompagnent la traversée et les quatre saisons. Priorité au nouvel air à la première écoute, puis trois titres par saison. Les albums restent téléchargeables hors connexion. La démo 1.20.0 exclut ces fichiers.

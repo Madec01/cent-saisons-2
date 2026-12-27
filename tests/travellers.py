@@ -46,6 +46,7 @@ window.visit=()=>{
  hideTreeNotice();chapterUI.clearNews();finishLanding();paint()
  window.c=campaign
  window.tool=travelTools
+ window.faune=()=>nature.list().filter(r=>r.sp.seed&&r.here&&r.checks[0].ok).length
 }
 window.findPlace=()=>{
  const t=tool.points[0],a=atCell(t)
@@ -71,13 +72,16 @@ window.proof=()=>campaign.book.lock.open
   point=p.evaluate('findPlace()')
   p.touchscreen.tap(*point)
   assert p.evaluate('!!tool.preview')
+  assert p.evaluate('faune()')==k-1
   if os.getenv('RENDER'):p.evaluate('window.takeShot=true')
   p.touchscreen.tap(*point)
   p.evaluate('window.takeShot=false')
   save(f'pose{k}')
+  assert p.evaluate('faune()')==k
   assert p.evaluate('!tool.preview && c.data.travellers.sites[1].length')==k
   p.tap('#travellerCompare')
   assert p.evaluate('tool.visible().length')==0
+  assert p.evaluate('faune()')==0
   p.tap('#travellerCompare')
   assert p.evaluate('tool.visible().length')==k
   p.tap('#travellerChoose')
@@ -87,6 +91,7 @@ window.proof=()=>campaign.book.lock.open
  p.touchscreen.tap(*point)
  assert p.evaluate('c.data.travellers.sites[1].length')==1
  p.tap('#travellerDone')
+ assert p.evaluate('faune()')==1
  print('Retrait OK',flush=True)
  p.evaluate('window.takeShot=true')
  with p.expect_download() as download:

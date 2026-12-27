@@ -84,6 +84,7 @@ export function developer(c,{launch,location,leave,measure}){
   const life=document.createElement('optgroup')
   life.label='Îles vivantes'
   for(const [key,[name]] of Object.entries(observations))life.append(new Option(name,key))
+  life.append(new Option('Carnet du naturaliste · île restaurée','nature'))
   scene.insertBefore(life,atlas)
   const volume=volumes[id]
   if(id>1){

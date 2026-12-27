@@ -336,6 +336,7 @@ export function campaignUI(c,{refreshThread,renderer,atlasKit,onSail,open,home,s
    (wet?'Touche un point blanc, ou le point doré pendant le guide, pour voir le terrain en reflet et les points. ':'Touche une case claire, ou la case dorée pendant le guide, pour voir la miniature et les points. ')+
    'Les côtés verts indiquent un bonus, les rouges une pénalité. Touche à nouveau la même case pour poser. Une autre case déplace l’aperçu. Touche le vide pour annuler. Une pose validée est définitive.'
   $('howToPlace').textContent+=' Touche l’œil pour contempler les lieux. Glisse pour arrêter la caméra, pince pour zoomer. Retouche l’œil pour revenir.'
+  $('howToPlace').textContent+=' Dans ☰ → Faune, épingle une piste, suis les traces ou observe un visiteur. Une fois la fiche remplie, touche l’appareil photo pour l’illustrer.'
   if(c.knows('book'))$('howToPlace').textContent+=' Le Livre raconte cette île. La Sacoche contient ses trouvailles. Sur la carte, le Journal du cartographe raconte le monde.'
   if(c.knows('build'))$('howToPlace').textContent+=' Le Carnet réunit les découvertes de construction.'
   if(!c.target&&!c.memory)$('howToPlace').textContent+=' Dans ☰, tu peux annuler ta dernière pose ordinaire tant qu’aucune découverte, action spéciale ou nouvelle saison ne l’a suivie. Un monument en place fixe le paysage.'

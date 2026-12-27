@@ -158,6 +158,7 @@ function atlasTrial(id,scene){
 }
 
 export function prepare({id,scene,turn=0,path='standard',garden='wood'}){
+ if(scene==='nature')return prepare({id,scene:'result',path})
  if(scene==='seeds'){
   const c=restoredThrough(18)
   c.data.ink={...c.data.plays}
