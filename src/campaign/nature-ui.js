@@ -20,6 +20,24 @@ const clue=r=>r.sp.hints[Math.min(2,r.stage||0)]
 const roman=['I','II','III']
 
 export function natureUI(api){
+ const revealed=new Set()
+ // Pas de lien vers les planches tant que la rencontre n’a pas eu lieu.
+ // Conserver le lavis vectoriel en secours si l’image n’est pas disponible.
+ function illustrate(container,row,full=false){
+  const {sp,found}=row
+  if(!found){container.innerHTML=plate(sp,false,full);return}
+  const img=new Image()
+  img.alt=full?'Croquis à la plume · '+sp.name:''
+  img.className='natSketch'
+  img.onerror=()=>{container.innerHTML=plate(sp,true,full)}
+  img.onload=()=>{
+   if(!full||revealed.has(sp.id)||!container.isConnected||!book.open)return
+   revealed.add(sp.id)
+   container.classList.add('natDraw')
+  }
+  img.src='./assets/nature/'+sp.id+'.webp'
+  container.append(img)
+ }
  const book=el('dialog')
  book.id='naturalist'
  book.setAttribute('aria-labelledby','naturalistTitle')
@@ -97,7 +115,7 @@ export function natureUI(api){
    const b=btn(null,()=>{position=body.scrollTop;detail(r.sp.id)},'natEntry')
    b.dataset.species=r.sp.id
    const image=el('span','natThumb')
-   image.innerHTML=plate(r.sp,r.found)
+   illustrate(image,r)
    const lines=el('span')
    const state=el('span','natState',(r.pinned?'Épinglée · ':'')+status(r))
    if(r.ready||r.trail)state.classList.add('natHot')
@@ -149,7 +167,8 @@ export function natureUI(api){
   const {sp}=r,island=api.island(),local=island&&r.here
   const main=el('div','natPlate'),text=el('div','natText')
   const art=el('div','natArt')
-  art.innerHTML=plate(sp,r.found,true)
+  illustrate(art,r,true)
+  if(r.found)main.classList.add('natObserved')
   main.append(el('div','natRubric','Planche '+pad(n+1)+' · Espèce '+sp.group),art,
    el('h3',null,r.found?sp.name:'Espèce à découvrir'))
   if(r.found)main.append(el('p','natBehavior',sp.behavior))

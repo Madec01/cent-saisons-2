@@ -67,6 +67,7 @@ window.testOpen=id=>nature.open(id)
   assert start['ready']
   sid=start['ready'][0]
   p.tap('[data-species="'+sid+'"]')
+  assert not p.locator('.natArt img').count()
   p.tap('.natPin')
   assert p.evaluate('testView().data.pin.id')==sid
   save('fiche'+str(i))
@@ -84,6 +85,7 @@ window.testOpen=id=>nature.open(id)
   p.tap('#fieldNote')
   assert p.is_visible('#naturalist')
   assert p.locator('.natPhoto img').count()==1
+  assert p.locator('.natArt img').get_attribute('src').endswith('/'+sid+'.webp')
   p.tap('.natClose')
   p.tap('#fieldReturn')
   p.evaluate('testOpen("'+sid+'")')
@@ -107,10 +109,12 @@ window.testOpen=id=>nature.open(id)
  p.tap('#natureCollection')
  p.tap('[data-species="kingfisher"]')
  p.wait_for_selector('.natPhoto img')
+ p.locator('.natArt img').evaluate('image=>image.decode()')
  assert p.inner_text('.natDetail h3')=='Martin-pêcheur'
  p.once('dialog',lambda dialog:dialog.accept())
  p.get_by_text('Délier la photo',exact=True).tap()
  p.wait_for_selector('.natPhoto img',state='detached')
+ assert p.is_visible('.natArt img')
  p.tap('.natClose')
  p.tap('#taleClose')
  p.evaluate('openAlbum.click()')

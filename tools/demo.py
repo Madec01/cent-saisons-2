@@ -41,7 +41,7 @@ def html(s):
     s = s.replace('Le réveil des îles', 'Démo · Sept îles')
     s = s.replace('Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil.',
                   'Exporte ta partie pour la reprendre dans le jeu complet ou sur un autre appareil.')
-    return re.sub(r'V4\.\d+\.\d+', 'Démo 1.26.0', s)
+    return re.sub(r'V4\.\d+\.\d+', 'Démo 1.26.1', s)
 
 edit('index.html', html)
 manifest = json.loads((out/'manifest.webmanifest').read_text())
@@ -111,6 +111,14 @@ for file in (out/'src').rglob('*.js'):
     edit(file, runtime)
     if re.search(r'Hautes-Voiles|cent-saisons-2\.|/developer\.js|/scenarios\.js', file.read_text()):
         raise ValueError(file)
+# Les planches suivent les mêmes limites que le catalogue de la démo.
+demo_species = json.loads(subprocess.check_output([
+    'node','--input-type=module','-e',
+    "import {species} from './src/campaign/nature-data.js'; console.log(JSON.stringify(species.map(s=>s.id)))"
+],cwd=out))
+for plate in (out/'assets/nature').glob('*.webp'):
+    if plate.stem not in demo_species:
+        plate.unlink()
 edit('sw.js', lambda s: s.replace('cent-saisons-2:', 'cent-saisons-demo:'))
 def credits(s):
     s = cut(s, '## Les Hautes-Voiles', 'La [signature', '## Son\n\n')
@@ -130,4 +138,4 @@ shutil.copyfile(root/'tools/offline.mjs', out/'tools/offline.mjs')
 subprocess.run(['node',out/'tools/offline.mjs'],check=True)
 (out/'tools/offline.mjs').unlink()
 (out/'tools').rmdir()
-print(f'Démo 1.26.0 · {size} Mo · {out}')
+print(f'Démo 1.26.1 · {size} Mo · {out}')
