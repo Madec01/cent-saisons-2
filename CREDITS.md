@@ -4,6 +4,10 @@ Le code reprend le laboratoire Cent Saisons et les modules du jeu [Madec01/claud
 
 Le dépôt contient [Three.js](https://threejs.org/) r170 sous [licence MIT](vendor/LICENSE-three.txt). Le kit Blender et les modèles GLB du labo sont dans le dossier `kit`. Le moteur combine les géométries exportées avec les modèles procéduraux de la scène.
 
+## Carnet du naturaliste
+
+Les croquis animaliers de `assets/nature` ont été générés avec OpenAI ImageGen pour le jeu, dans un style de dessin à la plume et à l’aquarelle. Les noms utilisent la même écriture Italianno que la carte.
+
 ## Carte retrouvée
 
 Les noms emploient [Italianno](https://github.com/googlefonts/italianno) sous [SIL Open Font License 1.1](assets/atlas/OFL.txt). Le fond de papier et les anciens relevés de la carte fictive ont été générés avec OpenAI ImageGen. Les côtes et les signes de terrain sont tracés par le jeu selon les sauvegardes. La région et le voyage sont rendus avec Three.js et les modèles du jeu.

@@ -109,3 +109,21 @@
  #naturalist .natPlate{animation:natPage .3s ease-out}
  @keyframes natPage{from{opacity:.42;transform:translateY(4px)}}
 }
+
+/* Le blanc du papier s’efface sur le grain du carnet. */
+#naturalist .natSketch{display:block;width:100%;object-fit:contain;mix-blend-mode:multiply}
+#naturalist .natThumb .natSketch{height:auto;aspect-ratio:1.13}
+#naturalist .natObserved .natArt{background:none;margin:12px auto 6px}
+#naturalist .natArt .natSketch{height:clamp(145px,29dvh,256px)}
+#naturalist .natObserved h3{font:normal clamp(36px,8.6vw,43px)/.98 Italianno,Georgia,serif;letter-spacing:0;color:#563c26;text-wrap:balance;transform:rotate(-1.6deg)}
+#naturalist .natObserved h3:after{content:'';display:block;width:38%;margin:1px auto 0;border-top:1px solid #975f3180;border-radius:50%;height:4px;transform:rotate(-1deg)}
+@media(prefers-reduced-motion:no-preference){
+ #naturalist .natDraw img{animation:quillInk 1.38s ease-out both}
+ @keyframes quillInk{
+  0%{clip-path:polygon(0 0,0 0,0 0,0 0,0 0,0 0);filter:grayscale(1);opacity:.2}
+  25%{clip-path:polygon(0 0,74% 0,47% 21%,56% 20%,18% 42%,0 53%)}
+  50%{clip-path:polygon(0 0,100% 0,100% 39%,60% 64%,69% 63%,0 96%);filter:grayscale(.95)}
+  72%{clip-path:polygon(0 0,100% 0,100% 100%,85% 100%,64% 100%,0 100%)}
+  100%{clip-path:polygon(0 0,100% 0,100% 100%,85% 100%,64% 100%,0 100%);filter:grayscale(0)}
+ }
+}

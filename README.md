@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.67.0
+# Cent Saisons 2 · V4.67.1
 
 Après dix années en mer, ton expédition retrouve le Grand Arbre. Le cœur des Sylvènes bat au rythme du sien. Il te confie les dernières graines du Souvenir. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
@@ -25,6 +25,8 @@ Les chapitres se retrouvent dans **Feuillets** sur la carte ou dans **Journal de
 Pour un essai dans le jeu complet, ouvre le **Mode développeur**, choisis une île puis **Atlas · Tracé et récit**. Pour voir la sève parcourir les racines au départ des hirondelles, lance **Réveil de l’arbre et survol**.
 
 ## Carnet du naturaliste
+
+Une fois l’animal observé, son croquis à l’encre et à l’aquarelle remplace la silhouette dans le carnet. Ta photo peut l’accompagner sur la même page.
 
 Sur l’île, ouvre **☰ → Faune**. Les animaux arrivent dès Brindelune. Tu peux aussi toucher une empreinte, une plume ou un visiteur sur le terrain. Le guide de Rocambre te montre comment faire.
 
@@ -502,7 +504,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.26.0
+## Démo 1.26.1
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/cent-saisons-2/demo/)
 

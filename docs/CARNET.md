@@ -12,6 +12,14 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.67.1 · À la plume
+
+- Chaque espèce observée a son dessin au trait brun rehaussé d’aquarelle dans la liste et sur sa fiche. Le nom est calligraphié sous le croquis. Les silhouettes restent anonymes avant la rencontre.
+- Le dessin apparaît à la première ouverture de la fiche pendant la session. Si les animations sont réduites, il est visible immédiatement. Les observations déjà enregistrées sont illustrées automatiquement et les photos restent distinctes.
+- Les 50 illustrations sont disponibles hors connexion. La démo 1.26.1 embarque uniquement les 33 croquis de ses sept îles.
+
+Contrôles sur écran tactile simulé. Les 50 fiches et les 33 fiches de la démo chargent leurs dessins. Une observation photographiée a été retrouvée après rechargement. Le retrait de la photo conserve le dessin et l’original de l’album.
+
 ## V4.67.0 · Le Carnet du naturaliste
 
 Les étapes V4.62 à V4.67 partagent une livraison et un format de sauvegarde. Aucun score, vœu ou dénouement ne dépend des observations.
