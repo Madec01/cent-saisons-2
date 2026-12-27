@@ -1,3 +1,4 @@
+import {branchRun,accent,witness} from './alternate.js'
 import {stage,learned,knows,previous,milestone} from './learning.js'
 import {startCycle,grow,act} from './cycle.js'
 import {locks,readLock,moveLock,matches,awakened,turn,solved} from './locks.js'
@@ -79,9 +80,14 @@ function play(game,q,r){
  }
  return {q,r,s,tile,previous,result,extra,seasonEvents,to:change?SEASONS.indexOf(game.season):null}
 }
-function rebuild(id,{moves,fusions:choices=[],house,free,cycle,guide,intro,regional}){
+function rebuild(id,{moves,fusions:choices=[],house,free,cycle,guide,intro,regional,branch},observe){
+ if(branch!==undefined&&(!free||guide||!Number.isInteger(branch?.season)||branch.season<0||branch.season>3||
+   branch.family!==null&&!volumes[id].endings.some(e=>e.family===branch.family)))throw Error('Chemin du souvenir invalide')
  if(!Array.isArray(choices)||choices.length>recipes.length)throw Error('Carnet invalide')
  const game=createRun(id,free),turns=[],fusions=[]
+ const fork=branch&&branch.season*game.seasonLength
+ if(fork>moves.length)throw Error('Saison du souvenir invalide')
+ if(fork===0)accent(game,branch.family)
  let index=0
  if(cycle!==undefined){
   if(!free||!Array.isArray(cycle)||cycle.length>4*(moves.length+1))throw Error('Cycle invalide')
@@ -110,6 +116,8 @@ function rebuild(id,{moves,fusions:choices=[],house,free,cycle,guide,intro,regio
  decisions();anchor();decisions()
  for(const [q,r] of moves){
   turns.push(play(game,q,r))
+  if(game.placements===fork)accent(game,branch.family)
+  if(observe&&!game.inSeason&&game.placements<=3*game.seasonLength)observe(game)
   decisions();anchor();decisions()
   while(choices[fusions.length]?.at===game.placements){
    const f=choices[fusions.length]
@@ -128,6 +136,11 @@ function available(game,fusions){
 function decode(raw){
  const value=JSON.parse(raw),out=blank()
  if(value?.version!==1||!Number.isSafeInteger(value.seeds)||value.seeds<0)throw Error('Sauvegarde incompatible')
+ if(value.alternates!==undefined){
+  if(!value.alternates||typeof value.alternates!=='object'||Array.isArray(value.alternates)||
+     Object.keys(value.alternates).some(id=>!Object.hasOwn(volumes,id)))throw Error('Variantes incompatibles')
+  out.alternates={}
+ }
  for(const k of ['plays','best','stars','runs','memories']){
   if(!value[k]||typeof value[k]!=='object'||Array.isArray(value[k])||
     Object.keys(value[k]).some(id=>!chapter.some(s=>String(s.def.id)===id)))throw Error('Chapitre incompatible')
@@ -165,20 +178,22 @@ function decode(raw){
    if(!Number.isSafeInteger(n)||n<0||k==='stars'&&n>3)throw Error('Résultat invalide')
    if(n||Object.hasOwn(value[k],id))out[k][id]=n
   }
-  for(const k of ['runs','memories']){
-   const run=value[k][id]
+  for(const k of ['runs','memories','alternates']){
+   const run=value[k]?.[id]
    if(!run)continue
    if(run.free!==undefined&&run.free!==true||chapter[id-1].def.free&&!run.free)throw Error('Forme d’île invalide')
    const def=definition(id,!!run.free)
    if(!unlocked||!Array.isArray(run.moves)||run.moves.length>Math.round(def.cells*def.tilesRatio)-def.start.length||typeof run.guide!=='boolean')throw Error('Île invalide')
    if(run.guide&&(id!==1||run.moves.slice(0,steps.length).some(([q,r],i)=>steps[i][0]!==q||steps[i][1]!==r)))throw Error('Parcours invalide')
+   if(run.branch!==undefined?(k==='memories'||!out.plays[id]):k==='alternates')throw Error('Variante sans souvenir')
    const {game,fusions}=rebuild(id,run)
    // Un dernier choix en attente n'a encore rapporté aucune récompense.
    if(run.pending!==undefined&&(run.pending!==true||k!=='runs'||
       !(fusions.some(f=>f.at===game.placements)||available(game,fusions)||
         canCompleteCollection(book,game,id))))throw Error('Dernier tour invalide')
-   if(game.score!==run.score||game.ended!==(k==='memories'||!!run.pending))throw Error('Partie incompatible')
+   if(game.score!==run.score||game.ended!==(k!=='runs'||!!run.pending))throw Error('Partie incompatible')
    out[k][id]={moves:run.moves.map(([q,r])=>[q,r]),score:game.score,guide:run.guide,fusions}
+   if(run.branch)out[k][id].branch={season:run.branch.season,family:run.branch.family}
    if(run.cycle)out[k][id].cycle=run.cycle
    if(run.cycle&&run.regional===true)out[k][id].regional=true
    // Une ancienne transmission reste visible au survol de Plumepré et d’Encremer.
@@ -188,7 +203,7 @@ function decode(raw){
    if(value.learned===undefined&&!out.learned&&id===1&&run.cycle&&!run.moves.length&&!run.cycle.length&&!run.house)Object.assign(out[k][id],{intro:0,regional:true})
    if(run.free)out[k][id].free=true
    {
-    const state=tale(game,k==='memories',volumes[id])
+    const state=tale(game,k!=='runs',volumes[id])
     const picked=checkedPicks(run.picked,state)
     // Seule la V4.8 rangeait automatiquement les objets en cours de partie.
     // Ne pas ramasser à la migration ceux que cette version n’avait pas encore révélés.
@@ -198,7 +213,7 @@ function decode(raw){
     remember(book,state,locks[id]?state.items.map(o=>o.id):collected)
     if(locks[id])book.lock??=readLock(id,undefined,book.items.length)
     if(k==='runs'&&picked.length)out[k][id].picked=picked
-    if(k==='memories'&&run.found!==undefined)out[k][id].found=checkedPicks(run.found,state)
+    if(k!=='runs'&&run.found!==undefined)out[k][id].found=checkedPicks(run.found,state)
    }
    if(run.house!==undefined){
     // Avant la V4.9.3, seule la dernière case du souvenir était possible.
@@ -228,7 +243,7 @@ function decode(raw){
        return pair
       })
      }
-     travelMail(out.book,game.board,out[k][id].house,k==='memories')
+     travelMail(out.book,game.board,out[k][id].house,k!=='runs')
     }
    }
    if(run.pending)out[k][id].pending=true
@@ -449,9 +464,36 @@ export class Campaign {
   return {def,free,poses:Math.round(def.cells*def.tilesRatio)-def.start.length}
  }
  get earned(){return this.game.thresholds.filter(n=>n<=this.game.score).length}
- open(id,{restart=false,memory=false}={}){
+ // Une seule reconstruction par consultation, au lieu de quatre parties.
+ // La campagne d'origine ne change ni pendant le choix ni pendant l'essai.
+ branches(id){
+  const source=this.data.memories[id]
+  if(!source||this.data.runs[id])return []
+  const rows=[]
+  const note=game=>rows.push({
+   season:game.placements/game.seasonLength,
+   seeds:game.queue.remaining,
+   families:volumes[id].endings.filter(e=>witness(game,e.family)).map(e=>e.family)
+  })
+  const spring=createRun(id,true)
+  note(spring)
+  if(source.free)rebuild(id,branchRun(source,3*spring.seasonLength),note)
+  return rows
+ }
+ open(id,{restart=false,memory=false,branch,alternate=false}={}){
   if(!Number.isInteger(id)||id<1||id>this.limit)return false
-  let run=memory?this.data.memories[id]:this.resumable(id,restart)
+  if(alternate)memory=true
+  let run=memory?(alternate?this.data.alternates?.[id]:this.data.memories[id]):this.resumable(id,restart)
+  if(branch!==undefined){
+   const source=this.data.memories[id]
+   if(!source||run||memory||restart||this.blocked||!Number.isInteger(branch?.season)||
+      branch.season<0||branch.season>3||branch.season&&!source.free||
+      branch.family!==null&&!volumes[id].endings.some(e=>e.family===branch.family))return false
+   const at=branch.season*chapter[id-1].def.seasonLength
+   run=at?branchRun(source,at):{moves:[],fusions:[],cycle:[],free:true,guide:false,regional:true}
+   if(!at&&this.data.learned<stage.harmony)run.intro=this.data.learned
+   run.branch={season:branch.season,family:branch.family}
+  }
   if(memory&&(!run||restart))return false
   if(!run||restart){
    run={moves:[],fusions:[],score:0,guide:id===1&&!this.data.plays[1]&&!this.data.guideOff}
@@ -461,6 +503,7 @@ export class Campaign {
    }
   }
   const {game,turns}=rebuild(id,run)
+  if(branch)run.score=game.score
   Object.assign(this,{id,run,game,turns,memory})
   this.recordSeals()
   // Ouvrir une sauvegarde antérieure ne doit pas la réécrire avant le premier changement.
@@ -510,18 +553,25 @@ export class Campaign {
   // Le don reste acquis même si le survol est passé ou si l'application
   // se ferme avant le retour sur la carte. Le souvenir garde son animation.
   const next=id<chapter.length?milestone(id+1,0):0
-  if(next>Math.max(data.learned,learned(game))){
+  if(!run.branch&&next>Math.max(data.learned,learned(game))){
    data.learned=next
    if(next>=stage.pocket)run.bequest=true
   }
   delete run.pending
-  data.plays[id]=(data.plays[id]||0)+1
-  data.best[id]=Math.max(game.score,data.best[id]||0)
-  data.stars[id]=Math.max(game.result.stars,data.stars[id]||0)
-  if(game.cycle?.events.some(e=>e.type==='festival'))(data.harmonies??={})[id]=true
-  data.seeds+=game.result.seeds
+  if(run.branch){
+   // La trace, les records et les récompenses restent ceux des parties
+   // complètes. Seul le Livre est commun aux différents chemins.
+   data.alternates??={}
+   data.alternates[id]=run
+  }else{
+   data.plays[id]=(data.plays[id]||0)+1
+   data.best[id]=Math.max(game.score,data.best[id]||0)
+   data.stars[id]=Math.max(game.result.stars,data.stars[id]||0)
+   if(game.cycle?.events.some(e=>e.type==='festival'))(data.harmonies??={})[id]=true
+   data.seeds+=game.result.seeds
+   data.memories[id]=run
+  }
   cacheSurvey(id,run,game)
-  data.memories[id]=run
   delete data.runs[id]
   this.memory=true
   // Les objets encore visibles sont recueillis à la fin de cette tentative.

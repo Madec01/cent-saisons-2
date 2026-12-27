@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.51.0 · Les chemins du souvenir
+
+- Depuis l’atlas, une île terminée propose le libre choix ou trois intentions inspirées de ses vraies fins. L’intention favorise jusqu’à deux graines. Une piste grisée invite à remonter plus tôt si la recherche ne confirme aucun chemin.
+- Le retour à une saison rejoue les choix précédents, y compris les gestes de réserve. Un ancien souvenir à côte fixe propose le printemps. La dernière variante est enregistrée séparément, hors classement. Les fins et trouvailles enrichissent le Livre.
+- Démo 1.16.0. Contrôles sur douze îles, reprise, export et relecture, avec comparaison des records et des souvenirs avant et après une variante.
+
 ## V4.50.0 · Un défi par île
 
 - La réserve se transmet à Rocambre et s’utilise à Plumepré. Les coffres arrivent à Portécume, Éclosion à Selbrune après 144 poses. Les anciens dons et les parties en cours sont conservés.

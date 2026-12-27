@@ -182,7 +182,7 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
    if(locked){row.hidden=true;return}
    const known=done||!!runs[id]
    row.classList.add(done?'complete':known?'underway':'uncharted')
-   const state=n?'Reprendre · '+n+' pose'+(n>1?'s':''):done?'Rejouer · '+best[id]+' pts':'Commencer · '+c.setup(id).poses+' poses'
+   const state=runs[id]?.branch?'Reprendre ma variante':n?'Reprendre · '+n+' pose'+(n>1?'s':''):done?'Rejouer · '+best[id]+' pts':'Commencer · '+c.setup(id).poses+' poses'
    const rank=done?'★'.repeat(stars[id]||0)+'☆'.repeat(3-(stars[id]||0)):''
    b.innerHTML='<span class="islandPlate"><b>'+(known?name:'Terres inconnues')+'</b><span>'+state+'</span></span>'
    b.querySelector('.islandPlate').insertAdjacentHTML('afterbegin',
