@@ -18,9 +18,9 @@ Le chêne et son îlot sont modélisés dans Blender avec dawn-model.py. dawn-re
 
 ## Ce dont la mer se souvient
 
-Le jeu anime le voilier, le village flottant, le Grand Arbre et les graines avec Three.js. Le Grand Arbre est une sculpture originale générée dans Blender avec grand-arbre.py. Le bois, les cicatrices et le battement de la sève sont éclairés dans le moteur. Le décor du message du Grand Arbre a été modélisé et rendu dans Blender Cycles avec le script de rendu. Le texte manuscrit utilise Italianno. Les sous-titres utilisent Georgia ou la police à empattements du système.
+Le jeu anime le voilier, le village flottant et le Grand Arbre avec Three.js. Le Grand Arbre est une sculpture originale générée dans Blender avec grand-arbre.py. Le bois, les cicatrices et le battement de la sève sont éclairés dans le moteur. Dans la vision, le visage du Grand Arbre, ses mains et les neuf graines sont dessinés en SVG et animés par [vision.js](src/campaign/vision.js). Les sous-titres utilisent Georgia ou la police à empattements du système.
 
-Sound a généré la musique originale (*maree.mp3*). La piste d’ambiance (*greement.mp3*) associe les enregistrements de mât de Pfannkuchn, de plancher de TheBuilder15, de papier d’aunrea, d’arbre de Department64, et les pistes *sea*, *lake*, *harbour*, *wind* et *rain* créditées ci-dessous. Le tonnerre et le carillon du don restent indépendants. Les deux pistes principales sont dans [assets/studio](assets/studio/).
+Sound a généré la musique originale (*maree.mp3*). La piste d’ambiance (*greement.mp3*) associe les enregistrements de mât de Pfannkuchn, de plancher de TheBuilder15, de papier d’aunrea, d’arbre de Department64, et les pistes *sea*, *lake*, *harbour*, *wind* et *rain* créditées ci-dessous. Le mixage coupe les deux froissements de papier durant la vision. Le bruitage du don (*paume.mp3*) mêle des graines générées avec Sound à un froissement de feuilles issu de *seed_leaf* (source 637547, voir les crédits des bruitages). Le tonnerre et le don utilisent des pistes indépendantes. Les deux pistes principales sont dans [assets/studio](assets/studio/).
 
 ## Arbres du Souvenir
 

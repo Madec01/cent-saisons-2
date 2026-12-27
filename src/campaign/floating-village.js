@@ -1,7 +1,7 @@
 // Le voilier du jeu traverse le village et rejoint les vestiges du Grand Arbre.
 import * as T from '../../vendor/three.module.min.js'
 import {tempest} from './breakwater.js'
-import {packed,count,buds} from './ancient-oak.js'
+import {packed,count} from './ancient-oak.js'
 import {ease} from './remembrance.js'
 const {sin,cos,PI,max,min}=Math
 const TAU=2*PI,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
@@ -264,7 +264,7 @@ function shower(rnd){
 }
 
 // Le sillage relie le village, à trente-quatre unités au sud, au dernier
-// rocher. La seule ellipse a lieu dans la cabine, sous le papier opaque.
+// rocher. La seule ellipse a lieu pendant la vision du Grand Arbre.
 export function villageFrame(t,aspect,reduced,soft=false){
  const e=(a,b)=>ease(t,a,b),storm=tempest(t,reduced,soft)
  const rain=e(16.7,21.5)*(1-e(24.4,28.6)),dawn=e(24,36)
@@ -398,28 +398,10 @@ function lastShore(scene,solid,ico,rnd){
  const tree=new T.Mesh(ancientOak(),wood)
  wood.forceSinglePass=cliff.material.forceSinglePass=true
  scene.add(tree)
- const sparks=[],nuts=[]
+ const sparks=[]
  for(let i=0;i<117;i++)sparks.push((rnd()-.5)*5,.48+4*rnd(),-rnd()*2.9)
  const pollen=lights(sparks,1)
  scene.add(pollen)
- const seed=builder()
- seed.face(0xf8a234,0,0,0,.063,.109,.059,ico)
- seed.rod(0xd99a51,V(0,.081,0),V(.036,.16,0),.011,.005)
- for(const dir of [-1,1]){
-  const a=V(.019,.12,0),b=V(.145*dir,.174,.022)
-  for(const s of [-1,1])seed.tri(s>0?0xf9cb4c:0x94a94b,a,b,V(.076*dir,.16+.038*s,.044*s))
- }
- const grain=seed.mesh(solid)
- const seam=new T.Mesh(new T.IcosahedronGeometry(1),new T.MeshBasicMaterial({color:0xffe6a1}))
- seam.scale.set(.066,.082,.021)
- grain.add(seam)
- for(let i=0;i<9;i++){
-  const [x,y,z]=buds[i]
-  const obj=grain.clone(),halo=lights([0,0,0],0)
-  obj.add(halo)
-  scene.add(obj)
-  nuts.push({obj,halo,from:V(x,y,z)})
- }
  const glow=new T.PointLight(0xffaf48,0,5.6)
  scene.add(glow)
  return (t,clock,height,reduced)=>{
@@ -440,22 +422,6 @@ function lastShore(scene,solid,ico,rnd){
   const trail=ease(t,31.2,36.9)
   glow.position.set(0,1.93,-1.03-2.6*trail)
   glow.intensity=pulse.value*.54+trail*.46
-  for(const [i,{obj,from,halo}] of nuts.entries()){
-   const k=ease(t,30.5+i*.32,36.2+i*.17)
-   const a=i*2.4+(reduced?0:3.4*k),r=i===0?0:.23+.037*i
-   const dest=V(r*cos(a),1.67+r*sin(a)*.72,-3.16+.2*cos(i))
-   // Les graines se détachent des branches, puis passent devant le tronc.
-   const arc=reduced?0:sin(PI*k)
-   obj.position.copy(from).lerp(dest,k)
-   obj.position.z-=arc*(1.17+.42*cos(i))
-   obj.position.y+=arc*.38
-   obj.position.x+=.51*arc*sin(a)
-   obj.rotation.set(-.3,clock*.97+i,.46*sin(i+clock))
-   obj.visible=k>0&&t<38
-   obj.scale.setScalar(.05+.75*ease(k,0,.7))
-   halo.material.uniforms.size.value=height*.38
-   halo.material.uniforms.energy.value=k*.84
-  }
  }
 }
 

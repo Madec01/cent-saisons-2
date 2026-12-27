@@ -1,6 +1,6 @@
 // Le numéro d’un feuillet est celui de l’île. La première page raconte la rencontre.
 export const pages=[
- ['Les dernières graines','Nous autres Sylvènes vivons au rythme du Grand Arbre. Quand son cœur ralentit, le nôtre aussi. Voilà pourquoi, il y a dix ans, nous avons quitté le village flottant.','Sur ce qui reste de son île, il m’a confié ses dernières graines. Une pour un bois, une autre pour un champ… À moi de trouver où les semer pour que chaque arbre du Souvenir puisse à nouveau porter son île.'],
+ ['Les dernières graines','Nous autres Sylvènes vivons au rythme du Grand Arbre. Quand son cœur ralentit, le nôtre aussi. Voilà pourquoi, il y a dix ans, nous avons quitté le village flottant.','J’ai posé la main sur son écorce. Les yeux fermés, j’ai vu son visage. Il a versé ses dernières graines dans mes paumes. Quand j’ai rouvert les yeux, elles y étaient encore. À moi de retrouver les arbres du Souvenir et de semer à leurs pieds.'],
  ['Ce qui nous porte',
   'J’ai plongé sous Brindelune. Mon plomb de sonde a filé jusqu’au bout de la corde. Il n’a pas touché le fond.',
   'Au-dessus de moi, les racines du chêne serraient la terre entre leurs doigts.',

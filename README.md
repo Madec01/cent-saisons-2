@@ -1,10 +1,10 @@
-# Cent Saisons 2 · V4.71.5
+# Cent Saisons 2 · V4.71.6
 
 Après dix années en mer, ton expédition retrouve le Grand Arbre. Le cœur des Sylvènes bat au rythme du sien. Il te confie les dernières graines du Souvenir. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
 Un conseil d’écoute au casque précède MaDeC pendant cinq secondes. Touche **Passer** une seule fois pour rejoindre le menu dès que le moteur est prêt. L’accueil montre d’abord un vallon printanier, puis ta dernière île restaurée avec ses Graines voyageuses. **Continuer l’aventure** retrouve ta partie ou te rapproche de la prochaine escale, en laissant les nouveaux dessins de la carte se terminer. Depuis l’accueil, **Journal de bord → Revoir l’ouverture** rejoue la signature MaDeC et la naissance du paysage. La musique du menu reprend ensuite au même endroit.
 
-La première campagne commence par *Ce dont la mer se souvient*, un voyage de 63 secondes du village flottant au Grand Arbre. Tu peux mettre le prologue en pause pour lire ses mots, ou toucher **Passer** pour ouvrir la carte. Pour le revoir, ouvre **Journal de bord → Revoir le prologue** sur l’accueil. Les sauvegardes déjà entamées et les appareils qui réduisent les animations passent directement à la carte.
+La première campagne commence par *Ce dont la mer se souvient*, un voyage de 63 secondes du village flottant au Grand Arbre. Au dernier battement, le voyageur voit le visage du Grand Arbre et reçoit ses dernières graines dans les mains. Tu peux mettre le prologue en pause pour lire ses mots, ou toucher **Passer** pour ouvrir la carte. Pour le revoir, ouvre **Journal de bord → Revoir le prologue** sur l’accueil. Les sauvegardes déjà entamées et les appareils qui réduisent les animations passent directement à la carte.
 
 Chaque tuile est une graine qui restaure un type de terrain. Le premier hameau apparaît en ruines autour de l’arbre. Ses liens comptent dès la première pose. La terre reverdit, les premières maisons reviennent à la deuxième pose et le hameau retrouve sa taille habituelle à la quatrième.
 
@@ -510,7 +510,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.30.5
+## Démo 1.30.6
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/100-saisons-2-demo/)
 

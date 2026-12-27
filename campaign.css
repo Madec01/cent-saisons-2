@@ -1202,32 +1202,18 @@ body:has(#updateStatus:not(:empty)) #mapMenu:after{content:"";position:absolute;
 #memoryFilm{
  position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;
  margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:none;overflow:hidden;
- color:#fff6dd;isolation:isolate;touch-action:none;user-select:none;--lamp:0
+ color:#fff6dd;isolation:isolate;touch-action:none;user-select:none
 }
 #memoryFilm::backdrop{background:none}
-#memoryFilm :is(.vignetteFilm,.cabin,.tideVeil){position:absolute;inset:0;pointer-events:none}
+#memoryFilm :is(.vignetteFilm,.treeVision,.tideVeil){position:absolute;inset:0;pointer-events:none}
 #memoryFilm .tideVeil{background:
  radial-gradient(ellipse at 68% 28%,#ffb76580,transparent 58%),
  linear-gradient(#ffe5b9aa 0%,transparent 55%);opacity:0}
 #memoryFilm .vignetteFilm{background:linear-gradient(#04172880,transparent 16%,transparent 55%,#061724b3 85%,#061724df),
  radial-gradient(ellipse at 50% 44%,transparent 37%,#02111e57 91%)}
-#memoryFilm .cabin{display:grid;place-items:center;opacity:0;overflow:hidden;background:radial-gradient(#38200f,#130f0a 78%)}
-#memoryFilm .desk{
- flex:none;position:absolute;aspect-ratio:1;width:min(192vw,137dvh);
- background:center/cover url(./assets/studio/cabine.webp);
- font-size:min(1.92vw,1.37dvh);transform-origin:center
-}
-#memoryFilm .desk::after{
- content:'';position:absolute;inset:-1%;background:
- radial-gradient(ellipse at 27% 20%,rgba(255,172,54,var(--lamp)),transparent 45%),
- radial-gradient(closest-side,transparent 66%,#150e0bf2 99%),linear-gradient(transparent 68%,#120c08a8);
- pointer-events:none
-}
-#memoryFilm .manuscript{position:absolute;inset:29.65% 30.5% auto;
- transform:rotate(-4.3deg);font:normal 4.42em/.956 Italianno,cursive;color:#422817}
-.manuscript span{display:block;white-space:nowrap;clip-path:inset(-50% 100% -50% -10%)}
-.manuscript span:first-child{margin:0 0 .23em 7%}
-.manuscript span:last-child{text-align:right;font-size:1.26em;padding-right:9%;margin-top:-.46em}
+#memoryFilm .treeVision{opacity:0;overflow:hidden;background:radial-gradient(ellipse at 50% 32%,#50887d,#123747 51%,#041725 95%)}
+#memoryFilm .treeVision svg{position:absolute;left:50%;translate:-50% 0;width:max(100%,65.72dvh);height:100%;overflow:visible}
+#memoryFilm .treeVision::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 62%,#051927 92%)}
 #memoryFilm .chapterZero,#memoryFilm .journalLine{
  position:absolute;left:50%;transform:translateX(-50%);margin:0;text-align:center;
  width:92%;opacity:0;text-shadow:0 1px 5px #05121d,0 1px 16px #0f1721,0 1px 2px #042833;
@@ -1248,7 +1234,6 @@ body:has(#updateStatus:not(:empty)) #mapMenu:after{content:"";position:absolute;
  background:radial-gradient(ellipse,#041529a8 0%,#061a2859 49%,transparent 72%)
 }
 #memoryFilm .treeWords{color:#ffe3a3;font-style:italic}
-#memoryFilm .manuscript span:last-child{font-size:1.13em;margin-top:-.04em}
 .journalLine span{display:block;width:fit-content;margin:auto;padding:.45em .2em;margin-block:-.45em}
 @media (prefers-reduced-motion:no-preference){
  .journalLine span{mask-image:linear-gradient(to right,#000 var(--ink),transparent calc(var(--ink) + 20%))}
@@ -1261,7 +1246,6 @@ body:has(#updateStatus:not(:empty)) #mapMenu:after{content:"";position:absolute;
 #memoryFilm.paused .filmControls{background:#071d2b88;border-radius:24px}
 #readFilm{font:italic 16px Georgia,serif;color:#693f24;background:#805b2812;border-color:#805b2844}
 @media(min-aspect-ratio:4/5){
- #memoryFilm .desk{width:157dvh;font-size:1.57dvh}
  #memoryFilm .journalLine{bottom:6%}
  #memoryFilm .chapterZero{top:8%}
 }

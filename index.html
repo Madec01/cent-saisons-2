@@ -192,21 +192,110 @@
 </div>
 <dialog id="memoryFilm" aria-label="Ce dont la mer se souvient">
  <div class="tideVeil" aria-hidden="true"></div>
- <div class="cabin">
-  <div class="desk">
-   <div class="manuscript">
-    <span>Voici mes dernières</span>
-    <span>graines du Souvenir.</span>
-    <span>Chacune porte une terre.</span>
-    <span>Dans chaque région,</span>
-    <span>retrouve les arbres</span>
-    <span>du Souvenir.</span>
-    <span>Sème pour les réveiller.</span>
-    <span>Leurs racines porteront</span>
-    <span>les îles à nouveau.</span>
-    <span>Le Grand Arbre</span>
-   </div>
-  </div>
+ <div class="treeVision" aria-hidden="true">
+  <svg viewBox="0 0 460 700" fill="none" stroke-linecap="round" stroke-linejoin="round">
+   <defs>
+    <linearGradient id="spiritWood" x2="0" y2="1">
+     <stop stop-color="#1b3642"/><stop offset=".49" stop-color="#285553"/><stop offset="1" stop-color="#092636"/>
+    </linearGradient>
+    <linearGradient id="spiritFace" x2="0" y2="1">
+     <stop stop-color="#2a5957"/><stop offset=".57" stop-color="#367269"/><stop offset="1" stop-color="#b88c57"/>
+    </linearGradient>
+    <linearGradient id="spiritFingers" x2=".2" y2="1">
+     <stop stop-color="#ffe6a5"/><stop offset=".28" stop-color="#b48b51"/><stop offset="1" stop-color="#28534a"/>
+    </linearGradient>
+    <linearGradient id="sailorSkin" x2=".12" y2="1">
+     <stop stop-color="#ffdf97"/><stop offset=".43" stop-color="#d78649"/><stop offset=".74" stop-color="#965039"/><stop offset="1" stop-color="#422c32"/>
+    </linearGradient>
+    <radialGradient id="spiritGlow"><stop stop-color="#fffab4"/><stop offset=".19" stop-color="#ffb745" stop-opacity=".68"/><stop offset="1" stop-color="#e79d36" stop-opacity="0"/></radialGradient>
+    <radialGradient id="spiritSun"><stop stop-color="#fff8b6"/><stop offset=".67" stop-color="#eac677"/><stop offset="1" stop-color="#cf8c57"/></radialGradient>
+    <linearGradient id="spiritNut" x2=".32" y2="1"><stop stop-color="#fffde1"/><stop offset=".43" stop-color="#ffdd65"/><stop offset="1" stop-color="#d56725"/></linearGradient>
+    <g id="spiritLeaf">
+     <path d="M0 0Q-11-15 0-30Q12-16 0 0" fill="currentColor"/>
+     <path d="M0 3L0-21" stroke="#ffe6a0" opacity=".66"/>
+    </g>
+    <g id="spiritOak">
+     <path d="M236 272C160 233 141 300 94 242C62 201 37 254-25 186C8 240 34 219 69 249Q-38 222-84 275Q-25 231 13 256Q132 312 23 387C95 371 89 311 148 331Q185 372 77 468L235 509" fill="url(#spiritWood)"/>
+     <path d="M220 271Q179 312 145 236C127 193 166 171 116 147Q65 125 46 72C51 107 64 122 90 140Q54 127 25 139C118 132 132 180 121 201Q104 176 78 173Q38 165 11 158C46 183 97 164 112 217Q104 199 73 202C140 218 88 284 205 309" fill="#163a41" stroke="#467065"/>
+     <path d="M205 261C120 196 197 151 141 107Q119 93 118 51Q109 75 129 111Q91 95 92 68C94 119 165 121 149 152Q148 139 121 141Q163 155 142 184C128 221 159 280 187 299" fill="#1e4545" stroke="#668571"/>
+     <path d="M214 285C128 222 232 115 147 74C177 105 170 113 176 156C163 124 142 149 139 104C133 167 181 121 164 216Q148 178 112 207Q151 197 153 261L179 311" fill="#2a5550"/>
+     <g stroke="#c0ac65" opacity=".6">
+      <path d="M197 272C132 191 206 144 168 97M181 288C137 257 141 193 110 181M152 247Q145 210 155 181T136 116M124 213Q115 143 55 139M69 127Q80 136 82 158M130 211Q137 176 123 161"/>
+      <path d="M60 155Q113 146 128 181M59 141Q54 174 36 188M84 135Q70 115 76 81M140 112Q153 93 139 72M155 156Q163 104 179 82M165 131Q128 129 118 121"/>
+     </g>
+     <g stroke="#669e79" stroke-width="1.5" opacity=".52">
+      <path d="M202 280C114 248 89 279 76 328M150 304Q96 286 62 359M35 236C77 238 78 278 148 279M157 280Q110 261 117 236M109 276Q75 258 5 247M85 256Q76 226 52 223M157 255Q166 207 143 199M195 290Q114 355 101 405"/>
+     </g>
+    </g>
+    <g id="spiritHalf">
+     <path d="M231 133Q175 137 151 98C183 149 212 129 199 194Q164 143 141 164C181 171 157 226 189 249Q153 246 141 217C147 277 199 243 192 306Q167 273 132 287C177 288 134 385 70 427Q138 411 156 363Q141 454 60 510L231 563" fill="url(#spiritWood)" stroke="#668973"/>
+     <path d="M230 263C164 222 202 189 176 153Q214 177 204 126Q220 152 230 137" fill="url(#spiritFace)"/>
+     <path d="M230 156Q194 127 206 99Q182 136 221 174L230 193M202 247Q168 220 189 179Q165 197 169 178Q167 236 202 247" fill="#1c4242"/>
+     <path d="M230 255Q190 236 193 198Q208 229 216 201L230 164" fill="#77a17d" opacity=".42"/>
+     <path d="M197 194Q203 184 221 197Q222 224 226 225Q213 225 214 215Q190 209 197 194" fill="#112d35"/>
+     <path d="M194 185Q211 183 222 193Q195 184 190 195M225 193L227 219L222 221" fill="#a2af79"/>
+     <path d="M198 197Q211 202 218 198Q211 211 198 197" fill="#ffefb0" class="spiritEye"/>
+     <path d="M202 205Q211 211 217 204M224 227L230 228M220 235Q227 237 231 235" stroke="#ffdf99" stroke-width="1.3"/>
+     <path d="M205 213Q209 226 218 230M199 210Q202 224 213 233M205 186Q212 168 196 155M191 179Q201 202 189 211M180 190Q180 234 209 248M212 242Q214 268 230 275M221 251Q197 252 185 233M205 250C237 295 177 281 183 364M218 255Q224 292 211 307M195 327Q217 331 218 289M224 322Q167 370 184 415M165 303C192 345 133 401 128 457M188 285Q169 271 159 273M172 316Q211 276 176 254M196 128Q187 154 203 174" stroke="#eac978" opacity=".7"/>
+     <path d="M229 174Q207 126 222 89Q223 128 238 143" fill="#244a48"/>
+    </g>
+    <g id="spiritArm">
+     <path d="M140 283Q102 274 68 334Q36 401 133 399L225 377L197 346L112 345Q152 315 140 283" fill="url(#spiritWood)" stroke="#668973"/>
+     <path d="M85 376Q114 391 168 363M119 303Q63 376 142 354M128 291Q24 376 137 388M75 332Q93 415 184 371" stroke="#bca267" opacity=".65"/>
+     <path d="M119 355Q146 335 168 327Q206 304 206 314Q207 321 182 335Q200 334 218 338L230 349Q237 356 225 358Q235 367 217 368Q217 375 198 375Q145 384 119 355" fill="url(#spiritFingers)" stroke="#fae5a0"/>
+     <path d="M166 349Q196 358 225 358M159 354Q186 366 217 368M148 358Q179 374 198 375M148 347Q159 338 181 335" stroke="#533f30" opacity=".8"/>
+     <use href="#spiritLeaf" transform="translate(121 379) rotate(-52) scale(1.7)" color="#467464"/>
+     <use href="#spiritLeaf" transform="translate(118 380) rotate(-13) scale(1.3)" color="#ba8f43"/>
+    </g>
+    <g id="sailorHand">
+     <path d="M158 465L200 478L183 530L126 506Z" fill="#6c3e30"/>
+     <path d="M143 487L160 479Q154 449 172 421Q181 404 192 409Q197 397 206 402Q216 392 222 405Q230 400 230 418L232 457Q224 491 186 506L167 510" fill="url(#sailorSkin)" stroke="#673b2b" stroke-width="1.6"/>
+     <path d="M192 409Q181 431 186 437M206 402Q194 425 201 433M222 405Q211 427 218 437M230 457Q215 482 178 482M225 445Q211 440 196 437" stroke="#9e5536" stroke-width="1.5"/>
+     <path d="M159 480Q156 465 149 456Q143 442 153 428Q157 418 162 421Q171 424 167 443L178 451Q201 461 198 475" fill="url(#sailorSkin)" stroke="#a65937" stroke-width="1.6"/>
+     <path d="M162 422Q154 424 151 437Q158 443 162 431" fill="#f3b582"/>
+     <path d="M180 417Q188 404 192 411M195 405Q202 397 206 404M208 402Q216 396 220 404M223 406Q227 401 229 412" stroke="#fff1bc" stroke-width="2"/>
+     <path d="M148 466Q177 481 207 496L126 721H-124Z" fill="#183f52" stroke="#0f2c3c" stroke-width="3"/>
+     <path d="M148 466L207 496L182 529L125 497Z" fill="#347477" stroke="#cd9b57" stroke-width="2"/>
+     <path d="M137 492L187 520M143 483L192 511M136 501L63 622M173 535L156 574" stroke="#79a59a" stroke-width="2"/>
+     <path d="M152 494L169 493L177 508L160 508Z" fill="#e1ae57"/><circle cx="165" cy="501" r="4" fill="#763e2e"/>
+    </g>
+    <g id="visionSeed">
+     <ellipse rx="23" ry="23" fill="url(#spiritGlow)"/>
+     <path d="M0-8Q10 1 4 6Q-1 10-5 5Q-9 1 0-8" fill="url(#spiritNut)" stroke="#ffeb9c"/>
+     <path d="M-1-4Q-4 0-3 3" stroke="#fffbd8" stroke-width="1.6"/>
+     <path d="M0-7Q-2-12-10-12Q-7-6 0-7Q8-7 9-15Q3-14 0-7" fill="#cfe482" stroke="#fded97"/>
+    </g>
+   </defs>
+   <g class="visionView">
+    <g class="visionMoon">
+     <circle cx="230" cy="203" r="265" fill="url(#spiritGlow)" opacity=".8"/>
+     <circle cx="230" cy="203" r="128" fill="url(#spiritSun)"/>
+     <circle cx="230" cy="203" r="135" stroke="#ffe096" opacity=".65"/>
+    </g>
+    <g class="visionBoughs">
+     <use href="#spiritOak"/><use href="#spiritOak" transform="translate(460 0) scale(-1 1)"/>
+     <g class="visionLeaves"></g>
+    </g>
+    <g class="visionBody">
+     <use href="#spiritHalf"/><use href="#spiritHalf" transform="translate(460 0) scale(-1 1)"/>
+     <path d="M230 92Q213 117 230 167Q247 117 230 92" fill="#426d55" stroke="#fdd389"/>
+     <path d="M230 128Q221 151 230 163Q239 151 230 128" fill="#ffde86"/>
+     <path d="M230 259Q229 309 233 346" stroke="#efe485" opacity=".65"/>
+     <ellipse class="visionHeart" cx="230" cy="294" rx="72" ry="77" fill="url(#spiritGlow)"/>
+     <path d="M230 277Q210 299 230 308Q250 299 230 277" fill="#ffefad"/>
+    </g>
+    <g class="visionArms">
+     <use href="#spiritArm"/><use href="#spiritArm" transform="translate(460 0) scale(-1 1)"/>
+     <path d="M154 310Q225 322 309 305Q267 368 211 345Q179 338 154 310" fill="#4a8051" stroke="#ffdf8c" stroke-width="2"/>
+     <path d="M160 314Q226 348 305 308M189 326L184 317M202 332L197 320M210 334L206 342M256 329L268 336M265 325L277 313M226 332L217 322" stroke="#edd46e" stroke-width="1.4"/>
+    </g>
+    <g class="visionHands">
+     <use href="#sailorHand"/><use href="#sailorHand" transform="translate(460 0) scale(-1 1)"/>
+    </g>
+    <g class="visionGift"></g>
+    <g class="visionMotes"></g>
+   </g>
+  </svg>
  </div>
  <div class="vignetteFilm" aria-hidden="true"></div>
  <div class="chapterZero" aria-hidden="true">
@@ -281,7 +370,7 @@
   <button id="preferences">Son et image</button>
   <button id="installGame">Installer</button>
  </div>
- <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.71.5</small></div>
+ <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.71.6</small></div>
  <div id="updateStatus" role="status"></div>
  <h3>Avancé</h3>
  <div class="mapOptions">
@@ -503,7 +592,7 @@
  <p id="devError" role="alert" hidden></p>
 </dialog>
 <dialog id="saves">
- <div class="kicker">Cent Saisons · V4.71.5</div><h2>Sauvegardes</h2>
+ <div class="kicker">Cent Saisons · V4.71.6</div><h2>Sauvegardes</h2>
  <p>Chaque pose est sauvegardée dans ce navigateur. La progression reste propre à cet appareil et à cette adresse web.</p>
  <p>Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil. L’import remplace la progression de la campagne après confirmation.</p>
  <input id="loadfile" type="file" accept=".json,application/json" hidden>
