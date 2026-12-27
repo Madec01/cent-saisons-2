@@ -98,14 +98,25 @@ with sync_playwright() as pw:
    p.wait_for_function('!media[2].paused')
    p.evaluate('media[2].currentTime=18')
    for i in range(2):
-    p.evaluate('''window.sawLeaf=false
-    new MutationObserver(()=>{if(document.querySelector('#prologue .emblem canvas'))window.sawLeaf=true})
-     .observe(document.body,{childList:true,subtree:true})
-    replayStudio.click()''')
+    p.evaluate('replayStudio.click()')
+    if i:
+     p.evaluate('''()=>{
+      window.sawWave=false
+      const watch=new MutationObserver(()=>{
+       const layer=document.querySelector('.studioWater')
+       if(!layer || layer.querySelectorAll('span').length!==3)return
+       const film=dawn.getBoundingClientRect(),water=layer.getBoundingClientRect()
+       const effects=layer.getAnimations({subtree:true})
+       window.sawWave=['x','y','width','height'].every(k=>Math.abs(film[k]-water[k])<1)
+         && effects.length===4 && effects.every(a=>Number(a.effect.getKeyframes().at(-1).opacity)===0)
+       watch.disconnect()
+      })
+      watch.observe(document.querySelector('.emblem'),{childList:true,subtree:true})
+     }''')
     p.wait_for_function('dawn.currentTime>0 && media[2].paused')
     if i:
      p.wait_for_selector('#prologue.loading',timeout=45000)
-     assert p.evaluate('sawLeaf')
+     assert p.evaluate('sawWave')
     p.tap('#skipLogo')
     p.wait_for_selector('#prologue',state='detached')
     p.wait_for_function('!media[2].paused && media[2].currentTime>=18')

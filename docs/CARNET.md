@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.71.4 · Les rides de MaDeC
+
+- À la fin de la signature, la feuille de cuivre rejoint l’eau. Trois rides s’élargissent en perspective et s’effacent avant le rivage et le lettrage. Le disque bleu qui recouvrait l’île puis disparaissait brusquement est supprimé.
+- Le film et l’effet partagent le même cadre en portrait et en paysage. La propagation se poursuit pendant le démarrage du moteur. Passer le film ou basculer sur l’image de secours efface immédiatement l’effet.
+- Même correction dans la [démo 1.30.4](https://madec01.github.io/100-saisons-2-demo/). Vidéo, musique, durée de l’ouverture et sauvegardes inchangées.
+
 ## V4.71.3 · Une feuille par pose
 
 - La branche affichait une feuille colorée supplémentaire dès que le panneau de saison était accessible. Elle est supprimée. Le bourgeon rond à cœur doré signale uniquement un pouvoir prêt et disparaît après utilisation.
