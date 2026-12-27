@@ -1035,8 +1035,7 @@ function estuaries35(map){
    if(!exit)continue
    const e=t.outlet=body.exit35=exit
    const vx=e.x-t.x,vz=e.z-t.z,L=hypot(vx,vz)
-   e.dx=vx/L;e.dz=vz/L;e.len=L
-   e.bend=.11*sin(t.x*3+t.z+1)
+   e.dx=vx/L;e.dz=vz/L
    // Le canal vert du masque de profondeur porte le mélange des eaux.
    coast43.overlays.push(()=>{
    ctx.save()
@@ -1053,14 +1052,6 @@ function estuaries35(map){
   }
  }
 }
-function channel35(t,x,z){
- const e=t.outlet
- const h=(x-t.x)*e.dx+(z-t.z)*e.dz
- const f=max(0,min(1,h/e.len))
- const side=(z-t.z)*e.dx-(x-t.x)*e.dz-e.bend*sin(f*PI)
- return hypot(side,min(0,h))-(.283+.30*smooth01((f-.18)/.94)+.054*noise(x*4,z*4))
-}
-
 function shoreLevel(t,x,z,h){
  let d=.64,rock=0,coast
  for(let a of t.shore){
@@ -3264,7 +3255,7 @@ function terrain(t,map){
  if(!t.dormant&&cliff<.53&&place>-.085&&place<.124&&rand>.42&&!win&&f!==4&&f!==9){
  let px=u[0]-left.nx*.105,pz=u[2]-left.nz*.105
  obj('Roseaux',px,H(px,pz)-.017,pz,.53+.76*rand,i)}
- if(cliff>.53&&(!t.inlet||water(u[0],u[2])>.06)&&(!t.outlet||channel35(t,u[0],u[2])>.19)&&hash(90*k+i)>.58)obj('Roc-0'+(i%3+1),u[0]+left.nx*.095,-.038,u[2]+left.nz*.095,.34+hash(55*i)*.71,i)
+ if(cliff>.53&&(!t.inlet||water(u[0],u[2])>.06)&&(!t.outlet||t.stream.distance(u[0],u[2])>.19)&&hash(90*k+i)>.58)obj('Roc-0'+(i%3+1),u[0]+left.nx*.095,-.038,u[2]+left.nz*.095,.34+hash(55*i)*.71,i)
  }}
  if(t.inlet){
   // Des pointes rocheuses sur les bords, hors de la passe navigable.
@@ -4869,15 +4860,16 @@ function riverRoute(map){
    const outgoing=arms.find(a=>a.to===next)
    for(let j=incoming.points.length-2;j>=0;j--){
     const {x,z}=incoming.points[j]
-    append(x,-.004,z,.193+.023*sin(x*3+z),0)
+    append(x,-.004,z,.52*t.stream.width(x,z),0)
    }
    if(!outgoing)break
    for(let j=1;j<outgoing.points.length;j++){
     const {x,z}=outgoing.points[j],f=j/(outgoing.points.length-1)
-    if(t.outlet)append(x,-.004-.027*smooth01((f-.16)/.65),z,.17+.19*f,0)
-    else append(x,-.004,z,.193+.023*sin(x*3+z),0)
+    if(t.outlet)append(x,-.004-.027*smooth01((f-.16)/.65),z,.52*t.stream.width(x,z)+.14*f*f,0)
+    else append(x,-.004,z,.52*t.stream.width(x,z),0)
    }
   }
+  body.streamPath=path.slice(descent.length-1)
   if(season===2)body.drift415=path.filter(v=>!v.fall&&v.y>-.011)
   let P=[],uv=[],indices=[],flowTime=0
   for(let [i,a] of path.entries()){
@@ -5897,8 +5889,8 @@ function beginPose(action,prior){
  let river=waterMap.get(key(q,r))
  if(f===0)river=waterMap.bodies.find(b=>b.kind==='river'&&b.cells.some(c=>hypot(c.q-q+(c.r-r)*.5,(c.r-r)*.866)<1.02))
  if(river?.kind==='river'&&!river.inlet43){
-  a.wave=river.cells.slice(0,river.exit35?river.exit35.index+1:undefined).map(atCell)
-  if(river.exit35)a.wave.push({x:river.exit35.x,z:river.exit35.z})
+  // La lumière suit les mêmes courbes que le courant, y compris au dégel.
+  a.wave=river.streamPath||river.cells.map(atCell)
   let end=a.wave.at(-1)
   if(river.exit35)item('ring',end,1.21,.82,{color:ice,radius:1.55})
  }

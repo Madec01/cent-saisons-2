@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.73 · MaDeC et méandres
+
+- La signature de neuf secondes est tournée sur une prairie du moteur avec la mer du jeu, sa lumière, son écume et le chêne du Souvenir. Une goutte soulève une onde, l’îlot émerge, le chêne traverse les quatre saisons, puis le printemps revient. Le lettrage crème et or reste vectoriel. La dernière feuille rejoint la mer devant la rive.
+- Le film et l’affiche de réduction des animations sont précalculés. L’interpolation de 15 à 60 images par seconde se fait à la production. Le téléphone lit une vidéo H.264. Même son, même geste pour passer, même comportement à la relance et même animation de chargement.
+- Les rivières serpentent aussi sur les alignements de graines. Demi-largeur de référence de 0,293 au lieu de 0,38, avec variations locales, raccord vers les lacs et ouverture à l’embouchure. Le courant, la lumière de pose et les plantes des rives suivent le nouveau lit. Les ponts gardent un passage centré. Seul le rendu change, les règles de l’eau et les sauvegardes restent identiques.
+- Contrôles sur une rivière rectiligne de quatre cases au printemps et en hiver, tests des trois axes, des ponts, des régions et de l’accueil. Lecture en portrait et paysage, passage manuel, relecture après relance et lecture partielle du film hors connexion vérifiés dans Chromium. Édition de sept îles mise à jour en Démo 1.32.
+
 ## V4.72.1 · Expérience au casque
 
 - Le conseil avant MaDeC devient « Pour une expérience plus immersive, joue avec un casque ou des écouteurs. » Durée inchangée de cinq secondes, toujours possible à passer. Même texte dans la démo 1.31.1.
