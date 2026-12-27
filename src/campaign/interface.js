@@ -92,7 +92,7 @@ export function campaignUI(c,{refreshThread,renderer,atlasKit,onSail,open,home,s
   $('resetScope').textContent=all?'Toute la campagne · Cet appareil':label(island)+' · '+c.story.name
   $('resetTitle').textContent=all?'Réinitialiser le jeu ?':'Recommencer l’île ?'
   $('resetDetail').textContent=all
-   ?'Tu repartiras de Brindelune. Tu perdras toutes tes parties, tes records, tes étoiles, tes souvenirs et tes collections sur cet appareil. Les autres îles seront à débloquer de nouveau.'
+   ?'Tu reprendras le voyage depuis le début. Tu perdras toutes tes parties, tes records, tes étoiles, tes souvenirs et tes collections sur cet appareil. Les autres îles seront à débloquer de nouveau.'
    :poses?'Tu perdras ta partie en cours sur cette île ('+poses+(poses===1?' pose).':' poses).'):'Tu repartiras de la première tuile de cette île.'
   $('resetKeep').textContent=all
    ?'Tes réglages, ton album photo et le jeu hors connexion resteront disponibles. Seule une sauvegarde exportée permettra de retrouver ta progression.'
@@ -114,7 +114,7 @@ export function campaignUI(c,{refreshThread,renderer,atlasKit,onSail,open,home,s
    for(const id of ['saves','guide','islandMenu'])if($(id).open)$(id).close()
    if(all){
     home()
-    $('welcome').textContent='Jeu réinitialisé. Brindelune t’attend.'
+    $('welcome').textContent='Jeu réinitialisé. Le voyage peut recommencer.'
    }else open(island,{restart:true})
   }
   confirmation.showModal()

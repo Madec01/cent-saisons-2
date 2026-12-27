@@ -16,7 +16,7 @@ const words=[
  [44.07,47.57,'« Chacune porte une terre.','Retrouve les arbres du Souvenir. »'],
  [47.7,51.35,'« Sème à leurs pieds.','Leurs racines porteront les îles. »'],
  [51.43,55.55,'Dans le creux de ma paume,','une prairie sentait déjà la pluie.'],
- [55.74,59.68,'Au nord, un chêne attendait.','Cap sur Brindelune.']
+ [55.74,59.68,'Puis, du nord, un écho.','Deux coups brefs. Un long.']
 ]
 
 // Les pistes restent indépendantes des listes de lecture. En l’absence
