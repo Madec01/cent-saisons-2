@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='47b0c1595f82585e'
+const version='689c594fce4a918c'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/naturalist-cover.webp": "aca9f3b260b6c7f3737ebdbdb3ce34010241333bc3a424c0e2373b9d6c0c646c",
@@ -130,7 +130,7 @@ const revisions={
  "assets/studio/onde.mp3": "82acde28e5546f0359ab6f54a7e4a58465fe4d21a0bac7978935468d1099a076",
  "assets/studio/paume.mp3": "b9a9febc171a1c2d2e09219c1b7b30f0c21966298d51f183eb056ee113ee76be",
  "campaign.css": "f395198833b398c7381da9e546f0a17dec339cfc35240e44c79c3d388e8fb166",
- "index.html": "3c25d45705c888586ff74710f9507f2f7ea011327c13f933465f54642d38b1c6",
+ "index.html": "5d3271c31d13522b0312daed331eff003d8775163d387982f2000884326a4d1a",
  "manifest.webmanifest": "71fe78a6a135ce8715d7b25ab2215a1d4ba315410f295cec4e97b95f86b6d26d",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
  "nature.css": "aa904176be022e0b156db72832b06e8b5f766f3339aefd51ee61e1f1905d67f3",

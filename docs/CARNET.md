@@ -12,6 +12,11 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.72.1 · Expérience au casque
+
+- Le conseil avant MaDeC devient « Pour une expérience plus immersive, joue avec un casque ou des écouteurs. » Durée inchangée de cinq secondes, toujours possible à passer. Même texte dans la démo 1.31.1.
+- Contrôle du texte sur les deux orientations du format 320 × 568 et mise à jour des caches hors connexion. La musique proposée pour cet écran attend une écoute avant publication.
+
 ## V4.72 · Un cap dans l’atlas
 
 - Au retour sur le parchemin, un seul cachet désigne l’escale conseillée. Un bouton donne le nom de la région à explorer. La coche à l’encre indique les régions entièrement restaurées et le Grand Arbre porte un lien souligné.
