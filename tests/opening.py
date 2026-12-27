@@ -64,6 +64,7 @@ with sync_playwright() as pw:
    p.evaluate("localStorage.setItem('cent-saisons-2.lab.openingSeen','true')")
    p.reload()
    assert p.is_visible('#headphones') and p.is_hidden('#installOffer')
+   assert 'Pour une expérience plus immersive' in p.inner_text('#headphones') and 'casque ou des écouteurs' in p.inner_text('#headphones')
    assert p.evaluate('!dawn.src && media.every(t=>t.paused)')
    p.wait_for_function('dawn.currentTime>0 && !dawn.paused')
    assert p.evaluate("performance.now()-bootTime>=4900 && !document.querySelector('.listening')")
