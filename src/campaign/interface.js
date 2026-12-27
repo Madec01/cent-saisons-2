@@ -32,6 +32,7 @@ export function campaignUI(c,{renderer,atlasKit,onSail,open,home,skip,icons,inde
   if((run?.moves.length||run?.house)&&!restart){atlas.sail(id);return}
   const {def,free,poses}=c.setup(id,restart)
   $('startTitle').textContent=label(id)+'  ·  '+poses+' graines à semer'
+  $('firstPurpose').hidden=id!==1||!!c.data.plays[1]
   $('departureInfo').open=false
   const known=!!(run||c.data.memories[id])
   $('startName').textContent=known?story.name:'Terres inconnues'

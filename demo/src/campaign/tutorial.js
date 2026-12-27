@@ -193,3 +193,30 @@ export function teach(c,ghost,shown,choosing,mode,preview){
   }
  }
 }
+
+// Les premiers gestes ont leur propre rythme. Ces légendes ne remplacent
+// jamais une leçon, une indication de pose ou une annonce du Livre.
+let gesture,gestureTimer
+const seen=new WeakMap()
+export function clearGesture(kind){
+ if(!gesture||kind&&gesture.dataset.hint!==kind)return
+ clearTimeout(gestureTimer)
+ gesture.remove()
+ gesture=null
+}
+export function firstGesture(c,kind){
+ if(!c?.game||c.id!==1||!teaching(c)||gesture||!c.game.placements||
+    document.body.matches('.previewing,.contemplating,.meetingTree,.departing,.atlas,.review')||
+    document.querySelector('dialog[open],#treeNotice:not([hidden]),#taleNews:not([hidden]),#wishNews:not([hidden])'))return
+ let hints=seen.get(c.data)
+ if(!hints)seen.set(c.data,hints=new Set())
+ if(hints.has(kind)||kind==='night'&&highlighted?.next==='night')return
+ hints.add(kind)
+ gesture=document.createElement('span')
+ gesture.id='gestureHint'
+ gesture.setAttribute('role','status')
+ gesture.dataset.hint=kind
+ gesture.textContent=kind==='night'?'Jusqu’à l’aube · Maintiens pour avancer ×4. Touche l’heure pour régler les nuits.':'Pour revoir toute l’île, touche ☰ puis Recentrer.'
+ document.querySelector('main').append(gesture)
+ gestureTimer=setTimeout(()=>clearGesture(),6200)
+}

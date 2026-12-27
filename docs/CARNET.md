@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.48.0 · Les premiers pas
+
+- La mission de Brindelune reste lisible sur la fiche de départ. Le rapprochement de l’Arbre relie les racines, les graines et le retour de l’île. Les premiers points arrivent avec la prairie et les étoiles après leur présentation comme défi facultatif.
+- Le Livre tient compte de la clé déjà ramassée. La branche, les vœux et les points gardent leurs repères et le double toucher reste inchangé. Une légende discrète accompagne la première nuit manuelle et le premier zoom, sans interrompre une pose.
+- Zones de toucher agrandies, contrôle du guide en portrait et paysage. Démo 1.13.0.
+
 ## V4.47.0 · Les paysages des trois régions
 
 - Au Nord, les cols dessinent une crête continue. Les Brumes d’Opale gardent des replats de granite et des eaux nacrées. Aux Hautes-Voiles, deux paliers relient les pics de jade. La nuance de mer diminue sur les hauts-fonds et au crépuscule.

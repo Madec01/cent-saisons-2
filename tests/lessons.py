@@ -76,8 +76,13 @@ window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
   assert p.is_hidden('#storyButton')==(i<4)
   assert all(p.is_hidden('#'+x) for x in ['quickPower','quickGift','discover','pocket','wishes'])
   if i==0:
-   assert 'ton record' in p.inner_text('#tip')
+   assert 'réveiller Brindelune' in p.inner_text('#tip')
+   assert p.is_hidden('#stats')
    snap('rythme',True)
+  if i==1:
+   assert 'facultatives' in p.inner_text('#tip')
+   assert '☆' not in p.inner_text('#stats')
+  if i==2:assert '☆' in p.inner_text('#stats')
   if i==4:
    assert p.is_visible('#storyButton.lessonFocus')
    snap('livre',True)

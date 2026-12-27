@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.47.0
+# Cent Saisons 2 · V4.48.0
 
 Après dix années en mer, ton expédition retrouve le Grand Arbre. Le cœur des Sylvènes bat au rythme du sien. Il te confie les dernières graines du Souvenir. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
@@ -13,6 +13,8 @@ Sur l’écran d’accueil, choisis **Campagne** pour déplier la carte du monde
 En mer, les terres encore fermées se devinent dans la brume. Un voile plus léger, un nom en italique et un trait en pointillés indiquent la prochaine escale. Un trait clair entoure le nom des îles déjà visitées. Touche **Terres inconnues** pour consulter les objectifs ou **Lever l’ancre** pour partir. En vue régionale, le voilier reste à sa dernière escale. Au départ, la caméra descend en continu depuis la région, suit le voilier qui se détache du quai, puis se place derrière lui au ras des vagues. Le bateau avance tout droit vers l’île. Depuis le pont, tu vois déjà les terrains de départ, la partie sauvegardée ou le souvenir choisi. La caméra s’élève au-dessus de la côte jusqu’à retrouver le cadrage de jeu. Les hauts-fonds et leurs repères se révèlent en fin de trajet. À la première visite, son nom apparaît quand la côte sort de la brume. Le thème *Le grand large* accompagne les douze dernières secondes du voyage. Une traversée de région à région dure seize secondes. **Passer** permet d’arriver directement. Le **Journal de bord** donne accès aux sauvegardes, au mode développeur et à la mise à jour.
 
 Sur la carte régionale, avant la première pose, l’île a un rivage sauvage généré sur ton appareil. Ensuite, le relief de la miniature suit les tuiles posées. À la fin du survol, un trait de plume sur le bouton **Carte** signale un nouveau relevé. Au retour sur le papier, la plume suit tes côtes et ajoute les signes de terrain. Le dernier souvenir reste sur la carte si tu recommences une île. Les noms des îles se lisent dans la vue régionale.
+
+Avant la première traversée, la fiche de Brindelune explique comment rendre vie à l’île. Les points arrivent au premier tour. Les étoiles, facultatives, apparaissent ensuite.
 
 Une première restauration fait sortir une barque de pêche. Deux ports restaurés se mettent à échanger des marchandises. La nuit, les lanternes des bateaux et les phares guident les équipages. Garde un œil sur le large, une baleine y fait parfois surface.
 
@@ -462,7 +464,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.12.0
+## Démo 1.13.0
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/cent-saisons-2/demo/)
 

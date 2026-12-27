@@ -1,6 +1,6 @@
 import {coastalModels,distanceModel} from './campaign/distance.js'
 import {dismissOnBackdrop} from './campaign/dismiss.js'
-import {teach,manual,guidePanel,nightHint} from './campaign/tutorial.js'
+import {teach,manual,guidePanel,nightHint,firstGesture,clearGesture} from './campaign/tutorial.js'
 import {sapGLSL,sapVisible} from './campaign/roots.js'
 import {tempest,tideLight} from './campaign/storm.js'
 import {sowing,firstDrift,touchWater} from './campaign/seeds.js'
@@ -739,7 +739,11 @@ function refreshClock(){
  const btn=$('dawn415')
  if(btn){
   const hide=!dawn415&&!trackingHouse&&(nightMode415!=='manual'||!canDawn415())
-  if(btn.hidden!==hide)btn.hidden=hide
+  if(btn.hidden!==hide){
+   btn.hidden=hide
+   if(!hide&&campaignRoot&&!onMap&&!trackingHouse&&!dawn415)firstGesture(campaign,'night')
+   if(hide)clearGesture('night')
+  }
   const fast=!!dawn415&&dawnPress?.fast===dawn415
   const follow=trackingHouse&&!canDawn415()
   const label=fast?'☾':dawn415?'Arrêter le défilement':follow?'☾ Suivre une nuit':'☾ Jusqu’à l’aube'
@@ -5029,6 +5033,7 @@ function ui(){
    $('label').textContent=campaign.game.placements+' poses'
    return
   }
+  if(ghost||!shown||choosingHouse)clearGesture()
   showScore();$('again').hidden=!lastTurn||!!ghost||paused||campaign.game.ended
   $('shoals').hidden=!hasShoals()||campaign.game.ended
   $('shoals').textContent=showBanks?'Masquer les fonds immergés':'Afficher les fonds immergés'
@@ -5090,7 +5095,14 @@ function showScore(){
  const value=drop?drop.display:score
  if(campaign&&!onMap){
   const n=campaign.game.thresholds.filter(v=>v<=value).length
-  $('stats').textContent=value+' pts  '+('★'.repeat(n)+'☆'.repeat(3-n))
+  const first=campaign.id===1&&!campaign.memory&&!campaign.data.plays[1]&&!campaign.data.guideOff&&(!campaign.developer||campaign.tutorialTrial)
+  const turns=campaign.game.placements
+  const stats=$('stats')
+  // Garder le centre de la cible pendant le vol des premiers points.
+  stats.classList.toggle('beforeScore',first&&(!turns||turns===1&&!value&&!!drop))
+  const medals=!first||turns>=2
+  stats.textContent=value+' pts'+(medals?'  '+('★'.repeat(n)+'☆'.repeat(3-n)):'')
+  stats.setAttribute('aria-label',value+' points'+(medals?' · '+n+' étoiles sur 3':'')+' · Voir le détail')
   return
  }
  $('stats').textContent=value+' pts · '+board.tiles.size+'/37'
@@ -7097,7 +7109,7 @@ $('grid').onclick=()=>{
  paint()
 }
 $('photo').onclick=()=>{grid.visible=false;paint();let a=document.createElement('a');a.download='Cent-Saisons-'+SEASONS[season]+'.png';a.href=cv.toDataURL();a.click();grid.visible=shown;paint()};
-function zoom(k,queue=false){balcony?.stop();finishLanding();if(trackingHouse)unfollowHouse();autoFrame=false;mixAt=-1;span=min(board.free?max(65,overviewSpan*1.4):65,max(1.15,span*k));if(queue)cameraDirty34=true;else paint()}
+function zoom(k,queue=false){if(campaignRoot&&!onMap&&!balcony?.active&&!ghost)firstGesture(campaign,'zoom');balcony?.stop();finishLanding();if(trackingHouse)unfollowHouse();autoFrame=false;mixAt=-1;span=min(board.free?max(65,overviewSpan*1.4):65,max(1.15,span*k));if(queue)cameraDirty34=true;else paint()}
 $('plus').onclick=()=>zoom(.79);$('minus').onclick=()=>zoom(1.26);
 let treeTimer
 let treeVisit=null
@@ -7107,11 +7119,12 @@ function hideTreeNotice(){
  clearTimeout(treeTimer)
  if(campaignRoot)$('treeNotice').hidden=true
 }
-function listenToTree(){
+function listenToTree(arrival=false){
  const el=$('treeNotice')
  el.classList.toggle('firstTree',islandTree.ratio===0)
  el.querySelector('b').textContent=islandTree.title
- el.querySelector('span').textContent=islandTree.line
+ el.querySelector('span').textContent=arrival&&!islandTree.ratio?
+  'Voici l’Arbre du Souvenir. Chaque île a le sien. Sous la mer, ses racines respirent encore. Sème tes graines et elles soulèveront Brindelune.':islandTree.line
  el.hidden=false
  islandTree.touch(clock)
  clearTimeout(treeTimer)
@@ -7369,7 +7382,7 @@ function storyProgress(found,first=false){
   const active=found.filter(o=>campaign.markers.some(item=>item.id===o.id))
   if(first&&islandTree&&campaign.id===1&&!campaign.memory&&!campaign.data.plays[1]&&!campaign.data.treeMet&&
      !ghost&&!document.querySelector('dialog[open]')){
-   listenToTree()
+   listenToTree(true)
    if(!paused&&!reducedHouse.matches&&autoFrame&&shown&&!fingers.size&&!campaign.data.guideOff)
     treeVisit={start:performance.now(),at:islandTree.origin}
    campaign.data.treeMet=true
@@ -7710,6 +7723,7 @@ function sendCard(){
  }
 }
 function clearIsland(){
+ clearGesture()
  dryGround.clear()
  balcony?.close()
  encounters.reset(clock)
@@ -8351,6 +8365,7 @@ if(campaignRoot){
  }
  bindDawn($('dawn415'))
  $('clock').onclick=$('lighting').onclick=()=>{
+  clearGesture()
   const settings=$('settings')
   settings.showModal()
   guidePanel(campaign,settings)
