@@ -14,7 +14,7 @@ Les noms emploient [Italianno](https://github.com/googlefonts/italianno) sous [S
 
 ## Ouverture
 
-Le [chêne et son îlot](kit/Studio.blend) sont modélisés dans Blender avec [dawn-model.py](tools/dawn-model.py). [dawn-render.py](tools/dawn-render.py) anime la scène et calcule les reflets, les ombres et les saisons avec OpenGL via ModernGL. [render-dawn.py](tools/render-dawn.py) pilote la création du modèle et du film muet encodé avec FFmpeg. Le lettrage MaDeC Games est dessiné en SVG dans le jeu.
+[MaDeC Games](assets/studio/aube.mp4) utilise le paysage du jeu et son [Arbre du Souvenir](src/campaign/memory-tree.js). Le [plan](tools/studio-shot.js) est [capturé](tools/studio-capture.py) localement avec Chromium et Playwright puis [interpolé et encodé](tools/studio-film.py) avec OpenCV et FFmpeg. Le lettrage est dessiné en SVG dans le jeu. [Studio.blend](kit/Studio.blend) conserve le modèle de la signature précédente.
 
 ## Ce dont la mer se souvient
 

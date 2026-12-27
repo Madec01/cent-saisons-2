@@ -68,7 +68,7 @@ export function bankside(t,hash,noise,margin,onPath,place,winter){
     // Les lisières alternent entre des rives nues et des roselières.
     const patch=noise(p.x*1.17+nx,p.z*1.17+nz)
     if(patch<-.09)continue
-    const d=.47+.12*hash(seed)
+    const d=t.stream.width(p.x,p.z)+.09+.12*hash(seed)
     const x=p.x+d*nx,z=p.z+d*nz
     if(margin(x-X,z-Z)<.17||onPath(x,z))continue
     const depth=water(x,z)

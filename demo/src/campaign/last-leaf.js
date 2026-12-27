@@ -1,5 +1,5 @@
-// La feuille de cuivre du film (tools/dawn-render.py) disparaît à l'approche
-// de la mer. Reprendre sa trajectoire dans le repère du film, même en paysage.
+// Dernière feuille du chêne. Sa chute finit dans la mer, en avant de la rive.
+// Le calque est aligné sur le film en portrait et en paysage.
 export function lastLeaf(movie){
  const impact=8.81
  let layer,leaf,ctx,stopped=false,splashed=false
@@ -13,7 +13,7 @@ export function lastLeaf(movie){
   for(let i=0;i<3;i++){
    const ring=document.createElement('span')
    water.append(ring)
-   const strength=.9-.21*i
+   const strength=.66-.16*i
    ring.animate([
     {transform:'scale(.025)',opacity:0},
     {transform:'scale(.19)',opacity:strength,offset:.10},
@@ -46,12 +46,12 @@ export function lastLeaf(movie){
   ctx.rotate(-2.04-3*m-1.10*wet)
   ctx.scale(1,.91-wet*.5)
   const halo=ctx.createRadialGradient(0,0,0,0,0,52)
-  halo.addColorStop(0,'#fff2a1c9')
+  halo.addColorStop(0,'#fff2a184')
   halo.addColorStop(1,'#ffb33a00')
   ctx.fillStyle=halo;ctx.fillRect(-52,-52,104,104)
   for(const s of [-1,1]){
    ctx.beginPath();ctx.moveTo(-21,0);ctx.quadraticCurveTo(-4,s*22,22,0)
-   ctx.fillStyle=s===1?'#e98d15':'#ffe66e';ctx.fill()
+   ctx.fillStyle=s===1?'#c87d31':'#f7d27d';ctx.fill()
    ctx.beginPath();ctx.moveTo(-26,0);ctx.lineTo(22,0)
    ctx.strokeStyle='#fff5b4';ctx.lineWidth=1.5;ctx.stroke()
   }

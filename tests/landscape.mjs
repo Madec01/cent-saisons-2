@@ -60,3 +60,37 @@ assert.ok(jade(middle,.14)>jade(middle,.14,[])+.5)
 assert.ok(jade(middle,.14)<jade(0,0))
 close(jade(0,0),jade(0,0,[]))
 close(jade(middle,2),.1)
+
+// Les tuiles alignées ne forment plus un canal. Les deux rives se
+// raccordent et le même lit revient quelle que soit l’ordre des voisins.
+for(const angle of [0,Math.PI/3,2*Math.PI/3]){
+ const x=cos(angle),z=sin(angle),cell=i=>({x:x*i*Math.sqrt(12),z:z*i*Math.sqrt(12)})
+ const bends=[]
+ let last
+ for(let i=0;i<5;i++){
+  const t=cell(i),ends=[cell(i-1),cell(i+1)]
+  const bed=streamBed(t,ends,noise),[a,b]=bed.arms
+  const p=a.points[0]
+  assert.deepEqual(p,b.points[0])
+  assert.deepEqual(a.points,streamBed(t,ends.reverse(),noise).arms[1].points)
+  bends.push(p.z*x-p.x*z)
+  for(const arm of bed.arms)for(const {x,z} of arm.points){
+   assert.ok(bed.distance(x,z)<-.22)
+   assert.ok(bed.width(x,z)>=.23&&bed.width(x,z)<=.37)
+  }
+  if(last){
+   const edge=a.points.at(-1),prev=last.arms[1].points.at(-1)
+   close(edge.x,prev.x);close(edge.z,prev.z)
+   for(const side of [-.3,0,.3]){
+    const u=edge.x-z*side,v=edge.z+x*side
+    assert.ok(abs(bed.distance(u,v)-last.distance(u,v))<.003)
+   }
+  }
+  last=bed
+  const bridge=streamBed({...t,bridge:true},ends,noise)
+  assert.ok(bridge.distance(t.x,t.z)<-.22)
+  assert.notEqual(bridge.signature,bed.signature)
+ }
+ assert.ok(Math.max(...bends)>.25&&Math.min(...bends)<-.25)
+}
+console.log('Méandres des trois axes, raccord des rives et passage sous les ponts OK')

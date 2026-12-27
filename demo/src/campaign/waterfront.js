@@ -70,15 +70,24 @@ export function streamBed(t,ends,noise){
  for(const a of arms){
   const {to,x,z,L,nx,nz}=a,other=arms.length===2?arms.find(b=>b!==a):null
   const tx=nx-(other?.nx||0),tz=nz-(other?.nz||0)
-  // Couper légèrement l’intérieur du virage pour arrondir la rive concave.
-  const inset=other&&!t.outlet&&!ends.some(b=>b.spring)?.20:0
-  const mx=inset*(nx+(other?.nx||0)),mz=inset*(nz+(other?.nz||0))
-  const s=.38*L/hypot(tx,tz)
-  const bend=to===t.outlet?to.bend:(inset&&hypot(mx,mz)>.1?.05:.14)*sin(t.x+1.6*t.z+2*nx+nz)
+  // La phase varie avec la position dans le paysage, indépendamment de l’ordre des voisins.
+  // Une inflexion peut traverser le centre de la case sans y être attirée.
+  const norm=hypot(tx,tz)||1
+  const sign=(abs(tx)>abs(tz)?tx:tz)<0?-1:1
+  const dx=sign*tx/norm,dz=sign*tz/norm
+  const phase=.72*(t.x*dx+t.z*dz)+.39*(t.z*dx-t.x*dz)+1.2
+  const straight=other?max(0,-nx*other.nx-nz*other.nz):0
+  const offset=t.bridge?0:straight*(.41*sin(phase)+.07*sin(2.4*phase))
+  const inset=other&&!t.bridge?.22:0
+  const mx=inset*(nx+(other?.nx||0))-offset*dz
+  const mz=inset*(nz+(other?.nz||0))+offset*dx
+  const tilt=straight*(t.bridge?.1:.64)*Math.cos(phase)
+  const s=.43*L/norm
+  const bend=(other?.052:.16)*sin(t.x+1.6*t.z+2*nx+nz)
   const points=a.points=[],segments=a.segments=[]
   for(let i=0;i<=16;i++){
    const u=i/16,v=1-u,c=3*v*v*u*s,d=u*u*(u+1.86*v),w=bend*sin(PI*u)**2
-   const p={x:t.x+(v*v*v+3*v*v*u)*mx+c*tx+d*x-w*nz,z:t.z+(v*v*v+3*v*v*u)*mz+c*tz+d*z+w*nx}
+   const p={x:t.x+(v*v*v+3*v*v*u)*mx+c*(tx-tilt*tz)+d*x-w*nz,z:t.z+(v*v*v+3*v*v*u)*mz+c*(tz+tilt*tx)+d*z+w*nx}
    const last=points.at(-1)
    if(last){
     const dx=p.x-last.x,dz=p.z-last.z
@@ -87,8 +96,11 @@ export function streamBed(t,ends,noise){
    points.push(p)
   }
  }
+ function width(x,z){
+  return max(.23,min(.37,.293+.041*sin(1.37*x+.84*z)+.085*noise(1.13*x,1.13*z)+.024*noise(3*x,3*z)))
+ }
  function distance(x,z){
-  const width=.38+.038*sin(1.45*x+1.2*z)+.073*noise(1.13*x,1.13*z)+.018*noise(3*x,3*z)
+  const radius=width(x,z)
   let d=10
   for(const a of arms){
    let best=Infinity
@@ -97,11 +109,11 @@ export function streamBed(t,ends,noise){
     best=min(best,(u-k*p.dx)**2+(v-k*p.dz)**2)
    }
    const progress=max(0,min(1,((x-t.x)*a.nx+(z-t.z)*a.nz)/a.L))
-   const spread=a.to===t.outlet?.24:a.to.waterKind==='lake'?.29:0
-   const bank=sqrt(best)-width-spread*progress**2
+   const spread=a.to===t.outlet?.19:a.to.waterKind==='lake'?.29:0
+   const bank=sqrt(best)-radius-spread*progress**2
    d=arms.length>2?union(d,bank):min(d,bank)
   }
   return d
  }
- return {arms,distance,signature:targets.map(p=>[p.x,p.z,p.waterKind].join(',')).join('|')}
+ return {arms,distance,width,signature:(t.bridge?'pont|':'')+targets.map(p=>[p.x,p.z,p.waterKind].join(',')).join('|')}
 }
