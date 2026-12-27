@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.68.0
+# Cent Saisons 2 · V4.68.1
 
 Après dix années en mer, ton expédition retrouve le Grand Arbre. Le cœur des Sylvènes bat au rythme du sien. Il te confie les dernières graines du Souvenir. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
@@ -26,9 +26,9 @@ Pour un essai dans le jeu complet, ouvre le **Mode développeur**, choisis une �
 
 ## Carnet du naturaliste
 
-Dès Brindelune, une plume colorée t’invite à ouvrir la fiche d’un animal que tu n’as pas encore observé sur cette île. Tu peux aussi toucher une empreinte ou un visiteur sur le terrain. Le guide de Rocambre explique les indices et la photo. À Plumepré, il aborde les habitats et l’attente.
+Dès Brindelune, la plume **Naturaliste** à droite ouvre le sommaire de l’île. Elle se colore quand un animal reste à découvrir ici et redevient discrète après consultation. Tu peux aussi toucher une empreinte ou un visiteur sur le terrain. Le guide de Rocambre explique les indices et la photo. À Plumepré, il aborde les habitats et l’attente.
 
-Ouvre **☰ → Carnet du naturaliste** ou **Collections**. Sur l’île, son emblème ouvre le sommaire. Choisis une espèce et glisse de côté pour tourner les pages. Les flèches suivent le filtre choisi. Touche le ruban rouge pour retrouver le sommaire. Sur les écrans larges, le carnet s’ouvre en double page.
+Le carnet reste aussi accessible depuis **☰ → Carnet du naturaliste** ou **Collections**. Sur l’île, son emblème ouvre le sommaire. Choisis une espèce et glisse de côté pour tourner les pages. Les flèches suivent le filtre choisi. Touche le ruban rouge pour retrouver le sommaire. Sur les écrans larges, le carnet s’ouvre en double page.
 
 **Comment l’attirer ?** révèle les agencements de terres, la saison et l’heure. Choisis **Épingler** pour garder un indice dans le bandeau, à la place du vœu ou de l’indice du Livre suivi précédemment. Après le survol, choisis **Explorer**. Quand l’habitat convient, tu peux rejoindre la saison et l’heure attendues depuis la fiche.
 
@@ -506,7 +506,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.27.0
+## Démo 1.27.1
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/cent-saisons-2/demo/)
 

@@ -65,16 +65,26 @@ window.testAdvance=()=>{
  def save(name):
   p.screenshot(path='captures/nature-'+name+'.png')
   print(name,p.evaluate('[...document.querySelectorAll("dialog[open]")].map(x=>x.id)'),flush=True)
+ # À la première graine de Rocambre, aucun animal n’est encore présent.
+ assert p.evaluate("go(2,'tutorial',0)")==[2,0]
+ for w,h in [(320,568),(568,320)]:
+  p.set_viewport_size(dict(width=w,height=h))
+  assert p.is_visible('#fieldQuill:not([data-species-id])')
+  box=p.locator('#fieldQuill').bounding_box()
+  assert box['x']>w*.7 and min(box['width'],box['height'])>=44
+  save('neutre'+str(w))
+  p.tap('#fieldQuill')
+  assert p.is_visible('.natAlbum')
+  p.tap('.natClose')
+ p.set_viewport_size(dict(width=320,height=568))
  assert p.evaluate("go(1,'tutorial',11)")==[1,11]
  assert 'plume' in p.inner_text('#lessonName')
- assert p.is_visible('#fieldQuill.lessonFocus') or p.is_visible('#help.lessonFocus')
+ assert p.is_visible('#fieldQuill.lessonFocus')
  assert 'Carnet du naturaliste' in p.inner_text('#tip')
  save('lecon')
  assert p.evaluate("go(2,'tutorial',4)")==[2,4]
- assert p.is_visible('#help.lessonFocus')
- p.tap('#help')
- assert p.is_visible('#animals.lessonChoice')
- p.tap('#animals')
+ assert p.is_visible('#fieldQuill.lessonFocus')
+ p.tap('#fieldQuill')
  save('debut')
  # La couverture reste accessible même avec les animations désactivées.
  p.tap('.natBinding')
@@ -98,14 +108,19 @@ window.testAdvance=()=>{
  # Retour depuis une plume et rendez-vous sur une île restaurée.
  p.evaluate("go(1,'nature')")
  p.tap('.natClose')
- p.wait_for_selector('#fieldQuill')
+ p.wait_for_selector('#fieldQuill[data-species-id]')
  sid=p.get_attribute('#fieldQuill','data-species-id')
  save('plume')
  p.tap('#fieldQuill')
+ p.tap(f'.natEntry[data-species="{sid}"]')
  assert p.is_visible('.natDetail')
  assert p.evaluate('id=>natureIdentity(id)',sid)
- assert p.is_hidden('#fieldQuill')
+ assert p.get_attribute('#fieldQuill','data-species-id')!=sid
  assert p.is_visible('.natGo')
+ p.tap('.natClose')
+ assert p.is_visible('#fieldQuill')
+ p.tap('#fieldQuill')
+ assert p.is_visible('.natAlbum')
  p.tap('.natClose')
  wait='kingfisher'
  assert p.evaluate('testEvening()'),p.evaluate('testTime()')

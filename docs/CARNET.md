@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.68.1 · La plume à portée de main
+
+- La plume « Naturaliste » reste à droite en construction et en exploration, même sans visiteur ou après lecture. Un toucher ouvre le sommaire de l’île. Sa couleur et une étoile signalent une rencontre inédite sur l’île. La fiche reste accessible en touchant l’animal.
+- En portrait, la plume se place sous les vœux puis sous la sacoche une fois celle-ci débloquée. Elle s’efface pendant la pose, les plans d’observation et les cinématiques. Le menu et les Collections gardent leurs accès.
+- Brindelune, Rocambre et Plumepré montrent le bouton directement. Le guide et l’aide expliquent la couleur de la plume. Même raccourci dans la démo 1.27.1.
+
 ## V4.68.0 · Sur les traces du vivant
 
 - À Brindelune, le guide explique la plume après la onzième pose et montre le menu si aucun visiteur ne se présente. La plume ouvre une fiche sans imposer de lecture. Rocambre introduit les conditions, le feuilletage et le portrait. Plumepré relie les pistes aux habitats et à l’attente. L’aide reprend ces gestes.

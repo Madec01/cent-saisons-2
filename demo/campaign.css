@@ -1051,7 +1051,7 @@ body:has(#updateStatus:not(:empty)) #mapMenu:after{content:"";position:absolute;
 .navigator.previewing #advice{bottom:calc(var(--deck) + 87px)}
 .navigator #place:disabled,.navigator.freeView #tray{display:none}
 .navigator footer #place{min-width:0;padding:10px 16px;min-height:44px;border-radius:25px;border:1px solid #fceabcbe;background:#113d46cb;color:#fff4c9}
-.navigator.closeView:not(.previewing):not(.choosingHouse) main :is(#wishes,#storyButton,#discover,.skyTools,#reserve,.seasonLine,.waiting){opacity:.52}
+.navigator.closeView:not(.previewing):not(.choosingHouse) main :is(#wishes,#storyButton,#discover,#fieldQuill,.skyTools,#reserve,.seasonLine,.waiting){opacity:.52}
 .navigator.looking:not(.departing) main :is(header,nav,footer,section>*:not(canvas)){opacity:.16;transition:opacity .2s}
 .navigator.quiet:not(.departing) main :is(header,nav,footer,section>*:not(canvas)),.navigator:is(.quiet,.flying,.review,.atlas) main section:after{opacity:0;pointer-events:none;transition:opacity 1s}
 .navigator.quiet main button{pointer-events:none!important}
@@ -1445,7 +1445,7 @@ body:has(#dragTile) #tray .canKeep{opacity:.35}
  padding-inline:13px;
  background:radial-gradient(ellipse,#0c4051db,#103d48a6)
 }
-.navigator.closeView:not(.previewing):not(.choosingHouse) main .lessonFocus:is(.seasonLine,#storyButton,#discover,#wishes){opacity:1}
+.navigator.closeView:not(.previewing):not(.choosingHouse) main .lessonFocus:is(.seasonLine,#storyButton,#discover,#wishes,#fieldQuill){opacity:1}
 .navigator main .lessonFocus:where(:not(#grid,.current))::before,
 .navigator main #grid.lessonFocus::after{
  content:"";position:absolute;pointer-events:none;top:50%;right:calc(100% + 7px);
@@ -1776,19 +1776,23 @@ body:has(dialog[open],#taleNews:not([hidden]),#wishNews:not([hidden])) #gestureH
 @media(max-height:500px){#fieldNote{top:22%;font-size:14px}.inField #fieldNote{max-width:65vw}}
 @media(prefers-reduced-motion:no-preference){#fieldNote:not([hidden]) svg{animation:quill49 .8s ease-in-out 2}}
 
-/* Un visiteur à découvrir, à la lisière des commandes du journal. */
+/* Le carnet reste accessible entre deux rencontres. */
 .navigator main #fieldQuill{
- position:absolute;right:var(--east);top:calc(var(--north) + 215px);
- width:46px;height:46px;touch-action:manipulation;color:#ffefc1;
+ position:absolute;top:calc(var(--north) + 215px);
+ width:64px;height:48px;right:max(4px,env(safe-area-inset-right));
+ font:600 10px/1.2 system-ui;touch-action:manipulation;color:#fff7db;
  background:radial-gradient(closest-side,#0b3347a6,transparent);border-radius:50%
+}
+@media (min-height:521px), (orientation:portrait){
+ .navigator main #discover[hidden]+#fieldQuill{top:calc(var(--north) + 163px)}
 }
 .navigator main #fieldQuill svg,#fieldNote svg{
  fill:var(--inkFeather,transparent);stroke:#fff1c8;stroke-width:1.2;
  filter:drop-shadow(0 1px 2px #042532) drop-shadow(0 0 3px #03334799)
 }
-.navigator main #fieldQuill svg{width:26px;height:26px;transform-origin:20% 85%}
-.navigator main #fieldQuill:after{
- content:'✦';position:absolute;top:3px;left:6px;color:#ffe397;font-size:13px
+.navigator main #fieldQuill svg{width:23px;height:23px;margin:0 auto 2px;transform-origin:20% 85%}
+.navigator main #fieldQuill[data-species-id]:after{
+ content:'✦';position:absolute;top:3px;left:14px;color:#ffe397;font-size:13px
 }
 body:is(.inField,.sowing,.previewing,.meetingTree,.travellingSeeds,.choosingHouse) #fieldQuill{visibility:hidden}
 #fieldNote.newSpecies{
@@ -1803,7 +1807,7 @@ body:is(.inField,.sowing,.previewing,.meetingTree,.travellingSeeds,.choosingHous
  .navigator main #fieldQuill{top:calc(var(--north) + 52px)}
 }
 @media(prefers-reduced-motion:no-preference){
- .navigator main #fieldQuill:not([hidden]) svg{animation:natBreeze 1.65s ease-in-out 3}
+ .navigator main #fieldQuill[data-species-id]:not([hidden]) svg{animation:natBreeze 1.65s ease-in-out 3}
  @keyframes natBreeze{0%,100%{transform:rotate(0)}40%{transform:rotate(-14deg)}75%{transform:rotate(6deg)}}
  #fieldNote.newSpecies:not([hidden]) svg{animation:quillWrites 1.1s ease-in-out}
  #fieldNote.newSpecies:after{animation:fieldInk 1s ease-out both;transform-origin:left}

@@ -209,9 +209,10 @@ window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
    assert ('Réserve' in p.inner_text('#cycleContent'))==(id>=3)
    assert not p.locator('#cycleContent [data-do],#cycleContent [data-guide]').count()
    p.tap('#cycleClose')
-  if id==3 and n in (6,22):
+  if id==3 and n==6:assert p.is_visible('#fieldQuill.lessonFocus')
+  if id==3 and n==22:
    p.tap('#help')
-   assert p.is_visible('#animals.lessonChoice' if n==6 else '#life33.lessonChoice')
+   assert p.is_visible('#life33.lessonChoice')
    p.tap('#islandMenu .primary')
   if id==3 and n==0:
    assert p.is_visible('#pocket.lessonFocus')
