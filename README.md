@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.71.2
+# Cent Saisons 2 · V4.71.3
 
 Après dix années en mer, ton expédition retrouve le Grand Arbre. Le cœur des Sylvènes bat au rythme du sien. Il te confie les dernières graines du Souvenir. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
@@ -121,7 +121,7 @@ Le dessin du **Grand Arbre** sur le papier grandit avec chaque nouvelle île. To
 
 Touche **le nom du pouvoir** sous la branche. Pour Éclosion et Abondance, choisis ensuite une graine ou touche × pour annuler. Marée basse et Grand gel montrent directement les emplacements possibles. En hiver, touche une terre dorée, puis touche deux fois sa destination pour la faire voyager. Tu peux annuler jusqu’à cette confirmation.
 
-Touche **la branche ou le nom de la saison** pour consulter les règles déjà découvertes. Les feuilles comptent les poses. Le bourgeon au cœur doré prend la couleur de la saison quand le pouvoir est prêt. Il devient une feuille après utilisation. Les sept poses guidées de Brindelune restent facultatives. La première prairie près de l’Arbre du Souvenir vaut deux points.
+Touche **la branche ou le nom de la saison** pour consulter les règles déjà découvertes. Les feuilles se colorent de gauche à droite, une par pose. Le petit bourgeon rond au cœur doré apparaît quand un pouvoir est prêt et disparaît après utilisation. Les sept poses guidées de Brindelune restent facultatives. La première prairie près de l’Arbre du Souvenir vaut deux points.
 
 La maturation devient accessible à Sureauvent. Les promesses et les dons associés, le Carnet des fusions et l’harmonie sont réservés aux futures régions. Ils restent jouables sur les sauvegardes qui les ont acquis et dans les essais tout débloqué.
 
@@ -510,7 +510,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.30.2
+## Démo 1.30.3
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/cent-saisons-2/demo/)
 

@@ -29,8 +29,10 @@ with sync_playwright() as pw:
   if source=='main':body+='''
 import {stage} from './campaign/learning.js'
 window.land=()=>{campaign.data.learned=stage.harmony;openIsland(1);hideTreeNotice();chapterUI.clearNews()}
+window.completePose=()=>{finishPose();finishSeason()}
 window.state=()=>[campaign.game.placements,campaign.game.season,campaign.game.cycle.used,seasonMode?.kind,!!ghost,span,board.placed]
 window.advance=n=>{
+ window.completePose()
  while(campaign.game.placements<n){
   const t=board.legalCells().find(v=>campaign.allowed(v.q,v.r))
   campaign.place(t.q,t.r)
@@ -83,6 +85,14 @@ window.plot=()=>{
    session.send('Input.dispatchTouchEvent',dict(type=kind,touchPoints=points))
   session.detach()
   assert not p.locator('#dragTile').count()
+ def branch(count,ready):
+  # Les poses simulées sans geste ne réveillent pas automatiquement le bandeau.
+  p.evaluate("document.dispatchEvent(new Event('pointermove'))")
+  assert p.locator('#pips i').count()==6
+  assert p.locator('#pips .filled').count()==count
+  assert p.evaluate("getComputedStyle(pips,'::after').content!=='none'")==ready
+  if ready:assert p.evaluate("getComputedStyle(pips,'::after').borderRadius==='50%'")
+ branch(0,False)
  snap('start',True)
  assert p.is_hidden('#pocket')
  assert p.is_hidden('#branchTip')
@@ -90,6 +100,8 @@ window.plot=()=>{
  assert 'racines' in p.inner_text('#cycleHint')
  assert p.locator('#cycleHint').bounding_box()['x']>=0
  touch()
+ # Le test a suspendu la boucle de rendu. Terminer le vol avant de toucher le guide.
+ p.evaluate('completePose()')
  p.tap('#skip')
  assert p.is_visible('#branchTip')
  assert p.is_visible('#quickPower')
@@ -105,7 +117,7 @@ window.plot=()=>{
  assert p.is_hidden('#powerOptions') and p.evaluate('state()')==before
  p.tap('#quickPower')
  p.tap('#powerOptions button:last-child')
- assert p.locator('.seasonLine.powerReady #pips i').count()==6
+ branch(1,True)
  drag('#reserve')
  assert p.is_hidden('#pocket img')
  drag('#pocket')
@@ -123,7 +135,18 @@ window.plot=()=>{
  touch()
  assert p.evaluate('state().at(-1)')==3
  assert not p.locator('.seasonLine.powerReady').count()
- p.evaluate('advance(6)')
+ branch(1,False)
+ p.evaluate('advance(5)')
+ branch(5,False)
+ snap('five')
+ assert p.evaluate('''()=>{
+  advance(6)
+  return pips.lastElementChild.getAnimations().length===1
+ }''')
+ branch(0,True)
+ p.wait_for_function("!pips.lastElementChild.getAnimations().length")
+ assert p.evaluate("getComputedStyle(pips.firstElementChild).backgroundColor===getComputedStyle(pips.lastElementChild).backgroundColor")
+ snap('summer-start')
  assert p.locator('.seasonLine.powerReady').count()
  assert p.locator('#pocket.ripe').count()
  p.tap('#pocket')
@@ -139,7 +162,13 @@ window.plot=()=>{
  p.evaluate('advance(8)')
  p.tap('#pocket')
  assert p.is_hidden('#pocket img')
+ p.evaluate('advance(11)')
+ branch(5,False)
+ p.emulate_media(reduced_motion='reduce')
  p.evaluate('advance(12)')
+ branch(0,True)
+ assert p.evaluate("!pips.lastElementChild.getAnimations().length")
+ p.emulate_media(reduced_motion='no-preference')
  p.tap('#quickPower')
  assert not p.evaluate('state()[2]')
  p.tap('#powerOptions [data-do=pick1]')

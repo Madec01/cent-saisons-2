@@ -326,6 +326,29 @@ export function campaignUI(c,{refreshThread,renderer,atlasKit,onSail,open,home,s
   if(!panel.open)panel.show()
   frame()
  }
+ // Le moteur passe à zéro dès la pose qui termine la saison. Faire éclore
+ // la dernière feuille dans la teinte précédente avant de rendre la branche nue.
+ let leafGame,leafTurn
+ function leaves(g,index){
+  const twig=$('pips')
+  if(leafGame===g&&leafTurn===g.placements)return
+  const last=leafGame===g&&g.placements===leafTurn+1&&g.inSeason===0&&
+   twig.children.length===g.seasonLength&&!matchMedia('(prefers-reduced-motion: reduce)').matches
+  const color=last?getComputedStyle(twig).getPropertyValue('--leaf').trim():null
+  leafGame=g;leafTurn=g.placements
+  document.body.dataset.season=index
+  twig.innerHTML=Array.from({length:g.seasonLength},(_,i)=>'<i'+(i<g.inSeason?' class="filled"':'')+'></i>').join('')
+  twig.setAttribute('aria-label',g.inSeason+' poses sur '+g.seasonLength+' dans la saison')
+  if(last){
+   const full={backgroundColor:color,borderColor:color}
+   for(const leaf of twig.children){
+    const frames=[{...full,offset:.46},{}]
+    if(leaf===twig.lastElementChild)frames.unshift({scale:1,offset:0},{...full,scale:1.28,offset:.22})
+    else frames.unshift({...full,offset:0})
+    leaf.animate(frames,{duration:620,easing:'ease-in-out'})
+   }
+  }
+ }
  function hud(ghost,shown,choosing){
   const {game:g,story,id}=c,done=g.ended,s=seasons[g.season],t=c.target
   $('number').textContent=(c.developer?'DEV   /   ':'Chapitre '+story.def.chapter+'   /   ')+label(id)
@@ -349,10 +372,8 @@ export function campaignUI(c,{refreshThread,renderer,atlasKit,onSail,open,home,s
   $('seasonTitle').parentElement.hidden=c.memory
   document.body.classList.toggle('previewing',!!ghost)
   document.body.classList.toggle('freeView',!shown&&!done)
-  document.body.dataset.season=s.index
+  leaves(g,s.index)
   $('seasonTitle').textContent=s.name
-  $('pips').innerHTML=Array.from({length:g.seasonLength},(_,i)=>'<i'+(i<g.inSeason?' class="filled"':'')+'></i>').join('')
-  $('pips').setAttribute('aria-label',g.inSeason+' poses sur '+g.seasonLength+' dans la saison')
   $('reserve').textContent=c.pending?'Dernier choix':done?'Île terminée':g.queue.remaining+' graine'+(g.queue.remaining>1?'s':'')+' à semer'
   if(c.run.branch&&!done)$('reserve').textContent=branchLabel(id,c.run.branch)+' · '+$('reserve').textContent
   if(!document.body.classList.contains('contemplating')){

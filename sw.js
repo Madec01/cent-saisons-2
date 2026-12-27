@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='ff823c41099d2ec2'
+const version='94b62ebc867a7a91'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/naturalist-cover.webp": "aca9f3b260b6c7f3737ebdbdb3ce34010241333bc3a424c0e2373b9d6c0c646c",
@@ -165,8 +165,8 @@ const revisions={
  "assets/studio/maree.mp3": "dbeef420b3f36ff59dbf4341c0fce2a10528f01cb93b6e78e9ae0cc7aa3349a6",
  "assets/studio/matin.mp3": "ef1a032d7895af3dd9e99154290d51e600dfc17518e8785a8bb8697231ac854e",
  "assets/studio/onde.mp3": "82acde28e5546f0359ab6f54a7e4a58465fe4d21a0bac7978935468d1099a076",
- "campaign.css": "47c612f06324a0ce0606b74e12feface8ba66a1a6b9f4b4c1cdb91340b12729a",
- "index.html": "2d8eb252df2e72e1d7a842febafe8247a7f53f4a4fc082ff4e34c2094bb1a338",
+ "campaign.css": "8039e446dd2fdfb300aa2b6d550a1d5902c29dcdfd1824da4b8a625089f472a8",
+ "index.html": "5a2779ead909a8e3b3210536be79a04615c42e30f45bd0b3020255b0cc440572",
  "loom.css": "7345790a42291710968db0aa208aa9431dd499a2462fdb11a26d81cff22da3c3",
  "manifest.webmanifest": "993aceb498b4eec50c32005bc19798d392ac08e354c7e3738bd8d0294054102d",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
@@ -226,7 +226,7 @@ const revisions={
  "src/campaign/house.js": "469f3a20a3ac80e8495310e4969e9205fcfaeb37d73597da747de0eaccc765d9",
  "src/campaign/immersion.js": "2ffdff78fb2ea340f6306060c873b4302beea3c06f8fb16e3a843221d6f97ae4",
  "src/campaign/inlets.js": "373152125fc72241a12680a35bbf0e9b8572a296effb1556dce759b75ccea430",
- "src/campaign/interface.js": "aecf35df13f1af2c4694448a95a58c66cd425518ade4bdead3726c9dc09edaa3",
+ "src/campaign/interface.js": "6f83b108a09f3c32c233b489ffe10c82bbf46ff50d95b7d251364eafbf0d8af4",
  "src/campaign/journal.js": "8beecde11913265e27de2a4fe40a8d29aee89b8cf4999b9a218d4b0f237fbfc4",
  "src/campaign/landscape.js": "b5b79bdc6b162af23869db7317c6901864d54ef354f2feef956db271bb421b17",
  "src/campaign/last-leaf.js": "7e8e3c2e6cbb7975cb59396721fe7465f0a9a5ad7986863f1ededfa1d2aa95de",
