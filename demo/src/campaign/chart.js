@@ -1,3 +1,4 @@
+import {chartTree} from './great-tree.js'
 import {afterword,vignette as storyScene} from './afterword.js'
 import {chronicle} from './chronicle.js'
 import {pages,messages,sketch,sheets} from './journal.js'
@@ -13,6 +14,10 @@ import {coastline} from './shoreline.js'
 function frameFor(sea,w,h,aspect){
  const frame=northFrame(w,h,aspect)
  if(sea.id==='north')return frame
+ if(sea.id==='gorges'){
+  const width=Math.min(.38*w,.22*h*aspect),height=width/aspect
+  return {x:w*.78-width*.5,y:h*.497-height*.46,width,height}
+ }
  if(sea.id==='wind'){
   const width=Math.min(.46*w,.21*h*aspect),height=width/aspect
   return {x:w*.692-width*.5,y:h*.795-height*.41,width,height}
@@ -85,7 +90,7 @@ function vignette(g,x,y,f,k){
 // situe une région, aucune ligne ne délimite son étendue.
 function fadedNames(g,limit){
  for(const [id,x,y,size,angle] of [[2,345,867,68,-.092]]){
-  if(accessible(regions[id-1],limit))continue
+  if(!regions[id-1]||accessible(regions[id-1],limit))continue
   g.save();g.translate(x,y);g.rotate(angle)
   const wash=g.createLinearGradient(-230,0,230,0)
   for(const [k,a] of [[0,.09],[.19,.47],[.35,.27],[.47,.07],[.54,.20],[.81,.50],[1,.12]])
@@ -226,6 +231,7 @@ export function cartographer(c,chapter,inkSound,context){
   }
   const label=regions.filter(r=>accessible(r,c.limit)).map(r=>r.name).join(' · ')
   canvas.setAttribute('aria-label',count?label+' · '+count+(count>1?' îles restaurées':' île restaurée'):label)
+  chartTree(count,regions,c.data.memories)
   bottle.hidden=false
  }
  function read(latest){

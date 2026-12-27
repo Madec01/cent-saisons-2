@@ -1,10 +1,13 @@
+const gorgeTerrain={}
+const gorgeCourses=[]
 import {neighbors} from '../game/hex.js'
 import {isWind} from './regions.js'
 import {affinity} from '../data/tiles.js'
 
 export const land={meadow:'Prairie',forest:'Forêt',hamlet:'Hameau',field:'Champ',water:'Eau',rock:'Montagne',orchard:'Verger',sand:'Plage',marsh:'Marais',hill:'Colline',heath:'Lande',ruins:'Ruines'}
 const wind=land
-export const terrain=id=>isWind(id)?wind:land
+const gorges={...land,...gorgeTerrain}
+export const terrain=id=>id>=13?gorges:isWind(id)?wind:land
 export const tileName=(t,id)=>t.family==='meadow'&&t.variant===3?'Pâturage':terrain(id)[t.family]||t.family
 export const signed=n=>n>0?'+'+n:String(n)
 export function links(family,id){
@@ -44,7 +47,7 @@ export const courses=[
   [15,'Jusqu’à l’aube','Le soir, touche « Jusqu’à l’aube » pour passer la nuit en mode manuel. Maintiens pour aller quatre fois plus vite. Relâche pour reprendre le rythme précédent.','clock','night'],
   [20,'La légende','Les trois objets du Livre réveillent la Maison vagabonde. Pose-la sans dépenser de graine. Elle change de jardin la nuit.','storyButton','legend'],
   [23,'Observer l’île','Touche l’œil pour contempler l’île. Glisse pour rester sur un lieu, pince pour zoomer. Retouche l’œil pour construire. Dans ☰, « Recentrer » retrouve l’île entière.','grid','fit'],
-  [26,'La traversée','Après le survol, balaie l’île pour changer de saison. Touche « Carte » pour voir son dessin et découvrir la suite du récit.']
+  [26,'La traversée','Après le survol, balaie pour changer de saison. Touche « Carte » pour découvrir la suite. Sur le papier, le Grand Arbre grandit à chaque île restaurée.']
  ],extra:[
   ['Les rives libres','Compare deux points blancs, puis retouche ton préféré pour planter. Touche le large pour annuler.'],
   ['Les habitants','Lison cherche deux terrains voisins. Basile avance à chaque saison. À partir de la huitième pose, Alba prépare des fleurs ou des lampions selon le voisin du hameau.'],
@@ -129,6 +132,23 @@ export function lesson(c,mode,ghost){
   if(n===4&&c.waitingItems.length)return note(...row.slice(1))
   if(firstFree[n])return note(row[1],firstFree[n],...row.slice(3))
   if(n===6)return note(row[1],'Ouvre le Livre. Les mots dorés suggèrent quels terrains rapprocher. La plume permet de suivre un indice.','storyButton')
+ }
+ if(c.id===13&&row&&c.book.lock?.open){
+  if(c.legend)return
+  return note('L’orgue du défilé','Les échos sont réunis. Tu peux maintenant poser ton orgue sur une rive.','storyButton','legend')
+ }
+ if(c.id===14&&c.knows('ripe')){
+  const held=g.queue.held
+  if(n===0&&held)return held.family==='forest'?
+   note('À l’abri','La cédraie restera dans la cosse. Laisse passer le printemps pour la faire mûrir.','pocket'):
+   note('La cosse est occupée','Seule la cédraie mûrit au printemps. Touche la branche pour revoir les saisons.','branch','ripe')
+  if(n===0&&g.current.family!=='forest')return note('Le temps de mûrir','Quand tu recevras une cédraie, garde-la dans la cosse jusqu’à l’été pour obtenir une forêt ancienne.','branch','ripe')
+  if(n===g.seasonLength&&g.current?.memoryBloom)return note('Une graine mûre','La cédraie vaut maintenant 4 points de plus. Tu peux la planter sur une rive libre.','tray')
+  if(n===g.seasonLength&&held?.memoryBloom)return note('Une forêt ancienne','Ta cédraie a mûri. Elle vaut 4 points de plus. Tu peux la reprendre quand tu veux.','pocket')
+  if(n===g.seasonLength&&held)return note('Dans la cosse','Ta graine est à l’abri. Pour la faire mûrir, vérifie la saison indiquée sur la branche.','branch','ripe')
+  if(g.season==='summer'&&!held&&g.current.family==='field'&&n!==z.stashAt&&
+    !c.run.cycle.some(([at,action])=>at>=g.seasonLength&&action==='keep')&&n<=g.seasonLength+4)
+   return note('Du safran en réserve','Garde ce safran dans la cosse jusqu’à l’automne pour gagner 4 points de plus à la pose.','pocket')
  }
  if(!row)return
  if(row[3]==='quickPower'&&(!c.knows('power')||z.used))return

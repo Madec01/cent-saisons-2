@@ -1,3 +1,4 @@
+import {gorgeStories} from './gorge-story.js'
 // Cent Saisons — textes narratifs (français exclusivement).
 // La voix de l’île parle au « nous » et s’adresse à la Saison (le joueur) au « tu ».
 // Chaque « écran » tient en 1 à 3 phrases. Aucun markdown : le texte est affiché tel quel.
@@ -17,6 +18,7 @@ export const STORY = {
   archipelagos: {
     1: { name: 'Archipel du Nord', sub: 'Réveil' },
     2: { name: 'Les Brumes d’Opale', sub: 'Les voix de la côte' },
+    4: { name: 'Terres des Gorges', sub: 'Les échos de pierre' },
     3: { name: 'Les Hautes-Voiles', sub: 'Les fils du vent' },
   },
 
@@ -46,6 +48,7 @@ export const STORY = {
       intro:['La bibliothèque de Célestève tient au ciel par cent fils. Un seul résiste encore.','Élio, le dernier gardien, te tend les ciseaux.'],
       memory:['Il y a désormais autant de bibliothèques à Célestève que de gens pour raconter.'], tutorial:[]
     },
+    ...gorgeStories,
     encremer: {
       name:'Encremer',
       intro:['À chaque marée, une imprimerie dépose sur la grève un plan de l’île du lendemain.', 'Ce matin, une empreinte bleue a remplacé la signature. Il manque toutes les maisons.'],

@@ -23,6 +23,7 @@ export function paperZoom(view,paper){
   // Centrer le titre et les deux compteurs lors du relevé. Garder la
   // côte au centre quand le joueur agrandit ensuite le dessin.
   const offset=scale>2?.19:view.clientHeight<=540?.251:.216
+  if(target==='gorges')return focus(scale,-.28*paper.clientWidth*scale,0,animate)
   if(target==='wind')return focus(scale,-.19*paper.clientWidth*scale,-.25*paper.clientHeight*scale,animate)
   const southern=target==='opal'
   focus(scale,(southern?.15:-.01)*paper.clientWidth*scale,(southern?-.09:offset)*paper.clientHeight*scale,animate)
@@ -35,7 +36,7 @@ export function paperZoom(view,paper){
   return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))}
  }
  view.addEventListener('pointerdown',e=>{
-  if(e.target.closest('#paperTools,#bottle')||e.button!==0)return
+  if(e.target.closest('#paperTools,#bottle,#greatTreeEntry')||e.button!==0)return
   if(!fingers.size){moved=false;origin=pos(e)}
   else moved=true
   fingers.set(e.pointerId,pos(e));previous=pair()
@@ -54,9 +55,9 @@ export function paperZoom(view,paper){
  }
  for(const type of ['pointerup','pointercancel','lostpointercapture'])view.addEventListener(type,release)
  view.addEventListener('click',e=>{
-  if(e.target.closest('#paperTools,#bottle'))return
+  if(e.target.closest('#paperTools,#bottle,#greatTreeEntry'))return
   if(moved&&e.detail){e.preventDefault();e.stopPropagation();return}
-  if(!e.detail||!paper.contains(e.target)||e.target.closest('#north,#opal,#windSea'))return
+  if(!e.detail||!paper.contains(e.target)||e.target.closest('#north,#opal,#windSea,#gorges'))return
   const p=pos(e),scale=Math.min(4,k*1.65),ratio=scale/k
   focus(scale,p.x+(x-p.x)*ratio,p.y+(y-p.y)*ratio,true)
  },true)

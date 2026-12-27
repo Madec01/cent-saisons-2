@@ -1,5 +1,6 @@
 import * as T from '../../vendor/three.module.min.js'
 import {shape} from './relic-view.js'
+import {echoStage} from './gorge-stage.js'
 import {loomView} from './loom-view.js'
 import {locks} from './locks.js'
 
@@ -13,6 +14,7 @@ export function lockView(canvas,id,cover,stages,slot){
  const cfg=locks[id].chests?.[slot]||locks[id],color=new T.Color(locks[id].color),{kind}=cfg
  const face=[sea,0x7d4238,0x304173][slot]
  renderer??=new T.WebGLRenderer({canvas,alpha:true,antialias:true})
+ if(cfg.echo)return echoStage(renderer,canvas,cover,stages,shape)
  if(cfg.loom)return loomView(renderer,canvas,id,cover,stages)
  const ren=renderer,scene=new T.Scene(),camera=new T.OrthographicCamera(-3,3,3,-3,.1,40)
  camera.position.z=12

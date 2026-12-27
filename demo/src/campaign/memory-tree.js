@@ -9,13 +9,14 @@ const windTree=null
 const {sin,cos,min,max,PI,hypot}=Math
 const ease=t=>{t=min(1,max(0,t));return t*t*(3-2*t)}
 const v=(x,y,z)=>new T.Vector3(x,y,z)
-const names=['Le chêne','Le saule argenté','Le cerisier']
+const names=['Le chêne','Le saule argenté','Le cerisier','Le cèdre des falaises']
 const leafColors=[
  [0x9cba48,0x538035,0xd18c26,0xdce9ec],
  [0x98c9a9,0x66a790,0xd1ae69,0xb5cdd1],
- [0xf8b1bc,0x6d9949,0xe56436,0xe4dfe8]
+ [0xf8b1bc,0x6d9949,0xe56436,0xe4dfe8],
+ [0x7ca26b,0x386f59,0x618052,0xc4d8dc]
 ].map(a=>a.map(c=>new T.Color(c)))
-const flowerColors=[0xffd867,0xfffaeb,0xffd9d4]
+const flowerColors=[0xffd867,0xfffaeb,0xffd9d4,0xffc56e]
 const wood=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.96})
 // La vague suit le maillage des racines et du tronc avant la floraison.
 // Coordonnées locales pour les trois silhouettes, sans doubler le dessin.
@@ -95,7 +96,7 @@ export function recollection(tiles,ratio){
 export function memoryTree({campaign,tiles,detail,clock,action,season,night,reduced,mapUV}){
  const {id,game}=campaign,site=tiles.find(t=>t.grove)
  if(!site)return
- const kind=site.wind?2:site.opal?1:0,model=kind===2?windTree:treeModels[kind]
+ const kind=site.gorge?3:site.wind?2:site.opal?1:0,model=kind===2?windTree:treeModels[kind===3?0:kind]
  const root=new T.Group(),tree=new T.Group(),location=site.grove
  tree.position.set(location.x,site.H(location.x,location.z)-.013,location.z)
  root.name='Arbre du Souvenir'
@@ -191,8 +192,10 @@ export function memoryTree({campaign,tiles,detail,clock,action,season,night,redu
    const r=p.r*(.23+.82*growth)*amount*(1-.46*winter)*(1-.14*closed+.07*open*burst)
    const {x,y,z,angle:b}=p
    if(r>.001){
-    stamp(leaves,count++,x+drift,y,z,r*1.16,r*[.87,.8,.55][kind],r,b,drift*4)
-    if(kind===1){
+    stamp(leaves,count++,x+drift,y,z,r*1.16,r*[.87,.8,.55,.42][kind],r,b,drift*4)
+    if(kind===3){
+     stamp(leaves,count++,x*1.12+drift,y+.046*amount,z*1.12,r*.88,r*.34,r*.96,b,.06)
+    }else if(kind===1){
      const fall=(.12+.34*hash(i+72))*amount*(1-winter*.68)
      stamp(leaves,count++,x*1.22+drift*2,y-fall*.55,z*1.22,.058*amount,fall*.62,.07*amount,b,drift*6)
     }else stamp(leaves,count++,x*1.16+drift,y+.064*amount,z*1.13,r*.74,r*.55,r*.71,b,-.31)
@@ -207,7 +210,7 @@ export function memoryTree({campaign,tiles,detail,clock,action,season,night,redu
     const flower=(1+.23*richness)*(1-.92*closed)*(.034+.016*hash(i+j))*(.48*ease((growth-p.step+.065)/.15)*(1-amount)+amount*(spring+flush*.81+burst*.45))
     const size=i===1&&j===0?max(promise?.086+.008*sin(t*2):.037,flower):flower
     if(size<.002)continue
-    stamp(flowers,n++,x+drift+r*.77*cos(u),y+r*(kind===2?.35:.64),z+r*.77*sin(u),size,size*.68,size,b)
+    stamp(flowers,n++,x+drift+r*.77*cos(u),y+r*(kind>=2?.35:.64),z+r*.77*sin(u),size,size*.68,size,b)
    }
   }
   if(drops){drops.count=dropCount;drops.instanceMatrix.needsUpdate=true}

@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.53.0
+# Cent Saisons 2 · V4.60.0
 
 Après dix années en mer, ton expédition retrouve le Grand Arbre. Le cœur des Sylvènes bat au rythme du sien. Il te confie les dernières graines du Souvenir. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
@@ -6,7 +6,7 @@ La première campagne commence par *Ce dont la mer se souvient*, un voyage de 63
 
 Chaque tuile est une graine qui restaure un type de terrain. Le premier hameau apparaît en ruines autour de l’arbre. Ses liens comptent dès la première pose. La terre reverdit, les premières maisons reviennent à la deuxième pose et le hameau retrouve sa taille habituelle à la quatrième.
 
-Au premier hameau, touche l’**Arbre du Souvenir** pour retrouver un instant de la vie de l’île. Chaque pose le fait grandir. Le chêne du Nord, le saule argenté d’Opale et le cerisier des Hautes-Voiles changent au fil des saisons. Dans le menu développeur, la scène **Arbre du Souvenir** permet de choisir le tour.
+Au premier hameau, touche l’**Arbre du Souvenir** pour retrouver un instant de la vie de l’île. Chaque pose le fait grandir. Le chêne du Nord, le saule argenté d’Opale, le cerisier des Hautes-Voiles et le cèdre des falaises changent au fil des saisons. Dans le menu développeur, la scène **Arbre du Souvenir** permet de choisir le tour.
 
 Sur l’écran d’accueil, choisis **Campagne** pour déplier la carte du monde. Le papier porte les noms des régions. Les caps gravés sur les bords, les courants et les sondes en brasses servent de repères. Seules les îles restaurées sont dessinées à la plume. Tu pars dans **l’Archipel du Nord**. Un trait doré se dessine près des côtes restaurées. Une fois Plumepré restaurée, une route mène aux **Brumes d’Opale**. Les anciennes sauvegardes retrouvent les fragments déjà gagnés. Son nom est entouré à la plume. Les deux annotations comptent les îles découvertes dès le premier débarquement et les îles restaurées à la fin de la partie. Touche le papier pour agrandir un détail sous ton doigt. Tu peux aussi écarter deux doigts et déplacer la carte. Touche le nom entouré ou l’une des îles dessinées pour entrer dans la région. Le zoom part du point choisi. La carte entière s’agrandit. Les dessins restent fixés au papier jusqu’à ce que leurs côtes se superposent au relief. Les boutons **−** et **+** et la molette permettent aussi de zoomer. La boussole remonte de la région à la carte, puis à l’accueil.
 
@@ -30,13 +30,13 @@ Les racines de l’Arbre du Souvenir soutiennent ton île. À ta première arriv
 
 Quand tu poses de l’eau devant le village, le phare, le ponton et le chantier naval restent sur leur rive tant que le port communique avec la mer. Le courant suit les courbes de la rivière jusqu’à son embouchure.
 
-**Les douze îles de la campagne prennent forme au fil des poses.** Chaque nouvelle terre ouvre les hauts-fonds voisins. Touche un point pour voir le terrain en reflet dans l’eau. La côte s’étire et le sable se fond dans la nouvelle terre au passage de la vague. Les nouveaux fonds remontent sous la surface tandis que la vague poursuit sa course et s’atténue au large.
+**Les dix-huit îles de la campagne prennent forme au fil des poses.** Chaque nouvelle terre ouvre les hauts-fonds voisins. Touche un point pour voir le terrain en reflet dans l’eau. La côte s’étire et le sable se fond dans la nouvelle terre au passage de la vague. Les nouveaux fonds remontent sous la surface tandis que la vague poursuit sa course et s’atténue au large.
 
 Les parties déjà entamées gardent leurs cases, leur score et leurs seuils, avec les nouveaux effets. Pour dessiner une nouvelle côte, commence une île ou utilise **☰ → Recommencer l’île**. Recommencer remplace la tentative en cours sur cette île. Les souvenirs, les records et le Livre restent disponibles.
 
 Dans le menu de l’île, **Masquer les fonds immergés** conserve les contours de pose. L’œil masque aussi les repères. Depuis le menu, **Sacoche** ouvre directement les objets, coffres ou fils de l’île dès que le Livre est disponible.
 
-**Campagne · Le Nord, les Brumes d’Opale et les Hautes-Voiles**
+**Campagne · Le Nord, les Brumes d’Opale, les Hautes-Voiles et les Terres des Gorges**
 
 ![Brindelune, un chapitre et la découverte de la clé](docs/brindelune.jpg)
 
@@ -56,6 +56,12 @@ Le premier chapitre réunit les trois îles de l’Archipel du Nord. Il suffit d
 | Miralys | Village, bassin et rizière | 56 | 14 poses | 225 · 305 · 415 |
 | Oréane | Village, bambous et bassin | 56 | 14 poses | 195 · 280 · 400 |
 | Célestève | Village, pic et galets | 60 | 15 poses | 205 · 300 · 420 |
+| Rochebrune | Village et falaise | 32 | 8 poses | 90 · 140 · 200 |
+| Sureauvent | Village, vallée et safran | 52 | 13 poses | 160 · 230 · 340 |
+| Sablune | Village, grève et source | 24 | 6 poses | 62 · 98 · 145 |
+| Hautefaille | Village, deux falaises et torrent | 56 | 14 poses | 180 · 270 · 375 |
+| Sorgeline | Village et source | 52 | 13 poses | 155 · 245 · 379 |
+| Aubecreuse | Village, vallée, falaise et cédraie | 60 | 15 poses | 200 · 290 · 415 |
 
 ## Le voyage des graines
 
@@ -66,6 +72,7 @@ Au premier toucher, le terrain apparaît en aperçu sous l’eau. Choisis une au
 - **Archipel du Nord**. Sème tes premières graines, observe les liens, les saisons et les points. À Brindelune, le Livre apparaît après quatre poses et les vœux après sept. Les premières poses comptent déjà. Rocambre et Plumepré te laissent explorer les légendes, les régions closes et les habitats. Rocambre te confie une cosse pour conserver une graine en réserve dès Plumepré.
 - **Brumes d’Opale**. À Portécume, les coffres dissimulent les fragments des tuiles légendaires. Dès le printemps de Selbrune, Éclosion te permet de faire pousser une terre supplémentaire.
 - **Hautes-Voiles**. Réunis les fils et découvre le tissage. Les arbres transmettent un pouvoir de saison à la fois.
+- **Terres des Gorges**. Suis les mots dorés du Livre pour réveiller les trois pierres. Reproduis le chant de gauche à droite avec les touches Onde, Feu et Nuit. Les points permettent de jouer sans son. La pose du monument est offerte.
 
 | Arbre restauré | Capacité transmise | Première occasion dans la suite du voyage |
 | --- | --- | --- |
@@ -74,6 +81,9 @@ Au premier toucher, le terrain apparaît en aperçu sous l’eau. Choisis une au
 | Séliane | Marée basse | Été de Hautes-Ronces |
 | Hautes-Ronces | Abondance | Automne de Miralys |
 | Miralys | Grand gel | Hiver d’Oréane |
+| Rochebrune | Maturation dans la réserve | Printemps de Sureauvent |
+| Hautefaille | Graine des Gorges | Eau d’une île restaurée |
+| Aubecreuse | Graine des Bâtisseurs | Village ou terre voisine d’une île restaurée |
 
 Le don est acquis dès la restauration, même si tu passes le survol. Tu peux relire les mots de l’arbre dans **Détails** ou revoir son geste en relançant le survol. Quand tu recommences une île, tu conserves les capacités apprises. Les parties suspendues et les souvenirs gardent leurs propres règles et seuils. Les records sont conservés.
 
@@ -81,7 +91,15 @@ Chaque île propose un défi de paysage facultatif. Consulte sa règle et ta pro
 
 Touche **Détail** pendant un aperçu pour lire le calcul par voisin, les primes et les éventuelles fermetures. Ferme le détail pour revenir à la même case. Les points supplémentaires de fin de saison apparaissent ensuite dans le score en haut.
 
-Un trait doré entoure la commande indiquée par le guide. Dans **☰ → Aide et objectif**, relis les leçons, vérifie les voisins possibles d’une graine et active ou masque les conseils. Dans le jeu complet, **Développeur → Tutoriel · Tour au choix** permet de revoir chaque étape sur les douze îles sans toucher à la campagne. **Transmission de l’arbre · Survol** apparaît pour les cinq îles du tableau.
+Un trait doré entoure la commande indiquée par le guide. Dans **☰ → Aide et objectif**, relis les leçons, vérifie les voisins possibles d’une graine et active ou masque les conseils. Dans le jeu complet, **Développeur → Tutoriel · Tour au choix** permet de revoir chaque étape sur les dix-huit îles sans toucher à la campagne. **Transmission de l’arbre · Survol** apparaît pour les huit îles du tableau.
+
+## Revenir sur une île
+
+Depuis la carte régionale, touche **Revoir mon île**. Dès la première Graine voyageuse, **Souvenir** restitue le paysage de fin de partie et **Faire grandir** ouvre les graines. Touche un point pour essayer, puis retouche-le pour garder la transformation. Laisse une case entre les sites. Compare avec l’original, retire une graine ou change de saison librement. Le Livre garde les six formes découvertes. Les scores et les contes de la partie terminée restent intacts.
+
+Si tu restaures de nouveau une île décorée, une archive garde son ancien paysage. Exporte ta campagne avant de remplacer cette archive pour garder les versions précédentes. Dans **Développeur → Graines voyageuses · Deux graines**, choisis une île pour essayer les deux graines sur une copie de test.
+
+Le dessin du **Grand Arbre** sur le papier grandit avec chaque nouvelle île. Touche-le pour lire la note du cartographe. L’**Album du voyageur** du Journal de bord conserve sur cet appareil les 12 dernières vues, photos ou cartes postales. Ces copies locales sont indépendantes de la sauvegarde et ne sont pas incluses dans son export.
 
 ## Le cycle du Souvenir
 
@@ -89,7 +107,7 @@ Touche **le nom du pouvoir** sous la branche. Pour Éclosion et Abondance, chois
 
 Touche **la branche ou le nom de la saison** pour consulter les règles déjà découvertes. Les feuilles comptent les poses. Le bourgeon au cœur doré prend la couleur de la saison quand le pouvoir est prêt. Il devient une feuille après utilisation. Les sept poses guidées de Brindelune restent facultatives. La première prairie près de l’Arbre du Souvenir vaut deux points.
 
-La maturation de la dernière colonne, les promesses et les dons associés, le Carnet des fusions et l’harmonie sont réservés aux futures régions. Ils restent jouables sur les sauvegardes qui les ont acquis et dans les essais tout débloqué.
+La maturation devient accessible à Sureauvent. Les promesses et les dons associés, le Carnet des fusions et l’harmonie sont réservés aux futures régions. Ils restent jouables sur les sauvegardes qui les ont acquis et dans les essais tout débloqué.
 
 | Saison | Pouvoir facultatif, une fois par saison | Tuile à garder en réserve au changement de saison |
 | --- | --- | --- |
@@ -363,7 +381,7 @@ Dans **Ou tester une scène → Atlas et navigation**, tu peux tester quatre mom
 
 Les scènes de l’île proposent aussi le choix de l’heure et de la météo.
 
-- Pour les douze îles, choisis le nombre de poses, la dernière tuile, le survol ou le bilan. Les raccourcis rejouent les poses en suivant les règles de la campagne.
+- Pour les dix-huit îles, choisis le nombre de poses, la dernière tuile, le survol ou le bilan. Les raccourcis rejouent les poses en suivant les règles de la campagne.
 - **Dernière vague · Île libre** ouvre une partie à une pose de la fin sur chaque île. Essaie une pose au coucher du soleil, puis une autre de très près. Si le carnet propose une dernière construction, termine ton choix pour lancer le survol.
 - Sur Rocambre et Plumepré, choisis une découverte. Dans les Brumes d’Opale, essaie un sceau ou lance **Coffret · Résoudre l’énigme**. Chaque île propose aussi la pose et la visite de son monument. Les scénarios de fin permettent de sélectionner chacun des trois dénouements.
 - Sur Brindelune, **Maison à poser** ouvre une partie avec les trois objets et neuf poses restantes. **Maison déjà posée** permet de comparer les cinq jardins. **Maison vagabonde · une nuit** lance le trajet du soir au matin. Tu peux aussi retrouver chaque objet et choisir une fin du conte.
@@ -472,7 +490,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.18.0
+## Démo 1.19.0
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/cent-saisons-2/demo/)
 
@@ -524,6 +542,11 @@ Le contrôle de progression utilise Node.js 24. Les tests de navigateur utilisen
 
 ```sh
 node tests/progression.mjs
+node tests/gorges.mjs
+node tests/travellers.mjs
+node tests/travel-art.mjs
+python tests/gorges.py
+python tests/travellers.py
 node tests/demo.mjs demo
 python tests/demo.py
 node tests/opal.mjs

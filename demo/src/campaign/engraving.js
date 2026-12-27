@@ -1,4 +1,4 @@
-// Les douze eaux-fortes du cartographe. L’horloge du lecteur commande aussi
+// Les eaux-fortes du cartographe. L’horloge du lecteur commande aussi
 // la plume : rembobiner, mettre en pause ou feuilleter ne laisse aucun minuteur.
 // Papier transparent, en unités de la planche originale.
 const {sin,cos,PI,max,min,exp,sqrt}=Math,T=2*PI

@@ -1,3 +1,4 @@
+const gorgeStars=[],gorgeGoals=[]
 import {key,neighbors} from '../game/hex.js'
 
 // Chaque île est étalonnée sur sa file et ses rentes de saison.

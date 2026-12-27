@@ -16,7 +16,6 @@ const description={
  autumn:'Échange ta graine avec la deuxième ou la troisième. Le choix est immédiat.',
  winter:'Touche une terre dorée puis choisis son nouvel emplacement. Les liens indispensables à l’île et aux découvertes sont protégés.'
 }
-const names=terrain(1),wind=terrain(8)
 const extra={nature:'forest',source:'water',village:'hamlet'}
 const tileName=(f,n)=>f.family==='meadow'&&f.variant===3?'Pâturage':n[f.family]
 const btn=(action,title,disabled=false)=>'<button data-do="'+action+'"'+(disabled?' disabled':'')+'>'+title+'</button>'
@@ -56,7 +55,7 @@ function shortcuts(c,show,choose){
   powerKey.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+emblems[s]+'"/></svg>'+power[s]
   powerKey.setAttribute('aria-label',power[s]+' · '+description[s])
   powerKey.onclick=()=>{
-   const actions=powers(c,isWind(c.id)?wind:names)
+   const actions=powers(c,terrain(c.id))
    if(s==='summer'||s==='winter'){
     if(actions[0][2])open(c,choose)
     else choose(actions[0][0])
@@ -90,7 +89,7 @@ function open(c,choose){
   c.data.sawSeason=true;c.save()
   $('branchTip').hidden=true
  }
- const g=c.game,s=g.season,Q=g.queue,z=g.cycle,n=isWind(c.id)?wind:names
+ const g=c.game,s=g.season,Q=g.queue,z=g.cycle,n=terrain(c.id)
  const held=Q.held,[family,type]=ripening[s],locked=!!c.target
  const source={nature:'Ajoute une forêt près d’une prairie ou d’une forêt.',source:'Prolonge un cours d’eau.',village:'Ajoute un hameau avec sa maison commune près d’un autre hameau.'}
 
@@ -114,7 +113,7 @@ function open(c,choose){
  if(c.knows('pocket')&&!locked){
   html+='<h3>Réserve · '+(held?tileName(held,n):'une place')+'</h3>'
   const ready=held?.memoryBloom
-  if(c.knows('ripe'))html+='<p data-guide="ripe">'+(ready?changes[ready]+' · +4 à la pose':n[family]+' en réserve à la fin de la saison → '+changes[type].toLowerCase()+' (+4).')+'</p>'
+  if(c.knows('ripe')&&(ready||s!=='winter'))html+='<p data-guide="ripe">'+(ready?changes[ready]+' · +4 à la pose':n[family]+' en réserve à la fin de la saison → '+changes[type].toLowerCase()+' (+4).')+'</p>'
   html+='<p>Touche la réserve à gauche de ta main pour '+(held?'reprendre la tuile.':'garder la tuile active. Tu peux aussi la glisser dedans.')+' Un échange par tour.</p>'
  }
  if(c.knows('promises')&&Q.remaining>g.seasonLength-g.inSeason){
@@ -303,7 +302,7 @@ export function seasonHUD(c,ghost,mode,choose,disabled){
  line.setAttribute('aria-label',seasons[g.season]+label+(active?' · Voir la saison':''))
  $('cycleCancel').hidden=!mode
  if(!active&&!mode)return
- const n=isWind(c.id)?wind:names
+ const n=terrain(c.id)
  if(active&&!pocket.hidden){
   hand(c,n,choose)
  }

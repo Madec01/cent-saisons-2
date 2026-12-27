@@ -20,7 +20,7 @@ def worker_files():
     return json.loads((root/'sw.js').read_text().split('revisions=')[1].split('// Runtime')[0])
 
 # Une liste fermée de ressources du jeu, sans modèles de travail ni outils.
-exclude = re.compile(r'src/(campaign/(wind-.*|loom.*|developer|performance|scenarios)|data/high-sails)\.js|assets/audio/soundtrack/(V[1-9ABC]|cimes|voiles)\.mp3')
+exclude = re.compile(r'src/(campaign/(gorge-.*|wind-.*|loom.*|developer|performance|scenarios)|data/(high-sails|gorge-.*))\.js|assets/audio/soundtrack/(V[1-9ABC]|cimes|voiles)\.mp3')
 for name in [*worker_files(), 'sw.js', 'LICENSE', 'CREDITS.md', 'vendor/LICENSE-three.txt',
              'assets/atlas/OFL.txt', 'assets/audio/soundtrack/credits.json']:
     if name=='loom.css' or exclude.fullmatch(name):
@@ -34,13 +34,14 @@ def edit(name, transform):
 
 def html(s):
     s = s.replace('<link rel="stylesheet" href="./loom.css">', '')
+    s = re.sub(r'<button id="gorges".*?</button>', '', s, flags=re.S)
     s = re.sub(r'<dialog id="devPanel".*?</dialog>', '', s, flags=re.S)
-    s = re.sub(r'<button [^>]*(?:id="(?:devMap|devEnd|devMenu|windSea)"|data-tune="wind")[^>]*>.*?</button>', '', s, flags=re.S)
+    s = re.sub(r'<button [^>]*(?:id="(?:devMap|devEnd|devMenu|windSea|gorges)"|data-tune="wind")[^>]*>.*?</button>', '', s, flags=re.S)
     s = s.replace('Cent Saisons · Le réveil des îles', 'Cent Saisons · Démo')
     s = s.replace('Le réveil des îles', 'Démo · Sept îles')
     s = s.replace('Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil.',
                   'Exporte ta partie pour la reprendre dans le jeu complet ou sur un autre appareil.')
-    return re.sub(r'V4\.\d+\.\d+', 'Démo 1.18.0', s)
+    return re.sub(r'V4\.\d+\.\d+', 'Démo 1.19.0', s)
 
 edit('index.html', html)
 manifest = json.loads((out/'manifest.webmanifest').read_text())
@@ -58,17 +59,18 @@ edit('src/campaign/harmony.js', lambda s: cut(cut(cut(s, ' // Hautes-Voiles', '\
 edit('src/campaign/lessons.js', lambda s: cut(cut(s, ' // Hautes-Voiles', '\n]'), 'const wind=', '\n', 'const wind=land'))
 edit('src/campaign/cycle-ui.js', lambda s: cut(s, ' if(isWind(c.id))Object.assign(source,', '\n'))
 edit('src/campaign/regions.js', lambda s: cut(s, " {id:'wind'", '\n]'))
-edit('src/campaign/chart.js', lambda s: cut(s, '  if(accessible(regions[2]', '  for(const sea of regions)').replace(',[3,684,1196,63,-.09]', ''))
+edit('src/campaign/chart.js', lambda s: cut(s, '  if(regions[3]&&accessible(regions[3]', '  for(const sea of regions)').replace(',[3,684,1196,63,-.09],[4,769,689,49,.028]', ''))
 edit('src/campaign/music.js', lambda s: cut(s, 'export const windAlbums=', 'const playlists=', 'export const windAlbums=[]\n'))
 edit('src/campaign/portraits.js', lambda s: cut(s, '// Les trois voyageurs des Hautes-Voiles', 'export function portrait').replace('island>=8 ? windPortraits[id] : ', ''))
 edit('src/campaign/interface.js', lambda s: cut(s, 'const windHand=', '\n', 'const windHand=[]'))
 edit('src/campaign/nautical-atlas.js', lambda s: s.replace(",8:'Sur la route des baleines',12:'Le vent tourne les pages'", ''))
 edit('src/data/story.js', lambda s: cut(cut(s, "    3: { name: 'Les Hautes-Voiles'", '\n'), '    seliane: {', '    encremer: {'))
 
+edit('src/data/story.js', lambda s: cut(s, "    4: { name: 'Terres des Gorges'", '\n'))
 def campaign(s):
     s = cut(s, 'export const CAMPAIGN_SIZE = ', '\n', 'export const CAMPAIGN_SIZE = 7;')
     s = cut(s, "  { id: 3, name: 'Les Hautes-Voiles'", '];')
-    s = cut(s, '  if (highSails[n])', '  // Dans les Brumes')
+    s = cut(s, '  if (highSails[n]', '  // Dans les Brumes')
     return re.sub(r"^  if \(k === [23]\) return .*Hautes-Voiles.*$", '', s, flags=re.M)
 
 edit('src/data/campaign.js', campaign)
@@ -94,13 +96,13 @@ edit('src/campaign/afterword.js', lambda s: cut(cut(s, ' if(id===7)return', '\n}
 
 # Les fonctions spécifiques à la région absente sont inaccessibles. On conserve
 # les points d’extension du moteur commun, avec des registres vides.
-empty = {name:'{}' for name in 'windTales highSails windModels looms loomModels windCast windRewards windNames windGrass windSoils windForecast'.split()}
-empty.update(windCovers='[]', windTree='null', threadDye='()=>null', registerWind='()=>{}')
+empty = {name:'{}' for name in 'gorgeRelics echoes gorgeCrops gorgeTales gorgeIslands gorgeCast gorgeRewards gorgeStories gorgeTerrain gorgeNames windTales highSails windModels looms loomModels windCast windRewards windNames windGrass windSoils windForecast'.split()}
+empty.update(gorgeFace='()=>null',isGorge='()=>false',registerGorge='()=>{}',gorgeCourses='[]',gorgeGoals='[]',gorgeStars='[]',windCovers='[]', windTree='null', threadDye='()=>null', registerWind='()=>{}')
 def without_region(m):
     return 'const '+','.join(name+'='+empty.get(name, 'undefined') for name in map(str.strip, m[1].split(',')))
 
 def runtime(s):
-    s = re.sub(r"^import \{([^}]+)\} from '[^']*/(?:wind-[^']+|loom[^']+|high-sails)\.js';?$", without_region, s, flags=re.M)
+    s = re.sub(r"^import \{([^}]+)\} from '[^']*/(?:gorge-[^']+|wind-[^']+|loom[^']+|high-sails)\.js';?$", without_region, s, flags=re.M)
     return s.replace('cent-saisons-2.', 'cent-saisons-demo.')
 
 for file in (out/'src').rglob('*.js'):
@@ -126,4 +128,4 @@ shutil.copyfile(root/'tools/offline.mjs', out/'tools/offline.mjs')
 subprocess.run(['node',out/'tools/offline.mjs'],check=True)
 (out/'tools/offline.mjs').unlink()
 (out/'tools').rmdir()
-print(f'Démo 1.18.0 · {size} Mo · {out}')
+print(f'Démo 1.19.0 · {size} Mo · {out}')

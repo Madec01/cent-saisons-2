@@ -1,3 +1,4 @@
+import {unlockedSeeds} from './travellers.js'
 import {firstFilm} from './first-voyage.js'
 import {firstVoyage} from './remembrance.js'
 import {opening} from './opening.js'
@@ -194,7 +195,14 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
     visit.className='memory'
     visit.textContent='Revoir mon île'
     visit.setAttribute('aria-label','Revoir '+name+' · '+memories[id].score+' points')
-    visit.onclick=()=>sail(id,{memory:true})
+    visit.onclick=()=>{
+     if(!unlockedSeeds(c.data).length||c.blocked){sail(id,{memory:true});return}
+     const sheet=$('visitMode')
+     $('visitName').textContent=name
+     $('visitOriginal').onclick=()=>{sheet.close();sail(id,{memory:true,original:true})}
+     $('visitGarden').onclick=()=>{sheet.close();sail(id,{memory:true,grow:true})}
+     sheet.showModal()
+    }
     row.append(visit)
    }
   })
@@ -220,7 +228,7 @@ export function nauticalAtlas(renderer,c,chapter,present,open,sound,kit){
   const ocean=c.data.port&&homeSea(c.data.port)!==selected
   trip={id,options,port:selected.islands.includes(c.data.port)?c.data.port:0,elapsed:0,duration:ocean?16000:duration,cue:{elapsed:0},first}
   $('courseName').parentNode.style.opacity=''
-  $('courseLabel').textContent=first?({1:'Au bout de la racine',4:'Un écho sous la carte',8:'Sur la route des baleines',12:'Le vent tourne les pages'}[id]||'Vers le large'):'Cap sur'
+  $('courseLabel').textContent=first?({1:'Au bout de la racine',4:'Un écho sous la carte',8:'Sur la route des baleines',12:'Le vent tourne les pages',13:'Là où chante le grès',16:'Au-delà de la faille',18:'Une lueur à l’est'}[id]||'Vers le large'):'Cap sur'
   $('courseName').textContent=first?'':chapter[id-1].name
   view('sailing')
   draw()

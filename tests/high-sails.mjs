@@ -7,7 +7,7 @@ import {locks} from '../src/campaign/locks.js'
 import {complete,hasSecret} from '../src/campaign/brindelune.js'
 
 assert.deepEqual(chapterIslands(3),[8,9,10,11,12])
-assert.equal(chapterIslands(5)[0],13)
+assert.equal(chapterIslands(5)[0],19)
 const previous=JSON.parse(prepare({id:7,scene:'result'}).export())
 for(let i=8;i<=12;i++)delete previous.books[i]
 let c=sandbox(JSON.stringify(previous),true)
@@ -45,6 +45,6 @@ for(const id of chapterIslands(3)){
  assert(complete(c.book))
  c=sandbox(c.export(),true)
  assert(c.open(id,{memory:true})&&complete(c.book))
- assert.equal(c.limit,Math.min(id+1,12))
+ assert.equal(c.limit,id+1)
 }
 console.log('Hautes-Voiles · 15 fins, fils, missions, vœux et sauvegardes validés.')

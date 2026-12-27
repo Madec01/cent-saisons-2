@@ -1,3 +1,4 @@
+import {gorgePaths} from './gorge-paths.js'
 import {windPaths} from './wind-paths.js'
 import {locks,nextKey,solved} from './locks.js'
 import {Campaign} from './chapter.js'
@@ -60,7 +61,7 @@ export const opalPaths={
  hamlet:[[0,-1],[1,0],[2,-1],[-1,1],[0,1],[-2,1],[1,1],[2,-2],[0,2],[-1,2],[-2,2],[-3,2],[1,2],[2,0],[1,-2],[2,1],[2,2],[-2,0],[-1,-1],[3,-2],[3,-3],[-2,-1],[0,3],[1,3],[2,-3],[0,-2],[-1,3],[3,1],[3,-1],[3,0],[-3,1],[-2,3],[-3,3],[-1,-2],[-3,0],[-2,4],[-3,4],[-1,4],[0,-3],[3,2],[1,-3],[-1,-3],[-2,-2],[0,4]],
 }
 
-const islandPaths={...windPaths,...northPaths,4:opalPaths,
+const islandPaths={...gorgePaths,...windPaths,...northPaths,4:opalPaths,
  5:{
   marsh:[[-1,1],[1,-1],[0,1],[-2,1],[1,0],[-1,2],[-2,2],[1,-2],[2,-1],[2,-2],[-2,0],[-1,-1],[0,-2],[1,1],[2,0],[0,2],[-2,3],[3,-2],[2,-3],[-1,3],[-3,2],[1,-3],[-3,1],[-3,3],[-2,-1],[-1,-2],[-3,0],[3,-1],[-3,-1],[3,-3],[-2,-2],[0,-3],[-1,-3],[1,2],[-4,1],[0,3],[-4,2],[-4,0],[2,1],[-2,4],[3,0],[-3,-2],[-4,-1],[-3,4],[-2,-3],[2,-4]],
   orchard:[[-1,1],[1,-1],[0,1],[-1,2],[1,0],[-2,1],[-2,2],[1,-2],[2,-1],[2,-2],[1,1],[0,2],[2,0],[-1,-1],[-2,3],[0,-2],[-2,0],[-1,3],[2,-3],[3,-2],[3,-1],[1,-3],[3,-3],[1,2],[0,3],[2,1],[3,0],[-3,2],[-3,1],[-3,3],[-1,-2],[-2,-1],[0,-3],[4,-2],[4,-3],[-3,0],[4,-1],[-2,4],[-3,4],[-1,4],[2,-4],[3,-4],[1,-4],[2,2],[1,3],[4,0]],
@@ -104,7 +105,7 @@ function islandScene(id,scene,path,turn){
    if(c.book.items.length===3){
     if(scene==='chests'||scene.startsWith('casket'))return c
     if((ready||scene==='result'||scene==='flight'||scene==='lastShard')&&c.puzzleReady){
-     if(locks[id].loom){
+     if(locks[id].loom||locks[id].echo){
       for(const key of locks[id].solution)c.movePiece(id,key)
      }else{
       for(const [slot,cfg] of locks[id].chests.entries()){
@@ -157,6 +158,12 @@ function atlasTrial(id,scene){
 }
 
 export function prepare({id,scene,turn=0,path='standard',garden='wood'}){
+ if(scene==='seeds'){
+  const c=restoredThrough(18)
+  c.data.ink={...c.data.plays}
+  if(!c.open(id,{memory:true}))throw Error('Souvenir indisponible.')
+  return c
+ }
  if(scene==='play'){
   // Même départ qu’après une traversée, sans guide ni pose simulée sur cette île.
   const c=atlasTrial(id,'region')

@@ -86,4 +86,5 @@ export function postcard(canvas,name,score,stars){
  link.download='Cent-Saisons-'+name.replace(/[^\p{L}\d]+/gu,'-')+'.jpg'
  link.href=card.toDataURL('image/jpeg',.94)
  link.click()
+ return card
 }

@@ -1,3 +1,4 @@
+import {gorgeIslands} from './gorge-islands.js'
 // Les chapitres publiés suivent les régions de l’atlas. Les emplacements
 // suivants réservent les anciennes définitions sans changer leurs numéros.
 import { ISLANDS, WEIGHTS, generateMask, enclosedHoles } from './islands.js';
@@ -36,6 +37,7 @@ export const CHAPTERS = [
   { id: 1, name: 'Prise en main', sub: 'Trois petites îles pour apprendre', climate: 'temperate', islands: [{ hand: 1 }, { hand: 2 }, { hand: 4, memory: true }] },
   { id: 2, name: 'Les Brumes d’Opale', sub: 'Les voix de la côte', climate: 'temperate', islands: [{ story: 'portecume' }, { story: 'selbrune' }, { story: 'hautvent' }, { story: 'encremer' }] },
   { id: 3, name: 'Les Hautes-Voiles', sub: 'Les fils du vent', climate: 'temperate', islands: Object.values(highSails).map(({story})=>({story})) },
+  { id: 4, name: 'Terres des Gorges', sub: 'Les échos de pierre', climate: 'temperate', islands: Object.values(gorgeIslands).map(({story})=>({story})) },
   { id: 5, name: 'Archipel du Sud', sub: 'Climat chaud, fusions', climate: 'hot', islands: [{ from: 21, cells: 72, w: 'coastAll' }, { from: 23, cells: 78, w: 'hills' }, { hand: 9, memory: true }] },
   { id: 6, name: 'Archipel des Pluies', sub: 'Climat humide, grandes pluies', climate: 'humid', islands: [{ from: 26, cells: 76, w: 'rivers' }, { from: 29, cells: 88, w: 'moorFarm' }, { hand: 10, memory: true }] },
   { id: 7, name: 'Archipel du Nord', sub: 'Climat froid, niveau 3', climate: 'cold', islands: [{ from: 31, cells: 82, w: 'ridges' }, { hand: 8 }, { hand: 11, memory: true }] },
@@ -102,9 +104,8 @@ export function campaignIsland(n) {
   const mech = campaignMechanics(n);
   const climate = slot.climate || (ch.climate === 'mixed' ? 'temperate' : ch.climate);
   const stars = CAMPAIGN_STARS[n];
-  if (highSails[n]) {
-    const {start,seasonLength,seed,weights,opening,localBonus,intention}=highSails[n];
-    const sites=[[0,0],[-1,0],[0,-1]];
+  if (highSails[n] || gorgeIslands[n]) {
+    const {start,seasonLength,seed,weights,opening,localBonus,intention,sites=[[0,0],[-1,0],[0,-1]]}=highSails[n]||gorgeIslands[n];
     return {
       id:n, story:slot.story, chapter:ch.id, arch:ch.id, climate, free:true,
       cells:start.length+seasonLength*4, tilesRatio:1, seasonLength, startSeason:'spring', seed,
@@ -288,7 +289,7 @@ export function chapterDone(campaign, k) { for (const n of chapterIslands(k)) if
  */
 export function gateOpen(campaign, k) {
   // La première traversée s’ouvre dès que toutes les îles du Nord sont restaurées.
-  if (k <= 3) return chapterDone(campaign, k);
+  if (k <= 4) return chapterDone(campaign, k);
   return gateStars(campaign, k) >= CHAPTER_GATE || (chapterDone(campaign, k) && chapterPlays(campaign, k) >= CHAPTER_PATIENCE);
 }
 
@@ -354,7 +355,7 @@ export function gateText(campaign, k) {
   if (gateOpen(campaign, k)) return null;
   if (k === 1) return 'Termine les trois îles du Nord pour découvrir les Brumes d’Opale.';
   if (k === 2) return 'Termine les quatre îles des Brumes d’Opale pour découvrir les Hautes-Voiles.';
-  if (k === 3) return 'Termine les cinq îles des Hautes-Voiles.';
+  if (k === 3) return 'Termine les cinq îles des Hautes-Voiles pour atteindre les Terres des Gorges.';
   const st = gateStars(campaign, k), pl = chapterPlays(campaign, k);
   return `${st} / ${CHAPTER_GATE} étoiles pour ouvrir le chapitre suivant — ou ${pl} / ${CHAPTER_PATIENCE} parties terminées dans ce chapitre, les trois îles comprises. Rejouer une île déjà faite compte des deux côtés.`;
 }

@@ -1,4 +1,4 @@
-// Les douze eaux-fortes du cartographe. L’horloge du lecteur commande aussi
+// Les eaux-fortes du cartographe. L’horloge du lecteur commande aussi
 // la plume : rembobiner, mettre en pause ou feuilleter ne laisse aucun minuteur.
 // Papier transparent, en unités de la planche originale.
 const {sin,cos,PI,max,min,exp,sqrt}=Math,T=2*PI
@@ -649,6 +649,93 @@ export function engraving(canvas,id){
      const line='M206 257C321 146 366 396 479 345Q537 319 582 180'
      pen(line,4.7,umber,null,521);pen(line,2.1,sun,null,521)
      glow(196,255,39);glow(582,180,61)
+    })
+    break
+   case 13:
+    from(.5,6.1,()=>ground(297,177))
+    from(.7,9,()=>{
+     for(const side of [-1,1])for(let i=0;i<5;i++){
+      const x=460+side*(172+46*i),y=242-31*i+15*sin(i*6.92)
+      pen([x-43,305,x-25,y+6,x+22,y-12,x+38,305],2.7,ink,i%2?rust:'#c37c4a',530)
+      for(let j=0;j<4;j++)pen([x+j*5,y+23,x-8+j*4,292],1,faint)
+     }
+     ship(457,382+3*sin(t),.67)
+    })
+    from(4,12,()=>{
+     for(let i=0;i<4;i++){
+      const a=53+i*22+5*sin(3*t-i)
+      oval(458,197,a,a*.61,1.9,umber)
+     }
+     glow(460,196,63+12*sin(t*4))
+     pen('M363 198H415L429 170L451 228L469 146L488 198H558',4,rust,null,352)
+    })
+    break
+   case 14:
+    from(.4,7,()=>{ground(383,99);tree(347,356,1.07);birds(675,157,6)})
+    from(3,10,()=>{
+     for(let j=0;j<12;j++)oval(338+sin(j*3.4)*102,140+63*cos(j*4),10,11,1.7,ink,'#d88537')
+     group(615,287+3*sin(t),1.2,-.12,()=>{
+      pen('M-54 15Q-14 3 7-22Q33-55 51-19L69-13L49-8Q49 22-4 26L-47 34Z',2,ink,'#c19154',340)
+      pen('M-43 18Q-1-20 18-8Q11 17-43 18Z',2,ink,umber,130)
+      oval(36,-20,3.8,3.8,1,ink,ink)
+      pen([-6,23,-12,40,-23,41,7,39,14,24],2,ink)
+     })
+     glow(566,343,44)
+     oval(566,343,13,9,2,umber,gold,-.3)
+    })
+    break
+   case 15:
+    from(.6,6,()=>ground(360,120))
+    from(.8,8.5,()=>group(460,230,1,-.08,()=>{
+     pen('M0-94Q-71-136-192-107V112Q-66 78 0 124Q77 83 192 113V-107Q65-138 0-94Z',4,ink,paper,1356)
+     pen([0,-94,0,124],4,umber,null,222)
+     for(const side of [-1,1])for(let i=0;i<9;i++){
+      const y=-78+18*i
+      pen([side*25,y+6,side*92,y-10,side*(151+17*rnd()),y-7],2.4,i===6?rust:faint,null,160)
+     }
+    }))
+    from(5,12,()=>group(539,330,1,.6,()=>{
+     pen('M0 0Q-28-126 43-228Q79-179 39-76L8-32Z',3,ink,'#f3dbb1',470)
+     pen([0,24,7,-54,41,-209],2.5,umber,null,257)
+     for(let j=0;j<10;j++)pen([7+j*3,-64-j*12,32+j*2,-88-j*12],1.3,umber)
+    }))
+    break
+   case 16:
+    from(.5,7,()=>{ground(343,119);birds(306,133,4)})
+    from(.8,9,()=>{
+     for(const side of [-1,1]){
+      const x=460+side*230
+      pen([x-123,350,x-101,193,x+74,188,x+121,350],3,ink,'#bd7949',650)
+      for(let j=-4;j<=4;j++)pen([x+17*j,203,x+20*j-8,342],1.6,umber,null,144)
+      cottage(x,194,.83);tree(x+67*side,192,.35)
+     }
+     pen('M271 180Q464 332 651 180M271 212Q464 364 651 212',4,umber,null,922)
+     for(let j=0;j<=12;j++){
+      const x=273+31.5*j,y=180+76*(1-(j/6-1)**2)
+      pen([x,y,x,y+34],2,ink)
+      if(j%2){glow(x,y,25+sin(t*3+j)*3);oval(x,y,6,9,1.5,umber,sun)}
+     }
+    })
+    break
+   case 17:
+    from(.4,7,()=>{ground(291,171);ship(226,315,.65);ship(703,284,.47)})
+    from(2,10,()=>{
+     for(let i=0;i<5;i++)oval(460,327,76+18*i+6*sin(2*t-i),13+6*i,1.6,blue)
+     pen('M459 333Q441 292 462 215Q487 169 465 116M458 285Q484 303 490 370M460 316Q440 334 429 359',5,umber,null,457)
+     leaf(461,217,.88,-1.03);leaf(477,171,1.18,.83)
+     glow(463,115,43+5*sin(t*2));oval(463,116,8,15,2,ink,gold)
+    })
+    break
+   case 18:
+    from(.5,6,()=>ground(302,170))
+    from(.8,10,()=>{
+     island(460,205,.57,0,true)
+     for(const x of [190,409,699])ship(x,345+35*sin(x)+4*sin(t+x),.55,2)
+    })
+    from(5,15,()=>{
+     glow(462,104,121+8*sin(t))
+     leaf(460,130,.77,.71+.08*sin(t));leaf(460,129,.5,-.83)
+     for(const x of [190,409,699])leaf(x,305+35*sin(x)+4*sin(t+x),.61,.011*(462-x)*.43)
     })
     break
   }

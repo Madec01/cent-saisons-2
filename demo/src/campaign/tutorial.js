@@ -43,7 +43,7 @@ export function guidePanel(c,panel){
  let selector
  if(panel.id==='cyclePanel'&&node.matches('.seasonLine,#quickPower')){
   if(c.target)return
-  selector='.choices button:enabled'
+  selector=next==='ripe'?'[data-guide=ripe]':'.choices button:enabled'
  }else if(panel.id==='settings'){
   if(next==='day')selector='#dayLength,#nightMode415'
   if(next==='night')selector='#nightMode415'
@@ -134,6 +134,15 @@ export function manual(c,refresh){
    add(line,'b',title)
    add(line,'p',text)
   }
+ }
+ const photos=add(list,'details','')
+ add(photos,'summary','Album du voyageur')
+ add(photos,'p','Touche l’appareil photo pour télécharger une vue. L’album du Journal de bord garde tes 12 dernières photos et cartes postales sur cet appareil.')
+ if(c.data.plays[16]){
+  const seeds=add(list,'details','')
+  add(seeds,'summary','Graines voyageuses')
+  add(seeds,'p','Dans une région, touche « Revoir mon île » puis « Faire grandir ». Sur les points clairs, un toucher essaie le relief et un second le garde. Tu peux le retirer sans perdre ta graine.')
+  add(seeds,'p','Les Gorges transforment l’eau selon ses rives.'+(c.data.plays[18]?' Les Bâtisseurs s’installent sur un village ou sur une terre voisine.':''))
  }
  const toggle=$('lessonToggle')
  toggle.hidden=!c.game.cycle||!courses[c.id-1]||c.game.ended||!!c.data.plays[c.id]||c.developer&&!c.tutorialTrial

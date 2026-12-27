@@ -1,3 +1,4 @@
+import {gorgeIslands} from '../data/gorge-islands.js'
 import {highSails} from '../data/high-sails.js'
 import {key,neighbors} from '../game/hex.js'
 import {TileQueue} from '../game/queue.js'
@@ -12,7 +13,8 @@ const islands=[
  {pair:['sand','marsh'],crop:['orchard','field','water']},
  {pair:['meadow','forest'],crop:['rock','forest','hamlet']},
  {pair:['water','forest'],crop:['water','sand','orchard']},
- ...Object.values(highSails)
+ ...Object.values(highSails),
+ ...Object.values(gorgeIslands)
 ]
 const parties={meadow:'flowers',orchard:'flowers',forest:'lights',rock:'lights'}
 

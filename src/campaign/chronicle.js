@@ -4,7 +4,7 @@ import {afterword} from './afterword.js'
 import {opening} from './opening.js'
 
 const $=id=>document.getElementById(id)
-const numerals='I II III IV V VI VII VIII IX X XI XII'.split(' ')
+const numerals='I II III IV V VI VII VIII IX X XI XII XIII XIV XV XVI XVII XVIII'.split(' ')
 // Les douze thèmes originaux de la bande-son, sans modifier la rotation en jeu.
 const cues=['P3','E2','P1','E1','A2','H1','A1','H2','H3','P2','A3','E3']
 function score(context,id){
@@ -33,7 +33,7 @@ function score(context,id){
   n.onended=()=>{n.disconnect();bus.disconnect()}
   n.start(t,age,26-age)
  }
- fetch('./assets/audio/soundtrack/'+cues[id-1]+'.mp3',{signal:abort.signal})
+ fetch('./assets/audio/soundtrack/'+cues[(id-1)%cues.length]+'.mp3',{signal:abort.signal})
   .then(r=>r.ok?r.arrayBuffer():null)
   .then(bytes=>bytes&&!abort.signal.aborted?ctx.decodeAudioData(bytes):null)
   .then(audio=>{if(!abort.signal.aborted){buffer=audio;play()}})

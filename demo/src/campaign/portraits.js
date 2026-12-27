@@ -1,3 +1,4 @@
+const gorgeFace=()=>null
 // Les médaillons peuvent apparaître plusieurs fois dans la même page.
 // Les épaules suivent le bord du cercle sans masque ni références globales.
 const eye = (x,y) => `<g transform="translate(${x} ${y})">
@@ -96,6 +97,6 @@ const alba = `
  <path fill="#ffd569" d="M23 54L27 62L23 68L19 62ZM79 55L83 62L79 68L75 62Z"/>`
 
 export function portrait(id,island){
- const drawing = id==='story' ? alba : id==='season' ? basile : lison
+ const drawing = island>=13 ? gorgeFace(id) : id==='story' ? alba : id==='season' ? basile : lison
  return `<svg xmlns="http://www.w3.org/2000/svg" class="wish-portrait" viewBox="0 0 100 100" aria-hidden="true">${drawing}</svg>`
 }

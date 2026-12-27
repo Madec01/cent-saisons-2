@@ -1,7 +1,7 @@
 // Un parcours reproductible par intention. Pas d’aide du développeur ni de
 // pouvoirs. Les indices ne sont consultés que si la page est disponible.
 import assert from 'node:assert/strict'
-import {Campaign} from '../src/campaign/chapter.js'
+import {Campaign,chapter} from '../src/campaign/chapter.js'
 import {tale} from '../src/campaign/brindelune.js'
 import {key} from '../src/game/hex.js'
 
@@ -10,7 +10,7 @@ function run(mode){
  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
  const c=new Campaign({getItem(){},setItem(){}})
  let stars=0,items=0,placed=0,wishes=0
- for(let id=1;id<=12;id++){
+ for(let id=1;id<=chapter.length;id++){
   assert.ok(c.open(id))
   const g=c.game,{board}=g
   while(!g.ended){
@@ -36,7 +36,8 @@ function run(mode){
   items+=c.tale.items.length
   wishes+=c.wishes.filter(w=>w.done).length
  }
- assert.equal(placed,564)
+ assert.equal(chapter.length,18)
+ assert.equal(placed,840)
  const replay=new Campaign({getItem(){},setItem(){}})
  replay.import(c.export())
  assert.deepEqual(replay.data.memories,c.data.memories)

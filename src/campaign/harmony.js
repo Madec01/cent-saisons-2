@@ -1,3 +1,4 @@
+import {gorgeStars,gorgeGoals} from './gorge-rules.js'
 import {key,neighbors} from '../game/hex.js'
 
 // Chaque île est étalonnée sur sa file et ses rentes de saison.
@@ -7,14 +8,14 @@ const stars=[
  [70,105,135], [80,120,175], [120,180,275],
  [145,210,295], [180,250,375], [135,205,320], [165,240,345],
  // Hautes-Voiles
- [190,260,365], [170,245,355], [225,305,415], [195,280,400], [205,300,420]
+ [190,260,365], [170,245,355], [225,305,415], [195,280,400], [205,300,420],...gorgeStars
 ]
 // Une partie commencée avant la V4.44 garde son barème, y compris au bilan.
 const previous=[
  [64,92,120], [73,114,188], [110,174,285],
  [150,218,295], [152,232,375], [153,212,326], [164,232,350],
  // Hautes-Voiles
- [171,246,368], [176,254,355], [189,275,412], [195,283,400], [208,303,420]
+ [171,246,368], [176,254,355], [189,275,412], [195,283,400], [208,303,420],...gorgeStars
 ]
 export function thresholds(game,regional=true){
  const id=typeof game==='number'?game:game.def.id
@@ -85,7 +86,8 @@ const goals=[
   ({all,beside})=>all('hamlet').filter(t=>beside(t,'field','orchard')).length],
  ['Les six messagers','Une même forêt de bambous doit toucher 2 pics, 2 bassins et 2 villages.',6,'L’eau ruisselle au pied des pics de jade. Quelle place laisseras-tu aux bambous entre les bassins et les villages ?',
   ({groups,count})=>best(groups('forest'),({rim})=>
-   ['rock','water','hamlet'].reduce((sum,f)=>sum+Math.min(2,count(rim,f)),0))]
+   ['rock','water','hamlet'].reduce((sum,f)=>sum+Math.min(2,count(rim,f)),0))],
+ ...gorgeGoals
 ]
 
 // Une invitation par île. La version libre mesure uniquement les terrains.

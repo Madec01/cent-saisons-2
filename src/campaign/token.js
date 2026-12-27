@@ -2,6 +2,8 @@
 import * as T from '../../vendor/three.module.min.js'
 
 function tokenGeometry(family,lib,water){
+ const gorge=family.startsWith('gorge:')
+ if(gorge)family=family.slice(6)
  const wind=family.startsWith('wind:')
  if(wind)family=family.slice(5)
  const opal=family.startsWith('opal:')
@@ -83,7 +85,20 @@ function tokenGeometry(family,lib,water){
    point(i,1,rim,1);point(i+1,.72,shallows,0);point(i+1,1,rim,1)
   }
  }
- if(wind&&family==='rock'){
+ if(gorge&&family==='rock'){
+  model('MesaGorge',-.19,-.12,1.43,.17)
+  model('MesaGorge',.42,.15,.68,.44)
+ }else if(gorge&&family==='forest'){
+  model('Bois35Cedre',-.22,-.1,1.31)
+  model('Bois35Cedre',.34,.14,.83)
+ }else if(gorge&&family==='hamlet'){
+  model('MaisonGorge1',-.11,0,1.32,-.43,-.15)
+  model('Bois35Cedre',.47,-.15,.85)
+ }else if(gorge&&(family==='field'||family==='meadow')){
+  const id=family==='field'?'SafranGorge':'BouquetGorge'
+  model(id,-.25,.04,.84)
+  model(id,.24,-.11,1.12,-.73)
+ }else if(wind&&family==='rock'){
   model('AiguilleVent',-.26,-.1,1.3,-.12)
   model('AiguilleVent',.36,.1,.79,.53)
   model('MousseVent',-.33,.34,.48)
@@ -144,7 +159,7 @@ function tokenGeometry(family,lib,water){
    model(opal?'SalicorneOpale':'Roseaux',.07,.23,.7,.5)
   }
   model('Massette37',.36,-.16,.83,.3)
-  model(wind?'MousseVent':'Roc-01',.51,.14,wind?.53:.35)
+  model(gorge?'Bloc39Gres':wind?'MousseVent':'Roc-01',.51,.14,wind?.53:.35)
   model('Roc-02',-.52,-.14,.26)
  }else if(family==='field'){
   model('Wheat',-.28,.06,.86,.37)
@@ -156,9 +171,10 @@ function tokenGeometry(family,lib,water){
  }else if(family==='sand'){
   pebble(0xdac392,0,top,0,.86,.12,.58)
   model('Oyat37',-.19,-.12,.64)
+  if(gorge)model('Bloc39Gres',.24,.15,.55)
   if(opal)model('Bloc39Opale0',.33,.16,.46)
  }else if(family==='orchard'){
-  model(wind?'Sakura':'Pommier',0,0,1.17)
+  model(gorge?'Bois35Abricot':wind?'Sakura':'Pommier',0,0,1.17)
  }else if(family==='meadow'||family==='heath'){
   if(water&&family==='heath'){
    model('BruyereRose37',-.25,.07,.87)

@@ -5,7 +5,7 @@ import {unlockedUpTo} from '../src/data/campaign.js'
 
 // Une seule visite terminée par île suffit, même sans étoile.
 const calm={plays:{},stars:{}}
-for(let id=1;id<=12;id++){
+for(let id=1;id<=18;id++){
  assert.equal(unlockedUpTo(calm),id)
  calm.plays[id]=1
 }
@@ -13,7 +13,7 @@ for(let id=1;id<=12;id++){
 const empty={getItem(){},setItem(){}}
 const c=new Campaign(empty)
 let count=0,previews=0
-assert.equal(courses.length,12)
+assert.equal(courses.length,18)
 const powers={5:'spring',9:'summer',10:'autumn',11:'winter'}
 for(const [i,course] of courses.entries()){
  const text=JSON.stringify(course)
@@ -21,7 +21,8 @@ for(const [i,course] of courses.entries()){
  if(i<3)assert.doesNotMatch(text,/coffre/i)
  if(i<7)assert.doesNotMatch(text,/tisser/i)
  if(i<4)assert.doesNotMatch(text,/éclosion|marée basse|abondance|grand gel|pouvoir/i)
- assert.doesNotMatch(text,/promesse|mûrir|mûri|don de l’arbre|fusion|harmonie/i)
+ if(i<13)assert.doesNotMatch(text,/mûrir|mûri|maturation/i)
+ assert.doesNotMatch(text,/promesse|don de l’arbre|fusion|harmonie/i)
 }
 
 for(const [i,course] of courses.entries()){
@@ -78,4 +79,4 @@ assert.ok(!restored.act('keep'))
 assert.match(lesson(restored).text,/point blanc/)
 assert.equal(lesson(restored,{source:true}).title,'Grand gel')
 assert.equal(teaching(restored),true)
-console.log(count,'leçons et',previews,'aperçus sur les douze îles, reprise et réserve OK')
+console.log(count,'leçons et',previews,'aperçus sur les dix-huit îles, reprise et réserve OK')
