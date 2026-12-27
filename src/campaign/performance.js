@@ -23,12 +23,20 @@ export function performanceMeter(report,now=()=>performance.now()){
   placing=null
   report(stats)
  }
- function frame(info,profile,paused,tick=globalThis.document?.timeline?.currentTime){
+ function frame(info,profile,paused,tick=globalThis.document?.timeline?.currentTime,renderMs,auto){
   if(paused){interrupt();return}
   const t=now()
   // Plusieurs paint() dans une seule image ne gonflent pas les FPS.
   if(tick!=null&&token===tick)return
   token=tick
+  if(renderMs!=null){
+   stats.render=Math.round(renderMs*10)/10
+   stats.auto=auto
+   if(placing&&!placing.drawn){
+    placing.drawn=true
+    stats.first=Math.round(t-placing.last)
+   }
+  }
   sample(t)
   if(start===null){start=last=t;return}
   frames++
@@ -57,9 +65,9 @@ export function diagnostics(c,measure){
  <style>
  #devPanel #devMeterRow{display:flex;align-items:center;gap:9px;min-height:42px}
  #devPanel #devMeterToggle{width:20px;height:20px;min-height:0;margin:0;accent-color:#185a54}
- #devMeter{position:fixed;z-index:91;top:calc(var(--north,0px) + 211px);left:calc(var(--west,0px) + 8px);padding:4px 8px;border-radius:12px;background:#082f3bc9;color:#fff4d3;font:600 11px system-ui;font-variant-numeric:tabular-nums;pointer-events:none}
+ #devMeter{position:fixed;z-index:91;top:calc(var(--north,0px) + 211px);left:calc(var(--west,0px) + 8px);padding:4px 8px;border-radius:12px;background:#082f3bc9;color:#fff4d3;font:600 11px system-ui;font-variant-numeric:tabular-nums;pointer-events:none;white-space:pre-line}
  body.atlas #devMeter,body:not(.testing) #devMeter{display:none}
- @media(max-height:500px){#devMeter{top:auto;bottom:calc(var(--south,0px) + 6px);left:50%;transform:translateX(-50%);white-space:nowrap}}
+ @media(max-height:500px){#devMeter{top:auto;bottom:calc(var(--south,0px) + 6px);left:50%;transform:translateX(-50%);white-space:pre-line}}
  </style>
  <label id="devMeterRow"><input id="devMeterToggle" type="checkbox" autocomplete="off">Mesurer la fluidité sur l’île</label>
  <div hidden><p id="devMeterDetails"></p><button type="button">Remettre à zéro</button></div>`
@@ -69,10 +77,13 @@ export function diagnostics(c,measure){
  let meter
  function report(s){
   const fps=s.fps===null?'…':s.fps+' FPS'
-  strip.textContent=fps+(s.count?' · pose '+s.pose+' ms':'')
+  strip.textContent=fps+(s.profile?' · '+(s.auto?'Auto · ':'')+s.profile:'')+
+   (s.calls!=null?'\n'+Math.round(s.triangles/1000)+' k triangles · '+s.calls+' appels':'')+
+   (s.render!=null?'\nRendu '+s.render+' ms'+(s.first!=null?' · pose '+s.first+' ms':''):'')
   details.textContent=[
    s.fps===null?'En attente de rendu':fps+' · pic '+s.peak+' ms · '+s.profile,
-   s.count?'Dernière pose '+s.pose+' ms · max. '+s.worst+' ms sur '+s.count:'Aucune pose mesurée',
+   s.render!=null?'Calcul du rendu '+s.render+' ms'+(s.first!=null?' · première image de pose '+s.first+' ms':''):'',
+   s.count?'Pic pendant la pose '+s.pose+' ms · max. '+s.worst+' ms sur '+s.count:'Aucune pose mesurée',
    s.calls!=null?s.calls+' appels de dessin · '+s.triangles.toLocaleString('fr-FR')+' triangles':'',
    s.textures!=null?s.geometries+' géométries · '+s.textures+' textures':'',
    s.heap!=null?'Mémoire JS estimée '+s.heap+' Mio':''

@@ -12,6 +12,14 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.45.0 · Stabilité et fluidité
+
+- Démo 1.10.0. En cas de perte du contexte WebGL principal, la scène et la partie restent en mémoire. La reprise automatique conserve la caméra. Si la panne se prolonge, une relance est proposée après vérification de l’écriture de la sauvegarde. En cas d’échec, exporter le fichier de secours.
+- La qualité automatique tient compte des images à 600 ms. La lecture des livres et les menus de pause suspendent la boucle de l’île. Après la première ouverture terminée, la signature dure environ 2 s et la construction 4 s hors préparation du moteur.
+- Les maillages éloignés des herbes, galets, fleurs, bois et petits décors changent par famille. Les ombres des plus petits détails se retirent à distance. Le cache des sols réemploie les triangles intérieurs des terres sèches inchangées. Les bords, sols complexes, cultures, eaux, habitants et décors restent recalculés.
+- Célestève à 360 × 740 dans Chromium, à cadrage constant, au tour 42. Équilibré passe de 578 345 à 409 924 triangles et Léger de 576 417 à 296 352, pour 262 appels. Île finie en Équilibré, de 865 074 à 574 654. Mesures du moteur sur rendu logiciel.
+- Sur téléphone, cocher « Mesurer la fluidité sur l’île » en mode développeur. Comparer les profils au tour 42 et tester l’orage et le changement de saison. Viser 30 FPS soutenus. Le temps de rendu affiché mesure le travail côté JavaScript jusqu’à la soumission graphique, la pose jusqu’à sa première image.
+
 ## V4.44.3 · Une graine plus discrète
 
 - Jeu complet et démo 1.9.3. La graine et son pollen sont 20 % plus petits pendant le vol. La descente retrouve progressivement la taille de contact précédente. Le trajet, sa durée, le son et les effets dans l’eau restent identiques.

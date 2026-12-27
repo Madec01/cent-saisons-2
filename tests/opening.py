@@ -34,9 +34,10 @@ for (const detail of ['a','b','c','d']) document.dispatchEvent(new CustomEvent('
 """
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--no-sandbox'])
- for mode,(w,h) in [('normal',(393,852)),('skip',(812,393)),('early',(360,740)),('reduce',(360,740)),('error',(393,852))]:
+ for mode,(w,h) in [('warm',(360,740)),('normal',(393,852)),('skip',(812,393)),('early',(360,740)),('reduce',(360,740)),('error',(393,852))]:
   p=b.new_page(viewport={'width':w,'height':h},is_mobile=True,has_touch=True,service_workers='block',
    reduced_motion='reduce' if mode=='reduce' else 'no-preference')
+  if os.getenv('ONLY') and mode!=os.environ['ONLY']:p.close();continue
   errors=[]
   p.on('pageerror',lambda e:errors.append(str(e)))
   p.route('**/src/main.js',lambda r:r.fulfill(content_type='application/javascript',
@@ -52,6 +53,13 @@ with sync_playwright() as pw:
   p.add_init_script('''window.media=[]
    window.Audio=class extends Audio{constructor(url){super(url);media.push(this)}}''')
   p.goto(url)
+  if mode=='warm':
+   p.evaluate('skipLogo.click();skipLogo.click()')
+   p.wait_for_selector('#prologue',state='detached')
+   p.reload()
+   p.wait_for_selector('#prologue.returning.signed')
+   p.wait_for_selector('#prologue',state='detached',timeout=15000)
+   assert p.evaluate('crossingStart>=1960 && crossingStart<4000 && performance.now()-crossingStart>=3900 && performance.now()-crossingStart<6000')
   if mode=='normal':
    p.wait_for_function('document.getElementById("dawn").currentTime>0')
    assert p.evaluate('dawn.videoWidth===720 && dawn.videoHeight===1200 && Math.abs(dawn.duration-9)<.02')
@@ -71,6 +79,7 @@ with sync_playwright() as pw:
     assert p.evaluate('window.started>=crossingStart-30 && crossingStart>10500')
    p.wait_for_selector('#prologue',state='detached')
    assert p.evaluate('endTime-crossingStart>=9970 && performance.now()-endTime>=1950')
+  elif mode=='warm':pass
   elif mode=='early':
    p.evaluate('skipLogo.click();skipLogo.click()')
    p.wait_for_selector('#prologue',state='detached',timeout=4000)

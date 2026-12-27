@@ -1,3 +1,4 @@
+import {coastalModels,distanceModel} from './campaign/distance.js'
 import {dismissOnBackdrop} from './campaign/dismiss.js'
 import {teach,manual,guidePanel,nightHint} from './campaign/tutorial.js'
 import {sapGLSL,sapVisible} from './campaign/roots.js'
@@ -46,6 +47,8 @@ import {makeToken,waterPreview} from './campaign/token.js'
 import { Campaign } from './campaign/chapter.js'
 import { campaignUI } from './campaign/interface.js'
 import * as T from '../vendor/three.module.min.js';
+import {groundCache} from './campaign/ground-cache.js'
+import {qualityWindow,protectGraphics} from './campaign/graphics-health.js'
 import { opening,islandSeconds,transition as approachSeconds,titleProgress } from './campaign/opening.js'
 import {memoryFrame} from './campaign/remembrance.js'
 import { titleIsland,rememberedIsland } from './campaign/title-island.js'
@@ -2845,6 +2848,7 @@ function ridges41(map){
 function marineSurface(t){
  return t.inlet||t.lagoon37?.inlet
 }
+const dryGround=groundCache()
 function terrain(t,map){
  const {x:X,z:Z,f,q,r}=t,win=season===3,seed=(q+4)*317+53*(r+4),hash=(i)=>rnd(i,seed);
  let adj=DIRS.map(([u,v])=>map.get(key(q+u,r+v))),near=[t,...adj.filter(Boolean)],mount=near.filter(a=>a.f===0),wet=near.filter(a=>a.f===4),forest=near.filter(a=>a.f===1);
@@ -3111,9 +3115,17 @@ function terrain(t,map){
  }
  return (f===4||f===7||t.lagoon37)&&min(a[1],b[1],d[1])<-.007?water(x,z):10
  }
- function land(a,b,d){
+ const cached=dryGround.get(t,adj,hills,season,board.get(q,r)?.dry,outgoing,campaign&&!onMap&&!foyer)
+ const reuse=cached?.ready
+ function land(a,b,d,inner){
  if(geoInfo.faces)geoInfo.faces.push(p.length)
  else if(f===4)t.bed36.push(p.length)
+ if(inner&&reuse){
+  const j=cached.index
+  for(let i=j;i<j+9;i++){p.push(cached.positions[i]);c.push(cached.colors[i])}
+  cached.index+=9
+  return
+ }
  // Prolonger la couleur des petits fonds dans les passes du marais.
  if(marine||t.tidalMouths?.length)contour43(a,b,d)
  p.push(a[0],a[1],a[2],d[0],d[1],d[2],b[0],b[1],b[2])
@@ -3123,11 +3135,15 @@ function terrain(t,map){
   c.length-=9
  }
  const waterDistance=paintFace(a,b,d,season,grassNow)
+ if(inner&&cached)for(let i=p.length-9;i<p.length;i++){
+  cached.positions.push(p[i]);cached.colors.push(c[i])
+ }
  if(waterDistance<.18&&(!marine||t.flood43))surface415(a,d,b)
  }
  for(let k=0;k<6;k++){
  let a=PI/6+k*PI/3,b=a+PI/3,L=[];
  for(let i=0;i<=n;i++){L[i]=[];for(let j=0;j<=n-i;j++){
+ if(reuse&&i+j<n-1)continue
  let x=X+2*(i*cos(a)+j*cos(b))/n,z=Z+2*(i*sin(a)+j*sin(b))/n;
  if(i*j&&i+j<n){const jitter=river?.036:.09;x+=jitter*(hash(712*k+51*i+j)-.5);z+=jitter*(hash(73*k+90*i+j)-.5)}
  let [u,v,e,rock]=tide(t,x,z),sand=cover(u,v),height=H(u,v,sand)
@@ -3139,7 +3155,8 @@ function terrain(t,map){
 
  L[i][j]=[u,height,v,e,rock,sand]}}
  for(let i=0;i<n;i++)for(let j=0;j<n-i;j++){
- land(L[i][j],L[i+1][j],L[i][j+1]);if(i+j<n-1)land(L[i+1][j],L[i+1][j+1],L[i][j+1])}
+ land(L[i][j],L[i+1][j],L[i][j+1],i+j<n-1)
+ if(i+j<n-1)land(L[i+1][j],L[i+1][j+1],L[i][j+1],i+j<n-2)}
  if(t.rim)for(let i=0;i<n;i++)t.rim.push(L[n-i][i])
  if(!adj[(5-k+6)%6])for(let i=0;i<n;i++){
  let u=L[n-i][i],v=L[n-i-1][i+1],low=(a,h)=>[a[0],h,a[2]];
@@ -3173,6 +3190,7 @@ function terrain(t,map){
    for(let i=0;i<3;i++)obj('WetRoc-0'+(1+i),x+i*m.dx*.14,-.066,z+i*m.dz*.14,.79-.19*i,hash(771+j+i)*6)
   }
  }
+ dryGround.finish(cached)
  geoInfo.end=p.length
  if(outgoing&&seasonSource.ground.get(key(q,r))?.length!==geoInfo.end-geoInfo.start){
   // Conserver les rochers et la surface de l’eau, dont le gel a son propre fondu.
@@ -3723,15 +3741,27 @@ $('animals').onclick=()=>{
  }
  $('book').showModal()
 }
-let stamp=0,cameraDirty34=false
+let stamp=0,cameraDirty34=false,graphicsLost=false,reading=false
+const pages45=['notebook','tale','guide','residents','islandMenu','account','logbook','saves','devPanel','cyclePanel','journal33','lockPanel','treasure']
+function resetTiming45(){
+ stamp=performance.now()
+ budget34.reset()
+ perfMeter?.interrupt()
+}
+document.addEventListener('visibilitychange',resetTiming45)
+const reading45=new MutationObserver(()=>{
+ const next=pages45.some(id=>$(id)?.open&&!$(id).classList.contains('visiting'))
+ if(next!==reading){reading=next;resetTiming45()}
+})
+for(const id of pages45)if($(id))reading45.observe($(id),{attributes:true,attributeFilter:['open','class']})
 function animate(now){
  requestAnimationFrame(animate)
- if($('lockPanel').open){stamp=now;return}
+ if(graphicsLost||reading){stamp=now;return}
  if(onMap){
   if(!document.hidden){chapterUI.atlas.tick(now);mix31()}
   stamp=now;return
  }
- if($('treasure')?.open){stamp=now;return}
+
  if(paused||document.hidden){stamp=now;if(cameraDirty34&&!document.hidden)paint();return}
  adapt34(now)
  if(now-stamp<profile34.interval){if(cameraDirty34)paint();return}
@@ -3756,7 +3786,7 @@ function animate(now){
  moveBanks36();if(seasonFade)moveSeason();nextSeason36()
  paint()
 }
-function pause(){perfMeter?.interrupt(paused); if(paused)quietSky();if(paused&&frost){finishFrost();paint()}if(paused&&wave.active){wave.stop();paint()}if(paused)relicBirths.clear();if(paused&&banks36.length){moveBanks36(true);paint()}mixAt=-1;mix31();if(paused&&front){light();mixAt=-1;mix31();paint()}if(paused&&seasonFade){finishSeason();paint()} $('pause').classList.toggle('stopped',paused);$('pause').textContent=paused?'Animer':'Pause';if(paused&&drop){finishPose();paint();if(showEnd)finishChapter()}
+function pause(){budget34.reset();perfMeter?.interrupt(paused); if(paused)quietSky();if(paused&&frost){finishFrost();paint()}if(paused&&wave.active){wave.stop();paint()}if(paused)relicBirths.clear();if(paused&&banks36.length){moveBanks36(true);paint()}mixAt=-1;mix31();if(paused&&front){light();mixAt=-1;mix31();paint()}if(paused&&seasonFade){finishSeason();paint()} $('pause').classList.toggle('stopped',paused);$('pause').textContent=paused?'Animer':'Pause';if(paused&&drop){finishPose();paint();if(showEnd)finishChapter()}
  if(paused&&hasShoals())paint()
  $('again').hidden=paused||!lastTurn||!!ghost||!!campaign?.game?.ended
 }
@@ -4267,6 +4297,7 @@ model('Jardin#far',box=>{
  box('795637',0,.007,0,.25,.033,.165)
  for(let i=-1;i<=1;i++)box(i?'8ca742':'69783d',.079*i,.037,0,.056,.042,.14)
 })
+coastalModels(lib,geometry,rgb,flowerColours,woods35)
 // Conserver les grandes faces et les fenêtres éclairées, toujours visibles de nuit.
 // Le petit index réutilise les attributs du modèle original, y compris les UV.
 function facade415(id){
@@ -4337,7 +4368,8 @@ let overviewSpan=0,yaw=0,angle=.756,span=10,cx=0,cz=0,cy=.46;
 const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),.029),point=new T.Vector3();
 let preparing=false
 function paint(){
- if(preparing)return
+ if(preparing||graphicsLost)return
+ const renderStart=perfMeter?performance.now():0
  if(onMap){mapView();return}
  const shoresVisible=hasShoals()&&!choosingHouse&&(campaign.pending||departure?.sweeping||grid.visible&&!campaign.game.ended)
  reflections.tick(clock,shoresVisible,paused||reducedHouse.matches)
@@ -4385,7 +4417,7 @@ function paint(){
  camera.lookAt(tx,ty,tz);camera.updateProjectionMatrix();camera.updateMatrixWorld()
  seeds444.tick(clock,camera,cv,yaw,paused||reducedHouse.matches,drop)
  hud419?.track(span<overviewSpan*.68);atmosphere();prepare34();vista39.value=smooth01((span/max(1,cv.width)-.021)/.021);ren.render(scene,camera)
- perfMeter?.frame(ren.info,profile34.title,paused)
+ perfMeter?.frame(ren.info,profile34.title,paused,undefined,performance.now()-renderStart,requested34==='auto')
  if(campaign&&ghost&&!$('cycleHint').hidden){
   const pt=new T.Vector3(ghost.x,.32,ghost.z).project(camera)
   const hint=$('cycleHint'),half=hint.offsetWidth/2+6
@@ -6811,7 +6843,8 @@ const profiles34={
 }
 let requested34=read('quality34','auto'),tier34='normal',lastShadow34=-10
 let perfMeter
-let profile34=profiles34.normal,lastRaf34=0,frames34=0,sum34=0,lastChange34=0,fast34=0
+const budget34=qualityWindow()
+let profile34=profiles34.normal,lastChange34=0
 function quality34(id){
  tier34=id;profile34=profiles34[id]
  // Le HUD reste en pixels CSS natifs. Seul le tampon WebGL est plafonné.
@@ -6823,7 +6856,7 @@ function quality34(id){
   sun.shadow.mapSize.set(size,size)
  }
  ren.shadowMap.needsUpdate=true
- sum34=frames34=fast34=0
+ budget34.reset()
  $('level34').textContent=profile34.title
 }
 function configure34(){
@@ -6838,16 +6871,8 @@ function configure34(){
  }
 }
 function adapt34(now){
- let ms=now-lastRaf34;lastRaf34=now
- if(wave.active||requested34!=='auto'||ms<=0||ms>550||paused||document.hidden||now-lastChange34<3000)return
- sum34+=ms;frames34++
- if(sum34<2900)return
- const mean=sum34/frames34
- const slow=mean>34,fast=mean<19
- fast34=fast?fast34+1:0
- frames34=sum34=0
- if(slow&&tier34==='normal'){quality34('lean');lastChange34=now}
- else if(fast34>=3&&tier34==='lean'){quality34('normal');lastChange34=now}
+ const next=budget34.sample(now,tier34,!wave.active&&requested34==='auto'&&!paused&&!document.hidden&&now-lastChange34>=3000)
+ if(next){quality34(next);lastChange34=now}
 }
 // Réunir les pièces opaques des personnages et animaux. Le graphe d'animation
 // continue à calculer les mouvements articulés, les lots envoient les poses au GPU.
@@ -6945,12 +6970,15 @@ function prepare34(){
   const home=/^(MaisonVent|MaisonEncre|MaisonSel|MaisonCap|Bretonne|Chalet|Longere|Alpage|Colombages|Brique|Pecheur|Auberge)/.test(m.name)
   if(home&&!lib[m.name+'#far']&&pixels<55&&profile34.far)facade415(m.name)
   const small=lib[m.name+'#far']
-  if(small){
+  const previous=m.userData.distance?.level
+  const coast=distanceModel(m,lib,pixels,tier34)
+  if(coast)m.geometry=coast
+  else if(small){
    const cutoff=(home?min(48,profile34.far):profile34.far)*(m.material===straw||m.name.startsWith('Bouquet')?1.32:1)
-   if(pixels<cutoff*.92)m.geometry=small
-   else if(pixels>cutoff*1.08)m.geometry=lib[m.name]
-  }
-  if(m.userData.detailShadow===undefined)m.userData.detailShadow=/^(Corolles39|Bouquet|Boutons-or|Fleurs|Touffe39|Roseaux|Oyat37|Fougere|Bloc39|Jardin|Massette37)/.test(m.name)
+   if(pixels<cutoff*(previous?1:.92))m.geometry=small
+   else if(previous||pixels>cutoff*1.08)m.geometry=lib[m.name]
+  }else if(previous)m.geometry=lib[m.name]
+  if(m.userData.detailShadow===undefined)m.userData.detailShadow=/^(Corolles39|Bouquet|Boutons-or|Fleurs|Touffe39|Roseaux|Oyat37|Fougere|Bloc39|Jardin|Massette37|GaletsVent|MousseVent|Champignon|Nenuphar37|ArmerieOpale|SalicorneOpale)/.test(m.name)
   if(m.userData.detailShadow)m.castShadow=!profile34.far||pixels>profile34.far*.87
   if(!sailing419&&span<9.5&&!refresh&&m.count>=10&&!drop&&!seasonFade)subset34(m)
   else{
@@ -7587,6 +7615,7 @@ function sendCard(){
  }
 }
 function clearIsland(){
+ dryGround.clear()
  encounters.reset(clock)
  passing=null
  skyReflection(null)
@@ -8614,5 +8643,28 @@ function deer38(){
  })
 }
 
+protectGraphics(cv,{
+ freeze(){graphicsLost=true;resetTiming45()},
+ save(){
+  if(!campaign||campaign.developer||onMap||!campaign.game)return true
+  storeHour()
+  campaign.save()
+  return !campaign.failed&&!campaign.blocked
+ },
+ backup:()=>campaign.export(),
+ restore(){
+  graphicsLost=false
+  resetTiming45()
+  wave.stop()
+  if(requested34==='auto')quality34('lean')
+  ren.shadowMap.enabled=true
+  ren.shadowMap.type=T.PCFSoftShadowMap
+  ren.shadowMap.needsUpdate=true
+  if(foyer)foyer.size=''
+  ren.setSize(cv.clientWidth,cv.clientHeight,false)
+  paint()
+  if(ren.getContext().isContextLost())throw Error('Contexte graphique indisponible')
+ }
+})
 // Démarrer seulement une fois la scène initiale prête.
 requestAnimationFrame(animate)

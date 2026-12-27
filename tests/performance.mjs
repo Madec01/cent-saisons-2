@@ -55,3 +55,14 @@ for(let id=1;id<=chapter.length;id++){
  }
 }
 console.log('Diagnostic de fluidité et parcours de test vérifiés sur '+chapter.length+' îles.')
+
+import {qualityWindow} from '../src/campaign/graphics-health.js'
+const budget=qualityWindow()
+for(let i=0;i<5;i++)assert.equal(budget.sample(600*i,'normal',true),undefined)
+assert.equal(budget.sample(3000,'normal',true),'lean')
+budget.reset()
+budget.sample(0,'normal',true)
+budget.sample(8000,'normal',false)
+for(let i=0;i<260;i++)assert.equal(budget.sample(30000+16*i,'normal',true),undefined)
+for(let i=0;i<10;i++)assert.equal(budget.sample(60000+600*i,'rich',false),undefined)
+console.log('600 ms répétés, reprise de veille et choix manuel OK')
