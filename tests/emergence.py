@@ -21,6 +21,7 @@ with sync_playwright() as pw:
  script=Path('src/main.js').read_text().replace('requestAnimationFrame(animate)','void 0').replace('ren.render(scene,camera)','if(window.takeShot)ren.render(scene,camera)')+'''
  window.snapshot=render=>{window.takeShot=render;paint();window.takeShot=false}
  window.wakeHUD=()=>hud419.wake()
+ window.land=()=>{openIsland(1);hideTreeNotice();chapterUI.clearNews();finishLanding();paint()}
  window.state496=()=>{
   grid.updateMatrixWorld(true)
   const rect=cv.getBoundingClientRect()
@@ -111,14 +112,13 @@ with sync_playwright() as pw:
   assert not errors,errors[:2]
   assert p.evaluate('JSON.parse(original()).runs[1].moves.length')==state['placed']
   return state
- p.add_init_script("document.addEventListener('DOMContentLoaded',()=>document.getElementById('skipLogo')?.click())")
+ ocean=Path('src/campaign/atlas-sea.js').read_text().replace('renderer.render(scene,camera)','void 0')
+ p.route('**/src/campaign/atlas-sea.js',lambda route:route.fulfill(content_type='application/javascript',body=ocean))
+ p.add_init_script("document.addEventListener('DOMContentLoaded',()=>{skipLogo.click();skipLogo.click()})")
  p.goto(url)
- p.tap('#campaignStart');p.tap('#skipFilm');p.tap('#north')
+ p.wait_for_selector('#prologue',state='detached')
  p.wait_for_function('window.original!==undefined')
- p.tap('[data-island="1"]')
- p.tap('#begin')
- p.tap('#skipPassage')
- p.wait_for_selector('#seaMist',state='hidden')
+ p.evaluate('land()')
  p.tap('#skip')
  assert p.evaluate('JSON.parse(original()).runs[1].free')
  a=capture('debut')
@@ -152,7 +152,9 @@ with sync_playwright() as pw:
  assert check_seam()==original['coords']
  p.evaluate('step496(.18)')
  assert check_seam()==original['coords']
- early=p.evaluate('step496(.37)')
+ p.evaluate('step496(.33)')
+ assert check_seam()==original['coords']
+ early=p.evaluate('step496(.52)')
  assert 0<p.evaluate('reflect496().levels[0]')<1
  intermediate=check_seam()
  assert intermediate!=original['coords']
@@ -177,7 +179,7 @@ with sync_playwright() as pw:
  assert landed['time']==4
  p.tap('#again')
  assert check_seam()==original['coords']
- p.evaluate('step496(.37)')
+ p.evaluate('step496(.52)')
  assert check_seam()==intermediate
  replay=p.evaluate('step496(.79)')
  assert replay==mid,(replay,mid)

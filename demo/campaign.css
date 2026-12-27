@@ -1026,6 +1026,11 @@ body:has(#updateStatus:not(:empty)) #mapMenu:after{content:"";position:absolute;
 .navigator #tray img{display:block;width:calc(var(--deck)*.68);height:auto;filter:drop-shadow(0 5px 4px #001c29a3)}
 .navigator #tray .current img{width:var(--deck)}
 .navigator #tray em{display:none}
+/* Laisser passer la graine devant le prochain conseil. */
+.navigator.sowing:not(.previewing) main :is(#advice,#playHouse){opacity:0;pointer-events:none}
+.navigator.sowing:not(.previewing) main nav #reserve{visibility:hidden}
+.navigator.sowing:not(.previewing) #advice button{pointer-events:none}
+.navigator.sowing #tray .current{opacity:var(--handOpacity,1)}
 .navigator #tray .current:before,.navigator #tray .current:after{content:"";position:absolute;bottom:15%;width:102%;height:52%;border:1.4px solid #ffe4a0;border-radius:47% 54% 50% 52%;transform:rotate(-5deg);filter:drop-shadow(0 1px 4px #0e3949)}
 .navigator #tray .current:after{transform:rotate(5deg);border-color:transparent transparent #fff0c1 #fff0c1;height:49%}
 .navigator #reserve{position:fixed;max-width:none;bottom:calc(var(--deck) + var(--south) + 12px);font:italic 15px Georgia}

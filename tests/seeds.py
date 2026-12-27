@@ -34,7 +34,7 @@ with sync_playwright() as pw:
  }
  window.checkSeed=(time,render)=>{
   if(drop){
-   clock=drop.start-(drop.firstSeed?firstDrift:0)+time
+   clock=(drop.launch??drop.start)+time
    tickPose();moveLife(0);light()
   }else clock+=time
   grainTime.value=clock
@@ -42,8 +42,16 @@ with sync_playwright() as pw:
   paint();window.takeShot=false
   const view=scene.getObjectByName('Graine du Souvenir'),fall=scene.getObjectByName('Germination')
   const [body,,bud]=fall.children
-  return {view:view.visible,fall:fall.visible,bud:bud.visible,y:body.position.y,body:body.visible,
+  const rect=cv.getBoundingClientRect()
+  function screen(point){
+   const v=point.project(camera)
+   return [rect.left+(1+v.x)*rect.width/2,rect.top+(1-v.y)*rect.height/2]
+  }
+  return {view:!!view?.visible,water:!!reflections.uniforms.visionCount496.value,
+   xy:screen(body.getWorldPosition(new T.Vector3())),goal:screen(new T.Vector3(fall.position.x,-.029,fall.position.z)),
+   roots:!!drop?.roots?.mesh.visible,fall:fall.visible,bud:bud.visible,y:body.position.y,body:body.visible,
    n:campaign.game.placements,first:!!drop?.firstSeed,wood:!!drop?.roots,span:span/base,
+   wake:banks.uniforms.wakes496.value[banks.uniforms.waveCount496.value-1]?.z,
    wave:emergence.repair496.value.z,sounds:drop?.sounds.map(v=>v.name)}
  }
  window.nextSeed=()=>{
@@ -71,11 +79,26 @@ with sync_playwright() as pw:
   return state
  p.touchscreen.tap(*first)
  a=snap(.54,'preview')
- assert a['view'] and not a['fall'] and not a['n']
+ assert a['water'] and not a['view'] and not a['fall'] and not a['n']
+ def origin():
+  rect=p.locator('#tray .current img').bounding_box()
+  return [rect['x']+rect['width']/2,rect['y']+rect['height']/2]
+ def close(a,b):
+  assert max(abs(x-y) for x,y in zip(a,b))<.2,(a,b)
+ start=origin()
  p.touchscreen.tap(*first)
+ close(snap(0,'start')['xy'],start)
+ snap(.07,'lift')
+ snap(.12,'launch')
+ m=snap(.36,'mid')
+ assert m['goal'][1]<m['xy'][1]<start[1] and not m['roots'] and m['wave']<0
  b=snap(.58,'hover')
  assert b['first'] and b['wood'] and b['fall'] and b['body'] and b['y']>0 and b['span']<.77
  assert 'seed_drop' in b['sounds'] and 'seed_leaf' in b['sounds']
+ assert not b['roots']
+ impact=snap(.83,'impact')
+ close(impact['xy'],impact['goal'])
+ assert abs(impact['wave'])<1e-5 and abs(impact['wake'])<1e-5
  c=snap(.86,'drop')
  assert c['y']<0
  d=snap(1.09,'sprout')
@@ -86,14 +109,26 @@ with sync_playwright() as pw:
  assert f['span']>1 and f['n']==1
  target=p.evaluate('nextSeed()')
  p.touchscreen.tap(*target)
- assert snap(.47,'forest')['view']
+ assert snap(.47,'forest')['water']
+ # Simuler un emplacement différent, par exemple à côté de la réserve.
+ p.locator('#tray').evaluate("tray=>tray.style.transform='translateX(26px)'")
+ start=origin()
  p.touchscreen.tap(*target)
+ p.locator('#tray').evaluate("tray=>tray.style.transform=''")
+ close(snap(0,'next')['xy'],start)
  g=snap(.18,'second')
  assert not g['first'] and g['n']==2 and g['fall']
+ assert not g['roots']
+ assert p.evaluate("document.body.classList.contains('sowing')")
+ impact=snap(.54,'impact2')
+ close(impact['xy'],impact['goal'])
+ assert abs(impact['wave'])<1e-5 and abs(impact['wake'])<1e-5
+ snap(.65,'after')
+ assert p.evaluate("!document.body.classList.contains('sowing')")
  p.emulate_media(reduced_motion='reduce')
  target=p.evaluate('nextSeed()')
  p.touchscreen.tap(*target)
- assert snap(.47,'still')['view']
+ assert snap(.47,'still')['water']
  p.touchscreen.tap(*target)
  h=snap(.73,'reduced')
  assert not h['fall'] and not h['view'] and not h['wood'] and h['n']==3

@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.44.2 · De la main à la mer
+
+- Jeu complet et démo 1.9.2. Le premier toucher montre le terrain sous l’eau. Au deuxième, la graine en relief quitte la tuile jouée. Son image s’efface pendant que la suivante arrive. Le prochain conseil attend la fin du trajet.
+- La position de départ est relevée avant de renouveler la main. Le point d’arrivée suit le terrain pendant le zoom. Compter 0,83 s pour la première pose guidée de Brindelune et 0,54 s ensuite. L’onde, le germe, les racines et la levée de terre répondent au contact avec l’eau.
+- Les règles, les sauvegardes et la réduction des animations restent inchangées. Vérifications tactiles sous Chromium sur l’aperçu, deux départs dont un décalé, le contact, la jonction des rives, la relecture et le passage au survol.
+
 ## V4.44.1 · Les sons de l’île
 
 - Jeu et démo 1.9.1. Le moteur joue des prises enregistrées à vitesse normale. Suppression du bip de secours, de la goutte synthétique et du bruit filtré de la graine. Les variantes de papier, d’eau, de feuillage et de merle évitent de rejouer deux fois la même prise de suite.

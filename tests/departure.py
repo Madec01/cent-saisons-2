@@ -25,12 +25,12 @@ with sync_playwright() as pw:
     const {q,r}=board.legalCells()[3]
     ghost=cell(q,r,choice);refreshPreview();clock+=.8;window.site={q,r}
    }else if(t==="pose"){
-    submitCampaign();window.land=clock;window.end=drop.duration
+    submitCampaign();window.land=clock;window.end=drop.start-clock+drop.duration
    }else if(t==="before"||t==="flight"||typeof t==="number"){
     const time=t==="before"?end-.001:t==="flight"?end+.001:t
     clock=window.land+time;grainTime.value=clock
     if(drop)tickPose()
-    if(tour44&&typeof t==="number")moveTour(time-end-tour44.elapsed-(tour44.ritual?.age||0))
+    if(tour44&&typeof t==="number")moveTour(+(time-end).toFixed(6)-(tour44.elapsed+(tour44.ritual?.age||0)))
     moveLife(0);light()
    }
    paint()
@@ -75,7 +75,7 @@ with sync_playwright() as pw:
   if t in [2.95,7.36,9]:assert not state['roots'] and not state['veins']
   if t in [3.55,4,4.65,5,5.55,6.1,6.5,6.85]:assert state['roots'] and state['veins']
   if t==6.5:assert state['birds']==4 and state['age']==5
-  if t in [3.55,4,4.65,5.55,6.1,6.5,6.85] and not os.getenv('TREE_REGIONS'):
+  if t in [3.55,4,4.65,5.55,6.1,6.5,6.85] and not os.getenv('TREE_REGIONS') and os.getenv('CAPTURES','1')!='0':
    p.evaluate('snap()')
    p.screenshot(path='captures/envol498-'+str(t)+'.png')
  p.tap('#leaveFlight')
