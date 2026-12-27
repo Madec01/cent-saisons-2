@@ -12,6 +12,14 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.46.0 · À hauteur d’île
+
+- Le cadre de construction s’ajuste à la côte et aux emplacements accessibles, à la rotation et à l’espace laissé par le guide. En paysage, la caméra s’incline davantage.
+- L’œil lance une promenade de l’Arbre aux lieux réellement construits. « Rester ici » ou un geste interrompt le mouvement. L’œil restitue le cadre de départ. Le mode mouvements réduits garde une vue fixe.
+- Les commandes secondaires s’effacent pendant l’aperçu. Le Livre garde les récits et le menu propose un accès direct à la Sacoche dès le déblocage du Livre. Branche et bourgeon conservés.
+- Lumière lunaire relevée sur la terre, sans éclairer les hauts-fonds. Les prairies gardent des poches de vert en automne, avec des teintes distinctes pour le feuillage et des variations de sols sur les quatre saisons.
+- Contrôles de cadrage sur quatre formats avec quatre orientations, gestes, retour au cadre et guide en paysage. Démo 1.11.0 limitée aux sept premières îles.
+
 ## V4.45.0 · Stabilité et fluidité
 
 - Démo 1.10.0. En cas de perte du contexte WebGL principal, la scène et la partie restent en mémoire. La reprise automatique conserve la caméra. Si la panne se prolonge, une relance est proposée après vérification de l’écriture de la sauvegarde. En cas d’échec, exporter le fichier de secours.
