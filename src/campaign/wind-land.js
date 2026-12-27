@@ -1,5 +1,6 @@
 // Hautes-Voiles. Les familles et les scores restent communs à toute la campagne.
 import {windModels} from './wind-models.js'
+import {clearing,strand} from './landscape.js'
 const {sin,cos,abs,min,max,hypot,floor,PI}=Math
 function ease(t){t=min(1,max(0,t));return t*t*(3-2*t)}
 export const windNames=['Pic de jade','Bambouseraie','Village suspendu','Prairie de hautes herbes','Bassin de montagne','Rizière en terrasses','Colline','Étang aux lotus','Lande','Rive de galets','Bosquet de cerisiers','Pâturage']
@@ -17,7 +18,7 @@ export const windBuilding=id=>windModels[id+'Vent']?id+'Vent':id
 
 // Trois fûts de roche sur une même assise. Les deux ressauts forment
 // des vasques successives sur le trajet des cascades.
-export function karst(mount,x,z,h,noise){
+export function karst(mount,x,z,h,noise,links=[]){
  const u=x+.19*noise(2.1*x,2.1*z),v=z+.16*noise(x*2+9,z*2)
  let high=0
  for(const a of mount){
@@ -28,6 +29,13 @@ export function karst(mount,x,z,h,noise){
    k=max(k,(.32*ease((.76-d)/.62)+.48*ease((.418-d)/.27))*(s.end/peak))
   }
   high=max(high,k*peak*ease((2.12-hypot(u-a.x,v-a.z))/.64))
+ }
+ // Entre deux tours de jade, deux banquettes étroites laissent les pics distincts.
+ for(const {p,dx,dz,len,bend,saddle} of links){
+  const k=min(1,max(0,((u-p.x)*dx+(v-p.z)*dz)/len)),s=sin(PI*k)
+  const d=hypot(u-p.x-k*dx*len+dz*bend*s,v-p.z-k*dz*len-dx*bend*s)
+  const shelf=.46*ease((1.28-d)/.73)+.54*ease((.66-d)/.32)
+  high=max(high,saddle*shelf*ease(2*s))
  }
  return max(h,high+ease(high/.48)*(.043*sin(u*19+v*13)+.093*noise(5*x,5*z)))
 }
@@ -105,16 +113,16 @@ export function windHabitat(t,{hash,sample,margin,onPath,place,trees,closeup,sea
   closeup('Les pics de jade',x,H(x,z)-.35,z,5.42,.58)
  }
  if(![0,1,3,4,9].includes(f)||t.ruin)return
- for(let i=0;i<(f===9?225:f===3?222:54);i++){
+ for(let i=0;i<(f===9?149:f===3?180:35);i++){
   const [x,z]=sample(i),h=H(x,z),k=.53+.59*hash(i+701)
   if(margin(x-X,z-Z)<.123||h<.018||onPath(x,z))continue
   if(f===9){
-   if(cover(x,z)<.18||h>.37)continue
+   if(cover(x,z)<.18||h>.37||strand(x,z,noise)<-.044)continue
    if(i%8===0&&h>.127)place('MousseVent',x,z,k,i,-.068)
    else place('GaletsVent',x,z,k,i,-.008)
   }else if(f===3){
-   if(noise(x*1.35,z*1.35)<-.117||season===3)continue
-   place(season===2?'Touffe39Epis':'Touffe39HautesHerbes',x,z,k*1.19,i)
+   if(season===3||clearing(t,x,z,noise)||noise(x*1.35,z*1.35)<-.012)continue
+   place(season===2?'Touffe39Epis':'Touffe39HautesHerbes',x,z,k*1.32,i)
   }else if(h>.06&&h<1.6&&noise(x,z)>.013)place('MousseVent',x,z,k,i,-.069)
  }
  if([1,3,4,9].includes(f))closeup(windNames[f],X,.29,Z,4.27,.41)

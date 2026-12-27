@@ -8,6 +8,7 @@ import {anchoring} from './campaign/anchoring.js'
 import {grove,memoryTree} from './campaign/memory-tree.js'
 import {beachCover} from './campaign/beach.js'
 import {frameIsland,buildPitch,viewpoints,lookout} from './campaign/camera.js'
+import {furrows,clearing,strand,bankside} from './campaign/landscape.js'
 import {immersion,miniatures} from './campaign/immersion.js'
 import {crossingStage,surfUniforms,surfShader,handover} from './campaign/arrival.js'
 import {opalBuilding,localHome,buildOpal} from './campaign/opal-homes.js'
@@ -1388,7 +1389,9 @@ function farms36(map){
     has(2)&&fields.length===1?'jardin':has(1)?'mais':has(3)?(local<.48?'colza':'soleil'):
     ['soleil','colza','ble','ble'][floor(local*4)]
   const info=crops36[type]
+  const furrow=furrows(fields,near,fields.length>1?.39:rnd(230,(a.q+4)*317+53*(a.r+4))*2.8)
   for(const t of fields){
+   t.furrow=furrow
    t.crop36=type
    const k=key(t.q,t.r)+'/'+type
    if(!farmAges36.has(k)&&!(ghost&&ghost.q===t.q&&ghost.r===t.r))farmAges36.set(k,now+(seasonSource?3.6:0))
@@ -1608,44 +1611,52 @@ function understory(t,hash,onPath,crop,trees){
   }
  }
  if(![1,3,6].includes(f))return
- for(let j=0;j<(f===1?138:68);j++){
+ for(let j=0;j<(f===1?96:47);j++){
   let x=X+(hash(24061+j)-.5)*D,z=Z+(hash(24651+j)-.5)*4
-  if(margin(x-X,z-Z)<.11||onPath(x,z)||H(x,z)<.083||H(x,z)>.68)continue
-  let shrub=noise(x*1.55,z*1.55)>.14
+  const shade=noise(x*1.55,z*1.55)
+  if(shade<-.09||f===3&&clearing(t,x,z,noise)||margin(x-X,z-Z)<.11||onPath(x,z))continue
+  const h=H(x,z)
+  if(h<.083||h>.68)continue
+  const shrub=shade>.19
   if(trees.some(([i,k])=>hypot(i-x,k-z)<.11))continue
   if(!shrub&&f!==1)continue
   let id=shrub?'Haie':j%5===1?'Champignon':'Fougere'
   if(f===1&&j%13===1)id='Bruyere35'
   if(f===6&&shrub&&j%3===0)id='Bruyere35'
   if(id==='Champignon'&&season===3)continue
-  obj(id,x,H(x,z)-.018,z,.61+.63*hash(5110+j),j*2.4)
+  if(t.opal&&shrub)id=j%4?'Bruyere35':'Ajonc37'
+  if(t.wind&&shrub)id='Fougere'
+  obj(id,x,h-.018,z,.61+.63*hash(5110+j),j*2.4)
  }
 }
 function springGarden(t,hash,onPath,trees,marginAt,center,isCrop){
  const {x:X,z:Z,f,H}=t
  if(f===0)return
- let clusters=[0,5,12,30,7,10,9][f]
+ const clusters=[0,4,8,11,5,6,6][f]
  function safe(x,z,pad){
-  if(marginAt(x,z)<pad||onPath(x,z)||H(x,z)<.085||H(x,z)>.30)return false
+  if(f===3&&clearing(t,x,z,noise)||marginAt(x,z)<pad||onPath(x,z))return false
+  const height=H(x,z)
+  if(height<.085||height>.30)return false
   if(f===5&&isCrop(x,z)||f===2&&hypot(x-center.x,z-center.z)<.47)return false
   return !trees.some(([u,v])=>hypot(u-x,v-z)<pad)
  }
  if(f===3||f===4||f===5){
-  const count=f===3?4:f===4?2:1
+  const count=f===3?(t.wind?1:2):f===4?2:1
   for(let i=0,placed=0;i<36&&placed<count;i++){
    let a=hash(6190+i)*PI*2,d=.78+.85*hash(6390+i)
    let x=X+d*cos(a),z=Z+d*sin(a)
    if(!safe(x,z,.235))continue
    if(f===4&&t.water(x,z)>.54)continue
-   let id=f===4?(placed%3===1?'Bois35Aulne':'Saule'):f===5?'Peuplier':placed%3===2?'Pommier':'Sakura'
-   obj(id,x,H(x,z)-.024,z,.79+.41*hash(i+2120),a)
+   const id=f===4?(placed===1?'Bois35Aulne':'Saule'):f===5?'Peuplier':
+    t.opal?'Bois35PinMaritimeOpale':t.wind?'Sakura':placed?'Pommier':'Birch'
+   obj(id,x,H(x,z)-.024,z,.79+.41*hash(i+2120),id==='Bois35PinMaritimeOpale'?.27+.29*noise(x,z):a)
    trees.push([x,z]);placed++
   }
  }
  if(season!==0)return
  for(let j=0;j<clusters;j++){
   const u=X+3.45*(hash(7900+j)-.5),v=Z+3.52*(hash(8400+j)-.5)
-  let type=floor(hash(9100+j)*5)
+  const type=t.opal?[1,2,4][j%3]:t.wind?[0,2,3][j%3]:floor(hash(9100+j)*5)
   for(let k=0;k<8;k++){
    let a=hash(12350+j*10+k)*6.28,d=.12*sqrt(k)
    let x=u+cos(a)*d*1.28,z=v+sin(a)*d*.81
@@ -2616,11 +2627,14 @@ for(let j=0;j<2;j++)model('Corolles39'+j,(b,c,r,put)=>{
 })
 function meadow39(t,hash,onPath){
  const {x:X,z:Z,f,H}=t
- if(f===5||f===4)return
+ if(f===5||f===4||f===9&&t.wind)return
  const alpine=f===0,beach=f===9
- for(let i=0;i<(beach?87:alpine?157:254);i++){
+ const samples=beach?52:alpine?126:f===11?94:f===3&&t.wind?55:172
+ for(let i=0;i<samples;i++){
   const a=42000+i*5,x=X+D*(hash(a)-.5),z=Z+4*(hash(a+1)-.5)
   if(margin(x-X,z-Z)<.03||onPath(x,z))continue
+  if(beach&&strand(x,z,noise)<.08)continue
+  if((f===11||f===3)&&clearing(t,x,z,noise))continue
   let patch=noise(1.86*x+3,1.86*z)+.46*noise(4*x,4*z)
   let r=hash(a+2),k=hash(a+3),d=hash(a+4)
   if(patch<.26*r-.13&&d>.087)continue
@@ -2696,6 +2710,7 @@ function habitat37(t,map,hash,onPath,trees,win,cover){
    const [x,z]=sample(i)
    const h=H(x,z)
    if(h<.085||h>(f===0?.97:.56)||margin(x-X,z-Z)<.19||onPath(x,z)||noise(x*.92,z*.92)<.02)continue
+   if(f===3&&clearing(t,x,z,noise)||f===9&&strand(x,z,noise)<.08)continue
    if((f===3||f===8)&&stones===0&&hypot(x-X,z-Z)>1.02){
     place('MenhirOpale',x,z,.37+.12*hash(i+8),i,-.043);stones++
    }else if(f===9){
@@ -2770,9 +2785,9 @@ function habitat37(t,map,hash,onPath,trees,win,cover){
   closeup35('Lande en fleurs',X,.31,Z,4.71,.19)
  }
  if(f===9){
-  for(let i=0;i<233;i++){
+  for(let i=0;i<164;i++){
    const [x,z]=sample(i)
-   if(margin(x-X,z-Z)<.06)continue
+   if(margin(x-X,z-Z)<.06||onPath(x,z)||strand(x,z,noise)<-.015)continue
    const w=cover(x,z),y=H(x,z,w)
    if(w<.18||y<.019||y>.47)continue
    if(y>.118&&noise(x*1.23,z*1.23)>.017)place('Oyat37',x,z,.58+hash(744+i),i)
@@ -2811,9 +2826,9 @@ function habitat37(t,map,hash,onPath,trees,win,cover){
  if(f===11){
   if(t.opal)bocage(t,hash,onPath,place,win)
   else fence37(t,map,hash)
-  for(let i=0;i<89;i++){
+  if(!win)for(let i=0;i<65;i++){
    let [x,z]=sample(i)
-   if(margin(x-X,z-Z)<.22||H(x,z)<.08||win)continue
+   if(clearing(t,x,z,noise)||margin(x-X,z-Z)<.22||onPath(x,z)||H(x,z)<.08)continue
    place(i%7?'Oyat37':'Boutons-or',x,z,.36+hash(256+i)*.32,i)
   }
   if(t.shed37){
@@ -2841,7 +2856,7 @@ function ridges41(map){
   if(a.x>=b.x||hypot(a.x-b.x,a.z-b.z)>3.5)continue
   const p=a.geo.root,q=b.geo.root,dx=q.x-p.x,dz=q.z-p.z,len=hypot(dx,dz)
   ridges.push({a,b,p,dx:dx/len,dz:dz/len,len,bend:.72*noise(p.x+.3,q.z+.7),
-   saddle:min(a.geo.peak,b.geo.peak)*(.52+.28*noise(p.z+7,q.x))})
+   saddle:min(a.geo.peak,b.geo.peak)*((a.wind?.415:a.opal?.58:.67)+.205*noise(p.z+7,q.x))})
  }
  return ridges
 }
@@ -2936,7 +2951,7 @@ function terrain(t,map){
  }else if(f===7||f===4&&!river||t.lagoon37)coast43.overlays.push(()=>brackish415(t,water))
  t.H=H
  const fields=near.filter(a=>a.f===5),merged=f===5&&fields.length>1
- const rot=merged?.39:hash(230)*2.8,ca=cos(rot),sa=sin(rot)
+ const rot=t.furrow?.angle??0,ca=cos(rot),sa=sin(rot)
  function crop(x,z){
  if(merged){
  let u=x+.21*noise(x*1.6,z*1.6),v=z+.23*noise(z,x)
@@ -2944,7 +2959,7 @@ function terrain(t,map){
  if(fields.some(a=>hypot(a.x-u,a.z-v)<width))return true
  for(let a of fields)for(let b of fields)if(a.x<b.x&&hypot(a.x-b.x,a.z-b.z)<3.5&&line(u,v,a,b)<width-.085)return true
  return false}
- let u=(x-X)*ca+(z-Z)*sa,v=(z-Z)*ca-(x-X)*sa
+ const u=t.furrow.column(x,z)*.174,v=t.furrow.along(x,z)
  return (abs(u+.12*sin(v*2)+.09*v)/1.31)**3+(abs(v+.14*sin(2*u))/.99)**3+.41*noise(x*2,z*2)<1}
  
  function H(x,z,w=cover(x,z)){
@@ -2958,7 +2973,7 @@ function terrain(t,map){
   }
   h+=min(.64,swell)*(f===2||f===5||f===4?smooth01(1-margin(x-X,z-Z)*1.24):1)
  }
- if(t.wind&&mount.length)h=karst(mount,x,z,h,noise)
+ if(t.wind&&mount.length)h=karst(mount,x,z,h,noise,links)
  else if(t.opal&&mount.length)h=graniteRelief(mount,links,x,z,h,noise)
  else if(mount.length){
  let u=x+.27*noise(x*1.35,z*1.35),v=z+.29*noise(x+3,z)
@@ -2974,7 +2989,7 @@ function terrain(t,map){
   const f=max(0,min(1,((u-p.x)*dx+(v-p.z)*dz)/len)),arch=sin(PI*f)
   const d=hypot(u-p.x-f*dx*len+dz*bend*arch,v-p.z-f*dz*len-dx*bend*arch)
   const height=saddle+((1-f)*a.geo.peak+f*b.geo.peak-saddle)*(1-arch)
-  h=max(h,(height+.19*noise(2*u,2*v))*max(0,1-d/(1.17+.34*arch))**1.18)}
+  h=max(h,(height+.16*noise(2*u,2*v))*max(0,1-d/(1.22+.42*arch))**1.12)}
  h+=min(1,max(0,(h-.16)*3))*(.21*noise(x*3,z*3)+.14*noise(x*6,z*6)+.052*sin(13*x+5*z))}
   if(t.wind&&f===5)h=riceHeight((x-X)*ca+(z-Z)*sa,(z-Z)*ca-(x-X)*sa,h)
   else if(f===5&&t.crop36==='vigne')h+=.133*smooth01(margin(x-X,z-Z))*(1+.64*sin(x*.93+z*.51))
@@ -3086,7 +3101,7 @@ function terrain(t,map){
    if(!f&&!crop(x,z))continue
    if(garden){
     // Alignement commun aux parcelles qui se touchent. La terre reste visible entre les rangs.
-    const col=((u-(merged?.017:X))*ca+(v-(merged?.011:Z))*sa)/.174
+    const col=t.furrow.column(u,v)
     const verge=abs(col-6*Math.round(col/6))
     f*=(.73+.26*noise(u*1.6,v*1.6))*smooth01((verge-.3)/.93)
    }
@@ -3204,16 +3219,7 @@ function terrain(t,map){
   for(let i=0;i<prior.length;i++)prior[i]=outgoing[i]??c[geoInfo.start+i]
   seasonSource.ground.set(key(q,r),prior)
  }
- if(river){
-  for(let i=0;i<164;i++){
-   const x=X+(hash(10622+i)-.5)*D,z=Z+(hash(14892+i)-.5)*4
-   if(t.berths?.some(a=>slipway(a,x,z)<.09)||margin(x-X,z-Z)<.21||water(x,z)>.15||water(x,z)<.018||H(x,z)<.015||H(x,z)>.128||t.bridge)continue
-   const rush=noise(x*1.35,z*1.35)>.019
-   if(rush&&!win)obj('Roseaux',x,H(x,z)-.014,z,.51+.43*hash(256+i),i)
-   else if(i%2===1)obj('Roc-0'+(1+i%3),x,H(x,z)-.031,z,.18+.18*hash(340+i),i)
-  }
- }
- const paths=t.roads||[],lanes=[],lots=[],dust=win?'c9bcaa':'c5a06a'
+ const paths=t.roads||[],lanes=[],lots=[],dust=win?'dcd4c6':t.wind?'b6af95':t.opal?'ddb49a':'d5b57e'
  const hub=a=>({x:a.x+.48*(rnd(a.q+16,a.r+27)-.5),z:a.z+.52*(rnd(a.r+72,a.q+63)-.5)})
  const center=countryBend(t,hub(t),rnd);t.center38=center
  if(t.dormant){
@@ -3265,8 +3271,8 @@ function terrain(t,map){
   }
  }
  lanes.push(...nodes)
- let width=main?.075:.048
- road(nodes,width,win?"dcd4c6":"dbb680",.017)
+ let width=main?.082:.045
+ road(nodes,width,dust,.017)
  }
  for(let [i,a] of paths.entries()){
  let k=rnd(q+a.q+21,r+a.r+74)-.5
@@ -3377,13 +3383,14 @@ function terrain(t,map){
  let l=1.02+.46*hash(701+angles.length)
  lane({x:X+l*cos(theta),z:Z+l*sin(theta)},angles.length,false)
  }
- const plaza=t.discovery?.63:t.church?.407:t.market?.433:.18+.115*hash(445)
+ const plaza=t.discovery?.645:t.church?.49:t.market?.517:.327+.094*hash(445)
+ const stones=win?['dbd4cc','dbd4cc']:t.wind?['b7b7a5','c0c0af']:t.opal?['d5a998','deb6a3']:['cfaf80','d6b886']
  stain310(center.x,center.z,plaza*1.85,plaza*1.49,0,true)
  const plazaStart=p.length
  function paving(i){
- let a=i*PI/9,d=plaza*(.88+.23*hash(710+i%18)),x=center.x+d*cos(a),z=center.z+.83*d*sin(a)
+ let a=i*PI/9,d=plaza*(.97+.08*hash(710+i%18)),x=center.x+d*cos(a),z=center.z+(t.wind?.76:t.opal?.97:.86)*d*sin(a)
  return [x,H(x,z)+.018,z]}
- for(let i=0;i<18;i++)tri([center.x,H(center.x,center.z)+.018,center.z],paving(i+1),paving(i),win?'dbd4cc':i%3?'cfaf80':'d6b886')
+ for(let i=0;i<18;i++)tri([center.x,H(center.x,center.z)+.018,center.z],paving(i+1),paving(i),stones[i%3?0:1])
  geoInfo.square310=[plazaStart,p.length]
  if(t.discovery){
   const model={cider:'Cidrerie',observatory:'Observatoire',castle:'Chateau'}[t.discovery]
@@ -3401,19 +3408,32 @@ function terrain(t,map){
  }}
  const firstHome310=homes.length,alleys310=[]
  const rebuilding=!q&&!r&&firstSpring!==null&&firstSpring<4
- let count=12+floor(hash(829)*6)
+ // D’abord les façades autour du puits, puis la seconde rangée le long des chemins.
+ const startAngle=angles[0]+.37
+ let count=11+floor(hash(829)*4)
  for(let i=0;i<380&&lots.length<count;i++){
  if(rebuilding&&homes.length-firstHome310>=3*(firstSpring-1))break
  let x=X+(hash(3000+i*5)-.5)*3.2,z=Z+(hash(3001+i*5)-.5)*3.2
+ if(i<32){
+  const a=startAngle+i*2.39996323,radius=plaza+.30+.13*hash(3000+i*5)
+  x=center.x+radius*cos(a)
+  z=center.z+radius*sin(a)
+ }
  let type=1+floor(hash(3002+i*5)*3),size=.75+.31*hash(3003+i*5),rad=[0,.19,.235,.17][type]*size
- if(margin(x-X,z-Z)<rad+.104||hypot(x-center.x,z-center.z)<plaza+rad||hypot(x-X,z-Z-.98)<.29||lots.some(a=>hypot(a.x-x,a.z-z)<rad+a.rad+.026))continue
+ if(margin(x-X,z-Z)<rad+.104||hypot(x-center.x,z-center.z)<plaza+rad||hypot(x-X,z-Z-.98)<.29||lots.some(a=>hypot(a.x-x,a.z-z)<rad+a.rad+.049))continue
  let nearest,dist=.64
- for(let a of lanes){let d=hypot(a.x-x,a.z-z);if(d<dist){dist=d;nearest=a}}
+ if(i<32){
+  // Laisser passer les rues entre les façades. Un chemin court rejoint la place.
+  if(lanes.some(a=>hypot(a.x-x,a.z-z)<rad+.074))continue
+  const k=.74*plaza/hypot(x-center.x,z-center.z)
+  nearest={x:center.x+(x-center.x)*k,z:center.z+(z-center.z)*k}
+  dist=hypot(nearest.x-x,nearest.z-z)
+ }else for(let a of lanes){let d=hypot(a.x-x,a.z-z);if(d<dist){dist=d;nearest=a}}
  if(!nearest||dist<rad+.067||H(x,z)<.083||H(x,z)>.21)continue
  let angle=Math.atan2(nearest.x-x,nearest.z-z)
  let track=Array.from({length:9},(_,j)=>({x:x+(nearest.x-x)*j/8,z:z+(nearest.z-z)*j/8}))
  if(track.some(b=>lots.some(a=>hypot(b.x-a.x,b.z-a.z)<a.rad+.028)))continue
- alleys310.push(...track);lots.push({x,z,rad});road(track,.031,win?'c8bdb0':'d7b87d',.01)
+ alleys310.push(...track);lots.push({x,z,rad});road(track,.032,dust,.012)
  paths28.at(-1)[0].porch=true
  let style=hash(i+2609),house=mount.length&&style<.66?'Alpage':t.port&&style<.49?'Pecheur':style<.24?'Longere':style<.46?'Colombages':style<.64?'Brique':'Chalet-0'+type
  if(t.wind)house='MaisonVent'+floor(style*3)
@@ -3437,23 +3457,25 @@ function terrain(t,map){
  else if(!win)obj(i%2?'Fleurs':'Boutons-or',x,H(x,z)-.01,z,.65,i)
  }
  }
- if(!t.wind)workRow33(t,merged,rot,crop,onPath)
- let ix=merged?Math.round((X*ca+Z*sa)/.174):0,iz=merged?Math.round((Z*ca-X*sa)/.103):0
+ if(!t.wind)workRow33(t,rot,crop,onPath)
+ const ix=merged?Math.round(t.furrow.column(X,Z)):0,iz=merged?Math.round(t.furrow.along(X,Z)/.103):0
  if(f===5&&t.wind)rice(t,{quad,season,obj,onPath,ca,sa,water(){
   for(let k=0;k<6;k++)geoInfo.waterUV.push(2*(p.length/3+k),0,3)
  }})
  else if(f===5)for(let i=ix-13;i<=ix+13;i++)for(let j=iz-21;j<=iz+21;j++){
- let x=(merged?.017:X)+i*.174*ca-j*.103*sa,z=(merged?.011:Z)+j*.103*ca+i*.174*sa;if(margin(x-X,z-Z)<0||!crop(x,z)||onPath(x,z)||H(x,z)<.078)continue;
+ const {x,z}=t.furrow.point(i,j)
+ if(margin(x-X,z-Z)<0||!crop(x,z)||onPath(x,z)||H(x,z)<.078)continue
  const type=t.crop36,wide=['vigne','lavande','jardin','maraichage'].includes(type)
  if(type==='maraichage'&&i%6===0){
    // La rigole suit le sol. Les deux talus et le filet d'eau sont intégrés
    // à la géométrie du terrain, sans couche d'eau sur toute la parcelle.
    const cross=(v)=>{
     const u=.022*sin((j+v)*.46+i)
+    const center=t.furrow.point(i,j+v)
     const width=.9+.14*sin((j+v)*.83+i)
     return [-.091,-.042,.042,.091].map((offset,n)=>{
      const w=offset*width
-     const px=x+ca*(u+w)-sa*.103*v,pz=z+sa*(u+w)+ca*.103*v
+     const px=center.x+ca*(u+w),pz=center.z+sa*(u+w)
      return [px,H(px,pz)+(n===0||n===3?.007:.018),pz]
     })
    }
@@ -3508,15 +3530,29 @@ function terrain(t,map){
   return
  }
  habitat37(t,map,hash,onPath,trees,win,cover)
+ if(river)bankside(t,hash,noise,margin,onPath,(id,x,z,k,r,dy)=>obj(id,x,H(x,z)+dy,z,k,r),win)
  meadow39(t,hash,(x,z)=>onPath(x,z)||f===2&&hypot(x-center.x,z-center.z)<(t.market||t.church?.505:.325))
  if(f>=7)return
- if(!t.wind&&f===1&&forest.length>=4&&((q===0&&r===0)||hash(843)<.093)&&!onPath(X,Z)&&H(X,Z)>.067&&H(X,Z)<.28){
-  obj('Bois35Ancetre',X,H(X,Z)-.029,Z,1.15,.47)
-  trees.push([X,Z])
-  closeup35('Chêne centenaire',X,H(X,Z)+.411,Z,3.65,.42)
+ // Une silhouette dominante sur le bord de la clairière, loin des
+ // chemins et des ruines. Le pied du grand arbre reste libre.
+ let crown
+ if(f===1&&(hash(843)<.64||!q&&!r)){
+  for(let i=0;i<7;i++){
+   const a=hash(2710)*PI*2+i*2.4,r=.78+.22*hash(2700+i)
+   const x=X+r*cos(a),z=Z+r*sin(a),h=H(x,z)
+   if(h<.093||h>.3||t.clear37?.length||onPath(x,z)||lots.some(p=>hypot(p.x-x,p.z-z)<p.rad+.49))continue
+   if([1,-1].some(v=>onPath(x+v*.22,z)||onPath(x,z+v*.22)||abs(h-H(x+v*.18,z))>.048||abs(h-H(x,z+v*.18))>.048))continue
+   const id=t.wind?'Bois35Erable':t.opal?'Bois35PinMaritimeOpale':'Bois35Ancetre'
+   const scale=(t.wind?1.67:t.opal?1.52:1.04)+hash(2770)*.16
+   obj(id,x,h-.029,z,scale,t.opal?.22+.24*noise(x,z):a)
+   trees.push([x,z]);crown={x,z}
+   closeup35(t.wind?'Érable des cimes':t.opal?'Grand pin du vent':'Chêne centenaire',x,h+.411,z,3.65,.42)
+   break
+  }
  }
- for(let i=0;i<630;i++){
+ for(let i=0;i<(f===1?372:f===5?120:238);i++){
  let x=X+(hash(i*9)-.5)*D,z=Z+(hash(i*9+1)-.5)*4,edge=margin(x-X,z-Z);
+ if(crown&&hypot(x-crown.x,z-crown.z)<.57||f===3&&clearing(t,x,z,noise))continue
  if([1,2,3,4,6].includes(f)&&hypot(x-X,z-Z)<(f===1?.59:.49)+.26*noise(x*3,z*3))continue;
  if(edge<0||onPath(x,z))continue
  if(t.clear37?.some(p=>{const u=x-p.x,v=z-p.z;return abs(u*p.dz-v*p.dx)<.76&&u*p.dx+v*p.dz<2.61}))continue
@@ -3528,9 +3564,11 @@ function terrain(t,map){
  if(y>.68)continue;
  if(f===0&&hypot(H(x+.054,z)-H(x-.054,z),H(x,z+.054)-H(x,z-.054))>.084)continue
  let dense=f===1||forest.some(a=>hypot(x-a.x,z-a.z)<2.21+.4*noise(x,z));
- if(y<.3&&i<85&&f!==5&&!win&&f!==2)obj(i%2?'Fleurs':'Boutons-or',x,y-.016,z,.38+.39*v,w*6)
+ if(y<.3&&i<54&&f!==5&&!win&&f!==2&&noise(x*1.64,z*1.64)>.035)
+  obj(t.opal?'ArmerieOpale':i%2?'Fleurs':'Boutons-or',x,y-.016,z,.42+.41*v,w*6)
  if(f===6&&!dense&&i>33||f===5||f===4||f===2&&edge>.53||!dense&&f===3&&noise(x*.83,z*.83)<.29)continue;
- if(i>(dense?590:207)||noise(x*1.48,z*1.48)<(dense?-.25:.05)||trees.some(([u,b])=>hypot(u-x,b-z)<(t.opal?.325:dense?.2:.27)))continue;
+ const spacing=f===1?(t.opal?.439:t.wind?.31:.348):t.opal?.35:dense?.265:.305
+ if(i>(dense?372:207)||noise(x*1.48,z*1.48)<(dense?-.225:.05)||trees.some(([u,b])=>hypot(u-x,b-z)<spacing))continue
  trees.push([x,z]);let id='Sapin-0'+(1+i%3);
  let patch=noise(x*.81,z*.81)+.38*noise(x*2,z*2)
  let leaf=dense&&y<.49&&w+patch>.59
@@ -3544,13 +3582,14 @@ function terrain(t,map){
   else if(id.startsWith('Sapin-')||id==='Bois35Olivier')id='Bois35Bambou'
  }
  if(t.opal&&(f===0||f===1&&v>.19||id==='Bois35PinMaritime'||id.startsWith('Sapin-')))id='Bois35PinMaritimeOpale'
+ if(f===1)scale*=1.08+.35*patch
  if(id==='Bois35PinMaritimeOpale')scale*=.87+.22*w
  let rot35=id==='Bois35PinMaritimeOpale'?.23+.64*noise(x,z)+.51*(v-.5):id.startsWith('Bois35PinMaritime')?.27+.44*noise(x,z):w*6
  obj(id,x,y-.032,z,scale,rot35)
  if(scale>.96&&id==='Bois35Meleze')closeup35('Mélèzes',x,y+.32,z,3.54,.48)
  if(scale>.85&&id.startsWith('Bois35PinMaritime'))closeup35(t.opal?'Pins du vent':'Pins du rivage',x,y+.24,z,3.45,Math.atan2(x-X,z-Z)+.42)
  if(scale>.86&&id==='Bois35Erable')closeup35('Érables',x,y+.29,z,3.45,.42)
- if(!t.wind&&dense&&hash(i+739)<.22)obj('Oak',x+.08,y-.035,z-.063,.27+.13*v,w*4)
+ if(!t.wind&&!t.opal&&dense&&hash(i+739)<.11)obj('Oak',x+.08,y-.035,z-.063,.27+.13*v,w*4)
  }
  understory(t,hash,onPath,crop,trees)
  springGarden(t,hash,onPath,trees,(x,z)=>margin(x-X,z-Z),center,crop)
@@ -3916,6 +3955,7 @@ solid.onBeforeCompile=shader=>{
     paving*=.93+lod*(.07-.38*joint+.18*lip)+.22*(grit.b-.5);
     path=mix(path,paving,stoneZone);
    }
+   if(road>.5)path=mix(path,vColor.rgb,.37*(1.-snow310));
    path=mix(path,vec3(.64,.613,.561)*(.8+.34*grain.r)+.19*path,snow310*.92);
    path*=mix(vec3(1.),vec3(.22,.26,.33),occlusion*(1.-ao));
    base39=mix(base39,path,packed310);
@@ -4037,13 +4077,16 @@ solid.onBeforeCompile=shader=>{
   float fall=length(world29.xz-strike433.xy)/max(1.,strike433.w);
   outgoingLight+=strike433.z*vec3(.39,.54,.91)*(.17+.85*exp(-5.*fall))*(.36+diffuseColor.rgb);
  }
+ // La lune révèle les tons moyens du terrain sans relever les hauts-fonds.
+ if(groundFace<.5||id39.x>-.5)
+  outgoingLight+=nightMix*vec3(.022,.035,.059)*diffuseColor.rgb;
  if(groundFace<.5&&id39.x>.8&&id39.x<1.2)outgoingLight+=diffuseColor.rgb*vec3(.102,.103,.096)*(1.-nightMix);
  outgoingLight+=nightMix*lampMix*lit*vec3(.32,.132,.034)*max(0.,1.-world29.y*1.8);
  if(distance(vColor.rgb,vec3(1.,.644,.135))<.009)outgoingLight+=vec3(1.7,1.12,.42)*nightMix*lampMix;
  if(houseSeed>=0.){
  float power=smoothstep(.02+houseSeed*.6,.38+houseSeed*.6,nightMix);
  outgoingLight+=vec3(1.16,.52,.11)*power*lampMix;}
- outgoingLight=mix(outgoingLight,mix(vec3(.69,.76,.82),vec3(.127,.175,.273),nightMix),sky29.y*clamp(1.-world29.y*.6,0.,1.));
+ outgoingLight=mix(outgoingLight,mix(vec3(.69,.76,.82),vec3(.127,.175,.273),nightMix),sky29.y*clamp(1.-world29.y*.6,0.,1.)*(.63+.2*vista39));
  #include <opaque_fragment>`)
  Object.assign(shader.uniforms,{depthMap:{value:depthMap},beacons:{value:beaconRays},sideSun:sunSide})
  shader.vertexShader='uniform vec4 sprout;uniform vec3 mapUV;uniform float sideSun;uniform sampler2D depthMap;\n'+shader.vertexShader.replace('#include <project_vertex>',`
@@ -4095,7 +4138,9 @@ sea.material.uniforms.beacons={value:beaconRays};sea.material.uniforms.dusk=blus
 const seeds444=sowing(scene)
 const banks=shallows(),reflections=waterPreview(scene,lib,detail39,night)
 let showBanks=true
+const seaRegion={value:0}
 const seaCode35=(shelf=false)=>`
+ ${shelf?'uniform float seaRegion;':''}
  uniform vec4 beacons[4];uniform float sideSun;uniform sampler2D depthMap;
  vec3 seaSurface35(vec3 p,float time){
  vec2 v=p.xz+vec2(time*.061,time*.019);
@@ -4149,6 +4194,12 @@ const seaCode35=(shelf=false)=>`
  bay=mix(bay,vec3(.233,.761,.683),shallows*.86);
  bay=mix(bay,vec3(.65,.781,.637),smoothstep(.78,.97,shoal)*.72);
  bay+=vec3(.033,.087,.07)*(caustic*shallows+chop+.3*roll*tide39+(.26-.16*farWater)*wave);
+ ${shelf?`
+ // Au large, une nuance de bleu, de nacre ou de jade selon la région.
+ // L’écume et les reflets restent communs au voyage et à l’île.
+ vec3 localSea=seaRegion<.5?vec3(-.003,-.006,.014):
+   seaRegion<1.5?vec3(.058,.034,.027):vec3(.011,.047,-.044);
+ bay+=localSea*(1.-.68*shallows)*(1.-dusk);`:''}
  water+=((bay-mix(mix(vec3(.085,.325,.45),vec3(.27,.63,.69),t),vec3(.34,.77,.73),depth*.60))*(1.-dusk*.82));
  ${shelf?'float bankRelief496=0.;'+shelfShader:''}
  ${shelf?'reflection*=smoothstep(.2,.8,sprout.w);':''}
@@ -4190,7 +4241,7 @@ const seaCode35=(shelf=false)=>`
  water=mix(water,mix(vec3(.76,.82,.86),vec3(.18,.24,.34),nightMix),sky29.y);
  return mix(water,vec3(.92,.99,.90),foam*(1.-nightMix*.81))+(.064-.047*nightMix)*smoothstep(.88,1.,w);
  }`
-Object.assign(sea.material.uniforms,sapUniforms,surfUniforms,banks.uniforms,reflections.uniforms,emergence,{mapUV,sprout})
+Object.assign(sea.material.uniforms,sapUniforms,surfUniforms,banks.uniforms,reflections.uniforms,emergence,{mapUV,sprout,seaRegion})
 sea.material.fragmentShader=cloudCode+skyGLSL+wakeUniforms+sapGLSL+`uniform vec4 sprout;uniform sampler2D sapMap;uniform sampler2D banks496;uniform vec2 tide496;uniform sampler2D contactMap;uniform float time;uniform sampler2D lightField;uniform float dusk;uniform vec3 warmTint;varying vec3 p;
  `+seaCode35(true)+surfShader+`void main(){gl_FragColor=vec4(crossing419(seaSurface35(p,time)),1.);}`
 // Au premier plan, dégager la vue juste autour du perron en suivi rapproché.
@@ -4866,6 +4917,7 @@ function draw(arrival=false,deferPaint=false){
  }
  clear(world);season=$('season').selectedIndex;
 
+ seaRegion.value=isWind(campaign?.id)?2:isOpal(campaign?.id)?1:0
  tileList=[...board.tiles.values()].map(t=>({...cell(t.q,t.r,visualTile(t)),family:t.family,ruin:t.family==='ruins',discovery:t.discovery}));
  firstSpring=campaign?.game?.queue&&!foyer?.story&&!campaign.game.ended?campaign.game.placements:null
  if(firstSpring===0||firstSpring===1)for(const t of tileList){
@@ -6295,11 +6347,10 @@ function birdsOver33(){
 // coins et chaque point de demi-tour restent sur la parcelle, hors des voies.
 const rows33=[],hands33=[]
 let farmRest=0
-function workRow33(t,merged,rot,crop,onPath){
+function workRow33(t,rot,crop,onPath){
  if(t.f!==5||rows33.length>=12||season!==crops36[t.crop36][1]&&!(season===0&&t.crop36==='maraichage'))return
- const ca=cos(rot),sa=sin(rot),u=merged?.017:t.x,v=merged?.011:t.z
- const point=(i,j)=>({x:u+i*.174*ca-j*.103*sa,z:v+j*.103*ca+i*.174*sa})
- const ix=Math.round(((t.x-u)*ca+(t.z-v)*sa)/.174),iz=Math.round(((t.z-v)*ca-(t.x-u)*sa)/.103)
+ const {point,column,along}=t.furrow
+ const ix=Math.round(column(t.x,t.z)),iz=Math.round(along(t.x,t.z)/.103)
  const width=15,height=29,heights=new Int8Array(width)
  let best=0,block
  for(let j=iz-14;j<=iz+14;j++){
@@ -6497,8 +6548,8 @@ function farmer33(row){
  }
  if(season!==0)for(let k=0;k<count;k+=2){
   let lane=lanes[k],f=.66+.25*rnd(k,93+id),bundle=cast33(theatre,t.crop36==='vigne'?'Cagette36':handPick?'Panier36':t.crop36==='foin'?'Botte36':'Gerbe')
-  let x=lane.a.x+(lane.b.x-lane.a.x)*f-.042*row.sign*cos(rot)
-  let z=lane.a.z+(lane.b.z-lane.a.z)*f-.042*row.sign*sin(rot)
+  const point=t.furrow.follow(lane.a,lane.b,f)
+  const x=point.x-.042*row.sign*cos(rot),z=point.z-.042*row.sign*sin(rot)
   bundle.position.set(x,t.H(x,z)-.014,z);bundle.rotation.y=rot+k
   bundles.push({bundle,appear:k*leg+duration*f+.38})
  }
@@ -6519,7 +6570,7 @@ function farmer33(row){
   // Vitesse stable à mi-rang. L'ouvrier ralentit avant le virage puis
   // se décale pendant que ses épaules pivotent vers le rang suivant.
   let progress=min(1,local/duration),u=.78*progress+.22*smooth01(progress)
-  let x=lane.a.x+(lane.b.x-lane.a.x)*u,z=lane.a.z+(lane.b.z-lane.a.z)*u
+  let {x,z}=t.furrow.follow(lane.a,lane.b,u)
   let heading=-rot+(k%2?PI:0),swingBlend=smooth01(local/.3)*smooth01((duration-local)/.32)
   let pace=1
   if(local>duration&&k+1<count){
@@ -6895,7 +6946,7 @@ actorMaterial34.onBeforeCompile=shader=>{
  shader.fragmentShader=cloudCode+'varying vec3 actor415;uniform float seconds;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
   vec2 sky29=weather29(actor415.xz,seconds);
   outgoingLight*=sky29.x;
-  outgoingLight=mix(outgoingLight,mix(vec3(.69,.76,.82),vec3(.127,.175,.273),nightMix),sky29.y*clamp(1.-actor415.y*.6,0.,1.));
+  outgoingLight=mix(outgoingLight,mix(vec3(.69,.76,.82),vec3(.127,.175,.273),nightMix),sky29.y*clamp(1.-actor415.y*.6,0.,1.)*.68);
   #include <opaque_fragment>`)
 }
 let actorBatches34=[]

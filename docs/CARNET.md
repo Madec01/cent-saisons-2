@@ -12,6 +12,15 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.47.0 · Les paysages des trois régions
+
+- Au Nord, les cols dessinent une crête continue. Les Brumes d’Opale gardent des replats de granite et des eaux nacrées. Aux Hautes-Voiles, deux paliers relient les pics de jade. La nuance de mer diminue sur les hauts-fonds et au crépuscule.
+- Les hameaux s’organisent d’abord autour de la place, puis le long des rues. Le puits, le marché et le parvis restent dégagés. La couleur des pavés et chemins varie avec la région.
+- Chênes centenaires, grands pins ou érables ponctuent des bois plus espacés. Les prés se dégagent, les végétaux se regroupent sur les plages et le long des méandres. Les cultures suivent le relief, les ouvriers suivent les sillons.
+- La brume laisse mieux lire les villages et les habitants en gros plan. La lumière nocturne relève légèrement les tons moyens de la terre. Les eaux profondes et les fonds immergés conservent leur niveau de nuit.
+- En paysage, la cible du guide se dégage des commandes de sortie sur les petits écrans. Le contrôle tactile vérifie l’aperçu puis le compteur de chacune des sept poses.
+- À 42 poses en Équilibré sur Célestève, 343 887 triangles dans Chromium en 360 × 740, contre 409 924 en V4.46 sur la même scène. En Léger, 265 499 triangles contre 576 417 en V4.44.3, malgré une vue légèrement plus proche. Mesure du rendu, sans estimation des FPS sur Galaxy. Démo 1.12.0, sept îles.
+
 ## V4.46.0 · À hauteur d’île
 
 - Le cadre de construction s’ajuste à la côte et aux emplacements accessibles, à la rotation et à l’espace laissé par le guide. En paysage, la caméra s’incline davantage.

@@ -39,7 +39,7 @@ window.point=()=>{
  const a=new T.Vector3(site.x,-.029,site.z).project(camera)
  const x=(a.x+1)*innerWidth/2,y=(1-a.y)*innerHeight/2
  const over=document.elementFromPoint(x,y)
- return [x,y,over===cv,over.id||over.tagName]
+ return [x,y,over===cv,over.id||over.tagName,!!campaign.target,!!ghost]
 }
 window.take=()=>{
  window.takeShot=!!window.drawFull
@@ -98,11 +98,12 @@ window.endTest=()=>{
  p.evaluate('window.onresize()')
  for i in range(7):
   for j in [0,1]:
-   x,y,ok,node=p.evaluate('point()')
+   x,y,ok,node,guided,preview=p.evaluate('point()')
    if (i,j) in [(0,0),(3,1)]:snap('paysage'+str(i))
-   assert ok,(i,j,x,y,node)
+   assert ok and guided and preview==bool(j),(i,j,x,y,node,guided,preview)
    p.touchscreen.tap(x,y)
-  assert p.evaluate("take().placed")==i+1
+  actual=p.evaluate("take().placed")
+  assert actual==i+1,(actual,i+1,x,y)
  p.set_viewport_size(dict(width=360,height=740))
  p.evaluate('endTest()')
  p.wait_for_selector('#final[open]')

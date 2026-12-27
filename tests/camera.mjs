@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {frameIsland,buildPitch,viewpoints,drift} from '../src/campaign/camera.js'
+import {Campaign} from '../src/campaign/chapter.js'
 import {prepare} from '../src/campaign/scenarios.js'
 const tile=({q,r,family})=>({x:Math.sqrt(3)*(q*2+r),z:r*3,f:family==='rock'?0:2,family})
 for(const [id,scene,turn] of [[1,'free',0],[4,'turn',27],[12,'turn',42],[12,'result',60]]){
@@ -37,3 +38,20 @@ for(const [id,scene,turn] of [[1,'free',0],[4,'turn',27],[12,'turn',42],[12,'res
   }
  }
 }
+
+// La septième cible ne doit plus déclencher « Passer » par proximité
+// tactile, même si le canevas est sous son centre exact.
+const guide=new Campaign({getItem(){},setItem(){}})
+guide.open(1)
+while(guide.target){
+ const [q,r]=guide.target,site=tile({q,r})
+ const land=[...guide.game.board.tiles.values()].map(tile)
+ for(const [w,h] of [[568,320],[740,360],[932,430]]){
+  const pitch=buildPitch(w,h)
+  const {cz,span}=frameIsland(land,[site],w,h,0,pitch,{guided:true})
+  const y=h/2+(site.z-cz)*Math.sin(pitch)*w/span
+  assert(y>75&&y<h-Math.min(180,h*.53))
+ }
+ assert.ok(guide.place(q,r))
+}
+assert.equal(guide.game.placements,7)

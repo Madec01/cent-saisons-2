@@ -25,7 +25,15 @@ export function frameIsland(land,spots,w,h,yaw,angle,{guided=false,review=false,
  for(const tile of spots)expand(tile.x,tile.z,reach,reach*p)
  const inset=playing?min(16,w*.046):min(7,w*.02)
  const span=max(playing?7.3:6.4,(right-left)*w/(w-2*inset),(south-north)*w/space)
- const x=(left+right)/2,z=((north+south)/2+(bottom-top)*span/(2*w))/p
+ const x=(left+right)/2
+ let z=((north+south)/2+(bottom-top)*span/(2*w))/p
+ // Sur un téléphone couché, le tutoriel partage le bas de l’écran avec
+ // l’aperçu. Dégager son unique cible de la zone tactile des boutons,
+ // sans réduire l’île pour toutes les poses ni déplacer la vue au 2e appui.
+ if(wide&&guided&&spots.length===1){
+  const site=spots[0],y=h/2+(site.z*c+site.x*s-z)*p*w/span
+  z+=(y-max(76,min(y,h-min(185,h*.54))))*span/(w*p)
+ }
  return {cx:x*c+z*s,cy:0,cz:z*c-x*s,span}
 }
 
