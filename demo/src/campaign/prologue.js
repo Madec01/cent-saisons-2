@@ -1,9 +1,11 @@
+import {lastLeaf} from './last-leaf.js'
 import {opening,islandSeconds,transition,titleProgress} from './opening.js'
 
 const $=id=>document.getElementById(id)
 const cover=$('prologue'),atlas=$('voyage'),main=document.querySelector('main')
 const skip=$('skipLogo'),sound=$('introSound'),movie=$('dawn'),progress=$('bootBar')
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
+if(!reduce)lastLeaf(movie)
 const tips=[
  'Là où la rivière rejoint la mer, une crique peut naître.',
  'À la nuit tombée, suis les lumières des maisons.',

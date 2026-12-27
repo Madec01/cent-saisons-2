@@ -1214,10 +1214,15 @@ body:has(#updateStatus:not(:empty)) #mapMenu:after{content:"";position:absolute;
 @keyframes appearAtSea{from{opacity:0}to{opacity:1}}
 .chapterZero svg{color:#ffdfa3;margin-bottom:.17em}
 #memoryFilm .journalLine{display:flex;flex-direction:column;bottom:max(10%,env(safe-area-inset-bottom));
- font:normal min(9.4vw,7.6dvh,54px)/1.07 Italianno,cursive;
+ font:normal clamp(16px,min(5.6vw,4.85dvh),34px)/1.32 Georgia,serif;
+ text-wrap:balance;isolation:isolate;
  color:#fff4d8;text-shadow:0 1px 3px #00131b,0 1px 9px #001725,0 0 16px #042432;
 }
-#memoryFilm .treeWords{color:#ffdc91}
+#memoryFilm .journalLine:before{
+ content:"";position:absolute;inset:-1.6em -5%;z-index:-1;
+ background:radial-gradient(ellipse,#041529a8 0%,#061a2859 49%,transparent 72%)
+}
+#memoryFilm .treeWords{color:#ffe3a3;font-style:italic}
 #memoryFilm .manuscript span:last-child{font-size:1.13em;margin-top:-.04em}
 .journalLine span{display:block;width:fit-content;margin:auto;padding:.45em .2em;margin-block:-.45em}
 @media (prefers-reduced-motion:no-preference){

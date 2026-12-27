@@ -1,7 +1,7 @@
 // Le voilier du jeu traverse le village et rejoint les vestiges du Grand Arbre.
 import * as T from '../../vendor/three.module.min.js'
 import {tempest} from './breakwater.js'
-import {treeModels} from './tree-models.js'
+import {packed,count,buds} from './ancient-oak.js'
 import {ease} from './remembrance.js'
 const {sin,cos,PI,max,min}=Math
 const TAU=2*PI,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
@@ -44,6 +44,7 @@ void main(){
  gl_FragColor=vec4(c,1.);
 }`
 const water=weather+`
+uniform float tide,pulse;
 void main(){
  vec2 q=p.xz;
  float dist=length(p-cameraPosition);
@@ -56,8 +57,8 @@ void main(){
  float glitter=abs(d.x+.058+(f-.5)*.51);
  float rim=smoothstep(.68,.9,f);
  float stripe=exp(-19.*glitter)*smoothstep(.0,.68,d.z);
- c+=vec3(.53,.69,.8)*stripe*(.14+1.66*smoothstep(.43,.88,a))*(1.-rain);
- c+=rim*vec3(.18,.24,.25);
+ c+=vec3(.42,.55,.63)*stripe*(.08+.68*smoothstep(.43,.95,a))*(1.-rain);
+ c+=rim*vec3(.08,.14,.17);
  // Reflets des fanaux et ombres des trois rangées de coques.
  float side=abs(q.x);q.y+=34.;
  vec2 h=vec2(min(side,abs(side-3.85)),q.y);
@@ -74,12 +75,18 @@ void main(){
  float isle=length(q*vec2(.88,1.))+n*.22;
  float surf=1.-smoothstep(2.48,4.9,isle);
  c=mix(c,vec3(.11,.49,.5)*(.58+dawn*.45),surf*.68);
- c+=vec3(.57,.74,.72)*surf*rim*.69;
- c+=vec3(1.,.51,.1)*exp(-abs(q.x+(f-.5)*1.6)*2.1)*surf*smoothstep(.57,.88,a)*dawn;
+ c+=vec3(.34,.55,.57)*surf*rim*.53;
+ float off=length(q+vec2(.31*n,.3*a))+.21*(f-.5);
+ float bed=1.-smoothstep(3.,4.6,off);
+ c*=1.-.52*bed;
+ // Une onde ambrée relaie les racines qui ont plongé dans l’eau.
+ float wave=exp(-6.*abs(off-2.85-4.8*tide))*(1.-smoothstep(.45,1.,tide));
+ c+=vec3(.95,.49,.135)*pulse*(.25+.75*a)*(wave+.75*exp(-2.51*abs(off-3.19)));
+ c+=vec3(.76,.42,.15)*exp(-abs(q.x+(f-.5)*1.6)*2.1)*surf*smoothstep(.57,.88,a)*dawn*.57;
  // Eclats du sillage, repérés par rapport à la poupe.
  vec2 rel=q-boat.xy;
  float wake=1.-smoothstep(.05,.46,abs(abs(rel.x+.38*(n-.5))-.31+.25*rel.y));
- c+=vec3(.6,.81,.82)*wake*smoothstep(-7.,-1.,rel.y)*(1.-smoothstep(-.6,.6,rel.y))*boat.z*(.12+.6*f);
+ c+=vec3(.32,.54,.57)*wake*smoothstep(-7.,-1.,rel.y)*(1.-smoothstep(-.6,.6,rel.y))*boat.z*(.12+.6*f);
  c*=1.-.51*exp(-3.2*dot(rel,rel))*boat.z;
  float glare=exp(-4.2*abs(q.x+.86+1.4*(f-.5)));
  c+=vec3(.69,.85,1.)*flash*(.23+1.43*glare*a);
@@ -234,42 +241,6 @@ function lights(source,mode){
    }`
  }))
 }
-function veins(){
- const v=[],uv=[]
- for(let i=0;i<6;i++){
-  const sign=i%2?1:-1,length=3.7-(i>>1)*.52
-  for(let j=0;j<=96;j++){
-   const k=j/96,z=1.89+length*k
-   const x=sign*(.7+sin(k*11+.86*i)*k*.36+.19*k*sin(k*23)+k*(i<2?-.67:i<4?.27:1.04))
-   for(const s of [-1,1]){
-    v.push(x+s*(.29-.15*k),.016,-z)
-    uv.push(s,k)
-   }
-  }
- }
- const g=new T.BufferGeometry(),indices=[]
- for(let i=0;i<6;i++)for(let j=0;j<96;j++){
-  const n=194*i+2*j
-  indices.push(n,n+2,n+1,n+1,n+2,n+3)
- }
- g.setIndex(indices)
- g.setAttribute('position',new T.Float32BufferAttribute(v,3))
- g.setAttribute('uv',new T.Float32BufferAttribute(uv,2))
- return new T.Mesh(g,new T.ShaderMaterial({
-  transparent:true,side:T.DoubleSide,depthWrite:false,blending:T.AdditiveBlending,
-  uniforms:{time:{value:0},progress:{value:0}},
-  vertexShader:'varying vec2 arc;void main(){arc=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`uniform float progress,time;varying vec2 arc;
-   void main(){
-    float x=abs(arc.x+.06*sin(133.*arc.y+time*3.));
-    float flow=smoothstep(.35,1.,sin(19.*arc.y-3.*time));
-    float reach=smoothstep(arc.y,arc.y+.13,progress);
-    float core=1.-smoothstep(.0,.12,x);
-    float f=.75*core+.53*pow(max(0.,1.-x),3.);
-    gl_FragColor=vec4(mix(vec3(.81,.44,.036),vec3(1.,.78,.27),core),f*reach*(.69+.38*flow)*(1.-smoothstep(.82,1.,arc.y)));
-   }`
- }))
-}
 function shower(rnd){
  const p=[]
  for(let i=0;i<790;i++){
@@ -307,12 +278,19 @@ export function villageFrame(t,aspect,reduced,soft=false){
  eye.lerp(V(1.14,2.42,-8.86*wide),approach)
  eye.lerp(V(.08,1.66,-5.22*wide),gift)
  focus.lerp(V(0,1.76,-1.28),gift)
+ // Le mât se détache devant la souche, puis la caméra monte vers le cœur.
+ const reveal=e(12,23),close=e(24,30.9)
+ const breadth=min(1,max(0,(1-aspect)*1.65))
+ eye.z-=reveal*(1-gift)*(3.7+6.6*breadth)*(1-.97*close)
+ eye.y+=reveal*(1-gift)*(.37+.62*close)
+ eye.x-=reveal*(1-gift)*(1.73-.78*close)
+ focus.y+=reveal*(1-gift)*(1.06-1.09*close)
  if(!reduced){
   eye.y+=.055*sin(t*1.6)*go+storm.shake*.2
   eye.x+=.028*sin(t*2.7)*go
  }else{
-  eye.set(1.05,3.6,-14*wide)
-  focus.set(0,1.6,-1)
+  eye.set(1.05,3.6,-12.5-6*breadth)
+  focus.set(0,2.88,-1)
   boat.z=-6.1
  }
  if(t>48){
@@ -323,49 +301,102 @@ export function villageFrame(t,aspect,reduced,soft=false){
   const pitch=reduced?.42:.185+1.19*high
   eye.copy(focus).addScaledVector(V(sin(angle)*cos(pitch),sin(pitch),cos(angle)*cos(pitch)),reduced?5.3:3.72+16*high)
  }
- return {eye,focus,boat,go:t>48?1:go,dawn,rain,...storm,energy:e(26,31),roots:1.27*e(27.5,35.6),fov:min(65,46/min(1,aspect*2.05))}
+ return {eye,focus,boat,go:t>48?1:go,dawn,rain,...storm,energy:e(30.42,30.88)*(1-e(31.67,34.8)),roots:e(30.61,33.91),fov:min(65,46/min(1,aspect*2.05))}
 }
 
-// Le chêne du Nord, sculpté dans Blender, est ici démesuré et presque
-// pétrifié. Les trois battements suivent la hauteur réelle du bois.
-function lastShore(scene,solid,ico,rnd){
- const rock=builder(),oak=builder(),model=treeModels[0]
- const coords=model.points.map(x=>x/1000)
- const vertices=Array.from({length:coords.length/3},(_,i)=>V(...coords.slice(3*i,3*i+3)).multiplyScalar(4.3).add(V(0,.39,0)))
- for(let i=0;i<model.faces.length;i+=4){
-  const [col,a,b,c]=model.faces.slice(i,i+4)
-  oak.tri('#'+model.bark[col],vertices[a],vertices[b],vertices[c])
+// Maillage indexé des contreforts, cicatrices et ramures. Les attributs
+// suivent le fil du bois pour que la lumière ne coupe jamais la silhouette.
+function ancientOak(){
+ const raw=atob(packed),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0))
+ const src=new DataView(bytes.buffer),g=new T.BufferGeometry()
+ const positions=new Float32Array(count*3),fibres=new Float32Array(count*4)
+ for(let i=0;i<count;i++){
+  const p=i*12
+  for(let j=0;j<3;j++)positions[3*i+j]=src.getInt16(p+2*j,true)/2000
+  fibres[4*i]=src.getUint16(p+6,true)/2048
+  fibres[4*i+1]=src.getUint16(p+8,true)/2048
+  fibres[4*i+2]=bytes[p+10]/255
+  fibres[4*i+3]=bytes[p+11]
  }
+ // Fermer la couture UV des anneaux en partageant les normales des deux bords.
+ const indices=new Uint16Array(bytes.buffer,count*12)
+ g.setAttribute('position',new T.BufferAttribute(positions,3))
+ g.setIndex(new T.BufferAttribute(indices,1))
+ g.computeVertexNormals()
+ const extra=new Map()
+ for(let i=0;i<indices.length;i+=3){
+  const a=fibres[4*indices[i]],b=fibres[4*indices[i+1]],c=fibres[4*indices[i+2]]
+  const low=min(a,b,c),high=max(a,b,c)
+  if(high-low<.75)continue
+  for(let j=i;j<i+3;j++){
+   const k=indices[j]
+   if(fibres[k*4]!==0)continue
+   if(!extra.has(k))extra.set(k,{index:count+extra.size,u:Math.round(high+.49)})
+   indices[j]=extra.get(k).index
+  }
+ }
+ for(const [name,source,n] of [['position',positions,3],['normal',g.attributes.normal.array,3],['fibre',fibres,4]]){
+  const dest=new Float32Array((count+extra.size)*n)
+  dest.set(source)
+  for(const [i,{index,u}] of extra){
+   dest.set(source.subarray(i*n,i*n+n),index*n)
+   if(name==='fibre')dest[index*n]=u
+  }
+  g.setAttribute(name,new T.BufferAttribute(dest,n))
+ }
+ return g
+}
+function lastShore(scene,solid,ico,rnd){
+ const rock=builder()
  rock.face(0x796553,0,-.07,0,2.84,.56,2.67,ico)
  for(let i=0;i<135;i++){
   const a=i*2.399,r=1.53+1.89*rnd(),x=r*sin(a),z=r*.84*cos(a)
   const size=.13+.63*rnd(),y=.33-.19*(r-1.42)
   rock.face([0x715847,0x64565b,0x605457,0x867969,0x564f51][i%5],x,y-.23,z,size,size*.46,size*.9,ico)
  }
- for(let i=0;i<12;i++){
-  const angle=i*TAU/12
-  let p=V(.25*sin(angle),.75,.25*cos(angle))
-  for(let j=1;j<=14;j++){
-   const k=j/14,a=angle+.13*sin(i+k*7),r=.25+k*(2.85+.8*rnd()*.1+.45*sin(i))
-   const q=V(r*sin(a),.78-.41*k-.61*k**5+.05*sin(i+12*k),r*cos(a)*.95)
-   const w=.195-.173*k
-   oak.rod(i%2?0x603926:0x815234,p,q,w+.014,w,7)
-   p=q
-  }
- }
- scene.add(rock.mesh(solid))
- const wood=new T.MeshStandardMaterial({roughness:.96,vertexColors:true,side:T.DoubleSide})
- const pulse={value:0}
+ const cliff=rock.mesh(solid.clone())
+ scene.add(cliff)
+ const wood=new T.MeshStandardMaterial({roughness:.96,side:T.DoubleSide})
+ const pulse={value:0},advance={value:0},ember={value:0}
  wood.onBeforeCompile=shader=>{
-  shader.uniforms.pulse=pulse
-  shader.vertexShader='varying vec3 bark;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n bark=position;')
-  shader.fragmentShader='varying vec3 bark;uniform float pulse;\n'+shader.fragmentShader.replace('#include <emissivemap_fragment>',`
+  Object.assign(shader.uniforms,{pulse,advance,ember})
+  const vary='varying vec3 bark; varying vec4 grain;\n'
+  shader.vertexShader=vary+'attribute vec4 fibre;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n bark=position; grain=fibre;')
+  shader.fragmentShader=vary+'uniform float pulse,advance,ember;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+   #include <color_fragment>
+   float h=grain.y;
+   float x=grain.x*6.283185;
+   float y=x+.47*sin(h*3.2+x*2.)+.23*sin(9.*h+x);
+   float thread=y*3.+1.2*sin(2.*y+4.*h)+.43*sin(14.*h);
+   float fine=1.-smoothstep(.66,2.73,fwidth(thread));
+   float groove=sin(y)+.29*sin(2.12*y+h*6.)+.18*sin(5.*y+h*11.);
+   float grainLight=(.72+.17*groove+.13*fine*cos(thread))*grain.z;
+   vec3 tint=mix(vec3(.122,.061,.037),vec3(.36,.202,.087),grainLight);
+   tint*=.53+grainLight*.63;
+   float cut=step(1.5,grain.w);
+   if(grain.w>1.5)tint=vec3(.61,.35,.12)*grain.z;
+   if(grain.w>2.5)tint=vec3(.92,.64,.19)*grain.z;
+   diffuseColor.rgb=tint*mix(.24,1.,smoothstep(.05,.79,bark.y));
+  `).replace('#include <emissivemap_fragment>',`
    #include <emissivemap_fragment>
-   float seam=sin(21.*bark.x+12.*bark.z+1.78*sin(4.*bark.y)+3.*bark.y);
-   totalEmissiveRadiance+=vec3(1.,.42,.067)*pulse*(.06+.81*smoothstep(.72,1.,seam));
+   float radius=length(bark.xz);
+   float toHeart=length((bark-vec3(.02,1.97,-.45))*vec3(1.,.72,1.));
+   float vein=pow(.5+.5*cos(thread),6.)*fine*smoothstep(-.4,.9,groove);
+   float warm=smoothstep(-.47,1.23,groove);
+   float knot=1.-.73*(1.-smoothstep(.0,.37,abs(bark.y-1.42)))*(1.-smoothstep(.84,1.23,radius));
+   float gleam=(.035+.14*warm+1.02*vein)*knot;
+   float reach=max(0.,max(1.99-bark.y,radius-.39));
+   float lightUp=smoothstep(toHeart*.36,toHeart*.36+.23,advance);
+   float lightDown=smoothstep(reach*.29,reach*.29+.18,advance);
+   float flow=mix(lightUp,lightDown,step(.5,grain.w));
+   float scar=exp(-1.72*toHeart);
+   float wave=flow*gleam*(1.-.86*cut);
+   totalEmissiveRadiance+=vec3(1.,.38,.043)*(pulse*scar*gleam+ember*wave);
   `)
  }
- scene.add(oak.mesh(wood))
+ const tree=new T.Mesh(ancientOak(),wood)
+ wood.forceSinglePass=cliff.material.forceSinglePass=true
+ scene.add(tree)
  const sparks=[],nuts=[]
  for(let i=0;i<117;i++)sparks.push((rnd()-.5)*5,.48+4*rnd(),-rnd()*2.9)
  const pollen=lights(sparks,1)
@@ -382,23 +413,32 @@ function lastShore(scene,solid,ico,rnd){
  seam.scale.set(.066,.082,.021)
  grain.add(seam)
  for(let i=0;i<9;i++){
-  const [x,y,z]=model.buds[(i*7+2)%model.buds.length]
+  const [x,y,z]=buds[i]
   const obj=grain.clone(),halo=lights([0,0,0],0)
   obj.add(halo)
   scene.add(obj)
-  nuts.push({obj,halo,from:V(x*.0043,.4+y*.0043,z*.0043)})
+  nuts.push({obj,halo,from:V(x,y,z)})
  }
  const glow=new T.PointLight(0xffaf48,0,5.6)
  scene.add(glow)
  return (t,clock,height,reduced)=>{
+  // Le voile de brume laisse d’abord deviner le rocher quand le cap est en vue.
+  const sight=ease(t,17.1,22.7)
+  for(const o of [tree,cliff]){
+   o.visible=sight>0
+   o.material.transparent=sight<1
+   o.material.opacity=sight
+  }
   const beat=(start,d)=>ease(t,start,start+.18)*(1-ease(t,start+.18,start+d))
   const heart=beat(28.3,.65)+beat(29.08,.65)+beat(29.88,2.4)
-  pulse.value=(reduced?.14:.43)*heart+.13*ease(t,30.5,33)
+  pulse.value=(reduced?.34:.95)*heart+.093*ease(t,30.5,33)
+  advance.value=1.13*ease(t,29.88,30.96)
+  ember.value=(reduced?.19:.54)*ease(t,29.88,30.35)*(1-.91*ease(t,30.85,33.81))
   const u=pollen.material.uniforms
   u.size.value=height*.19;u.time.value=clock;u.energy.value=ease(t,27,34)*.56
   const trail=ease(t,31.2,36.9)
-  glow.position.set(0,1.57,-1.03-2.6*trail)
-  glow.intensity=pulse.value*3.1+trail*1.6
+  glow.position.set(0,1.93,-1.03-2.6*trail)
+  glow.intensity=pulse.value*.54+trail*.46
   for(const [i,{obj,from,halo}] of nuts.entries()){
    const k=ease(t,30.5+i*.32,36.2+i*.17)
    const a=i*2.4+(reduced?0:3.4*k),r=i===0?0:.23+.037*i
@@ -411,7 +451,7 @@ function lastShore(scene,solid,ico,rnd){
    obj.position.x+=.51*arc*sin(a)
    obj.rotation.set(-.3,clock*.97+i,.46*sin(i+clock))
    obj.visible=k>0&&t<38
-   obj.scale.setScalar(.05+.92*ease(k,0,.7))
+   obj.scale.setScalar(.05+.75*ease(k,0,.7))
    halo.material.uniforms.size.value=height*.38
    halo.material.uniforms.energy.value=k*.84
   }
@@ -422,7 +462,7 @@ export function floatingVillage(renderer,ship){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(48,1,.04,150)
  let seed=90323
  const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
- const u={time:{value:0},rain:{value:0},flash:{value:0},dawn:{value:0},boat:{value:V()}}
+ const u={tide:{value:0},pulse:{value:0},time:{value:0},rain:{value:0},flash:{value:0},dawn:{value:0},boat:{value:V()}}
  const sea=new T.Mesh(new T.PlaneGeometry(200,200),new T.ShaderMaterial({uniforms:u,vertexShader,fragmentShader:water}))
  sea.rotation.x=-PI/2
  const night=new T.Mesh(new T.SphereGeometry(102,24,16),new T.ShaderMaterial({uniforms:u,vertexShader,fragmentShader:sky,side:T.BackSide,depthWrite:false}))
@@ -447,8 +487,8 @@ export function floatingVillage(renderer,ship){
   g.rotation.y=side*.16
   scene.add(g);decks.push({g,lamp,limbs,side})
  }
- const roots=veins(),rain=shower(rnd)
- scene.add(rain,roots)
+ const rain=shower(rnd)
+ scene.add(rain)
  const blue=new T.Color(0x9cbde4),gold=new T.Color(0xffe6c4)
  const fog=new T.Color(0x547f9b),morning=new T.Color(0xf7c995)
  ico.dispose()
@@ -459,7 +499,7 @@ export function floatingVillage(renderer,ship){
   const clock=reduced?0:t
   u.dawn.value=f.dawn;u.flash.value=f.flash;u.rain.value=f.rain;u.time.value=clock
   scene.fog.color.copy(fog).lerp(morning,f.dawn)
-  scene.fog.near=6+6*ease(t,18,26);scene.fog.far=15+24*ease(t,16,24)
+  scene.fog.near=6+6*ease(t,18,26);scene.fog.far=15+24*ease(t,17.5,25)
   air.color.copy(blue).lerp(gold,f.dawn)
   air.intensity=1.13+.73*f.dawn-.35*f.rain+2.7*f.flash
   sun.intensity=1.4+1.21*f.dawn-.8*f.rain+1.1*f.flash
@@ -475,8 +515,7 @@ export function floatingVillage(renderer,ship){
   rain.position.z=f.boat.z
   rain.visible=!reduced&&f.rain>.01
   rain.material.uniforms.time.value=t;rain.material.uniforms.rain.value=f.rain
-  roots.visible=f.energy>0
-  roots.material.uniforms.time.value=clock;roots.material.uniforms.progress.value=f.roots
+  u.pulse.value=f.energy*(reduced?.38:1);u.tide.value=f.roots
   ship.visible=true
   ship.position.copy(f.boat);ship.position.y+=.024*sin(clock*2.7)
   ship.rotation.set(.039*sin(2.4*clock),.017*sin(clock),(.07+.14*f.wind)*sin(1.7*clock),'YXZ')

@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.70.0 · Le dernier battement
+
+- La feuille cuivrée de la signature rejoint la mer. Trois cercles gagnent les bords de l’écran avant la levée de l’île. Les hautes lumières sont adoucies, le film reste à 60 images par seconde sur neuf secondes, en 720 × 1 200. Le fichier passe de 4 968 225 à 4 197 489 octets.
+- Le Grand Arbre du prologue a désormais son propre modèle Blender, avec les racines qui étreignent la roche, les branches coupées et les dernières feuilles. Deux battements courts puis un long éclairent les fibres du bois, les racines et l’eau. Les graines quittent les branches. Les reflets nocturnes sont atténués.
+- Narration en caractères à empattements, titre et lettre manuscrits. Durée de 63 secondes, musique, absence de voix et raccord à la carte conservés. Depuis le Journal de bord, Revoir le prologue permet de retrouver la scène. Démo 1.29.0.
+
 ## V4.69.0 · Au mouillage
 
 - Un seul toucher sur Passer rejoint le menu dès que le moteur est prêt, y compris si une mise à jour prend le relais. Sans intervention, le film et la naissance du paysage suivent leur rythme. La ligne d’or accompagne l’éveil après la préparation réelle. Les conseils évoquent les découvertes de la campagne.
