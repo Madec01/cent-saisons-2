@@ -123,12 +123,24 @@ export function layout(w,h,sea=regions[0]){
   return V((u-.5)*span*aspect,0,z)
  }
  const points=spots.map(([u,v,r,angle],i)=>{
+  // Le dessin et la mer partagent les mêmes amers, même sur écran court.
+  if(wide&&h<560){
+   const rows={gorges:[[.17,.60],[.49,.62],[.815,.60],[.83,.285],[.51,.29],[.19,.28]],
+    wind:[[.32,.60],[.70,.615],[.5,.29],[.168,.28],[.83,.28]],
+    opal:[[.375,.60],[.805,.57],[.21,.30],[.62,.29]],
+    north:[[.52,.56],[.21,.315],[.79,.315]]}
+   ;[u,v]=rows[sea.id][i]
+  }else if(!wide){
+   v=.21+(v-.137)*.916
+  }
+  // Le ponton donne sur le large, à côté du nom et non sous la légende.
+  angle=(u>.55?-1:1)*(1.32+.17*Math.abs(angle))
   const {x,z}=location(u,v)
   const size=2*r*h/(height*(1-z*cos(pitch)/distance))
   const foreshortening=sin(pitch)*distance/(distance-z*cos(pitch))
   return {id:sea.islands[i],x,z,r,angle,size,left:u*w,top:v*h,foreshortening}
  })
- return {sea,points,reefs:[],distance,aspect,wide,launch:location(wide?.175:.262,wide?.81:.83)}
+ return {sea,points,reefs:[],distance,aspect,wide,launch:location(wide?(sea.id==='gorges'?.32:.11):.14,wide?.54:.718)}
 }
 function ocean(kit,land){
  const u={horizon:{value:V(.745,.797,.807)},detail39:kit.detail39,depthMap:{value:land.depth},contactMap:{value:land.contact},lightField:{value:land.contact},
@@ -236,7 +248,7 @@ export function seaView(renderer,kit,c){
   if(!travelling)departureShores=null
   const stages=departureShores||(title?area.points.map(()=>'sea'):visibleShores(c.data,0,c.limit,area.sea.islands))
   if(travelling)departureShores=stages
-  const key=[area.sea.id,area.aspect,...stages].join('/')
+  const key=[area.sea.id,area.aspect,area.height,...stages].join('/')
   if(signature!==key){
    signature=key
    land.update(area,c.data,stages)

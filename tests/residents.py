@@ -100,6 +100,7 @@ with sync_playwright() as pw:
  p.wait_for_selector('#chronicle',state='hidden')
  p.tap('#north')
  p.tap('.memory')
+ p.tap('#visitOriginal')
  p.tap('#wishes')
  assert p.locator('[data-reward]').count()==3
  assert not errors,errors

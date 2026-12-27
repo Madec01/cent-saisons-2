@@ -741,22 +741,6 @@ body.trackingHouse #rover{top:9px}
 #mapHeading,#sailing strong{font:normal clamp(21px,6.1vw,38px)/1.2 Georgia,serif;letter-spacing:-.4px;margin:6px 0}
 .escale{position:absolute;width:0;height:0}
 #archipelago .island{position:absolute;left:calc(-.5 * var(--diameter));top:calc(-.5 * var(--diameter));width:var(--diameter);height:var(--diameter);display:grid;place-items:end center;pointer-events:auto;background:none;border:0;box-shadow:none;padding:0;opacity:1}
-.islandPlate{position:absolute;min-height:37px;padding:6px 19px;translate:var(--shift) 0;top:calc(100% + 1px);display:flex;justify-content:center;align-items:center;gap:6px;white-space:nowrap;color:#fff9e6;text-shadow:0 1px 3px #0f2f36,0 1px 7px #031823,0 0 16px #16394e}
-.islandPlate b{font:normal clamp(17px,4.7vw,23px) Georgia,serif}
-.portRing{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:#fff1c8b3;stroke-width:1;stroke-linecap:round;filter:drop-shadow(0 1px 2px #042c35)}
-.uncharted .portRing{stroke-dasharray:3 4;stroke:#fff9e6bb}
-.escale.complete .memory{margin-top:13px}
-.islandPlate span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.uncharted .islandPlate b{font:italic clamp(17px,4.6vw,22px) Georgia,serif;color:#fff4d8}
-.islandStars,.escale .memory{position:absolute;white-space:nowrap;text-shadow:0 1px 5px #0a393e,0 1px 3px #0a393e;color:#ffe5a2;letter-spacing:1px}
-.islandStars{top:-1%;font-size:14px}
-.escale .memory{top:calc(var(--diameter) * .50 + 22px);left:0;translate:-50%;background:none;color:#fff8e6;font:600 12px system-ui;min-height:32px;text-decoration:underline;text-underline-offset:3px;letter-spacing:0;border:0;pointer-events:auto;padding:3px 6px}
-#mapFoot{position:absolute;bottom:max(19px,env(safe-area-inset-bottom));width:min(90%,420px);left:50%;transform:translateX(-50%)}
-#mapLegend{display:flex;align-items:center;justify-content:center;gap:16px;text-shadow:0 1px 4px #053347;font-size:13px;font-weight:600}
-#mapLegend #total{color:#ffe09f;border-left:1px solid #fbe0ad69;padding-left:16px}
-#voyage #mapBook{background:#093943e8;color:#fff0c8;border-color:#ffe8b259;padding:9px 14px;margin:0 auto 10px;justify-content:center;border-radius:14px}
-#mapProgress{font-size:10px}
-#mapBook span:first-child{font-size:15px}
 #welcome:not(:empty){position:absolute;bottom:15%;left:10%;width:80%;background:#fffaed;color:#173c36;padding:10px;border-radius:10px}
 @font-face{font-family:Italianno;src:url('./assets/atlas/Italianno.ttf') format('truetype');font-display:swap}
 #chart{background:repeating-linear-gradient(3deg,#3a302a33 0 1px,transparent 1px 5px),radial-gradient(ellipse,#614939,#291f18)}
@@ -789,7 +773,6 @@ body.trackingHouse #rover{top:9px}
 #voyage[data-view=world] #mapHud{pointer-events:none;background:linear-gradient(#251b1266,transparent 11%,transparent 90%,#251b1288)}
 #voyage[data-view=world] .atlasTitle{display:none}
 #voyage[data-view=world] #mapScale,#voyage[data-view=world] #mapMenu{background:#463828b8}
-#voyage[data-view=world] #mapFoot{bottom:max(10px,env(safe-area-inset-bottom));width:100%;right:auto;left:50%;transform:translateX(-50%)}
 #voyage[data-view=world] #total{display:none}
 #opening{margin:auto auto max(16px,env(safe-area-inset-bottom));width:min(456px,94vw);padding:18px 22px;border-radius:19px;max-height:86dvh}
 #opening::backdrop{background:linear-gradient(transparent 46%,#0d2b3690)}
@@ -813,18 +796,11 @@ body.trackingHouse #rover{top:9px}
 #atlasMenu form{justify-content:flex-end}
 body:has(#updateStatus:not(:empty)) #mapMenu:after{content:"";position:absolute;right:0;top:1px;width:9px;height:9px;border-radius:50%;background:#ffcf74}
 @media(min-aspect-ratio:106/100){
- #mapFoot{right:24px;left:auto;transform:none;width:min(39%,420px)}
- #mapLegend{justify-content:flex-end}
  #mapHeading{font-size:clamp(20px,4.5vh,36px)}
- .islandPlate b{font-size:clamp(16px,2.9vh,22px)}
- .uncharted .islandPlate b{font-size:17px}
 }
 @media(max-height:540px){
  #mapMenu,#mapScale,#skipPassage{top:12px}
  .atlasTitle{top:10px}
- #mapFoot{bottom:11px}
- #voyage #mapBook{margin-bottom:4px;padding:6px}
- #mapProgress{display:none}
  #mapHeading{margin-top:2px}
  #sailing>div{left:20px;bottom:15px;text-align:left;transform:none}
  #sailing strong{font-size:23px}
@@ -837,17 +813,9 @@ body:has(#updateStatus:not(:empty)) #mapMenu:after{content:"";position:absolute;
 #voyage[data-view=world] #mapBook{display:none}
 #mapHud{pointer-events:none}
 #mapHud button{pointer-events:auto}
-@media(max-height:540px) and (orientation:landscape){
- #mapFoot{width:100%;right:0;display:flex;align-items:center;justify-content:space-between;padding-inline:20px}
- #mapLegend{margin-left:auto}
- #voyage #mapBook{margin:0;width:auto}
- .islandPlate b{font-size:15px}
-}
 
 @media(max-height:540px){
- #voyage[data-view=world] #mapFoot{display:none}
  #fragments{padding:7px 10px;font-size:14px;bottom:5%}
- .escale .memory{top:calc(var(--diameter)*.50 + 18px);font-size:11px}
 }
 
 /* Menu au mouillage et table du navigateur */
@@ -922,10 +890,6 @@ body:has(#updateStatus:not(:empty)) #mapMenu:after{content:"";position:absolute;
 @media(max-height:540px) and (orientation:landscape){
  #bottle{right:2%;top:55%;width:30%;font-size:15px}
  #bottle svg{height:27px}
-}
-@media(min-height:660px) and (orientation:portrait){
- .escale.docked .islandPlate{translate:var(--shift) 22px}
- .escale.docked .memory{translate:-50% 22px}
 }
 
 #logbook .actions{clear:both;position:sticky;bottom:0;background:#faeed6ed;padding:5px}
@@ -1852,4 +1816,63 @@ body:has(#prologue) :is(#titleFull,#installOffer){visibility:hidden}
 #collectionHint{display:block;color:#ffebc5;font:italic 13px/1.35 Georgia,serif;margin-top:3px}
 @media (max-height:365px) and (orientation:landscape){
  .titleActions:has(#continueGame:not([hidden])) #collectionHint{display:none}
+}
+
+/* Le cap reste sur le papier. En mer, la même escale guide le sillage. */
+#chartPaper{bottom:calc(109px + env(safe-area-inset-bottom));height:min(calc(100% - 109px - env(safe-area-inset-bottom)),167vw)}
+#chartPaper [data-seal]::after,#chartPaper .charted::before{position:absolute;left:50%;top:48%;transform:translateX(-50%) rotate(-3deg);white-space:nowrap;pointer-events:none}
+#chartPaper [data-seal]::after{content:attr(data-seal);background:#efd191;color:#543317;border:1px solid #91602b;box-shadow:inset 0 0 0 2px #f7e3ab,0 1px 3px #55310d48;border-radius:4px;padding:3px 9px;font:italic clamp(13px,3.8vw,17px) Georgia,serif}
+#chartPaper #gorges[data-seal]::after{top:57%}
+#chartPaper #windSea[data-seal]::after{top:55%}
+#chartPaper #opal[data-seal]::after{top:51%}
+#chartPaper .charted::before{content:'✓';left:9%;top:6%;color:#335647;font:bold 18px Georgia}
+#chartPaper #greatTreeEntry span{text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+#paperTools{bottom:calc(61px + env(safe-area-inset-bottom));gap:7px}
+#paperTools button{background:#e8d8ba;color:#583b24;box-shadow:none}
+#paperTools #fragments{font:15px Georgia;white-space:nowrap}
+#routeGuide{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#portCourse{stroke:#ffeac1;stroke-dasharray:1.6 7;stroke-linecap:round;stroke-width:2;fill:none;filter:drop-shadow(0 1px 2px #123644)}
+#chart:not([hidden]) ~ #mapHud #routeGuide,#voyage[data-view=region] #chart:not([hidden]) ~ #mapHud #mapFoot{visibility:hidden}
+.mistLock{position:absolute;translate:-50% -50%;color:#fff7e2da;filter:drop-shadow(0 1px 3px #16343f)}
+.mistLock svg{display:block;width:18px;height:18px}
+.recommended .island::before{content:'';position:absolute;inset:-38%;background:radial-gradient(ellipse,#ffe39e00 26%,#ffe39e54 40%,transparent 70%);pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ #portCourse{animation:cap 2s linear infinite}
+ @keyframes cap{to{stroke-dashoffset:-17.2}}
+}
+.islandPlate,.islandStars{position:absolute;white-space:nowrap;color:#fff9e6;text-shadow:0 1px 3px #072832,0 1px 6px #031823,0 0 14px #143647}
+.islandPlate{left:50%;translate:calc(-50% + var(--shift)) 0;top:calc(100% - 4px);display:flex;flex-direction:column;align-items:center;padding:4px 9px 5px;gap:1px;background:radial-gradient(ellipse,#0e394543,transparent 71%)}
+.islandPlate b{font:normal clamp(15px,4.7vw,22px)/1.1 Georgia,serif}
+.islandPlate span{font:600 clamp(11px,3vw,13px)/1.35 system-ui}
+.uncharted .islandPlate b{font-style:italic}
+.recommended .islandPlate span{color:#ffe8ac}
+.islandStars{bottom:97%;left:50%;translate:-50%;font:14px Georgia;color:#ffe5a2;letter-spacing:1px}
+.portRing{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;fill:none;stroke:#fff1c8b3;stroke-width:1;stroke-linecap:round;stroke-dasharray:3 4;filter:drop-shadow(0 1px 2px #042c35)}
+#mapFoot{position:absolute;bottom:max(10px,env(safe-area-inset-bottom));left:0;width:100%;display:flex;justify-content:center;align-items:center;gap:7px;flex-wrap:wrap}
+#mapLegend{order:-1;width:100%;display:flex;justify-content:center;align-items:center;gap:9px;text-shadow:0 1px 4px #053347;font:600 13px system-ui}
+#mapLegend #total{color:#ffe6ad;border-left:1px solid #fbe0ad69;padding-left:9px}
+#voyage #mapBook{background:#093943bd;color:#fff3d4;border-color:#ffe8b27d;padding:0;margin:0;width:44px;height:44px;justify-content:center;border-radius:50%}
+#mapProgress{font:600 13px/1.6 system-ui;text-align:center;color:#60452e;margin:12px auto}
+#nextPort{min-height:44px;max-width:calc(100% - 67px);background:linear-gradient(#fff0cc,#ffdc99);color:#293e39;border:1px solid #f6d292;box-shadow:0 2px 9px #10273445,inset 0 0 0 3px #fff3cc66;font:normal clamp(16px,4.6vw,20px) Georgia;border-radius:32px;padding:8px 16px}
+#voyage[data-view=world] #nextPort{color:#50341f;max-width:96%}
+#voyage[data-view=world] #mapLegend{display:none}
+@media(max-height:660px),(max-width:374px){
+ .islandPlate b{font-size:15px}
+ .islandPlate span{font-size:11px}
+ #nextPort{font-size:15px;padding-inline:12px}
+ #mapLegend{font-size:12px}
+}
+@media(orientation:landscape){
+ #chartPaper{bottom:0;height:95%}
+ #paperTools{bottom:5%;right:2%;left:auto;translate:none;flex-direction:column-reverse}
+ #voyage[data-view=world] #mapFoot{width:calc(50% - 32dvh);padding-inline:4px}
+ #chartPaper [data-seal]::after{font-size:12px;padding:2px 6px}
+}
+@media(max-height:559px) and (orientation:landscape){
+ #mapFoot{bottom:max(6px,env(safe-area-inset-bottom))}
+ #mapLegend{width:auto}
+ #mapLegend #mapHint,#mapScale span{display:none}
+ #mapLegend #total{padding:0 5px;border:none}
+ .islandPlate{padding:3px 8px 5px}
+ #voyage #mapHeading{font-size:20px;margin-bottom:0}
 }

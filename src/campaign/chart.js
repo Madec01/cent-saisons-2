@@ -1,3 +1,4 @@
+import {destination} from './atlas-guide.js'
 import {chartTree} from './great-tree.js'
 import {afterword,vignette as storyScene} from './afterword.js'
 import {chronicle} from './chronicle.js'
@@ -218,6 +219,7 @@ export function cartographer(c,chapter,inkSound,context){
   bottle.innerHTML=sketch(latest)+'<span></span>'
   bottle.querySelector('span').textContent=messages[latest]
   bottle.setAttribute('aria-label','Lire · '+pages[latest][0])
+  const target=destination(c.data,c.limit)
   for(const sea of regions){
    const el=document.getElementById(sea.button||sea.id)
    el.hidden=!accessible(sea,c.limit)
@@ -226,7 +228,12 @@ export function cartographer(c,chapter,inkSound,context){
     found+'/'+total+' découvertes   ·   '+restored+'/'+total+' restaurées'
    el.querySelector('text:last-child').textContent=note
    el.classList.toggle('newRoute',newRoute)
-   el.setAttribute('aria-label',sea.name+(newRoute?' · Nouvelle escale':'')+
+   const recommended=sea.islands.includes(target)
+   el.classList.toggle('charted',restored===total)
+   const caption=c.data.runs[target]?'Reprendre':target===1?'Première escale':!found?'Nouvelle région':'Prochaine escale'
+   if(recommended)el.dataset.seal=caption
+   else delete el.dataset.seal
+   el.setAttribute('aria-label',sea.name+(recommended?' · '+caption:'')+(newRoute?' · Nouvelle escale':'')+
     ' · Îles découvertes '+found+' sur '+total+' · Îles restaurées '+restored+' sur '+total)
   }
   const label=regions.filter(r=>accessible(r,c.limit)).map(r=>r.name).join(' · ')
@@ -378,7 +385,7 @@ export function cartographer(c,chapter,inkSound,context){
    }:null
    story.show(first.id,[rect.x+k*first.x,rect.y+k*first.y],landing)
   }
-  lens.reset(pending.length===1&&![3,7].includes(pending[0].id),homeSea(pending[0]?.id).id)
+  lens.reset(pending.length===1&&homeSea(pending[0].id).islands.at(-1)!==pending[0].id,homeSea(pending[0]?.id).id)
   if(reduce.matches){
    pending.forEach(remember);pending=[];paint()
    if(first)frame=requestAnimationFrame(narrate)

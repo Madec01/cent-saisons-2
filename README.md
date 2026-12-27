@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.71.6
+# Cent Saisons 2 · V4.72
 
 Après dix années en mer, ton expédition retrouve le Grand Arbre. Le cœur des Sylvènes bat au rythme du sien. Il te confie les dernières graines du Souvenir. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
@@ -12,7 +12,11 @@ Au premier hameau, touche l’**Arbre du Souvenir** pour retrouver un instant de
 
 Sur l’écran d’accueil, choisis **Campagne** pour déplier la carte du monde. Le papier porte les noms des régions. Les caps gravés sur les bords, les courants et les sondes en brasses servent de repères. Seules les îles restaurées sont dessinées à la plume. Tu pars dans **l’Archipel du Nord**. Un trait doré se dessine près des côtes restaurées. Une fois Plumepré restaurée, une route mène aux **Brumes d’Opale**. Les anciennes sauvegardes retrouvent les fragments déjà gagnés. Son nom est entouré à la plume. Les deux annotations comptent les îles découvertes dès le premier débarquement et les îles restaurées à la fin de la partie. Touche le papier pour agrandir un détail sous ton doigt. Tu peux aussi écarter deux doigts et déplacer la carte. Touche le nom entouré ou l’une des îles dessinées pour entrer dans la région. Le zoom part du point choisi. La carte entière s’agrandit. Les dessins restent fixés au papier jusqu’à ce que leurs côtes se superposent au relief. Les boutons **−** et **+** et la molette permettent aussi de zoomer. La boussole remonte de la région à la carte, puis à l’accueil.
 
-En mer, les terres encore fermées se devinent dans la brume. Un voile plus léger, un nom en italique et un trait en pointillés indiquent la prochaine escale. Un trait clair entoure le nom des îles déjà visitées. Touche **Terres inconnues** pour consulter les objectifs ou **Lever l’ancre** pour partir. En vue régionale, le voilier reste à sa dernière escale. Au départ, la caméra descend en continu depuis la région, suit le voilier qui se détache du quai, puis se place derrière lui au ras des vagues. Le bateau avance tout droit vers l’île. Depuis le pont, tu vois déjà les terrains de départ, la partie sauvegardée ou le souvenir choisi. La caméra s’élève au-dessus de la côte jusqu’à retrouver le cadrage de jeu. Les hauts-fonds et leurs repères se révèlent en fin de trajet. À la première visite, son nom apparaît quand la côte sort de la brume. Le thème *Le grand large* accompagne les douze dernières secondes du voyage. Une traversée de région à région dure seize secondes. **Passer** permet d’arriver directement. Le **Journal de bord** donne accès aux sauvegardes, au mode développeur et à la mise à jour.
+Pour commencer, repère le cachet **Première escale** ou touche **Explorer l’Archipel du Nord**. Ensuite, le cachet indique où reprendre ton voyage. Une coche à l’encre marque les régions entièrement restaurées.
+
+En mer, un cadenas dans la brume indique une île encore inaccessible. Suis les pointillés depuis le voilier ou utilise le bouton au bas de la carte. Il permet de partir, de reprendre une restauration ou de changer de région. Le compteur indique les îles rendues à la vie. Les étoiles restent un défi facultatif. Touche le livre à côté du bouton pour consulter tes récits et tes collections.
+
+Touche **Terres inconnues** pour consulter les objectifs ou **Lever l’ancre** pour partir. En vue régionale, le voilier reste à sa dernière escale. Au départ, la caméra descend en continu depuis la région, suit le voilier qui se détache du quai, puis se place derrière lui au ras des vagues. Le bateau avance tout droit vers l’île. Depuis le pont, tu vois déjà les terrains de départ, la partie sauvegardée ou le souvenir choisi. La caméra s’élève au-dessus de la côte jusqu’à retrouver le cadrage de jeu. Les hauts-fonds et leurs repères se révèlent en fin de trajet. À la première visite, son nom apparaît quand la côte sort de la brume. Le thème *Le grand large* accompagne les douze dernières secondes du voyage. Une traversée de région à région dure seize secondes. **Passer** permet d’arriver directement. Le **Journal de bord** donne accès aux sauvegardes, au mode développeur et à la mise à jour.
 
 Sur la carte régionale, avant la première pose, l’île a un rivage sauvage généré sur ton appareil. Ensuite, le relief de la miniature suit les tuiles posées. À la fin du survol, un trait de plume sur le bouton **Carte** signale un nouveau relevé. Au retour sur le papier, la plume suit tes côtes et ajoute les signes de terrain. Le dernier souvenir reste sur la carte si tu recommences une île. Les noms des îles se lisent dans la vue régionale.
 
@@ -111,7 +115,7 @@ Un trait doré entoure la commande indiquée par le guide. Dans **☰ → Aide e
 
 ## Revenir sur une île
 
-Depuis la carte régionale, touche **Revoir mon île**. Dès la première Graine voyageuse, **Souvenir** restitue le paysage de fin de partie et **Faire grandir** ouvre les graines. Touche un point pour essayer, puis retouche-le pour garder la transformation. Laisse une case entre les sites. Compare avec l’original, retire une graine ou change de saison librement. Le Livre garde les six formes découvertes. Les scores et les contes de la partie terminée restent intacts.
+Depuis la carte régionale, touche une île restaurée ou son nom. **Revoir mon île** restitue le paysage de fin de partie. **Rejouer** ouvre les choix de départ. Dès la première Graine voyageuse, **Faire grandir** ouvre les graines. Touche un point pour essayer, puis retouche-le pour garder la transformation. Laisse une case entre les sites. Compare avec l’original, retire une graine ou change de saison librement. Le Livre garde les six formes découvertes. Les scores et les contes de la partie terminée restent intacts.
 
 Si tu restaures de nouveau une île décorée, une archive garde son ancien paysage. Exporte ta campagne avant de remplacer cette archive pour garder les versions précédentes. Dans **Développeur → Graines voyageuses · Deux graines**, choisis une île pour essayer les deux graines sur une copie de test.
 
@@ -510,7 +514,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.30.6
+## Démo 1.31
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/100-saisons-2-demo/)
 

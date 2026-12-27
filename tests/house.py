@@ -131,6 +131,7 @@ with sync_playwright() as pw:
  expected.setdefault('ink',{})['1']=expected['plays']['1']
  assert json.loads(p.evaluate('state49()'))==expected
  tap('.memory')
+ tap('#visitOriginal')
  p.wait_for_selector('#voyage',state='hidden',timeout=20000)
  assert p.evaluate('houseState()')==[False,30,29,True,136]
  tap('#place')

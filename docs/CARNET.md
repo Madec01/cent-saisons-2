@@ -12,6 +12,14 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.72 · Un cap dans l’atlas
+
+- Au retour sur le parchemin, un seul cachet désigne l’escale conseillée. Un bouton donne le nom de la région à explorer. La coche à l’encre indique les régions entièrement restaurées et le Grand Arbre porte un lien souligné.
+- En mer, un sillage pointillé relie le voilier à la prochaine escale lorsque le bateau n’y est pas déjà amarré. Le tracé reste fixe si les animations sont réduites. La brume et un cadenas gardent les îles fermées anonymes.
+- Le bouton de voyage suit la campagne. Il propose de partir, de reprendre une restauration ou de changer de région. La progression se lit en îles restaurées, y compris à zéro étoile. Les étoiles restent au-dessus de chaque île terminée.
+- Toucher le paysage restauré ou son nom ouvre les mêmes choix. Revoir son île préserve le souvenir, Faire grandir apparaît avec les Graines voyageuses et Rejouer retrouve les choix de départ. Le guide et les indications des graines suivent ce nouveau chemin.
+- Le Livre rassemble les compteurs. Son bouton compact laisse Rochebrune accessible. Les mouillages et les étiquettes sont espacés pour le portrait et le paysage. Même navigation dans la démo 1.31, toujours limitée au Nord et aux Brumes d’Opale. Aucun changement de sauvegarde.
+
 ## V4.71.6 · Le don du Grand Arbre
 
 - Le prologue conserve ses 63 secondes, le voyage en 3D, les trois battements, la musique et le raccord avec la carte. Après le dernier battement, l’aventurier ferme les yeux. Une vision illustrée remplace la lettre de la cabine. Les paroles restent sous-titrées sans voix off.

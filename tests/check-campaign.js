@@ -115,6 +115,7 @@ window.check=()=>{
  }
  check(document.querySelectorAll('[data-island]').length===3,'chapitre 1')
  document.querySelector('.memory').click()
+ $('visitOriginal').click()
  check(campaign.game.ended&&campaign.data.plays[1]===1&&!targets.length,'souvenir')
  $('place').click()
  check($('final').open,'bilan du souvenir')
