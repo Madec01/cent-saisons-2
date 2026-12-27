@@ -31,7 +31,7 @@ export function breakdown(g,q,r,p){
 // comparer deux rives et utiliser un pouvoir ne font pas avancer une leçon.
 export const courses=[
  {name:'Brindelune',theme:'Les premières graines',lessons:[
-  [0,'À ton rythme','Regarde ton île reprendre vie, vise les étoiles ou essaie de battre ton record. Touche le point doré pour voir ta première graine.','tray'],
+  [0,'À ton rythme','Regarde ton île reprendre vie, vise les étoiles ou essaie de battre ton record. Touche le point doré pour voir où poussera ta prairie.','tray'],
   [1,'Les voisins','Deux terres sont voisines si elles partagent un côté. Plante la forêt au point doré, contre la prairie, pour gagner 1 point.','tray'],
   [2,'Les affinités','Le hameau renaît. Place le champ à côté pour gagner 2 points. Dans l’aperçu, le vert indique un gain et le rouge une perte.','tray'],
   [3,'Additionne les liens','Ce hameau touchera le champ (+2), le village (+2) et la mer (+1). Touche le point doré puis « Détail » pour vérifier les 5 points.','tray','detail'],

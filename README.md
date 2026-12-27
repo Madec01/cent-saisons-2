@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.44.1
+# Cent Saisons 2 · V4.44.2
 
 Après dix années en mer, ton expédition retrouve le Grand Arbre. Le cœur des Sylvènes bat au rythme du sien. Il te confie les dernières graines du Souvenir. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 
@@ -57,7 +57,7 @@ Le premier chapitre réunit les trois îles de l’Archipel du Nord. Il suffit d
 
 ## Le voyage des graines
 
-Au premier toucher, une graine en relief flotte au-dessus du terrain envisagé. Chaque famille possède sa forme, du gland à la perle d’eau. Choisis une autre rive pour comparer ou retouche la même case. La graine rejoint l’eau, les racines répondent et la terre se soulève. La première pose guidée de Brindelune rapproche brièvement la caméra. Tu peux reprendre la main. Le réglage de réduction des animations de ton appareil limite ces mouvements.
+Au premier toucher, le terrain apparaît en aperçu sous l’eau. Choisis une autre rive pour comparer ou retouche la même case. La graine se détache alors de la tuile active dans ton inventaire et décrit un arc vers la case choisie. Chaque famille possède sa forme, du gland à la perle d’eau. Au contact de l’eau, une onde se forme, les racines répondent et la terre se soulève. La première pose guidée de Brindelune rapproche brièvement la caméra. Tu peux reprendre la main. Le réglage de réduction des animations de ton appareil limite ces mouvements.
 
 À la première visite, les conseils suivent les poses. **Passer le guide** libère immédiatement le placement et masque les leçons, tout en conservant le rythme des découvertes. Les étoiles restent facultatives.
 
@@ -456,7 +456,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.9.1
+## Démo 1.9.2
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/cent-saisons-2/demo/)
 

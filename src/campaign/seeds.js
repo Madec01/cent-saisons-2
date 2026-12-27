@@ -93,59 +93,59 @@ function pool(){
 export const touchWater=.33
 export const firstDrift=.5
 export function sowing(scene){
- // Deux emplacements suffisent pour comparer une autre rive pendant une
- // émersion. Les géométries restent partagées durant toute la campagne.
  const models=new Map()
- const shell=new T.MeshStandardMaterial({vertexColors:true,roughness:.48,emissive:0x221505})
+ const shell=new T.MeshStandardMaterial({vertexColors:true,roughness:.48,emissive:0x332008})
  const glass=new T.MeshStandardMaterial({vertexColors:true,roughness:.19,transparent:true,opacity:.85,emissive:0x04233e})
  const pollen=new T.OctahedronGeometry(1),spark=new T.MeshBasicMaterial({color:0xffe9aa})
  const leaves=new T.SphereGeometry(1,9,6),green=new T.MeshStandardMaterial({color:0xaac943,emissive:0x344c0c})
  const dot=new T.Object3D()
- function slot(name){
-  const root=new T.Group(),body=new T.Mesh(leaves,shell),shadow=pool()
-  const specks=new T.InstancedMesh(pollen,spark,7),bud=new T.Group()
-  specks.frustumCulled=false
-  for(const s of [-1,1]){
-   const leaf=new T.Mesh(leaves,green)
-   leaf.scale.set(.187,.05,.101)
-   leaf.rotation.z=s*.62;leaf.position.set(.13*s,.113,.035*s)
-   bud.add(leaf)
-  }
-  root.name=name;root.visible=false;root.add(body,shadow,bud,specks);scene.add(root)
-  return {root,body,shadow,specks,bud}
+ const root=new T.Group(),body=new T.Mesh(leaves,shell),shadow=pool()
+ const specks=new T.InstancedMesh(pollen,spark,7),bud=new T.Group()
+ specks.frustumCulled=false
+ for(const s of [-1,1]){
+  const leaf=new T.Mesh(leaves,green)
+  leaf.scale.set(.187,.05,.101)
+  leaf.rotation.z=s*.62;leaf.position.set(.13*s,.113,.035*s)
+  bud.add(leaf)
  }
- const preview=slot('Graine du Souvenir'),fall=slot('Germination')
- function prepare(v,at,f,now){
+ root.name='Germination';root.visible=false;root.add(body,shadow,bud,specks);scene.add(root)
+ const point=new T.Vector3()
+ let origin,start
+ function plant(at,f,now,from){
   if(!models.has(f))models.set(f,seedShape(f))
-  v.f=f;v.start=now
-  v.root.position.set(at.x,0,at.z)
-  v.body.geometry=models.get(f)
-  v.body.material=f===4?glass:shell
-  v.body.renderOrder=8
-  v.root.visible=true
+  origin=from
+  start=now
+  root.position.set(at.x,0,at.z)
+  body.geometry=models.get(f)
+  body.material=f===4?glass:shell
+  body.renderOrder=8
+  root.visible=true
  }
- function select(at,f,now){
-  if(preview.root.visible&&preview.f===f&&preview.root.position.x===at.x&&preview.root.position.z===at.z)return
-  prepare(preview,at,f,now)
- }
- function plant(at,f,now){
-  prepare(fall,at,f,now)
-  fall.age=preview.root.visible?max(.22,now-preview.start):1
-  preview.root.visible=false
- }
- function draw(v,age,k,hit,size,angle,still){
-  const {body,shadow,specks,bud}=v
-  const u=ease(k),light=still?1:ease(age/.24),bob=still?0:.059*sin(age*2.35)
-  const scale=size*(.35+.65*light)
-  const x=.13*sin(k*PI)*cos(k*3.4),z=.12*sin(k*PI)*sin(k*3.4)
+ // Le départ est fixé à l’écran, la destination reste ancrée dans la mer.
+ // Reprojeter après le cadrage permet de suivre le zoom sans dérive.
+ function tick(clock,camera,canvas,angle,still,drop){
+  if(!root.visible)return
+  if(still||!drop||clock-drop.start>touchWater+.64){reset();return}
+  const age=clock-start,hit=clock-drop.start-touchWater
+  const k=min(1,max(0,age/(touchWater+drop.start-start))),u=ease(k)
+  const w=canvas.clientWidth,h=canvas.clientHeight,unit=(camera.right-camera.left)/w
+  const light=ease(age/.08),size=unit*min(17,max(12,w*.036))
   body.visible=hit<.12
-  body.position.set(x,(1.14+bob)*(1-k*k)-max(0,hit)*2.1,z)
-  body.rotation.set(.16+.51*u,angle+.42*age+2.01*u,-.34+.1*sin(age*1.82)+.75*u,'YXZ')
-  body.scale.setScalar(scale*(1-.6*ease((k-.73)/.27)))
+  if(hit<0){
+   point.copy(root.position);point.y=-.029;point.project(camera)
+   const arc=sin(PI*k),bend=origin.x<0?1:-1
+   const lift=min(.32,240/h,max(.15,.43*(point.y-origin.y)),max(0,1-point.y))
+   point.x=origin.x+(point.x-origin.x)*u+bend*min(.14,85/w)*arc
+   point.y=origin.y+(point.y-origin.y)*u+lift*arc
+   point.z-=.18*(1-ease((k-.78)/.22))
+   body.position.copy(point.unproject(camera)).sub(root.position)
+  }else body.position.set(0,-.029-hit*2.1,0)
+  body.rotation.set(.16+.51*u,angle+.42*age+2.01*u,-.58+1.26*u,'YXZ')
+  body.scale.setScalar(size*(.52+.48*light)*(1-.59*ease((k-.74)/.26)))
   const wave=shadow.material.uniforms
-  wave.pulse.value=ease(hit/.57);wave.opacity.value=light
+  wave.pulse.value=ease(hit/.57);wave.opacity.value=ease((k-.85)/.15)
   shadow.scale.setScalar(1.05+.33*wave.pulse.value)
-  shadow.visible=hit<.57
+  shadow.visible=k>.85&&hit<.57
   const sprout=ease((hit-.11)/.17)*(1-ease((hit-.37)/.25))
   bud.visible=sprout>0
   if(bud.visible){
@@ -153,27 +153,20 @@ export function sowing(scene){
    bud.position.y=.23*sprout-.04
    bud.scale.setScalar(1.21*sprout)
   }
-  specks.visible=!still&&hit<.43&&light>.03
+  specks.visible=hit<.43&&light>.03
   if(!specks.visible)return
   for(let i=0;i<specks.count;i++){
    const a=age*.92+i*2.4,r=size*(1+.64*sin(i*7)+.69*u)
    const phase=(age*.57+i*.39)%1,flight=ease((hit+.145)/.56)
-   dot.position.set(x+cos(a)*r*(1-.59*u+flight),max(.01,body.position.y+.74*(phase-.46)+flight*.46),z+r*sin(a)*(1-.59*u+flight))
-   dot.scale.setScalar(.037*light*sin(PI*phase)*(1-flight))
+   dot.position.copy(body.position)
+   dot.position.x+=cos(a)*r*(1-.59*u+flight)
+   dot.position.z+=sin(a)*r*(1-.59*u+flight)
+   dot.position.y=max(.01,body.position.y)+size*1.6*(phase-.46)+flight*.46
+   dot.scale.setScalar(size*.095*light*sin(PI*phase)*(1-flight))
    dot.rotation.y=a;dot.updateMatrix();specks.setMatrixAt(i,dot.matrix)
   }
   specks.instanceMatrix.needsUpdate=true
  }
- function tick(clock,width,yaw,visible,still,drop){
-  const size=min(.47,max(.30,width*.035))
-  if(!visible)preview.root.visible=false
-  if(preview.root.visible)draw(preview,still?0:clock-preview.start,0,-1,size,yaw,still)
-  if(!fall.root.visible)return
-  if(still||!drop||clock-drop.start>touchWater+.64){fall.root.visible=false;return}
-  const dt=clock-fall.start,hit=clock-drop.start-touchWater
-  const k=min(1,dt/(touchWater+drop.start-fall.start))
-  draw(fall,fall.age+dt,k,hit,size,yaw,false)
- }
- function reset(){preview.root.visible=fall.root.visible=false}
- return {select,plant,tick,reset}
+ function reset(){root.visible=false;origin=null}
+ return {plant,tick,reset}
 }

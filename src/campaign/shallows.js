@@ -8,6 +8,11 @@ const clamp=x=>Math.max(0,Math.min(1,x))
 const width=128
 const idOf=({q,r})=>(r+width/2)*width+q+width/2
 const maxWaves=4,waveLife=3.35
+// La rive et sa vague attendent le contact, puis retrouvent ensemble
+// leur vitesse de croisière. Chaque onde conserve sa propre horloge.
+export function shoreTime(t,contact){
+ return t-contact*(1-ease((t-contact)/.57))
+}
 export function shallows(){
  const bytes=new Uint8Array(width*width*4)
  const texture=new T.DataTexture(bytes,width,width)
@@ -62,9 +67,9 @@ export function shallows(){
  }
  // Les rides ont leur propre durée de vie, indépendante de la miniature,
  // du compteur de points et du moment où commence la prochaine pose.
- function launch(clock,tile,{adjacent,reach}){
+ function launch(clock,tile,{adjacent,reach},contact=0){
   if(waves.length===maxWaves)waves.shift()
-  waves.push({start:clock,x:tile.x,z:tile.z,reach,shore:adjacent.map(t=>[t.x,t.z])})
+  waves.push({start:clock,contact,x:tile.x,z:tile.z,reach,shore:adjacent.map(t=>[t.x,t.z])})
  }
  function tick(clock,visible,paused){
   uniforms.tide496.value.x=Number(!!visible)
@@ -87,7 +92,7 @@ export function shallows(){
   uniforms.waveCount496.value=waves.length
   for(let i=0;i<waves.length;i++){
    const w=waves[i]
-   uniforms.wakes496.value[i].set(w.x,w.z,clock-w.start,w.reach)
+   uniforms.wakes496.value[i].set(w.x,w.z,shoreTime(clock-w.start,w.contact),w.reach)
    for(let j=0;j<6;j++)uniforms.shores496.value[6*i+j].set(...(w.shore[j]||w.shore[0]))
   }
  }

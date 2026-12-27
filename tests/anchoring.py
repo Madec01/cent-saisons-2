@@ -25,7 +25,7 @@ with sync_playwright() as pw:
     const {q,r}=board.legalCells()[3]
     ghost=cell(q,r,choice);refreshPreview();clock+=.8;window.site={q,r}
    }else if(t==="pose"){
-    submitCampaign();window.land=clock;window.end=drop.duration
+    submitCampaign();window.land=clock;window.end=drop.start-clock+drop.duration
    }else if(t==="before"||t==="flight"||typeof t==="number"){
     const time=t==="before"?end-.001:t==="flight"?end+.001:t
     clock=window.land+time;grainTime.value=clock
@@ -58,16 +58,17 @@ with sync_playwright() as pw:
  p.wait_for_selector("#prologue",state="detached")
  p.tap('#continueGame')
  p.wait_for_selector('#seaMist',state='hidden')
- for t in ['preview','pose',.4,.78,1.18,1.72,2.1]:
+ for t in ['preview','pose',.4,.78,1.18,1.72,2.25]:
   state=p.evaluate('t=>stage(t)',t)
   print(t,state['wood'],state['sound'],state['span'],state['last'],flush=True)
   assert not state['sound']
   assert 0<len(state['sites'])<=5
-  if t in [.4,.78,1.18]:
+  if t==.4:assert not state['wood']
+  if t in [.78,1.18,1.72]:
    assert state['wood']
    p.evaluate('snap()')
    p.screenshot(path='captures/racines-'+str(t)+'.png')
-  if t==2.1:assert not state['wood']
+  if t==2.25:assert not state['wood']
  assert not errors,errors[:2]
  b.close()
 server.shutdown()
