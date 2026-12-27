@@ -1615,3 +1615,25 @@ body:has(#dragTile) #tray .canKeep{opacity:.35}
  padding:0 12px;white-space:nowrap;font:italic 16px Georgia,serif;color:#fff4d4
 }
 .navigator main #toolbar #stillView[hidden]{display:none}
+
+/* Brindelune · Les premiers gestes */
+#opening #firstPurpose{font:italic 17px/1.35 Georgia,serif;margin:8px 0 12px;color:#294a44;text-wrap:pretty}
+.navigator main #stats.beforeScore{visibility:hidden;pointer-events:none}
+.navigator main #stats{min-width:88px}
+.navigator main .skyTools #clock{min-height:40px}
+.navigator main :is(#storyButton,#discover,#wishes){min-height:46px}
+.navigator main #dawn415{min-height:42px}
+.navigator main :is(#skip,#dismissLesson){min-height:36px}
+.navigator main #dismissLesson{min-width:36px}
+#gestureHint{position:absolute;z-index:6;left:50%;translate:-50% 0;top:calc(var(--north) + 145px);
+ width:min(248px,100% - 166px);color:#fff3ce;font:italic 15px/1.25 Georgia,serif;text-align:center;text-wrap:balance;
+ background:radial-gradient(ellipse,#0626309e,transparent 71%);text-shadow:0 1px 3px #01171e,0 1px 7px #01171e;pointer-events:none}
+body:is(.atlas,.review,.quiet,.contemplating,.departing,.previewing,.meetingTree) #gestureHint,
+body:has(dialog[open],#taleNews:not([hidden]),#wishNews:not([hidden])) #gestureHint{visibility:hidden}
+@media(max-height:520px) and (orientation:landscape){
+ #gestureHint{top:calc(var(--north) + 58px);width:min(380px,100% - 180px);font-size:13px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #gestureHint{animation:deliverLetter 6.2s both}
+ #treeNotice.firstTree span{display:block;animation:arrive419 1.25s .3s backwards}
+}

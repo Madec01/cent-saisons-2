@@ -31,8 +31,8 @@ export function breakdown(g,q,r,p){
 // comparer deux rives et utiliser un pouvoir ne font pas avancer une leçon.
 export const courses=[
  {name:'Brindelune',theme:'Les premières graines',lessons:[
-  [0,'À ton rythme','Regarde ton île reprendre vie, vise les étoiles ou essaie de battre ton record. Touche le point doré pour voir où poussera ta prairie.','tray'],
-  [1,'Les voisins','Deux terres sont voisines si elles partagent un côté. Plante la forêt au point doré, contre la prairie, pour gagner 1 point.','tray'],
+  [0,'À ton rythme','Sème tes graines pour réveiller Brindelune. Touche le point doré pour voir ta future prairie.','tray'],
+  [1,'Premières pousses','Les étoiles sont facultatives. Deux terres qui partagent un côté sont voisines. Essaie la forêt près de la prairie pour gagner 1 point.','tray'],
   [2,'Les affinités','Le hameau renaît. Place le champ à côté pour gagner 2 points. Dans l’aperçu, le vert indique un gain et le rouge une perte.','tray'],
   [3,'Additionne les liens','Ce hameau touchera le champ (+2), le village (+2) et la mer (+1). Touche le point doré puis « Détail » pour vérifier les 5 points.','tray','detail'],
   [4,'Le Livre','Deux hameaux voisins font briller une clé. Touche-la sur l’île pour la recueillir. Le Livre garde tes trouvailles.','storyButton'],
@@ -133,14 +133,17 @@ export function lesson(c,mode,ghost){
   if(last[1]==='move')return note('Grand gel','La terre a changé de place. Tes points sont conservés. Observe les nouveaux voisins.')
   return note('Une terre offerte','Ta main et la saison n’ont pas avancé. Pense aux nouvelles associations possibles.','tray')
  }
+ if(c.id===1&&n===4&&c.book.items.includes('key'))
+  return note('La clé est à toi','Tu peux la revoir dans le Livre. Les mots dorés du récit te guideront vers les autres objets.','storyButton')
  if(c.id===1&&n<7&&!c.target){
   const firstFree=[
-   'Regarde ton île reprendre vie, vise les étoiles ou essaie de battre ton record. Touche un point blanc, puis retouche-le pour planter ta graine.',
-   'Les terrains qui partagent un côté sont voisins. Essaie une forêt contre une prairie pour gagner 1 point.',
+   'Réveille l’île en semant tes graines. Touche un point blanc pour voir ta prairie, puis retouche-le pour planter.',
+   'Les étoiles sont facultatives. Deux terres qui partagent un côté sont voisines. Essaie une forêt contre une prairie pour gagner 1 point.',
    'Un champ contre un hameau vaut +2 hors hiver. Le vert indique un gain, le rouge une perte.',
    'Chaque voisin compte. Touche « Détail » pour comparer les points avant de confirmer.',
    'Ouvre le Livre en haut à droite. Les mots dorés indiquent les terrains à rapprocher pour trouver les objets.'
   ]
+  if(n===4&&c.waitingItems.length)return note(...row.slice(1))
   if(firstFree[n])return note(row[1],firstFree[n],...row.slice(3))
   if(n===6)return note(row[1],'Ouvre le Livre. Les mots dorés suggèrent quels terrains rapprocher pour retrouver les objets.','storyButton')
  }
