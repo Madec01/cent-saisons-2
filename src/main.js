@@ -240,13 +240,13 @@ function imprint(id,x,z,k,r){
   grad.addColorStop(0,'rgba(0,0,0,'+o+')');grad.addColorStop(.4,'rgba(0,0,0,'+.51*o+')');grad.addColorStop(1,'rgba(0,0,0,0)')
   ink.fillStyle=grad;ink.fillRect(-1,-1,2,2);ink.restore()
  }
- if(tree){bloom(w*1.72,h*1.72,.53);bloom(w*.54,h*.54,.89)}
+ if(tree){bloom(w*1.94,h*1.94,.47);bloom(w*.76,h*.76,.87)}
  else{
   ink.translate((b.x+a.x)*24*k,(b.z+a.z)*24*k)
-  bloom(w*2.2,h*2.2,.83)
+  bloom(w*2.38,h*2.38,.76)
   if(house){
-   ink.fillStyle='rgba(0,0,0,.24)'
-   for(let f=.65;f<=1.26;f+=.105)ink.fillRect(-w*f,-h*f,w*2*f,h*2*f)
+   ink.fillStyle='rgba(0,0,0,.19)'
+   for(let f=.57;f<=1.36;f+=.092)ink.fillRect(-w*f,-h*f,w*2*f,h*2*f)
   }else bloom(w*1.26,h*1.26,.78)
  }
  ink.restore()
@@ -519,7 +519,7 @@ function lanterns(){
  return o}
  for(let h of homes){
  let x=h.x+.153*h.size*sin(h.angle),z=h.z+.153*h.size*cos(h.angle)
- glow(x,h.y+.144*h.size,z,.19*h.size,0,.295*h.size)}
+ glow(x,h.y+.144*h.size,z,.204*h.size,0,.367*h.size)}
  for(const a of monuments)if(a.id==='Etal'){
   for(let side of [-1,1])glow(a.x+.104*side*cos(a.a)+.089*sin(a.a),a.y+.165,a.z-.104*side*sin(a.a)+.089*cos(a.a),.165,0,.31)
  }
@@ -541,6 +541,10 @@ function lanterns(){
  block38(lamp,0,.033,0,.033,.044,.033,'fdb546')
  part(lamp,0,.064,0,.037,.016,.037,'453124')
  post.userData.halos=[glow(x,a.y+.18,z,.33,1,.47),glow(x,a.y+.19,z,.14,0)]}
+ for(const town of tileList)if(town.port&&!town.dormant){
+  const a=town.port
+  glow(a.x+a.dx+.884*a.nx+.355*a.nz,.221,a.z+a.dz+.884*a.nz-.355*a.nx,.235,0,.51)
+ }
  for(let a of beaconSites){
  let m=new T.Mesh(beamGeo,beamMat);m.position.set(a.x,a.y,a.z);live.add(m);beams.push(m)
  m.userData.lens=glow(a.x,a.y,a.z,.63,1,.29)}
@@ -4311,6 +4315,8 @@ solid.onBeforeCompile=shader=>{
  vec4 grain=texture2D(detail39,q*.233);
  vec4 mottled=texture2D(detail39,q*.67+.086*grain.rg);
  float patch39=(grain.r-.5)*1.25+(mottled.r-.5)*.8+(grain.g-.5)*.48;
+ float country=.5+.5*sin(dot(q,vec2(.55,.38))+3.8*mottled.g+1.3*grain.g);
+ patch39+=.26*(country-.5);
  float flecks=(grain.b-.5)*.18+(mottled.b-.5)*.13+(grain.a-.5)*.12;
  vec3 rockN=normalize(cross(dFdx(site),dFdy(site)));
  float slope39=1.-abs(rockN.y);
@@ -4487,9 +4493,20 @@ solid.onBeforeCompile=shader=>{
    outgoingLight+=vec3(.59,.71,.67)*film496*fringe*(.29+gleam)*(1.-.75*nightMix);
  }
  float lit=texture2D(lightField,world29.xz*mapUV.x+mapUV.yz).r;
+ // Le reflet d'un ponton suit le clapot de la rivière.
+ if(nightMix>.03&&groundFace>.5&&id39.x<-.5){
+   vec2 ripple=.048*vec2(sin(seconds*2.+site.z*21.),cos(site.x*32.+seconds*1.7));
+   float amber=texture2D(lightField,(world29.xz+ripple)*mapUV.x+mapUV.yz).r;
+   outgoingLight+=vec3(.29,.133,.035)*amber*nightMix*lampMix*ice415;
+ }
  vec2 sky29=weather29(world29.xz,seconds);
  float air=shelterAt(world29.xz,seconds);
  outgoingLight*=sky29.x;
+ if(mistMix>.035&&world29.y<.51&&id39.x>-.5){
+   float bank=1.-smoothstep(.085,.51,world29.y);
+   float valley=bank*mistMix*(.055+.064*sky29.y)*(.46+.54*dusk);
+   outgoingLight=mix(outgoingLight,mix(vec3(.64,.74,.75),vec3(.126,.184,.26),nightMix),valley);
+ }
  if(air>0.){
    float opening=air*(1.-.76*cloudMix)*(1.-.43*deposits.y);
    outgoingLight*=1.+opening*mix(vec3(.32,.265,.163),vec3(.11,.23,.35),nightMix);
@@ -4502,11 +4519,11 @@ solid.onBeforeCompile=shader=>{
  if(groundFace<.5||id39.x>-.5)
   outgoingLight+=nightMix*vec3(.022,.035,.059)*diffuseColor.rgb;
  if(groundFace<.5&&id39.x>.8&&id39.x<1.2)outgoingLight+=diffuseColor.rgb*vec3(.102,.103,.096)*(1.-nightMix);
- outgoingLight+=nightMix*lampMix*lit*vec3(.32,.132,.034)*max(0.,1.-world29.y*1.8);
+ outgoingLight+=nightMix*lampMix*lit*vec3(.395,.181,.052)*max(0.,1.-world29.y*1.8);
  if(distance(vColor.rgb,vec3(1.,.644,.135))<.009)outgoingLight+=vec3(1.7,1.12,.42)*nightMix*lampMix;
  if(houseSeed>=0.){
  float power=smoothstep(.02+houseSeed*.6,.38+houseSeed*.6,nightMix);
- outgoingLight+=vec3(1.16,.52,.11)*(power+air*.22*(1.-.68*power))*lampMix;}
+ outgoingLight+=vec3(1.39,.68,.18)*(power+air*.22*(1.-.68*power))*lampMix;}
  outgoingLight=mix(outgoingLight,mix(vec3(.69,.76,.82),vec3(.127,.175,.273),nightMix),sky29.y*clamp(1.-world29.y*.6,0.,1.)*(.63+.2*vista39));
  #include <opaque_fragment>`)
  Object.assign(shader.uniforms,{depthMap:{value:depthMap},beacons:{value:beaconRays},sideSun:sunSide})
@@ -4663,7 +4680,11 @@ const seaCode35=(shelf=false)=>`
    water+=vec3(.98,.77,.42)*nightMix*lampMix*path*(.16+.065*wave+.39*smoothstep(.40,1.,w));
   }
  }
- water+=texture2D(lightField,p.xz*mapUV.x+mapUV.yz).r*nightMix*lampMix*vec3(.43,.20,.044);
+ if(nightMix>.015){
+  float warmth=texture2D(lightField,warped*mapUV.x+mapUV.yz).r;
+  float shaft=texture2D(lightField,(warped-.29*shoreDir)*mapUV.x+mapUV.yz).r;
+  water+=(warmth*.76+shaft*(.29+.48*surf.r))*nightMix*lampMix*vec3(.59,.274,.068);
+ }
  water=mix(water,mix(vec3(.76,.82,.86),vec3(.18,.24,.34),nightMix),sky29.y);
  return mix(water,vec3(.92,.99,.90),foam*(1.-nightMix*.81))+(.064-.047*nightMix)*smoothstep(.88,1.,w);
  }`
