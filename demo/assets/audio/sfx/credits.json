@@ -479,5 +479,23 @@
     "license": "CC0 1.0",
     "url": "https://freesound.org/people/RP1312/sounds/350616/",
     "note": "Cloche aiguë"
+  },
+  "bois": {
+    "file": "sfx/bois.ogg",
+    "duration": 3.3,
+    "loop": false,
+    "source": "Bois.wav",
+    "author": "Cent Saisons 2 · Sound",
+    "license": "Création originale pour le jeu",
+    "note": "Accords du bois · associations"
+  },
+  "rives": {
+    "file": "sfx/rives.ogg",
+    "duration": 3.9,
+    "loop": false,
+    "source": "Rives.wav",
+    "author": "Cent Saisons 2 · Sound",
+    "license": "Création originale pour le jeu",
+    "note": "Réponse des rives · région close"
   }
 }

@@ -6063,12 +6063,20 @@ function beginPose(action,prior){
  if(action.offered){tickPose();return}
  if(result.total>0)item('stars',center,a.surge?1.08:.26,.9,{count:7,color:gold})
  if(result.total<0)sound('point_bad',.39,.4)
- if(!action.discovery&&result.total>=3)sound('point_'+min(4,Math.ceil(result.total/3)),.43,.30)
+ // La réponse des rives prend le relais du bois. Ne jamais superposer
+ // deux cadences de fin, même pour plusieurs régions sur une seule pose.
+ const links=result.edges.filter(e=>e.pts>0).length
+ const level=Number(satisfaction?.value||1)
+ const chorus=result.closes.length>0
+ if(!action.discovery&&result.total>=3){
+  if(links>1||chorus)sound('bois',a.surge?.94:.64,(chorus?.23:.32)*level)
+  else sound('point_'+min(4,Math.ceil(result.total/3)),.43,.27)
+ }
  let delay=a.surge?1.32:1.02
  for(let e of result.edges){
   let other=atCell(e),p={x:(center.x+other.x)/2,z:(center.z+other.z)/2}
   label(p,signed(e.pts),e.pts<0?bad:good,delay,-4,false,.79)
-  delay+=.09
+  delay+=links>1?.165:.09
  }
  let line=0
  for(let b of result.base){
@@ -6096,7 +6104,10 @@ function beginPose(action,prior){
     {family:reg.family,lead:i===0,seed:v.x*.8-v.z,intensity}))
   }
   label(p,(reg.size>=5?'Grande région':'Région close')+'  '+signed(reg.bonus),gold,time+.31,-28-special*22,false,1.16)
-  if(!action.discovery&&special===0)sound(reg.size>=5?'region_big':'region_close',time+.11,.39)
+  if(!action.discovery&&special===0){
+   const large=result.closes.some(r=>r.size>=5)||result.closes.length>1
+   sound('rives',max(1.58,totalAt)+.15,(large?.44:.34)*level)
+  }
   special++
  }
  if(a.closePower&&islandTree&&intensity>.6){
@@ -6123,7 +6134,7 @@ function beginPose(action,prior){
   a.spawned.push({animal,t})
   item('stars',p,t,.86,{count:9,color:'#fff6da'})
   if(animal.s!=='sheep'||a.spawned.filter(v=>v.animal.s==='sheep').length===1)label(p,habitats[animal.s][0],good,t+.09,-18,false,1.15)
-  if(!action.discovery&&a.spawned.length===1)sound('fauna_arrive',t,.35)
+  if(!chorus&&!action.discovery&&a.spawned.length===1)sound('fauna_arrive',t,.35)
  }
  if(before.length){sound('fauna_leave',.94,.26);label(atCell(before[0]),habitats[before[0].species]?.[0]+' · départ','#fff5dc',.98,-20)}
  if(to!==null){
@@ -6137,7 +6148,7 @@ function beginPose(action,prior){
    item('ring',p,when,.68,{color:ice,radius:.94})
    if(line<2)label(p,(reasons[e.type]||e.type)+' '+signed(e.pts),ice,when,-6-line*24,false,.93)
    flight(p,e.pts,when+.39,ice)
-   if(!action.discovery&&i===0)sound('point_2',when+.99,.20)
+   if(!chorus&&!action.discovery&&i===0)sound('point_2',when+.99,.20)
   })
  }
  tickPose()

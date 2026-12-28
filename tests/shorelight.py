@@ -47,7 +47,11 @@ window.doubleClose=()=>{
 }
 window.captureClose=t=>{
  window.takeShot=!!window.capture
- if(t===0)submitCampaign()
+ if(t===0){
+  submitCampaign()
+  const cues=drop.sounds.filter(e=>/^(bois|rives|region_|point_)/.test(e.name))
+  if(cues.map(e=>e.name).join()!=='bois,rives'||cues[0].time>=cues[1].time)throw Error('Superposition de cadences')
+ }
  if(t!=null){
   clock=drop.start+t;tickPose();moveLife(0)
  }

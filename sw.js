@@ -1,10 +1,11 @@
 // Liste générée par node tools/offline.mjs
-const version='1d3e325ec2c69211'
+const version='79d964a487de9301'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/naturalist-cover.webp": "aca9f3b260b6c7f3737ebdbdb3ce34010241333bc3a424c0e2373b9d6c0c646c",
  "assets/atlas/naturalist-paper.webp": "dd93e1d0797c42c38377724bd53daaeb1d176f0d935b45d87559faa87bf041c4",
  "assets/atlas/registre.webp": "8380886a7419db9168d01947bf8c4d82f24c0d685fe53cde11ec9504c067deee",
+ "assets/audio/sfx/bois.ogg": "5496c33aae4e783fdd7ef62a60d98b9cb2652469d43a21cc5f256b3d0c9a1e13",
  "assets/audio/sfx/brinde_bell.mp3": "b4b5a15de98a51aaea0b58b31238c159687ae0f401cbd04f92270d3cdaa34147",
  "assets/audio/sfx/brinde_bird.mp3": "b37974b37c1f9175176f6f3106b7ca0cd552bc4eced77d19a0823e7b145ab782",
  "assets/audio/sfx/brinde_chest.mp3": "9ed83af3d56f0b66cd0b8f42d134d8117df6a008b622b449a86f15c145111b6a",
@@ -21,7 +22,7 @@ const revisions={
  "assets/audio/sfx/brinde_tone0.mp3": "25c8c9b5c91dfe15a54cbd2f2cb90d653af6f5e9b791c102edc77845e2352fc5",
  "assets/audio/sfx/brinde_tone1.mp3": "d386fb2221d1eca1462f10258dc3a7c5eb391b7603b368cbe2da6e3326591227",
  "assets/audio/sfx/brinde_tone2.mp3": "bfbe48f2ceffa6977c75019d061da3f9d5cd35d9513347f8e7041b64b46e3ea0",
- "assets/audio/sfx/credits.json": "17f53b9e9b3aed580c6255e26f64eb14306cc681a189423eea555862ddd9015a",
+ "assets/audio/sfx/credits.json": "4626e62c7968c2137684a26ee35e8522e671d107da2fe8df4808493261bd9594",
  "assets/audio/sfx/fauna_arrive.ogg": "9e8d4ef0721f6085c50741b5de3b2edaf2e77a9d6e0ba48a06925dd8e19763f8",
  "assets/audio/sfx/fauna_leave.ogg": "7d484838026dc534150fa0f040ed9750f12847445bd577564e89892646122333",
  "assets/audio/sfx/plume.ogg": "6ea48fef63d32035ea2d2ad96416753ec9002337688c0ac65cb1262fbef43d2d",
@@ -34,6 +35,7 @@ const revisions={
  "assets/audio/sfx/region_big.ogg": "200508b9b6b707124b260fa268216884bd1467d1ae7cb525561128db4d45cb30",
  "assets/audio/sfx/region_close.ogg": "7e7df30fc3c0f46e6b5830449598052cddeb539d1f1d6ff34e936db49c428aee",
  "assets/audio/sfx/rise.mp3": "af9204f81ac78d6778c8f6d451d787b4d18536f4b5a6cb454bcb4cf556e29aa8",
+ "assets/audio/sfx/rives.ogg": "3c3d920e7a899786dbd0fde83635a6425e21ac291d86e7e49c5f6b791f15fb4a",
  "assets/audio/sfx/sail.mp3": "2167a90fbb028f2232b9bd1fa513fdcf01c5f878ad87efca08d9b04bb9b529f3",
  "assets/audio/sfx/season_sweep.ogg": "4a460ea3d43909d13b1b8ce5bfcfc62b0e02ca9865f83db82103bb179a64f1ce",
  "assets/audio/sfx/seed_drop.mp3": "083ddf4541ea53c795ac22771179285e0265da5c0951a6e4cc900d5a3700e790",
@@ -167,7 +169,7 @@ const revisions={
  "assets/studio/onde.mp3": "82acde28e5546f0359ab6f54a7e4a58465fe4d21a0bac7978935468d1099a076",
  "assets/studio/paume.mp3": "b9a9febc171a1c2d2e09219c1b7b30f0c21966298d51f183eb056ee113ee76be",
  "campaign.css": "58f48e8cecca230edc8a61443c9455f3ef35fd8c7ef631e3a542559e2068d44e",
- "index.html": "2bebf151e5f2e696107b0de735406277eca05b101384e1f735794445a38ba300",
+ "index.html": "27248a502d43c1f79a57163f5ea3146f424d371e767cc0489abc056e8f50b3f1",
  "loom.css": "7345790a42291710968db0aa208aa9431dd499a2462fdb11a26d81cff22da3c3",
  "manifest.webmanifest": "f36b0e5e0a0d3eabd26e12b951c132fcb2224833fd2d828a2a4f235d59a5677a",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
@@ -348,7 +350,7 @@ const revisions={
  "src/game/wishes.js": "e90ee65b3dc2f0465725445866cb42bc67eb497c2d96f10e4241d777f494c725",
  "src/install.js": "031f4395e7b357d6c51db19961beb56c9ff0146df770f6f77b6a6fa4c9f6f00f",
  "src/landmarks.js": "697a385b06a493302b0313df1fb4f8dd6b3169536fc141cf638481487a98c80c",
- "src/main.js": "befee9bb24ebea8b7ab683ab9a81689902e965e09fe67dbcdee317f023fb8e20",
+ "src/main.js": "78779c4fca40ddc794b728bf76c12a05b7116e5110f271a0cae9978f10875ca4",
  "src/screen.js": "10a88411f2dcee8d7e5d1c7b0ab03117694cacb3afdf43be77e1bcd29c3ad58b",
  "src/travel-seed-art.js": "abc3109334db13741d9a82ac103bfe4a6fbbb9911cc1dfa4f3fe6909802f234c",
  "src/update.js": "f1e40eff128ff3a14aba21fc6e71c5c4ab8b0dce1881d75e0ffd5c11c78e7e04",

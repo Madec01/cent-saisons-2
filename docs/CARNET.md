@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.79 et démo 1.39 · Les accords du bois et des rives
+
+- Deux signatures sonores courtes accompagnent les associations et la fermeture. Une seule réponse des rives couronne une double fermeture. Les sons suivent le volume des effets et l’intensité choisie.
+- Les points des voisins arrivent en cascade. Lors d’une clôture, la faune et la saison laissent de la place à l’accord final. Le calcul du score reste intact.
+- Test tactile de double fermeture avec contrôle de l’ordre des sons, du nombre de cadences et du gain réel.
+
 ## V4.78 et démo 1.38 · Le souffle des régions
 
 - Après la pose, un souffle traverse la végétation et les cultures. Les rives réagissent selon le terrain, la saison et le temps, avec des envols, des ondulations, du pollen, des pétales ou la lueur des foyers. Une impulsion rejoint l’Arbre du Souvenir.
