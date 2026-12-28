@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V5.0.2 et démo 1.66 · Les chemins du soir et la fluidité des grandes îles
+
+- Les Sylvènes se répondent en décalé, s’attardent parfois et regagnent les maisons reliées aux chemins à la tombée du jour. Des regards accompagnent brièvement les phénomènes du ciel. Les oies alternent vol battu et plané, avec un axe et un espacement propres à chaque région. Au printemps, les canetons suivent les virages de leur parent.
+- Les sommets du terrain consultent un index des points côtiers proches. Chaque face calcule sa normale une seule fois. Le cache des intérieurs secs oublie les parcelles retirées et tient compte des entrées de grottes. Les positions, teintes et normales sont identiques au rendu de référence sur quatre compositions. Le paysage n’est pas encore entièrement mis à jour tuile par tuile.
+- Dans le jeu complet, Journal de bord → Développeur → Grande île · 5 minutes de fluidité permet de comparer cinq périodes sur Célestève sans toucher à la campagne. Les FPS, pics et changements de qualité sont locaux. La chauffe et l’autonomie restent à mesurer sur téléphone.
+- [Bilan étape par étape et protocole mobile](CONSOLIDATION-V5.md). La [fiche d’observation](ESSAI-DEMO.html) ouvre la démo autonome. Aucun changement de progression ou de sauvegarde.
+
 ## V5.0.1 et démo 1.65 · Un horizon dégagé à Portécume
 
 - En passant à Horizon, la caméra tient aussi compte du volume des blocs rocheux. Sur le village de test de Portécume, un décalage d’environ 16° dégage le quai. La rotation manuelle reste libre.

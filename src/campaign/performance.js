@@ -1,5 +1,6 @@
 // Les poses mesurent le délai jusqu’au premier rendu, puis les intervalles
 // entre rendus de l’animation. Aucun historique de géométries ni de scènes.
+const fpsText=n=>n<1?'moins de 1':String(n)
 export function performanceMeter(report,now=()=>performance.now()){
  let start,last,token,frames,peak,placing
  const stats={fps:null,peak:null,pose:null,worst:null,count:0}
@@ -43,14 +44,15 @@ export function performanceMeter(report,now=()=>performance.now()){
   peak=Math.max(peak,t-last)
   last=t
   if(t-start<1000)return
-  stats.fps=Math.round(1000*frames/(t-start))
+  const rate=1000*frames/(t-start)
+  stats.fps=rate<1?rate:Math.round(rate)
   stats.peak=Math.round(peak)
   const {calls,triangles}=info.render,{geometries,textures}=info.memory
   const heap=performance.memory?.usedJSHeapSize
   Object.assign(stats,{profile,calls,triangles,geometries,textures,heap:heap?Math.round(heap/1048576):null})
   start=t
   frames=peak=0
-  report(stats)
+  report(stats,true)
  }
  return {frame,interrupt,pose,animation(){if(!placing)pose()},settled}
 }
@@ -76,7 +78,7 @@ export function diagnostics(c,measure){
  const dialogs=['lockPanel','treasure','cyclePanel','devPanel'].map(id=>document.getElementById(id))
  let meter
  function report(s){
-  const fps=s.fps===null?'…':s.fps+' FPS'
+  const fps=s.fps===null?'…':fpsText(s.fps)+' FPS'
   strip.textContent=fps+(s.profile?' · '+(s.auto?'Auto · ':'')+s.profile:'')+
    (s.calls!=null?'\n'+Math.round(s.triangles/1000)+' k triangles · '+s.calls+' appels':'')+
    (s.render!=null?'\nRendu '+s.render+' ms'+(s.first!=null?' · pose '+s.first+' ms':''):'')
@@ -130,7 +132,10 @@ export function benchmark(panel,stage,restore){
  const button=document.createElement('button'),stop=document.createElement('button')
  button.id='devBench';button.type=stop.type='button'
  button.textContent='Diagnostic automatique · 8 scènes'
- document.getElementById('devPlay').before(button)
+ const long=document.createElement('button')
+ long.type='button';long.id='devEndurance'
+ long.textContent='Grande île · 5 minutes de fluidité'
+ document.getElementById('devPlay').before(button,long)
  Object.assign(stop.style,{position:'fixed',top:'42%',left:'6px',zIndex:200,background:'#103f43ee',color:'#fff3ce',borderRadius:'18px',padding:'10px'})
  const result=document.createElement('div')
  result.hidden=true
@@ -143,41 +148,59 @@ export function benchmark(panel,stage,restore){
  }
  let cancel
  stop.onclick=()=>cancel?.()
- button.onclick=async()=>{
+ button.onclick=()=>run(false)
+ long.onclick=()=>run(true)
+ async function run(endurance){
   if(cancel)return
   const lines=[document.querySelector('.release small').textContent+' · '+innerWidth+' × '+innerHeight+' · '+devicePixelRatio+'×']
-  let done=false
+  if(endurance)lines.push('Grande île · même scène pendant cinq minutes. La température du téléphone n’est pas mesurée.')
+  let done=false,previous,active
+  const suspend=()=>{previous=performance.now();active?.interrupt()}
+  document.addEventListener('visibilitychange',suspend)
   cancel=()=>{done=true}
   document.body.append(stop)
   try{
-   for(const [name,id,n,hour,scene='turn'] of trials){
-    stop.textContent=lines.length+'/8 · Arrêter'
-    const samples=[]
-    let first
-    stage({id,turn:n,hour,scene,weather:scene==='storm'?'storm':'clear'},performanceMeter(s=>{
-     first=s.first??first
-     if(s.fps!=null)samples.push({...s})
-    }))
-    let elapsed=0,previous=performance.now()
-    while(!done&&elapsed<6500){
-     await new Promise(resolve=>setTimeout(resolve,200))
-     if(panel.open){done=true;break}
-     const now=performance.now()
-     if(!document.hidden)elapsed+=Math.min(now-previous,1400)
-     previous=now
+   for(const [name,id,n,hour,scene='turn'] of endurance?[trials[3]]:trials){
+    let samples=[],first
+    const meter=performanceMeter((s,fresh)=>{
+     if(!endurance)first=s.first??first
+     if(fresh)samples.push({...s})
+    })
+    stage({id,turn:n,hour,scene,weather:scene==='storm'?'storm':'clear'},meter)
+    active=meter;previous=performance.now()
+    const duration=endurance?60000:6500
+    for(let i=1;i<=(endurance?5:1);i++){
+     stop.textContent=(endurance?'Minute '+i+'/5':lines.length+'/8')+' · Arrêter'
+     let elapsed=0
+     while(!done&&elapsed<duration){
+      await new Promise(resolve=>setTimeout(resolve,200))
+      if(panel.open){done=true;break}
+      const now=performance.now()
+      if(!document.hidden)elapsed+=now-previous
+      else meter.interrupt()
+      previous=now
+     }
+     if(done){lines.push('Interrompu');break}
+     lines.push(measurement(endurance?'Minute '+i:name,samples,first))
+     samples=[];first=undefined
     }
-    if(done){lines.push('Interrompu');break}
-    const s=samples.at(-1)
-    if(!s){lines.push(name+' · mesure indisponible');continue}
-    const fps=samples.map(v=>v.fps).sort((a,b)=>a-b)
-    lines.push(name+' · '+s.profile+' · '+fps[Math.floor(fps.length/2)]+' FPS médians, min '+fps[0]+' · pic '+Math.max(...samples.map(v=>v.peak))+' ms'+
-     (first!=null?' · pose '+first+' ms':'')+' · '+s.triangles+' triangles · '+s.calls+' appels · '+s.geometries+' géométries · '+s.textures+' textures'+(s.heap?' · JS '+s.heap+' Mio':''))
+    if(done)break
    }
   }catch(error){lines.push('Essai interrompu · '+error.message)}
   finally{
+   document.removeEventListener('visibilitychange',suspend)
    stop.remove();cancel=null
    result.firstChild.value=lines.join('\n');result.hidden=false;copy.textContent='Copier les mesures'
    restore()
   }
  }
+}
+
+export function measurement(name,samples,first){
+ const s=samples.at(-1)
+ if(!s)return name+' · mesure indisponible'
+ const fps=samples.map(v=>v.fps).sort((a,b)=>a-b)
+ const profiles=samples.filter((v,i)=>!i||v.profile!==samples[i-1].profile).map(v=>v.profile)
+ return name+' · '+profiles.join(' → ')+' · '+fpsText(fps[Math.floor(fps.length/2)])+' FPS médians, min '+fpsText(fps[0])+' · pic '+Math.max(...samples.map(v=>v.peak))+' ms'+
+  (first!=null?' · pose '+first+' ms':'')+' · '+s.triangles+' triangles · '+s.calls+' appels · '+s.geometries+' géométries · '+s.textures+' textures'+(s.heap?' · JS '+s.heap+' Mio':'')
 }

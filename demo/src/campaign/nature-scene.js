@@ -1,4 +1,5 @@
 import * as T from '../../vendor/three.module.min.js'
+import {wakePath} from './daily.js'
 import {neighbors,key} from '../game/hex.js'
 import {animalArt,traceArt} from './nature-art.js'
 
@@ -50,12 +51,29 @@ function actor(row,tiles,old,season,spawn,formation,snowStep){
  if(existing){
   const root=existing.body
   if(spawn&&season===0&&families.has(sp.type)){
+   if(sp.type==='duck'){
+    const kin=[animalArt(sp,true),animalArt(sp,true)],group=new T.Group(),trail=wakePath()
+    for(const child of kin)group.add(child.root)
+    return {row,root,group,companions:kin.map(k=>k.root),brood:true,
+     dispose(){group.removeFromParent();for(const k of kin)k.dispose()},
+     update(time,near){
+      const path=trail(root.position,root.rotation.y)
+      for(const [i,k] of kin.entries()){
+       const v=path[7+i*7]
+       k.root.visible=!!v&&root.visible&&!!root.parent&&(i===0||near)
+       if(!k.root.visible)continue
+       k.root.position.set(v.x,root.position.y+.003*sin(time*4+i),v.z)
+       k.root.rotation.y=v.yaw
+       k.move(time+.16*i,'swim',time%1,near)
+      }
+     }}
+   }
    const child=animalArt(sp,true),group=child.root
    return {row,root,group,companions:[group],brood:true,dispose(){group.removeFromParent();child.dispose()},update(time,near){
     const pos=root.position,dir=root.rotation.y
     group.position.set(pos.x-.23*cos(dir)+.14*sin(dir),pos.y,pos.z+.23*sin(dir)+.14*cos(dir))
     group.rotation.y=dir
-    child.move(time,sp.type==='duck'?'swim':'walk',time%1,near)
+    child.move(time,'walk',time%1,near)
    }}
   }
   return {row,root,update(){},dispose(){}}

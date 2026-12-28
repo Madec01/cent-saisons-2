@@ -66,3 +66,19 @@ budget.sample(8000,'normal',false)
 for(let i=0;i<260;i++)assert.equal(budget.sample(30000+16*i,'normal',true),undefined)
 for(let i=0;i<10;i++)assert.equal(budget.sample(60000+600*i,'rich',false),undefined)
 console.log('600 ms répétés, reprise de veille et choix manuel OK')
+
+import {measurement} from '../src/campaign/performance.js'
+const samples=[]
+const sustained=performanceMeter((s,fresh)=>{if(fresh)samples.push({...s})},()=>time)
+for(let t=0;t<=3000;t+=20){
+ time=t
+ sustained.frame(info,t<1900?'Détaillé':'Léger',false,t)
+ if(t%500===0){sustained.pose();sustained.settled()}
+}
+assert.equal(samples.length,3)
+assert.match(measurement('Minute 1',samples),/Détaillé → Léger · 50 FPS médians/)
+assert.match(measurement('Minute 2',[]),/indisponible/)
+time+=68540
+sustained.frame(info,'Léger',false,time)
+assert(samples.at(-1).fps>0&&samples.at(-1).fps<1)
+assert.match(measurement('Minute 3',samples.slice(-1)),/moins de 1 FPS médians, min moins de 1 · pic 68540 ms/)

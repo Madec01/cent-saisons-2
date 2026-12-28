@@ -1,5 +1,5 @@
 import {darkroom,crop as photoCrop} from './campaign/photography.js'
-import {activity,watch as watchAt,harbourPeriod} from './campaign/daily.js'
+import {activity,watch as watchAt,harbourPeriod,greeting,glance} from './campaign/daily.js'
 import {response,celebration,gust as lifeGust} from './campaign/life-wave.js'
 import {vigour} from './campaign/living-land.js'
 import {vitality} from './campaign/vitality.js'
@@ -76,7 +76,7 @@ import {travellerUI} from './campaign/traveller-ui.js'
 import {travellerScene} from './campaign/traveller-scene.js'
 import { campaignUI } from './campaign/interface.js'
 import * as T from '../vendor/three.module.min.js';
-import {groundCache} from './campaign/ground-cache.js'
+import {groundCache,indexShore,localShore,faceNormals} from './campaign/ground-cache.js'
 import {qualityWindow,protectGraphics} from './campaign/graphics-health.js'
 import { opening,islandSeconds,transition as approachSeconds,titleProgress } from './campaign/opening.js'
 import {memoryFrame} from './campaign/remembrance.js'
@@ -152,7 +152,14 @@ const encounters=passages(),skyReflection=reflectionsOfSky(sea)
 let passing
 const palette=new Map();
 function rgb(h){if(!palette.has(h))palette.set(h,new T.Color('#'+h));return palette.get(h)}
-function geometry(P,C){let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.computeVertexNormals();return g}
+function geometry(P,C,terrain=false){
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(P,3))
+ g.setAttribute('color',new T.Float32BufferAttribute(C,3))
+ if(terrain)g.setAttribute('normal',new T.BufferAttribute(faceNormals(g.attributes.position.array),3))
+ else g.computeVertexNormals()
+ return g
+}
 Object.assign(models,landmarks,windModels)
 const lib={};for(const [id,parts] of Object.entries(models)){let p=[],c=[];for(let [h,verts] of parts){p.push(...verts);let col=rgb(h);for(let i=0;i<verts.length;i+=3)c.push(col.r,col.g,col.b)}lib[id]=geometry(p,c)}
 await reportLoad('Création des villages')
@@ -354,8 +361,13 @@ function buildLife(){
  function rand(){return rnd(i+52,seed++)}
  walkers.push(dt=>{
  const storm=weatherNow.storm
- if(!routesReady&&storm>.04){shelters(paths28);routesReady=true}
- const run=storm>.05+.18*rnd(i,543)&&p.refuge!==undefined
+ const home=night.value>.22+.31*rnd(i,544)
+ if(!routesReady&&(storm>.04||home)){shelters(paths28);routesReady=true}
+ const run=(home||storm>.05+.18*rnd(i,543))&&p.refuge!==undefined
+ if(run&&resident.partner){
+  resident.partner.until=resident.until=-1
+  resident.partner.partner=null;resident.partner=null
+ }
  if(run&&!escaping){
   stop=0
   // Faire demi-tour si le porche est derrière nous, sans sauter de nœud.
@@ -367,16 +379,19 @@ function buildLife(){
  }
  escaping=run
  // Un salut mutuel ne change ni les itinéraires ni la fuite par mauvais temps.
- if(dt&&clock>=resident.next&&!run&&night.value<.39&&weatherNow.rain<.22&&
+ if(resident.partner&&clock>=resident.until)resident.partner=null
+ if(dt&&clock>=resident.next&&!run&&night.value<.22&&weatherNow.rain<.22&&
     cv.width/span>55&&tier34!=='lean'&&!reducedHouse.matches){
   resident.next=clock+.31
   for(const other of neighbours){
    if(other===resident||other.next>clock+.3||!other.root.visible)continue
    const gap=root.position.distanceTo(other.root.position)
    if(gap<.103||gap>.216)continue
+   const chat=rnd(i+floor(clock/21),712)<(season===3?.19:.51)
    for(const a of [resident,other]){
     a.partner=a===resident?other:resident
-    a.until=clock+1.47
+    a.chat=chat;a.reply=a===other;a.start=clock
+    a.until=clock+(chat?2.36:1.52)
     a.next=clock+19+8*rnd(i,713)
    }
    break
@@ -421,9 +436,13 @@ function buildLife(){
  face.rotation.x=.072*sin(clock*1.54+i)
  limbs.forEach((a,j)=>a.rotation.x=sin(gait)*(j===0||j===3?1:-1)*stride*(j%2?.37:.55))
  if(greet){
-  const u=(resident.until-clock)/1.47
-  limbs[3].rotation.x=-sin(PI*u)*(1.65+.37*sin(17*u))
-  face.rotation.x=.22*sin(PI*u*3)
+  const cue=greeting(clock-resident.start,resident.reply,resident.chat)
+  limbs[3].rotation.x=-cue.arm
+  face.rotation.x=cue.nod;face.rotation.y*=.18
+ }else if(!run&&passing&&tier34!=='lean'&&!reducedHouse.matches&&cv.width/span>55){
+  const u=glance(passing,rnd(i,714))
+  face.rotation.x-=.46*u
+  if(i%4===1)limbs[3].rotation.x-=1.73*u
  }
  })
  }
@@ -953,7 +972,7 @@ function obj(id,x,y,z,k,angle=0,unfold=false){
 let submeshes=[]
 function flush(){
  if(p.length){
-  let g=geometry(p,c)
+  let g=geometry(p,c,true)
   if(submeshes.some(t=>t.roads.length||t.square310||t.waterUV?.length)){
    const uv=new Float32Array(p.length/3*2)
    for(let bank of submeshes){
@@ -1108,7 +1127,7 @@ function estuaries35(map){
 }
 function shoreLevel(t,x,z,h){
  let d=.64,rock=0,coast
- for(let a of t.shore){
+ for(let a of localShore(t,x,z)){
  let b=(x-a.x-a.dx)**2+(z-a.z-a.dz)**2
  if(b<d){d=b;rock=a.cliff;coast=a}}
  if(d>=.64)return h
@@ -1164,7 +1183,10 @@ function outline(map){
  }
  index.set(cid(p.x,p.z),p)
  }
- for(let t of map.values())t.shore=all.filter(p=>hypot(p.x-t.x,p.z-t.z)<2.95)
+ for(let t of map.values()){
+  t.shore=all.filter(p=>hypot(p.x-t.x,p.z-t.z)<2.95)
+  t.coastBins=indexShore(t)
+ }
  return index
 }
 function tide(t,x,z){
@@ -1172,7 +1194,7 @@ function tide(t,x,z){
  if(p)return [p.x+p.dx,p.z+p.dz,1,p.cliff]
  if(!t.shore.length||margin(x-t.x,z-t.z)>.85)return [x,z,0,0]
  let dx=0,dz=0,c=0,w=0,best=.73
- for(let a of t.shore){
+ for(let a of localShore(t,x,z)){
  let d=(a.x-x)**2+(a.z-z)**2
  if(d>.73)continue
  best=min(best,d)
@@ -4145,6 +4167,11 @@ function spawn(a,t){
  footprint.rotation.z=body.rotation.y
  head.rotation.z=(!moving&&(sheep||cow||rest>.44)&&!owl?(cow||sheep?-1.07:-.65)*max(0,sin(v*2.8+seedWalk)):0)+.064*sin(v*2.1+x)
  head.rotation.y=(moving?.12:.52)*sin(v*1.48+z+rest*5)
+ if(passing&&!hiding&&!moving&&!reducedHouse.matches&&tier34!=='lean'&&cv.width/span>55&&(sheep||cow||elk||owl||hare||duck)){
+  const u=glance(passing,rnd(floor(x*141),floor(z*239)))
+  head.rotation.z+=(.43-head.rotation.z)*u
+  head.rotation.y+=.32*u*sin(passing.age*1.6)
+ }
  if(frolic)head.rotation.z+=min(.64,hop*4.4)
  if(objective?.drink&&gap<.17)head.rotation.z=-1.24+.12*sin(5*v)
  legs.forEach((l,i)=>l.rotation.z=moving?.39*sin(walk*27+(i===0||i===3?0:PI)):rest38*1.32)
@@ -5628,6 +5655,7 @@ function draw(arrival=false,deferPaint=false,plot=null){
  if(mode===24||mode===19)for(const t of tileList)if(t.f===5)t.variety36='ble'
  reset33();rows33.length=fleet.length=pollinators.length=hands33.length=birds33.length=0;
  populate();ren.shadowMap.needsUpdate=true;let map=new Map(tileList.map(t=>[key(t.q,t.r),t]));
+ dryGround.retain(map)
  map.joints=new Map();connectDistricts(map);farms36(map);shores=outline(map);estuaries35(map);ecology37(map);planSites(map);linkVillages(map);map.ridges41=ridges41(map)
  if(campaign?.game?.board===board&&!onMap&&!foyer)planLandscapes(campaign.game,map,waterMap)
  // Une pousse peut se produire avant le premier tour ou entre deux tours.

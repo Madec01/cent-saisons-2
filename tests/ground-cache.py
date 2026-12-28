@@ -1,4 +1,4 @@
-"""Comparer chaque sommet et chaque teinte des lots avec et sans cache."""
+"""Comparer les positions, normales et teintes avec et sans optimisations."""
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 import os,threading
 from pathlib import Path
@@ -25,11 +25,11 @@ with sync_playwright() as pw:
  for source,call in [('main','ren.render(scene,camera)'),('campaign/atlas-sea','renderer.render(scene,camera)')]:
   body=Path('src/'+source+'.js').read_text().replace('requestAnimationFrame(animate)','void 0').replace(call,'if(window.takeShot)ren.render(scene,camera)' if source=='main' else 'void 0')
 
-  if source=='main':body+='''
+  if source=='main':body=body.replace('geometry(p,c,true)','geometry(p,c,!window.fullScan)').replace('t.coastBins=indexShore(t)','t.coastBins=window.fullScan?null:indexShore(t)')+'''
 window.islandTrial=(id,n)=>{
  if(!$('devPanel').open)$('devMenu').click()
  const choose=(k,v)=>{const el=$(k);el.value=v;el.dispatchEvent(new Event('change'))}
- choose('devRegion',id<=3?'north':id<=7?'opal':'wind');choose('devIsland',id);choose('devScene',n===60?'result':'turn')
+ choose('devRegion',id<=3?'north':id<=7?'opal':id<=12?'wind':'gorges');choose('devIsland',id);choose('devScene',n===60?'result':'turn')
  choose('devTurn',n)
  $('devRun').click()
  if($('devPanel').open)throw Error($('devError').textContent)
@@ -38,10 +38,11 @@ window.islandTrial=(id,n)=>{
 window.verify=()=>{
  const faces=()=>tileList.map(t=>{
   const {start,end,geo}=t.bank
-  return ['position','color'].map(id=>geo.attributes[id].array.slice(start,end))
+  return ['position','color','normal'].map(id=>geo.attributes[id].array.slice(start,end))
  })
+ window.fullScan=false;draw()
  let a=performance.now();draw();const hot=faces(),elapsed=performance.now()-a
- dryGround.clear()
+ window.fullScan=true;dryGround.clear()
  a=performance.now();draw();const cold=faces(),base=performance.now()-a
  for(const [i,tile] of hot.entries())for(const [j,array] of tile.entries()){
   const other=cold[i][j]
@@ -54,9 +55,9 @@ window.verify=()=>{
  p.goto(url)
  p.wait_for_selector('#prologue',state='detached')
  p.wait_for_function('window.islandTrial!==undefined')
- for id,n in [(1,19),(5,30),(12,42)]:
+ for id,n in [(1,19),(5,30),(12,42),(13,31)]:
   print(p.evaluate('([id,n])=>islandTrial(id,n)',[id,n]),flush=True)
-  print('Sols identiques, durées avec/sans réemploi (ms)',p.evaluate('verify()'),flush=True)
+  print('Sols identiques, durées avec/sans réemploi et index côtier (ms)',p.evaluate('verify()'),flush=True)
   assert not errors,errors[:2]
  b.close()
 srv.shutdown()

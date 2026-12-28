@@ -27,3 +27,35 @@ export function watch(time,period){
 export function harbourPeriod(region,second){
  return (second?29:23)+({north:0,opal:-2,wind:2,gorges:4}[region]||0)
 }
+
+// Les salutations sont décalées. En fin de conversation, le premier
+// salue de la tête pendant que l’autre répond.
+export function greeting(time,reply,chat){
+ const u=time-(reply?(chat?.97:.42):.12)
+ const wave=sin(PI*max(0,min(1,u/(chat?1.06:.84))))
+ const nod=sin(PI*max(0,min(1,(time-(reply?.28:chat?1.44:.94))/.48)))
+ return {arm:wave*(1.46+.33*sin(15*u)),nod:.29*nod-.064*wave}
+}
+
+// Une réaction par passage, avec un retard propre à chacun.
+export function glance(event,delay){
+ if(!event||event.opacity<=0||event.name==='calf')return 0
+ const brief=event.name==='meteor'
+ const t=event.age-(brief?.42:2.35)*delay
+ return event.opacity*ease(t/.58)*(1-ease((t-(brief?1.69:3.76))/1.28))
+}
+
+// Les petits suivent le sillage réellement parcouru. Une courbe dans le
+// courant ne doit pas les transporter sur la berge lors d’un demi-tour.
+export function wakePath(){
+ const points=[]
+ return (pos,yaw)=>{
+  const head=points[0]
+  if(head&&Math.hypot(pos.x-head.x,pos.z-head.z)>.46)points.length=0
+  if(!points.length||Math.hypot(pos.x-head.x,pos.z-head.z)>.024){
+   points.unshift({x:pos.x,z:pos.z,yaw})
+   if(points.length>22)points.pop()
+  }
+  return points
+ }
+}

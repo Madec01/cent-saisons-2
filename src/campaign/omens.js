@@ -153,7 +153,11 @@ export function migration({tiles,lib,batch,stamp,painted,motion,event,season,lea
  body.name='Vol migratoire'
  const x0=tiles.reduce((v,t)=>v+t.x,0)/tiles.length,z0=tiles.reduce((v,t)=>v+t.z,0)/tiles.length
  const radius=max(8,...tiles.map(t=>Math.hypot(t.x-x0,t.z-z0)+4))
- const yaw=season===0?2.45:2.45-PI,dx=sin(yaw),dz=Math.cos(yaw)
+ // Les oies suivent les falaises, les cols ou le fond des gorges.
+ const region=tiles[0],pass=region.gorge?1.06:region.wind?.68:region.opal?2.88:2.45
+ const spacing=region.gorge?.53:region.wind?.68:region.opal?.93:.79
+ const summit=tiles.reduce((v,t)=>Math.max(v,t.geo?.peak||0),0)
+ const yaw=pass-(season===0?0:PI),dx=sin(yaw),dz=Math.cos(yaw)
  motion.push(sec=>{
   const e=event()
   body.visible=wings.visible=e?.name==='migration'&&e.opacity>.01
@@ -162,12 +166,13 @@ export function migration({tiles,lib,batch,stamp,painted,motion,event,season,lea
   body.count=n;wings.count=2*n
   for(let i=0;i<n;i++){
    const rank=Math.ceil(i/2),lag=rank*.63+.1*sin(sec*.93+i)
-   const along=(e.u*2-1)*radius-lag,side=(i%2?1:-1)*rank*.79+.23*sin(5*e.u)
+   const along=(e.u*2-1)*radius-lag,side=(i%2?1:-1)*rank*spacing+.23*sin(5*e.u)
    const x=x0+along*dx+side*dz,z=z0+along*dz-side*dx
-   const y=3.45+.12*sin(sec*2+i)+.12*rank
+   const y=max(3.45,summit+.58)+.12*sin(sec*2+i)+.12*rank+(region.wind?.57:region.gorge?.32:.12)*sin(e.u*PI)
    const k=(i===0?1.69:1.47)*e.opacity
    stamp(body,i,x,y,z,k,k,k,0,yaw)
-   const flap=.16+(.44+.37*sin(sec*1.4+i))*sin(sec*10.4-1.1*i)
+   const glide=smooth((sin(sec*.94-.31*rank)-.25)*2)
+   const flap=.16+(1.-.91*glide)*(.44+.37*sin(sec*1.4+i))*sin(sec*10.4-1.1*i)
    for(let j=0;j<2;j++){
     const s=j?1:-1
     stamp(wings,i*2+j,x,y,z,k*s,k,k,0,yaw,flap*s)
