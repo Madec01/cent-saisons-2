@@ -148,6 +148,7 @@ export function manual(c,refresh){
   add(breath,'p','Le pourcentage compare toute l’île avant et après. Il tient compte de la qualité et de la diversité des liens. Un bon lien peut donc faire baisser une moyenne déjà élevée. Les points, eux, dépendent aussi de la saison.')
   add(breath,'p','Touche le rameau près du score pour voir les liens. Une feuille indique un bon voisinage, deux un excellent, une branche sèche un désaccord. Maintiens le doigt sur une terre pour l’inspecter.')
   add(breath,'p','Un bon voisin fait grandir les deux terres. Dès le troisième rang, les prés fleurissent en massifs et les rues se garnissent de maisons. Revisite tes îles depuis la carte. Leur paysage peut s’enrichir sans changer leur score.')
+  add(breath,'p','À la nuit tombée, les villageois célèbrent le retour de leur île. Plus son harmonie finale est haute, plus le feu d’artifice prend de l’ampleur.')
   add(breath,'p','L’harmonie multiplie progressivement les gains positifs de pose, jusqu’à ×1,50. Les étoiles restent facultatives. Touche le score pour connaître le prochain palier.')
   add(breath,'p','La clôture célèbre un groupe entouré. Sa vitalité influence la fête. Les prés se couvrent de fleurs, le vent traverse les bois et les lacs se rident.')
  }

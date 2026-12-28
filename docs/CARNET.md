@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V5.0.7 et démo 1.71 · La fleur du Souvenir
+
+- Lors du survol de fin, la fête du plus grand village prend de l’ampleur avec l’harmonie finale de toute l’île. Les six paliers du Souffle de vie donnent 6, 8, 10, 12, 14 puis 16 tirs. La hauteur et la largeur du bouquet augmentent aussi entre les paliers.
+- À 75 %, deux éventails d’ambre précèdent le saule d’or. À partir de 90 %, une fleur à six pétales s’ouvre autour d’un cœur de jade, entre deux couronnes qui accompagnent le recul de la caméra.
+- La relecture reprend le pourcentage du souvenir, même si le meilleur niveau de la partie était supérieur. Sans harmonie enregistrée, le spectacle original de douze tirs reste intact. Le guide du Souffle précise le rôle de l’harmonie.
+- Aucun changement des points, des sauvegardes, des fêtes de clôture, de la durée ou de la musique. Le rendu conserve un seul lot et respecte les réglages de confort. Contrôles sur les six paliers, en qualité normale et légère, et comparaison sur le même village en WebGL mobile simulé.
+
 ## V5.0.6 et démo 1.70 · Le ciel derrière les îles
 
 - Correction d’un défaut intermittent des promenades « Balade de l’île » et « Paysages ». En vue Relief, le ciel pouvait recouvrir le terrain, les bâtiments et les embarcations d’un aplat rose ou bleu, en laissant les passants visibles.

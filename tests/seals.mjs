@@ -81,3 +81,43 @@ sparks(null,.85,1,false)
 assert.equal(glow.length(),0)
 assert.ok(!batch.visible)
 console.log('18 empreintes, cumul, relecture, anciennes sauvegardes, eau, vent, feux du village et du survol OK')
+
+// Seule l’harmonie enregistrée à la fin décide du bouquet, jamais son pic.
+import {finaleFor} from '../src/campaign/fireworks.js'
+assert.equal(finaleFor().shells.length,12)
+assert.equal(finaleFor({percent:0,peak:100}).shells.length,6)
+assert.deepEqual(finaleFor(copy.memories[3].harmony),finaleFor(initial.memories[3].harmony))
+const starts=[0,20,40,60,75,90]
+let previous=[]
+for(let percent=0;percent<=100;percent++){
+ const rank=starts.findLastIndex(t=>t<=percent)
+ const show=finaleFor({percent,peak:100})
+ assert.equal(show.shells.length,6+2*rank)
+ assert.ok(previous.every(i=>show.shells.includes(i)))
+ assert.equal(show.blossom,percent>=90)
+ if(percent)assert.ok(show.spread>finaleFor({percent:percent-1}).spread)
+ previous=show.shells
+}
+for(const lean of [false,true]){
+ let volume=0
+ for(const percent of starts){
+  const show=finaleFor({percent})
+  const party={...center,show}
+  let total=0
+  for(let i=0;i<=400;i++){
+   sparks(party,i/100,1,true,{lean})
+   assert.ok(g.instanceCount<g.attributes.strength.count)
+   total+=g.instanceCount
+  }
+  assert.ok(total>volume)
+  assert.equal(g.instanceCount,0)
+  assert.equal(glow.length(),0)
+  volume=total
+  sparks(center,.85,1,false,{lean})
+  const village=g.instanceCount,width=batch.scale.x
+  sparks(party,.85,1,false,{lean})
+  assert.equal(g.instanceCount,village)
+  assert.equal(batch.scale.x,width)
+ }
+}
+console.log('Six paliers, souvenir, capacité des feux et clôtures indépendantes OK')

@@ -1,3 +1,5 @@
+import {tiers} from './vitality.js'
+
 // Les positions sont en unités du paysage. Un seul lot de rubans lumineux,
 // chacun tendu entre deux positions successives d’une braise dans l’espace.
 const {sin,cos,PI,exp,min,max,sqrt}=Math
@@ -14,8 +16,26 @@ const score=[
  [1.31,.91,0,3.23,1.97,gold,'willow'],
  [1.55,.52,-1.36,2.57,.96,jade,'palm'],[1.62,.52,1.36,2.47,1.01,rose,'palm'],
  [1.99,.53,-2.27,1.92,.81,sky,'bloom'],[2.04,.53,2.27,1.92,.81,rose,'bloom'],
- [1.93,.74,.08,3.95,1.21,pearl,'crown']
+ [1.93,.74,.08,3.95,1.21,pearl,'crown'],
+ // Deux éventails d’ambre avant le saule, puis une réponse sur les
+ // côtés lorsque la caméra s’éloigne et découvre le reste de l’île.
+ [.44,.68,-2.14,3.39,.92,gold,'palm'],[.51,.68,2.14,3.39,.92,gold,'palm'],
+ [2.54,.63,-2.55,3.09,1.15,jade,'crown'],[2.56,.63,2.55,3.09,1.15,gold,'crown']
 ]
+// Conserver les indices de la partition pour que chaque gerbe garde sa
+// trajectoire et sa teinte quand un nouveau duo rejoint le spectacle.
+const ranks=[0,0,0,0,1,1,0,2,2,3,3,0,4,4,5,5]
+const classic={shells:score.slice(0,12).map((_,i)=>i),spread:1,blossom:false}
+export function finaleFor(harmony){
+ const percent=harmony?.percent
+ if(!Number.isFinite(percent))return classic
+ const rank=tiers.findLastIndex(([threshold])=>threshold<=max(0,percent))
+ return {
+  shells:ranks.flatMap((r,i)=>r<=rank?[i]:[]),
+  spread:.8+.3*unit(percent/100),
+  blossom:rank===5
+ }
+}
 const village=[
  [0,.36,-.87,1.59,.66,jade,'bloom'],[.11,.38,.86,1.78,.74,rose,'bloom'],
  [.17,.61,0,2.12,1.22,gold,'willow'],[.55,.45,.04,2.6,.78,pearl,'crown']
@@ -80,8 +100,9 @@ export function festivities(T,scene){
   hue.setXYZ(n,c[0],c[1],c[2])
   strength.setXY(n++,r*factor,light*shine)
  }
- function burst(shell,index,time,finale,lean,soft){
-  const [startAt,rise,lift,h,radius,tint,shape]=shell
+ function burst(shell,index,time,finale,lean,soft,blossom=false){
+  const [startAt,rise,lift,height,radius,tint,shape]=shell
+  const h=height+(blossom?.67:0)
   const begin=finale?startAt*.87:startAt
   const age=time-begin-rise,willow=shape==='willow',crown=shape==='crown',palm=shape==='palm'
   const life=(willow?1.69:crown?1.13:palm?1.06:.93)*(finale?1:.75)
@@ -107,7 +128,27 @@ export function festivities(T,scene){
   const flash=flare*(soft?.16:1)*shine
   mark(tip,tip,radius*.98,tint,flare*(soft?.24:.68))
   glow.x+=flash*tint[0];glow.y+=flash*tint[1];glow.z+=flash*tint[2]
-  const count=willow?48:crown?42:palm?17:31
+  // À l’harmonie parfaite, la dernière couronne s’ouvre en une fleur
+  // à six pétales autour d’un second anneau vert, sans nouveau flash.
+  if(blossom){
+   const points=lean?36:72
+   const open=1-exp(-4.3*age),fade=smooth(age/.21)*(1-smooth((age-.52)/.56))
+   for(let i=0;i<=points;i++){
+    const a=2*PI*i/points
+    const d=radius*open*(.9+.38*cos(6*a))
+    p.set(lift+cos(a)*d,h+.89*sin(a)*d-.74*age*age,z-.45*sin(a)*d)
+    if(i)mark(prev,p,.072,gold,fade*(.81+.21*sin(13*age+i)))
+    prev.copy(p)
+    if(i===points)break
+    if(i%3===0)mark(p,p,.103,pearl,fade*1.28)
+    if(i%2===0){
+     const inner=radius*open*.33
+     tip.set(lift+cos(a)*inner,h+.89*sin(a)*inner-.74*age*age,z-.45*sin(a)*inner)
+     mark(tip,tip,.074,jade,fade)
+    }
+   }
+  }
+  const count=finale&&index>=14?24:willow?48:crown?42:palm?17:31
   const rays=lean?Math.ceil(count*.61):count
   const segments=lean?4:willow?10:6
   for(let i=0;i<rays;i++){
@@ -121,7 +162,7 @@ export function festivities(T,scene){
    const lifetime=life*(.68+.32*noise(id+16))
    const fade=smooth((age+.015)/.15)*(1-smooth((age/lifetime-.47)/.53))
    if(fade<=0&&!willow)continue
-   const reach=radius*(crown?.89+.14*cos(6*theta):willow?1.21:.7+.36*noise(id+84))
+   const reach=radius*(blossom?1.44+.18*cos(6*theta):crown?.89+.14*cos(6*theta):willow?1.21:.7+.36*noise(id+84))
    const tail=(willow?.75:.27)*(.72+.42*noise(id+51))
    const flicker=.8+.2*sin(23*age+id)
    const tintRay=i%6===0?pearl:tint
@@ -158,14 +199,16 @@ export function festivities(T,scene){
   n=0;glow.set(0,0,0);batch.visible=false;g.instanceCount=0
   if(!center||level<=0||t<0||t>=(finale?4:2.1))return
   const {yaw=0,width=7.7,aspect=.55,lean=false,soft=false}=view
-  const scale=finale?min(1.65,width/7.7,width/aspect/12.6):min(1.33,width/4.7,width/aspect/6.7)
+  const show=finale?(center.show??classic):null
+  const scale=finale?show.spread*min(1.65,width/7.7,width/aspect/12.6):min(1.33,width/4.7,width/aspect/6.7)
   batch.position.set(center.x,center.y??.42,center.z)
   batch.rotation.y=yaw;batch.scale.setScalar(scale)
   site.set(center.x,center.z,1/(scale*scale))
   factor=min(1.72,max(1,width/scale/10))*sqrt(level)
   shine=min(1.2,sqrt(level))
-  const shells=finale?score:village
-  for(let i=0;i<shells.length;i++)burst(shells[i],i,t,finale,lean,soft)
+  if(show){
+   for(const i of show.shells)burst(score[i],i,t,true,lean,soft,show.blossom&&i===11)
+  }else for(let i=0;i<village.length;i++)burst(village[i],i,t,false,lean,soft)
   g.instanceCount=n;batch.visible=n>0
   if(n)for(const a of [start,end,hue,strength]){
    a.clearUpdateRanges();a.addUpdateRange(0,n*a.itemSize);a.needsUpdate=true

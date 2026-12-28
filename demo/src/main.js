@@ -8,7 +8,7 @@ import {prepareRefuges,registerRefuges,dressRefuge,highLife,visitorNames} from '
 import {vitalityLens} from './campaign/vital-lens.js'
 import {stampResult,cardEdition} from './campaign/impressions.js'
 import {promisedSite} from './campaign/landscapes.js'
-import {shelter,shelterCode,heart,festivities} from './campaign/shorelight.js'
+import {shelter,shelterCode,heart,festivities,finaleFor} from './campaign/shorelight.js'
 import {previewBeyond} from './campaign/epilogue.js'
 import {snowTracks} from './campaign/snow-tracks.js'
 import {snowLight} from './campaign/snow.js'
@@ -8617,7 +8617,7 @@ function launchTour(){
  if(houses){
   const shot=tour44.plan.frame(17.65,cv.clientWidth/cv.clientHeight,tour44.takeoff)
   const v=heart(houses.cells)
-  tour44.village={...v,heading:shot.yaw,width:shot.width,y:max(.42,(groundAt(v.x,v.z)?.H(v.x,v.z)??0)+.28)}
+  tour44.village={...v,show:finaleFor(campaign.run.harmony),heading:shot.yaw,width:shot.width,y:max(.42,(groundAt(v.x,v.z)?.H(v.x,v.z)??0)+.28)}
  }
  tour44.gift=transmission(campaign,!ritual)
  if(!departure)document.body.classList.add('flying')

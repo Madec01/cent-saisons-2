@@ -92,4 +92,4 @@ export function heart(cells){
  return {...origin,radius:Math.max(...points.map(p=>Math.hypot(origin.x-p.x,origin.z-p.z)))+1.65}
 }
 
-export {festivities} from './fireworks.js'
+export {festivities,finaleFor} from './fireworks.js'
