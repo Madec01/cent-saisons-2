@@ -12,6 +12,11 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.77 et démo 1.37 · Les rives se dessinent
+
+- Le premier toucher souligne le contour extérieur des groupes qui vont se fermer, ainsi que les bons voisinages. Le bouton Détail annonce la prime incluse dans le total, même pour plusieurs fermetures simultanées.
+- La règle de calcul reste inchangée. Le test tactile de Brindelune vérifie la fermeture de deux groupes, cinq points de prime dans une pose à six points, sans écriture de l’aperçu dans la sauvegarde.
+
 ## V4.76.3 et démo 1.36.3 · Les terres offertes
 
 - Éclosion et les dons Bois sauvage, Source vive et Maison commune utilisent la pousse de la terre choisie. Le score reste fixe et la saison ne progresse pas. Grand gel conserve son trajet.

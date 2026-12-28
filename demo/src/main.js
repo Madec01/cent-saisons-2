@@ -1,3 +1,4 @@
+import {shine} from './campaign/shorelight.js'
 import {previewBeyond} from './campaign/epilogue.js'
 import {snowTracks} from './campaign/snow-tracks.js'
 import {snowLight} from './campaign/snow.js'
@@ -4596,6 +4597,11 @@ $('visit').onclick=()=>{
 }
 let mode=2,board,history=[],score,choice=0,ghost=null,shown=true,hand,selected=0,best=0;
 let overviewSpan=0,yaw=0,angle=.756,span=10,cx=0,cz=0,cy=.46;
+const promiseCanvas=document.createElement('canvas')
+promiseCanvas.id='promisedCoast';promiseCanvas.hidden=true
+promiseCanvas.setAttribute('aria-hidden','true')
+cv.after(promiseCanvas)
+const promiseGlow=shine(promiseCanvas,new T.Vector3())
 const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),.029),point=new T.Vector3();
 let preparing=false
 function paint(){
@@ -4655,11 +4661,12 @@ function paint(){
   const pt=new T.Vector3(ghost.x,.32,ghost.z).project(camera)
   const hint=$('cycleHint'),half=hint.offsetWidth/2+6
   hint.style.left=max(half,min(cv.clientWidth-half,(pt.x+1)*cv.clientWidth/2))+'px'
-  hint.style.top=max(135,min(cv.clientHeight-149,(1-pt.y)*cv.clientHeight/2-1.6*cv.clientWidth/span))+'px'
+  hint.style.top=max(135,min(cv.clientHeight-149,(1-pt.y)*cv.clientHeight/2-1.6*cv.clientWidth/span-(document.querySelector('#explainPose .closePromise')?42:0)))+'px'
  }
  wave.render(camera,clock)
  if(frost)drawFrost()
  if(drop)drawEffects()
+ if(ghost||!promiseCanvas.hidden)promiseGlow.frame(camera,cv,clock,paused||reducedHouse.matches,grid.visible&&!seasonMode&&ghost)
 }
 function fit(glide=false){
  const from=glide?[cx,cy,cz,span]:null
@@ -4827,6 +4834,7 @@ function gridMarks(name,shape,cells,color,opacity){
  return batch
 }
 function guides(origin){
+ promiseGlow.select(null)
  clear(grid);targets=[];grid.visible=shown;
  if(!ghost)reflections.release(clock,!!origin)
  if(campaign&&(onMap||campaign.game.ended&&!choosingHouse)){
@@ -5276,6 +5284,7 @@ function ui(){
   const estimate=chapterUI.hud(seasonMode?null:ghost,shown,choosingHouse)
   seasonHUD(campaign,ghost,seasonMode,seasonChoice,choosingHouse)
   nature?.updateQuill()
+  promiseGlow.select(!seasonMode&&ghost?estimate:null)
   teach(campaign,ghost,shown,choosingHouse,seasonMode,estimate)
   if(campaign.memory)chapterUI.seasonButtons(season)
   travelTools?.hud()
