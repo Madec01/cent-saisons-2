@@ -65,8 +65,10 @@ if(island.pending)island.finish()
 assert.ok(rewound>0&&visits.includes(2))
 for(let season=0;season<4;season++){
  const event={name:['calf','meteor','migration','aurora'][season],opacity:1}
- observeSky(island,season,11,event,{},null)
- observeSky(island,season,11,event,{},null)
+ observeSky(island,season,11,event,{},null,false)
+ assert.ok(!visits.includes([6,32,35,7][season]))
+ observeSky(island,season,11,event,{},null,true)
+ observeSky(island,season,11,event,{},null,true)
 }
 for(const id of [6,7,8,32,35])assert.ok(visits.includes(id))
 island.data.nature={seen:Object.fromEntries(species.filter(s=>s.group!=='merveilleuse'&&s.islands.includes(1)).map(s=>[s.id,[1]]))}
@@ -96,3 +98,32 @@ for(const id of [1,4,5,6,7,8,12,13,17,18]){
  assert.deepEqual(rebuilt.data.best,JSON.parse(snapshot).best)
 }
 console.log('53 illustrations distinctes et reprise sur les quatre régions OK')
+
+// Le guide crée le moulin de Brindelune, mais le cachet agricole
+// demande désormais un troisième champ. Les anciens cachets sont acquis.
+import {recordBoard} from '../src/campaign/wonders.js'
+import {FreeBoard} from '../src/campaign/free-island.js'
+const fresh=new Campaign({getItem(){},setItem(){}},true,true)
+fresh.open(1)
+while(fresh.target)fresh.place(...fresh.target)
+assert.deepEqual(Object.keys(fresh.data.wonders?.stamps||{}),[])
+const prior=JSON.parse(fresh.export())
+prior.wonders={edition:4,stamps:{10:{island:1,when:100}}}
+const veteran=new Campaign({getItem:()=>JSON.stringify(prior)},true,true)
+assert.deepEqual(veteran.data.wonders.stamps[10],{island:1,when:100})
+assert.deepEqual(veteran.recoveredWonders,[])
+function awarded(cells){
+ const board=new FreeBoard(40)
+ for(const [q,r,family] of cells)board.place(q,r,{family})
+ const ids=new Set()
+ recordBoard({def:{id:1},board},[],id=>ids.add(id))
+ return ids
+}
+const harvest=[[0,0,'hamlet'],[1,0,'field'],[0,1,'field']]
+assert.ok(!awarded(harvest).has(10))
+assert.ok(awarded([...harvest,[0,-1,'field']]).has(10))
+const river=[[-1,0,'rock'],[0,0,'water'],[1,0,'water'],[2,0,'water'],[1,-1,'forest'],[0,-1,'sand'],[-1,1,'sand'],[0,1,'sand']]
+assert.ok(!awarded(river).has(3)&&!awarded(river).has(20))
+const long=awarded([...river,[3,0,'water'],[1,1,'forest']])
+assert.ok(long.has(3)&&long.has(20))
+console.log('Tutoriel sans succès automatique, ancien cachet préservé et nouveaux paysages OK')

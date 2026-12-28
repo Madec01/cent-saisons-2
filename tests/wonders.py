@@ -30,11 +30,35 @@ with sync_playwright() as pw:
 
 import {prepare} from './campaign/scenarios.js'
 
-window.batch=()=>campaign.onWonders([1,2,3],false)
+window.batch=()=>campaign.onWonders([1,2],false)
+window.testNorth=()=>{
+ openIsland(1)
+ chapterUI.clearNews()
+ hideTreeNotice()
+ campaign.setLessons(false)
+ for(let i=0;i<8;i++){
+  const t=campaign.game.board.legalCells()[0]
+  campaign.place(t.q,t.r)
+ }
+ syncCampaign(false)
+ chapterUI.clearNews()
+ paused=false
+ campaign.onWonders([40],false)
+}
+window.north=()=>{
+ const trial=prepare({id:1,scene:'result'})
+ campaign.import(trial.export())
+ openIsland(1,{memory:true})
+ chapterUI.clearNews()
+ openResult()
+}
+window.closeNorth=()=>{$('inspectIsland').click();showMap(true)}
+
 window.review=()=>{
  const trial=prepare({id:4,scene:'monument'})
  campaign.import(trial.export())
- campaign.open(4);openIsland(4)
+ openIsland(4)
+ paused=false;campaign.setLessons(false);ui()
  chapterUI.clearNews()
  return campaign.data.wonders
 }
@@ -53,9 +77,25 @@ window.review=()=>{
  assert p.inner_text('#wonderTitle')=='Merveille secrète'
  p.tap('#wonderClose')
  p.tap('#emptyCollection form button')
+ p.evaluate('testNorth()')
+ p.wait_for_timeout(2250)
+ assert p.is_hidden('#wonderNotice')
+ p.evaluate('north()')
+ p.tap('#moreEnd')
+ p.wait_for_selector('#islandWonders button')
+ p.screenshot(path='captures/north-wonders.png')
+ p.locator('#islandWonders button').first.tap()
+ p.wait_for_selector('#wonderBook[open] .wonderLeaf')
+ assert 'Cachet obtenu' in p.text_content('.wonderLeaf')
+ p.tap('#wonderClose')
+ p.tap('#moreEnd')
+ p.evaluate('closeNorth()')
  assert p.evaluate('review().stamps[1].island')==4
- p.wait_for_selector('#wonderNotice')
- p.screenshot(path='captures/recovered.png')
+ p.wait_for_timeout(1750)
+ assert p.is_hidden('#wonderNotice')
+ p.evaluate('batch()')
+ p.wait_for_selector('#wonderNotice',timeout=14000)
+ assert '2 nouvelles merveilles' in p.inner_text('#wonderNotice')
  p.tap('#wonderNotice')
  p.screenshot(path='captures/register.png')
  p.tap('[data-wonder="1"]')
@@ -63,11 +103,9 @@ window.review=()=>{
  p.screenshot(path='captures/echo.png')
  p.tap('#wonderClose')
  p.evaluate('batch()')
- p.wait_for_selector('#wonderNotice')
- assert '3 nouvelles merveilles' in p.inner_text('#wonderNotice')
- p.evaluate("document.body.classList.add('travellingSeeds')")
+ p.wait_for_timeout(2100)
  assert not p.is_visible('#wonderNotice')
- print('Collections, 6 secrets, Portécume, annonce groupée et priorité tactile OK')
+ print('Collections, 6 secrets, bilan du Nord, import silencieux et annonce unique à Portécume OK')
  assert not errors,errors[:1]
  b.close()
 srv.shutdown()

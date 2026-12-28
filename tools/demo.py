@@ -42,7 +42,7 @@ def html(s):
     s = s.replace('Le réveil des îles', 'Démo · Sept îles')
     s = s.replace('Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil.',
                   'Exporte ta partie pour la reprendre dans le jeu complet ou sur un autre appareil.')
-    return re.sub(r"V[45][.]\d+(?:[.]\d+)?", "Démo 1.68", s)
+    return re.sub(r"V[45][.]\d+(?:[.]\d+)?", "Démo 1.69", s)
 
 edit('index.html', html)
 manifest = json.loads((out/'manifest.webmanifest').read_text())
@@ -157,7 +157,7 @@ preview_edits('src/main.js', [
     ("import {snowTracks}", "import {previewBeyond} from './campaign/epilogue.js'\nimport {snowTracks}"),
     ("if(graphicsLost||reading){stamp=now;return}", "if(graphicsLost||reading||$('beyond')?.open){stamp=now;return}"),
     ("clearDeparture();ui();openResult()}", "clearDeparture();ui();openResult(true)}"),
-    ("function openResult(){\n stampResult(campaign,playSound)\n unfollowHouse()\n chapterUI.end()", "function openResult(first=false){\n stampResult(campaign,playSound)\n unfollowHouse()\n chapterUI.end()\n previewBeyond(campaign,first)"),
+    ("function openResult(){\n recapWonders()\n stampResult(campaign,playSound)\n unfollowHouse()\n chapterUI.end()", "function openResult(first=false){\n recapWonders()\n stampResult(campaign,playSound)\n unfollowHouse()\n chapterUI.end()\n previewBeyond(campaign,first)"),
     (" const dawn=complete&&!tour44.replay", " const first=!tour44.replay\n const dawn=complete&&first"),
     (" try{openResult()}finally{preparing=false}", " try{openResult(first)}finally{preparing=false}"),
 ])
@@ -176,4 +176,4 @@ shutil.copyfile(root/'tools/offline.mjs', out/'tools/offline.mjs')
 subprocess.run(['node',out/'tools/offline.mjs'],check=True)
 (out/'tools/offline.mjs').unlink()
 (out/'tools').rmdir()
-print(f'Démo 1.68 · {size} Mo · {out}')
+print(f'Démo 1.69 · {size} Mo · {out}')

@@ -32,7 +32,7 @@ export function wonderBook(c,chapter,ready){
   $('wonderFolio').textContent=list.filter(stamp).length+' / '+list.length+' cachets'
   $('wonderTitle').textContent='Livre des Merveilles'
   pages.replaceChildren()
-  pages.append(node('p','wonderIntro','Les souvenirs de tes découvertes. Chaque cachet est facultatif.'))
+  pages.append(node('p','wonderIntro','Chaque cachet est facultatif. Pour observer le ciel et la mer, touche l’œil ou explore une île restaurée.'))
   const groups=[...new Set(list.map(w=>w.group))]
   if(groups.length>1){
    const select=node('select')
@@ -76,6 +76,10 @@ export function wonderBook(c,chapter,ready){
    const date=found.when?new Date(found.when).toLocaleDateString('fr-FR',{year:'numeric',month:'long',day:'numeric'}):'Dans tes souvenirs'
    text.append(node('p','wonderDate',name(found.island)+' · '+date),node('blockquote',null,w.story))
   }
+  if(!found&&(w.id===17||w.id===41)){
+   const progress=w.id===17?Object.values(c.data.stars).filter(s=>s>=3).length:c.data.wonders?.wishes?.length||0
+   text.append(node('p','wonderDate',progress+' / 3 îles'))
+  }
   text.append(node('p',null,secret?'Certaines rencontres se dévoilent en prenant le temps de regarder.':w.rule))
   pages.replaceChildren(entry)
   pages.scrollTop=0
@@ -93,56 +97,76 @@ export function wonderBook(c,chapter,ready){
  back.onclick=index
  panel.oncancel=e=>{if(!back.hidden){e.preventDefault();index()}}
 
- // File indépendante de l’horloge 3D. Ne jamais interrompre le survol,
- // un choix de tuile, un chapitre ou l’observation d’un animal.
- const queue=[]
- let timer,displayed
+ // Le Nord se découvre sans parchemin. Ensuite une seule annonce par
+ // restauration, à distance des autres. Une annonce interrompue ou trop
+ // ancienne reste dans le livre et ne revient pas à la prochaine accalmie.
+ let timer,job,last=-Infinity
+ // L’annulation d’une pose reconstruit la tentative. Son île reste la même.
+ const announced=new WeakMap()
  function hide(){
-  displayed=null;notice.hidden=true
+  clearTimeout(timer)
+  job=null
+  notice.hidden=true
+  notice.onclick=null
  }
  function next(){
-  clearTimeout(timer)
-  while(queue.length&&queue[0].data!==c.data)queue.shift()
-  if(displayed&&displayed.data!==c.data)hide()
-  if(!displayed&&!queue.length)return
-  if(displayed){
-   if(!ready()||performance.now()>=displayed.until){
-    // Un geste peut recouvrir l'annonce presque aussitôt. Laisser une
-    // seconde chance après ce geste, sans répéter un cachet déjà lu.
-    if(performance.now()<displayed.until-2300&&!displayed.retried)
-     queue.unshift({...displayed,retried:true})
-    hide()
-   }
-   timer=setTimeout(next,displayed?220:600)
+  const now=performance.now()
+  if(job.data!==c.data||job.run!==c.run||!c.game||c.game.ended||c.developer||now>=job.until)return hide()
+  if(!notice.hidden){
+   if(!ready())return hide()
+   timer=setTimeout(next,180)
    return
   }
-  if(!ready()){timer=setTimeout(next,420);return}
-  // Plusieurs découvertes à la fin d'une île : un seul parchemin.
-  if(queue.length>2&&!queue[0].total){
-   const batch=queue.splice(0)
-   queue.push({...batch[0],total:batch.length,grouped:true})
-  }
-  const job=queue.shift(),w=job.w
+  if(!ready()){timer=setTimeout(next,400);return}
+  const [w]=job.rows,total=job.rows.length
   const copy=node('span')
-  copy.append(node('small',null,job.total?'Livre des Merveilles':'Merveille découverte'),
-   node('strong',null,job.grouped?job.total+' nouvelles merveilles':job.total?job.total+(job.total===1?' cachet retrouvé':' cachets retrouvés'):w.title))
+  copy.append(node('small',null,'Livre des Merveilles'),
+   node('strong',null,total>1?total+' nouvelles merveilles':w.title))
   notice.replaceChildren(vignette(w),copy)
-  notice.onclick=()=>open(job.total?null:w)
+  notice.onclick=()=>open(total>1?null:w)
   notice.hidden=false
-  displayed={...job,until:performance.now()+3400}
-  timer=setTimeout(next,220)
+  if(!announced.has(c.data))announced.set(c.data,new Set())
+  announced.get(c.data).add(c.id)
+  last=now
+  job.until=now+2400
+  timer=setTimeout(next,180)
  }
  c.onWonders=(ids,retro)=>{
-  if(!ids.length)return
-  for(const id of retro?ids.slice(0,1):ids){
-   const w=list.find(row=>row.id===id)
-   if(w)queue.push({data:c.data,w,total:retro?ids.length:0})
+  if(retro){hide();return}
+  if(!ids.length||!c.game||c.developer)return
+  if(job&&(job.run!==c.run||job.data!==c.data||c.game.ended))hide()
+  const now=performance.now()
+  if(c.id<=3||c.memory||c.game.ended||!c.game.placements||announced.get(c.data)?.has(c.id)||now-last<90000)return
+  const rows=list.filter(w=>ids.includes(w.id))
+  if(!rows.length)return
+  if(job){job.rows.push(...rows);return}
+  job={data:c.data,run:c.run,rows,until:now+8500}
+  timer=setTimeout(next,1600)
+ }
+ // Accès volontaire depuis le bilan, y compris après un rechargement.
+ // La liste suit l’île d’origine du cachet, sans le présenter comme nouveau.
+ function recap(){
+  hide()
+  const shelf=$('islandWonders')
+  const rows=c.developer||c.archive?[]:list.filter(w=>stamp(w)?.island===c.id)
+  shelf.replaceChildren()
+  shelf.hidden=!rows.length
+  if(!rows.length)return
+  shelf.append(node('strong',null,name(c.id)+' · '+rows.length+(rows.length>1?' merveilles':' merveille')))
+  const items=node('div')
+  for(const w of rows){
+   const b=node('button')
+   b.setAttribute('aria-label',w.title)
+   b.setAttribute('aria-haspopup','dialog')
+   b.append(vignette(w))
+   b.onclick=()=>open(w)
+   items.append(b)
   }
-  if(!displayed){clearTimeout(timer);timer=setTimeout(next,retro?1000:1300)}
+  shelf.append(items)
  }
  if(c.recoveredWonders.length){
-  // Conserver les anciens cachets une seule fois avant de les annoncer.
+  // Les retrouvailles après import restent silencieuses.
   c.save()
-  if(!c.failed)c.onWonders(c.recoveredWonders,true)
  }
+ return recap
 }

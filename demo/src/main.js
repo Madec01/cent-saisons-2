@@ -7723,7 +7723,7 @@ function tick33(){
  passing=encounters.tick(clock,season,night.value,weatherNow,
   !campaign||firstSpring===0||!!(foyer||onMap||sailing419||tour44||departure||campaign.target),reducedHouse.matches,onSchedule('whale'))
  if(campaign&&!foyer&&!onMap&&!sailing419&&!tour44&&!departure&&!reading&&!document.hidden&&firstSpring!==0)
-  observeSky(campaign,season,solar,passing,weatherNow,lightning433.field.value.z>.01)
+  observeSky(campaign,season,solar,passing,weatherNow,lightning433.field.value.z>.01,!shown&&!reviewFrame&&!$('final').open)
  skyReflection(passing,span,cv.clientWidth/max(1,cv.clientHeight))
 
  squall.value=weatherNow.storm
@@ -8550,7 +8550,9 @@ function finishChapter(){
  if(paused||reducedHouse.matches){clearDeparture();ui();openResult(true)}
  else launchTour()
 }
+let recapWonders
 function openResult(first=false){
+ recapWonders()
  stampResult(campaign,playSound)
  unfollowHouse()
  chapterUI.end()
@@ -9272,8 +9274,8 @@ function drawTitle(elapsed){
 let autoFrame=true
 if(campaignRoot){
  campaign=new Campaign(undefined,true,true)
- wonderBook(campaign,chapter,()=>!($('prologue')||document.hidden||sailing419||tour44||departure||drop||ghost||
-  fingers.size||seasonMode||choosingHouse||travelTools?.active||document.querySelector('dialog:modal,.inField,#taleNews:not([hidden]),#wishNews:not([hidden]),#treeNotice:not([hidden]),#fieldNote:not([hidden])')))
+ recapWonders=wonderBook(campaign,chapter,()=>!(onMap||foyer||!shown||paused||!$('lessonName').hidden||$('prologue')||document.hidden||sailing419||tour44||departure||drop||ghost||
+  fingers.size||seasonMode||choosingHouse||travelTools?.active||document.querySelector('dialog:modal,.inField,.sowing,.quiet,#gestureHint,#taleNews:not([hidden]),#wishNews:not([hidden]),#treeNotice:not([hidden]),#fieldNote:not([hidden])')))
  bindAlbum()
  travelTools=travellerUI(campaign,{
   draw(){unfollowHouse();hideTreeNotice();wave.stop();draw()},

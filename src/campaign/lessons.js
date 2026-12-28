@@ -57,7 +57,7 @@ export const courses=[
  ],extra:[
   ['Photographier la balade','Pendant la promenade, touche l’appareil pour cadrer. Choisis le format, la grille ou « Figer ». Retouche l’appareil pour enregistrer. En construction et pour une observation, une touche suffit.'],
   ['Les rives libres','Compare deux points blancs, puis retouche ton préféré pour planter. Touche le large pour annuler.'],
-  ['Les cachets','Touche le petit parchemin qui accompagne ta découverte. Tes illustrations restent dans Collections → Livre des Merveilles. Aucun cachet n’est nécessaire pour continuer.'],
+  ['Les cachets','Dans le Nord, tes découvertes se glissent dans le bilan. Touche « Détails » puis un cachet. Retrouve-les dans Collections → Livre des Merveilles. Aucun cachet n’est nécessaire pour continuer.'],
   ['Fermer une région','Quand tu combles la dernière case libre autour d’un groupe, un souffle traverse le paysage avant la fermeture. La prime est déjà comprise dans l’aperçu.'],
   ['Les paysages','Au premier toucher, un nom peut annoncer un nouveau paysage. Retouche pour le créer. Les points restent ceux du « Détail ».'],
   ['Les habitants','Lison cherche deux terrains voisins. Basile avance à chaque saison. À partir de la huitième pose, Alba prépare des fleurs ou des lampions selon le voisin du hameau.'],

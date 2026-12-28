@@ -20,7 +20,7 @@ const order=(a,b)=>a.q-b.q||a.r-b.r
 
 // Comme dans populate(), un emplacement encore vide appartient à la mer
 // et la terre d'une légende prolonge la côte. Le jardin reste neutre.
-function geography(board){
+export function geography(board){
  const b=new Board(board.tiles.keys())
  b.tiles=new Map(board.tiles)
  if(board.garden){

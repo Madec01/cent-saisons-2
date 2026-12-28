@@ -690,7 +690,7 @@ export class Campaign {
   remember(this.book,state)
   if(id===1)travelMail(data.book,game.board,run.house,true)
   delete run.picked
-  this.save()
+  this.save({restored:true})
   return true
  }
  save(event){

@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V5.0.5 et démo 1.69 · Des découvertes au rythme du voyage
+
+- Sur Brindelune, Rocambre et Plumepré, les succès rejoignent le Livre des Merveilles sans interrompre la partie. Le bilan de chaque île regroupe ses cachets dans « Détails ». Touche une illustration pour relire son histoire.
+- Dès Portécume, un seul parchemin au maximum par île et par session, avec au moins 90 secondes entre deux annonces. Les découvertes proches se regroupent. Le guide, le survol, la promenade et les gestes passent en premier. Les annonces périmées, interrompues ou issues d’un import ne reviennent pas.
+- Les associations gardent leurs points et leurs décors. Leurs cachets distinguent davantage les grandes compositions, comme trois champs autour du hameau, une rivière de quatre terres ou une forêt close de trois terres. « Trois lumières » et « Trois voix » se construisent sur trois îles différentes. Les rencontres du ciel et de la mer se découvrent en promenade ou en explorant une île restaurée.
+- Les cachets obtenus restent acquis. Sur le même parcours de construction privilégiant les points, le nombre de succès à Brindelune passe de neuf à trois. Les 18 îles et les sept îles de la démo gardent leurs conditions de progression.
+
 ## V5.0.4 et démo 1.68 · Retrouver le guide en cours de partie
 
 - « Passer le guide » sur Brindelune et « Masquer les conseils pour cette île » s’appliquent à la tentative en cours. Les conseils reviennent sur la prochaine île inédite. Les anciennes sauvegardes qui coupaient tout le guide retrouvent les leçons au-delà de Brindelune.
