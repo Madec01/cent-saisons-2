@@ -308,6 +308,7 @@ function buildLife(){
  }}
  let paths=paths28.filter(p=>p.length>10)
  if(!paths.length)return
+ const neighbours=[]
  let routesReady=false
  for(let i=0;i<min(18,Math.ceil(homes.length*.29));i++){
  let route=paths[floor((i*.618+.138)%1*paths.length)],p=route[floor(route.length*(.2+.63*rnd(i,61)))]
@@ -329,6 +330,8 @@ function buildLife(){
  const foot=new T.Mesh(contact,shade);foot.rotation.x=-PI/2;foot.scale.set(.045,.03,1);live.add(foot)
  let next=null,prior=null,remaining=0,stop=0,speed=.18+.115*rnd(i,733),dist=0,seed=12,heading=0
  let escaping=false
+ const resident={root,until:-1,next:3+i,partner:null}
+ neighbours.push(resident)
  let saved=previousSteps[i]
  if(saved){
   let limit=.22
@@ -359,8 +362,25 @@ function buildLife(){
   }
  }
  escaping=run
+ // Un salut mutuel ne change ni les itinéraires ni la fuite par mauvais temps.
+ if(dt&&clock>=resident.next&&!run&&night.value<.39&&weatherNow.rain<.22&&
+    cv.width/span>55&&tier34!=='lean'&&!reducedHouse.matches){
+  resident.next=clock+.31
+  for(const other of neighbours){
+   if(other===resident||other.next>clock+.3||!other.root.visible)continue
+   const gap=root.position.distanceTo(other.root.position)
+   if(gap<.103||gap>.216)continue
+   for(const a of [resident,other]){
+    a.partner=a===resident?other:resident
+    a.until=clock+1.47
+    a.next=clock+19+8*rnd(i,713)
+   }
+   break
+  }
+ }
+ const greet=!run&&clock<resident.until
  if(stop>0)stop-=dt
- let budget=stop>0?0:dt*speed*(1+.47*weatherNow.rain+2.05*smooth01(storm*3))
+ let budget=greet||stop>0?0:dt*speed*(1+.47*weatherNow.rain+2.05*smooth01(storm*3))
  for(let loop=0;loop<12&&budget>0;loop++){
  if(!next){
  if(run)next=p.homeward
@@ -380,12 +400,14 @@ function buildLife(){
  }
  let u=next?1-remaining/max(.00001,hypot(next.x-p.x,next.z-p.z)):0
  let q=next||p,x=p.x+(q.x-p.x)*u,y=p.y+(q.y-p.y)*u,z=p.z+(q.z-p.z)*u
- root.rotation.y+=Math.atan2(sin(heading-root.rotation.y),cos(heading-root.rotation.y))*min(1,dt*11)
+ const guest=greet&&resident.partner.root.position
+ const direction=greet?Math.atan2(guest.x-x,guest.z-z):heading
+ root.rotation.y+=Math.atan2(sin(direction-root.rotation.y),cos(direction-root.rotation.y))*min(1,dt*11)
  const grown=riseAt(x,z,1.04)
  root.visible=!(run&&p.porch)
  const wet=weatherNow.rain*(p.refuge===undefined?1:1-smooth01(storm*4))
  root.scale.setScalar((.89+.19*rnd(i,72))*grown*(1-.98*smooth01(night.value))*(1-.79*smooth01(wet)));foot.visible=root.visible&&root.scale.x>.66
- stride+=((stop>0||!root.visible?0:1)-stride)*(1-Math.exp(-11*dt))
+ stride+=((greet||stop>0||!root.visible?0:1)-stride)*(1-Math.exp(-11*dt))
  root.rotation.x=.21*stride*storm
  const gait=dist*(31+3*rnd(i,71))
  root.position.set(x,y+.002+(1.-cos(gait*2))*.0023*stride,z);foot.position.set(x,y+.004,z)
@@ -394,6 +416,11 @@ function buildLife(){
  face.rotation.y=(.08+.43*(1-stride))*sin(clock*1.94+i*4)
  face.rotation.x=.072*sin(clock*1.54+i)
  limbs.forEach((a,j)=>a.rotation.x=sin(gait)*(j===0||j===3?1:-1)*stride*(j%2?.37:.55))
+ if(greet){
+  const u=(resident.until-clock)/1.47
+  limbs[3].rotation.x=-sin(PI*u)*(1.65+.37*sin(17*u))
+  face.rotation.x=.22*sin(PI*u*3)
+ }
  })
  }
 }
@@ -3530,6 +3557,7 @@ function terrain(t,map){
  if(t.port){
  let a=t.port,x=a.x+a.dx,z=a.z+a.dz,angle=Math.atan2(a.nx,a.nz)
  lane({x:x-.12*a.nx,z:z-.12*a.nz},84,true)
+ t.quayPath=paths28.at(-1)
  mark('Port',x,.057,z,1,angle)
  obj('ProcheFilet',x+.31*a.nx+.115*a.nz,.079,z+.31*a.nz-.115*a.nx,1.15,angle+PI/2)
  obj('ProcheDegres',x-.08*a.nx,.112,z-.08*a.nz,1.21,angle)
@@ -6931,7 +6959,7 @@ function launch33(t){
   const shadow=new T.Mesh(contact,oarShadow);shadow.rotation.x=-PI/2;shadow.scale.set(.115,.268,1);hull.add(shadow)
   const period=k?26:23,travel=period-5
   const pathAt=sec=>route(smooth01(((sec+period*10)%period-1.6)/travel))
-  const boatState={hull,route,safe,period,pathAt,k}
+  const boatState={hull,route,safe,period,pathAt,k,t}
   fleet.push(boatState);feature('Sortie de pêche',hull,3.8,dir+.67)
   const update=sec=>{
    let time=sec+(k?12.6:0),p=pathAt(time),next=pathAt(time+.05),prev=pathAt(time-.05)
@@ -9366,7 +9394,43 @@ function angler38(x,y,z,yaw){
   line.visible=bob.visible=power>.68&&riseAt(x,z,1.16)>.95
  })
 }
+// Le caboteur part après le chargement, revient avec sa pêche et
+// retrouve le même chemin. Un seul quai animé, sur une vraie route du village.
+function tideMarket(){
+ const boat=fleet.find(b=>!b.k&&b.t.quayPath?.length>5)
+ if(!boat||reducedHouse.matches)return
+ const {t,period}=boat,route=path38(t.quayPath),a=t.port
+ const x=a.x+a.dx,z=a.z+a.dz,angle=Math.atan2(a.nx,a.nz)
+ const porter=person38('',x,.083,z,angle,'366862',t.opal?'edb354':'ae512b')
+ const goods=figure(porter.torso,0,.001,.074)
+ basket38(goods,0,0,0,.89)
+ for(let i=0;i<3;i++)part(goods,(i-1)*.025,.058,.01,.014,.017,.05,i===1?'78a5a3':'b1ccd1',stone)
+ motion.push(sec=>{
+  const u=(sec+period)%period
+  const outbound=smooth01((u-12.5)/6.7),home=smooth01((u-1.42)/7.6)
+  const fraction=u<10?1-home:outbound
+  const close=cv.width/span>(tier34==='lean'?114:52)&&(!cam34||inView34(x,.1,z,3.8))
+  const day=workLight38()*smooth01(fraction*6)
+  if(!close||day<.01){porter.root.visible=porter.shadow.visible=false;return}
+  const walk=(route.len+.94)*fraction
+  const pos=route.at(walk)
+  if(walk>route.len){
+   const f=(walk-route.len)/.94
+   pos.x=x+(.83*f-.12)*a.nx+.109*f*a.nz
+   pos.z=z+(.83*f-.12)*a.nz-.109*f*a.nx
+   pos.y+=smooth01(f*5)*(.085-pos.y)
+   pos.yaw=angle+.67*smooth01((f-.72)/.28)
+  }
+  const load=smooth01((u-20.4)/.87)
+  goods.visible=u<10||load>.44
+  const speed=min(1,(1-fraction)*9)
+  porter.move(pos.x,pos.y,pos.z,pos.yaw+(u<10?PI*smooth01((u-.92)/.7):0),walk*29,speed,day)
+  porter.torso.rotation.x=.69*sin(PI*load)
+  if(goods.visible)porter.L.rotation.x=porter.R.rotation.x=-1.18
+ })
+}
 function village38(){
+ tideMarket()
  const has=title=>workers38.some(v=>v.title===title)
  let n=0
  const ordered=tileList.slice().sort((a,b)=>(b.vital?.level||0)-(a.vital?.level||0))
@@ -9553,10 +9617,11 @@ function routes38(){
 
 // Même centre de pâture pour le groupe, écarts individuels et pas décalés.
 function lead38(t,time){
- const f=(time*.19)%6,j=floor(f),s=smooth01(f-j)
+ const f=(time*(season===1?.193:.171))%6,j=floor(f),s=smooth01(f-j)
  const trail=[[.62,.63],[-.65,.53],[-.92,-.04],[.18,.05],[.79,-.56],[.74,.22],[.62,.63]]
  const [x,z]=trail[j],next=trail[j+1]
- return {x:t.x+x+(next[0]-x)*s,z:t.z+z+(next[1]-z)*s}
+ const gather=max(smooth01((solar-sets415[season]+1.65)/1.34),1-smooth01((solar-rises415[season])/.94),smooth01(weatherNow.rain))
+ return {x:t.x+(x+(next[0]-x)*s)*(1-gather)-.36*gather,z:t.z+(z+(next[1]-z)*s)*(1-gather)+.15*gather}
 }
 function wildlifeGoal38(t,s,i,sec,x,z){
  const wet=weatherNow.rain>.46||weatherNow.snow>.54,rest=night.value>.68
@@ -9627,10 +9692,11 @@ function wild38(){
   block38(p.R,0,-.045,.022,.012,.272,.012,'63371f').rotation.x=1.11
   motion.push(sec=>{
    const a=lead38(flock,sec),b=lead38(flock,sec+.27)
-   const theta=Math.atan2(b.x-a.x,b.z-a.z)
+   const theta=hypot(b.x-a.x,b.z-a.z)<.001?1.95:Math.atan2(b.x-a.x,b.z-a.z)
    const speed=min(1,hypot(b.x-a.x,b.z-a.z)*16)
    p.move(a.x,flock.H(a.x,a.z),a.z,theta,sec*6.8,speed,workLight38())
    p.R.rotation.x=-1.11;p.torso.rotation.y=.27*sin(sec*.92)
+   if(!speed)p.L.rotation.x=-.96-.44*sin(3*sec)
   })
  }
  for(const v of fauna){
