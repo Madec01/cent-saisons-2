@@ -1923,3 +1923,49 @@ body:has(#prologue) :is(#titleFull,#installOffer){visibility:hidden}
 .navigator main footer #explainPose:has(.closePromise){max-width:96vw;padding:6px 12px;font-size:13px}
 .closePromise{display:block;color:#ffefb9;font:italic 16px/1.26 Georgia,serif;margin-bottom:2px;text-wrap:balance}
 @media (max-width:365px),(max-height:450px){.closePromise{font-size:14px}}
+/* Le livre relié et le petit cachet de découverte */
+#wonderCollection,#firstWonders{display:block;font:italic 18px Georgia,serif;min-height:44px;margin:6px auto 8px;padding:8px 18px;color:#76492d;border:1px solid #95652c75;background:#c4a7701c;border-radius:22px}
+#wonderCollection{margin-left:0;max-width:calc(100% - 46px)}
+#wonderBook{width:min(94vw,730px);max-width:94vw;height:min(92dvh,900px);max-height:92dvh;padding:0;overflow:hidden;color:#4f361f;background:linear-gradient(90deg,#6b361d40,transparent 4%,transparent 96%,#6b361d25),#f6edd6 url('./assets/atlas/naturalist-paper.webp') center/cover;border:3px double #866035;border-radius:9px 16px 16px 9px;box-shadow:0 12px 70px #17120988,inset 0 0 22px #814a2130;font:16px/1.35 Georgia,serif}
+#wonderBook[open]{display:grid;grid-template-rows:auto minmax(0,1fr)}
+#wonderBook .wonderHead{position:relative;padding:14px 43px 10px;text-align:center;border-bottom:1px solid #9a6e3e55}
+#wonderFolio,.wonderLeaf b,#wonderNotice small{font:bold 11px/1.2 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#7a4127}
+#wonderTitle{margin:.16em 0 0;color:#254942;font:normal clamp(31px,8vw,48px)/.93 Italianno,cursive;text-wrap:balance}
+#wonderBook :is(button,select){background:none;border:0;border-radius:4px;padding:0;color:inherit;box-shadow:none}
+#wonderBook .wonderHead button{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;font:30px Georgia,serif}
+#wonderClose{right:0}
+#wonderBack{left:0}
+#wonderPages{overflow:auto;overscroll-behavior:contain;padding:0 5% 22px;text-align:center;scrollbar-width:thin}
+#wonderBook .wonderIntro{font:italic 16px/1.35 Georgia,serif;margin:12px auto;color:inherit}
+#wonderBook select{font:16px Georgia,serif;padding:0 12px;min-height:44px;max-width:100%;border:1px solid #9c764980}
+#wonderPages h3{margin:18px auto 10px;display:flex;align-items:center;gap:8px;text-align:left;color:#744329;font:italic 20px/1.2 Georgia,serif}
+#wonderPages h3:before{content:'✦';font-size:12px}
+#wonderPages h3:after{content:'';flex:1;background:#9c764980;height:1px}
+#wonderPages h3 i{order:1;font-size:15px}
+.wonderGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(114px,1fr));gap:13px 10px}
+#wonderBook .wonderGrid button{font:16px/1.2 Georgia,serif;display:flex;align-items:center;flex-direction:column;gap:8px;text-wrap:balance}
+#wonderBook .wonderGrid button:active{opacity:.7}
+.wonderArt{position:relative;display:grid;place-items:center;width:78%;max-width:112px;aspect-ratio:1;border:3px double #986231;border-radius:50%;box-sizing:border-box;box-shadow:0 2px 6px #714c1e35}
+.wonderArt img{width:100%;height:100%;border-radius:50%;object-fit:cover;position:absolute;inset:0}
+.wonderArt.unseen{color:#987148;font:32px Georgia,serif;border:1px dashed #9f824e;background:radial-gradient(circle,#fffbe045,#cdb17a47);outline:1px solid #9f824e55;outline-offset:-6px;box-shadow:none}
+.wonderArt .wax{position:absolute;right:-2%;bottom:-1%;width:28%;aspect-ratio:1;border-radius:50%;color:#ffe0a0;display:grid;place-items:center;background:radial-gradient(#9d4227,#853a22 63%,#b96740 68%,#752d1f 76%);box-shadow:1px 2px 4px #39230c61}
+.wonderLeaf{max-width:500px;margin:18px auto}
+.wonderLeaf .wonderArt{width:min(64vw,34dvh,288px);max-width:none;margin:0 auto 20px;font-size:36px}
+.wonderLeaf .wonderArt:not(.unseen){border-radius:5px;transform:rotate(-1deg)}
+.wonderLeaf .wonderArt img{border-radius:2px}
+.wonderLeaf .wax{width:17%;font-size:20px;bottom:-4%;right:-4%}
+#wonderBook .wonderLeaf p{font:16px/1.45 Georgia,serif;margin:.5em 0;color:inherit}
+#wonderBook .wonderLeaf .wonderDate{font-size:14px}
+.wonderLeaf blockquote{margin:12px 0;padding:13px 7px;border-block:1px solid #a4774d77;color:#27463a;font:italic 20px/1.3 Georgia,serif}
+#wonderNotice:not([hidden]){display:flex;align-items:center;text-align:left;gap:10px;position:fixed;z-index:23;top:clamp(190px,29dvh,285px);left:50%;transform:translateX(-50%);width:min(calc(100vw - 114px),310px);padding:6px 9px 6px 7px;border:3px double #a17b48;border-radius:38px 12px 12px 38px;background:#f6edd6 url('./assets/atlas/naturalist-paper.webp') center/cover;color:#25463c;box-shadow:0 5px 20px #21140644;animation:wonderSeal .5s ease-out both}
+#wonderNotice .wonderArt{width:52px;flex:none}
+#wonderNotice .wax{display:none}
+#wonderNotice strong{display:block;font:italic 17px/1.1 Georgia,serif}
+#wonderNotice small{font-size:10px}
+@keyframes wonderSeal{from{opacity:0;transform:translate(-50%,8px)}}
+@media (orientation:landscape) and (max-height:570px){
+ #wonderNotice:not([hidden]){top:22dvh}
+ .wonderLeaf{display:flex;align-items:center;gap:22px}
+ .wonderLeaf .wonderArt{flex:none}
+}
+@media(prefers-reduced-motion:reduce){#wonderNotice:not([hidden]){animation:none}}

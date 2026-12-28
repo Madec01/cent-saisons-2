@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.80 et démo 1.40 · Le Livre des Merveilles
+
+- Premier cachet illustré dans Collections, l’écho de Portécume. Le gain de la recette reste inchangé. Le feuillet garde l’île, la date si elle est connue et une courte évocation.
+- Une annonce tactile ouvre le livre, sans interrompre une pose ni le survol. Regroupement des cachets retrouvés sur les anciennes sauvegardes. Une erreur de stockage ne déclenche pas de fausse annonce.
+- Contrôles de reprise, d’import et de quota puis ouverture du feuillet depuis le cachet sur un écran simulé de 320 × 568. Le parchemin a été resserré pour dégager les commandes de droite.
+
 ## V4.79 et démo 1.39 · Les accords du bois et des rives
 
 - Deux signatures sonores courtes accompagnent les associations et la fermeture. Une seule réponse des rives couronne une double fermeture. Les sons suivent le volume des effets et l’intensité choisie.

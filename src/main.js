@@ -53,6 +53,7 @@ import {seaLane} from './campaign/marine.js'
 import {watershed} from './campaign/watershed.js'
 import {linkVillages,trailNodes,countryBend} from './campaign/trails.js'
 import {makeToken,waterPreview} from './campaign/token.js'
+import {wonderBook} from './campaign/wonder-book.js'
 import {naturalist} from './campaign/nature.js'
 import {species as fieldSpecies,dialMinute,inSeasonAndTime} from './campaign/nature-data.js'
 import { Campaign,chapter } from './campaign/chapter.js'
@@ -3930,7 +3931,7 @@ $('animals').onclick=()=>{
  $('book').showModal()
 }
 let stamp=0,cameraDirty34=false,graphicsLost=false,reading=false
-const pages45=['naturalist','notebook','tale','guide','residents','islandMenu','account','logbook','saves','devPanel','cyclePanel','journal33','lockPanel','treasure']
+const pages45=['wonderBook','naturalist','notebook','tale','guide','residents','islandMenu','account','logbook','saves','devPanel','cyclePanel','journal33','lockPanel','treasure']
 function resetTiming45(){
  stamp=performance.now()
  budget34.reset()
@@ -8605,7 +8606,9 @@ function drawTitle(elapsed){
 }
 let autoFrame=true
 if(campaignRoot){
- campaign=new Campaign()
+ campaign=new Campaign(undefined,true,true)
+ wonderBook(campaign,chapter,()=>!($('prologue')||document.hidden||sailing419||tour44||departure||drop||ghost||
+  fingers.size||seasonMode||choosingHouse||document.querySelector('dialog:modal,.inField,#taleNews:not([hidden]),#wishNews:not([hidden]),#treeNotice:not([hidden]),#fieldNote:not([hidden])')))
  bindAlbum()
  travelTools=travellerUI(campaign,{
   draw(){unfollowHouse();hideTreeNotice();wave.stop();draw()},

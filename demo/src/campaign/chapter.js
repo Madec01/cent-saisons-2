@@ -1,3 +1,4 @@
+import {needsHistory,readWonders,recordBoard,prepareWonders} from './wonders.js'
 import {readNature} from './nature-log.js'
 import {readTravellers,archiveLandscape} from './travellers.js'
 import {branchRun,accent,witness} from './alternate.js'
@@ -135,8 +136,9 @@ function rebuild(id,{moves,fusions:choices=[],house,free,cycle,guide,intro,regio
 function available(game,fusions){
  return knows(game,'build')&&discoveries(game.board,fusions).some(d=>d.sites.some(s=>!s.missing.length))
 }
-function decode(raw){
+function decode(raw,discover,recovered){
  const value=JSON.parse(raw),out=blank(),landscapes=new Map()
+ const history=discover&&value&&needsHistory(value)?new Map():null
  if(value?.version!==1||!Number.isSafeInteger(value.seeds)||value.seeds<0)throw Error('Sauvegarde incompatible')
  if(value.alternates!==undefined){
   if(!value.alternates||typeof value.alternates!=='object'||Array.isArray(value.alternates)||
@@ -193,7 +195,7 @@ function decode(raw){
    if(!unlocked||!Array.isArray(run.moves)||run.moves.length>Math.round(def.cells*def.tilesRatio)-def.start.length||typeof run.guide!=='boolean')throw Error('Île invalide')
    if(run.guide&&(id!==1||run.moves.slice(0,steps.length).some(([q,r],i)=>steps[i][0]!==q||steps[i][1]!==r)))throw Error('Parcours invalide')
    if(run.branch!==undefined?(k==='memories'||k==='heritage'||!out.plays[id]):k==='alternates')throw Error('Variante sans souvenir')
-   const {game,fusions}=rebuild(id,run)
+   const {game,fusions,turns}=rebuild(id,run)
    // Un dernier choix en attente n'a encore rapporté aucune récompense.
    if(run.pending!==undefined&&(run.pending!==true||k!=='runs'||
       !(fusions.some(f=>f.at===game.placements)||available(game,fusions)||
@@ -258,6 +260,7 @@ function decode(raw){
    for(const {id} of fusions)if(!out.discovered.includes(id))out.discovered.push(id)
    if(Number.isFinite(run.hour)&&run.hour>=0&&run.hour<24)out[k][id].hour=run.hour
    cacheSurvey(id,out[k][id],game)
+   if(history)recordBoard(game,turns,(n,i)=>{if(!history.has(n))history.set(n,i)})
    if(k==='heritage'||k==='memories'&&value.travellers?.sites?.[id])landscapes.set(out[k][id],game.board)
   }
   if(out.plays[id]&&value.harmonies?.[id]===true)(out.harmonies??={})[id]=true
@@ -284,6 +287,8 @@ function decode(raw){
  if(Number.isInteger(value.lastRestored)&&out.memories[value.lastRestored])out.lastRestored=value.lastRestored
  if(Number.isInteger(value.port)&&(out.runs[value.port]||out.memories[value.port]))out.port=value.port
  if(value.nature)out.nature=readNature(value.nature,out,chapter.length)
+ const stamps=readWonders(value,out,chapter.length,history)
+ if(recovered)recovered.push(...stamps)
  return out
 }
 // La validation a déjà reconstruit chaque plateau. Réutiliser ses coordonnées
@@ -312,13 +317,15 @@ function siteAt(board,q,r,placed=false){
  return {q,r,garden}
 }
 export class Campaign {
- constructor(storage,free=true){
+ constructor(storage,free=true,discover=false){
+  if(discover)this.discoverWonders=true
+  this.recoveredWonders=[]
   this.free=free
   this.data=blank()
   try{
    this.storage=storage||window.localStorage
    const raw=this.storage.getItem(SAVE_KEY)
-   if(raw)this.data=decode(raw)
+   if(raw)this.data=decode(raw,discover,this.recoveredWonders)
   }catch{this.blocked=true}
  }
  bookFor(id){return volume(this.data,id)}
@@ -629,10 +636,12 @@ export class Campaign {
   this.save()
   return true
  }
- save(){
+ save(event){
   if(this.blocked)return
   if(this.game?.cycle?.intro!==undefined)this.data.learned=Math.max(this.data.learned,learned(this.game))
+  const commit=this.discoverWonders&&prepareWonders(this,chapter.length,event)
   try{this.storage.setItem(SAVE_KEY,this.export());this.failed=false}catch{this.failed=true}
+  if(commit)commit(!this.failed)
  }
  resetCampaign(){
   // Ne modifier l’état en mémoire qu’après l’écriture. Les préférences ont leurs propres clés.
@@ -645,8 +654,9 @@ export class Campaign {
  }
  export(){return JSON.stringify(this.data)}
  import(raw){
-  const data=decode(raw)
+  const found=[],data=decode(raw,this.discoverWonders,found)
   this.storage.setItem(SAVE_KEY,JSON.stringify(data))
   this.blocked=this.failed=false;this.data=data
+  this.onWonders?.(found,true)
  }
 }

@@ -102,7 +102,7 @@
   <div class="titleActions">
    <button id="continueGame" hidden>Continuer l’aventure</button>
    <button id="campaignStart">Campagne</button>
-   <button id="collections">Collections<small id="collectionHint" hidden>Contes, objets, légendes et faune</small></button>
+   <button id="collections">Collections<small id="collectionHint" hidden>Contes, faune, légendes et merveilles</small></button>
    <button id="titleSettings">Son et image</button>
    <button id="titleOptions">Journal de bord</button>
   </div>
@@ -345,9 +345,19 @@
 </dialog>
 <dialog id="emptyCollection" aria-labelledby="emptyTitle">
  <div class="kicker">Collections</div><h2 id="emptyTitle">Les premières pages</h2>
+ <button id="firstWonders" aria-haspopup="dialog">Livre des Merveilles</button>
  <button id="firstNature">Carnet du naturaliste</button>
  <p>En restaurant les îles, tu découvriras des histoires, des objets et des légendes. Tu pourras les retrouver ici.</p>
  <form method="dialog" class="actions"><button>Retour</button><button type="button" class="primary" id="startCollection">Campagne</button></form>
+</dialog>
+<button id="wonderNotice" hidden aria-live="polite" aria-haspopup="dialog"></button>
+<dialog id="wonderBook" aria-labelledby="wonderTitle">
+ <div class="wonderHead">
+  <button id="wonderBack" aria-label="Retour au registre" hidden>‹</button>
+  <div><div id="wonderFolio"></div><h2 id="wonderTitle">Livre des Merveilles</h2></div>
+  <button id="wonderClose" aria-label="Fermer le livre" autofocus>×</button>
+ </div>
+ <div id="wonderPages"></div>
 </dialog>
 <button id="fieldNote" hidden aria-live="polite"></button>
 <button id="fieldReturn" hidden>Retour à l’île</button>
@@ -373,7 +383,7 @@
   <button id="preferences">Son et image</button>
   <button id="installGame">Installer</button>
  </div>
- <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.79</small></div>
+ <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V4.80</small></div>
  <div id="updateStatus" role="status"></div>
  <h3>Avancé</h3>
  <div class="mapOptions">
@@ -563,6 +573,7 @@
 </dialog>
 <dialog id="tale" aria-label="Le livre de Brindelune">
  <button id="taleClose" aria-label="Fermer le livre" autofocus>×</button>
+ <button id="wonderCollection" aria-haspopup="dialog">Livre des Merveilles</button>
  <button id="natureCollection">Carnet du naturaliste</button>
  <button id="seedCollection" hidden>☙ Graines voyageuses</button>
  <div id="mapProgress" hidden></div>
@@ -597,7 +608,7 @@
  <p id="devError" role="alert" hidden></p>
 </dialog>
 <dialog id="saves">
- <div class="kicker">Cent Saisons · V4.79</div><h2>Sauvegardes</h2>
+ <div class="kicker">Cent Saisons · V4.80</div><h2>Sauvegardes</h2>
  <p>Chaque pose est sauvegardée dans ce navigateur. La progression reste propre à cet appareil et à cette adresse web.</p>
  <p>Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil. L’import remplace la progression de la campagne après confirmation.</p>
  <input id="loadfile" type="file" accept=".json,application/json" hidden>
