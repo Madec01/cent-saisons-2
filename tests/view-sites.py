@@ -17,7 +17,7 @@ threading.Thread(target=srv.serve_forever,daemon=True).start()
 url=f'http://127.0.0.1:{srv.server_port}/'
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'),args=['--disable-gpu-rasterization','--disable-accelerated-2d-canvas','--no-sandbox','--enable-unsafe-swiftshader','--use-gl=angle','--use-angle=swiftshader'])
- p=b.new_page(viewport={'width':440,'height':610},service_workers='block',has_touch=True,is_mobile=True)
+ p=b.new_page(viewport={'width':360,'height':530},service_workers='block',has_touch=True,is_mobile=True)
  errors=[]
  p.on('pageerror',lambda e: (errors.append(e.stack),print(e.stack,flush=True)))
  p.on('console',lambda msg:errors.append(msg.text) if 'Shader Error' in msg.text or 'INVALID_OPERATION' in msg.text else None)
@@ -54,15 +54,16 @@ window.takeSite=title=>{
  p.wait_for_function('window.readyPlot!==undefined')
  import base64
  expected={1:{"Terre des abeilles","Terres prospères"},4:{"Escale maritime","Sanctuaire naturel"},6:{"Vallée sauvage"}}
+ if os.getenv('LOCAL'):
+  expected={4:{"Écho de Portécume","Du sommet à l’océan"},5:{"Salines de Selbrune"},8:{"Courrier des cerisiers"},13:{"Écho des falaises"}}
  for id in expected:
   titles,views=p.evaluate('readyPlot',id)
   print(id,titles,[v for v in views if v in titles],flush=True)
-  assert expected[id].issubset(views) and expected[id].issubset(titles)
+  assert expected[id].issubset(titles) and expected[id].issubset(views)
   for title in expected[id]:
    data=p.evaluate('takeSite',title)
    assert data
-   if data:
-    Path('captures/site-'+str(id)+'-'+title+'.png').write_bytes(base64.b64decode(data.split(',')[1]))
+   Path('captures/site-'+str(id)+'-'+title+'.png').write_bytes(base64.b64decode(data.split(',')[1]))
   assert not errors,errors[:1]
  b.close()
 srv.shutdown()

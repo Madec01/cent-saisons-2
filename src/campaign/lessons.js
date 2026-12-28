@@ -51,10 +51,14 @@ export const courses=[
   [11,'Une plume sur l’île','Touche un animal sur l’île. En deux secondes, son portrait rejoint le Carnet du naturaliste. Ouvre-le avec la plume à droite.','fieldQuill'],
   [13,'À l’heure de l’île','Touche l’heure à gauche pour régler la durée du jour. Dans « Nuit », choisis « Accélérer chaque nuit » pour rejoindre automatiquement le matin.','clock','day'],
   [15,'Jusqu’à l’aube','Le soir, touche « Jusqu’à l’aube » pour passer la nuit en mode manuel. Maintiens pour aller quatre fois plus vite. Relâche pour reprendre le rythme précédent.','clock','night'],
+  [17,'Les paysages','Un hameau qui touche une forêt et une prairie attire les abeilles. Peu importe l’ordre. Regarde tes paysages dans ☰ → Vie → Décors et vues.'],
   [20,'La légende','Les trois objets du Livre réveillent la Maison vagabonde. Touche un point doré pour voir son jardin émerger sans dépenser de graine. La nuit, elle se déplace.','storyButton','legend'],
   [26,'La traversée','Après le survol, balaie pour changer de saison. Touche « Carte » pour découvrir la suite. Sur le papier, le Grand Arbre grandit à chaque île restaurée.']
  ],extra:[
   ['Les rives libres','Compare deux points blancs, puis retouche ton préféré pour planter. Touche le large pour annuler.'],
+  ['Les cachets','Touche le petit parchemin qui accompagne ta découverte. Tes illustrations restent dans Collections → Livre des Merveilles. Aucun cachet n’est nécessaire pour continuer.'],
+  ['Fermer une région','Quand tu combles la dernière case libre autour d’un groupe, un contour doré annonce sa fermeture. La prime est déjà comprise dans l’aperçu.'],
+  ['Les paysages','Au premier toucher, un nom peut annoncer un nouveau paysage. Retouche pour le créer. Les points restent ceux du « Détail ».'],
   ['Les habitants','Lison cherche deux terrains voisins. Basile avance à chaque saison. À partir de la huitième pose, Alba prépare des fleurs ou des lampions selon le voisin du hameau.'],
   ['La récolte','À l’arrivée de l’automne, chaque verger rapporte 2 points par hameau voisin.']
  ]},
@@ -65,6 +69,7 @@ export const courses=[
   [14,'Une rencontre','Dans le carnet, touche « Observer ». Regarde l’animal un instant pour le dessiner. L’appareil photo garde un portrait par espèce sur ton téléphone.','photo'],
   [21,'Les veillées','En hiver, deux hameaux au bord de la même eau gelée rapportent ensemble 3 points.','branch']
  ],extra:[
+  ['Du sommet à l’océan','Fais serpenter une rivière de la montagne à la mer. Au moins une graine d’eau doit se trouver à l’intérieur de l’île, sans toucher la mer.'],
   ['Jusqu’à la mer','Une nouvelle embouchure vaut +3. Un étang près d’une prairie ou d’un marais rapporte 1 point au changement de saison.'],
   ['Les mauvaises paires','Un hameau contre une montagne perd 1 point. Un autre bord peut compenser. En hiver, le lien entre champ et hameau ne rapporte rien.'],
   ['Les récoltes','Une prairie entre forêt et eau fleurit en été. Un champ près de l’eau s’irrigue. Les deux premières évolutions gagnent chacune 3 points.'],
@@ -85,11 +90,13 @@ export const courses=[
  {name:'Portécume',theme:'Les coffres',lessons:[
   [3,'Les coffres','Rapproche les terrains suggérés en doré dans le Livre. Touche le coffre qui apparaît et résous son énigme pour gagner un fragment.','storyButton']
  ],extra:[
+  ['L’écho de Portécume','Une eau entre montagne et hameau suffit pour le paysage. Pour les 3 points d’écho, place l’eau en dernier. Touche « Détail » pour vérifier tes gains.'],
   ['Le carillon','Dans le Livre, « Coffres » permet de retrouver les énigmes et les fragments du carillon.']
  ]},
  {name:'Selbrune',theme:'Le printemps',lessons:[
   [0,'Éclosion','Au printemps, touche « Éclosion » sous la branche. Tu peux faire pousser une prairie ou une forêt sans dépenser de graine, une fois dans la saison.','quickPower']
  ],extra:[
+  ['Les salines','Réunis marais, plage et eau. Pour les 3 points de saline, pose le marais en dernier, contre ses deux voisins.'],
   ['Trois fragments','Ouvre les trois coffres pour reconstituer la girouette. Tu peux reprendre chaque énigme depuis le Livre.']
  ]},
  {name:'Hautvent',theme:'Le vent',lessons:[

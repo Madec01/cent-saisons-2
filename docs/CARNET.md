@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.83 et démo 1.43 · Les signatures des îles
+
+- Quinze agencements régionaux des Brumes d’Opale aux Terres des Gorges. Les détails discrets prennent place près des sentiers ou des berges, avec une seule halte par île. Les rapides suivent le cours des rivières traversantes.
+- Le paysage et son cachet se reconnaissent dans tout ordre. Les points historiques restent liés à la pose de la terre centrale en dernier. Les leçons et l’aide expliquent la différence, la fermeture annoncée et les cachets facultatifs.
+- Contrôles sur quinze recettes régionales, les bassins clos, les tutoriels, la galerie et les sauvegardes. Contrôle visuel de l’écho, de la saline, de l’embouchure et des haltes dans les deux autres régions.
+
 ## V4.82 et démo 1.42 · Les paysages qui prennent vie
 
 - Vallée sauvage, Terres prospères, Escale maritime, Sanctuaire naturel et Terre des abeilles. Rochers et fougères au bord de l’eau, moulin, barque au mouillage, grands arbres et ruches suivent les lieux disponibles.

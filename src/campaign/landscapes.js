@@ -8,6 +8,13 @@ const titles={
  valley:'Vallée sauvage',harvest:'Terres prospères',port:'Escale maritime',
  sanctuary:'Sanctuaire naturel',honey:'Terre des abeilles',ocean:'Du sommet à l’océan'
 }
+const regional={
+ 4:'Écho de Portécume',5:'Salines de Selbrune',6:'Brise-vent de Hautvent',7:'Encre des marées',
+ 8:'Courrier des cerisiers',9:'Sentier de l’ascension',10:'Jardin des confidences',
+ 11:'Bassin des retrouvailles',12:'Bambous de la mémoire',13:'Écho des falaises',
+ 14:'Abri des abricotiers',15:'Empreinte du grès',16:'Passerelle des cèdres',
+ 17:'Résurgence',18:'Premier rayon'
+}
 const loc=({q,r})=>({q,r})
 const order=(a,b)=>a.q-b.q||a.r-b.r
 
@@ -24,14 +31,21 @@ function geography(board){
  return watershed(b)
 }
 
-export function landscapes(game){
+export function landscapes(game,water=geography(game.board)){
  const b=game.board,sites=[]
- const water=geography(b)
+ // Les mêmes voisins que dans rules.js, dans tout ordre de pose. La
+ // prime historique reste réservée à la pose de la terre centrale.
+ const local=game.def?.echo?{tile:'water',pair:['rock','hamlet']}:game.def?.localBonus
+ const title=regional[game.def?.id]
  const around=t=>neighbors(t.q,t.r).map(p=>b.get(...p))
  function add(id,t,others){
   sites.push({id,title:titles[id],...loc(t),cells:[t,...others].map(loc)})
  }
  for(const t of [...b.tiles.values()].sort(order)){
+  if(title&&t.family===local?.tile){
+   const near=around(t),pair=local.pair.map(f=>near.find(v=>v?.family===f))
+   if(pair.every(Boolean))sites.push({id:'local-'+game.def.id,title,...loc(t),cells:[t,...pair].map(loc)})
+  }
   if(t.family==='rock'){
    const near=around(t)
    for(let i=0;i<6;i++){

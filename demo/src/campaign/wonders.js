@@ -7,7 +7,7 @@ import {classifyWater} from '../game/water.js'
 
 const V='Voyage',P='Paysages',B='Bâtisseurs',N='Nature',C='Contes',G='Graines voyageuses',S='Secrets',M='Ciel et mer'
 export const wonders=[
- [1,'L’écho de Portécume','À Portécume, pose de l’eau entre une montagne et un hameau.','Un enfant a crié depuis la jetée. Le village d’en face lui a rendu sa voix.',P,4],
+ [1,'L’écho de Portécume','À Portécume, relie une montagne et un hameau par une même terre d’eau.','Un enfant a crié depuis la jetée. Le village d’en face lui a rendu sa voix.',P,4],
  [2,'La vie reprend','Restaure ta première île.','La première racine a soulevé la terre. La seconde a retenu la mer.',V],
  [3,'Du sommet à l’océan','Fais descendre une rivière de la montagne à la mer. Laisse au moins un tronçon loin du rivage.','Une feuille de saule descendue des hauteurs s’est accrochée à notre gouvernail.',P],
  [4,'L’ami des oiseaux','Inscris trois espèces d’oiseaux au carnet du naturaliste.','Je savais déjà reconnaître leurs plumes. Ce matin, je les ai reconnus au chant.',N],
@@ -30,8 +30,8 @@ export const wonders=[
  [21,'Terre des abeilles','Rapproche une prairie fleurie et une forêt d’un même hameau.','Le miel de la lisière avait un goût de trèfle et de résine.',P],
  [22,'Le verger en fleurs','Réunis deux vergers voisins.','Un coup de vent a couvert de pétales les cheveux des cueilleurs.',B],
  [23,'Sanctuaire naturel','Entoure une montagne de trois forêts côte à côte.','Sous la roche, des feuilles sèches et la chaleur d’un nid tout juste quitté.',P],
- [24,'Sel de rose','À Selbrune, pose un marais contre une plage et de l’eau.','Il avait fallu tout un été pour remplir de rose la petite salière.',P,5],
- [25,'Le dos au vent','À Hautvent, pose une forêt contre une montagne et une prairie.','À l’abri du premier rang de pins, les herbes se tenaient droites.',P,6],
+ [24,'Sel de rose','À Selbrune, réunis une plage et de l’eau contre un même marais.','Il avait fallu tout un été pour remplir de rose la petite salière.',P,5],
+ [25,'Le dos au vent','À Hautvent, réunis une montagne et une prairie contre une même forêt.','À l’abri du premier rang de pins, les herbes se tenaient droites.',P,6],
  [26,'Le miroir des cimes','Forme un lac de montagne.','Un sommet sous nos pieds, son jumeau dans les nuages.',B],
  [27,'Le dernier sous-bois','Referme une région de forêt.','Au dernier détour, le chemin rejoignait enfin nos propres traces.',B],
  [28,'Le tour du bourg','Referme une région de hameaux.','Les enfants ont fait le tour du village sans quitter les jardins.',B],
@@ -59,12 +59,12 @@ export const wonders=[
 
 ].map(([id,title,rule,story,group,first=1])=>({id,title,rule,story,group,first}))
 
-const edition=2
+const edition=3
 const noDate=0
 export const catalogue=limit=>wonders.filter(w=>w.first<=limit)
 export const needsHistory=value=>value.wonders?.edition!==edition
 const cache=new WeakMap()
-const scenes={ocean:3,harvest:10,port:19,valley:20,honey:21,sanctuary:23}
+const scenes={'local-4':1,'local-5':24,'local-6':25,ocean:3,harvest:10,port:19,valley:20,honey:21,sanctuary:23}
 function boardAwards(game,turns){
  const {board,def}=game,id=def.id,found=new Set()
  for(const t of turns){

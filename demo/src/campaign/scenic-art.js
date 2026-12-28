@@ -5,10 +5,10 @@ import {landscapes} from './landscapes.js'
 
 const {sin,cos,hypot,abs,atan2}=Math
 
-export function planLandscapes(game,map){
+export function planLandscapes(game,map,water){
  const mills=new Map()
  for(const t of map.values())if(t.mill)mills.set(t.zone,t)
- for(const site of landscapes(game)){
+ for(const site of landscapes(game,water)){
   const group=site.cells.map(c=>map.get(key(c.q,c.r)))
   if(group.some(t=>!t||t.dormant||t.landscape))continue
   const [main,a,b]=group
@@ -22,10 +22,19 @@ export function planLandscapes(game,map){
     mills.set(host.zone,host)
     break
    }
+   case 'ocean':group.at(-1).ocean=site.title;break
    case 'port':main.calling=site.title;break
    case 'honey':a.honey=site.title;break
    case 'valley':main.valley=site.title;break
    case 'sanctuary':for(const tree of group.slice(1))tree.sanctuary=site.title;break
+   default:{
+    if(!site.id.startsWith('local-'))break
+    // Un seul coin aménagé par île. Les autres formations restent
+    // naturelles et conservent leurs effets de terrain habituels.
+    const host=main.f===2?b:main
+    if(!map.localScenery)map.localScenery=host.localScenery={title:site.title,id:game.def.id}
+    break
+   }
   }
  }
 }
@@ -39,6 +48,54 @@ function clearing(t,onPath,hash){
   if(h<.085||h>.21)continue
   if([-.27,0,.27].some(d=>[-.17,.17,0].some(v=>onPath(x+d,z+v)||abs(h-t.H(x+d,z+v))>.038)))continue
   return {x,z,h}
+ }
+}
+
+// Les petites haltes longent les berges et les sentiers. Réserver leur
+// emprise avant les plantations, garder la végétation à sa saison.
+export function localScenery(t,{obj,view,margin,onPath,lots,hash,season,water}){
+ const {id,title}=t.localScenery
+ if(id===5)return // la saline et ses tas de sel suivent le terrain du marais
+ for(let j=0;j<90;j++){
+  const a=hash(3173)*6.28+j*2.4,r=.78+.68*hash(1301+j)
+  const x=t.x+r*cos(a),z=t.z+r*sin(a),h=t.H(x,z)
+  if(h<.085||h>.28||onPath(x,z)||margin(x-t.x,z-t.z)<.34||water(x,z)<.18)continue
+  if([-.24,.24].some(d=>onPath(x+d,z)||onPath(x,z+d)||abs(t.H(x+d,z)-h)>.054||abs(t.H(x,z+d)-h)>.054))continue
+  const put=(model,u,v,k,rotation=.32,dy=-.015)=>obj(model,x+u,t.H(x+u,z+v)+dy,z+v,k,rotation)
+  const cluster=(model,size,n=6)=>{
+   if(season===3)return
+   for(let i=0;i<n;i++)put(model,.26*cos(i*2.4),.23*sin(i*2.4),size*(.76+.4*hash(133+i)),i)
+  }
+  if(id===4){
+   put('MenhirOpale',-.074,0,.4,.29,-.049)
+   put('Bloc39Opale1',.083,.075,.46,.19,-.065)
+   cluster('ArmerieOpale',.71)
+  }else if(id===6){
+   for(let i=-1;i<=1;i++)put('Muret3101',.225*i,-.058*i,.92)
+   if(season!==3)put('BruyereViolette37',.07,.139,1.14)
+  }else if(id===7){
+   put('BoisMort415',0,0,.74)
+   cluster('SalicorneOpale',.86)
+  }else if(t.wind){
+   if(id===9||id===12){
+    put('MousseVent',-.075,0,1.18,.27,-.054)
+    put('MousseVent',.13,.061,.74,.27,-.035)
+    if(season!==3)put('Fougere',0,.19,1.16)
+   }else{
+    put('Banc310',0,0,1.13)
+    put('GaletsVent',.09,.165,.71)
+    cluster('Touffe39HautesHerbes',.71,4)
+   }
+  }else if(t.gorge){
+   if(id===14){put('Cagette36',-.13,0,1.06);put('Panier36',.128,.01,1.11)}
+   else if(id===17)put('PuitsGorge',0,0,.67)
+   else if(id===16)put('Muret3100',0,0,1.31)
+   else put('Bloc39Gres',0,0,.83,.8,-.053)
+   cluster(id===18?'BouquetGorgeOr':'BouquetGorge',.93)
+  }
+  lots.push({x,z,rad:.32})
+  view(title,x,h+.13,z,2.88,.5)
+  return
  }
 }
 

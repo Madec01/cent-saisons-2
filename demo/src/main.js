@@ -52,7 +52,7 @@ import {landscapeGoal} from './campaign/harmony.js'
 import {voyage,takeoffTime,awakeningTime,awakeningFrame,postcard} from './campaign/voyage.js'
 import {marineModels} from './campaign/marine-models.js'
 import {seaLane} from './campaign/marine.js'
-import {planLandscapes,paintSite,moorBoats} from './campaign/scenic-art.js'
+import {planLandscapes,paintSite,moorBoats,localScenery} from './campaign/scenic-art.js'
 import {watershed} from './campaign/watershed.js'
 import {linkVillages,trailNodes,countryBend} from './campaign/trails.js'
 import {makeToken,waterPreview} from './campaign/token.js'
@@ -2786,6 +2786,11 @@ function habitat37(t,map,hash,onPath,trees,win,cover){
     const [x,z]=sample(i)
     if(H(x,z)<.085||margin(x-X,z-Z)<.38||t.water(x,z)<.17||onPath(x,z)||hypot(x-X,z-Z)<.74)continue
     place('SalineOpale',x,z,1.08,.41)
+    if(t.localScenery){
+     closeup35(t.localScenery.title,x,H(x,z),z,2.97,.38)
+     const u=x+.266,v=z-.12
+     if(!onPath(u,v)&&H(u,v)>.076&&t.water(u,v)>.09)place('Panier36',u,v,.88,.13)
+    }
     closeup35('Saline',x,H(x,z),z,2.52,.38)
     saline={x,z}
     break
@@ -3562,6 +3567,7 @@ function terrain(t,map){
  else if(!win)obj(i%2?'Fleurs':'Boutons-or',x,H(x,z)-.01,z,.65,i)
  }
  }
+ if(t.localScenery)localScenery(t,{obj,view:closeup35,margin,onPath,lots,hash,season,water})
  if(t.honey||t.harvest||t.valley)paintSite(t,{obj,view:closeup35,margin,onPath,lots,hash,season})
  if(!t.wind)workRow33(t,rot,crop,onPath)
  const ix=merged?Math.round(t.furrow.column(X,Z)):0,iz=merged?Math.round(t.furrow.along(X,Z)/.103):0
@@ -4988,6 +4994,10 @@ function riverRoute(map){
   for(const a of descent.reverse())append(...a)
   const pool=path.at(-1).len; springs.push(path.at(-1))
   const exit=body.exit35
+  const estuary=cells.at(-1)
+  if(exit&&estuary?.ocean){
+   closeup35(estuary.ocean,exit.x-.76*exit.dx,.13,exit.z-.76*exit.dz,4.87,Math.atan2(exit.dx,exit.dz)+.21)
+  }
   // La chute continue dans la vasque, puis son écume se dissipe sur place.
   if(!cells.length)append(first.x,-.012,first.z,.19,0)
   for(let i=0;i<=(exit?.index??cells.length-1);i++){
@@ -5034,7 +5044,7 @@ function riverRoute(map){
     p.rapid=smooth01((s+.49)/.38)*(1-smooth01((s-.12)/.5))
     p.r*=1+.34*p.rapid
    }
-   nextDrop=a.len+4.9+1.67*phase
+   nextDrop=a.len+(estuary?.ocean?3.81:4.9)+1.67*phase
   }
   body.streamPath=path.slice(descent.length-1)
   if(cells.length&&season===2)body.drift415=path.filter(v=>!v.fall&&v.y>-.011)
@@ -5192,7 +5202,7 @@ function draw(arrival=false,deferPaint=false,plot=null){
  reset33();rows33.length=fleet.length=pollinators.length=hands33.length=birds33.length=0;
  populate();ren.shadowMap.needsUpdate=true;let map=new Map(tileList.map(t=>[key(t.q,t.r),t]));
  map.joints=new Map();connectDistricts(map);farms36(map);shores=outline(map);estuaries35(map);ecology37(map);planSites(map);linkVillages(map);map.ridges41=ridges41(map)
- if(campaign?.game?.board===board&&!onMap&&!foyer)planLandscapes(campaign.game,map)
+ if(campaign?.game?.board===board&&!onMap&&!foyer)planLandscapes(campaign.game,map,waterMap)
  // Une pousse peut se produire avant le premier tour ou entre deux tours.
  const last=action&&!paused?map.get(key(action.q,action.r)):null
  const bridge=last&&action.bridge?map.get(key(action.bridge.q,action.bridge.r)):null

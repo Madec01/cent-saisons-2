@@ -1,3 +1,5 @@
+import {campaignIsland} from '../src/data/campaign.js'
+import {courses} from '../src/campaign/lessons.js'
 import assert from 'node:assert/strict'
 import {FreeBoard} from '../src/campaign/free-island.js'
 import {landscapes,previewLandscapes} from '../src/campaign/landscapes.js'
@@ -50,3 +52,20 @@ assert.equal([...map.values()].filter(t=>t.mill).length,1)
 assert.ok([...g.board.tiles.values()].every(t=>!t.mill))
 assert.deepEqual(previewLandscapes(g,{q:2,r:0},{family:'field'}),[])
 console.log('Paysages, géographie, ordre de pose, aperçus et moulin partagé OK')
+
+for(let island=4;island<=18;island++){
+ const def=campaignIsland(island)
+ const {tile,pair}=def.localBonus||{tile:'water',pair:['rock','hamlet']}
+ const group=[[0,0,tile],[1,0,pair[0]],[1,-1,pair[1]]]
+ verify('local-'+island,group,def)
+ assert.equal(landscapes(game(group)).find(s=>s.id.startsWith('local-')),undefined)
+}
+const strait=[[-1,0,'rock'],[0,0,'water'],[1,0,'water'],[2,0,'water']]
+const river=[...strait,[1,-1,'sand'],[0,-1,'sand'],[-1,1,'sand'],[0,1,'sand']]
+const ocean=cells=>landscapes(game(cells)).some(s=>s.id==='ocean')
+assert(!ocean(strait))
+assert(ocean(river))
+assert(!ocean([...river,[2,-1,'hill'],[3,-1,'hill'],[3,0,'hill'],[2,1,'hill'],[1,1,'hill']]))
+assert(!ocean(river.slice(1)))
+assert(courses[0].lessons.some(([at,title])=>at>10&&title==='Les paysages'))
+console.log('Océan, côte, bassin clos, tutoriel et 15 associations régionales OK')
