@@ -25,7 +25,7 @@ with sync_playwright() as pw:
  for source,call in [('main','ren.render(scene,camera)'),('campaign/atlas-sea','renderer.render(scene,camera)')]:
   body=Path('src/'+source+'.js').read_text().replace('requestAnimationFrame(animate)','void 0').replace(call,'if(window.takeShot)ren.render(scene,camera)' if source=='main' else 'void 0')
 
-  if source=='main':body=body.replace('geometry(p,c,true)','geometry(p,c,!window.fullScan)').replace('t.coastBins=indexShore(t)','t.coastBins=window.fullScan?null:indexShore(t)')+'''
+  if source=='main':body=body.replace('const reuse=cached?.ready','const reuse=cached?.ready;if(reuse)window.kept++').replace('geometry(p,c,true)','geometry(p,c,!window.fullScan)').replace('t.coastBins=indexShore(t)','t.coastBins=window.fullScan?null:indexShore(t)')+'''
 window.islandTrial=(id,n)=>{
  if(!$('devPanel').open)$('devMenu').click()
  const choose=(k,v)=>{const el=$(k);el.value=v;el.dispatchEvent(new Event('change'))}
@@ -35,20 +35,30 @@ window.islandTrial=(id,n)=>{
  if($('devPanel').open)throw Error($('devError').textContent)
  return [campaign.id,campaign.game.placements,campaign.target?.[0]]
 }
-window.verify=()=>{
+window.verify=(place=false)=>{
  const faces=()=>tileList.map(t=>{
   const {start,end,geo}=t.bank
-  return ['position','color','normal'].map(id=>geo.attributes[id].array.slice(start,end))
+  return ['position','color','normal','uv'].map(id=>{
+   const a=geo.attributes[id]
+   return a?.array.slice(start/3*a.itemSize,end/3*a.itemSize)||[]
+  })
  })
- window.fullScan=false;draw()
- let a=performance.now();draw();const hot=faces(),elapsed=performance.now()-a
+ paused=true;window.fullScan=false;draw(false,true)
+ if(place){
+  const spot=board.legalCells().find(v=>campaign.allowed(v.q,v.r))
+  campaign.place(spot.q,spot.r)
+  board=campaign.game.board
+  $('season').selectedIndex=SEASONS.indexOf(campaign.game.season)
+ }
+ window.kept=0
+ let a=performance.now();draw(false,true);const hot=faces(),elapsed=performance.now()-a
  window.fullScan=true;dryGround.clear()
- a=performance.now();draw();const cold=faces(),base=performance.now()-a
+ a=performance.now();draw(false,true);const cold=faces(),base=performance.now()-a
  for(const [i,tile] of hot.entries())for(const [j,array] of tile.entries()){
   const other=cold[i][j]
   if(other.length!==array.length||!array.every((n,k)=>n===other[k]))throw Error('Écart au sol '+i+' '+j)
  }
- return [tileList.length,Math.round(elapsed),Math.round(base)]
+ return [tileList.length,Math.round(elapsed),Math.round(base),window.kept]
 }
 '''
   p.route('**/src/'+source+'.js',lambda route,request,body=body:route.fulfill(content_type='application/javascript',body=body))
@@ -58,6 +68,10 @@ window.verify=()=>{
  for id,n in [(1,19),(5,30),(12,42),(13,31)]:
   print(p.evaluate('([id,n])=>islandTrial(id,n)',[id,n]),flush=True)
   print('Sols identiques, durées avec/sans réemploi et index côtier (ms)',p.evaluate('verify()'),flush=True)
+  # Le scénario des Gorges démarre à une seule pose de la fin.
+  if id in (5,12,13):
+   for _ in range(1 if id==13 else 2):
+    print('Après pose, géométrie et UV identiques',p.evaluate('verify(true)'),flush=True)
   assert not errors,errors[:2]
  b.close()
 srv.shutdown()

@@ -78,7 +78,7 @@ export function placeRelics(items,scene){
   theatre.add(group);nodes.push(o)
   const phase=items.indexOf(item)*2
   motion.push(time=>{
-   const t=time+phase,{yaw,span}=view()
+   const t=time+phase,{yaw,span,width=0}=view()
    const since=born.get(item.id)
    const age=since===undefined?4:Math.max(0,time-since)
    const u=Math.min(1,age/1.36),up=1-(1-u)**3
@@ -86,14 +86,16 @@ export function placeRelics(items,scene){
    o.position.y=base*up+.072*Math.sin(t*1.6)+.19*Math.sin(Math.PI*u)
    const shake=item.id==='key'?Math.sin(age*39)*Math.exp(-((age-.67)**2)/.022)*.25:0
    o.rotation.set(model==='casket'?-.18:-.56,yaw+.33*Math.sin(t*.8)+up*Math.PI*2,(item.id==='key'?-.46:.14)+shake,'YXZ')
-   o.scale.setScalar(Math.min(.72,.39+span*.016)*growth*up)
+   const size=Math.min(.72,.39+span*.016)
+   const cap=width?Math.min(1,36*span/(width*size)):1
+   o.scale.setScalar(size*cap*growth*up)
    lights.forEach((s,i)=>{
     const a=2.4*i+t*.7,radius=o.scale.x*1.1+.44*(1-u)
     let y=o.position.y+Math.sin(a*2.5)*radius*.76
     if(item.id==='seed'&&i%3===0)y=.075
     if(item.id==='shutter')y+=.27*Math.cos(2*t+i)
     s.position.set(pos.x+Math.cos(a)*radius,y,pos.z+Math.sin(a)*radius*.8)
-    const k=(.54+.43*Math.cos(t*2.8+3*i))*growth*(i<4?1.27:1.55*(1-u))
+    const k=cap*(.54+.43*Math.cos(t*2.8+3*i))*growth*(i<4?1.27:1.55*(1-u))
     s.rotation.z=item.id==='shutter'?Math.sin(t+i)*1.3:0
     s.scale.set(k,item.id==='shutter'?2.4*k:1.9*k,k*.66)
    })

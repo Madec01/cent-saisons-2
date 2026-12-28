@@ -2099,7 +2099,7 @@ body:is(.travellingSeeds,.inField,.previewing,.sowing,.choosingHouse) #wonderNot
  padding:8px 14px;text-align:center;box-shadow:0 2px 6px #001c2359;
  font:13px/1.3 system-ui;color:#fff6df
 }
-#vitalLens .lensCaption{top:calc(var(--north) + 157px)}
+#vitalLens .lensCaption{top:max(var(--belowGifts,0px),var(--north) + 157px)}
 #vitalLens .lensCaption strong{display:block;color:#ffe2a1;font:italic 20px/1.3 Georgia,serif}
 #vitalLens .lensKey{bottom:calc(var(--south) + var(--deck) + 91px);white-space:nowrap}
 .lensKey span+span{margin-left:12px}
@@ -2110,12 +2110,9 @@ body:is(.travellingSeeds,.inField,.previewing,.sowing,.choosingHouse) #wonderNot
 @media(max-height:700px){
  #vitalLens :is(.lensCaption,.lensKey){font-size:11px;padding:5px 9px}
  #vitalLens .lensCaption strong{font-size:16px}
- #vitalLens .lensCaption{top:calc(var(--north) + 141px)}
 }
 @media(max-height:510px){
- #vitalLens .lensCaption{top:calc(var(--north) + 76px)}
  #vitalLens .lensCaption span{display:none}
- #vitalLens .lensKey{bottom:calc(var(--south) + 68px)}
 }
 .navigator:has(#vitalToggle[aria-pressed=true]) #branchTip{display:none}
 #vitalLens[data-view=tile] .lensKey span:before{border:none;content:'+';font:bold 12px system-ui}
@@ -2176,4 +2173,36 @@ body:is(.travellingSeeds,.inField,.previewing,.sowing,.choosingHouse) #wonderNot
  #escaleHow{margin-top:6px;line-height:1.3}
  .escaleNav{margin-top:8px}
  #escale small{margin-top:4px}
+}
+
+/* Le rameau emprunte la ligne du compteur pendant la lecture de la carte. */
+#vitalLens.compact[data-view=island] .lensCaption strong{display:none}
+#vitalLens.compact .lensCaption{font-size:12px;padding:4px 10px}
+@media(min-height:511px){
+ .navigator main:has(#vitalLens:not([hidden]) .lensKey:not([hidden])) #reserve{visibility:hidden}
+ #vitalLens .lensKey{bottom:max(var(--aboveTray,0px),var(--south) + var(--deck) + 6px);padding:4px 10px}
+}
+@media(max-height:700px){
+ #vitalLens[data-view=island] .lensCaption strong{display:none}
+ #vitalLens[data-view=island] .lensCaption span{display:block}
+ #vitalLens .lensCaption{top:max(var(--belowGifts,0px),var(--north) + 126px)}
+}
+@media(max-height:510px){
+ #vitalLens .lensCaption{top:max(var(--belowGifts,0px),var(--north) + 52px);padding:2px 9px;font-size:11px}
+ #vitalLens .lensKey{bottom:max(var(--aboveTray,0px),var(--south) + 60px);padding:2px 9px}
+ #vitalLens[data-view=tile] .lensCaption span{display:block}
+}
+.navigator.snowContrast #reserve,.navigator.snowContrast #advice:not(.teaching){
+ background:#082934a8;border-radius:16px;padding:3px 9px;
+ text-shadow:0 1px 3px #06192b
+}
+.navigator.snowContrast #reserve{opacity:1}
+@media(max-height:420px) and (min-aspect-ratio:3/2){
+ #vitalLens[data-view=island] .lensCaption,#vitalLens .lensKey{
+  top:55%;bottom:auto;translate:0 -50%;max-width:22vw;padding:6px 8px;
+  border-radius:12px;line-height:1.55;font-size:11px
+ }
+ #vitalLens[data-view=island] .lensCaption{left:calc(var(--west) + 6px)}
+ #vitalLens .lensKey{left:auto;right:calc(var(--east) + 6px);text-align:left}
+ #vitalLens .lensKey span{display:block;margin:0}
 }

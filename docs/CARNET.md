@@ -12,6 +12,14 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V5.0.13 et démo 1.77 · Des îles plus fluides, un calque plus léger
+
+- Quand tu poses une graine, le jeu réutilise les sols restés identiques. Il vérifie les raccords du relief, les sillons, les rives et le tracé des gorges. Il recalcule les berges en mouvement, les terrains transformés et les transitions saisonnières qui en ont besoin. Les décors et les chemins continuent à évoluer.
+- Sur grand plateau tactile, le mode Détaillé simplifie les modèles lointains en vue d’ensemble et restitue les détails au rapprochement et en photo. Le réglage Léger espace les calculs des ombres. Feuilles, lucioles et embruns hors champ demandent moins de calculs.
+- Le rameau laisse davantage voir le paysage. La légende se fait plus compacte et les pourcentages évitent ses bandeaux. Un indice qui manquerait de place près de la graine reste accessible dans « Détail ».
+- Sur les grandes îles, zoomer pendant un aperçu rapproche doucement la zone de pose. Les objets à chercher prennent moins de place en gros plan. La lumière de lune aide à lire le sol pendant la construction et le texte reste contrasté sur la neige.
+- Dans les Terres des Gorges, le pied du grès descend plus progressivement vers la plaine et la neige des escarpements laisse transparaître la roche.
+
 ## V5.0.12 et démo 1.76 · Les nouveautés du voyage
 
 - Après une première restauration, touche « Carte » au bilan. Si cette escale ouvre une nouvelle possibilité, un feuillet illustré explique son intérêt, montre la commande et décrit le geste à faire. La carte et le récit attendent la fin de la lecture.

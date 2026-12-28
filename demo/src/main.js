@@ -79,7 +79,7 @@ import {travellerUI} from './campaign/traveller-ui.js'
 import {travellerScene} from './campaign/traveller-scene.js'
 import { campaignUI } from './campaign/interface.js'
 import * as T from '../vendor/three.module.min.js';
-import {groundCache,indexShore,localShore,faceNormals} from './campaign/ground-cache.js'
+import {groundCache,storeSector,reuseSector,indexShore,localShore,faceNormals} from './campaign/ground-cache.js'
 import {qualityWindow,protectGraphics} from './campaign/graphics-health.js'
 import { opening,islandSeconds,transition as approachSeconds,titleProgress } from './campaign/opening.js'
 import {memoryFrame} from './campaign/remembrance.js'
@@ -918,12 +918,14 @@ function light(dt=0){
  if(shadowTime!==solar||shadowSeason!==season){
   sun.position.set(22*sunSide.value,5.3+height*(isDay?[19,22,17,12][season]:15),7+season*1.5)
   sun.position.setLength(32)
-  if(shadowSeason!==season||!dt||clock-lastShadow34>=profile34.delay)ren.shadowMap.needsUpdate=true
+  if(shadowSeason!==season||!dt||clock-lastShadow34>=(overview34 ? .09 : profile34.delay))ren.shadowMap.needsUpdate=true
   shadowTime=solar;shadowSeason=season
  }
  sun.color.set([0xffedd5,0xffedcb,0xffdeac,0xe3efff][season]).lerp(tint.value,warm*.84).lerp(moonTint,n)
  sun.intensity=((1.87+elev*.57)*direct.value*(1-n)+.556*n)*(1-.55*cloud.value)
  sky.intensity=((1.14+elev*.32)*(1-.26*fade)*(1-n)+.966*n)*(1-.13*cloud.value)
+ if(campaign&&shown&&!onMap&&!tour44&&!sailing419&&!foyer&&!balcony?.active&&!photoTools?.active)
+  sky.intensity+=.21*n*smooth01((span-9)/15)
  sky.color.set([0xd6e8fe,0xdbeaff,0xeee2da,0xc3dafe][season]).lerp(sunsetSky,warm*.69).lerp(twilight,fade).lerp(nightSky,n)
  sky.groundColor.set(0xe4c498).lerp(sunsetGround,warm).lerp(nightGround,n)
  lampPower.value=n*lamps.value
@@ -1168,7 +1170,12 @@ function outline(map){
  for(let a of points.values())for(let [i,p] of a.samples.entries()){
  p.before=i?a.samples[i-1]:a.prev.samples[17];p.after=i<17?a.samples[i+1]:a.next.samples[0];all.push(p)}
  for(let n=0;n<86;n++){
- for(let p of all)for(let k of ['u','v','cliff'])p[k+'2']=.4*p[k]+.3*(p.before[k]+p.after[k])
+ for(const p of all){
+  const a=p.before,b=p.after
+  p.u2=.4*p.u+.3*(a.u+b.u)
+  p.v2=.4*p.v+.3*(a.v+b.v)
+  p.cliff2=.4*p.cliff+.3*(a.cliff+b.cliff)
+ }
  for(let p of all){p.u=p.u2;p.v=p.v2;p.cliff=p.cliff2}}
  let index=new Map()
  for(let p of all){
@@ -2895,17 +2902,20 @@ function flecks39(){
  const m=batch33(sprite39,motes39,seeds.length)
  motion.push(sec=>{
   const n=smooth01((night.value-.04)/.77),bright=1.-weatherNow.rain
-  m.count=Math.ceil(profile34.particles*seeds.length)
+  const count=Math.ceil(profile34.particles*seeds.length)
+  m.count=0
   motes39.opacity=bright*(.51+.48*n)
   motes39.color.setRGB(1,.74+.21*n,.36-.28*n)
-  for(let i=0;i<m.count;i++){
+  for(let j=0;j<count;j++){
+   const i=floor(j*seeds.length/count)
    const {x,y,z,phi,marsh}=seeds[i]
+   if(cam34&&!inView34(x,y+.4,z,1.3))continue
    const s=sec*(.48+.38*rnd(i,82))+phi*7
    const blink=(.53+.47*sin(s*3.1))**2
    const day=(.024+.048*rnd(i,3))*(.49+.51*sin(s))*(season===0?1:.72)
    const size=riseAt(x,z,1.1)*((1.-n)*day+n*(marsh?.122:.053)*(blink*.93+.07))
    const h=y+.27+.16*sin(s*.87)+.28*rnd(i,72)
-   stamp33(m,i,x+.34*cos(s)+.083*sin(s*2.9),h,z+.34*sin(s*.74),size,size,size,-angle,yaw)
+   stamp33(m,m.count++,x+.34*cos(s)+.083*sin(s*2.9),h,z+.34*sin(s*.74),size,size,size,-angle,yaw)
   }
   m.instanceMatrix.needsUpdate=true
  })
@@ -3333,6 +3343,7 @@ function buildTile(t,map,obj){
  // L’eau, les parois et les routes intercalées changent la numérotation
  // des sommets. Les triangles du sol gardent le même ordre de pose en pose.
  if(f===0||hasShoals())geoInfo.faces=f===4?t.bed36:[]
+ else if(f===4)geoInfo.bed=t.bed36
  // La tuile posée n'existait pas lors du cliché de la saison précédente.
  // Calculer les deux palettes sur les mêmes sommets, sans reconstruire le plateau.
  const affected=seasonSource?.placed
@@ -3379,7 +3390,14 @@ function buildTile(t,map,obj){
   const fresh=smooth01(.43+1.85*noise(.51*x+13,.51*z-9)+.52*noise(1.7*x,1.7*z))
   if(fresh>0)col=col.clone().lerp(rgb(t.wind?'74974e':t.opal?'82924f':'809948'),fresh*.87)
  }
- if(season===1&&patches.length&&grass.includes(h)){
+ // Le bas des parois garde la couleur du grès sous les plaques de neige.
+ if(t.gorge&&win&&y>.22&&(h==='dee9e8'||h==='cedfe2')){
+  const rock=rgb('b18e7c')
+  for(const [u,v,w] of [a,d,b]){
+   const k=.62*smooth01((v-.22)/.23)*smooth01((slope+.014-.032*noise(u*3,w*3))/.093)
+   c.push(col.r+(rock.r-col.r)*k,col.g+(rock.g-col.g)*k,col.b+(rock.b-col.b)*k)
+  }
+ }else if(season===1&&patches.length&&grass.includes(h)){
   const straw=rgb(['c7aa66','ceb270','c5b362'][floor(j*3)])
   for(const v of [a,d,b]){
    const w=v.dryCover??=dryCover(patches,v[0],v[2],noise)
@@ -3434,9 +3452,9 @@ function buildTile(t,map,obj){
  }
  return (f===4||f===7||t.lagoon37)&&min(a[1],b[1],d[1])<-.007?water(x,z):10
  }
- const cached=dryGround.get(t,adj,hills,season,board.get(q,r)?.dry,outgoing,campaign&&!onMap&&!foyer&&!t.landscape)
+ const cached=dryGround.get(t,adj,hills,season,board.get(q,r)?.dry,outgoing,campaign&&!onMap&&!foyer,body,map.joints,!!geoInfo.faces)
  const reuse=cached?.ready
- function land(a,b,d,inner){
+ function land(a,b,d){
  if(geoInfo.faces)geoInfo.faces.push(p.length)
  else if(f===4)t.bed36.push(p.length)
  // Prolonger la couleur des petits fonds dans les passes du marais.
@@ -3448,9 +3466,6 @@ function buildTile(t,map,obj){
   c.length-=9
  }
  const waterDistance=paintFace(a,b,d,season,grassNow)
- if(inner&&cached)for(let i=p.length-9;i<p.length;i++){
-  cached.positions.push(p[i]);cached.colors.push(c[i])
- }
  // Pendant le retrait, conserver une surface sous les anciennes berges.
  // La terre qui remonte la masque naturellement au fil de la transition.
  const before=t.oldBed
@@ -3461,36 +3476,39 @@ function buildTile(t,map,obj){
  }
  if((waterDistance<.18||retreat)&&(!marine||t.flood43))surface415(a,d,b)
  }
+ const seamIds=cached&&!reuse?new Set():null
+ if(reuse)for(const [id,x,y,z] of cached.seams)map.joints.set(id,[x,y,z])
  for(let k=0;k<6;k++){
+ let edgeRow
+ if(reuse){
+  const block=cached.sectors[k]
+  reuseSector(block,p,c,geoInfo,coast43.cuts)
+  edgeRow=block.rim
+ }else{
+ const base=p.length,first=(geoInfo.faces||geoInfo.bed)?.length,uv=geoInfo.waterUV.length,cut=coast43.cuts.length
  let a=PI/6+k*PI/3,b=a+PI/3,L=[];
- for(let i=0;i<=n;i++){L[i]=[];for(let j=reuse?max(0,n-i-1):0;j<=n-i;j++){
+ for(let i=0;i<=n;i++){L[i]=[];for(let j=0;j<=n-i;j++){
  let x=X+2*(i*cos(a)+j*cos(b))/n,z=Z+2*(i*sin(a)+j*sin(b))/n;
  if(i*j&&i+j<n){const jitter=f===4?.036:.09;x+=jitter*(hash(712*k+51*i+j)-.5);z+=jitter*(hash(73*k+90*i+j)-.5)}
  let [u,v,e,rock]=tide(t,x,z),sand=cover(u,v),height=H(u,v,sand)
  if(i+j===n){
   const id=cid(x,z)
-  if(map.joints.has(id))[u,height,v]=map.joints.get(id)
+  const shared=map.joints.has(id)
+  if(shared)[u,height,v]=map.joints.get(id)
   else map.joints.set(id,[u,height,v])
+  if(seamIds&&!seamIds.has(id)){seamIds.add(id);cached.seams.push([id,u,height,v,shared])}
  }
 
  L[i][j]=[u,height,v,e,rock,sand]}}
  for(let i=0;i<n;i++)for(let j=0;j<n-i;j++){
- // Chaque rangée intérieure contient deux triangles par cellule, puis
- // un dernier triangle avant la couture. Conserver les indices de pose.
- if(reuse&&j===0&&i<n-1){
-  const count=2*(n-i)-3,end=cached.index+9*count
-  if(geoInfo.faces)for(let k=0;k<count;k++)geoInfo.faces.push(p.length+9*k)
-  for(let k=cached.index;k<end;k++){p.push(cached.positions[k]);c.push(cached.colors[k])}
-  cached.index=end;j=n-i-2
-  land(L[i+1][j],L[i+1][j+1],L[i][j+1],false)
-  continue
+ land(L[i][j],L[i+1][j],L[i][j+1])
+ if(i+j<n-1)land(L[i+1][j],L[i+1][j+1],L[i][j+1])}
+ edgeRow=L.map((row,i)=>row[n-i]).reverse()
+ if(cached)storeSector(cached,p,c,geoInfo,coast43.cuts,base,first,uv,cut,edgeRow)
  }
- land(L[i][j],L[i+1][j],L[i][j+1],i+j<n-1)
- if(i+j<n-1)land(L[i+1][j],L[i+1][j+1],L[i][j+1],i+j<n-2)}
- if(t.rim)for(let i=0;i<n;i++)t.rim.push(L[n-i][i])
+ if(t.rim)for(let i=0;i<n;i++)t.rim.push(edgeRow[i])
  if(!adj[(5-k+6)%6])for(let i=0;i<n;i++){
- let u=L[n-i][i],v=L[n-i-1][i+1],low=(a,h)=>[a[0],h,a[2]];
-
+ let u=edgeRow[i],v=edgeRow[i+1],low=(a,h)=>[a[0],h,a[2]];
  let edge=t.border[k],left=edge.samples[i],right=left.after
  if(left.isCliff39){
   left.land41=u;right.land41=v
@@ -5147,15 +5165,29 @@ function paint(){
  perfMeter?.frame(ren.info,profile34.title,paused,undefined,performance.now()-renderStart,requested34==='auto')
  if(campaign&&ghost&&!$('cycleHint').hidden){
   const pt=new T.Vector3(ghost.x,.32,ghost.z).project(camera)
-  const hint=$('cycleHint'),half=hint.offsetWidth/2+6
-  hint.style.left=max(half,min(cv.clientWidth-half,(pt.x+1)*cv.clientWidth/2))+'px'
-  hint.style.top=max(135,min(cv.clientHeight-149,(1-pt.y)*cv.clientHeight/2-1.6*cv.clientWidth/span-(document.querySelector('#explainPose .closePromise')?42:0)))+'px'
+  positionClue(pt)
  }
  wave.render(camera,clock)
  if(frost)drawFrost()
  if(drop)drawEffects()
  lens.frame(campaign&&!onMap&&(!drop||ghost)&&!tour44&&!departure&&!nature?.watching&&!sailing419&&!foyer&&!balcony?.active)
 
+}
+// Le gain et la lecture du terrain priment. Le détail de pose conserve
+// toujours l’indice, même quand aucune place ne reste entre les commandes.
+function positionClue(pt){
+ const hint=$('cycleHint'),w=hint.offsetWidth,h=hint.offsetHeight
+ if(!w||!h)return
+ const box=cv.getBoundingClientRect(),x=(pt.x+1)*box.width/2,y=(1-pt.y)*box.height/2
+ const dx=max(w/2+6,min(box.width-w/2-6,x))
+ const panels=['explainPose','advice','info','reserve','tray','stats','seasonTitle','fieldQuill','wishes','storyButton','giftsBar','vitalToggle','discover','pocket']
+  .map(id=>$(id)?.getBoundingClientRect()).filter(r=>r?.width)
+ const step=1.6*box.width/span
+ const bottom=[y-step,y+step+h].find(b=>b-h>8&&b<box.height-8&&
+  !panels.some(r=>dx+w/2+box.left>r.left-5&&dx-w/2+box.left<r.right+5&&
+   b+box.top>r.top-5&&b-h+box.top<r.bottom+5))
+ hint.style.visibility=bottom===undefined?'hidden':''
+ if(bottom!==undefined){hint.style.left=dx+'px';hint.style.top=bottom+'px'}
 }
 function fit(glide=false){
  const from=glide?[cx,cy,cz,span]:null
@@ -5779,7 +5811,7 @@ function draw(arrival=false,deferPaint=false,plot=null){
   views.at(-1).pitch=.49
  }
  wishViews=campaign&&!onMap?celebrate({theatre,figure,part,block:block38,stone,tiles:tileList,night,breeze,motion,groundAt,rise:riseAt},campaign.wishes):[]
- relicViews=campaign&&!onMap?placeRelics(campaign.markers,{theatre,cell,motion,riseAt,groundAt,wind:gustAt,born:relicBirths,view:()=>({yaw,span})}):[]
+ relicViews=campaign&&!onMap?placeRelics(campaign.markers,{theatre,cell,motion,riseAt,groundAt,wind:gustAt,born:relicBirths,view:()=>({yaw,span,width:cv.clientWidth})}):[]
  lanterns()
  if(campaign&&!onMap&&!foyer&&campaign.game?.queue&&firstSpring!==0){
   const env={tiles:tileList,season,night,weather:weatherNow,figure,person:person38,offset:offset38,part,
@@ -5835,6 +5867,7 @@ function replay(){
 }
 function signed(n){return n>0?'+'+n:String(n)}
 function ui(){
+ document.body.classList.toggle('snowContrast',season===3)
  if(campaign){
   if(onMap)return
   if(departure){
@@ -7631,15 +7664,17 @@ function leafStorm33(){
  const p=sources[floor(sources.length*.4)]
  feature('Feuilles au vent',{position:new T.Vector3(p.x+.32,p.y*.65,p.z)},3.5,.18)
  motion.push(sec=>{
-  leaves.count=Math.ceil(count*profile34.particles)
-  for(let i=0;i<leaves.count;i++){
+  const budget=Math.ceil(count*profile34.particles)
+  leaves.count=0
+  for(let i=0;i<budget;i++){
    const {p,offset,rate}=falling[i]
+   if(cam34&&!inView34(p.x,p.y*.5,p.z,2.1))continue
    let a=(sec*rate+offset)%1,g=gustAt(p.x,p.z,sec-a),w=breeze.value*(1+.85*lee.air(p.x,p.z))
    let x=p.x+.13*sin(i)+a*(.36*w+.47*g)+.13*sin(9*a+i),z=p.z+.17*cos(i)+.29*a*w+.11*sin(13*a+i)
    let h=(groundAt(x,z)?.H(x,z)??-.03)+.022
    let y=max(h,p.y-.09-(p.y-h)*a**1.25+.064*sin(i+12*a))
    let k=(.022+.012*rnd(i,29))*min(1,w*3)*smooth01(a*8)*smooth01((1-a)*7)*riseAt(p.x,p.z,.98)
-   stamp33(leaves,i,x,y,z,k,.003*k/.026,.58*k,sec*4+i,sec*2.4+i,sec*3.1)
+   stamp33(leaves,leaves.count++,x,y,z,k,.003*k/.026,.58*k,sec*4+i,sec*2.4+i,sec*3.1)
   }
   leaves.instanceMatrix.needsUpdate=true
  })
@@ -7649,6 +7684,7 @@ function spray33(p){
  let splash=batch33(stone,froth,32),cloudlet=batch33(plumeGeo,mist33,6)
  feature('Au pied de la cascade',{position:new T.Vector3(p.x,p.y+.39,p.z-.41)},4.12,-.16)
  motion.push(sec=>{
+  if(cam34&&!inView34(p.x,p.y,p.z,1.45)){splash.count=cloudlet.count=0;return}
   let strength=thaw.value*riseAt(p.x,p.z,.8)*(1-night.value*.76)
   splash.count=Math.ceil(32*profile34.particles)
   for(let j=0;j<splash.count;j++){
@@ -7870,10 +7906,11 @@ $('life33').onclick=()=>{
 const profiles34={
  rich:{title:'Détaillé',ratio:2,shadow:1536,delay:0,particles:1,far:0,interval:15},
  normal:{title:'Équilibré',ratio:1.55,shadow:1024,delay:.077,particles:.84,far:78,interval:15},
- lean:{title:'Léger',ratio:1,shadow:768,delay:.134,particles:.52,far:118,interval:31}
+ lean:{title:'Léger',ratio:1,shadow:768,delay:.21,particles:.52,far:118,interval:31}
 }
 let requested34=read('quality34','auto'),tier34='normal',lastShadow34=-10
-let perfMeter
+let perfMeter,overview34=false
+const touch34=matchMedia('(pointer:coarse)')
 const budget34=qualityWindow()
 let profile34=profiles34.normal,lastChange34=0
 function quality34(id){
@@ -8017,7 +8054,13 @@ function prepare34(){
  if(follow?.role38===2)aisle38.value.set(cx,cz,sin(yaw),cos(yaw));else aisle38.value.set(0,0,0,0)
  cam34=camera.matrixWorldInverse.elements
  const refresh=ren.shadowMap.needsUpdate
- const pixels=cv.width/span
+ // Les détails sous le pixel reviennent au rapprochement et en photo.
+ // Deux seuils évitent de permuter les modèles au moindre geste.
+ overview34=tier34==='rich'&&touch34.matches&&tileList.length>30&&!photoTools?.active&&
+  !foyer&&!sailing419&&!tour44&&cv.clientWidth/span<(overview34?38:32)
+ const pixels=(overview34?min(cv.width,cv.clientWidth*1.35):cv.width)/span
+ const far=overview34?profiles34.normal.far:profile34.far
+ const level=overview34?'normal':tier34
  for(let m of world.children)if(m.isInstancedMesh){
   if(m.name.startsWith('Proche')){
    m.visible=pixels>(tier34==='lean'?103:53)
@@ -8025,18 +8068,18 @@ function prepare34(){
    continue
   }
   const home=/^(MaisonGorge|MaisonVent|MaisonEncre|MaisonSel|MaisonCap|Bretonne|Chalet|Longere|Alpage|Colombages|Brique|Pecheur|Auberge)/.test(m.name)
-  if(home&&!lib[m.name+'#far']&&pixels<55&&profile34.far)facade415(m.name)
+  if(home&&!lib[m.name+'#far']&&pixels<55&&far)facade415(m.name)
   const small=lib[m.name+'#far']
   const previous=m.userData.distance?.level
-  const coast=distanceModel(m,lib,pixels,tier34)
+  const coast=distanceModel(m,lib,pixels,level)
   if(coast)m.geometry=coast
   else if(small){
-   const cutoff=(home?min(48,profile34.far):profile34.far)*(m.material===straw||m.name.startsWith('Bouquet')?1.32:1)
+   const cutoff=(home?min(48,far):far)*(m.material===straw||m.name.startsWith('Bouquet')?1.32:1)
    if(pixels<cutoff*(previous?1:.92))m.geometry=small
    else if(previous||pixels>cutoff*1.08)m.geometry=lib[m.name]
   }else if(previous)m.geometry=lib[m.name]
   if(m.userData.detailShadow===undefined)m.userData.detailShadow=/^(Corolles39|Bouquet|Boutons-or|Fleurs|Touffe39|Roseaux|Oyat37|Fougere|Bloc39|Jardin|Massette37|GaletsVent|MousseVent|Champignon|Nenuphar37|ArmerieOpale|SalicorneOpale)/.test(m.name)
-  if(m.userData.detailShadow)m.castShadow=!profile34.far||pixels>profile34.far*.87
+  if(m.userData.detailShadow)m.castShadow=!far||pixels>far*.87
   if(!sailing419&&span<9.5&&!refresh&&m.count>=10&&!drop&&!seasonFade)subset34(m)
   else{
    m.layers.enable(0)
@@ -8136,7 +8179,14 @@ function shootPhoto(format='full',hd=false){
   grid.visible=before;paint()
  }
 }
-function zoom(k,queue=false){nature?.stop(false);if(campaignRoot&&!onMap&&!balcony?.active&&!ghost)firstGesture(campaign,'zoom');balcony?.stop();finishLanding();if(trackingHouse)unfollowHouse();autoFrame=false;mixAt=-1;span=min(board.free?max(65,overviewSpan*1.4):65,max(1.15,span*k));if(queue)cameraDirty34=true;else paint()}
+function zoom(k,queue=false){nature?.stop(false);if(campaignRoot&&!onMap&&!balcony?.active&&!ghost)firstGesture(campaign,'zoom');balcony?.stop();finishLanding();if(trackingHouse)unfollowHouse();autoFrame=false;mixAt=-1
+ const oldSpan=span
+ span=min(board.free?max(65,overviewSpan*1.4):65,max(1.15,span*k))
+ if(span<oldSpan&&campaign&&tileList.length>30&&Number.isFinite(ghost?.x)&&Number.isFinite(ghost.z)){
+  const weight=1-(span/oldSpan)**1.5
+  cx+=(ghost.x-cx)*weight;cz+=(ghost.z-cz)*weight
+ }
+ if(queue)cameraDirty34=true;else paint()}
 $('plus').onclick=()=>zoom(.79);$('minus').onclick=()=>zoom(1.26);
 let treeTimer
 let treeVisit=null
@@ -8200,7 +8250,7 @@ function tap(x,y,pressed,waking=false){
   const hit=ray.intersectObjects(relicViews,false)[0]
   const found=hit?.object||relicViews.find(o=>{
    const p=o.position.clone().project(camera)
-   return o.scale.x>0&&hypot(x-r.left-(p.x+1)*r.width/2,y-r.top-(1-p.y)*r.height/2)<(shown?14:20)
+   return o.scale.x>0&&hypot(x-r.left-(p.x+1)*r.width/2,y-r.top-(1-p.y)*r.height/2)<20
   })
   if(found&&!plot){
    collectRelic(found.userData.item.id)

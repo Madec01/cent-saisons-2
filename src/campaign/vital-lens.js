@@ -91,9 +91,14 @@ export function vitalityLens(cv,camera,groundAt,request){
   toggle.hidden=true
   updating()
  }
+ let consulted=false,occupied=[]
  function switchLens(){
   if(!now||!menu)return
   active=!active;selected=null
+  if(active){
+   layer.classList.toggle('compact',consulted)
+   consulted=true
+  }
   updating();forecast()
   request()
  }
@@ -262,7 +267,8 @@ export function vitalityLens(cv,camera,groundAt,request){
   ctx.save()
   ctx.font='bold '+size+'px '+(isRate?'Georgia,serif':'system-ui')
   const w=Math.ceil(ctx.measureText(text).width)+(isRate&&size>11?12:7),h=Math.ceil(size*(isRate?1.55:1.24))
-  if(x<w/2||x>width-w/2||y<h/2||y>height-h/2){ctx.restore();return}
+  if(x<w/2||x>width-w/2||y<h/2||y>height-h/2||
+     occupied.some(r=>x+w/2>r.left&&x-w/2<r.right&&y+h/2>r.top&&y-h/2<r.bottom)){ctx.restore();return}
   ctx.beginPath();ctx.roundRect(x-w/2,y-h/2,w,h,h/2)
   ctx.fillStyle=bg;ctx.fill()
   ctx.strokeStyle=isRate?'#ffe5a6':'#fff3ccbc';ctx.lineWidth=.9;ctx.stroke()
@@ -291,6 +297,21 @@ export function vitalityLens(cv,camera,groundAt,request){
    if(title.textContent!==name)title.textContent=name
    if(subtitle.textContent!==hint)subtitle.textContent=hint
   }
+  // Les légendes sont dans le même repère que le canevas, même avec encoche.
+  const base=layer.getBoundingClientRect()
+  if(!caption.hidden){
+   const gifts=$('giftsBar')?.getBoundingClientRect()
+   const tray=$('tray')?.getBoundingClientRect()
+   const inset=(key,px)=>{
+    const value=Math.ceil(px)+'px'
+    if(layer.style.getPropertyValue(key)!==value)layer.style.setProperty(key,value)
+   }
+   inset('--belowGifts',gifts?.height?gifts.bottom-base.top+4:0)
+   inset('--aboveTray',tray?.height?base.bottom-tray.top+5:0)
+  }
+  occupied=[caption,keyBar].map(el=>el.getBoundingClientRect()).filter(r=>r.width).map(r=>({
+   left:r.left-base.left-3,right:r.right-base.left+3,top:r.top-base.top-3,bottom:r.bottom-base.top+3
+  }))
   const colors=new Map(),edges=[]
   for(const {a,b,pts} of state.links){
    if(group){

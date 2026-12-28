@@ -86,6 +86,8 @@ function openScore(c,rows,total,candidate,life,restartAdvice){
  for(const [text,pts] of rows)row(text,pts)
  row('Total de la pose',total).className='subtotal'
  previewLinks(body,life,candidate,c.id)
+ const clue=$('cycleHint')
+ if(candidate&&clue&&!clue.hidden&&clue.textContent)add(body,'p',clue.textContent)
  if(life&&c.id===4){
   add(body,'p','++ excellent, + bon, • neutre, − défavorable. Les liens font grandir les deux terres. Les points peuvent varier selon la saison.')
   if(guideHidden(c)&&!c.developer){

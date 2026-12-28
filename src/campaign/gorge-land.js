@@ -27,7 +27,7 @@ export function mesas(mount,links,x,z,base,noise){
   const p=(a*axis.dx+b*axis.dz)*k,q=(a*axis.dz-b*axis.dx)*k+.07*sin(p*5)
   const d=hypot((shape===1?.58:shape===2?.86:.72)*p,q)+.094*noise(5*u,5*v)+.069*sin(4*p-1.7*q)
   const notch=ease(p/.84)*ease((.58-abs(q-.2*sin(p*3)))/.38)
-  const step=.19*ease((2.12-d)/1.12)+.23*ease((1.38-d)/.47)+.18*ease((1.08-d)/.66)+.4*ease((.88-d)/.51)-.155*notch
+  const step=.19*ease((2.29-d)/1.36)+.23*ease((1.38-d)/.47)+.18*ease((1.08-d)/.66)+.4*ease((.88-d)/.51)-.155*notch
   const shoulder=(shape===2?.84:.68)*ease((.62-hypot(p+.48,q-(shape===3?-.79:.81)))/.32)
   crest=max(crest,peak*max(step,shoulder)*ease((2.72-hypot(u-X,v-Z))/1.23))
  }

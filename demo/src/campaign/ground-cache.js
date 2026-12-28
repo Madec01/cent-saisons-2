@@ -1,36 +1,71 @@
-// Ne retenir que les faces sèches intérieures. La dernière couronne et toutes
-// les jonctions restent calculées avec le relief réel des voisins du tour.
+// Chaque sol garde ses six secteurs. Les façades côté mer, les chemins et
+// le décor restent indépendants. Aucun ancien plateau dans le cache.
+function footprint(t,adjacent,hills,season,dry,body,faces){
+ const key=a=>a&&[a.q,a.r]
+ const rows=[t.f,t.wind,t.opal,t.gorge,season,dry,faces,t.ruin,t.portal37?.dx,t.portal37?.dz,
+  adjacent.map(n=>n&&[n.f,n.dry,n.waterKind,n.inlet?.name,n.lagoon37===t]),hills.map(key),
+  t.crop36,t.furrow?.signature,t.inlet?.name,t.inlet?.width,t.inlet?.sides,
+  t.waterKind,!!body?.fedBy,t.stream?.signature,t.springPoint?.x,t.springPoint?.z,
+  key(t.lagoon37),t.lagoon37?.inlet?.name,key(t.dryPass?.a),key(t.dryPass?.b)]
+ // Un seuil peut se déplacer en amont d'une pose. Seule la partie du
+ // profil qui entre dans ce sol intervient dans son empreinte.
+ if(t.pool)rows.push(t.pool.protectedBeds.map(key))
+ for(const cut of t.canyon||[])rows.push(cut.borders.map(key),cut.beds.map(key),
+  cut.nearby.map(a=>[a.x,a.z,a.dx,a.dz,a.l,a.s,a.high,a.end]))
+ return JSON.stringify(rows)
+}
 export function groundCache(){
  const plots=new Map()
- function get(t,adjacent,hills,season,dry,outgoing,enabled){
+ function get(t,adjacent,hills,season,dry,outgoing,enabled,body,joints,faces){
   const key=t.q+','+t.r
-  if(!enabled||t.dryPass||t.canyon||outgoing||t.dormant||t.rim||t.legend||t.f===5||t.aprons||t.berths||
-     t.f===4||t.f===7||adjacent.some(n=>n?.f===4||n?.f===7)){
+  // Le retrait des berges dépend du maillage du tour précédent.
+  if(!enabled||outgoing||t.dormant||t.legend||t.aprons||t.berths||t.oldBed||t.flood43||t.landscape){
    plots.delete(key);return null
   }
-  const signature=[t.f,t.wind,t.opal,t.gorge,season,dry,t.portal37?.dx,t.portal37?.dz,...adjacent.map(n=>n?.dry?"dry"+n.f:n?.f),
-   ...hills.map(n=>n.q+':'+n.r)].join('/')
+  const signature=footprint(t,adjacent,hills,season,dry,body,faces)
   const shore=[]
   for(const s of t.shore)shore.push(s.x,s.z,s.dx,s.dz,s.cliff,s.bluff41,s.cap,s.isCliff39)
   const prior=plots.get(key)
-  if(prior?.signature===signature&&prior.shore.length===shore.length&&shore.every((v,i)=>v===prior.shore[i])){
-   prior.index=0
-   return prior
-  }
-  const entry={signature,shore,positions:[],colors:[],index:0,ready:false}
+  if(prior?.signature===signature&&prior.shore.length===shore.length&&shore.every((v,i)=>v===prior.shore[i])&&
+     (!joints||prior.seams.every(([id,x,y,z,shared])=>{
+      const v=joints.get(id)
+      return !v ? !shared : v[0]===x&&v[1]===y&&v[2]===z
+     })))return prior
+  const entry={signature,shore,seams:[],sectors:[],ready:false}
   plots.set(key,entry)
   return entry
  }
  function finish(entry){
-  if(!entry||entry.ready)return
-  entry.positions=new Float32Array(entry.positions)
-  entry.colors=new Float32Array(entry.colors)
-  entry.ready=true
+  if(entry)entry.ready=true
  }
  function retain(map){
-  for(const key of plots.keys())if(!map.has(key))plots.delete(key)
+  for(const [key,entry] of plots)if(!map.has(key)||(!entry.ready&&entry.sectors.length))plots.delete(key)
  }
  return {get,finish,retain,clear:()=>plots.clear()}
+}
+
+// Les indices changent quand un secteur ou une route le précède. Conserver
+// des décalages relatifs, y compris pour les surfaces d'eau intercalées.
+export function storeSector(entry,positions,colors,bank,cuts,base,first,uv,cut,rim){
+ const faces=bank.faces||bank.bed
+ entry.sectors.push({
+  positions:new Float32Array(positions.slice(base)),colors:new Float32Array(colors.slice(base)),
+  faces:faces?.slice(first).map(i=>i-base),
+  water:bank.waterUV.slice(uv).map((v,i)=>i%3?v:v-base/3*2),
+  cuts:cuts.slice(cut),rim
+ })
+}
+export function reuseSector(block,positions,colors,bank,cuts){
+ const base=positions.length,faces=bank.faces||bank.bed
+ if(faces)for(const offset of block.faces)faces.push(offset+base)
+ const water=block.water
+ for(let i=0;i<water.length;i+=3)bank.waterUV.push(water[i]+base/3*2,water[i+1],water[i+2])
+ for(const v of block.cuts)cuts.push(v)
+ const end=base+block.positions.length
+ for(let i=base;i<end;i++){
+  positions.push(block.positions[i-base])
+  colors.push(block.colors[i-base])
+ }
 }
 
 // Les deux lectures du rivage se font avant puis après déplacement de la

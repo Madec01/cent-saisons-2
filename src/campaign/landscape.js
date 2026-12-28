@@ -36,7 +36,7 @@ export function furrows(fields,neighbours,flatAngle){
   const d=bend(along(x,z))-(1-u)*bend(along(a.x,a.z))-u*bend(along(b.x,b.z))
   return {x:x+ca*d,z:z+sa*d}
  }
- return {angle,point,along,column,follow}
+ return {angle,point,along,column,follow,signature:[start.x,start.z,angle,height]}
 }
 
 // Les prés s'ouvrent en nappes, les touffes hautes sur leurs marges.

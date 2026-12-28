@@ -97,6 +97,13 @@ window.lensForecast=()=>{
   assert p.is_visible('#vitalLens .lensKey')
   assert p.locator('#vitalLens').get_attribute('data-view')=='island'
   assert p.is_visible('#vitalLens .lensCaption')
+  assert p.evaluate('''()=>{
+   const overlaps=(u,v)=>{
+    const a=document.querySelector(u).getBoundingClientRect(),b=document.querySelector(v).getBoundingClientRect()
+    return a.width&&b.width&&a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top
+   }
+   return !overlaps('.lensCaption','#giftsBar')&&!overlaps('.lensKey','#tray')
+  }''')
   if os.getenv('RENDER'):p.screenshot(path='captures/lens'+str(w)+'.png')
   p.tap('#vitalToggle')
   assert p.is_hidden('#vitalLens')
@@ -138,6 +145,20 @@ window.lensForecast=()=>{
  assert 'Harmonie' in p.inner_text('.lensDelta')
  assert p.is_hidden('.lensCaption') and p.is_hidden('.lensKey')
  assert p.evaluate('currentSave()')==before
+ p.evaluate('''()=>{
+  const el=document.getElementById('cycleHint')
+  window.priorHint=el.textContent
+  el.hidden=false;el.textContent='Habitat · Grenouille'
+  lensFrame()
+ }''')
+ assert p.evaluate('''()=>{
+  const a=cycleHint.getBoundingClientRect(),b=explainPose.getBoundingClientRect()
+  return getComputedStyle(cycleHint).visibility==='hidden'||a.bottom<=b.top||a.top>=b.bottom
+ }''')
+ p.tap('#explainPose')
+ assert 'Habitat · Grenouille' in p.inner_text('#balance')
+ p.tap('#account form button')
+ p.evaluate('cycleHint.textContent=priorHint')
  p.tap('#vitalToggle')
  assert p.is_hidden('#cycleHint')
  assert 'Défi paysage' in p.inner_text('.lensChallenge')
