@@ -12,6 +12,14 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.97.2 et démo 1.57.2 · Lire l’harmonie à Portécume
+
+- Le guide présente le rameau et les affinités dès l’arrivée à Portécume. Deux exemples suivent les premières poses. Sur une partie commencée, l’explication revient au premier moment libre. Seule sa fermeture ou une pose après lecture la valide.
+- Passer l’initiation de Brindelune ne masque plus les leçons suivantes. Le réglage global des anciennes sauvegardes reste respecté. Sur Portécume, « Détail » permet de réactiver les conseils.
+- Les signes ++, +, • et − indiquent les affinités sur les bords de la graine en aperçu. Le rameau donne le pourcentage et le multiplicateur. Le bandeau compare l’île avant et après, même sans ouvrir le calque. « Détail » distingue les voisins, les points et les fractions conservées.
+- Le compteur du défi de paysage se distingue du taux de l’île. Aucun changement de score, de seuil ou de règle de progression.
+- Contrôles sur nouvelle partie et reprise à douze poses, y compris les aperçus neutres et mixtes, la fermeture du guide, le maintien sur une terre et les petits écrans tactiles simulés.
+
 ## V4.97.1 et démo 1.57.1 · Le voilier du navigateur
 
 - Le prologue, la mer de l’atlas et l’approche d’une île partagent une coque galbée à bordés de bois, un pont latté, une cabine vitrée, une barre à roue et deux fanaux. La rose des vents de la voile se retrouve sur le tableau arrière.

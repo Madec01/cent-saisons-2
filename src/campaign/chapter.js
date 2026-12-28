@@ -295,6 +295,8 @@ function decode(raw,discover,recovered){
  }
  if(value.prologue===true)out.prologue=true
  if(value.guideOff===true)out.guideOff=true
+ if(value.skipLanding===true)out.skipLanding=true
+ if(value.harmonyExplained===true)out.harmonyExplained=true
  if(value.treeMet===true)out.treeMet=true
  if(value.sawSeason===true)out.sawSeason=true
  if(value.usedPocket===true)out.usedPocket=true
@@ -532,7 +534,7 @@ export class Campaign {
   }
   if(memory&&(!run||restart))return false
   if(!run||restart){
-   run={moves:[],fusions:[],score:0,guide:id===1&&!this.data.plays[1]&&!this.data.guideOff}
+   run={moves:[],fusions:[],score:0,guide:id===1&&!this.data.plays[1]&&!this.data.guideOff&&!this.data.skipLanding}
    if(this.free||chapter[id-1].def.free){
     run.free=true;run.cycle=[];run.regional=true
     if((!this.developer||this.tutorialTrial)&&this.data.learned<stage.harmony)run.intro=this.data.learned

@@ -7,7 +7,7 @@ import {vitality} from '../src/campaign/vitality.js'
 assert.match(pages[3].join(' '),/trois arbres.*Souffle de vie/)
 const port=courses[3].lessons
 assert.equal(port[0][0],0)
-assert.equal(port.find(a=>a[3]==='vitalToggle')[0],6)
+assert.deepEqual(port.filter(a=>a[3]==='vitalToggle').map(a=>a[0]),[0,6])
 assert.ok(port.some(a=>a[2].includes('le doigt')))
 const board=new Board([])
 for(let q=0;q<5;q++)for(let r=0;r<4;r++)board.place(q,r,{family:q%2?'field':'hamlet'})

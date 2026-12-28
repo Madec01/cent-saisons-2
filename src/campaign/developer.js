@@ -195,6 +195,7 @@ export function developer(c,{launch,location,leave,measure}){
     c.tutorialTrial=true
     c.run.guide=c.id===1
     delete c.data.guideOff
+    delete c.data.skipLanding
     delete c.data.treeMet
    }
    for(let i=0;i<view.turn;i++){

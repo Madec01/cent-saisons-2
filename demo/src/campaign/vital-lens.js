@@ -18,20 +18,45 @@ function add(parent,tag,text){
  return node
 }
 
-export function previewLinks(box,v){
+const mark=pts=>pts>1?'++':pts>0?'+':pts<0?'−':'•'
+const quality=pts=>pts>1?'excellent':pts>0?'bon':pts<0?'défavorable':'neutre'
+
+// Les affinités des deux terres restent les mêmes en hiver, même quand
+// leurs points de saison changent. La tendance globale peut, elle, diverger.
+export function matchSummary(links){
+ if(!links.length)return 'Aucun lien'
+ const good=links.filter(l=>l.pts>0).length
+ const bad=links.filter(l=>l.pts<0).length
+ if(links.length===1)return links[0].pts===1?'Bon lien':'Lien '+quality(links[0].pts)
+ if(!good&&!bad)return 'Liens neutres'
+ if(good&&bad)return good+(good>1?' bons liens':' bon lien')+' · '+bad+(bad>1?' désaccords':' désaccord')
+ if(bad)return bad===1?'1 désaccord':bad+' désaccords'
+ if(links.every(l=>l.pts>1))return good+' excellents liens'
+ return good===1?'1 bon lien':good+' bons liens'
+}
+export function previewLinks(box,v,candidate,island){
  if(!v)return
  const {before,after,changes,base,bonus}=v
- const line=add(box,'p','Harmonie '+before.percent+' % → '+after.percent+' %')
+ const local=after.cells.get(id(candidate))
+ const line=add(box,'p','Harmonie de l’île · '+before.percent+' % → '+after.percent+' %')
  line.className='lensCalculation'
- if(base>0)add(line,'span',base+' pts '+factor(v.factor)+' · '+(bonus?'+'+bonus+' pts':'aucun point entier en plus'))
+ for(const {tile,pts} of local?.links||[]){
+  add(line,'span',mark(pts)+'  '+tileName(candidate.tile,island)+' et '+tileName(tile,island)+' · lien '+quality(pts))
+ }
  if(changes.length)add(line,'span',count(changes.length))
+ if(local?.good&&after.percent<=before.percent)
+  add(line,'span','Un bon voisin fait grandir sa terre. Le pourcentage tient compte de tous les liens de l’île et de leur diversité.')
+ if(base>0&&v.factor>1){
+  add(line,'span',base+' pts '+factor(v.factor)+' · '+(bonus?'+'+bonus+' pt'+(bonus>1?'s':''):'aucun point entier en plus')+'. Les fractions se cumulent.')
+ }
+ if(before.factor!==after.factor)add(line,'span','Dès la prochaine pose · '+factor(after.factor))
 }
 
 export function vitalityLens(cv,camera,groundAt,request){
  const toggle=$('vitalToggle'),layer=$('vitalLens'),note=$('vitalNote')
  const canvas=layer.querySelector('canvas'),ctx=canvas.getContext('2d')
  const point=new Vector3(),ray=new Raycaster()
- let active=false,held=null,pending,now,preview,island,menu=false
+ let active=false,held=null,pending,now,preview,local,island,menu=false
  let width,height,stamp='',dirty=true
  function updating(){
   dirty=true
@@ -48,7 +73,7 @@ export function vitalityLens(cv,camera,groundAt,request){
  }
  function reset(){
   cancel()
-  now=preview=null;menu=active=false
+  now=preview=local=null;menu=active=false
   toggle.hidden=true
   updating()
  }
@@ -63,26 +88,30 @@ export function vitalityLens(cv,camera,groundAt,request){
  document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&active&&!document.querySelector('dialog[open]'))switchLens()
  })
- function update(c,estimate,enabled){
+ function update(c,estimate,enabled,candidate){
   now=vitality(c.game)
   island=c.id
   menu=enabled&&!!now
   toggle.hidden=!menu
   preview=estimate?.vitality
+  local=menu&&candidate&&preview?.after.cells.get(id(candidate))
   if(!menu){active=false;cancel()}
   updating()
   if(!menu)return
-  toggle.querySelector('span').textContent=factor(now.factor)
+  toggle.querySelector('span').textContent=now.percent+' %'
+  toggle.querySelector('small').textContent=factor(now.factor)
   const tier=tiers.findLastIndex(([min])=>now.percent>=min)
   toggle.querySelectorAll('svg .bud').forEach((el,i)=>el.style.opacity=i<tier?'1':'.21')
  }
  function forecast(){
   const detail=$('explainPose')
   detail.querySelector('.lensDelta')?.remove()
-  if(active&&preview&&!detail.hidden){
-   const {before,after,changes,base,bonus}=preview
-   const line=add(detail,'span',before.percent+' → '+after.percent+' %  ·  '+(base>0?base+' '+factor(preview.factor)+' → '+(base+bonus):factor(preview.factor))+(changes.length?'  ·  '+count(changes.length):''))
+  if(local&&!detail.hidden){
+   const {before,after}=preview
+   const change=before.percent===after.percent?before.percent+' % stable':before.percent+' → '+after.percent+' %'
+   const line=add(detail,'span','Harmonie '+change+' · '+matchSummary(local.links))
    line.className='lensDelta'
+   line.dataset.trend=Math.sign(after.percent-before.percent)
   }
  }
  function report(box,line){
@@ -130,7 +159,7 @@ export function vitalityLens(cv,camera,groundAt,request){
    petals.className='vitalPetals'
    petals.setAttribute('aria-label',cell.level+' sur 6')
    for(let i=0;i<6;i++)add(petals,'i','').className=i<cell.level?'green':''
-   const details=cell.links.map(l=>tileName(l.tile,island)+' '+(l.pts>0?'+':'')+l.pts)
+   const details=cell.links.map(l=>mark(l.pts)+' '+tileName(l.tile,island)+' ('+quality(l.pts)+')')
    if(cell.coastal)details.push('Lien naturel +1')
    add(note,'span',details.join(' · ')||'Aucune affinité pour le moment')
    const advice=links(cell.tile.family,island).filter(a=>a[1]>0).sort((a,b)=>b[1]-a[1])
@@ -175,8 +204,27 @@ export function vitalityLens(cv,camera,groundAt,request){
   }
   ctx.restore()
  }
+ // Sur l’aperçu seul, pas de voile sombre et pas de décor sur les autres terres.
+ function markNeighbors(cell){
+  const [x,y]=pixel(cell.tile)
+  const span=width*3.46/(camera.right-camera.left)
+  const size=Math.max(9,Math.min(15,span*.26))
+  ctx.save()
+  ctx.textAlign='center';ctx.textBaseline='middle'
+  ctx.font='bold '+size+'px system-ui'
+  for(const {tile,pts} of cell.links){
+   const [u,v]=pixel(tile)
+   const a=(x+u)/2,b=(y+v)/2
+   const r=size*(pts>1?.86:.61)
+   ctx.fillStyle='#07313cde'
+   ctx.beginPath();ctx.ellipse(a,b,r,size*.62,0,0,2*Math.PI);ctx.fill()
+   ctx.fillStyle=pts>0?'#c2ffb6':pts<0?'#ffb49a':'#fff3db'
+   ctx.fillText(mark(pts),a,b-size*.045)
+  }
+  ctx.restore()
+ }
  function frame(allowed){
-  if(!allowed||!now||!active&&!held){
+  if(!allowed||!now||!active&&!held&&!local){
    if(!layer.hidden){layer.hidden=true;dirty=true}
    return
   }
@@ -191,10 +239,14 @@ export function vitalityLens(cv,camera,groundAt,request){
   }
   layer.hidden=false
   ctx.clearRect(0,0,width,height)
+  if(!active&&!held){markNeighbors(local);return}
   ctx.fillStyle='rgba(6,34,41,.24)';ctx.fillRect(0,0,width,height)
   const size=Math.max(3,Math.min(11,width*3.46/(camera.right-camera.left)*.16))
   const stateNow=held?now:preview?.after||now
-  for(const link of stateNow.links)drawLink(link,size)
+  for(const link of stateNow.links){
+   if(!held&&local&&(link.a===local.tile||link.b===local.tile))continue
+   drawLink(link,size)
+  }
   for(const cell of stateNow.cells.values()){
    if(held&&id(cell.tile)!==id(held.tile))continue
    if(cell.level!==6)continue
@@ -211,6 +263,7 @@ export function vitalityLens(cv,camera,groundAt,request){
    ctx.strokeStyle='#0b3138';ctx.lineWidth=3.7;ctx.stroke()
    ctx.strokeStyle=held?'#fff5cf':t.to<t.from?amber:mint;ctx.lineWidth=1.8;ctx.stroke()
   }
+  if(local&&!held)markNeighbors(local)
  }
  return {update,frame,reset,report,press,cancel,forecast,get active(){return active}}
 }

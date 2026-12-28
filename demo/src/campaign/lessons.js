@@ -88,11 +88,13 @@ export const courses=[
   ['Le moulin des oies','Une fois les trois objets recueillis, choisis où poser le moulin sur une rive libre.']
  ]},
  {name:'Portécume',theme:'Le Souffle de vie et les coffres',lessons:[
-  [0,'Le Souffle de vie','Tu as reçu le don des trois arbres. Une graine bien entourée fait aussi grandir ses voisines, même celles plantées il y a dix tours.','tray'],
+  [0,'Le Souffle de vie · Harmonie','Essaie ta graine. Sur chaque bord, ++ est excellent, + bon, • neutre et − défavorable. Regarde aussi si l’harmonie de l’île monte ou baisse.','vitalToggle'],
+  [1,'Les premiers liens','Une plage près d’un hameau reste neutre, même si la pose rapporte des points. « Détail » te montre chaque voisin.','tray','detail'],
+  [2,'Deux terres grandissent','Deux montagnes côte à côte forment un bon lien. Avec une forêt, le lien est excellent. La terre déjà posée en profite elle aussi.','tray'],
   [3,'Les coffres','Rapproche les terrains suggérés en doré dans le Livre. Touche le coffre qui apparaît et résous son énigme pour gagner un fragment.','storyButton'],
-  [6,'Les liens entre les terres','Touche le rameau près du score. Les feuilles montrent les bons liens et les branches sèches les désaccords. Retouche-le pour masquer les liens.','vitalToggle'],
+  [6,'Les liens entre les terres','Touche le rameau près du score. Une feuille indique un bon lien, deux un excellent, une branche sèche un désaccord. Retouche-le pour revenir.','vitalToggle'],
   [10,'Une terre à la loupe','Garde le doigt sur une terre déjà semée pour découvrir ses liens et sa vitalité. Relâche pour revenir au paysage.'],
-  [16,'L’harmonie de l’île','Les bons liens augmentent les points de tes poses. Touche le score pour voir le prochain palier. Tu peux toujours jouer à ton rythme.','stats'],
+  [16,'L’harmonie de l’île','Un bon lien peut faire grandir une terre sans faire monter la moyenne de l’île. Touche le score pour voir à quel pourcentage tes poses gagneront davantage.','stats'],
   [23,'Le dernier voisin','Complète le tour d’un groupe. Selon ses liens, les arbres frémissent, les fleurs s’ouvrent ou les habitants fêtent la clôture. L’aperçu indique la prime.'],
  ],extra:[
   ['L’écho de Portécume','Une eau entre montagne et hameau suffit pour le paysage. Pour les 3 points d’écho, place l’eau en dernier. Touche « Détail » pour vérifier tes gains.'],
@@ -113,9 +115,10 @@ export const courses=[
 
 ]
 
+export const guideHidden=c=>c.data.guideOff||c.id===1&&c.data.skipLanding
 export function teaching(c){
  return !!courses[c.id-1]&&!!c.game?.cycle&&!c.memory&&!c.game.ended&&
-  (!c.developer||c.tutorialTrial)&&!c.data.plays[c.id]&&!c.data.guideOff
+  (!c.developer||c.tutorialTrial)&&!c.data.plays[c.id]&&!guideHidden(c)
 }
 
 export function lesson(c,mode,ghost){
@@ -128,7 +131,7 @@ export function lesson(c,mode,ghost){
  }
  if(ghost)return
  // Une fois le geste appris, le bandeau de jeu suffit.
- const last=c.run.cycle.at(-1)
+ const last=c.run.cycle?.at(-1)
  if(c.id===3&&n<6&&z.stashAt===n&&['keep','release'].includes(last?.[1]))return g.queue.held?
   note('Graine en réserve','Tu as gardé « '+tileName(g.queue.held,c.id)+' ». Plante une autre graine avant de la reprendre. Elle reviendra automatiquement à la fin.','tray'):
   note('De retour en main','Ta graine est prête à poser. La cosse sera libre après cette pose.','tray')

@@ -126,7 +126,7 @@ function open(c,choose){
  }
  if(c.knows('harmony')){
   const h=harmony(g)
-  html+='<h3 data-guide="harmony">'+(h.done?'✿ ':'')+'Harmonie parfaite · '+h.progress+'/'+h.target+'</h3><p><b>'+h.title+'</b><br>'+h.hint+' Garde cet équilibre jusqu’à la fin pour célébrer l’île.</p>'
+  html+='<h3 data-guide="harmony">'+(h.done?'✿ ':'')+'Défi paysage · Harmonie parfaite · '+h.progress+'/'+h.target+'</h3><p><b>'+h.title+'</b><br>'+h.hint+' Garde cet équilibre jusqu’à la fin pour célébrer l’île.</p>'
  }
  if(powerOpen){
   html+='<details><summary>Évolutions · '+z.events.length+'</summary><p>Jusqu’à deux évolutions à +3 par changement de saison.</p>'
@@ -172,7 +172,7 @@ export function previewLine(c,t){
  const w=c.previewResidents(u.q,u.r)[0]
  if(w)return w.done?'♡ Vœu exaucé':'♡ Vœu · '+w.progress+'/'+w.total
  if(future)return changes[future]+' · '+seasons[next]
- if(h&&h.progress>current.progress)return '✿ Harmonie · '+h.progress+'/'+h.target
+ if(h&&h.progress>current.progress)return '✿ Défi paysage · '+h.progress+'/'+h.target
  return ''
 }
 
@@ -325,7 +325,7 @@ export function seasonHUD(c,ghost,mode,choose,disabled){
   else{
    const line=previewLine(c,ghost)
    if(tracked?.ready&&!c.target)el.innerHTML=plume(tracked.text,true)
-   else if(line&&(!news||line.includes('Harmonie')||line.includes('+4')))el.textContent=line
+   else if(line&&(!news||line.startsWith('✿')||line.includes('Harmonie')||line.includes('+4')))el.textContent=line
    else if(news){
     el.textContent=news.text
     if(news.animal)el.insertAdjacentHTML('afterbegin',animalIcon(news.animal))

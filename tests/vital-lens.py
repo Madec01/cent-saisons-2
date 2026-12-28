@@ -40,6 +40,13 @@ window.intoLens=()=>{
  ui();paint()
  return campaign.export()
 }
+window.oldGuide=()=>{
+ campaign.developer=false
+ campaign.storage={setItem(){}}
+ campaign.data.guideOff=true
+ delete campaign.data.harmonyExplained
+ ui()
+}
 window.currentSave=()=>campaign.export()
 window.lensFrame=()=>{paint()}
 window.lensCase=()=>{
@@ -89,13 +96,25 @@ window.lensForecast=()=>{
  p.mouse.down();p.mouse.move(x+18,y);p.wait_for_timeout(550)
  assert p.is_hidden('#vitalNote')
  p.mouse.up()
- p.tap('#vitalToggle')
  total=p.evaluate('lensForecast()')
+ p.evaluate('lensFrame()')
+ assert p.is_visible('#vitalLens')
+ assert 'Harmonie' in p.inner_text('.lensDelta')
+ assert p.evaluate('currentSave()')==before
+ p.tap('#vitalToggle')
  print(total,p.inner_text('#explainPose'))
  assert p.is_visible('.lensDelta')
  p.tap('#explainPose')
  assert 'Harmonie' in p.inner_text('#balance')
  assert p.evaluate('currentSave()')==before
+ p.tap('#account form button')
+ p.tap('#vitalToggle')
+ p.evaluate('oldGuide()')
+ p.tap('#explainPose')
+ p.get_by_role('button',name='Réactiver les conseils du jeu').tap()
+ assert p.is_visible('#vitalToggle.lessonFocus')
+ assert 'Harmonie' in p.inner_text('#lessonName')
+ assert p.is_hidden('#explainPose')
  assert not errors,errors[:1]
  b.close()
 srv.shutdown()

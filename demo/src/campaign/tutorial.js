@@ -2,7 +2,7 @@ import {previewLinks} from './vital-lens.js'
 import {promisedSite} from './landscapes.js'
 import {promiseLabel} from './shorelight.js'
 import {landscapeGoal} from './harmony.js'
-import {cameraGestures,cameraWalk,fieldLinks,courses,terrain,links,lesson,teaching,breakdown,tileName,signed} from './lessons.js'
+import {cameraGestures,cameraWalk,fieldLinks,guideHidden,courses,terrain,links,lesson,teaching,breakdown,tileName,signed} from './lessons.js'
 
 const $=id=>document.getElementById(id)
 let dismissed,highlighted
@@ -71,7 +71,7 @@ function add(parent,tag,text){
  return node
 }
 
-function openScore(c,rows,total,candidate,life){
+function openScore(c,rows,total,candidate,life,restartAdvice){
  const g=c.game
  const body=$('balance')
  body.replaceChildren()
@@ -84,7 +84,22 @@ function openScore(c,rows,total,candidate,life){
  add(body,'h3','Aperçu · '+tileName(g.current,g.def.id))
  for(const [text,pts] of rows)row(text,pts)
  row('Total de la pose',total).className='subtotal'
- previewLinks(body,life)
+ previewLinks(body,life,candidate,c.id)
+ if(life&&c.id===4){
+  add(body,'p','++ excellent, + bon, • neutre, − défavorable. Les liens font grandir les deux terres. Les points peuvent varier selon la saison.')
+  if(c.data.guideOff&&!c.developer){
+   const resume=add(body,'button','Réactiver les conseils du jeu')
+   resume.type='button'
+   resume.onclick=()=>{
+    delete c.data.guideOff
+    delete c.data.harmonyExplained
+    dismissed=null
+    c.save()
+    $('account').close()
+    restartAdvice()
+   }
+  }
+ }
  add(body,'p','Chaque côté compte une fois. Les points du changement de saison sont calculés séparément. Rien n’est posé tant que tu ne retouches pas la case.')
  if(!c.knows('harmony')&&!c.target){
   const before=landscapeGoal(g),after=landscapeGoal(g,candidate)
@@ -124,7 +139,9 @@ export function manual(c,refresh){
  }
  if(c.data.vitality||c.id>=4){
   const breath=add(list,'details','')
-  add(breath,'summary','Le Souffle de vie')
+  add(breath,'summary','Harmonie · Le Souffle de vie')
+  add(breath,'p','Au premier toucher, lis chaque bord. ++ excellent, + bon, • neutre, − défavorable. Touche « Détail » pour retrouver chaque voisin. Essaie une autre case ou retouche la même pour planter.')
+  add(breath,'p','Le pourcentage compare toute l’île avant et après. Il tient compte de la qualité et de la diversité des liens. Un bon lien peut donc faire baisser une moyenne déjà élevée. Les points, eux, dépendent aussi de la saison.')
   add(breath,'p','Touche le rameau près du score pour voir les liens. Une feuille indique un bon voisinage, deux un excellent, une branche sèche un désaccord. Maintiens le doigt sur une terre pour l’inspecter.')
   add(breath,'p','Un bon voisin fait grandir les deux terres. Dès le troisième rang, les prés fleurissent en massifs et les rues se garnissent de maisons. Revisite tes îles depuis la carte. Leur paysage peut s’enrichir sans changer leur score.')
   add(breath,'p','L’harmonie multiplie progressivement les gains positifs de pose, jusqu’à ×1,50. Les étoiles restent facultatives. Touche le score pour connaître le prochain palier.')
@@ -167,10 +184,11 @@ export function manual(c,refresh){
  }
  const toggle=$('lessonToggle')
  toggle.hidden=!c.game.cycle||!courses[c.id-1]||c.game.ended||!!c.data.plays[c.id]||c.developer&&!c.tutorialTrial
- toggle.textContent=c.data.guideOff?'Réactiver les conseils':'Masquer les conseils'
+ toggle.textContent=guideHidden(c)?'Réactiver les conseils':'Masquer les conseils'
  toggle.onclick=()=>{
   dismissed=null
-  c.data.guideOff=!c.data.guideOff
+  c.data.guideOff=!guideHidden(c)
+  if(c.id===1)delete c.data.skipLanding
   if(c.data.guideOff&&c.target)c.skip()
   else{
    if(!c.data.guideOff&&c.id===1&&!c.game.placements&&!c.run.cycle.length)c.run.guide=true
@@ -190,7 +208,12 @@ export function preferThread(c){
  }
 }
 
-export function teach(c,ghost,shown,choosing,mode,preview){
+// Un aperçu, un passage en promenade ou une ouverture du livre ne valide rien.
+const introduced=new WeakSet()
+export function confirmHarmonyLesson(c){
+ if(introduced.has(c.game)&&!c.developer)c.data.harmonyExplained=true
+}
+export function teach(c,ghost,shown,choosing,mode,preview,restartAdvice){
  const advice=$('advice'),title=$('lessonName'),tip=$('tip'),detail=$('explainPose')
  const g=c.game
  clearHint()
@@ -209,7 +232,7 @@ export function teach(c,ghost,shown,choosing,mode,preview){
    label.textContent=preview.closes.length?promiseLabel(c.id,preview.closes)+' ':'✧ '+site.title+' '
    detail.prepend(label)
   }
-  detail.onclick=()=>openScore(c,rows,preview.total,{q:ghost.q,r:ghost.r,tile:g.current},preview.vitality)
+  detail.onclick=()=>openScore(c,rows,preview.total,{q:ghost.q,r:ghost.r,tile:g.current},preview.vitality,restartAdvice)
   detail.hidden=false
   $('info').hidden=true
   const step=active&&lesson(c)
@@ -226,10 +249,21 @@ export function teach(c,ghost,shown,choosing,mode,preview){
   }
   return
  }
- if(!active)return
- const step=lesson(c,mode,ghost)
+ // Une ancienne partie de Portécume peut reprendre entre deux leçons,
+ // y compris lors d'une nouvelle restauration ou dans le scénario de départ.
+ const catchUp=c.id===4&&!mode&&!ghost&&!guideHidden(c)&&!c.data.harmonyExplained&&
+  (!c.developer||c.tutorialTrial||!g.placements)&&g.breathAt!=null
+ if(!active&&!catchUp)return
+ const intro=courses[3].lessons[0]
+ let step=active&&lesson(c,mode,ghost)
+ if(catchUp&&!step&&!tip.querySelector('.threadNote')){
+  const [,title,text,focus]=intro
+  step={title,text,focus}
+ }
+ if(step?.title===intro[1]&&c.data.harmonyExplained&&!c.tutorialTrial)return
  if(!step||muted(c,step))return
  const prior=!advice.hidden&&!c.target&&Array.from(tip.childNodes)
+ if(step.title===intro[1])introduced.add(g)
  title.textContent=step.title
  title.hidden=false
  tip.textContent=step.text
@@ -247,6 +281,10 @@ export function teach(c,ghost,shown,choosing,mode,preview){
   $('dismissLesson').hidden=false
   $('dismissLesson').onclick=()=>{
    dismissed={game:g,at:g.placements,title:step.title}
+   if(step.title===intro[1]&&!c.developer){
+    confirmHarmonyLesson(c)
+    c.save()
+   }
    $('dismissLesson').hidden=true
    advice.classList.remove('teaching')
    title.hidden=true

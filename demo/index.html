@@ -27,7 +27,7 @@
     <path class="bud" d="M15 14Q23 10 26 15Q18 19 15 14"/>
     <path class="bud" d="M18 10Q15 6 21 1Q22 6 18 10"/>
     <path class="bud" fill="#ffdd86" d="M21 8Q24 1 30 3Q27 10 21 8"/>
-   </svg><span></span>
+   </svg><span></span><small></small>
   </button>
  </div>
  <button id="help" aria-label="Menu de l’île" aria-haspopup="dialog" aria-controls="islandMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
@@ -60,7 +60,7 @@
  </div>
  <button id="playHouse" hidden>✦ Poser la maison <small>Hors tour</small></button>
  <div id="advice"><div aria-live="polite"><b id="lessonName" hidden></b><span id="tip"></span></div><button id="skip">Passer le guide</button><button id="dismissLesson" aria-label="Fermer ce conseil" hidden>×</button></div>
- <button id="explainPose" aria-haspopup="dialog" aria-controls="account" hidden></button>
+ <button id="explainPose" aria-live="polite" aria-haspopup="dialog" aria-controls="account" hidden></button>
  <div class="row">
   <button id="pocket" hidden>
    <svg viewBox="0 0 60 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
@@ -368,7 +368,7 @@
   <button id="preferences">Son et image</button>
   <button id="installGame">Installer</button>
  </div>
- <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>Démo 1.57.1</small></div>
+ <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>Démo 1.57.2</small></div>
  <div id="updateStatus" role="status"></div>
  <h3>Avancé</h3>
  <div class="mapOptions">
@@ -570,7 +570,7 @@
 </dialog>
 
 <dialog id="saves">
- <div class="kicker">Cent Saisons · Démo 1.57.1</div><h2>Sauvegardes</h2>
+ <div class="kicker">Cent Saisons · Démo 1.57.2</div><h2>Sauvegardes</h2>
  <p>Chaque pose est sauvegardée dans ce navigateur. La progression reste propre à cet appareil et à cette adresse web.</p>
  <p>Exporte ta partie pour la reprendre dans le jeu complet ou sur un autre appareil. L’import remplace la progression de la campagne après confirmation.</p>
  <input id="loadfile" type="file" accept=".json,application/json" hidden>

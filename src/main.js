@@ -11,7 +11,7 @@ import {snowLight} from './campaign/snow.js'
 import {bindAlbum,keepPhoto} from './campaign/album.js'
 import {coastalModels,distanceModel} from './campaign/distance.js'
 import {dismissOnBackdrop} from './campaign/dismiss.js'
-import {teach,preferThread,manual,guidePanel,nightHint,firstGesture,clearGesture,observationHint} from './campaign/tutorial.js'
+import {teach,confirmHarmonyLesson,preferThread,manual,guidePanel,nightHint,firstGesture,clearGesture,observationHint} from './campaign/tutorial.js'
 import {sapGLSL,sapVisible} from './campaign/roots.js'
 import {tempest,tideLight} from './campaign/storm.js'
 import {sowing,firstDrift,touchWater} from './campaign/seeds.js'
@@ -4782,7 +4782,7 @@ function paint(){
  wave.render(camera,clock)
  if(frost)drawFrost()
  if(drop)drawEffects()
- lens.frame(campaign&&!onMap&&!drop&&!tour44&&!departure&&!nature?.watching&&!sailing419&&!foyer&&!balcony?.active)
+ lens.frame(campaign&&!onMap&&(!drop||ghost)&&!tour44&&!departure&&!nature?.watching&&!sailing419&&!foyer&&!balcony?.active)
 
 }
 function fit(glide=false){
@@ -4910,7 +4910,11 @@ function seasonTargets(){
 function preview42(t){
  const choice=visualTile(seasonMode?.tile||campaign.game.current)
  const family=(isGorge(campaign.id)?'gorge:':isWind(campaign.id)?'wind:':isOpal(campaign.id)?'opal:':'')+(choice===11?'pasture':keys[choice])
- const edges=seasonMode?[]:campaign.game.preview(t.q,t.r).edges
+ const estimate=!seasonMode&&campaign.game.preview(t.q,t.r)
+ // Dès le Souffle, les marques suivent les affinités durables des voisins.
+ // Les points saisonniers restent dans le détail du score.
+ const local=estimate?.vitality?.after.cells.get(key(t.q,t.r))
+ const edges=local?local.links.filter(l=>l.pts).map(({tile,pts})=>({q:tile.q,r:tile.r,pts})):estimate?.edges||[]
  if(hasShoals()){
   reflections.select(t,family,edges.map(edge=>{
    const other=atCell(edge)
@@ -5435,8 +5439,8 @@ function ui(){
   seasonHUD(campaign,ghost,seasonMode,seasonChoice,choosingHouse)
   nature?.updateQuill()
   expectedClosures=!seasonMode&&ghost?estimate?.closes||[]:[]
-  lens.update(campaign,estimate,(!campaign.game.ended||campaign.memory)&&!choosingHouse&&!seasonMode)
-  teach(campaign,ghost,shown,choosingHouse,seasonMode,estimate)
+  lens.update(campaign,estimate,(!campaign.game.ended||campaign.memory)&&!choosingHouse&&!seasonMode,ghost)
+  teach(campaign,ghost,shown,choosingHouse,seasonMode,estimate,()=>{ghost=null;refreshPreview()})
   lens.forecast()
   if(campaign.memory)chapterUI.seasonButtons(season)
   travelTools?.hud()
@@ -5496,7 +5500,7 @@ function showScore(){
  const value=drop?drop.display:score
  if(campaign&&!onMap){
   const n=campaign.game.thresholds.filter(v=>v<=value).length
-  const first=campaign.id===1&&!campaign.memory&&!campaign.data.plays[1]&&!campaign.data.guideOff&&(!campaign.developer||campaign.tutorialTrial)
+  const first=campaign.id===1&&!campaign.memory&&!campaign.data.plays[1]&&!campaign.data.guideOff&&!campaign.data.skipLanding&&(!campaign.developer||campaign.tutorialTrial)
   const turns=campaign.game.placements
   const stats=$('stats')
   // Garder le centre de la cible pendant le vol des premiers points.
@@ -7997,7 +8001,7 @@ function storyProgress(found,first=false){
   if(first&&islandTree&&campaign.id===1&&!campaign.memory&&!campaign.data.plays[1]&&!campaign.data.treeMet&&
      !ghost&&!document.querySelector('dialog[open]')){
    listenToTree(true)
-   if(!paused&&!reducedHouse.matches&&autoFrame&&shown&&!fingers.size&&!campaign.data.guideOff)
+   if(!paused&&!reducedHouse.matches&&autoFrame&&shown&&!fingers.size&&!campaign.data.guideOff&&!campaign.data.skipLanding)
     treeVisit={start:performance.now(),at:islandTree.origin}
    campaign.data.treeMet=true
    campaign.save()
@@ -8742,6 +8746,7 @@ function submitCampaign(bridge=null){
  }
  campaign.run.hour=solar
  const vista=promisedSite(g,ghost)
+ confirmHarmonyLesson(campaign)
  campaign.place(ghost.q,ghost.r)
  const reframe=!g.ended&&autoFrame
  syncCampaign(true,reframe,seedOrigin,bridge)
@@ -8938,7 +8943,7 @@ if(campaignRoot){
    return focusSite(w.site,true,wishViews.find(v=>v.id===w.id))
   },
   open:(...args)=>{autoFrame=true;openIsland(...args)},home:showMap,
-  skip:()=>{campaign.data.guideOff=true;campaign.skip();ghost=null;draw();fit()},
+  skip:()=>{campaign.data.skipLanding=true;campaign.skip();ghost=null;draw();fit()},
   icons,index:visualTile,names:tileNames,bookNames:id=>isGorge(id)?gorgeNames:isWind(id)?windNames:names,seasons:Object.fromEntries(SEASONS.map((s,index)=>[s,{name:seasonNames[index],index}]))
  })
  bookUI=notebook(campaign,{
