@@ -1,3 +1,4 @@
+import {escales,readEscales} from './escales.js'
 import {previewLinks} from './vital-lens.js'
 import {promisedSite} from './landscapes.js'
 import {promiseLabel} from './shorelight.js'
@@ -118,6 +119,17 @@ export function resumeGuide(c){
 
 // Même contenu en partie et en relecture, y compris sur une île déjà terminée.
 export function manual(c,refresh){
+ const history=$('escaleLinks')
+ history.replaceChildren()
+ for(let id=courses.length;id>0;id--){
+  if(!c.data.plays[id])continue
+  for(const entry of escales(id,courses.length)){
+   const link=add(history,'button',entry.title)
+   link.setAttribute('aria-haspopup','dialog')
+   link.onclick=()=>readEscales([entry],courses[id-1].name,true)
+  }
+ }
+ $('escaleHistory').hidden=!history.childElementCount
  const list=$('lessonList'),select=$('linkTile')
  select.replaceChildren()
  for(const [id,title] of Object.entries(terrain(c.id))){

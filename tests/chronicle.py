@@ -44,6 +44,15 @@ with sync_playwright() as pw:
   p.goto(url)
   p.wait_for_selector('#prologue',state='detached')
   p.tap('#campaignStart')
+  p.wait_for_selector('#escale[open]')
+  assert not p.is_visible('#chronicle')
+  assert p.inner_text('#escaleTitle')=={1:'Les chemins du souvenir',3:'Le Souffle de vie',12:'Les échos de pierre'}[id]
+  if id==3:
+   p.tap('#escaleNext')
+   assert 'coffres' in p.inner_text('#escaleTitle')
+   p.tap('#escalePrev')
+   p.tap('#escaleSkip')
+  else:p.tap('#escaleNext')
   p.wait_for_selector('#chronicle[open]')
   assert p.get_attribute('#chronicle','data-chapter')==str(id)
   assert p.evaluate('JSON.parse(saveData()).ink['+str(id)+']')==1
@@ -73,8 +82,10 @@ with sync_playwright() as pw:
  p.tap('#mapScale')
  p.tap('#campaignStart')
  p.wait_for_timeout(4400)
- assert p.is_hidden('#chronicle') and saved==p.evaluate('saveData()')
+ assert p.is_hidden('#escale') and p.is_hidden('#chronicle') and saved==p.evaluate('saveData()')
  p.emulate_media(reduced_motion='reduce')
+ boot(3)
+ p.tap('#advanceChapter')
  boot(12)
  assert p.locator('#chapterText .legible').count()==3
  shot('coeur')

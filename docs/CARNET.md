@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V5.0.12 et démo 1.76 · Les nouveautés du voyage
+
+- Après une première restauration, touche « Carte » au bilan. Si cette escale ouvre une nouvelle possibilité, un feuillet illustré explique son intérêt, montre la commande et décrit le geste à faire. La carte et le récit attendent la fin de la lecture.
+- Quatorze fiches accompagnent le voyage. À la sortie de Plumepré, le Souffle de vie et les coffres d’Opale ont chacun leur page. Les quatre pouvoirs arrivent séparément, au fil des îles. La démo présente uniquement ses cinq fiches.
+- Tu peux passer les fiches et les relire dans ☰ → Guide et objectif → Nouveautés du voyage, même avec les conseils désactivés ou sur une ancienne partie. Les visites, les variantes et les nouvelles tentatives ne relancent pas la présentation.
+
 ## V5.0.11 et démo 1.75 · Le torrent et les pics de jade
 
 - Les sommets de jade et le Ravin boisé retrouvent leurs silhouettes libres. Les ponts des villages prolongent les chemins sur les deux berges. Aucun pont supplémentaire ne barre une gorge sauvage.

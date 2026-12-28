@@ -95,6 +95,9 @@ with sync_playwright() as pw:
  assert '3 / 3' in p.inner_text('#wishSummary')
  p.tap('#inspectIsland')
  p.tap('#home')
+ p.wait_for_selector('#escale[open]')
+ assert p.inner_text('#escaleTitle')=='Les chemins du souvenir'
+ p.tap('#escaleNext')
  p.wait_for_selector('#chronicle[open]')
  p.tap('#leaveChapter')
  p.wait_for_selector('#chronicle',state='hidden')

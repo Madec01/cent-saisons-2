@@ -2158,3 +2158,57 @@ body:is(.travellingSeeds,.inField,.previewing,.sowing,.choosingHouse) #wonderNot
 #vitalLens[data-view=tile] .lensKey .bad:before{content:'−'}
 .navigator main:has(#explainPose:not([hidden]) .lensChallenge) #cycleHint{display:none}
 .lensChallenge{font:italic 13px Georgia,serif;color:#fff4c8}
+
+/* Un feuillet à la sortie de l'île, avant l'encre du cartographe. */
+#escale{inset:0;margin:auto;padding:0;border:0;border-radius:0;width:100%;height:100dvh;max-width:none;max-height:none;overflow:auto;overscroll-behavior:contain;color:#423823;background:radial-gradient(ellipse at 50% 49%,#fff5dbde 16%,#fff3d4c7 62%,#ddba8044),url('./assets/atlas/registre.webp') center/cover}
+#escale::backdrop{background:#113b40}
+.escalePage{margin:auto;min-height:100%;width:min(100%,500px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:max(16px,env(safe-area-inset-top)) 6vw max(14px,env(safe-area-inset-bottom));gap:clamp(7px,1.6dvh,18px)}
+.escalePicture{position:relative}
+#escaleOrigin{font:normal clamp(30px,5.4dvh,48px)/.95 Italianno,Georgia,serif;color:#734721}
+#escaleArt{display:block;width:min(56vw,29dvh,274px);height:auto;margin:8px auto 0;border-radius:50%;border:3px double #93672f;outline:1px solid #88633b99;outline-offset:3px;box-shadow:0 6px 15px #70431636}
+.escaleRibbon{color:#785022;font:650 10px/1.5 system-ui;letter-spacing:2px;text-transform:uppercase;margin-top:3px}
+#escaleTitle{margin:4px 0 0;color:#16473f;font:normal clamp(27px,4.7dvh,39px)/1.08 Georgia,serif;outline:none;text-wrap:balance}
+#escaleWhy,#escaleHow{margin:clamp(8px,1.5dvh,15px) auto 0;max-width:385px;text-wrap:pretty}
+#escaleWhy{font:italic clamp(17px,2.4dvh,21px)/1.31 Georgia,serif;text-wrap:balance}
+.escaleHint{display:flex;gap:9px;justify-content:center;align-items:center;color:#16473f;font:600 14px/1.23 system-ui;margin:clamp(12px,2.6dvh,28px) auto 0}
+#escaleMark{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;color:#fff1b7;background:#174944;box-shadow:0 0 0 2px #f4e3bf,0 0 0 3px #8f6c3e90}
+#escaleMark svg{width:24px;height:24px}
+#escaleHow{font:normal clamp(14px,1.97dvh,17px)/1.48 system-ui}
+.escaleNav{display:flex;justify-content:center;gap:8px;align-items:center;margin-top:clamp(14px,2.9dvh,30px)}
+.escaleNav button{min-width:44px;min-height:44px;border-radius:30px;background:none;border:0;color:#174944;font:normal 18px Georgia,serif}
+#escalePrev{font-size:30px;line-height:20px;border:1px solid #16473f77}
+#escaleNext{background:#154744;color:#fff4d5;padding-inline:24px;box-shadow:inset 0 0 0 3px #154744,inset 0 0 0 4px #d9b26670,0 3px 7px #68472740}
+#escale small{display:block;margin-top:12px;color:#664924;font:500 12px/1.4 system-ui;letter-spacing:0}
+#escaleLinks button{display:block;width:100%;text-align:left;background:none;border:none;color:#16524a;min-height:44px}
+#escaleLinks button::after{content:' ›';float:right}
+@media(min-width:500px){.escalePage{padding-inline:30px}}
+@media(max-height:630px){
+ #escaleArt{width:min(22dvh,42vw)}
+ .escalePage{gap:7px}
+ #escaleHow{line-height:1.35}
+ #escale small{margin-top:7px}
+}
+@media(min-aspect-ratio:6/5) and (min-width:540px){
+ .escalePage{flex-direction:row;width:min(96%,940px);gap:4vw;padding:16px max(16px,env(safe-area-inset-right)) 16px max(16px,env(safe-area-inset-left))}
+ #escaleArt{width:min(32vw,57dvh,328px);margin-top:16px}
+ .escaleNote{width:min(53vw,420px)}
+}
+@media(prefers-reduced-motion:no-preference){
+ #escale[open] .escalePage{animation:landfallNote .46s ease-out both}
+ @keyframes landfallNote{from{opacity:0;transform:translateY(7px)}}
+}
+@media(max-height:380px) and (min-width:540px){
+ .escalePage{gap:3vw;padding-block:9px}
+ .escaleNote{width:min(59vw,448px)}
+ #escaleArt{width:min(29vw,49dvh);margin-top:11px}
+ #escaleOrigin{font-size:29px}
+ .escaleRibbon{margin:0;font-size:9px}
+ #escaleTitle{font-size:24px;margin-top:1px}
+ #escaleWhy{font-size:16px;line-height:1.2;margin-top:5px}
+ .escaleHint{margin-top:8px;font-size:13px}
+ #escaleMark{width:29px;height:29px}
+ #escaleMark svg{width:21px;height:21px}
+ #escaleHow{margin-top:6px;line-height:1.3}
+ .escaleNav{margin-top:8px}
+ #escale small{margin-top:4px}
+}

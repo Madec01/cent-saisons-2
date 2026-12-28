@@ -70,6 +70,12 @@ window.testStay=n=>{campaign.data.ink=n?{1:1}:{};campaign.save();showMap(true)}
  p.evaluate('testStay(false)')
  p.tap('#continueGame')
  assert p.is_visible('#chart')
+ p.wait_for_selector('#escale[open]')
+ assert p.inner_text('#escaleTitle')=='Les chemins du souvenir'
+ p.tap('#escaleNext')
+ p.wait_for_selector('#chronicle[open]')
+ p.keyboard.press('Escape')
+ p.wait_for_selector('#chronicle',state='hidden')
  p.tap('#mapMenu')
  assert p.is_hidden('#replayStudio')
  print('Accueil, plein écran, sommaire, prochaine escale et relevé en attente OK')

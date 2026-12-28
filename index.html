@@ -396,7 +396,7 @@
   <button id="preferences">Son et image</button>
   <button id="installGame">Installer</button>
  </div>
- <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V5.0.11</small></div>
+ <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>V5.0.12</small></div>
  <div id="updateStatus" role="status"></div>
  <h3>Avancé</h3>
  <div class="mapOptions">
@@ -479,10 +479,32 @@
   <div class="actions"><button id="backBook">Carnet</button><button id="confirmSite" class="primary"></button></div>
  </div>
 </dialog>
+<dialog id="escale" aria-labelledby="escaleTitle" aria-describedby="escaleWhy escaleLabel escaleHow">
+ <div class="escalePage">
+  <div class="escalePicture">
+   <div id="escaleOrigin"></div>
+   <img id="escaleArt" alt="" width="390" height="390">
+  </div>
+  <div class="escaleNote">
+   <div class="escaleRibbon">✧ &nbsp; Nouveauté &nbsp; ✧</div>
+   <h2 tabindex="-1" autofocus id="escaleTitle"></h2>
+   <p id="escaleWhy"></p>
+   <div class="escaleHint"><span id="escaleMark" aria-hidden="true"></span><strong id="escaleLabel"></strong></div>
+   <p id="escaleHow"></p>
+   <div class="escaleNav">
+    <button id="escalePrev" aria-label="Fiche précédente">‹</button>
+    <button id="escaleSkip">Passer</button>
+    <button id="escaleNext"></button>
+   </div>
+   <small>À relire dans ☰ &nbsp; Guide et objectif</small>
+  </div>
+ </div>
+</dialog>
 <dialog id="guide">
  <div class="kicker">Carnet de voyage</div><h2 id="storyTitle"></h2>
  <details id="lessonBook">
   <summary>Le guide des îles</summary>
+  <details id="escaleHistory" hidden><summary>Nouveautés du voyage</summary><div id="escaleLinks"></div></details>
   <button id="lessonToggle" hidden></button>
   <p><strong>À ton rythme.</strong> Dessine une île qui te plaît et prends le temps de la regarder vivre. Si tu aimes les défis, vise les trois étoiles ou cherche à battre ton record. Tu peux changer d’envie à chaque pose. Aucun score n’est requis pour avancer.</p>
   <p>Chaque tuile est une graine du Souvenir. Les pierres près de l’arbre sont les vestiges du premier hameau. Elles comptent déjà comme un hameau pour les liens et les points. Les premières graines feront revenir ses habitants.</p>
@@ -622,7 +644,7 @@
  <p id="devError" role="alert" hidden></p>
 </dialog>
 <dialog id="saves">
- <div class="kicker">Cent Saisons · V5.0.11</div><h2>Sauvegardes</h2>
+ <div class="kicker">Cent Saisons · V5.0.12</div><h2>Sauvegardes</h2>
  <p>Chaque pose est sauvegardée dans ce navigateur. La progression reste propre à cet appareil et à cette adresse web.</p>
  <p>Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil. L’import remplace la progression de la campagne après confirmation.</p>
  <input id="loadfile" type="file" accept=".json,application/json" hidden>

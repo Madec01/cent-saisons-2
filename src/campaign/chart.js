@@ -1,3 +1,4 @@
+import {departure,readEscales} from './escales.js'
 import {destination} from './atlas-guide.js'
 import {chartTree} from './great-tree.js'
 import {afterword,vignette as storyScene} from './afterword.js'
@@ -386,6 +387,17 @@ export function cartographer(c,chapter,inkSound,context){
    story.show(first.id,[rect.x+k*first.x,rect.y+k*first.y],landing)
   }
   lens.reset(pending.length===1&&homeSea(pending[0].id).islands.at(-1)!==pending[0].id,homeSea(pending[0]?.id).id)
+  // L'encre de la première visite fait aussi foi après une fermeture du jeu.
+  // Le tracé et le récit attendent le retour du lecteur, même sans animation.
+  if(!replayOnly&&(!c.developer||c.atlasTrial)&&first&&first.id===data.lastRestored){
+   const pages=departure(data,chapter.length)
+   if(pages.length){
+    paint(first.id,0)
+    await readEscales(pages,chapter[first.id-1].name)
+    if(token!==generation||data!==c.data)return
+    wait=0
+   }
+  }
   if(reduce.matches){
    pending.forEach(remember);pending=[];paint()
    if(first)frame=requestAnimationFrame(narrate)

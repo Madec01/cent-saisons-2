@@ -1,3 +1,4 @@
+import {emblems} from './season-emblems.js'
 import {forecast,clue,plume,animalIcon} from './thread.js'
 import {terrain} from './lessons.js'
 import {neighbors,key,parse} from '../game/hex.js'
@@ -177,12 +178,6 @@ export function previewLine(c,t){
 }
 
 // Les pictogrammes complètent la branche dont les feuilles comptent les poses.
-const emblems={
- spring:'M11 21C15 14 9 10 5 9M12 16C4 15 3 12 2 6C8 6 13 9 12 16ZM12 17C13 13 16 8 19 6M13 13C12 6 16 4 22 2C22 9 19 13 13 13Z',
- summer:'M2 16C6 16 7 11 9 8C12 3 20 4 21 9C16 6 13 10 16 14C17 16 20 16 22 15M2 20Q5 21 8 19T15 19T22 19M6 16Q10 15 11 11',
- autumn:'M12 22Q12 17 10 13M12 13Q6 10 11 2Q18 7 12 13ZM9 18Q2 18 2 10Q9 11 9 18ZM14 17Q14 10 22 8Q22 17 14 17ZM7 16L12 21L18 13',
- winter:'M12 1V23M2.5 6.5L21.5 17.5M2.5 17.5L21.5 6.5M9 4L12 7L15 4M9 20L12 17L15 20M3 10L7.5 9.5L6 5M18 19L16.5 14.5L21 14M3 14L7.5 14.5L6 19M18 5L16.5 9.5L21 10'
-}
 const pocket=$('pocket')
 let lastGame,lastSeason,ripe,drag,tipGame,firstTurn,pocketTurn
 function stopDrag(){

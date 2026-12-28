@@ -104,6 +104,10 @@ with sync_playwright() as pw:
  p.emulate_media(reduced_motion='no-preference')
  assert p.is_visible('#mapMark')
  tap('#next')
+ p.wait_for_selector('#escale[open]')
+ assert p.inner_text('#escaleTitle')=='Les chemins du souvenir'
+ assert not p.is_visible('#chronicle')
+ tap('#escaleNext')
  p.wait_for_selector('#chart')
  assert p.get_attribute('#survey','aria-label')=='Archipel du Nord · 1 île restaurée'
  assert p.is_visible('#north.newRoute') and not p.locator('.gilding').count()

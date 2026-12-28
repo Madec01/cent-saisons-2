@@ -42,7 +42,7 @@ def html(s):
     s = s.replace('Le réveil des îles', 'Démo · Sept îles')
     s = s.replace('Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil.',
                   'Exporte ta partie pour la reprendre dans le jeu complet ou sur un autre appareil.')
-    return re.sub(r"V[45][.]\d+(?:[.]\d+)?", "Démo 1.75", s)
+    return re.sub(r"V[45][.]\d+(?:[.]\d+)?", "Démo 1.76", s)
 
 edit('index.html', html)
 manifest = json.loads((out/'manifest.webmanifest').read_text())
@@ -57,7 +57,7 @@ def main(s):
     return s.replace("track.area==='wind'?'Carte des cimes':", '').replace("area==='wind'?'cimes':", '').replace("area==='wind'?'voiles':", '')
 
 edit('src/main.js', main)
-for source in ['nature-data','nature-memories']:
+for source in ['nature-data','nature-memories','escales']:
     edit('src/campaign/'+source+'.js', lambda s: re.sub(r'// HORS DEMO.*?// FIN HORS DEMO','',s,flags=re.S))
 edit('src/campaign/harmony.js', lambda s: cut(cut(cut(s, ' // Hautes-Voiles', '\n]'), ' // Hautes-Voiles', '\n]'), " ['La couronne des facteurs'", '\n]'))
 edit('src/campaign/lessons.js', lambda s: cut(cut(s, ' // Hautes-Voiles', '\n]'), 'const wind=', '\n', 'const wind=land'))
@@ -176,4 +176,4 @@ shutil.copyfile(root/'tools/offline.mjs', out/'tools/offline.mjs')
 subprocess.run(['node',out/'tools/offline.mjs'],check=True)
 (out/'tools/offline.mjs').unlink()
 (out/'tools').rmdir()
-print(f'Démo 1.75 · {size} Mo · {out}')
+print(f'Démo 1.76 · {size} Mo · {out}')

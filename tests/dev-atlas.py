@@ -118,6 +118,9 @@ with sync_playwright() as pw:
  assert p.locator('.memory').count()==0 and 'Terres inconnues' in p.inner_text('.island')
  tap('#mapMenu');tap('#devMap')
  scene('chart')
+ p.wait_for_selector('#escale[open]')
+ assert p.inner_text('#escaleTitle')=='Éclosion'
+ p.tap('#escaleNext')
  p.wait_for_selector('#chronicle[open]')
  tap('#advanceChapter')
  assert p.is_visible('#opal') and '5 / 13' in p.inner_text('#fragments')
