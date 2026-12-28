@@ -120,7 +120,32 @@ export function tiltGesture(pair,angle,height){
  }
 }
 
-export function lookout(toolbar,eye,reduced,repaint){
+// Chercher une ouverture autour de la direction choisie au moment de
+// passer à l’horizon, sans lutter ensuite contre la rotation au doigt.
+export function clearBearing(view,ground){
+ const {cx,cz,cy,angle,span,aspect,yaw}=view
+ const limit=min(13,span/max(.12,min(1.34,.9*aspect)))
+ const y=max(cy,ground(cx,cz)+.2)
+ let best=Infinity,chosen=yaw
+ for(const offset of [0,.28,-.28,.56,-.56,.91,-.91,1.31,-1.31,1.92,-1.92,2.52,-2.52,Math.PI]){
+  const dir=yaw+offset,c=cos(dir),s=sin(dir)
+  let score=Math.abs(offset)*.31,peak=0
+  for(let i=1;i<=21;i++){
+   const d=limit*i/21
+   const spread=min(.7,span*.16)*(1-i/25)
+   for(const side of [0,-spread,spread]){
+    const h=ground(cx+s*d+c*side,cz+c*d-s*side)
+    const gap=max(0,h+.25-y-d*Math.tan(angle))*(side?.5:1)
+    peak=max(peak,gap);score+=gap*.18
+   }
+  }
+  score+=peak*4
+  if(score<best){best=score;chosen=dir}
+  if(!best)break
+ }
+ return chosen
+}
+export function lookout(toolbar,eye,reduced,repaint,ground){
  const button=document.createElement('button')
  button.id='stillView'
  button.hidden=true
@@ -136,12 +161,19 @@ export function lookout(toolbar,eye,reduced,repaint){
   return el
  })
  strip.hidden=true
+ const route=document.createElement('select')
+ route.id='walkRoute'
+ route.setAttribute('aria-label','Itinéraire de la promenade')
+ for(const [id,title] of [['all','Balade de l’île'],['land','Paysages'],['life','Scènes de vie'],['free','Vue libre']])route.add(new Option(title,id))
+ route.hidden=true
+ document.body.append(route)
  toolbar.append(button,strip)
  let saved,move,hold=false,manual=false,transition,anchor,still
  function label(){
   button.textContent=hold?'Reprendre la balade':'Rester ici'
   button.hidden=!saved||!move
   strip.hidden=!saved
+  route.hidden=!saved||still||reduced.matches
  }
  function mark(index){
   presets.forEach((b,i)=>b.setAttribute('aria-pressed',String(index===i)))
@@ -149,12 +181,13 @@ export function lookout(toolbar,eye,reduced,repaint){
  function stop(){
   transition=null
   if(!saved||manual)return
-  manual=hold=true
+  manual=hold=true;route.value='free'
   label()
  }
  function choose(index){
   stop()
   const from=anchor(),to=inclined(from,index)
+  if(index===2&&ground)to.yaw=clearBearing(to,ground)
   transition={from,to,age:0}
   mark(index)
   if(still||reduced.matches){transition=null;repaint(to)}
@@ -162,15 +195,24 @@ export function lookout(toolbar,eye,reduced,repaint){
  function close(){
   if(!saved)return
   const previous=saved
-  saved=move=transition=anchor=null;button.onclick=null
+  saved=move=transition=anchor=null;button.onclick=route.onchange=null
   document.body.classList.remove('contemplating')
   eye.setAttribute('aria-pressed','false')
   label()
   return previous
  }
- function start(view,readView,sites,aspect,frozen,ended){
+ function start(view,readView,sites,aspect,frozen,ended,tours={}){
   saved=view;anchor=readView;still=frozen
-  hold=manual=false
+  hold=manual=false;route.value='all'
+  route.options[2].disabled=!tours.life?.length
+  function tour(){
+   if(route.value==='free'){stop();return}
+   const current=anchor(),path=tours[route.value]
+   transition=null;hold=manual=false
+   move=drift(current,path?.length?path:sites,current.aspect)
+   mark(1);label()
+  }
+  route.onchange=tour
   move=still?null:drift(view,sites,aspect)
   document.body.classList.add('contemplating')
   eye.setAttribute('aria-pressed','true')
@@ -179,10 +221,7 @@ export function lookout(toolbar,eye,reduced,repaint){
   button.onclick=()=>{
    hold=!hold
    if(!hold&&manual){
-    const current=anchor()
-    transition=null
-    move=drift(current,sites,current.aspect)
-    manual=false;mark(1)
+    route.value='all';tour()
    }
    label()
   }

@@ -136,13 +136,15 @@ export function ambiencePlayer(ctx,output,url){
    console.warn('Ambiance indisponible',id)
   }finally{slot.loading=false}
  }
- function update(levels){
+ function update(levels,pan={}){
   for(const [id,level] of Object.entries(levels)){
    if(level<.006||tracks.has(id))continue
    const gain=ctx.createGain()
    gain.gain.value=0
-   gain.connect(output)
-   tracks.set(id,{gain,level:0,starts:0,retry:0})
+   const stereo=ctx.createStereoPanner?.()
+   if(stereo){gain.connect(stereo);stereo.connect(output)}
+   else gain.connect(output)
+   tracks.set(id,{stereo,gain,level:0,starts:0,retry:0})
   }
   for(const [id,slot] of tracks){
    const value=levels[id]||0
@@ -151,6 +153,11 @@ export function ambiencePlayer(ctx,output,url){
    if(v&&!slot.buffer&&!slot.loading&&ctx.currentTime>=slot.retry){
     slot.loading=true
     load(id,slot)
+   }
+   const x=pan[id]||0
+   if(slot.stereo&&x!==slot.x){
+    slot.x=x
+    slot.stereo.pan.setTargetAtTime(x,ctx.currentTime,.18)
    }
    if(v===slot.level)continue
    // Suivre rapidement le recul, y compris pendant les pas intermédiaires.
@@ -169,4 +176,28 @@ export function ambiencePlayer(ctx,output,url){
   }
  }
  return {update,pause}
+}
+
+// Décaler très légèrement le son dominant vers sa source quand l’œil se
+// rapproche. Le panoramique reste nul en construction et pour le vent.
+export function bearings(tiles,animals,springs,cx,cz,width,yaw){
+ const focus=smooth((8.5-width)/5.5)
+ const pan={},nearest={}
+ if(!focus)return pan
+ const c=Math.cos(yaw),s=Math.sin(yaw)
+ function source(id,p){
+  const u=p.x-cx,v=p.z-cz,d=u*u+v*v
+  if(!Number.isFinite(d)||d>7||d>=(nearest[id]??Infinity))return
+  nearest[id]=d
+  pan[id]=focus*.46*Math.tanh((u*c-v*s)*2.8/width)
+ }
+ for(const t of tiles){
+  if(t.f===2)source('village',t)
+  if(t.port)source('harbour',t.port)
+  if(t.f===4&&!t.inlet)source(t.waterKind==='river'?'stream':'lake',t)
+  if(t.f===1||t.f===10)source('birds',t)
+ }
+ for(const a of animals)if(a.body.visible&&['cow','sheep'].includes(a.s))source('herd',a.body.position)
+ for(const p of springs)source('stream',p)
+ return pan
 }

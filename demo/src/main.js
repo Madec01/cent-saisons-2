@@ -1,3 +1,4 @@
+import {darkroom,crop as photoCrop} from './campaign/photography.js'
 import {activity,watch as watchAt,harbourPeriod} from './campaign/daily.js'
 import {response,celebration,gust as lifeGust} from './campaign/life-wave.js'
 import {vigour} from './campaign/living-land.js'
@@ -51,7 +52,7 @@ import {treasure} from './campaign/treasure.js'
 import {monument} from './campaign/monuments.js'
 import {placeRelics,shape as opalShape} from './campaign/relic-view.js'
 import {rotation,seasonalMusic,flightMusic,regionalMusic} from './campaign/music.js'
-import {closeMix,ambiencePlayer} from './campaign/soundscape.js'
+import {closeMix,ambiencePlayer,bearings} from './campaign/soundscape.js'
 import {landmarks} from './landmarks.js'
 import {celebrate} from './village/celebrations.js'
 import {notebook} from './campaign/notebook.js'
@@ -4200,6 +4201,7 @@ $('animals').onclick=()=>{
  }
  $('book').showModal()
 }
+let photoTools,photoStill=false
 let stamp=0,cameraDirty34=false,graphicsLost=false,reading=false
 const pages45=['photoAlbum','impressions','saves','installInfo','confirmReset','emptyCollection','wonderBook','naturalist','notebook','tale','guide','residents','islandMenu','account','logbook','devPanel','cyclePanel','journal33','lockPanel','treasure']
 function resetTiming45(){
@@ -4221,7 +4223,7 @@ function animate(now){
   stamp=now;return
  }
 
- if(paused||document.hidden){stamp=now;if((cameraDirty34||nature?.moving)&&!document.hidden)paint();return}
+ if(paused||photoStill||document.hidden){stamp=now;if((cameraDirty34||nature?.moving)&&!document.hidden)paint();return}
  adapt34(now)
  if(now-stamp<profile34.interval){if(cameraDirty34)paint();return}
  let dt=min(.085,(now-stamp)*.001);clock+=dt;
@@ -4955,9 +4957,10 @@ function landscapeCamera(tx,ty,tz,pitch,a,k){
  color.lerp(sunsetLine,blush.value*.82).lerp(nightLine,night.value)
  dome.material.uniforms.atmosphere.value.copy(color)
  dome.material.uniforms.dark.value=night.value
+ dome.material.uniforms.overcast.value=min(1,weatherNow.cloud*.7+weatherNow.rain*.48)
  const fog=scene.fog
  fog.color.setRGB(color.x,color.y,color.z,T.SRGBColorSpace)
- fog.near=depth+max(5,span*1.6);fog.far=depth+max(32,span*4)
+ fog.near=depth+max(3,span*1.15);fog.far=depth+max(21,span*3.4)
  surfUniforms.bow419.value.w=-1
  surfUniforms.course419.value.set(0,0,fog.near,fog.far)
 }
@@ -5041,7 +5044,11 @@ function paint(){
   camera.position.set(tx+sin(yaw)*cos(pitch)*distance,ty+distance*sin(pitch),tz+cos(yaw)*cos(pitch)*distance)
   camera.lookAt(tx,ty,tz);camera.updateProjectionMatrix();camera.updateMatrixWorld()
  }
- travelModels.face(camera,span/cv.clientWidth,clock)
+ for(const o of relicViews)if(o.parent&&!sailing419){
+  if(balcony?.active&&o.parent.visible){o.parent.visible=false;o.userData.hiddenOnWalk=true}
+  else if(!balcony?.active&&o.userData.hiddenOnWalk){o.parent.visible=true;delete o.userData.hiddenOnWalk}
+ }
+ travelModels.face(camera,span/cv.clientWidth,clock,balcony?.active)
  seeds444.tick(clock,camera,cv,yaw,paused||reducedHouse.matches,drop)
  if(campaignRoot&&shown&&!drop&&!ghost&&!trackingHouse&&!fingers.size)observationHint(campaign,nature,camera)
  hud419?.track(span<overviewSpan*.68);atmosphere();prepare34();vista39.value=smooth01((span/max(1,cv.width)-.021)/.021);ren.render(scene,camera)
@@ -6052,7 +6059,7 @@ function mix31(){
  if(!onMap&&!tour44)lastMusicSeason=season+(isGorge(campaign?.id)?8:isWind(campaign?.id)?4:0)
  scoreMusic.update(lastMusicSeason,levels[themes[season]])
  delete levels[themes[season]]
- ambiences.update(levels)
+ ambiences.update(levels,balcony?.active?bearings(tileList,fauna,springs,cx,cz,span/max(1,cv.clientWidth/cv.clientHeight),yaw):undefined)
 }
 
 // Une prise absente reste silencieuse. Les variantes sont des passages de
@@ -7937,6 +7944,7 @@ function placeCamera(view){
  if(view)({cx,cy,cz,span,yaw,angle}=view)
 }
 function endLookout(){
+ photoTools?.close()
  const previous=balcony?.close()
  if(!previous)return
  shown=grid.visible=!campaign.game.ended
@@ -7961,19 +7969,51 @@ $('grid').onclick=()=>{
  follow=null;ghost=null;shown=grid.visible=false
  refreshPreview()
  const view=cameraView(),sites=viewpoints(tileList,islandTree?.origin,homes,monuments)
- placeCamera(balcony.start(view,cameraView,sites,view.aspect,paused||reducedHouse.matches,campaign.game.ended))
+ const scenery=tileList.filter(t=>t.f!==2)
+ const land=scenery.length?viewpoints(scenery,islandTree?.origin,[],[]):sites
+ const life=[]
+ for(const {target,size} of views){
+  if(life.length>=8||!target?.visible||!target.parent||!target.position||!workers38.some(w=>w.target===target))continue
+  const p=target.getWorldPosition(new T.Vector3())
+  if(hypot(p.x,p.z)<.02||life.some(v=>hypot(v.x-p.x,v.z-p.z)<1.9))continue
+  life.push({x:p.x,y:p.y+.15,z:p.z,width:max(2.4,size)})
+ }
+ if(!life.length&&homes.length)life.push(...viewpoints([],null,homes,[]))
+ placeCamera(balcony.start(view,cameraView,sites,view.aspect,paused||reducedHouse.matches,campaign.game.ended,{land,life}))
  hud419.wake()
  paint()
 }
-$('photo').onclick=()=>{grid.visible=false;paint();let a=document.createElement('a');a.download='Cent-Saisons-'+SEASONS[season]+'.png';a.href=cv.toDataURL();a.click()
- const portrait=nature?.photo(cv)
- if(campaign?.game&&(!campaign.developer||!portrait)){
-  const c=campaign,{id,data}=c
-  keepPhoto(cv,c.story.name+' · '+seasonNames[season],portrait,()=>{
-   if(portrait&&c.discoverWonders&&c.data===data)c.save({photo:id})
-  })
+$('photo').onclick=()=>balcony?.active&&!nature?.watching?photoTools.capture():shootPhoto()
+function shootPhoto(format='full',hd=false){
+ const ratio=ren.getPixelRatio(),before=grid.visible
+ const big=hd&&max(cv.width,cv.height)<2048
+ try{
+  if(big)ren.setPixelRatio(2048/max(cv.clientWidth,cv.clientHeight))
+  grid.visible=false;paint()
+  let sheet=cv
+  if(format==='card'){
+   sheet=postcard(cv,campaign.story.name,campaign.game.score,campaign.earned)
+  }else{
+   if(format!=='full'){
+    const {x,y,w,h}=photoCrop(cv.width,cv.height,format)
+    sheet=document.createElement('canvas');sheet.width=Math.round(w);sheet.height=Math.round(h)
+    sheet.getContext('2d').drawImage(cv,x,y,w,h,0,0,sheet.width,sheet.height)
+   }
+   const link=document.createElement('a')
+   link.download='Cent-Saisons-'+SEASONS[season]+'.png';link.href=sheet.toDataURL();link.click()
+  }
+  const portrait=nature?.photo(cv)
+  if(campaign?.game&&(!campaign.developer||!portrait)){
+   const c=campaign,{id,data}=c
+   keepPhoto(sheet,c.story.name+' · '+seasonNames[season],portrait,()=>{
+    if(portrait&&c.discoverWonders&&c.data===data)c.save({photo:id})
+   })
+  }
+ }finally{
+  if(big)ren.setPixelRatio(ratio)
+  grid.visible=before;paint()
  }
- grid.visible=shown;paint()};
+}
 function zoom(k,queue=false){nature?.stop(false);if(campaignRoot&&!onMap&&!balcony?.active&&!ghost)firstGesture(campaign,'zoom');balcony?.stop();finishLanding();if(trackingHouse)unfollowHouse();autoFrame=false;mixAt=-1;span=min(board.free?max(65,overviewSpan*1.4):65,max(1.15,span*k));if(queue)cameraDirty34=true;else paint()}
 $('plus').onclick=()=>zoom(.79);$('minus').onclick=()=>zoom(1.26);
 let treeTimer
@@ -8014,7 +8054,7 @@ function tap(x,y,pressed,waking=false){
   const start=new T.Vector3(cursor.x,cursor.y,-1).unproject(camera)
   ray.set(start,new T.Vector3(cursor.x,cursor.y,1).unproject(camera).sub(start).normalize())
  }else ray.setFromCamera(cursor,camera)
- if(travelTools?.active&&travelTools.tap(travelModels.pick(camera,x-r.left,y-r.top,r.width,r.height)))return
+ if(!balcony?.active&&travelTools?.active&&travelTools.tap(travelModels.pick(camera,x-r.left,y-r.top,r.width,r.height)))return
  if(visitingHouse&&knockHouse(x,y,r))return
  if($('final').open&&chapterUI.dismissReview(x,y))return
  const plot=shown&&ray.intersectObjects(targets,false)[0]?.object.userData
@@ -8032,7 +8072,7 @@ function tap(x,y,pressed,waking=false){
  }
  if(waking)return
  if(!seasonMode&&wanderer&&!choosingHouse&&!plot&&knockHouse(x,y,r))return
- if(!seasonMode&&!choosingHouse&&relicViews.length){
+ if(!balcony?.active&&!seasonMode&&!choosingHouse&&relicViews.length){
   // Laisser la priorité aux cases à poser. En vue libre, élargir le toucher.
   const hit=ray.intersectObjects(relicViews,false)[0]
   const found=hit?.object||relicViews.find(o=>{
@@ -8669,7 +8709,7 @@ function clearIsland(){
  travelModels.clear()
  clearGesture()
  dryGround.clear()
- balcony?.close()
+ photoTools?.close();balcony?.close()
  clearHorizon()
  encounters.reset(clock)
  passing=null
@@ -8692,7 +8732,7 @@ function clearIsland(){
 }
 // Le modèle de campagne est reconstruit une seule fois. L’atlas conserve
 // l’horloge de la traversée et le bouton Passer jusqu’au dernier plan.
-const hud419=campaignRoot&&immersion(cv,()=>balcony?.active||!lens.active&&!nature?.watching&&!onMap&&!ghost&&!seasonMode&&!choosingHouse&&!campaign.target&&
+const hud419=campaignRoot&&immersion(cv,()=>!photoTools?.active&&balcony?.active||!balcony?.active&&!lens.active&&!nature?.watching&&!onMap&&!ghost&&!seasonMode&&!choosingHouse&&!campaign.target&&
  !campaign.pending&&!campaign.game.ended&&!tour44&&!fingers.size&&$('playHouse').hidden&&!$('advice').classList.contains('teaching'))
 const stage419=crossingStage(scene,sea)
 let aspect419,marks419,light419
@@ -9219,9 +9259,11 @@ if(campaignRoot){
  document.addEventListener('click',e=>{
   if(nature.watching&&e.target.closest('button')&&!e.target.closest('#fieldNote,#fieldReturn,#photo,#pause,#naturalist,#photoAlbum')){nature.stop();ui();paint()}
  },true)
- balcony=lookout($('toolbar'),$('grid'),reducedHouse,view=>{placeCamera(view);paint()})
+ balcony=lookout($('toolbar'),$('grid'),reducedHouse,view=>{placeCamera(view);paint()},
+  (x,z)=>max(0,groundAt(x,z)?.H(x,z)??0))
+ photoTools=darkroom(shootPhoto,v=>{photoStill=v;resetTiming45()},()=>balcony.stop())
  window.addEventListener('keydown',e=>{
-  if(e.key==='Escape'&&balcony.active&&!document.querySelector('dialog[open]'))endLookout()
+  if(e.key==='Escape'&&balcony.active&&!document.querySelector('dialog[open]')&&!photoTools.close())endLookout()
  })
  const updateSky=skyControls()
  $('leaveFlight').onclick=()=>endTour()

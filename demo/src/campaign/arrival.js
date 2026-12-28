@@ -168,15 +168,25 @@ export function crossingStage(scene,water){
 
 export function seaDome(time,grain){
  return new T.Mesh(new T.SphereGeometry(130,24,12),new T.ShaderMaterial({
-  uniforms:{time,grain,atmosphere:{value:new T.Vector3(.745,.797,.807)},dark:{value:0}},side:T.BackSide,depthWrite:false,
+  uniforms:{time,grain,atmosphere:{value:new T.Vector3(.745,.797,.807)},dark:{value:0},overcast:{value:0}},side:T.BackSide,depthWrite:false,
   vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`varying vec3 v;uniform sampler2D grain;uniform float time,dark;uniform vec3 atmosphere;
+  uniform float overcast;
   void main(){
    vec3 d=normalize(v);
    vec2 q=d.xz*.066/(max(d.y,0.)+.09)+time*.001;
    vec2 cloud=texture2D(grain,q).rg;
    float haze=smoothstep(.43,.76,cloud.x*.88+.12*cloud.y);
    vec3 sky=mix(atmosphere,mix(vec3(.39,.61,.75),vec3(.029,.05,.106),dark),smoothstep(.0,.42,d.y));
+   vec2 cirrus=texture2D(grain,q*vec2(.73,1.53)-time*.00172).gb;
+   haze=clamp(.65*haze+.27*smoothstep(.31,.71,cirrus.x)+overcast*.54,0.,1.);
+   vec2 st=d.xz/max(.01,1.+d.y)*112.;
+   vec2 cell=floor(st);
+   float star=fract(sin(dot(cell,vec2(71.37,16.91)))*4375.52);
+   float speck=step(.972,star)*(1.-smoothstep(.018,.138,length(fract(st)-.5)));
+   float moon=length(d-normalize(vec3(-.25,.285,-1.)));
+   float bright=(.89*(1.-smoothstep(.044,.048,moon))+.17*exp(-9.*moon));
+   sky+=vec3(.85,.89,.83)*(bright+.52*speck)*dark*smoothstep(.02,.17,d.y)*(1.-overcast);
    gl_FragColor=vec4(mix(sky,mix(vec3(.95,.94,.89),atmosphere,dark),haze*.7*smoothstep(.0,.09,d.y)),1.);
   }`}))
 }

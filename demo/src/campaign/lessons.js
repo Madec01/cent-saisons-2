@@ -31,7 +31,7 @@ export function breakdown(g,q,r,p){
 }
 
 export const cameraGestures='Glisse un doigt pour explorer. Écarte deux doigts pour zoomer, pince pour reculer. Tourne-les pour pivoter. ☰ → Recentrer.'
-export const cameraWalk='Touche l’œil pour te promener. Choisis Dessus, Relief ou Horizon. Glisse deux doigts ensemble pour incliner la vue. Retouche l’œil pour revenir.'
+export const cameraWalk='Touche l’œil et choisis Dessus, Relief ou Horizon. Glisse deux doigts pour incliner. En haut, choisis ta balade. Retouche l’œil pour revenir.'
 export const fieldLinks='Un champ contre un hameau rapporte 2 points hors hiver. Le vert indique un gain et le rouge une perte.'
 
 // Les numéros sont les poses déjà effectuées. Réserver, ouvrir un livre,
@@ -55,6 +55,7 @@ export const courses=[
   [20,'La légende','Les trois objets du Livre réveillent la Maison vagabonde. Touche un point doré pour voir son jardin émerger sans dépenser de graine. La nuit, elle se déplace.','storyButton','legend'],
   [26,'La traversée','Après le survol, balaie pour changer de saison. Touche « Carte » pour découvrir la suite. Sur le papier, le Grand Arbre grandit à chaque île restaurée.']
  ],extra:[
+  ['Photographier la balade','Pendant la promenade, touche l’appareil pour cadrer. Choisis le format, la grille ou « Figer ». Retouche l’appareil pour enregistrer. En construction et pour une observation, une touche suffit.'],
   ['Les rives libres','Compare deux points blancs, puis retouche ton préféré pour planter. Touche le large pour annuler.'],
   ['Les cachets','Touche le petit parchemin qui accompagne ta découverte. Tes illustrations restent dans Collections → Livre des Merveilles. Aucun cachet n’est nécessaire pour continuer.'],
   ['Fermer une région','Quand tu combles la dernière case libre autour d’un groupe, un souffle traverse le paysage avant la fermeture. La prime est déjà comprise dans l’aperçu.'],

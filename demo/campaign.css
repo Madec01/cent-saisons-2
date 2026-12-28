@@ -2062,3 +2062,26 @@ body:is(.travellingSeeds,.inField,.previewing,.sowing,.choosingHouse) #wonderNot
  .navigator.contemplating main #toolbar #views3d:not([hidden]){bottom:0;left:calc(50% - 85px)}
  .navigator.contemplating main #toolbar #stillView{left:calc(50% + 136px)}
 }
+
+/* Le cadrage photo et le choix d’itinéraire ne prennent aucune place en jeu. */
+#photoBar:not([hidden]),.navigator.contemplating:not(.framing) #walkRoute:not([hidden]){
+ display:flex;align-items:center;position:fixed;z-index:49;top:calc(var(--north,0px) + 10px);left:50%;
+ transform:translateX(-50%);background:#072e37db;color:#fff4d4;border:1px solid #fff4d445;
+ padding:2px 6px;border-radius:26px;max-width:96vw;pointer-events:auto;font:16px Georgia,serif
+}
+#photoBar :is(button,select),#walkRoute{
+ color:#fff4d4;background:#123d42;border:0;box-shadow:none;padding:0 8px;min-height:44px;
+ font:15px Georgia,serif;border-radius:23px;margin:0
+}
+#photoBar select{min-width:0;width:125px}
+#photoBar button{background:transparent;min-width:38px}
+#photoBar button[aria-pressed=true]{color:#173935;background:#f7e7bd}
+#walkRoute{height:44px;text-align:center;max-width:64vw}
+#walkRoute option{background:#123d42}
+.navigator:is(.quiet,.framing) #walkRoute,.navigator.framing main #toolbar :is(#views3d,#stillView){display:none!important}
+#photoFrame{position:fixed;pointer-events:none;z-index:8;box-shadow:0 0 0 120vmax #031d27aa}
+#photoFrame.thirds{
+ background:linear-gradient(90deg,transparent calc(100% - 1px),#ffe 100%) 0 0/33.333% 100%,
+ linear-gradient(0deg,transparent calc(100% - 1px),#ffe 100%) 0 0/100% 33.333%
+}
+@media(max-width:365px){#photoBar :is(select,button){padding:0 6px;font-size:14px}}

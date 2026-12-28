@@ -58,9 +58,11 @@ export function travellerScene(){
   outside.frustumCulled=inside.frustumCulled=false
   theatre.add(outside,inside)
  }
- function face(camera,scale,clock){
+ function face(camera,scale,clock,hidden=false){
   for(const piece of cleanup)piece.move?.(clock)
   if(!spots.length)return
+  outside.visible=inside.visible=!hidden
+  if(hidden)return
   size.setScalar(Math.max(.5,Math.min(3,scale*25)))
   let n=0
   for(const {center,selected} of spots)if(!selected){

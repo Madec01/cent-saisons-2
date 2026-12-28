@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.103 et démo 1.63 · L’horizon et les cartes postales
+
+- En passant à Horizon, la caméra cherche un passage dégagé entre les reliefs puis laisse le joueur orienter la vue. Les marqueurs de voyage et les objets à trouver s’effacent pendant la promenade. Ciel voilé, profondeur atmosphérique et lune de nuit.
+- L’œil permet de suivre le paysage ou les scènes de vie, de s’arrêter et de reprendre la main. Le son des ambiances tient compte de l’orientation. L’aide explique les gestes et le cadrage.
+- Pendant la promenade, un premier toucher sur l’appareil ouvre le cadre. Le suivant prend le cliché. Format écran, carré, paysage, portrait ou carte postale, grille facultative, pause et rendu HD jusqu’à 2 048 px. La grille reste hors de l’image.
+- Essais tactiles sous Chromium avec rendu logiciel, dont les téléchargements sur 320 × 568, les mouvements réduits et le retour au cadrage initial sur Célestève. La fluidité sur téléphone physique reste à mesurer.
+
 ## V4.102 et démo 1.62 · La vie des ports et les terrasses
 
 - Même charpente pour le voilier proche et sa version allégée, de 4 566 à 724 triangles. Même courbe des deux voiles, mêmes fenêtres et mêmes hauteurs. Écume diffuse et irrégulière, retrait des deux files de gouttes du voilier.
