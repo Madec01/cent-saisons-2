@@ -1969,3 +1969,5 @@ body:has(#prologue) :is(#titleFull,#installOffer){visibility:hidden}
  .wonderLeaf .wonderArt{flex:none}
 }
 @media(prefers-reduced-motion:reduce){#wonderNotice:not([hidden]){animation:none}}
+/* Le passage en mode plantation est immédiat, même avant le prochain tick. */
+body:is(.travellingSeeds,.inField,.previewing,.sowing,.choosingHouse) #wonderNotice:not([hidden]){display:none}

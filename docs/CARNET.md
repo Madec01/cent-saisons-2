@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.84 et démo 1.44 · La Graine des Géants
+
+- Sorgeline transmet la troisième Graine voyageuse, y compris si l’île était déjà restaurée. Sur une forêt, le voisinage choisit le Chêne des âges, le Gardien des cimes ou le Saule des sources. Le souvenir, le score, les vœux et le récit restent intacts.
+- Les racines plus fines se perdent sous la terre et la neige. Au crépuscule du printemps à l’automne, le Grand porte-lune rejoint ces arbres. Le carnet réunit désormais 51 espèces et 487 rencontres possibles.
+- Sur 320 × 568, une annonce interceptait la sélection d’une graine. Les annonces attendent désormais la sortie de cet outil. Les scénarios développeur ne déclenchent plus de cachets de campagne.
+- Essais des trois graines, de la comparaison, du retrait et de la reprise. Vérification des géométries, de la transmission, de l’annulation des transformations et des saisons.
+
 ## V4.83 et démo 1.43 · Les signatures des îles
 
 - Quinze agencements régionaux des Brumes d’Opale aux Terres des Gorges. Les détails discrets prennent place près des sentiers ou des berges, avec une seule halte par île. Les rapides suivent le cours des rivières traversantes.

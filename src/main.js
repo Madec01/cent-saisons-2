@@ -5256,7 +5256,7 @@ function draw(arrival=false,deferPaint=false,plot=null){
   riverside(env)
   migration(env)
  }
- if(scenery)travelModels.populate(campaign,tileList,scenery,season,theatre)
+ if(scenery)travelModels.populate(campaign,tileList,scenery,season,theatre,night,cloud,reducedHouse.matches)
  if(legend?.placed)bringHouse(legend,arrival===true)
  else wanderer=null
  if(campaign)$('rover').hidden=!wanderer
@@ -8641,7 +8641,7 @@ let autoFrame=true
 if(campaignRoot){
  campaign=new Campaign(undefined,true,true)
  wonderBook(campaign,chapter,()=>!($('prologue')||document.hidden||sailing419||tour44||departure||drop||ghost||
-  fingers.size||seasonMode||choosingHouse||document.querySelector('dialog:modal,.inField,#taleNews:not([hidden]),#wishNews:not([hidden]),#treeNotice:not([hidden]),#fieldNote:not([hidden])')))
+  fingers.size||seasonMode||choosingHouse||travelTools?.active||document.querySelector('dialog:modal,.inField,#taleNews:not([hidden]),#wishNews:not([hidden]),#treeNotice:not([hidden]),#fieldNote:not([hidden])')))
  bindAlbum()
  travelTools=travellerUI(campaign,{
   draw(){unfollowHouse();hideTreeNotice();wave.stop();draw()},
@@ -8750,7 +8750,7 @@ if(campaignRoot){
    if($('final').open)chapterUI.leave()
    // Les modules du Livre et des vœux partagent cet objet. Remplacer aussi
    // le stockage avant le moindre appel à open, save ou storeHour.
-   Object.assign(campaign,{failed:false,blocked:false,atlasTrial:false,
+   Object.assign(campaign,{failed:false,blocked:false,atlasTrial:false,discoverWonders:false,
     id:undefined,run:undefined,game:undefined,turns:[],memory:false,tutorialTrial:false},trial)
    document.body.classList.add('testing')
    $('devEnd').hidden=false

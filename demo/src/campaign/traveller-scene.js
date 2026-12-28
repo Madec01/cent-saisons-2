@@ -31,14 +31,14 @@ export function travellerScene(){
    if(t)t.landscape=site
   }
  }
- function populate(c,tiles,ui,season,theatre){
+ function populate(c,tiles,ui,season,theatre,night,cloud,reduced){
   if(!c.memory)return
   for(const t of tiles){
    if(t.landscape){
     const group=new T.Group()
     group.position.set(t.x,t.f===4?0:.14,t.z)
     theatre.add(group)
-    const dispose=travelSeedArt(group,t,{id:c.id,season,preview:false,...t.landscape})
+    const dispose=travelSeedArt(group,t,{id:c.id,season,night,cloud,reduced,preview:false,...t.landscape})
     if(dispose)cleanup.push(dispose)
    }
   }

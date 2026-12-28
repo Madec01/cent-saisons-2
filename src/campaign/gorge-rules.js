@@ -43,6 +43,7 @@ export const gorgeCourses=[
   [5,'L’eau du safran','Un champ de safran entre source et torrent avance le défi. Une source posée contre un champ et un torrent vaut 4 points.','stats']
  ]},
  {name:'Aubecreuse',theme:'Le premier rayon',lessons:[
+  [3,'Les Géants','À Sorgeline, tu as reçu une graine. Sur la carte, choisis une île restaurée puis « Faire grandir ». Essaie les Géants sur une forêt au bord de l’eau.'],
   [8,'Une place au soleil','Chaque vallée posée contre une falaise et un village rapporte 4 points de lumière. Le détail de la pose te les montre avant de semer.','tray']
  ]}
 ]

@@ -67,9 +67,11 @@ window.proof=()=>campaign.book.lock.open
  p.wait_for_selector('#travellerSheet')
  save('graines')
  assert p.evaluate('travellerHelp.open')
- for k in [1,2]:
+ for k in [1,2,3]:
   p.tap('.seedForms:nth-child('+str(k)+') button')
   point=p.evaluate('findPlace()')
+  assert not p.is_visible('#wonderNotice')
+  assert p.evaluate("([x,y])=>document.elementFromPoint(x,y).tagName==='CANVAS'",point)
   p.touchscreen.tap(*point)
   assert p.evaluate('!!tool.preview')
   assert p.evaluate('faune()')==k-1
@@ -89,9 +91,9 @@ window.proof=()=>campaign.book.lock.open
  point=p.evaluate('findPlace()')
  p.touchscreen.tap(*point)
  p.touchscreen.tap(*point)
- assert p.evaluate('c.data.travellers.sites[1].length')==1
+ assert p.evaluate('c.data.travellers.sites[1].length')==2
  p.tap('#travellerDone')
- assert p.evaluate('faune()')==1
+ assert p.evaluate('faune()')==2
  print('Retrait OK',flush=True)
  p.evaluate('window.takeShot=true')
  with p.expect_download() as download:
@@ -129,7 +131,7 @@ window.proof=()=>campaign.book.lock.open
  p.locator('.escale .memory').first.tap()
  p.tap('#visitGarden')
  assert p.is_visible('#travellerSheet')
- assert p.evaluate('tool.visible().length')==1
+ assert p.evaluate('tool.visible().length')==2
  assert not errors,errors
  b.close()
  print('Souvenir, croissance, comparaison, retrait et album OK')

@@ -30,7 +30,7 @@ export function travellerUI(c,{draw,open,sound,markers=draw}){
   line.textContent=text||(original?'Souvenir d’origine · sans les graines':preview?
    form(preview)+(tool==='remove'?' · Touche à nouveau pour retirer':' · Touche à nouveau pour garder'):
    tool==='look'?'Paysage avec tes graines':!points.length?'Pas de place ici. Essaie une autre graine ou une autre île.':
-   tool==='remove'?'Choisis une graine à retirer.':tool==='gorges'?'Touche un point sur l’eau.':'Touche un village ou l’une des terres voisines marquées.')
+   tool==='remove'?'Choisis une graine à retirer.':tool==='gorges'?'Touche un point sur l’eau.':tool==='giants'?'Touche une forêt marquée.':'Touche un village ou l’une des terres voisines marquées.')
  }
  function redraw(text,onlyMarkers=false){
   points=tool==='remove'?landscapes(c):!travellers[tool]?[]:
@@ -54,12 +54,14 @@ export function travellerUI(c,{draw,open,sound,markers=draw}){
  function show(library=false){
   const editing=!library&&visiting(c)
   list.replaceChildren()
-  $('travellerProse').textContent=editing?'Essaie les Gorges sur l’eau ou les Bâtisseurs près des villages. Ton souvenir d’origine est conservé.':
+  const unlocked=unlockedSeeds(c.data)
+  const tools=['les Gorges sur l’eau']
+  if(unlocked.includes('giants'))tools.push('les Géants en forêt')
+  if(unlocked.includes('builders'))tools.push('les Bâtisseurs près des villages')
+  $('travellerProse').textContent=editing?'Essaie '+tools.join(', ')+'. Ton souvenir d’origine est conservé.':
    'Sur la carte régionale, touche une île restaurée, puis « Faire grandir ». Chaque île restaurée peut accueillir tes graines.'
   $('travellerHelp').open=editing&&!c.data.travellers?.found.length
   $('travellerHelp').lastElementChild.textContent=instructions
-  const unlocked=unlockedSeeds(c.data)
-  if(editing&&!unlocked.includes('builders'))$('travellerProse').textContent='Essaie les Gorges sur l’eau. Les rives voisines changent le relief. Ton souvenir d’origine est conservé.'
   const found=c.data.travellers?.found||[]
   for(const key of unlocked){
    const info=travellers[key]
@@ -107,7 +109,7 @@ export function travellerUI(c,{draw,open,sound,markers=draw}){
   }
   sound()
   preview=null
-  redraw(form(p)+(remove?' · Graine retirée':' · Souvenir enregistré'),remove)
+  redraw(form(p)+(remove?' · Graine retirée':p.seed==='giants'?' · Reviens au crépuscule, du printemps à l’automne.':' · Souvenir enregistré'),remove)
   return true
  }
  $('travellerClose').onclick=()=>sheet.close()

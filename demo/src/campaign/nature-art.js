@@ -396,6 +396,11 @@ function small(sp,young,{near,pivot,oval,shaft,eye,triangle}){
      oval(wing,coat,.162,y+.117,s*.81,.459,.084,.641,0,0,s*.389)
      oval(wing,coat,.162,y+.032,s*.81,.459,.084,.641,0,0,s*.389)
      oval(wing,coat,-.367,y+.113,s*.598,.322,.091,.456,0,0,-s*.214)
+     if(sp.id==='moonmoth'){
+      shaft(wing,coat,[-.54,y+.11,s*.67],[-1.32,y+.09,s*.88],.124,.016)
+      oval(wing,gold,-.365,y+.19,s*.64,.151,.044,.154)
+      oval(wing,ink,-.372,y+.213,s*.64,.092,.038,.09)
+     }
      for(let i=0;i<3;i++)oval(wing,ivory,.272-.233*i,y+.162,s*(1.201-.179*i),.102,.045,.097)
     }
    }

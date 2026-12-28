@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {Campaign,chapter} from '../src/campaign/chapter.js'
+import {bequest} from '../src/campaign/bequest.js'
 import {titleIsland} from '../src/campaign/title-island.js'
 import {Board} from '../src/game/board.js'
 import {neighbors} from '../src/game/hex.js'
@@ -21,6 +22,16 @@ for(const seed of ['gorges','builders'])for(let i=0;i<3;i++){
  assert(!seedSite(b,{...tile,seed:seed==='builders'?'gorges':'builders'}))
 }
 
+for(const [family,variant] of [['meadow',0],['rock',1],['hill',1],['water',2],['marsh',2]]){
+ const b=new Board([]),tile={q:1,r:0,seed:'giants'}
+ b.place(1,0,{family:'forest'})
+ b.place(2,0,{family})
+ if(variant===2)b.place(1,1,{family:'rock'})
+ assert.equal(seedSite(b,tile).variant,variant)
+ assert(!seedSite(b,tile,[{q:2,r:0}]))
+ assert(!seedSite(b,{...tile,q:2}))
+}
+
 let fail=false
 const store={getItem(){},setItem(){if(fail)throw Error('plein')}}
 const c=new Campaign(store)
@@ -36,10 +47,11 @@ function restoreIsland(id){
 }
 for(let id=1;id<=chapter.length;id++){
  restoreIsland(id)
- const seeds=id>=18?['gorges','builders']:id>=16?['gorges']:[]
+ const seeds=id>=18?['gorges','giants','builders']:id>=17?['gorges','giants']:id>=16?['gorges']:[]
  assert.deepEqual(unlockedSeeds(c.data),seeds)
  assert.equal(visiting(c),!!seeds.length)
- if([7,12,16,18].includes(id)){
+ if(id===17)assert.equal(bequest(c)[0],'Graine des Géants')
+ if([7,12,16,17,18].includes(id)){
   const imported=new Campaign(store)
   imported.import(c.export())
   assert.equal(imported.data.plays[id],1)
@@ -50,6 +62,23 @@ for(let id=1;id<=chapter.length;id++){
 }
 assert(chapter.length>=18)
 assert(c.open(1,{memory:true}))
+// Sauvegarde antérieure à la transmission : Sorgeline déjà restaurée.
+{
+ const legacy=JSON.parse(c.export())
+ delete legacy.memories[17].bequest
+ const old=restore(JSON.stringify(legacy))
+ assert(old.open(1,{memory:true}))
+ const giant=[...old.game.board.tiles.values()].map(({q,r})=>seedSite(old.game.board,{q,r,seed:'giants'})).find(Boolean)
+ assert(giant&&changeSite(old,giant))
+ assert(!changeSite(old,giant))
+ const saved=restore(old.export())
+ assert(saved.open(1,{memory:true}))
+ assert.deepEqual(landscapes(saved),[giant])
+ assert.deepEqual(saved.run,c.run)
+ assert(changeSite(saved,giant,true))
+ assert.deepEqual(landscapes(saved),[])
+ assert.deepEqual(saved.data.travellers.found,['giants:'+giant.variant])
+}
 const snapshot=c.export()
 const original=structuredClone(c.run)
 const board=c.game.board
@@ -108,7 +137,7 @@ for(const corrupt of [
  assert.throws(()=>after.import(JSON.stringify(obj)))
  assert.equal(after.export(),saved)
 }
-console.log('Deux graines, six formes, distances, attribution, retrait, sauvegarde et archive validés.')
+console.log('Trois graines, neuf formes, distances, attribution, retrait, sauvegarde et archive validés.')
 
 // Export réel de l'édition sept îles (dossier publié), puis reprise sans
 // débloquer de graine avant d’avoir terminé les îles correspondantes.

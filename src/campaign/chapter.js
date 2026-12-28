@@ -207,7 +207,7 @@ function decode(raw,discover,recovered){
    if(run.cycle&&run.regional===true)out[k][id].regional=true
    // Une ancienne transmission reste visible au survol de Plumepré et d’Encremer.
    if((k==='memories'||k==='heritage')&&run.bequest===true&&
-      (id===3||id===7||id===16||id===18||id<chapter.length&&milestone(id+1,0)>milestone(id,game.placements)))out[k][id].bequest=true
+      (id===3||id===7||id===16||id===17||id===18||id<chapter.length&&milestone(id+1,0)>milestone(id,game.placements)))out[k][id].bequest=true
    if(run.cycle&&run.intro!==undefined)out[k][id].intro=run.intro
    if(value.learned===undefined&&!out.learned&&id===1&&run.cycle&&!run.moves.length&&!run.cycle.length&&!run.house)Object.assign(out[k][id],{intro:0,regional:true})
    if(run.free)out[k][id].free=true
@@ -615,7 +615,7 @@ export class Campaign {
    data.alternates[id]=run
   }else{
    archiveLandscape(data,id)
-   if(!data.plays[id]&&(id===16||id===18))run.bequest=true
+   if(!data.plays[id]&&(id===16||id===17||id===18))run.bequest=true
    data.plays[id]=(data.plays[id]||0)+1
    data.best[id]=Math.max(game.score,data.best[id]||0)
    data.stars[id]=Math.max(game.result.stars,data.stars[id]||0)

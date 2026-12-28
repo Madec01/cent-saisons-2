@@ -1,10 +1,14 @@
 import * as T from '../vendor/three.module.min.js'
 
+import {giantGrove} from './giant-grove.js'
+
 // Le lit de la rivière reste dans le terrain. Deux rives irrégulières
 // épousent sa direction. Un seul maillage coloré pour le décor fixe.
 const {sin,cos,PI}=Math
 const bark=0x6e4531,timber=0x9b6242,amber=0xf5c367
-export function travelSeedArt(group,tile,{seed,variant:v,season:s,id,angle}){
+export function travelSeedArt(group,tile,options){
+ const {seed,variant:v,season:s,id,angle}=options
+ if(seed==='giants')return giantGrove(group,tile,options)
  let state=(tile.q*2153+tile.r*771+72051)>>>0
  const rand=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296)
  const snow=s===3,region=id<4?0:id<8?1:id<13?2:3

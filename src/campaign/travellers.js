@@ -5,6 +5,8 @@ import {neighbors,hexDist} from '../game/hex.js'
 export const travellers={
  gorges:{at:16,name:'Gorges',forms:['Ravin boisé','Canyon des arches','Fjord'],
   hints:['Eau bordée de verdure','Eau entre les rochers','Eau ouverte sur la mer']},
+ giants:{at:17,name:'Géants',forms:['Chêne des âges','Gardien des cimes','Saule des sources'],
+  hints:['Forêt loin des eaux et des reliefs','Forêt au pied d’une montagne ou d’une colline','Forêt au bord de l’eau ou d’un marais']},
  builders:{at:18,name:'Bâtisseurs',forms:['Bourg des vergers','Citadelle du col','Cité sur pilotis'],
   hints:['Terres fertiles','Sur les hauteurs','Rive ou littoral']}
 }
@@ -21,6 +23,12 @@ export function seedSite(board,{q,r,seed},sites=[]){
  const flow=seed==='gorges'
  if(flow!==water(tile.family))return
  const around=neighbors(q,r).map(([x,y])=>board.garden===x+','+y?'garden':board.get(x,y)?.family)
+ if(seed==='giants'){
+  if(tile.family!=='forest')return
+  // Au bord d’une source, même au pied d’une montagne, le saule l’emporte.
+  const source=around.findIndex(f=>water(f)||f==='marsh'),peak=around.findIndex(mineral)
+  return {q,r,seed,angle:Math.max(0,source<0?peak:source)*Math.PI/3,variant:source>=0?2:peak>=0?1:0}
+ }
  // Installer le nouveau bourg sur un hameau ou sur une terre voisine.
  if(!flow&&tile.family!=='hamlet'&&!around.includes('hamlet'))return
  const coast=around.findIndex(f=>!f),stream=around.findIndex(water)
@@ -43,7 +51,7 @@ export function readTravellers(value,data,boardFor){
  if(raw===undefined&&!Object.keys(legacy).length)return
  const seeds=unlockedSeeds(data)
  const bad=()=>{throw Error('Graines voyageuses invalides')}
- if(!seeds.length||!raw||!Array.isArray(raw.found)||raw.found.length>6||
+ if(!seeds.length||!raw||!Array.isArray(raw.found)||raw.found.length>seeds.reduce((sum,key)=>sum+travellers[key].forms.length,0)||
     new Set(raw.found).size!==raw.found.length||
     raw.found.some(v=>!seeds.some(s=>travellers[s].forms.some((_,i)=>s+':'+i===v))))bad()
  const out={found:raw.found}

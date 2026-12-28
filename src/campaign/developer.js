@@ -73,10 +73,10 @@ export function developer(c,{launch,location,leave,measure}){
   land.label=chapter[id-1].name
   scene.append(land,atlas)
   for(const [key,name] of scenes.slice(0,id===1?scenes.length:5))land.append(new Option(name,key))
-  land.append(new Option('Graines voyageuses · Deux graines','seeds'))
+  land.append(new Option('Graines voyageuses · Trois graines','seeds'))
   land.append(new Option('Tutoriel · Tour au choix','tutorial'))
   land.append(new Option('Tout débloqué · Tour au choix','cycle'))
-  if(id===16||id===18||milestone(id+1,0)>milestone(id,99))land.append(new Option('Transmission de l’arbre · Survol','bequest'))
+  if(id===16||id===17||id===18||milestone(id+1,0)>milestone(id,99))land.append(new Option('Transmission de l’arbre · Survol','bequest'))
   land.append(new Option('Arbre du Souvenir · Tour au choix','tree'))
   land.append(new Option('Enracinement · Pose animée','rooting'))
   land.append(new Option('Orage · Quatre éclairs','storm'))

@@ -67,7 +67,7 @@ function actor(row,tiles,old,season,spawn,formation,snowStep){
  const flying=!trace&&(fly.has(type)||flock)
  const sea=sp.sea&&(!trace||sp.trace==='vague')
  const wet=sea||!trace&&swimmers.has(type)&&(t.family==='water'||t.water(t.x,t.z)<0)
- const base=(sea&&berth(t,tiles))||clearing(t,wet,seed)
+ const base=id==='moonmoth'?{x:t.x,z:t.z,y:.14}:(sea&&berth(t,tiles))||clearing(t,wet,seed)
  const art=trace?traceArt(sp):animalArt(sp),root=art.root
  const kin=flock?[animalArt(sp),animalArt(sp)]:brood?[animalArt(sp,true)]:[]
  const group=new T.Group()
@@ -92,13 +92,13 @@ function actor(row,tiles,old,season,spawn,formation,snowStep){
    track.computeBoundingSphere()
   }
  }
- const radius=flying?small.has(type)?.42:flock?2.45:1.37:r
+ const radius=id==='moonmoth'?1.31:flying?small.has(type)?.42:flock?2.45:1.37:r
  function update(time,near){
   if(trace){
    art.move(time)
    return
   }
-  const pace=flying?small.has(type)?1.21:.62:sea?.35:.64
+  const pace=id==='moonmoth'?.62:flying?small.has(type)?1.21:.62:sea?.35:.64
   const tick=time*pace+seed,wait=wet||flying?0:Math.min(1,Math.max(0,cos(tick)*3))
   const angle=tick-(wet||flying?0:.94*sin(tick))
   const cycle=(time*.22+seed)%1
@@ -107,7 +107,7 @@ function actor(row,tiles,old,season,spawn,formation,snowStep){
   const action=jump?'jump':dive?'dive':flying?'fly':wet?'swim':wait>.6?'graze':'walk'
   const u=x+radius*cos(angle),v=z+radius*.69*sin(angle),dir=Math.atan2(-.69*cos(angle),-sin(angle))
   let h=wet?.008+.014*sin(tick*5):Math.max(.005,t.H(u,v))
-  if(flying)h=Math.max(0,base.y)+(small.has(type)?.33:flock?2.32:1.48)+.12*sin(tick*3)
+  if(flying)h=Math.max(0,base.y)+(id==='moonmoth'?.57:small.has(type)?.33:flock?2.32:1.48)+.12*sin(tick*3)
   if(dive)h-=type==='whale'?.15*sin((cycle-.69)/.31*PI):h*.955*sin(cycle/.24*PI)
   if(jump)h+=(sea?.41:.107)*sin(cycle/(sea?.27:.12)*PI)
   root.position.set(u,h,v);root.rotation.y=dir

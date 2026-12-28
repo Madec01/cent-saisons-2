@@ -9,9 +9,9 @@ import {neighbors,hexDist} from '../src/game/hex.js'
 import {seedSite} from '../src/campaign/travellers.js'
 
 const get=id=>species.find(s=>s.id===id)
-assert.equal(species.length,50)
+assert.equal(species.length,51)
 for(const field of ['id','name','witness','behavior'])assert.equal(new Set(species.map(s=>s[field])).size,species.length)
-for(const [group,count] of Object.entries({commune:20,régionale:8,emblématique:18,merveilleuse:4}))
+for(const [group,count] of Object.entries({commune:20,régionale:8,emblématique:18,merveilleuse:5}))
  assert.equal(species.filter(s=>s.group===group).length,count)
 for(const sp of species){
  assert.equal(!!memoryNote(sp.id),sp.group==='emblématique')
@@ -154,7 +154,7 @@ for(const {def:{id},name} of chapter){
  total+=local.length-missing.size
 }
 assert.equal(total,species.reduce((n,s)=>n+s.islands.length,0))
-console.log('Naturaliste · 50 espèces et '+total+' rencontres possibles sur les 18 îles avec les files du jeu.')
+console.log('Naturaliste · 51 espèces et '+total+' rencontres possibles sur les 18 îles avec les files du jeu.')
 
 // Reprise d’une ancienne partie sans cycle puis épinglage dans le souvenir.
 const initial=new Campaign({getItem(){},setItem(){}})

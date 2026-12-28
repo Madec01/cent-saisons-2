@@ -300,7 +300,7 @@ export function campaignUI(c,{refreshThread,renderer,atlasKit,onSail,open,home,s
   $('demoFarewell').hidden=!farewell
   if(farewell)$('endTitle').textContent='Fin de la démo · 7 îles'
   if(c.archive)$('endTitle').textContent='Archive · Paysage précédent'
-  else if(c.run.bequest&&(id===16||id===18))$('endTitle').textContent='✦ Graine des '+(id===16?'Gorges':'Bâtisseurs')+' · Explorer'
+  else if(c.run.bequest&&(id===16||id===17||id===18))$('endTitle').textContent='✦ Graine des '+(id===16?'Gorges':id===17?'Géants':'Bâtisseurs')+' · Explorer'
   $('endName').textContent=story.name
   $('medals').innerHTML=[...stars(g.result.stars)].map((s,i)=>'<i style="--step:'+i*.16+'s">'+s+'</i>').join('')+(g.result.gold?'  ·  Or':'')
   $('medals').setAttribute('aria-label',g.result.stars+' étoiles sur 3')

@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.83
+# Cent Saisons 2 · V4.84
 
 Après dix années en mer, ton expédition retrouve le Grand Arbre. Le cœur des Sylvènes bat au rythme du sien. Il te confie les dernières graines du Souvenir. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 Dans **Collections → Livre des Merveilles**, retrouve les 50 cachets illustrés du voyage, dont six secrets. Touche le parchemin qui apparaît après une découverte pour lire son histoire. Ces souvenirs sont facultatifs, sans bonus de score.
@@ -44,7 +44,7 @@ Touche **une fois l’animal sur l’île** ou choisis **Observer** dans sa fich
 
 Pendant une observation, l’appareil photo remplace le portrait de cette espèce. Ce portrait reste sur cet appareil, indépendamment des douze derniers clichés de l’album. Délier une photo conserve le cliché dans l’album s’il y figure encore. Les fiches et les îles visitées suivent ta sauvegarde, sans les images.
 
-Le jeu complet abrite 20 espèces communes, 8 régionales, 18 emblématiques et 4 merveilleuses. Deux de ces dernières viennent sur les anciennes îles après une transformation confirmée avec une Graine voyageuse. Les rencontres sont facultatives et ne rapportent aucun point.
+Le jeu complet abrite 20 espèces communes, 8 régionales, 18 emblématiques et 5 merveilleuses. Trois de ces dernières viennent sur les anciennes îles après une transformation confirmée avec une Graine voyageuse. Les rencontres sont facultatives et ne rapportent aucun point.
 
 ## Restaurer une île
 
@@ -107,6 +107,7 @@ Au premier toucher, le terrain apparaît en aperçu sous l’eau. Choisis une au
 | Miralys | Grand gel | Hiver d’Oréane |
 | Rochebrune | Maturation dans la réserve | Printemps de Sureauvent |
 | Hautefaille | Graine des Gorges | Eau d’une île restaurée |
+| Sorgeline | Graine des Géants | Forêt d’une île restaurée |
 | Aubecreuse | Graine des Bâtisseurs | Village ou terre voisine d’une île restaurée |
 
 Le don est acquis dès la restauration, même si tu passes le survol. Tu peux relire les mots de l’arbre dans **Détails** ou revoir son geste en relançant le survol. Quand tu recommences une île, tu conserves les capacités apprises. Les parties suspendues et les souvenirs gardent leurs propres règles et seuils. Les records sont conservés.
@@ -115,13 +116,15 @@ Chaque île propose un défi de paysage facultatif. Consulte sa règle et ta pro
 
 Touche **Détail** pendant un aperçu pour lire le calcul par voisin, les primes et les éventuelles fermetures. Ferme le détail pour revenir à la même case. Les points supplémentaires de fin de saison apparaissent ensuite dans le score en haut.
 
-Un trait doré entoure la commande indiquée par le guide. Dans **☰ → Aide et objectif**, relis les leçons, vérifie les voisins possibles d’une graine et active ou masque les conseils. Dans le jeu complet, **Développeur → Tutoriel · Tour au choix** permet de revoir chaque étape sur les dix-huit îles sans toucher à la campagne. **Transmission de l’arbre · Survol** apparaît pour les huit îles du tableau.
+Un trait doré entoure la commande indiquée par le guide. Dans **☰ → Aide et objectif**, relis les leçons, vérifie les voisins possibles d’une graine et active ou masque les conseils. Dans le jeu complet, **Développeur → Tutoriel · Tour au choix** permet de revoir chaque étape sur les dix-huit îles sans toucher à la campagne. **Transmission de l’arbre · Survol** apparaît pour les neuf îles du tableau.
 
 ## Revenir sur une île
 
-Depuis la carte régionale, touche une île restaurée ou son nom. **Revoir mon île** restitue le paysage de fin de partie. **Rejouer** ouvre les choix de départ. Dès la première Graine voyageuse, **Faire grandir** ouvre les graines. Touche un point pour essayer, puis retouche-le pour garder la transformation. Laisse une case entre les sites. Compare avec l’original, retire une graine ou change de saison librement. Le Livre garde les six formes découvertes. Les scores et les contes de la partie terminée restent intacts.
+Depuis la carte régionale, touche une île restaurée ou son nom. **Revoir mon île** restitue le paysage de fin de partie. **Rejouer** ouvre les choix de départ. Dès la première Graine voyageuse, **Faire grandir** ouvre les graines. Touche un point pour essayer, puis retouche-le pour garder la transformation. Laisse une case entre les sites. Compare avec l’original, retire une graine ou change de saison librement. Le Livre garde les neuf formes découvertes. Les scores et les contes de la partie terminée restent intacts.
 
-Si tu restaures de nouveau une île décorée, une archive garde son ancien paysage. Exporte ta campagne avant de remplacer cette archive pour garder les versions précédentes. Dans **Développeur → Graines voyageuses · Deux graines**, choisis une île pour essayer les deux graines sur une copie de test.
+La **Graine des Géants** fait pousser un Chêne des âges en forêt, un Gardien des cimes près des reliefs ou un Saule des sources au bord de l’eau et des marais. Du printemps à l’automne, reviens au crépuscule pour observer le Grand porte-lune.
+
+Si tu restaures de nouveau une île décorée, une archive garde son ancien paysage. Exporte ta campagne avant de remplacer cette archive pour garder les versions précédentes. Dans **Développeur → Graines voyageuses · Trois graines**, choisis une île pour essayer les trois graines sur une copie de test.
 
 Le dessin du **Grand Arbre** sur le papier grandit avec chaque nouvelle île. Touche-le pour lire la note du cartographe. L’**Album du voyageur** du Journal de bord conserve sur cet appareil les 12 dernières vues, photos ou cartes postales. Ces copies locales sont indépendantes de la sauvegarde et ne sont pas incluses dans son export.
 
@@ -518,7 +521,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.43
+## Démo 1.44
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/100-saisons-2-demo/)
 

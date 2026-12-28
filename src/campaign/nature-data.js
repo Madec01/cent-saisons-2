@@ -326,4 +326,8 @@ magic('copperwing','Hirondelle de cuivre','swallow','#cd7242','nid','','Une Grai
  ['Une limaille rousse tombe des gouttières.','Après Aubecreuse, reviens près des maisons avec la Graine des Bâtisseurs.','Au matin, un éclair de cuivre passe entre les toits.'],
  'Elle tresse son nid avec les copeaux des charpentiers. Elle laisse un clou brillant sur le seuil des maisons neuves.',
  '« J’en ai déjà assez pour réparer une marche. » — Anou',{seed:'builders'})
+magic('moonmoth','Grand porte-lune','butterfly','#94d3ae','aile','','Une Graine des Géants plantée en forêt sur une île restaurée','012','dusk',
+ ['Deux longues queues de soie frôlent les fougères.','Après Sorgeline, confie la Graine des Géants à une forêt sur une île restaurée.','Du printemps à l’automne, guette ses ailes vertes au crépuscule.'],
+ 'Il passe le jour sous une feuille du géant, les ailes pliées comme un bourgeon. Le soir, les lunes de ses ailes se dédoublent à chaque battement.',
+ '« J’en avais dessiné deux. Puis il a refermé ses ailes. » — Solal',{seed:'giants'})
 // FIN HORS DEMO
