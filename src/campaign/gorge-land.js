@@ -22,12 +22,12 @@ export const gorgeCliff=['9a9655','e4ad70','bf704b','d38b57','a9513c','694039']
 export function mesas(mount,links,x,z,base,noise){
  const u=x+.19*noise(1.63*x,z*1.63),v=z+.23*noise(1.61*z,x*1.61+5)
  let crest=0
- for(const {x:X,z:Z,geo:{root,spurs,peak}} of mount){
+ for(const {x:X,z:Z,geo:{root,spurs,peak,shape}} of mount){
   const axis=spurs[0],k=1/Math.sqrt(axis.l2),a=u-root.x,b=v-root.z
   const p=(a*axis.dx+b*axis.dz)*k,q=(a*axis.dz-b*axis.dx)*k+.07*sin(p*5)
-  const d=hypot(.72*p,q)+.055*noise(5*u,5*v)
+  const d=hypot((shape===1?.58:shape===2?.86:.72)*p,q)+.055*noise(5*u,5*v)
   const step=.19*ease((1.83-d)/.91)+.26*ease((1.26-d)/.34)+.09*ease((1-d)/.48)+.46*ease((.78-d)/.25)
-  const shoulder=.71*ease((.59-hypot(p+.48,q-.81))/.29)
+  const shoulder=(shape===2?.84:.68)*ease((.62-hypot(p+.48,q-(shape===3?-.79:.81)))/.32)
   crest=max(crest,peak*max(step,shoulder)*ease((2.32-hypot(u-X,v-Z))/.94))
  }
  for(const {p,dx,dz,len,bend,saddle} of links){
@@ -59,8 +59,8 @@ export function gorgeSurface(x,y,z,slope,j,season,h,noise){
  // Les versants sous la première corniche gardent leur couvert. Le grès
  // apparaît uniquement sur les ruptures de pente et les hautes parois.
  if(slope<.071+.05*seam+.092*ease((.66-y)/.28)){
-  if(season===3)return j<.6?'dee9e8':'cedfe2'
-  if(y<.66||seam>.09)return gorgeGrass[season][floor(3*j)]
+  if(season===3&&(y<.51||seam+.21*sin(4*x-1.6*z)>.16&&slope<.052))return j<.6?'dee9e8':'cedfe2'
+  if(season!==3&&(y<.66||seam>.09))return gorgeGrass[season][floor(3*j)]
  }
  const stratum=sin(16*y+.93*sin(.7*x+.46*z)+.72*seam)+.48*sin(33*y+.4*z)
  return layers[min(4,max(0,floor(1.98+1.35*stratum+j)))]

@@ -1153,13 +1153,16 @@ function geology(t){
  if(t.gorge)peak=1.46+.47*rand(2)+.052*(t.gorge-13)
  if(t.wind)peak=1.89+.61*rand(2)
  if(t.opal)peak=1.04+.39*rand(2)
+ const shape=floor(4*rand(79))
  let root={x:t.x+(rand(3)-.5)*.51,z:t.z+(rand(4)-.5)*.49}
  let spurs=[]
  for(let i=0;i<5;i++){
  let theta=angle+[0,3.04,1.52,4.41,2.38][i]+rand(31+i)*.44
  let l=i<2?.67+rand(41+i)*.47:.94+rand(41+i)*.59
- spurs.push({dx:l*cos(theta),dz:l*sin(theta),l2:l*l,end:peak*(i<2?.65+.26*rand(12+i):.17+.28*rand(12+i)),width:i<2?.98:.81})}
- return {root,peak,spurs}
+ if(shape===1&&i===0)l=1.36
+ if(shape===2&&i===1)l=.49
+ spurs.push({dx:l*cos(theta),dz:l*sin(theta),l2:l*l,end:peak*(i<2?.65+.26*rand(12+i):.17+.28*rand(12+i)),width:i<2?(shape===3?1.13:.88):.69+.38*rand(50+i)})}
+ return {root,peak,spurs,shape}
 }
 function broadleaf(id,colors,slim,far=false){
  if(!far&&['Oak','Birch'].includes(id))broadleaf(id+'#far',colors,slim,true)
@@ -3090,14 +3093,17 @@ function terrain(t,map){
  let envelope=smooth01((2.29-hypot(u-a.x,v-a.z))/.98)
  for(let s of spurs){
  let m=max(0,min(1,(dx*s.dx+dz*s.dz)/s.l2)),dist=hypot(dx-m*s.dx,dz-m*s.dz)
- let level=peak+(s.end-peak)*m-.19*sin(PI*m)
+ let level=peak+(s.end-peak)*m-(a.geo.shape===1?.37:.16)*sin(PI*m)
+ if(a.geo.shape===3)dist=max(0,dist-.17*(1-m))
  h=max(h,level*max(0,1-dist/s.width)**1.17*envelope)}
- h=max(h,peak*.65*max(0,1-hypot(dx,dz)/2.28)*envelope)}
+ const radius=hypot(dx,dz)
+ const foot=.12*noise(.91*u+3,.91*v)+.075*noise(u*3,v*3)
+ h=max(h,peak*.63*max(0,1-radius/2.28+foot)*envelope)}
  for(let {a,b,p,dx,dz,len,bend,saddle} of links){
   const f=max(0,min(1,((u-p.x)*dx+(v-p.z)*dz)/len)),arch=sin(PI*f)
   const d=hypot(u-p.x-f*dx*len+dz*bend*arch,v-p.z-f*dz*len-dx*bend*arch)
   const height=saddle+((1-f)*a.geo.peak+f*b.geo.peak-saddle)*(1-arch)
-  h=max(h,(height+.16*noise(2*u,2*v))*max(0,1-d/(1.22+.42*arch))**1.12)}
+  h=max(h,(height+.16*noise(2*u,2*v))*max(0,1-d/(1.25+.51*arch))**1.12)}
  h+=min(1,max(0,(h-.16)*3))*(.21*noise(x*3,z*3)+.14*noise(x*6,z*6)+.052*sin(13*x+5*z))}
   if(t.gorge&&(f===2||f===3&&!t.legend&&!t.ruin))h=gorgeGrade(t,x,z,h,margin,noise)
   if(t.wind&&f===5)h=riceHeight((x-X)*ca+(z-Z)*sa,(z-Z)*ca-(x-X)*sa,h)
@@ -3181,7 +3187,7 @@ function terrain(t,map){
  if(y>.56+.22*noise(x*2,z*2))h=['85858a','91918e','757880','999487'][floor(j*4)];
  let slope=max(abs(a[1]-b[1]),abs(a[1]-d[1]),abs(b[1]-d[1]))
  if(y>.56)h=['756d69','8a827d','a29c8f','686871'][min(3,floor(1.62+1.15*sin(16*y+3*x-1.6*z)+j*.72))]
- if(y>[1.28,1.61,1.42,.58][season]+.48*noise(x*3,z*3)+.09*sin(9*x)+.92*(slope-.16))h=['f9f8f2','d9e7f2','eef3ff'][floor(j*3)];
+ if(y>.52&&slope<.22&&y>[1.28,1.61,1.42,.67][season]+.53*noise(x*1.83,z*1.83)+.115*sin(5*x+2*z)+1.62*(slope-.106))h=['f9f8f2','d9e7f2','eef3ff'][floor(j*3)];
  if((a[3]+d[3]+b[3])>1.55&&y<.067+noise(x*2,z*2)*.07)h=y<-.006?'d8c28e':j<.5?'ebce91':'f6db9d';else if((a[3]+d[3]+b[3])>2.42&&a[4]>.65&&y<.39)h=a[4]>.49?'988b7a':win?'cddfdc':j<.5?'e4c78c':'edcf93'
  if(hills.length&&y>.21&&y<.84&&slope<.15)h=grass[floor(j*3)]
  let local=habitat(x,z)
@@ -4079,6 +4085,7 @@ const lee=shelter(T),celebrateHomes=festivities(T,scene)
 solid.onBeforeCompile=shader=>{
  Object.assign(shader.uniforms,lee.uniforms)
  Object.assign(shader.uniforms,sapUniforms)
+ shader.uniforms.terrainRegion=seaRegion
  shader.uniforms.sprout=sprout
  shader.uniforms.mapUV=mapUV
  shader.uniforms.repair496=emergence.repair496
@@ -4088,7 +4095,7 @@ solid.onBeforeCompile=shader=>{
  shader.uniforms.ice415=thaw;shader.uniforms.deposits=deposits;shader.uniforms.arrival=construction;shader.uniforms.streamPulse=streamPulse;shader.uniforms.seconds=grainTime;shader.uniforms.dusk=blush;shader.uniforms.warmTint=tint
  shader.uniforms.town310={value:town310};shader.uniforms.vista39=vista39;shader.uniforms.detail39=detail39;shader.uniforms.contactMap={value:shadowField};shader.uniforms.occlusion=contactPower;shader.uniforms.matter=texturePower
  shader.vertexShader='varying vec2 id39;varying float groundFace;varying vec3 world29;varying float houseSeed;uniform float seconds;varying vec3 site;\n'+shader.vertexShader.replace('#include <project_vertex>', 'site=transformed;id39=uv;\n#ifdef USE_INSTANCING\ngroundFace=0.;world29=(instanceMatrix*vec4(transformed,1.)).xyz;houseSeed=(distance(color.rgb,vec3(.930,.445,.084))<.009||distance(color.rgb,vec3(.888,.451,.125))<.009||distance(color.rgb,vec3(.847,.402,.098))<.009)?fract(sin(dot(instanceMatrix[3].xz,vec2(23.,17.)))*1983.):-1.;\n#else\ngroundFace=1.;world29=transformed;houseSeed=-1.;\n#endif\n#include <project_vertex>')
- shader.fragmentShader='uniform vec4 lakeRipple;\n'+shelterCode+cloudCode+freshWater42+sapGLSL+'uniform sampler2D sapMap;uniform vec3 repair496;uniform vec4 houseLight;uniform vec3 travelTint;uniform float ice415;uniform vec4 deposits;varying vec2 id39;varying float groundFace;uniform sampler2D lightField;varying vec3 world29;varying float houseSeed;uniform vec3 streamPulse,arrival;uniform float dusk;uniform vec3 warmTint;uniform sampler2D contactMap;uniform sampler2D town310;uniform float matter;uniform float occlusion;uniform float seconds;varying vec3 site;\n'+shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+ shader.fragmentShader='uniform float terrainRegion;uniform vec4 lakeRipple;\n'+shelterCode+cloudCode+freshWater42+sapGLSL+'uniform sampler2D sapMap;uniform vec3 repair496;uniform vec4 houseLight;uniform vec3 travelTint;uniform float ice415;uniform vec4 deposits;varying vec2 id39;varying float groundFace;uniform sampler2D lightField;varying vec3 world29;varying float houseSeed;uniform vec3 streamPulse,arrival;uniform float dusk;uniform vec3 warmTint;uniform sampler2D contactMap;uniform sampler2D town310;uniform float matter;uniform float occlusion;uniform float seconds;varying vec3 site;\n'+shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
  if(groundFace>.5&&id39.x<-.5){
    vec2 q=site.xz;
    float silt=id39.x< -2.5?0.:clamp(-1.-id39.x,0.,1.);
@@ -4171,8 +4178,10 @@ solid.onBeforeCompile=shader=>{
    vec4 stone=texture2D(detail39,vec2(q.x*.62+q.y*.38,site.y*.91+.154*q.x+.091*q.y));
    float seam=abs(fract(site.y*7.9+q.x*.47+q.y*.38+stone.r*.82+stone.g*.27)-.5);
    float crack=1.-smoothstep(.0,.075,abs(stone.r+.12*stone.g-.59));
-   float rock39=smoothstep(.15,.55,slope39)*(1.-smoothstep(.62,.85,vColor.b));
-   base39*=1.+.21*patch39+flecks+rock39*(.53*(stone.g-.5)-.38*(1.-smoothstep(0.,.145,seam))-.34*crack+.29*(stone.b-.5));
+   float rock39=smoothstep(.11,.51,slope39)*(1.-smoothstep(.62,.85,vColor.b));
+   base39*=1.+.21*patch39+flecks+rock39*(.53*(stone.g-.5)-.38*(1.-smoothstep(0.,.145,seam))-.42*crack+.29*(stone.b-.5));
+   float moss=rock39*smoothstep(.52,.75,stone.g+.24*patch39)*(1.-smoothstep(.42,1.13,site.y));
+   base39=mix(base39,vec3(.118,.184,.058),moss*.52);
  }else if(site.y>-.07&&vColor.r>vColor.b){
    float wet=(1.-smoothstep(-.018,.034,site.y+.006*sin(seconds*2.3+q.x+q.y)+.018*(grain.g-.5)));
    base39*=vec3(1.,.98,.93)*(1.+flecks+.14*patch39-.34*wet);
@@ -5107,7 +5116,19 @@ function riverRoute(map){
    }
   }
   for(const a of descent.reverse())append(...a)
-  const pool=path.at(-1).len; springs.push(path.at(-1))
+  // Deux blocs ancrés dans le talus masquent la naissance du filet.
+  const source=path[0],basin=path.at(-1)
+  for(const sign of [-1,1]){
+   const offset=sign*(source.r+.048)
+   const x=source.x+offset*dz/D,z=source.z-offset*dx/D
+   const y=m.H(x,z)
+   if(abs(source.y-y)<.24)obj(m.gorge?'Bloc39Gres':'WetRoc-02',x,min(y,source.y)-.07,z,sign>0?1.68:1.41,sign*1.27)
+   const u=basin.x+.29*sign*dz/D,v=basin.z-.29*sign*dx/D
+   const h=groundAt(u,v)?.H(u,v)
+   if(h!=null&&h>-.09&&h<.085)obj('WetRoc-03',u,h-.046,v,.73,sign)
+  }
+  for(const node of path)node.r*=1+.34*(1-smooth01(node.len/.32))+.23*smooth01(1-(basin.len-node.len)/.46)
+  const pool=basin.len; springs.push(basin)
   const exit=body.exit35
   const estuary=cells.at(-1)
   if(exit&&estuary?.ocean){
