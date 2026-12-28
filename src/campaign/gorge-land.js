@@ -60,7 +60,11 @@ export function gorgeSurface(x,y,z,slope,j,season,h,noise){
  // Les versants sous la première corniche gardent leur couvert. Le grès
  // apparaît uniquement sur les ruptures de pente et les hautes parois.
  if(slope<.071+.05*seam+.092*ease((.66-y)/.28)){
-  if(season===3&&(y<.47||seam+.24*sin(4*x-1.6*z)+.12*cos(8*z+3*x)>.25&&slope<.041&&y<1.46))return j<.6?'dee9e8':'cedfe2'
+  if(season===3){
+   // La neige accroche les replats abrités, le vent découvre les nez de grès.
+   const pocket=seam+.18*sin(4*x-1.6*z)+.14*cos(8*z+3*x)+.44*noise(4.3*x,4.3*z)
+   if(y<.36+.14*seam||pocket>.34&&slope<.034&&y<1.38)return j<.6?'dee9e8':'cedfe2'
+  }
   if(season!==3&&(y<.66||seam>.09))return gorgeGrass[season][floor(3*j)]
  }
  const stratum=sin(16*y+.93*sin(.7*x+.46*z)+.72*seam)+.48*sin(33*y+.4*z)

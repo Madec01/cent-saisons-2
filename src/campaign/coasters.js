@@ -131,8 +131,9 @@ const foam=new T.ShaderMaterial({
   float thrust=1.-smoothstep(.0,.046+.074*u,edge);
   float aft=smoothstep(.22,.38,u)*(1.-smoothstep(.02,.17,x));
   float trace=flow.y*(.72*thrust+.67*aft)*(.43+.57*flecks)*(.65+.2*wave+.15*crosswave)*smoothstep(.0,.08,u)*(1.-smoothstep(.23,1.,u));
-  float gold=flow.z*(1.-smoothstep(.016,.14,abs(x-.031*wave)))*(1.-smoothstep(.0,.24,abs(u-.48)))*(.55+.4*crosswave);
-  gl_FragColor=vec4(mix(vec3(.81,.95,.93),vec3(1.,.63,.19),clamp(gold*4.,0.,1.)),max(trace,gold));
+  float ripple=abs(u-.458+.013*crosswave);
+  float gold=flow.z*(1.-smoothstep(.012,.098,abs(x-.025*wave)))*(1.-smoothstep(.006,.107,ripple))*(.36+.19*crosswave)*(.62+.38*flecks);
+  gl_FragColor=vec4(mix(vec3(.81,.95,.93),vec3(.99,.78,.42),clamp(gold*2.7,0.,1.)),max(trace,gold));
  }`
 })
 export function waterline(root,scale=1){

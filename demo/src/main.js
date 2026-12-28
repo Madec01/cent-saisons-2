@@ -4930,6 +4930,27 @@ function clearHorizon(){
  scene.fog.near=1e5;scene.fog.far=2e5
  surfUniforms.bow419.value.w=0
 }
+// Appelé uniquement à la demande du cadrage Horizon. Les matrices sources
+// restent complètes même si la vue Relief affiche un sous-ensemble des blocs.
+function foregroundRocks({cx,cy,cz}){
+ const result=[],matrix=new T.Matrix4(),bounds=new T.Box3()
+ for(const batch of world.children){
+  if(!batch.isInstancedMesh||!batch.visible||!(/^(Bloc39|Roc-|Menhir|WetRoc|Galet)/).test(batch.name))continue
+  const geo=lib[batch.name]||batch.geometry
+  if(!geo.boundingBox)geo.computeBoundingBox()
+  for(let i=0;i<batch.count;i++){
+   batch.getMatrixAt(i,matrix)
+   const e=matrix.elements
+   if(abs(e[12]-cx)>15||abs(e[14]-cz)>15)continue
+   bounds.copy(geo.boundingBox).applyMatrix4(matrix)
+   const {min:a,max:b}=bounds
+   if(b.y<cy-.12)continue
+   const r=.5*max(b.x-a.x,b.z-a.z)
+   if(r>.075)result.push({x:(a.x+b.x)*.5,z:(a.z+b.z)*.5,r,h:b.y})
+  }
+ }
+ return result
+}
 function landscapeCamera(tx,ty,tz,pitch,a,k){
  // Un col au premier plan relève le regard. Le cadrage suit le relief
  // pendant la rotation et le zoom sans traverser le sol.
@@ -9260,7 +9281,7 @@ if(campaignRoot){
   if(nature.watching&&e.target.closest('button')&&!e.target.closest('#fieldNote,#fieldReturn,#photo,#pause,#naturalist,#photoAlbum')){nature.stop();ui();paint()}
  },true)
  balcony=lookout($('toolbar'),$('grid'),reducedHouse,view=>{placeCamera(view);paint()},
-  (x,z)=>max(0,groundAt(x,z)?.H(x,z)??0))
+  (x,z)=>max(0,groundAt(x,z)?.H(x,z)??0),foregroundRocks)
  photoTools=darkroom(shootPhoto,v=>{photoStill=v;resetTiming45()},()=>balcony.stop())
  window.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&balcony.active&&!document.querySelector('dialog[open]')&&!photoTools.close())endLookout()

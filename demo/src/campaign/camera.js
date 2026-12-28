@@ -122,7 +122,7 @@ export function tiltGesture(pair,angle,height){
 
 // Chercher une ouverture autour de la direction choisie au moment de
 // passer à l’horizon, sans lutter ensuite contre la rotation au doigt.
-export function clearBearing(view,ground){
+export function clearBearing(view,ground,rocks=[]){
  const {cx,cz,cy,angle,span,aspect,yaw}=view
  const limit=min(13,span/max(.12,min(1.34,.9*aspect)))
  const y=max(cy,ground(cx,cz)+.2)
@@ -139,13 +139,24 @@ export function clearBearing(view,ground){
     peak=max(peak,gap);score+=gap*.18
    }
   }
+  // Le terrain donne la base, les blocs de granit dépassent parfois
+  // largement cette hauteur. Protéger la largeur du sujet en perspective.
+  for(const rock of rocks){
+   const x=rock.x-cx,z=rock.z-cz,d=x*s+z*c
+   if(d<=rock.r||d>limit+rock.r)continue
+   const margin=rock.r+min(1.23,span*.26)*max(.18,1-.75*d/limit)
+   const side=Math.abs(x*c-z*s)
+   if(side>=margin)continue
+   const gap=rock.h+.18-y-(d-rock.r)*Math.tan(angle)
+   if(gap>0)score+=(2+gap*5)*min(1,(margin-side)/.2)
+  }
   score+=peak*4
   if(score<best){best=score;chosen=dir}
   if(!best)break
  }
  return chosen
 }
-export function lookout(toolbar,eye,reduced,repaint,ground){
+export function lookout(toolbar,eye,reduced,repaint,ground,rocks){
  const button=document.createElement('button')
  button.id='stillView'
  button.hidden=true
@@ -187,7 +198,7 @@ export function lookout(toolbar,eye,reduced,repaint,ground){
  function choose(index){
   stop()
   const from=anchor(),to=inclined(from,index)
-  if(index===2&&ground)to.yaw=clearBearing(to,ground)
+  if(index===2&&ground)to.yaw=clearBearing(to,ground,rocks?.(to))
   transition={from,to,age:0}
   mark(index)
   if(still||reduced.matches){transition=null;repaint(to)}

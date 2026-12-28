@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V5.0.1 et démo 1.65 · Un horizon dégagé à Portécume
+
+- En passant à Horizon, la caméra tient aussi compte du volume des blocs rocheux. Sur le village de test de Portécume, un décalage d’environ 16° dégage le quai. La rotation manuelle reste libre.
+- La lanterne du voilier se reflète dans quelques rides courtes, moins orangées. Dans les Gorges, le vent découvre davantage de grès en hiver, dans la couleur du terrain et dans le dépôt de neige.
+- Contrôles sur une composition de 46 terres en WebGL, de nuit en mer et de jour sur l’île. Test de cadrage en portrait dans tests/promenade.mjs. Aucun changement de règle, d’interface ou de sauvegarde.
+
 ## V5.0 et démo 1.64 · Consolidation des quatre archipels
 
 - Dans Journal de bord → Sauvegardes, une copie de secours permet de revenir à l’ouverture précédente ou à la partie qui précédait un import. Confirmation obligatoire, priorité à la sauvegarde principale si l’espace manque, suppression à la réinitialisation. La démo conserve sa propre copie.

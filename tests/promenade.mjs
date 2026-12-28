@@ -18,3 +18,10 @@ const pan=(yaw,w=3)=>bearings([{f:2,x:1,z:0}],[],[],0,0,w,yaw)
 assert.deepEqual(pan(0,20),{})
 assert(pan(0).village>0&&pan(Math.PI).village<0)
 console.log('Cadres, obstacle et oreille gauche/droite OK')
+// Portécume, cadrage portrait au-dessus du village avec un bloc en avant-plan.
+const port={...view,cx:3.464101615,cy:.34,yaw:-2.29148575973,aspect:.5625}
+const granite={x:-1.569,z:-3.161,h:1.87,r:.446}
+assert.notEqual(clearBearing(port,()=>0,[granite]),port.yaw)
+for(const rock of [{...granite,h:.28},{...granite,x:10,z:6},{...granite,x:-15,z:-15}]){
+ assert.equal(clearBearing(port,()=>0,[rock]),port.yaw)
+}

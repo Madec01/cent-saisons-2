@@ -28,6 +28,10 @@ export const snowLight = `
    float scour=.31*face.x-.18*face.z+.43*relief+.24*(drift.b-.5);
    float exposed=high*groundFace*smoothstep(-.16,.19,scour+1.23*(1.-up));
    powder*=1.-exposed*(terrainRegion>2.5?.92:.72);
+   if(terrainRegion>2.5){
+     float mesa=groundFace*smoothstep(.22,.60,world29.y);
+     powder*=1.-mesa*(.44+.5*smoothstep(-.17,.09,scour+1.-up));
+   }
    float sun=clamp(sunPower*(1.-cloudMix)*1.24,0.,1.);
    float warmth=clamp(.24+.44*sun+relief-.67*shade-.17*high,0.,1.);
    vec3 snow=mix(vec3(.57,.687,.801),vec3(.864,.868,.826),warmth);
