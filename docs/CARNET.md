@@ -12,6 +12,18 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.98 et démo 1.58 · Les îles en miniature
+
+- Mer. Barques, pêcheurs et marchands partagent des coques et voilures adaptées aux quatre mers. Le navigateur tient la barre. Sillage, roulis et fanal varient avec la marche et la nuit.
+- Relief. Arêtes, pieds de pente, fissures et mousses relient le rocher aux terres. Le vent et la pente dégagent des faces sous la neige. Les sources émergent entre des blocs humides.
+- Villages. Rues, cours, quais et terrasses suivent les accès et le relief. Le Souffle enrichit les abords des maisons. Les sites de récit gardent leur parvis.
+- Végétation. Des bouquets de cerisiers d’âges différents, des clairières et des herbes hautes alternent avec des zones dégagées.
+- Cultures. Haies, murets, abreuvoirs en pierre ou en bois, enclos irréguliers et rizières en eau suivent le terrain. Les parcelles se rejoignent sur les côtés compatibles.
+- Rives. Rives humides, vasques de marée, végétation par groupes, pontons et matériel de pêche. L’accès aux quais reste dégagé.
+- Vie. Un habitant rejoint un bateau de retour, prend la pêche et la rapporte. Les passants se saluent et les bêtes se regroupent le soir.
+- Lumière. Ombres de contact plus diffuses, variation du sol, voile dans les creux et reflets chauds des quais sur le clapot.
+- Mêmes règles, sauvegardes, tutoriels et commandes. Variantes liées aux coordonnées, modèles partagés et détails de proximité. Contrôle du rendu sous Chromium tactile avec WebGL logiciel, aux quatre saisons à 13 h et 23 h sur deux scènes de 9 et 46 terres. La fluidité sur téléphone physique reste à mesurer.
+
 ## V4.97.2 et démo 1.57.2 · Lire l’harmonie à Portécume
 
 - Le guide présente le rameau et les affinités dès l’arrivée à Portécume. Deux exemples suivent les premières poses. Sur une partie commencée, l’explication revient au premier moment libre. Seule sa fermeture ou une pose après lecture la valide.

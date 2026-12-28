@@ -79,6 +79,12 @@ export function bankside(t,hash,noise,margin,onPath,place,winter){
      if(hash(seed+1)<.59)place(t.wind?'GaletsVent':t.opal?'Bloc39Opale1':'Roc-02',x,z,t.wind?.67:.23+.23*hash(seed+2),i,-.020)
      continue
     }
+    if(h<.13&&patch>.086&&hash(seed+12)>.84){
+     const angle=atan2(-nx,-nz)
+     place('ProcheRacines',x,z,.93,angle,-.014)
+     if(h>.063&&hash(seed+16)>.55)place(t.wind?'Bois35Erable':t.gorge?'Bois35Olivier':t.opal?'Bois35PinMaritimeOpale':'Saule',x,z,.64,angle,-.025)
+     continue
+    }
     const model=t.opal&&depth<.1?'SalicorneOpale':t.wind&&depth>.11?'Touffe39HautesHerbes':i%4===1?'Roseaux':'Massette37'
     place(model,x,z,.56+.42*hash(seed+1),atan2(nx,nz),-.012)
    }

@@ -45,6 +45,14 @@ export function registerRefuges(model,T){
   b('815e42',0,.092,.043,.19,.015,.04)
   for(const s of [-1,1])b('70513c',s*.074,.07,.043,.018,.05,.036)
  })
+ model('AbriCorniche',(b)=>{
+  for(const i of [-1,1]){
+   b('715343',i*.123,.04,-.05,.029,.42,.028)
+   b('425558',i*.078,.242,-.044,.194,.027,.221,-i*.45)
+  }
+  b('926448',0,.126,-.112,.252,.166,.024)
+  b('ce9657',0,.088,-.028,.24,.024,.094)
+ })
  model('Nid87',(b,c,r,put)=>{
   for(let i=0;i<16;i++){
    const a=i*2.4
@@ -115,6 +123,7 @@ export function dressRefuge(t,{hash,onPath,crop,season,obj,view}){
       plant('Pas87',p,.71+.24*hash(723+i),-.016,-facing(p,q)+1.57)
      }
      plant('Refuge87',lookout,1,.022,PI/2-angle)
+     if(lookout.slope<.062&&forest)plant('AbriCorniche',lookout,.92,.026,PI/2-angle)
      ref.lookout=lookout
      view('Le belvédère',lookout.x,lookout.y+.13,lookout.z,2.95,PI/2-angle)
      break trial

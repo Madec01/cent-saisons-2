@@ -56,6 +56,7 @@ import {notebook} from './campaign/notebook.js'
 import {transmission} from './campaign/bequest.js'
 import {landscapeGoal} from './campaign/harmony.js'
 import {voyage,takeoffTime,awakeningTime,awakeningFrame,postcard} from './campaign/voyage.js'
+import {smallCraft,waterline} from './campaign/coasters.js'
 import {sailboat} from './campaign/expedition-boat.js'
 import {marineModels} from './campaign/marine-models.js'
 import {seaLane} from './campaign/marine.js'
@@ -240,13 +241,13 @@ function imprint(id,x,z,k,r){
   grad.addColorStop(0,'rgba(0,0,0,'+o+')');grad.addColorStop(.4,'rgba(0,0,0,'+.51*o+')');grad.addColorStop(1,'rgba(0,0,0,0)')
   ink.fillStyle=grad;ink.fillRect(-1,-1,2,2);ink.restore()
  }
- if(tree){bloom(w*1.72,h*1.72,.53);bloom(w*.54,h*.54,.89)}
+ if(tree){bloom(w*1.94,h*1.94,.47);bloom(w*.76,h*.76,.87)}
  else{
   ink.translate((b.x+a.x)*24*k,(b.z+a.z)*24*k)
-  bloom(w*2.2,h*2.2,.83)
+  bloom(w*2.38,h*2.38,.76)
   if(house){
-   ink.fillStyle='rgba(0,0,0,.24)'
-   for(let f=.65;f<=1.26;f+=.105)ink.fillRect(-w*f,-h*f,w*2*f,h*2*f)
+   ink.fillStyle='rgba(0,0,0,.19)'
+   for(let f=.57;f<=1.36;f+=.092)ink.fillRect(-w*f,-h*f,w*2*f,h*2*f)
   }else bloom(w*1.26,h*1.26,.78)
  }
  ink.restore()
@@ -308,6 +309,7 @@ function buildLife(){
  }}
  let paths=paths28.filter(p=>p.length>10)
  if(!paths.length)return
+ const neighbours=[]
  let routesReady=false
  for(let i=0;i<min(18,Math.ceil(homes.length*.29));i++){
  let route=paths[floor((i*.618+.138)%1*paths.length)],p=route[floor(route.length*(.2+.63*rnd(i,61)))]
@@ -329,6 +331,8 @@ function buildLife(){
  const foot=new T.Mesh(contact,shade);foot.rotation.x=-PI/2;foot.scale.set(.045,.03,1);live.add(foot)
  let next=null,prior=null,remaining=0,stop=0,speed=.18+.115*rnd(i,733),dist=0,seed=12,heading=0
  let escaping=false
+ const resident={root,until:-1,next:3+i,partner:null}
+ neighbours.push(resident)
  let saved=previousSteps[i]
  if(saved){
   let limit=.22
@@ -359,8 +363,25 @@ function buildLife(){
   }
  }
  escaping=run
+ // Un salut mutuel ne change ni les itinéraires ni la fuite par mauvais temps.
+ if(dt&&clock>=resident.next&&!run&&night.value<.39&&weatherNow.rain<.22&&
+    cv.width/span>55&&tier34!=='lean'&&!reducedHouse.matches){
+  resident.next=clock+.31
+  for(const other of neighbours){
+   if(other===resident||other.next>clock+.3||!other.root.visible)continue
+   const gap=root.position.distanceTo(other.root.position)
+   if(gap<.103||gap>.216)continue
+   for(const a of [resident,other]){
+    a.partner=a===resident?other:resident
+    a.until=clock+1.47
+    a.next=clock+19+8*rnd(i,713)
+   }
+   break
+  }
+ }
+ const greet=!run&&clock<resident.until
  if(stop>0)stop-=dt
- let budget=stop>0?0:dt*speed*(1+.47*weatherNow.rain+2.05*smooth01(storm*3))
+ let budget=greet||stop>0?0:dt*speed*(1+.47*weatherNow.rain+2.05*smooth01(storm*3))
  for(let loop=0;loop<12&&budget>0;loop++){
  if(!next){
  if(run)next=p.homeward
@@ -380,12 +401,14 @@ function buildLife(){
  }
  let u=next?1-remaining/max(.00001,hypot(next.x-p.x,next.z-p.z)):0
  let q=next||p,x=p.x+(q.x-p.x)*u,y=p.y+(q.y-p.y)*u,z=p.z+(q.z-p.z)*u
- root.rotation.y+=Math.atan2(sin(heading-root.rotation.y),cos(heading-root.rotation.y))*min(1,dt*11)
+ const guest=greet&&resident.partner.root.position
+ const direction=greet?Math.atan2(guest.x-x,guest.z-z):heading
+ root.rotation.y+=Math.atan2(sin(direction-root.rotation.y),cos(direction-root.rotation.y))*min(1,dt*11)
  const grown=riseAt(x,z,1.04)
  root.visible=!(run&&p.porch)
  const wet=weatherNow.rain*(p.refuge===undefined?1:1-smooth01(storm*4))
  root.scale.setScalar((.89+.19*rnd(i,72))*grown*(1-.98*smooth01(night.value))*(1-.79*smooth01(wet)));foot.visible=root.visible&&root.scale.x>.66
- stride+=((stop>0||!root.visible?0:1)-stride)*(1-Math.exp(-11*dt))
+ stride+=((greet||stop>0||!root.visible?0:1)-stride)*(1-Math.exp(-11*dt))
  root.rotation.x=.21*stride*storm
  const gait=dist*(31+3*rnd(i,71))
  root.position.set(x,y+.002+(1.-cos(gait*2))*.0023*stride,z);foot.position.set(x,y+.004,z)
@@ -394,6 +417,11 @@ function buildLife(){
  face.rotation.y=(.08+.43*(1-stride))*sin(clock*1.94+i*4)
  face.rotation.x=.072*sin(clock*1.54+i)
  limbs.forEach((a,j)=>a.rotation.x=sin(gait)*(j===0||j===3?1:-1)*stride*(j%2?.37:.55))
+ if(greet){
+  const u=(resident.until-clock)/1.47
+  limbs[3].rotation.x=-sin(PI*u)*(1.65+.37*sin(17*u))
+  face.rotation.x=.22*sin(PI*u*3)
+ }
  })
  }
 }
@@ -492,7 +520,7 @@ function lanterns(){
  return o}
  for(let h of homes){
  let x=h.x+.153*h.size*sin(h.angle),z=h.z+.153*h.size*cos(h.angle)
- glow(x,h.y+.144*h.size,z,.19*h.size,0,.295*h.size)}
+ glow(x,h.y+.144*h.size,z,.204*h.size,0,.367*h.size)}
  for(const a of monuments)if(a.id==='Etal'){
   for(let side of [-1,1])glow(a.x+.104*side*cos(a.a)+.089*sin(a.a),a.y+.165,a.z-.104*side*sin(a.a)+.089*cos(a.a),.165,0,.31)
  }
@@ -514,6 +542,10 @@ function lanterns(){
  block38(lamp,0,.033,0,.033,.044,.033,'fdb546')
  part(lamp,0,.064,0,.037,.016,.037,'453124')
  post.userData.halos=[glow(x,a.y+.18,z,.33,1,.47),glow(x,a.y+.19,z,.14,0)]}
+ for(const town of tileList)if(town.port&&!town.dormant){
+  const a=town.port
+  glow(a.x+a.dx+.884*a.nx+.355*a.nz,.221,a.z+a.dz+.884*a.nz-.355*a.nx,.235,0,.51)
+ }
  for(let a of beaconSites){
  let m=new T.Mesh(beamGeo,beamMat);m.position.set(a.x,a.y,a.z);live.add(m);beams.push(m)
  m.userData.lens=glow(a.x,a.y,a.z,.63,1,.29)}
@@ -1153,13 +1185,16 @@ function geology(t){
  if(t.gorge)peak=1.46+.47*rand(2)+.052*(t.gorge-13)
  if(t.wind)peak=1.89+.61*rand(2)
  if(t.opal)peak=1.04+.39*rand(2)
+ const shape=floor(4*rand(79))
  let root={x:t.x+(rand(3)-.5)*.51,z:t.z+(rand(4)-.5)*.49}
  let spurs=[]
  for(let i=0;i<5;i++){
  let theta=angle+[0,3.04,1.52,4.41,2.38][i]+rand(31+i)*.44
  let l=i<2?.67+rand(41+i)*.47:.94+rand(41+i)*.59
- spurs.push({dx:l*cos(theta),dz:l*sin(theta),l2:l*l,end:peak*(i<2?.65+.26*rand(12+i):.17+.28*rand(12+i)),width:i<2?.98:.81})}
- return {root,peak,spurs}
+ if(shape===1&&i===0)l=1.36
+ if(shape===2&&i===1)l=.49
+ spurs.push({dx:l*cos(theta),dz:l*sin(theta),l2:l*l,end:peak*(i<2?.65+.26*rand(12+i):.17+.28*rand(12+i)),width:i<2?(shape===3?1.13:.88):.69+.38*rand(50+i)})}
+ return {root,peak,spurs,shape}
 }
 function broadleaf(id,colors,slim,far=false){
  if(!far&&['Oak','Birch'].includes(id))broadleaf(id+'#far',colors,slim,true)
@@ -1197,11 +1232,11 @@ let homes=[],wheels=[]
 const flues={}
 // Couronnes asymétriques et touffes fleuries. Une géométrie partagée par variété.
 const petals31=[]
-const blossoms=['Sakura','Pommier','Bois35Prunier','Bois35Poirier']
+const blossoms=['Sakura','SakuraClair','Pommier','Bois35Prunier','Bois35Poirier']
 function gardenTree(name,kind,leaves,far=false){
  if(!far&&!name.endsWith('Or'))gardenTree(name+'#far',kind,leaves,true)
  model(name,(box,cyl,roof,put)=>{
-  let tall=kind==='spire',drape=kind==='willow'
+  let tall=kind==='spire',drape=kind==='willow',wide=name.startsWith('SakuraClair')
   cyl('6b4832',.164,.018,.036,.34,7)
   const lobe=(x,y,z,rx,ry,rz,i)=>{
    let g=far?new T.IcosahedronGeometry(1):new T.DodecahedronGeometry(1,0);g.scale(rx,ry,rz)
@@ -1209,7 +1244,7 @@ function gardenTree(name,kind,leaves,far=false){
   }
   for(let i=0;i<7;i++){
    let a=2.4*i,r=tall?.038:drape?.136:.124+.034*sin(14*i)
-   let x=r*cos(a),z=r*sin(a),h=.32+.055*sin(i*1.65)+(tall?i*.038:.0)
+   let x=r*cos(a)*(wide?1.52:1),z=r*sin(a),h=.32+(wide?.095:.055)*sin(i*1.65)+(tall?i*.038:.0)
    if(!far){let start=new T.Vector3(0,.14+.012*i,0),tip=new T.Vector3(x,h,z)
    const twig=new T.CylinderGeometry(.009,.015,start.distanceTo(tip),5)
    twig.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),tip.clone().sub(start).normalize()))
@@ -1227,6 +1262,7 @@ function gardenTree(name,kind,leaves,far=false){
  })
 }
 gardenTree('Sakura','fan',['d05a81','f688a4','ffb1bc','ffcfcc','e77091','ffafb6'])
+gardenTree('SakuraClair','fan',['e6969e','ffd2c9','ffe4dc','fff2e3','eaa3a3','ffe4d5'])
 gardenTree('Pommier','fan',['acbf62','fff5cc','fff9e2','fedbbd','e7dfad','b1cc78'])
 gardenTree('Peuplier','spire',['739338','528039','b6cb4a','85a93c'])
 gardenTree('PeuplierOr','spire',['cf6825','ec982e','ffca4f','ce8020'])
@@ -1658,7 +1694,10 @@ function understory(t,hash,onPath,crop,trees){
    while(d<1.78&&crop(X+d*cos(a),Z+d*sin(a)))d+=.05
    let x=X+(d+.074)*cos(a),z=Z+(d+.074)*sin(a)
    if(margin(x-X,z-Z)<.12||noise(x,z)<.06||onPath(x,z)||H(x,z)<.087)continue
-   obj('Haie',x,H(x,z)-.028,z,.78+.49*hash(425+i),-a+1.57)
+   if(t.wind||t.near37?.some(n=>n.f===5&&hypot(n.x-x,n.z-z)<2.06))continue
+   if(t.opal||t.gorge){
+    if(i%3===0)obj(t.opal?'Muret310Opale':'Muret3102',x,H(x,z)-.017,z,1.08,-a+1.57)
+   }else obj('Haie',x,H(x,z)-.028,z,.78+.49*hash(425+i),-a+1.57)
   }
  }
  if(f===1){
@@ -1695,7 +1734,7 @@ function understory(t,hash,onPath,crop,trees){
 }
 // Les variations de volume utilisent la même courbe sur les anciennes
 // terres et les nouvelles. Hors Souffle, les proportions restent inchangées.
-const crownGrowth=[.77,.82,.9,1.04,1.12,1.26,1.41]
+const crownGrowth=[.77,.82,.9,1.09,1.18,1.31,1.45]
 const groveGrowth=[.69,.75,.83,.97,1.04,1.16,1.26]
 const flowerGrowth=[.45,.56,.7,.87,.96,1.06,1.16]
 const cropGrowth=[.82,.88,.95,1.04,1.1,1.19,1.28]
@@ -1988,6 +2027,23 @@ for(let j=0;j<3;j++)model('Muret310'+j,(b,c,r,put)=>{
 })
 // Laisser une bande libre devant la porte et vérifier chaque morceau de clôture
 // contre le terrain, les voies d'accès et les emprises déjà réservées.
+// Des accessoires regroupés par usage, seulement visibles en promenade.
+model('ProcheBuches',(b,c,r,put)=>{
+ for(let j=0;j<3;j++)for(let i=0;i<4-j;i++)
+  put(new T.CylinderGeometry(.017,.016,.137,5),i%2?'986342':'78462e',0,.018+j*.028,(i-1.5+j*.5)*.032,0,0,PI/2)
+ b('c49764',0,.098,0,.159,.012,.139)
+})
+model('ProchePotier',(b,c)=>{
+ b('6d432c',0,.054,0,.178,.017,.093)
+ for(const i of [-1,1])b('76452b',i*.062,.031,0,.015,.057,.086)
+ for(let i=-1;i<=1;i++){
+  c(i?'b36841':'357672',.082,.021,.015,.044,6,i*.049,0)
+  c('eab074',.108,.014,.021,.012,6,i*.049,0)
+ }
+})
+model('ProcheDegres',b=>{
+ for(let i=0;i<3;i++)b(i%2?'a69478':'bca786',0,-.013-i*.013,i*.042,.154,.059,.046)
+})
 function cours310(t,homesHere,lots,lanes,alleys,center,plaza,hash){
  const {x:X,z:Z,H}=t
  const reserved=[]
@@ -2008,6 +2064,11 @@ function cours310(t,homesHere,lots,lanes,alleys,center,plaza,hash){
  for(let [i,h] of homesHere.entries()){
   let a=h.angle,seed=hash(27109+i),side=seed<.5?-1:1
   const sideAt=(u,v)=>[h.x+u*cos(a)+v*sin(a),h.z-u*sin(a)+v*cos(a)]
+  const rank=t.vital?.level||0
+  if(i<2+Math.floor(rank/2)){
+   const [u,v]=sideAt(0,-.252*h.size)
+   add(rank>=3&&i%2===0?'ProchePotier':'ProcheBuches',u,v,a,.087,.91)
+  }
   for(let sign of [side,-side]){
    const [x,z]=sideAt(sign*(widths310[h.house]*h.size*.5+.108),.044)
    if(sign===side&&(seed>.72||h.house.startsWith('Auberge')))add('Tonneaux310',x,z,a+PI*.5,.087,.89)
@@ -2350,6 +2411,14 @@ model('Pommes37',(b,c,r,put)=>{
  for(let s of [-1,1])for(let i=0;i<2;i++)b('d69b59',0,.034+i*.044,s*.074,.216,.031,.009)
  for(let j=0;j<13;j++)shape37(put,['c0321e','ef5c2d','efad2d'][j%3],.077*cos(2.4*j),.091+.014*sin(j),.052*sin(2.4*j),.027,.027,.027)
 })
+model('AbreuvoirPierre',(b,c)=>{
+ c('897666',.038,.116,.099,.085,8)
+ c('658e90',.082,.085,.085,.007,8)
+ for(let i=0;i<8;i++){
+  const a=i*PI/4
+  b(i%2?'a69482':'99866e',.096*sin(a),.089,.096*cos(a),.077,.018,.028,0,a)
+ }
+})
 model('Abreuvoir37',(b,c)=>{
  b('8b7b68',0,.04,0,.26,.08,.134)
  b('579aa0',0,.082,0,.227,.006,.098)
@@ -2655,9 +2724,9 @@ function fence37(t,map,hash){
   const a=-j*PI/3,dx=cos(a),dz=sin(a)
   let last
   for(let i=0;i<=6;i++){
-   const b=(i/6-.5)*1.57,dist=1.328+.084*sin(i*1.4+j)+.097*noise(X+b,Z+j)
+   const b=(i/6-.5)*1.57,dist=1.31+.143*sin(j*2.7+X-Z)+.13*b*cos(j+Z)+.25*noise(X+dx*1.2-dz*b,Z+dz*1.2+dx*b)
    const x=X+dx*dist-dz*b,z=Z+dz*dist+dx*b,y=H(x,z)
-   if(y<.066||y>.52||other?.f===2&&i===3){last=null;continue}
+   if(y<.066||y>.52||other?.f===2&&i===3||!other&&j===floor(hash(804)*6)&&i>1&&i<5){last=null;continue}
    obj('Piquet37',x,y-.012,z,1,i)
    if(last){
     const len=hypot(last.x-x,last.z-z),a=Math.atan2(last.z-z,last.x-x)
@@ -2676,8 +2745,43 @@ model('Pieu37',(b,c)=>{
 })
 model('Piquet37',(b)=>b('844f2a',0,.085,0,.034,.185,.034))
 model('Traverse37',(b)=>{for(let y of [.054,.124])b('b37d43',0,y,0,1.02,.022,.018)})
+model('ProcheFilet',(b,c,r,put)=>{
+ for(const side of [-1,1]){
+  c('58402c',.049,.011,.014,.134,6,side*.094,0)
+  c('d9b677',.117,.012,.013,.012,6,side*.094,0)
+ }
+ for(let i=0;i<8;i++){
+  const u=i/8,v=u+.125
+  const sag=(a,y)=>[.188*a-.094,y-.034*sin(PI*a),.031*sin(PI*a)]
+  for(let j=0;j<3;j++)timber35(put,sag(u,.098-.027*j),sag(v,.098-.027*j),.003,.003,j?'436553':'cdac6d',3)
+  timber35(put,sag(u,.098),sag(v,.036),.002,.002,'54684f',3)
+ }
+})
+model('ProcheRacines',(b,c,r,put)=>{
+ for(let i=-1;i<=1;i++){
+  const joint=[i*.058,.033,.077+.017*i]
+  timber35(put,[0,.02,0],joint,.024,.016,'735139',5)
+  timber35(put,joint,[i*.13,-.077,.18+.024*i],.016,.005,'4d3726',4)
+ }
+})
+// Une cuvette irrégulière bordée de galets. La lèvre reste au ras du sable.
+model('ProcheVasque',(b,c,r,put)=>{
+ c('44716d',-.004,.149,.154,.034,9)
+ c('57a39b',.014,.125,.124,.006,9)
+ for(let i=0;i<9;i++){
+  const a=2*PI*i/9,d=.15+.014*sin(3*a)
+  const g=new T.DodecahedronGeometry(1,0)
+  g.scale(.078+.014*cos(3*a),.046+.018*sin(2*a),.066)
+  put(g,['76685b','83735e','615852'][i%3],d*sin(a),.005,d*cos(a),.13*i,a)
+ }
+ b('94c6b6',.018,.018,.062,.059,.002,.013,0,.4)
+})
+model('ProcheVarech',(b,c,r,put)=>{
+ for(let i=-2;i<=2;i++)
+  b(i%2?'526849':'748043',i*.018,.007,.012*sin(i*5),.016,.012,.073+.022*cos(i*4),-.11*i,.33*i)
+})
 model('Ponton37',(b)=>{
- for(let i=0;i<13;i++)b(i%2?'b67a46':'c89462',0,.019,.106*i,.36,.043,.095)
+ for(let i=0;i<13;i++)b(i%2?'b67a46':'c89462',sin(i*4)*.009,.019,.106*i,.354+.032*sin(3.38*i),.043,.099)
  for(let s of [-1,1])for(let i=0;i<=3;i++)b('73502f',s*.165,-.053,.416*i,.041,.396,.041)
 })
 
@@ -2702,6 +2806,7 @@ function meadow39(t,hash,onPath){
  const {x:X,z:Z,f,H}=t
  if(f===5||f===4||f===9&&t.wind)return
  const alpine=f===0,beach=f===9
+ const moist=t.near37?.some(n=>n.f===4||n.f===7)
  const samples=beach?52:alpine?126:f===11?94:f===3&&t.wind?55:172
  for(let i=0;i<samples;i++){
   const a=42000+i*5,x=X+D*(hash(a)-.5),z=Z+4*(hash(a+1)-.5)
@@ -2728,7 +2833,12 @@ function meadow39(t,hash,onPath){
    continue
   }
   const size=(.32+.54*k+.37*patch)*(f===11?.69:f===1?1.28:1)
-  let j=season===2?2:season===1&&patch<.06?3:(f===1||d<.38)?1:0
+  let j=season===2?2:season===1&&patch<.06&&!moist?3:(f===1||d<.38)?1:0
+  if(f===3&&patch>.067&&!t.dry&&y<.32){
+   const reed=moist||patch>.17
+   obj(reed?'Touffe39HautesHerbes':'Corolles39'+(season===0?0:1),x,y-.012,z,size*(reed?.94:1.26),i)
+   continue
+  }
   obj('Touffe39'+j,x,y-.016,z,size,i)
   if(f===3&&!t.dry&&!t.ruin&&r>.19&&r<.52&&patch>.045&&board.closedRegions?.has('meadow:'+key(t.q,t.r))){
    // Les corolles restent rattachées à la prairie lors de la relecture.
@@ -2875,11 +2985,19 @@ function habitat37(t,map,hash,onPath,trees,win,cover){
   closeup35('Lande en fleurs',X,.31,Z,4.71,.19)
  }
  if(f===9){
+  let basin=false
   for(let i=0;i<164;i++){
    const [x,z]=sample(i)
    if(margin(x-X,z-Z)<.06||onPath(x,z)||strand(x,z,noise)<-.015)continue
    const w=cover(x,z),y=H(x,z,w)
    if(w<.18||y<.019||y>.47)continue
+   if(!basin&&!win&&y<.064&&w>.54&&hash(783+i)<.11&&margin(x-X,z-Z)>.24&&
+      abs(H(x+.14,z)-H(x-.14,z))+abs(H(x,z+.14)-H(x,z-.14))<.035){
+    place('ProcheVasque',x,z,.88,i,-.003)
+    basin={x,z};continue
+   }
+   if(basin&&hypot(basin.x-x,basin.z-z)<.22)continue
+   if(y<.055&&hash(676+i)<.21)place('ProcheVarech',x,z,.88+hash(824+i),i,.004)
    if(y>.118&&noise(x*1.23,z*1.23)>.017)place('Oyat37',x,z,.58+hash(744+i),i)
    else if(w>.45&&y<.103&&i<76)place(i%6?'Conque37':'Etoile37',x,z,.69+.42*hash(i+55),i,.002)
    if(w>.45&&y<.121&&i%57===0)place('BoisFlotte37',x,z,.73+.38*hash(i+12),i)
@@ -2894,10 +3012,17 @@ function habitat37(t,map,hash,onPath,trees,win,cover){
   // Rangées sur une trame mondiale légèrement irrégulière.
   for(let i=Math.round(X/.66)-4;i<=Math.round(X/.66)+4;i++)for(let j=Math.round(Z/.684)-4;j<=Math.round(Z/.684)+4;j++){
    let x=i*.66+.126*sin(j*.58)+.089*(rnd(i,j+13)-.5),z=j*.684+.077*cos(i*.64)+.081*(rnd(j+23,i)-.5)
+   // Les poches de lumière et les âges suivent le vallon sur les deux terres.
+   const patch=noise(.77*x+6,.77*z-4)
+   if(t.wind){
+    x+=.24*sin(1.43*z)+.185*(rnd(i,j+19)-.5)
+    z+=.21*cos(1.16*x)+.174*(rnd(j+15,i)-.5)
+    if(patch<-.16&&rnd(i,j+41)<.81)continue
+   }
    if(margin(x-X,z-Z)<.009||H(x,z)<.088||H(x,z)>.41||onPath(x,z))continue
    if(t.hive37&&hypot(x-X,z-Z)<.66)continue
-   let k=.89+.29*rnd(i,j+27),r=2.14*i+j
-   const id=t.gorge?'Bois35Abricot':t.wind?'Sakura':(i+18)%3===0?'Bois35Poirier':(i+18)%3===1?'Pommier':'Bois35Prunier'
+   let k=.66+.62*rnd(i,j+27)+.2*patch,r=2.14*i+j+1.35*rnd(i+5,j)
+   const id=t.gorge?'Bois35Abricot':t.wind?(rnd(i+44,j)+.52*patch>.58?'SakuraClair':'Sakura'):(i+18)%3===0?'Bois35Poirier':(i+18)%3===1?'Pommier':'Bois35Prunier'
    const {scale,unfold}=groveSize
    k*=scale
    place(id,x,z,k,r,-.024,unfold);trees.push([x,z]);(t.orchard38??=[]).push({x,z,k,r,id})
@@ -2929,7 +3054,7 @@ function habitat37(t,map,hash,onPath,trees,win,cover){
   if(t.shed37){
    const x=X-.57,z=Z-.59
    place(t.gorge?'Bergerie37Gorge':t.wind?'Bergerie37Vent':t.opal?'Bergerie37Opale':'Bergerie37',x,z,life>=5?1.25:1.02,.16,-.034,life>=5&&t.vital.fresh&&t.vital.from<5&&(newByre||1.02/1.25));trees.push([x,z])
-   place('Abreuvoir37',X+.256,Z-.78,1.13,.19)
+   place(t.opal||t.gorge?'AbreuvoirPierre':'Abreuvoir37',X+.256,Z-.78,.97+.21*hash(562),.46*hash(678))
    if(!win)for(let i=0;i<3;i++)place('Botte36',x-.151+i*.16,z+.365,.94,0)
    closeup35('Bergerie',x+.31,H(x,z)+.254,z+.4,3.25,.25)
   }
@@ -3060,14 +3185,19 @@ function terrain(t,map){
  const fields=near.filter(a=>a.f===5),merged=f===5&&fields.length>1
  const rot=t.furrow?.angle??0,ca=cos(rot),sa=sin(rot)
  function crop(x,z){
+ if(t.wind&&f===5){
+  const u=(x-X)*ca+(z-Z)*sa,v=(z-Z)*ca-(x-X)*sa
+  return abs(u)<1.55&&abs(v)<1.35
+ }
  if(merged){
  let u=x+.21*noise(x*1.6,z*1.6),v=z+.23*noise(z,x)
- let width=1.19+.44*noise(x*.66,z*.66)+.13*sin(3*x+z)
+ let width=1.24+.52*noise(x*.66,z*.66)+.17*sin(1.86*x+z)
  if(fields.some(a=>hypot(a.x-u,a.z-v)<width))return true
  for(let a of fields)for(let b of fields)if(a.x<b.x&&hypot(a.x-b.x,a.z-b.z)<3.5&&line(u,v,a,b)<width-.085)return true
  return false}
  const u=t.furrow.column(x,z)*.174,v=t.furrow.along(x,z)
- return (abs(u+.12*sin(v*2)+.09*v)/1.31)**3+(abs(v+.14*sin(2*u))/.99)**3+.41*noise(x*2,z*2)<1}
+ const phase=.7*X-.48*Z
+ return (abs(u+.16*sin(v*2+phase)+.12*v)/1.31)**3+(abs(v+.14*sin(2*u-phase))/(1.07+.085*cos(phase)))**3+.42*noise(x*1.52,z*1.52)<1}
 
  function H(x,z,w=cover(x,z)){
  let h=.12+.09*noise(x*1.6,z*1.6);
@@ -3090,17 +3220,24 @@ function terrain(t,map){
  let envelope=smooth01((2.29-hypot(u-a.x,v-a.z))/.98)
  for(let s of spurs){
  let m=max(0,min(1,(dx*s.dx+dz*s.dz)/s.l2)),dist=hypot(dx-m*s.dx,dz-m*s.dz)
- let level=peak+(s.end-peak)*m-.19*sin(PI*m)
+ let level=peak+(s.end-peak)*m-(a.geo.shape===1?.37:.16)*sin(PI*m)
+ if(a.geo.shape===3)dist=max(0,dist-.17*(1-m))
  h=max(h,level*max(0,1-dist/s.width)**1.17*envelope)}
- h=max(h,peak*.65*max(0,1-hypot(dx,dz)/2.28)*envelope)}
+ const radius=hypot(dx,dz)
+ const foot=.12*noise(.91*u+3,.91*v)+.075*noise(u*3,v*3)
+ h=max(h,peak*.63*max(0,1-radius/2.28+foot)*envelope)}
  for(let {a,b,p,dx,dz,len,bend,saddle} of links){
   const f=max(0,min(1,((u-p.x)*dx+(v-p.z)*dz)/len)),arch=sin(PI*f)
   const d=hypot(u-p.x-f*dx*len+dz*bend*arch,v-p.z-f*dz*len-dx*bend*arch)
   const height=saddle+((1-f)*a.geo.peak+f*b.geo.peak-saddle)*(1-arch)
-  h=max(h,(height+.16*noise(2*u,2*v))*max(0,1-d/(1.22+.42*arch))**1.12)}
+  h=max(h,(height+.16*noise(2*u,2*v))*max(0,1-d/(1.25+.51*arch))**1.12)}
  h+=min(1,max(0,(h-.16)*3))*(.21*noise(x*3,z*3)+.14*noise(x*6,z*6)+.052*sin(13*x+5*z))}
   if(t.gorge&&(f===2||f===3&&!t.legend&&!t.ruin))h=gorgeGrade(t,x,z,h,margin,noise)
-  if(t.wind&&f===5)h=riceHeight((x-X)*ca+(z-Z)*sa,(z-Z)*ca-(x-X)*sa,h)
+  if(t.wind&&f===5)h=riceHeight((x-X)*ca+(z-Z)*sa,(z-Z)*ca-(x-X)*sa,h,t)
+  else if(t.gorge&&f===5){
+   const ledge=t.furrow.column(x,z)*.174
+   h+=.026*(1.55+sin(ledge*1.97)+.53*Math.tanh(5*sin(ledge*7.7)))*smooth01(margin(x-X,z-Z)/.39)
+  }
   else if(f===5&&t.crop36==='vigne')h+=.133*smooth01(margin(x-X,z-Z))*(1+.64*sin(x*.93+z*.51))
   // Un même éperon des deux côtés de la jointure montagne / fjord.
   for(const [inlet,peak] of walls){
@@ -3181,7 +3318,7 @@ function terrain(t,map){
  if(y>.56+.22*noise(x*2,z*2))h=['85858a','91918e','757880','999487'][floor(j*4)];
  let slope=max(abs(a[1]-b[1]),abs(a[1]-d[1]),abs(b[1]-d[1]))
  if(y>.56)h=['756d69','8a827d','a29c8f','686871'][min(3,floor(1.62+1.15*sin(16*y+3*x-1.6*z)+j*.72))]
- if(y>[1.28,1.61,1.42,.58][season]+.48*noise(x*3,z*3)+.09*sin(9*x)+.92*(slope-.16))h=['f9f8f2','d9e7f2','eef3ff'][floor(j*3)];
+ if(y>.52&&slope<.22&&y>[1.28,1.61,1.42,.67][season]+.53*noise(x*1.83,z*1.83)+.115*sin(5*x+2*z)+1.62*(slope-.106))h=['f9f8f2','d9e7f2','eef3ff'][floor(j*3)];
  if((a[3]+d[3]+b[3])>1.55&&y<.067+noise(x*2,z*2)*.07)h=y<-.006?'d8c28e':j<.5?'ebce91':'f6db9d';else if((a[3]+d[3]+b[3])>2.42&&a[4]>.65&&y<.39)h=a[4]>.49?'988b7a':win?'cddfdc':j<.5?'e4c78c':'edcf93'
  if(hills.length&&y>.21&&y<.84&&slope<.15)h=grass[floor(j*3)]
  let local=habitat(x,z)
@@ -3452,7 +3589,10 @@ function terrain(t,map){
  if(t.port){
  let a=t.port,x=a.x+a.dx,z=a.z+a.dz,angle=Math.atan2(a.nx,a.nz)
  lane({x:x-.12*a.nx,z:z-.12*a.nz},84,true)
+ t.quayPath=paths28.at(-1)
  mark('Port',x,.057,z,1,angle)
+ obj('ProcheFilet',x+.31*a.nx+.115*a.nz,.079,z+.31*a.nz-.115*a.nx,1.15,angle+PI/2)
+ obj('ProcheDegres',x-.08*a.nx,.112,z-.08*a.nz,1.21,angle)
  lots.push({x,z,rad:.32})
  let l=t.beacon,px=l.x+l.dx-.25*l.nx,pz=l.z+l.dz-.25*l.nz
  mark('Phare',px,H(px,pz)-.02,pz,.9,angle)
@@ -3515,7 +3655,21 @@ function terrain(t,map){
  const town=t.vital?.level||0
  const fair=town>=5&&!t.church&&!t.market&&!t.discovery
  let angles=paths.map(a=>Math.atan2(a.z-Z,a.x-X))
- const target=3+floor(hash(614)*2)
+ // La forme suit la rive ou le versant. Les sites de récit gardent leur parvis.
+ const form=t.discovery?'cour':t.port||t.marketDock?'quai':mount.length?'terrasse':
+  t.church?'cour':t.market?'bourg':hash(421)<.68?'rue':'cour'
+ const quay=t.port||t.marketDock
+ const uphill=mount.find(a=>a.f===0)
+ const axis=quay?Math.atan2(quay.nz,quay.nx)+PI/2:
+  uphill?Math.atan2(uphill.z-Z,uphill.x-X)+PI/2:angles[0]??hash(312)*PI
+ const street=form!=='cour'
+ if(street)for(const side of [-1,1]){
+  const x=center.x+1.49*side*cos(axis),z=center.z+1.49*side*sin(axis)
+  if(!angles.some(u=>cos(u-axis)*side>.955)){
+   lane({x,z},side+160,false);angles.push(axis+(side<0?PI:0))
+  }
+ }
+ const target=street?2:3+floor(hash(614)*2)
  while(angles.length<target){
  let best=-1,theta=0
  for(let i=0;i<18;i++){
@@ -3530,7 +3684,9 @@ function terrain(t,map){
  stain310(center.x,center.z,plaza*1.85,plaza*1.49,0,true)
  const plazaStart=p.length
  function paving(i){
- let a=i*PI/9,d=plaza*(.97+.08*hash(710+i%18)),x=center.x+d*cos(a),z=center.z+(t.wind?.76:t.opal?.97:.86)*d*sin(a)
+ const a=i*PI/9,d=plaza*(.97+.08*hash(710+i%18))
+ const u=d*cos(a)*(street?1.13:1),v=d*sin(a)*(street?.69:t.wind?.76:t.opal?.97:.86)
+ const x=center.x+(street?u*cos(axis)-v*sin(axis):u),z=center.z+(street?u*sin(axis)+v*cos(axis):v)
  return [x,H(x,z)+.018,z]}
  for(let i=0;i<18;i++)tri([center.x,H(center.x,center.z)+.018,center.z],paving(i+1),paving(i),stones[i%3?0:1])
  geoInfo.square310=[plazaStart,p.length]
@@ -3565,22 +3721,31 @@ function terrain(t,map){
  for(let i=0;i<380&&lots.length<count;i++){
  if(rebuilding&&homes.length-firstHome310>=3*(firstSpring-1))break
  let x=X+(hash(3000+i*5)-.5)*3.2,z=Z+(hash(3001+i*5)-.5)*3.2
- if(i<32){
+ if(street&&i<56){
+  const u=(i%7-3)*(form==='bourg'?.405:.438)+.056*(hash(897+i)-.5)
+  const side=floor(i/7)%2?1:-1
+  const v=side*(.357+.41*(floor(i/14)%2)+.079*hash(715+i))+(form==='terrasse'?.155*sin(u*3.1):0)
+  x=center.x+u*cos(axis)-v*sin(axis)
+  z=center.z+u*sin(axis)+v*cos(axis)
+ }else if(i<32){
   const a=startAngle+i*2.39996323,radius=plaza+.30+.13*hash(3000+i*5)
   x=center.x+radius*cos(a)
   z=center.z+radius*sin(a)
  }
  let type=1+floor(hash(3002+i*5)*3),size=.75+.31*hash(3003+i*5),rad=[0,.19,.235,.17][type]*size
+ if(form==='bourg')size*=.9
+ if(street&&i<56)rad=max(.173,rad*.96)
  if(margin(x-X,z-Z)<rad+.104||hypot(x-center.x,z-center.z)<plaza+rad||hypot(x-X,z-Z-.98)<.29||lots.some(a=>hypot(a.x-x,a.z-z)<rad+a.rad+.049))continue
  let nearest,dist=.64
- if(i<32){
+ if(!street&&i<32){
   // Laisser passer les rues entre les façades. Un chemin court rejoint la place.
   if(lanes.some(a=>hypot(a.x-x,a.z-z)<rad+.074))continue
   const k=.74*plaza/hypot(x-center.x,z-center.z)
   nearest={x:center.x+(x-center.x)*k,z:center.z+(z-center.z)*k}
   dist=hypot(nearest.x-x,nearest.z-z)
  }else for(let a of lanes){let d=hypot(a.x-x,a.z-z);if(d<dist){dist=d;nearest=a}}
- if(!nearest||dist<rad+.067||H(x,z)<.083||H(x,z)>(t.gorge?.53:.21))continue
+ if(!nearest||dist<rad+.067||H(x,z)<.083||H(x,z)>(t.gorge?.53:form==='terrasse'?.35:.21))continue
+ if(form==='terrasse'&&hypot(H(x+.14,z)-H(x-.14,z),H(x,z+.14)-H(x,z-.14))>.092)continue
  let angle=Math.atan2(nearest.x-x,nearest.z-z)
  let track=Array.from({length:9},(_,j)=>({x:x+(nearest.x-x)*j/8,z:z+(nearest.z-z)*j/8}))
  if(track.some(b=>lots.some(a=>hypot(b.x-a.x,b.z-a.z)<a.rad+.028)))continue
@@ -3597,10 +3762,14 @@ function terrain(t,map){
  homes.push({x,z,angle,house,y:H(x,z)-.024,size:size*(house==='Longere'?.84:1)})
  if(house==='Alpage'&&!monuments.some(a=>a.id==='Chalets'))monuments.push({id:'Chalets',x,z})
  obj(house,x,H(x,z)-.024,z,size*(house==='Longere'?.84:1),angle,extension>0&&t.vital?.fresh&&t.vital.from<extension)
+ if(form==='terrasse'&&H(x,z)>H(nearest.x,nearest.z)+.037)
+  obj('ProcheDegres',x+.152*sin(angle),H(x,z)+.009,z+.152*cos(angle),1,angle)
  if(!win&&!t.gorge&&!t.opal&&!t.wind)fleurir310(x,H(x,z)-.024,z,angle,homes.at(-1).size,widths310[house],house,hash(i+672))
  let bx=x-sin(angle)*(rad+.065),bz=z-cos(angle)*(rad+.065)
  if(hash(800+i)>.53&&margin(bx-X,bz-Z)>.24&&!lanes.some(a=>hypot(a.x-bx,a.z-bz)<.18)&&!lots.some(a=>hypot(a.x-bx,a.z-bz)<a.rad+.05)&&H(bx,bz)>.075){
- if(!win)obj('Jardin',bx,H(bx,bz)-.008,bz,.88,angle);lots.push({x:bx,z:bz,rad:.146})
+ if(!win)obj('Jardin',bx,H(bx,bz)-.008,bz,town>=3?.99:.83,angle)
+ if(!win&&town>=4)obj('Corolles390',bx+.094*cos(angle),H(bx,bz),bz-.094*sin(angle),.78,angle,t.vital.fresh&&t.vital.from<4)
+ lots.push({x:bx,z:bz,rad:.146})
  }else if(hash(800+i)>.52&&!lanes.some(a=>hypot(a.x-bx,a.z-bz)<.18)&&!lots.some(a=>hypot(a.x-bx,a.z-bz)<a.rad+.03)&&margin(bx-X,bz-Z)>.24)obj('Cloture',bx,H(bx,bz)-.02,bz,.66,angle)
  }
  cours310(t,homes.slice(firstHome310),lots,lanes,alleys310,center,plaza,hash)
@@ -3666,7 +3835,8 @@ function terrain(t,map){
  const cropId='Culture36'+(type==='maraichage'&&Math.abs(i)%6===3?'bette':type)
  const rotation=type==='soleil'?.28*(hash(i*51+j)-.5):type==='vigne'?-rot:rot*.14+.22*(hash(178*i+j)-.5)
  const scale=type==='vigne'?1.075+.165*hash(81*i+j):type==='jardin'?1.25:type==='maraichage'?1.27:type==='lavande'||type==='safran'?1.29:.81+.21*hash(81*i+j)
- const variation=type==='vigne'?1:.86+.195*hash(781+i*143+j)+.21*noise(x*1.9,z*1.9)
+ const stand=.77+.24*sin(.84*floor(i/3)+X+season*.73)+.16*noise(x*.51,z*.51)
+ const variation=type==='vigne'?1:(.9+.195*hash(781+i*143+j)+.19*noise(x*1.9,z*1.9))*min(1.06,stand+.14)
  obj(cropId,x,H(x,z)-.009,z,scale*variation*grain.scale,rotation+(type==='vigne'||type==='soleil'?0:.266*(hash(i*136+j)-.5)),grain.unfold)
  registerCrop34(t,i,j,cropId)
  if((season===1&&(type==='soleil'||type==='lavande')||season===2&&type==='safran')&&hash(i*171+j)>.94)nectar.push({x,y:H(x,z)+.205,z})
@@ -3687,7 +3857,13 @@ function terrain(t,map){
   return
  }
  habitat37(t,map,hash,onPath,trees,win,cover)
- if(river)bankside(t,hash,noise,margin,onPath,(id,x,z,k,r,dy)=>obj(id,x,H(x,z)+dy,z,k,r),win)
+ if(river)bankside(t,hash,noise,margin,onPath,(id,x,z,k,r,dy)=>{
+  if(id.startsWith('Bois35')||id==='Saule'){
+   if(t.bankTree||t.berths?.length||t.bridge||t.near37.some(n=>n.f===2&&hypot(n.x-x,n.z-z)<3.05))return
+   t.bankTree=true;trees.push([x,z])
+  }
+  obj(id,x,H(x,z)+dy,z,k,r)
+ },win)
  if(f===4&&!river&&!t.inlet){
   const village=adj.find(a=>a?.f===2&&!a.dormant)
   if(village&&!t.berths&&!village.port&&!village.lakePier){
@@ -3695,7 +3871,9 @@ function terrain(t,map){
    for(let r=1.48;r>.7;r-=.055){
     const x=X+r*dx,z=Z+r*dz,y=H(x,z)
     if(y<.075||y>.16||H(x-.28*dx,z-.28*dz)>.01||water(x-.73*dx,z-.73*dz)>-.14)continue
-    obj('Ponton37',x,y-.012,z,.72,Math.atan2(-dx,-dz))
+    const heading=Math.atan2(-dx,-dz)
+    obj('Ponton37',x,y-.012,z,.72,heading)
+    obj('ProcheFilet',x-.086*dz-.51*dx,y+.016,z+.086*dx-.51*dz,.91,heading+PI/2)
     village.lakePier=true;lots.push({x,z,rad:.32});break
    }
   }
@@ -3750,7 +3928,12 @@ function terrain(t,map){
  if(y<.3&&i<54&&f!==5&&!win&&f!==2&&noise(x*1.64,z*1.64)>.035)
   obj(t.opal?'ArmerieOpale':i%2?'Fleurs':'Boutons-or',x,y-.016,z,(.42+.41*v)*bloom.scale,w*6,bloom.unfold)
  if(f===6&&!dense&&i>33||f===5||f===4||f===2&&edge>.53||!dense&&f===3&&noise(x*.83,z*.83)<.29)continue;
+ // Le ponton peut être bâti après le village. Réserver son accès côté terre
+ // dès que le lac est connu, indépendamment de l’ordre de dessin.
+ if(f===2&&!t.port&&adj.some(a=>a?.f===4&&!a.inlet&&!a.berths&&
+   (x-X)*(a.x-X)+(z-Z)*(a.z-Z)>0&&abs((x-X)*(a.z-Z)-(z-Z)*(a.x-X))<.69*D))continue
  const spacing=t.gorge?(f===1?.51:.41):f===1?(t.opal?.439:t.wind?.31:.348):t.opal?.35:dense?.265:.305
+ if(f===1&&noise(x*.79+32,z*.79+19)<-.194&&hash(i+993)>.13)continue
  if(i>(dense?372:207)||noise(x*1.48,z*1.48)<(dense?-.225:.05)||trees.some(([u,b])=>hypot(u-x,b-z)<spacing))continue
  trees.push([x,z]);let id='Sapin-0'+(1+i%3);
  let patch=noise(x*.81,z*.81)+.38*noise(x*2,z*2)
@@ -3766,7 +3949,12 @@ function terrain(t,map){
  }
  if(t.gorge)id=f===0||f===1&&v>.16?'Bois35Cedre':v<.35?'Bois35Abricot':v>.71?'Bois35Olivier':'Bois35Cypres'
  if(t.opal&&(f===0||f===1&&v>.19||id==='Bois35PinMaritime'||id.startsWith('Sapin-')))id='Bois35PinMaritimeOpale'
- if(f===1)scale*=1.08+.35*patch
+ if(f===1){
+  const light=min(1,max(0,.56+.92*patch+.51*(edge-.46)))
+  const age=hash(8610+i)
+  scale*=age<.22?.54+.32*light:age>.89?1.12+.32*light:.84+.29*light
+  if(edge<.4&&hash(i+881)<.41&&!adj.some(a=>a?.f===1&&margin(x-a.x,z-a.z)>-.45))scale*=.68
+ }
  if(id==='Bois35PinMaritimeOpale')scale*=.87+.22*w
  let rot35=id==='Bois35PinMaritimeOpale'?.23+.64*noise(x,z)+.51*(v-.5):id.startsWith('Bois35PinMaritime')?.27+.44*noise(x,z):w*6
  const size=f===1&&v>.52?leaders:groveSize
@@ -4079,6 +4267,7 @@ const lee=shelter(T),celebrateHomes=festivities(T,scene)
 solid.onBeforeCompile=shader=>{
  Object.assign(shader.uniforms,lee.uniforms)
  Object.assign(shader.uniforms,sapUniforms)
+ shader.uniforms.terrainRegion=seaRegion
  shader.uniforms.sprout=sprout
  shader.uniforms.mapUV=mapUV
  shader.uniforms.repair496=emergence.repair496
@@ -4088,7 +4277,7 @@ solid.onBeforeCompile=shader=>{
  shader.uniforms.ice415=thaw;shader.uniforms.deposits=deposits;shader.uniforms.arrival=construction;shader.uniforms.streamPulse=streamPulse;shader.uniforms.seconds=grainTime;shader.uniforms.dusk=blush;shader.uniforms.warmTint=tint
  shader.uniforms.town310={value:town310};shader.uniforms.vista39=vista39;shader.uniforms.detail39=detail39;shader.uniforms.contactMap={value:shadowField};shader.uniforms.occlusion=contactPower;shader.uniforms.matter=texturePower
  shader.vertexShader='varying vec2 id39;varying float groundFace;varying vec3 world29;varying float houseSeed;uniform float seconds;varying vec3 site;\n'+shader.vertexShader.replace('#include <project_vertex>', 'site=transformed;id39=uv;\n#ifdef USE_INSTANCING\ngroundFace=0.;world29=(instanceMatrix*vec4(transformed,1.)).xyz;houseSeed=(distance(color.rgb,vec3(.930,.445,.084))<.009||distance(color.rgb,vec3(.888,.451,.125))<.009||distance(color.rgb,vec3(.847,.402,.098))<.009)?fract(sin(dot(instanceMatrix[3].xz,vec2(23.,17.)))*1983.):-1.;\n#else\ngroundFace=1.;world29=transformed;houseSeed=-1.;\n#endif\n#include <project_vertex>')
- shader.fragmentShader='uniform vec4 lakeRipple;\n'+shelterCode+cloudCode+freshWater42+sapGLSL+'uniform sampler2D sapMap;uniform vec3 repair496;uniform vec4 houseLight;uniform vec3 travelTint;uniform float ice415;uniform vec4 deposits;varying vec2 id39;varying float groundFace;uniform sampler2D lightField;varying vec3 world29;varying float houseSeed;uniform vec3 streamPulse,arrival;uniform float dusk;uniform vec3 warmTint;uniform sampler2D contactMap;uniform sampler2D town310;uniform float matter;uniform float occlusion;uniform float seconds;varying vec3 site;\n'+shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+ shader.fragmentShader='uniform float terrainRegion;uniform vec4 lakeRipple;\n'+shelterCode+cloudCode+freshWater42+sapGLSL+'uniform sampler2D sapMap;uniform vec3 repair496;uniform vec4 houseLight;uniform vec3 travelTint;uniform float ice415;uniform vec4 deposits;varying vec2 id39;varying float groundFace;uniform sampler2D lightField;varying vec3 world29;varying float houseSeed;uniform vec3 streamPulse,arrival;uniform float dusk;uniform vec3 warmTint;uniform sampler2D contactMap;uniform sampler2D town310;uniform float matter;uniform float occlusion;uniform float seconds;varying vec3 site;\n'+shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
  if(groundFace>.5&&id39.x<-.5){
    vec2 q=site.xz;
    float silt=id39.x< -2.5?0.:clamp(-1.-id39.x,0.,1.);
@@ -4158,6 +4347,8 @@ solid.onBeforeCompile=shader=>{
  vec4 grain=texture2D(detail39,q*.233);
  vec4 mottled=texture2D(detail39,q*.67+.086*grain.rg);
  float patch39=(grain.r-.5)*1.25+(mottled.r-.5)*.8+(grain.g-.5)*.48;
+ float country=.5+.5*sin(dot(q,vec2(.55,.38))+3.8*mottled.g+1.3*grain.g);
+ patch39+=.26*(country-.5);
  float flecks=(grain.b-.5)*.18+(mottled.b-.5)*.13+(grain.a-.5)*.12;
  vec3 rockN=normalize(cross(dFdx(site),dFdy(site)));
  float slope39=1.-abs(rockN.y);
@@ -4171,11 +4362,16 @@ solid.onBeforeCompile=shader=>{
    vec4 stone=texture2D(detail39,vec2(q.x*.62+q.y*.38,site.y*.91+.154*q.x+.091*q.y));
    float seam=abs(fract(site.y*7.9+q.x*.47+q.y*.38+stone.r*.82+stone.g*.27)-.5);
    float crack=1.-smoothstep(.0,.075,abs(stone.r+.12*stone.g-.59));
-   float rock39=smoothstep(.15,.55,slope39)*(1.-smoothstep(.62,.85,vColor.b));
-   base39*=1.+.21*patch39+flecks+rock39*(.53*(stone.g-.5)-.38*(1.-smoothstep(0.,.145,seam))-.34*crack+.29*(stone.b-.5));
+   float rock39=smoothstep(.11,.51,slope39)*(1.-smoothstep(.62,.85,vColor.b));
+   base39*=1.+.21*patch39+flecks+rock39*(.53*(stone.g-.5)-.38*(1.-smoothstep(0.,.145,seam))-.42*crack+.29*(stone.b-.5));
+   float moss=rock39*smoothstep(.52,.75,stone.g+.24*patch39)*(1.-smoothstep(.42,1.13,site.y));
+   base39=mix(base39,vec3(.118,.184,.058),moss*.52);
  }else if(site.y>-.07&&vColor.r>vColor.b){
-   float wet=(1.-smoothstep(-.018,.034,site.y+.006*sin(seconds*2.3+q.x+q.y)+.018*(grain.g-.5)));
-   base39*=vec3(1.,.98,.93)*(1.+flecks+.14*patch39-.34*wet);
+   float runup=.5+.5*sin(seconds*1.72+q.x*.96+q.y*1.27+1.6*mottled.g);
+   float wet=1.-smoothstep(-.008,.061,site.y-.018*runup+.029*(grain.g-.5));
+   float fringe=1.-smoothstep(.0,.009,abs(site.y-.004-.016*runup+.007*(grain.g-.5)));
+   base39+=vec3(.29,.33,.31)*fringe*runup*(.28+.55*mottled.r);
+   base39*=vec3(1.,.98,.93)*(1.+flecks+.14*patch39-.41*wet);
    base39+=vec3(.07,.094,.1)*wet*mottled.g;
  }else base39*=1.+flecks*.67+.1*patch39;
  // Les rangs de pierres suivent les mêmes coordonnées à travers les raccords.
@@ -4253,7 +4449,9 @@ solid.onBeforeCompile=shader=>{
  if(groundFace>.5&&id39.y>1.5){
    if(id39.y>2.5){
     float gleam=sin(site.x*8.+sin(site.z*29.)+seconds)*cos(site.z*47.-seconds*1.4);
-    diffuseColor.rgb+=vec3(.033,.074,.068)*(.55+.45*gleam)+vec3(.15)*smoothstep(.85,1.,gleam);
+    float mirror=texture2D(detail39,site.xz*vec2(.31,.67)+vec2(.002*seconds,.012*gleam)).g;
+    diffuseColor.rgb*=.78+.36*mirror;
+    diffuseColor.rgb+=vec3(.067,.126,.133)*smoothstep(.32,.68,mirror)+vec3(.17)*smoothstep(.81,1.,gleam);
     diffuseColor.rgb=mix(diffuseColor.rgb,warmTint,dusk*.21);
     diffuseColor.rgb=mix(vec3(.51,.68,.75),diffuseColor.rgb,ice415);
    }else diffuseColor.rgb=mix(vec3(.73,.82,.86),diffuseColor.rgb,ice415);
@@ -4327,9 +4525,20 @@ solid.onBeforeCompile=shader=>{
    outgoingLight+=vec3(.59,.71,.67)*film496*fringe*(.29+gleam)*(1.-.75*nightMix);
  }
  float lit=texture2D(lightField,world29.xz*mapUV.x+mapUV.yz).r;
+ // Le reflet d'un ponton suit le clapot de la rivière.
+ if(nightMix>.03&&groundFace>.5&&id39.x<-.5){
+   vec2 ripple=.048*vec2(sin(seconds*2.+site.z*21.),cos(site.x*32.+seconds*1.7));
+   float amber=texture2D(lightField,(world29.xz+ripple)*mapUV.x+mapUV.yz).r;
+   outgoingLight+=vec3(.29,.133,.035)*amber*nightMix*lampMix*ice415;
+ }
  vec2 sky29=weather29(world29.xz,seconds);
  float air=shelterAt(world29.xz,seconds);
  outgoingLight*=sky29.x;
+ if(mistMix>.035&&world29.y<.51&&id39.x>-.5){
+   float bank=1.-smoothstep(.085,.51,world29.y);
+   float valley=bank*mistMix*(.055+.064*sky29.y)*(.46+.54*dusk);
+   outgoingLight=mix(outgoingLight,mix(vec3(.64,.74,.75),vec3(.126,.184,.26),nightMix),valley);
+ }
  if(air>0.){
    float opening=air*(1.-.76*cloudMix)*(1.-.43*deposits.y);
    outgoingLight*=1.+opening*mix(vec3(.32,.265,.163),vec3(.11,.23,.35),nightMix);
@@ -4342,11 +4551,11 @@ solid.onBeforeCompile=shader=>{
  if(groundFace<.5||id39.x>-.5)
   outgoingLight+=nightMix*vec3(.022,.035,.059)*diffuseColor.rgb;
  if(groundFace<.5&&id39.x>.8&&id39.x<1.2)outgoingLight+=diffuseColor.rgb*vec3(.102,.103,.096)*(1.-nightMix);
- outgoingLight+=nightMix*lampMix*lit*vec3(.32,.132,.034)*max(0.,1.-world29.y*1.8);
+ outgoingLight+=nightMix*lampMix*lit*vec3(.395,.181,.052)*max(0.,1.-world29.y*1.8);
  if(distance(vColor.rgb,vec3(1.,.644,.135))<.009)outgoingLight+=vec3(1.7,1.12,.42)*nightMix*lampMix;
  if(houseSeed>=0.){
  float power=smoothstep(.02+houseSeed*.6,.38+houseSeed*.6,nightMix);
- outgoingLight+=vec3(1.16,.52,.11)*(power+air*.22*(1.-.68*power))*lampMix;}
+ outgoingLight+=vec3(1.39,.68,.18)*(power+air*.22*(1.-.68*power))*lampMix;}
  outgoingLight=mix(outgoingLight,mix(vec3(.69,.76,.82),vec3(.127,.175,.273),nightMix),sky29.y*clamp(1.-world29.y*.6,0.,1.)*(.63+.2*vista39));
  #include <opaque_fragment>`)
  Object.assign(shader.uniforms,{depthMap:{value:depthMap},beacons:{value:beaconRays},sideSun:sunSide})
@@ -4503,7 +4712,11 @@ const seaCode35=(shelf=false)=>`
    water+=vec3(.98,.77,.42)*nightMix*lampMix*path*(.16+.065*wave+.39*smoothstep(.40,1.,w));
   }
  }
- water+=texture2D(lightField,p.xz*mapUV.x+mapUV.yz).r*nightMix*lampMix*vec3(.43,.20,.044);
+ if(nightMix>.015){
+  float warmth=texture2D(lightField,warped*mapUV.x+mapUV.yz).r;
+  float shaft=texture2D(lightField,(warped-.29*shoreDir)*mapUV.x+mapUV.yz).r;
+  water+=(warmth*.76+shaft*(.29+.48*surf.r))*nightMix*lampMix*vec3(.59,.274,.068);
+ }
  water=mix(water,mix(vec3(.76,.82,.86),vec3(.18,.24,.34),nightMix),sky29.y);
  return mix(water,vec3(.92,.99,.90),foam*(1.-nightMix*.81))+(.064-.047*nightMix)*smoothstep(.88,1.,w);
  }`
@@ -5107,7 +5320,19 @@ function riverRoute(map){
    }
   }
   for(const a of descent.reverse())append(...a)
-  const pool=path.at(-1).len; springs.push(path.at(-1))
+  // Deux blocs ancrés dans le talus masquent la naissance du filet.
+  const source=path[0],basin=path.at(-1)
+  for(const sign of [-1,1]){
+   const offset=sign*(source.r+.048)
+   const x=source.x+offset*dz/D,z=source.z-offset*dx/D
+   const y=m.H(x,z)
+   if(abs(source.y-y)<.24)obj(m.gorge?'Bloc39Gres':'WetRoc-02',x,min(y,source.y)-.07,z,sign>0?1.68:1.41,sign*1.27)
+   const u=basin.x+.29*sign*dz/D,v=basin.z-.29*sign*dx/D
+   const h=groundAt(u,v)?.H(u,v)
+   if(h!=null&&h>-.09&&h<.085)obj('WetRoc-03',u,h-.046,v,.73,sign)
+  }
+  for(const node of path)node.r*=1+.34*(1-smooth01(node.len/.32))+.23*smooth01(1-(basin.len-node.len)/.46)
+  const pool=basin.len; springs.push(basin)
   const exit=body.exit35
   const estuary=cells.at(-1)
   if(exit&&estuary?.ocean){
@@ -6623,42 +6848,6 @@ function stamp33(m,i,x,y,z,w,h,d,rx=0,ry=0,rz=0){
  floater.makeRotationFromEuler(turn33.set(rx,ry,rz,'YXZ')).scale(axis33.set(w,h,d)).setPosition(x,y,z)
  m.setMatrixAt(i,floater)
 }
-// Pointus de pêche, liston peint, bancs, casiers et voiles à la livarde.
-for(let k=0;k<2;k++){
- model('Coque'+k,(b,c,r,put)=>{
-  let rim=k?'215665':'983e2e'
-  for(let j=0;j<14;j++){
-   let t=(j+.5)/14,z=(t-.5)*.49,w=.19*(.15+.85*sin(PI*t)**.64),y=.024+.045*(2*t-1)**4
-   b('693723',0,y-.027,z,w*.86,.062,.037)
-   b(rim,0,y+.004,z,w,.049,.037)
-   b('f7ddab',0,y+.029,z,w+.004,.014,.037)
-   b('975730',0,y+.037,z,w*.81,.008,.036)
-   if(j===3||j===9)b('d19856',0,.08,z,w,.015,.045)
-  }
-  c('513123',.282,.006,.009,.45,6,0,.063)
-  b('d2944a',0,.164,-.044,.014,.014,.251)
-  b('795134',0,.11,-.115,.1,.074,.076)
-  for(let s of [-1,1])b('492e20',s*.031,.115,-.115,.011,.078,.079)
-  c('a25b34',.118,.042,.034,.064,8,0,.137)
-  c('527882',.149,.033,.033,.007,8,0,.137)
-  b('c22724',0,.483,.105,.006,.032,.08)
- })
- model('Voile'+k,(b,c,r,put)=>{
-  const panel=(a,d,e,col)=>{
-   const g=new T.BufferGeometry()
-   g.setAttribute('position',new T.Float32BufferAttribute([...a,...d,...e],3))
-   put(g,col,0,0,0)
-  }
-  for(let side of [-1,1])for(let i=0;i<8;i++){
-   let point=(t,v)=>[.008+.048*sin(PI*v)*(1-t),.17+t*.292,.063+side*(.012+v*(1-t)*(side<0?.248:.142))]
-   let col=i===2?(k?'35828a':'bd5137'):side<0?'ffedbd':'eac99b'
-   for(let j=0;j<4;j++){
-    let a=point(i/8,j/4),d=point(i/8,(j+1)/4),e=point((i+1)/8,(j+1)/4),f=point((i+1)/8,j/4)
-    panel(a,d,e,col);if(i<7)panel(a,e,f,col)
-   }
-  }
- })
-}
 // Les visiteurs du large sont décoratifs. Ils ne modifient ni habitats ni score.
 const visitors45=[]
 let coastalBoat
@@ -6816,14 +7005,14 @@ function launch33(t){
   const safe=p=>tileList.every(g=>margin(p.x-g.x,p.z-g.z)<-.38||g.inlet&&g.water(p.x,p.z)<-.39)&&reefs37.every(g=>hypot(g.x-p.x,g.z-p.z)>g.r+.41)
   while(length>.69&&!Array.from({length:72},(_,i)=>route(i/72)).every(safe))length-=.32
   if(length<=.69)continue
-  let hull=figure(),boat=figure(hull),sail=cast33(boat,'Voile'+k)
-  if(t.wind)sail.visible=false
-  cast33(boat,t.wind?'BarqueVent':'Coque'+k)
-  let shadow=new T.Mesh(contact,oarShadow);shadow.rotation.x=-PI/2;shadow.scale.set(.115,.268,1);hull.add(shadow)
-  let wake=batch33(stone,froth,36)
+  const hull=figure(),boat=figure(hull)
+  const region=t.wind?'wind':t.gorge?'gorges':t.opal?'opal':'north'
+  const animateBoat=smallCraft(boat,k?2:1,region)
+  const spray=waterline(hull)
+  const shadow=new T.Mesh(contact,oarShadow);shadow.rotation.x=-PI/2;shadow.scale.set(.115,.268,1);hull.add(shadow)
   const period=k?26:23,travel=period-5
   const pathAt=sec=>route(smooth01(((sec+period*10)%period-1.6)/travel))
-  const boatState={hull,route,safe,period,pathAt,k}
+  const boatState={hull,route,safe,period,pathAt,k,t}
   fleet.push(boatState);feature('Sortie de pêche',hull,3.8,dir+.67)
   const update=sec=>{
    let time=sec+(k?12.6:0),p=pathAt(time),next=pathAt(time+.05),prev=pathAt(time-.05)
@@ -6835,14 +7024,12 @@ function launch33(t){
    hull.scale.setScalar(riseAt(ox,oz,.93));boat.position.y=.008*sin(sec*2.7+k)+gale*.023*sin(phase)
    boat.rotation.z=.048*sin(sec*2.6+k)+.02*sin(sec*4)+gale*.21*cos(phase*.73)
    boat.rotation.x=.034*sin(sec*2.1)+gale*.135*cos(phase)
-   sail.rotation.y=.31+.12*gustAt(p.x,p.z,sec);sail.scale.y=.74+.26*smooth01(speed*5)
-   for(let j=0;j<36;j++){
-    let s=j%2?1:-1,age=(j/2+sec*9)%18/18,q=pathAt(time-age*1.35)
-    let w=.014*sin(age*PI)*min(1,speed*3)*hull.scale.x
-    let across=s*(.084+.14*age+.016*sin(j+sec*4)),theta=hull.rotation.y
-    stamp33(wake,j,q.x+across*cos(theta)-.13*sin(theta),-.029,q.z-across*sin(theta)-.13*cos(theta),w,.004,w*2.4,0,theta+s*.26)
-   }
-   wake.instanceMatrix.needsUpdate=true
+   const near=cv.width/span>(tier34==='lean'?125:65)
+   const wind=gustAt(p.x,p.z,sec)
+   boat.rotation.x+=.018*sin(phase-.73)+.01*wind
+   boat.rotation.z+=.021*cos(phase*.54+k)
+   animateBoat(sec,wind,night.value,near)
+   spray(sec,min(1,speed*2.7),near?night.value:0)
   }
   motion.push(update)
  }
@@ -7349,7 +7536,7 @@ function gather33(){
   return
  }
  if(campaign&&(!onMap||foyer))launch45()
- moorBoats(tileList,{figure,cast:cast33,motion,view:closeup35,reefs:reefs37,margin,rise:riseAt})
+ moorBoats(tileList,{figure,skiff:(h,t)=>smallCraft(h,0,t.wind?'wind':t.gorge?'gorges':t.opal?'opal':'north'),near:()=>cv.width/span>85,night,motion,view:closeup35,reefs:reefs37,margin,rise:riseAt})
  pondLife415()
  for(let t of tileList)if(t.port)launch33(t)
  for(let r of rows33){
@@ -7616,6 +7803,11 @@ function prepare34(){
  const refresh=ren.shadowMap.needsUpdate
  const pixels=cv.width/span
  for(let m of world.children)if(m.isInstancedMesh){
+  if(m.name.startsWith('Proche')){
+   m.visible=pixels>(tier34==='lean'?103:53)
+   m.castShadow=false
+   continue
+  }
   const home=/^(MaisonGorge|MaisonVent|MaisonEncre|MaisonSel|MaisonCap|Bretonne|Chalet|Longere|Alpage|Colombages|Brique|Pecheur|Auberge)/.test(m.name)
   if(home&&!lib[m.name+'#far']&&pixels<55&&profile34.far)facade415(m.name)
   const small=lib[m.name+'#far']
@@ -9170,7 +9362,43 @@ function angler38(x,y,z,yaw){
   line.visible=bob.visible=power>.68&&riseAt(x,z,1.16)>.95
  })
 }
+// Le caboteur part après le chargement, revient avec sa pêche et
+// retrouve le même chemin. Un seul quai animé, sur une vraie route du village.
+function tideMarket(){
+ const boat=fleet.find(b=>!b.k&&b.t.quayPath?.length>5)
+ if(!boat||reducedHouse.matches)return
+ const {t,period}=boat,route=path38(t.quayPath),a=t.port
+ const x=a.x+a.dx,z=a.z+a.dz,angle=Math.atan2(a.nx,a.nz)
+ const porter=person38('',x,.083,z,angle,'366862',t.opal?'edb354':'ae512b')
+ const goods=figure(porter.torso,0,.001,.074)
+ basket38(goods,0,0,0,.89)
+ for(let i=0;i<3;i++)part(goods,(i-1)*.025,.058,.01,.014,.017,.05,i===1?'78a5a3':'b1ccd1',stone)
+ motion.push(sec=>{
+  const u=(sec+period)%period
+  const outbound=smooth01((u-12.5)/6.7),home=smooth01((u-1.42)/7.6)
+  const fraction=u<10?1-home:outbound
+  const close=cv.width/span>(tier34==='lean'?114:52)&&(!cam34||inView34(x,.1,z,3.8))
+  const day=workLight38()*smooth01(fraction*6)
+  if(!close||day<.01){porter.root.visible=porter.shadow.visible=false;return}
+  const walk=(route.len+.94)*fraction
+  const pos=route.at(walk)
+  if(walk>route.len){
+   const f=(walk-route.len)/.94
+   pos.x=x+(.83*f-.12)*a.nx+.109*f*a.nz
+   pos.z=z+(.83*f-.12)*a.nz-.109*f*a.nx
+   pos.y+=smooth01(f*5)*(.085-pos.y)
+   pos.yaw=angle+.67*smooth01((f-.72)/.28)
+  }
+  const load=smooth01((u-20.4)/.87)
+  goods.visible=u<10||load>.44
+  const speed=min(1,(1-fraction)*9)
+  porter.move(pos.x,pos.y,pos.z,pos.yaw+(u<10?PI*smooth01((u-.92)/.7):0),walk*29,speed,day)
+  porter.torso.rotation.x=.69*sin(PI*load)
+  if(goods.visible)porter.L.rotation.x=porter.R.rotation.x=-1.18
+ })
+}
 function village38(){
+ tideMarket()
  const has=title=>workers38.some(v=>v.title===title)
  let n=0
  const ordered=tileList.slice().sort((a,b)=>(b.vital?.level||0)-(a.vital?.level||0))
@@ -9357,10 +9585,11 @@ function routes38(){
 
 // Même centre de pâture pour le groupe, écarts individuels et pas décalés.
 function lead38(t,time){
- const f=(time*.19)%6,j=floor(f),s=smooth01(f-j)
+ const f=(time*(season===1?.193:.171))%6,j=floor(f),s=smooth01(f-j)
  const trail=[[.62,.63],[-.65,.53],[-.92,-.04],[.18,.05],[.79,-.56],[.74,.22],[.62,.63]]
  const [x,z]=trail[j],next=trail[j+1]
- return {x:t.x+x+(next[0]-x)*s,z:t.z+z+(next[1]-z)*s}
+ const gather=max(smooth01((solar-sets415[season]+1.65)/1.34),1-smooth01((solar-rises415[season])/.94),smooth01(weatherNow.rain))
+ return {x:t.x+(x+(next[0]-x)*s)*(1-gather)-.36*gather,z:t.z+(z+(next[1]-z)*s)*(1-gather)+.15*gather}
 }
 function wildlifeGoal38(t,s,i,sec,x,z){
  const wet=weatherNow.rain>.46||weatherNow.snow>.54,rest=night.value>.68
@@ -9431,10 +9660,11 @@ function wild38(){
   block38(p.R,0,-.045,.022,.012,.272,.012,'63371f').rotation.x=1.11
   motion.push(sec=>{
    const a=lead38(flock,sec),b=lead38(flock,sec+.27)
-   const theta=Math.atan2(b.x-a.x,b.z-a.z)
+   const theta=hypot(b.x-a.x,b.z-a.z)<.001?1.95:Math.atan2(b.x-a.x,b.z-a.z)
    const speed=min(1,hypot(b.x-a.x,b.z-a.z)*16)
    p.move(a.x,flock.H(a.x,a.z),a.z,theta,sec*6.8,speed,workLight38())
    p.R.rotation.x=-1.11;p.torso.rotation.y=.27*sin(sec*.92)
+   if(!speed)p.L.rotation.x=-.96-.44*sin(3*sec)
   })
  }
  for(const v of fauna){

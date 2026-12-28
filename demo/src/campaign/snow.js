@@ -23,6 +23,11 @@ export const snowLight = `
    float deposit=.50*relief+.24*shade+.22*lee+.26*high-.15*packedPath;
    float melt=cover475+clamp(deposit,-.31,.38);
    float powder=smoothstep(.40,.68,melt)*flatness*smoothstep(.007,.062,world29.y);
+   // Le vent découvre les dalles exposées, la neige reste à l'abri des ressauts.
+   vec3 face=normalize(cross(dx,dz));
+   float scour=.31*face.x-.18*face.z+.43*relief+.24*(drift.b-.5);
+   float exposed=high*groundFace*smoothstep(-.16,.19,scour+1.23*(1.-up));
+   powder*=1.-exposed*(terrainRegion>2.5?.92:.72);
    float sun=clamp(sunPower*(1.-cloudMix)*1.24,0.,1.);
    float warmth=clamp(.24+.44*sun+relief-.67*shade-.17*high,0.,1.);
    vec3 snow=mix(vec3(.57,.687,.801),vec3(.864,.868,.826),warmth);

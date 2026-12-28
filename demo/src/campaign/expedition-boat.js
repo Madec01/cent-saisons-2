@@ -3,7 +3,7 @@ import * as T from '../../vendor/three.module.min.js'
 const {PI,sin,cos}=Math
 const oak=0x97502b,rail=0x693520,brass=0xe7ad56,cord=0x76462e,blue=0x18505a
 // Étrave vers +Z. Un seul maillage pour le chantier naval et le gréement fixe.
-function workshop(){
+export function workshop(){
  const positions=[],colors=[],palette=new Map()
  function tri(a,b,c,paint){
   if(!palette.has(paint))palette.set(paint,new T.Color(paint))
@@ -108,6 +108,17 @@ function buildHull(){
  box(0,.165,-.235,.078,.096,.012,rail)
  for(const x of [-.017,.017])box(x,.164,-.242,.031,.087,.004,oak)
  box(.019,.158,-.247,.009,.009,.007,brass)
+ // Le navigateur à la barre et les deux palans des haubans.
+ box(0,.162,-.369,.062,.081,.046,blue)
+ box(0,.221,-.369,.044,.047,.044,0xc18953)
+ beam([0,.241,-.369],[0,.261,-.369],.039,rail,8,.029)
+ for(const s of [-1,1]){
+  beam([s*.029,.19,-.368],[s*.036,.18,-.316],.01,blue)
+  for(const z of [-.22,.16]){
+   const x=s*(z<0?.145:.126)
+   beam([x-.005,.163,z],[x+.005,.163,z],.011,brass,6)
+  }
+ }
  // Barre à roue et tableau arrière.
  beam([0,.12,-.307],[0,.193,-.307],.011,rail)
  const wheel=(a,r)=>[r*cos(a),.184+r*sin(a),-.32]

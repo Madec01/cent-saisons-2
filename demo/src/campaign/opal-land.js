@@ -126,11 +126,11 @@ export function bocage(t,hash,onPath,place,win){
  const phase=hash(218)*6
  for(let i=0;i<34;i++){
   const a=i*Math.PI/17+.14*phase
-  const r=1.43+.097*sin(a*3+phase)+.051*cos(5*a)
+  const r=1.45+.096*sin(a*3+phase)+.067*cos(4*a+phase)+.036*sin(a+phase)
   const dx=r*cos(a),dz=r*sin(a),x=t.x+dx,z=t.z+dz
   if(i%17<2||t.H(x,z)<.094||onPath(x,z))continue
   if(t.near37.some(v=>v.f===11&&(v.x-t.x)*dx+(v.z-t.z)*dz>3.9))continue
-  const tangent=Math.atan2(.291*cos(a*3+phase)-.255*sin(5*a),r)
+  const tangent=Math.atan2(.288*cos(a*3+phase)-.268*sin(4*a+phase)+.036*cos(a+phase),r)
   place('Muret310Opale',x,z,.99+.083*hash(i+910),-a-Math.PI/2+tangent,-.019)
   if(win||sin(a*4+phase)<-.29)continue
   const u=x+.127*cos(a),v=z+.127*sin(a)

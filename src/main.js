@@ -2410,6 +2410,14 @@ model('Pommes37',(b,c,r,put)=>{
  for(let s of [-1,1])for(let i=0;i<2;i++)b('d69b59',0,.034+i*.044,s*.074,.216,.031,.009)
  for(let j=0;j<13;j++)shape37(put,['c0321e','ef5c2d','efad2d'][j%3],.077*cos(2.4*j),.091+.014*sin(j),.052*sin(2.4*j),.027,.027,.027)
 })
+model('AbreuvoirPierre',(b,c)=>{
+ c('897666',.038,.116,.099,.085,8)
+ c('658e90',.082,.085,.085,.007,8)
+ for(let i=0;i<8;i++){
+  const a=i*PI/4
+  b(i%2?'a69482':'99866e',.096*sin(a),.089,.096*cos(a),.077,.018,.028,0,a)
+ }
+})
 model('Abreuvoir37',(b,c)=>{
  b('8b7b68',0,.04,0,.26,.08,.134)
  b('579aa0',0,.082,0,.227,.006,.098)
@@ -2755,6 +2763,18 @@ model('ProcheRacines',(b,c,r,put)=>{
   timber35(put,joint,[i*.13,-.077,.18+.024*i],.016,.005,'4d3726',4)
  }
 })
+// Une cuvette irrégulière bordée de galets. La lèvre reste au ras du sable.
+model('ProcheVasque',(b,c,r,put)=>{
+ c('44716d',-.004,.149,.154,.034,9)
+ c('57a39b',.014,.125,.124,.006,9)
+ for(let i=0;i<9;i++){
+  const a=2*PI*i/9,d=.15+.014*sin(3*a)
+  const g=new T.DodecahedronGeometry(1,0)
+  g.scale(.078+.014*cos(3*a),.046+.018*sin(2*a),.066)
+  put(g,['76685b','83735e','615852'][i%3],d*sin(a),.005,d*cos(a),.13*i,a)
+ }
+ b('94c6b6',.018,.018,.062,.059,.002,.013,0,.4)
+})
 model('ProcheVarech',(b,c,r,put)=>{
  for(let i=-2;i<=2;i++)
   b(i%2?'526849':'748043',i*.018,.007,.012*sin(i*5),.016,.012,.073+.022*cos(i*4),-.11*i,.33*i)
@@ -2964,11 +2984,18 @@ function habitat37(t,map,hash,onPath,trees,win,cover){
   closeup35('Lande en fleurs',X,.31,Z,4.71,.19)
  }
  if(f===9){
+  let basin=false
   for(let i=0;i<164;i++){
    const [x,z]=sample(i)
    if(margin(x-X,z-Z)<.06||onPath(x,z)||strand(x,z,noise)<-.015)continue
    const w=cover(x,z),y=H(x,z,w)
    if(w<.18||y<.019||y>.47)continue
+   if(!basin&&!win&&y<.064&&w>.54&&hash(783+i)<.11&&margin(x-X,z-Z)>.24&&
+      abs(H(x+.14,z)-H(x-.14,z))+abs(H(x,z+.14)-H(x,z-.14))<.035){
+    place('ProcheVasque',x,z,.88,i,-.003)
+    basin={x,z};continue
+   }
+   if(basin&&hypot(basin.x-x,basin.z-z)<.22)continue
    if(y<.055&&hash(676+i)<.21)place('ProcheVarech',x,z,.88+hash(824+i),i,.004)
    if(y>.118&&noise(x*1.23,z*1.23)>.017)place('Oyat37',x,z,.58+hash(744+i),i)
    else if(w>.45&&y<.103&&i<76)place(i%6?'Conque37':'Etoile37',x,z,.69+.42*hash(i+55),i,.002)
@@ -3026,7 +3053,7 @@ function habitat37(t,map,hash,onPath,trees,win,cover){
   if(t.shed37){
    const x=X-.57,z=Z-.59
    place(t.gorge?'Bergerie37Gorge':t.wind?'Bergerie37Vent':t.opal?'Bergerie37Opale':'Bergerie37',x,z,life>=5?1.25:1.02,.16,-.034,life>=5&&t.vital.fresh&&t.vital.from<5&&(newByre||1.02/1.25));trees.push([x,z])
-   place('Abreuvoir37',X+.256,Z-.78,1.13,.19)
+   place(t.opal||t.gorge?'AbreuvoirPierre':'Abreuvoir37',X+.256,Z-.78,.97+.21*hash(562),.46*hash(678))
    if(!win)for(let i=0;i<3;i++)place('Botte36',x-.151+i*.16,z+.365,.94,0)
    closeup35('Bergerie',x+.31,H(x,z)+.254,z+.4,3.25,.25)
   }
@@ -3900,6 +3927,10 @@ function terrain(t,map){
  if(y<.3&&i<54&&f!==5&&!win&&f!==2&&noise(x*1.64,z*1.64)>.035)
   obj(t.opal?'ArmerieOpale':i%2?'Fleurs':'Boutons-or',x,y-.016,z,(.42+.41*v)*bloom.scale,w*6,bloom.unfold)
  if(f===6&&!dense&&i>33||f===5||f===4||f===2&&edge>.53||!dense&&f===3&&noise(x*.83,z*.83)<.29)continue;
+ // Le ponton peut être bâti après le village. Réserver son accès côté terre
+ // dès que le lac est connu, indépendamment de l’ordre de dessin.
+ if(f===2&&!t.port&&adj.some(a=>a?.f===4&&!a.inlet&&!a.berths&&
+   (x-X)*(a.x-X)+(z-Z)*(a.z-Z)>0&&abs((x-X)*(a.z-Z)-(z-Z)*(a.x-X))<.69*D))continue
  const spacing=t.gorge?(f===1?.51:.41):f===1?(t.opal?.439:t.wind?.31:.348):t.opal?.35:dense?.265:.305
  if(f===1&&noise(x*.79+32,z*.79+19)<-.194&&hash(i+993)>.13)continue
  if(i>(dense?372:207)||noise(x*1.48,z*1.48)<(dense?-.225:.05)||trees.some(([u,b])=>hypot(u-x,b-z)<spacing))continue
