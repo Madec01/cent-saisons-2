@@ -87,8 +87,13 @@ export const courses=[
   ['Les grands ensembles','Dès cinq terres reliées d’une même famille, chaque agrandissement rapporte +1. Dès dix, il vaut +2. La prime de fermeture augmente aussi.'],
   ['Le moulin des oies','Une fois les trois objets recueillis, choisis où poser le moulin sur une rive libre.']
  ]},
- {name:'Portécume',theme:'Les coffres',lessons:[
-  [3,'Les coffres','Rapproche les terrains suggérés en doré dans le Livre. Touche le coffre qui apparaît et résous son énigme pour gagner un fragment.','storyButton']
+ {name:'Portécume',theme:'Le Souffle de vie et les coffres',lessons:[
+  [0,'Le Souffle de vie','Tu as reçu le don des trois arbres. Une graine bien entourée fait aussi grandir ses voisines, même celles plantées il y a dix tours.','tray'],
+  [3,'Les coffres','Rapproche les terrains suggérés en doré dans le Livre. Touche le coffre qui apparaît et résous son énigme pour gagner un fragment.','storyButton'],
+  [6,'Les liens entre les terres','Touche le rameau près du score. Les feuilles montrent les bons liens et les branches sèches les désaccords. Retouche-le pour masquer les liens.','vitalToggle'],
+  [10,'Une terre à la loupe','Garde le doigt sur une terre déjà semée pour découvrir ses liens et sa vitalité. Relâche pour revenir au paysage.'],
+  [16,'L’harmonie de l’île','Les bons liens augmentent les points de tes poses. Touche le score pour voir le prochain palier. Tu peux toujours jouer à ton rythme.','stats'],
+  [23,'Le dernier voisin','Complète le tour d’un groupe. Selon ses liens, les arbres frémissent, les fleurs s’ouvrent ou les habitants fêtent la clôture. L’aperçu indique la prime.'],
  ],extra:[
   ['L’écho de Portécume','Une eau entre montagne et hameau suffit pour le paysage. Pour les 3 points d’écho, place l’eau en dernier. Touche « Détail » pour vérifier tes gains.'],
   ['Le carillon','Dans le Livre, « Coffres » permet de retrouver les énigmes et les fragments du carillon.']

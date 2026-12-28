@@ -122,6 +122,14 @@ export function manual(c,refresh){
   add(note,'b',h.title+' · '+(h.done?'✓':h.progress+' / '+h.target))
   add(note,'p','Défi facultatif · '+h.rule+' Touche le score pour suivre ce paysage.')
  }
+ if(c.data.vitality||c.id>=4){
+  const breath=add(list,'details','')
+  add(breath,'summary','Le Souffle de vie')
+  add(breath,'p','Touche le rameau près du score pour voir les liens. Une feuille indique un bon voisinage, deux un excellent, une branche sèche un désaccord. Maintiens le doigt sur une terre pour l’inspecter.')
+  add(breath,'p','Un bon voisin fait pousser les deux terres, dans les deux sens. Regarde aussi tes anciennes îles depuis la carte. Leur paysage peut s’enrichir sans changer leur score.')
+  add(breath,'p','L’harmonie multiplie progressivement les gains positifs de pose, jusqu’à ×1,50. Les étoiles restent facultatives. Touche le score pour connaître le prochain palier.')
+  add(breath,'p','La clôture célèbre un groupe entouré. Sa vitalité influence la fête. Les prés se couvrent de fleurs, le vent traverse les bois et les lacs se rident.')
+ }
  $('cameraGuide').textContent=cameraGestures+' '+cameraWalk
  for(const [i,course] of courses.entries()){
   if(i>=c.limit||i+1!==c.id&&!c.data.plays[i+1])continue

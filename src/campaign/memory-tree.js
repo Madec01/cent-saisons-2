@@ -1,3 +1,5 @@
+import {vitality as breath} from './vitality.js'
+import {animalArt} from './nature-art.js'
 import {knows} from './learning.js'
 import {harmony} from './harmony.js'
 import {shoreSites,footholds} from './anchoring.js'
@@ -93,7 +95,7 @@ export function recollection(tiles,ratio){
  return stage+' Il se souvient '+(memories[dominant]||'du premier matin')+'.'
 }
 
-export function memoryTree({campaign,tiles,detail,clock,action,season,night,reduced,mapUV}){
+export function memoryTree({campaign,tiles,detail,clock,action,season,night,reduced,mapUV,onSchedule=()=>true}){
  const {id,game}=campaign,site=tiles.find(t=>t.grove)
  if(!site)return
  const kind=site.gorge?3:site.wind?2:site.opal?1:0,model=kind===2?windTree:treeModels[kind===3?0:kind]
@@ -113,6 +115,11 @@ export function memoryTree({campaign,tiles,detail,clock,action,season,night,redu
  const balance=game.cycle&&game.def&&game.board&&knows(game,'harmony')?harmony(game):null
  const richness=balance?balance.progress/balance.target:0
  const perfect=!!balance?.done
+ // Le don suit les liens, à distinguer du défi facultatif de l’île.
+ const island=game.queue?breath(game):null
+ const strength=island?.percent||0
+ const prior=action?.result?.vitality?.before?.percent??strength
+ const blessed=strength>=90&&game.ended&&game.breathAt!=null
  const final=ratio===1&&!!action
  const {x,y,z}=tree.position
  const sites=game.queue?shoreSites(tiles,tree.position,ratio):[]
@@ -156,6 +163,20 @@ export function memoryTree({campaign,tiles,detail,clock,action,season,night,redu
   leaves.setColorAt(i*2+1,c.multiplyScalar(1.13))
   for(let n=0;n<3;n++)flowers.setColorAt(i*3+n,paint.copy(blossom).lerp(new T.Color(0xff9f50),hash(i+n)*.24))
  }
+ // Les fruits restent fixés au-dessous des rameaux les plus extérieurs.
+ const fruitBuds=buds.filter(p=>p.y>.42).sort((a,b)=>hypot(b.x,b.z)-hypot(a.x,a.z))
+ const branches=[]
+ for(const p of fruitBuds){
+  if(branches.every(q=>hypot(p.x-q.x,p.z-q.z)>.22))branches.push(p)
+  if(branches.length===5)break
+ }
+ const fruits=max(strength,prior)>=75?batch(tree,twig,petals,branches.length+1):null
+ if(fruits){
+  fruits.name='Fruits du Souvenir'
+  for(let i=0;i<fruits.count;i++)fruits.setColorAt(i,new T.Color(i%2?0xfda938:0xffcb53))
+ }
+ const bird=!reduced&&max(strength,prior)>=60?animalArt({type:'swallow',id:'souffle95',name:'Hirondelle',color:'#365675'}):null
+ if(bird)tree.add(bird.root)
  let start=clock,flash=-100,oldSeason=season,from=season,fade=clock-3
  const promise=!!game.cycle?.next&&!game.ended
  const origin=v(x,y+.52,z)
@@ -167,6 +188,9 @@ export function memoryTree({campaign,tiles,detail,clock,action,season,night,redu
   const age=scene?awakening:-10
   sapAge.value=age
   const dt=reduced||still?5:time-start,t=reduced?0:time
+  const life=prior+(strength-prior)*ease((dt-.43)/1.44)
+  const leafGain=ease((life-12)/46)
+  const garland=ease((life-37)/35)
   const growth=previous+(ratio-previous)*ease(dt/1.48)
   roots.move(t,growth,dt,age)
   if(coast)coast.age.value=action?dt:5
@@ -174,7 +198,31 @@ export function memoryTree({campaign,tiles,detail,clock,action,season,night,redu
   const burst=scene?ease((age-1.6)/1.07)*(1-ease((age-3.54)/1.41)):final?ease((dt-.32)/.51)*(1-ease((dt-1.11)/1.4)):0
   const glow=reduced||still?0:1-ease((time-flash)/1.62)
   const base=(.795+.224*growth)*(1+.052*sin(id*7))
-  tree.scale.set(base*(1+.122*sin(2*id)),base,base)
+  tree.scale.set(base*(1+.122*sin(2*id)),base*(1+.047*garland),base)
+  if(bird){
+   const f=((t+id*3.85)%29)/7
+   const size=ease((life-57)/4)*ease(f*6)*ease((1-f)*6)*(1-night.value)*ease(growth*3)
+   bird.root.visible=size>.04&&index<2&&onSchedule('swallow')
+   if(bird.root.visible){
+    const angle=f*PI*2.58
+    bird.root.position.set(.91*cos(angle),1.18+.19*sin(2*angle),.88*sin(angle))
+    bird.root.rotation.set(.21,-angle-PI*.5,.1*cos(angle),'YXZ')
+    bird.root.scale.setScalar(size*.72)
+    bird.move(time*1.41,'fly')
+   }
+  }
+  if(fruits){
+   let i=0
+   const ripe=ease((life-73)/3)*ease((growth-.53)/.39)
+   const crown=blessed?(scene?ease((age-2.7)/1.04):action?ease((dt-.58)/1.38):1):0
+   for(const p of branches){
+    const hero=i===0&&blessed
+    const radius=ripe*(hero?.119*crown:.057)*(scene?.12+.88*ease((age-2.36)/1.15):1)
+    const r=p.r*.91
+    stamp(fruits,i++,p.x+.016*sin(t*1.35+p.angle),p.y-r*.93,p.z,radius,radius*1.11,radius,p.angle)
+   }
+   fruits.count=i;fruits.instanceMatrix.needsUpdate=true
+  }
   if(index!==oldSeason){from=oldSeason;oldSeason=index;fade=time}
   const blend=ease((time-fade)/1.4)
   hue.copy(leafColors[kind][from]).lerp(leafColors[kind][index],blend)
@@ -184,12 +232,12 @@ export function memoryTree({campaign,tiles,detail,clock,action,season,night,redu
   const bloom=(from===0?1-blend:0)+(index===0?blend:0)
   let count=0,n=0,dropCount=0
   for(const [i,p] of buds.entries()){
-   const amount=ease((growth-p.step+.125*richness)/.33)
+   const amount=ease((growth-p.step+.125*richness+.08*leafGain)/.33)
    if(!amount&&i!==1)continue
    const drift=.016*sin(t*1.35+p.angle)*amount
    const open=ease((age-1.64-.85*p.y)/.64)
    const closed=ease((age-.05)/1.26)*(1-open)
-   const r=p.r*(.23+.82*growth)*amount*(1-.46*winter)*(1-.14*closed+.07*open*burst)
+   const r=p.r*(1+.106*leafGain)*(.23+.82*growth)*amount*(1-.46*winter)*(1-.14*closed+.07*open*burst)
    const {x,y,z,angle:b}=p
    if(r>.001){
     stamp(leaves,count++,x+drift,y,z,r*1.16,r*[.87,.8,.55,.42][kind],r,b,drift*4)
@@ -207,7 +255,7 @@ export function memoryTree({campaign,tiles,detail,clock,action,season,night,redu
    const spring=.62*bloom*(1-winter),flush=ease((growth-.64+.31*richness)/.36)
    for(let j=0;j<3;j++){
     const u=b+j*2.09
-    const flower=(1+.23*richness)*(1-.92*closed)*(.034+.016*hash(i+j))*(.48*ease((growth-p.step+.065)/.15)*(1-amount)+amount*(spring+flush*.81+burst*.45))
+    const flower=(1+.23*richness+.195*garland+.15*ease((life-83)/9))*(1-.92*closed)*(.034+.016*hash(i+j))*(.48*ease((growth-p.step+.065)/.15)*(1-amount)+amount*(spring+flush*.81+burst*.45))
     const size=i===1&&j===0?max(promise?.086+.008*sin(t*2):.037,flower):flower
     if(size<.002)continue
     stamp(flowers,n++,x+drift+r*.77*cos(u),y+r*(kind>=2?.35:.64),z+r*.77*sin(u),size,size*.68,size,b)
@@ -238,9 +286,9 @@ export function memoryTree({campaign,tiles,detail,clock,action,season,night,redu
   }
   sparks.instanceMatrix.needsUpdate=true
  }
- return {root,origin,ratio,move,kind,roots,sites,dispose(){coast?.dispose();roots.dispose()},
+ return {root,origin,ratio,move,kind,roots,sites,visitor:bird?{s:'hirondelle95',body:bird.root,k:.055}:null,dispose(){coast?.dispose();roots.dispose()},
   title:names[kind]+(/^[aeiouéèêâîôù]/i.test(campaign.story.name)?' d’':' de ')+campaign.story.name,
-  line:recollection(tiles,ratio)+(perfect?' L’île est en harmonie. La sève perle en gouttes dorées.':''),
+  line:recollection(tiles,ratio)+(blessed?' Sous les feuilles, un fruit du Souvenir a mûri.':strength>=75?' Des fruits ambrés oscillent sous les branches.':strength>=60?' Une hirondelle vient frôler les fleurs.':'')+(perfect?' L’île est en harmonie. La sève perle en gouttes dorées.':''),
   touch(time){flash=time},
   hit(camera,px,py,width,height,span){
    const p=origin.clone().project(camera)

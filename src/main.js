@@ -5340,7 +5340,7 @@ function draw(arrival=false,deferPaint=false,plot=null){
  
  flush();riverRoute(map);flush();shadowField.needsUpdate=true;light();buildLife();gather33()
  islandTree?.dispose()
- islandTree=campaign&&memoryTree({campaign,tiles:tileList,mapUV:mapUV.value,detail:detail39,clock,season,night,reduced:reducedHouse.matches,action:last&&!action.offered?action:null})
+ islandTree=campaign&&memoryTree({campaign,onSchedule,tiles:tileList,mapUV:mapUV.value,detail:detail39,clock,season,night,reduced:reducedHouse.matches,action:last&&!action.offered?action:null})
  if(islandTree){
   theatre.add(islandTree.root)
   motion.push(time=>islandTree.move(time,season,paused,tour44?.ritual?tour44.ritual.age+tour44.elapsed:undefined))
@@ -8851,10 +8851,10 @@ if(campaignRoot){
   wait:meetWildlife,cancelWait:endFieldTime,
   name:id=>id<=campaign.limit?chapter[id-1]?.name:null,
   playing:()=>!onMap&&!foyer&&!sailing419&&!!campaign.game,
-  animalName:id=>visitorNames[id]||shoreNames[id]||habitats[id]?.[0],
+  animalName:id=>id==='hirondelle95'?'Hirondelle de l’Arbre':visitorNames[id]||shoreNames[id]||habitats[id]?.[0],
   prefer:()=>preferThread(campaign),
   period:()=>season*24+floor(dialMinute(solar)/60),
-  state:()=>({tiles:tileList,old:fauna.concat(cliffVisitors,visitors45.slice(0,2).flatMap(v=>[...v.members,...(v.calf?[v.calf]:[])].map(body=>({s:v.species,body,marine:true})))),season,hour:solar,sites:travelTools.visible(),preview:travelTools.preview}),
+  state:()=>({tiles:tileList,old:fauna.concat(cliffVisitors,islandTree?.visitor?[islandTree.visitor]:[],visitors45.slice(0,2).flatMap(v=>[...v.members,...(v.calf?[v.calf]:[])].map(body=>({s:v.species,body,marine:true})))),season,hour:solar,sites:travelTools.visible(),preview:travelTools.preview}),
   hints:()=>!onMap&&(shown||campaign.memory)&&!ghost&&!seasonMode&&!choosingHouse&&!departure&&!campaign.pending&&!travelTools.active,
   refresh(){ui();paint()},
   sound(type){
@@ -8876,7 +8876,7 @@ if(campaignRoot){
   },
   track(v,p,age,type){
    const f=reducedHouse.matches?1:smooth01(min(1,age/900))
-   const scale=(type==='whale'?3.55:['gull','eagle','vulture','swallow','kite87','tern87','crag87'].includes(type)?2.7:1.88)*max(1,v.aspect)
+   const scale=(type==='whale'?3.55:['gull','eagle','vulture','swallow','kite87','hirondelle95','tern87','crag87'].includes(type)?2.7:1.88)*max(1,v.aspect)
    span=v.span+(scale-v.span)*f;angle=v.angle+((type?.66:.97)-v.angle)*f
    cx=v.cx+(p.x-v.cx)*f;cy=v.cy+(p.y+(type?.087:0)-v.cy)*f;cz=v.cz+(p.z-v.cz)*f
   },

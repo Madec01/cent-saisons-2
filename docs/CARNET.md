@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.95 et démo 1.55 · Les trois arbres du Nord
+
+- Après Plumepré, les trois Arbres du Souvenir transmettent le Souffle de vie. Le feuillet reste consultable. À Portécume, les explications se répartissent sur les tours 0, 3, 6, 10, 16 et 23.
+- La ramure répond à l’harmonie, avec floraison, hirondelle en saison puis fruits ambrés. Un fruit du Souvenir mûrit à la fin à partir de 90 %. Le survol et son mouvement unique sont conservés.
+- L’hirondelle s’observe en gros plan. Le guide explique les liens, l’inspection, la prime et les clôtures.
+
 ## V4.94 et démo 1.54 · Les fêtes du paysage
 
 - La vitalité moyenne du groupe module la brise. Les deux foyers les plus vivants au maximum prennent le relais, un seul en qualité légère. Aucun liseré ajouté.

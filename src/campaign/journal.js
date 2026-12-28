@@ -9,10 +9,10 @@ export const pages=[
   'À Rocambre, j’ai posé l’oreille contre le tronc. Deux coups brefs, un long. Le même battement qu’à Brindelune.',
   'Sous l’écorce, un fil de lumière partait vers le large. Sur ma carte, tous les fils se rejoignent.',
   'J’ai reconnu le rocher où le Grand Arbre m’a confié ses graines. Sa lumière voyage jusque sous nos pieds.'],
- ['La centième saison',
-  'À Plumepré, une broderie garde le compte. Cent saisons pour que le Grand Arbre refasse ses forces et porte un seul fruit, le fruit du Souvenir.',
-  'L’automne confiait ses graines au vent. La neige les couvait. La pluie du printemps les ouvrait.',
-  'L’été, la sève circulait de nouveau entre le Grand Arbre et les arbres des îles.'],
+ ['Le Souffle de vie',
+  'Cent saisons pour un fruit du Souvenir. À Plumepré, j’en suivais la broderie du doigt quand la mer s’est éclairée.',
+  'Les racines des trois arbres se rejoignaient sous nos barques. La forêt nourrissait la prairie. Un oiseau emportait les graines du verger.',
+  'Chaque terre donnait à sa voisine une part de ce qu’elle avait reçu. Les anciens appelaient cela le Souffle de vie. Le Grand Arbre le sent-il aussi ?'],
  ['La première planche',
   'À Portécume, un berceau a survécu au naufrage. Il sent encore le bois frais.',
   'Une inscription sous le matelas raconte sa naissance. On l’a taillé dans une branche du saule tombée un soir d’orage.',
@@ -74,7 +74,7 @@ export const pages=[
   'Au large d’Aubecreuse, leurs feuilles se sont tournées toutes ensemble vers le même point.',
   'Sur le rocher du Grand Arbre, une première feuille se tournait vers nous.']
 ]
-export const messages=['Les dernières graines','Sous le chêne','Un seul cœur','Cent saisons','Le berceau','Les marchands','Sans fruit','La cloche','Les secours','Les amarres','Trois marches','Le verger','Un battement','Le troisième coup','Le noyau','Deux pages','La corde','Deux racines','La première feuille']
+export const messages=['Les dernières graines','Sous le chêne','Un seul cœur','Le Souffle de vie','Le berceau','Les marchands','Sans fruit','La cloche','Les secours','Les amarres','Trois marches','Le verger','Un battement','Le troisième coup','Le noyau','Deux pages','La corde','Deux racines','La première feuille']
 export function sheets(memories){
  return pages.flatMap((_,i)=>!i||memories[i]?[i]:[])
 }

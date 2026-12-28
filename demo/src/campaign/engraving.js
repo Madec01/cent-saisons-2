@@ -478,10 +478,13 @@ export function engraving(canvas,id,extra){
     break
    }
    case 3:{
-    from(.8,9,()=>{
+    // La broderie laisse place aux trois rivages du Nord. Leurs racines
+    // convergent sous les barques, puis les graines gagnent les deux rives.
+    if(age<8.7)fade(1-ease(age,5.1,8.7),()=>{
+    from(.55,4,()=>{
      for(let i=0;i<100;i++){
       const a=i*T/100-PI*.5,k=i%25===0
-      oval(...pt(460,258,169,a),k?7:2.6,k?7:2.6,1.3,ink,i<100*ease(age,2,18)?gold:paper)
+      oval(...pt(460,258,169,a),k?7:2.6,k?7:2.6,1.3,ink,i<100*ease(age,.65,5.6)?gold:paper)
      }
      for(const side of [-1,1]){
       const x=460+side*298
@@ -492,12 +495,45 @@ export function engraving(canvas,id,extra){
       }
      }
     })
-    from(2.4,10,fruit)
-    from(9,16,()=>{
-     const a=T*ease(age,2,18)-PI/2
-     glow(...pt(460,258,169,a),33,'#ffca4b',progress)
-     star(...pt(460,258,169,a),15)
+    from(1.3,5,fruit)
     })
+    from(5,9,()=>ground(275,219,.53))
+    from(5.1,10,()=>dry('nord',0,12,920,328,()=>{
+     globe(148,264,.68);globe(460,231,.81);globe(765,267,.63)
+     cottage(216,261,.48);cottage(397,223,.46);cottage(812,262,.39)
+    }))
+    from(7.7,13,()=>{
+     for(const [x,y] of [[148,271],[460,239],[765,273]]){
+      for(let j=-1;j<2;j++){
+       const points=[]
+       for(let i=0;i<36;i++){
+        const f=i/35
+        const u=x+(452-x)*f+f*10*j+sin(f*PI)*(16*sin(12*f+x)+43*j)
+        const z=y+(392-y)*f+sin(PI*f)*(32*j+17*cos(8*f+x))
+        points.push(u,z)
+        if(i===8||i===20)pen([u,z,u-9,z+12,u+3,z+24,u-4,z+37],2.7,umber)
+       }
+       pen(points,j?3:7,umber,null,524)
+       pen(points,j?1.5:3,gold,null,524)
+       if(!j){
+        const index=Math.floor(35*ease(age,10,14))*2
+        glow(points[index],points[index+1],22,'#ffb13e',progress)
+       }
+      }
+     }
+    })
+    from(12,17,()=>{
+     glow(452,392,42,'#ffbe3c',progress)
+     for(const [x,y] of [[148,264],[460,231],[765,267]]){
+      for(let k=0;k<16;k++){
+       const a=k*2.39,b=99+27*sin(k*53)
+       const h=ease(age,12+k*.19,14+k*.19)
+       oval(x+b*.75*cos(a),y-136+53*sin(a),h*6,h*5,1,umber,k%3?paper:gold)
+      }
+      for(let k=0;k<4;k++)tree(x+98-66*k,y+6,.14*ease(age,12+k,14+k))
+     }
+    })
+    from(12,17,()=>birds(167+27*(t-12),112+13*sin(t),4))
     break
    }
    case 4:

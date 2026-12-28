@@ -27,7 +27,9 @@ for(const [i,course] of courses.entries()){
  if(i<7)assert.doesNotMatch(text,/tisser/i)
  if(i<4)assert.doesNotMatch(text,/éclosion|marée basse|abondance|grand gel|pouvoir/i)
  if(i<13)assert.doesNotMatch(text,/mûrir|mûri|maturation/i)
- assert.doesNotMatch(text,/promesse|don de l’arbre|fusion|harmonie/i)
+ assert.doesNotMatch(text,/promesse|don de l’arbre|fusion/i)
+ if(i<3)assert.doesNotMatch(text,/harmonie|souffle de vie/i)
+ if(i===3)assert.match(text,/Souffle de vie.*vitalToggle.*Garde le doigt.*harmonie/i)
 }
 
 for(const [i,course] of courses.entries()){
