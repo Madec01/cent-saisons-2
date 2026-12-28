@@ -43,7 +43,7 @@ export function workshop(){
  return {beam,box,tri,quad,finish}
 }
 
-function buildHull(){
+function buildHull(far=false){
  const {beam,box,tri,quad,finish}=workshop()
  const lights=workshop()
  // Couples de la coque et remontée du plat-bord aux extrémités.
@@ -61,6 +61,10 @@ function buildHull(){
     quad(side(i-1,y0,r0),side(i,y0,r0),side(i,y,r),side(i-1,y,r),color)
     if(i===1)quad(side(0,y0,r0),side(0,y,r),[0,y+lift(-.418),-.418],[0,y0+lift(-.418),-.418],color)
    }
+   if(far){
+    quad(side(i-1,.117,0),side(i,.117,0),side(i,.117),side(i-1,.117),0xd39858)
+    continue
+   }
    beam(side(i-1),side(i),.008,oak)
    beam(side(i-1,.04,.99),side(i,.04,.99),.004,rail,4)
    if(i<=2||i>=6){
@@ -74,6 +78,11 @@ function buildHull(){
     const plank=(l,r,tint)=>quad(side(i-1,.117,l),side(i,.117,l),side(i,.117,r),side(i-1,.117,r),tint)
     plank(a,b,[0xc8844c,0xd39858,0xcc8d50][j%3]);plank(b,c,rail)
    }
+  }
+  if(far){
+   lights.box(s*.097,.186,-.414,.025,.026,.025,0xffd987)
+   for(const z of [-.191,-.111,-.031])lights.box(s*.098,.167,z,.004,.046,.057,0x20434c)
+   continue
   }
   for(const z of [-.208,.19]){
    const x=s*(z>0?.116:.14)
@@ -105,6 +114,14 @@ function buildHull(){
   beam([s*.11,.207,-.25],[s*.11,.207,.035],.007,rail)
  }
  box(0,.162,-.108,.175,.094,.245,0xe8c78b)
+ if(far){
+  box(0,.223,-.108,.215,.035,.282,0xb95131)
+  box(0,.18,-.369,.064,.105,.049,blue)
+  beam([0,.122,.31],[0,.206,.573],.014,oak,4,.006)
+  beam([0,.122,.078],[0,.971,.078],.017,oak,5,.009)
+  for(const s of [-1,1])beam([0,.222,.078],cloth(s,1,0),.008,oak,4,.005)
+  return {timber:finish(),glass:lights.finish()}
+ }
  box(0,.165,-.235,.078,.096,.012,rail)
  for(const x of [-.017,.017])box(x,.164,-.242,.031,.087,.004,oak)
  box(.019,.158,-.247,.009,.009,.007,brass)
@@ -201,9 +218,9 @@ function cloth(s,u,h,gust=0){
  return [-s*(.014+reach+belly*.63),.23+h*(s===1?.65:.59)+.043*u*(1-h)-.024*sin(PI*u)*(1-h),.078+s*(reach*.86+belly+.016)]
 }
 
-function sails(){
+function sails(far){
  const xyz=[],uv=[],rgb=[],index=[],flex=[]
- const N=20,M=22
+ const N=far?7:20,M=far?8:22
  for(const s of [-1,1]){
   const offset=xyz.length/3
   for(let j=0;j<=M;j++)for(let i=0;i<=N;i++){
@@ -243,17 +260,17 @@ function sails(){
  return {g,trim}
 }
 
-let frames,fabric,joinery
-export function sailboat(){
+let frames,distant,fabric,joinery
+export function sailboat(far=false){
  const ship=new T.Group()
- frames??=buildHull()
+ const frame=far?(distant??=buildHull(true)):(frames??=buildHull())
  joinery??=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.86})
  fabric??=new T.MeshStandardMaterial({vertexColors:true,map:linen(),side:T.DoubleSide,roughness:1,emissive:0x372413})
- const hull=new T.Mesh(frames.timber,joinery)
+ const hull=new T.Mesh(frame.timber,joinery)
  const light=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})
- const windows=new T.Mesh(frames.glass.clone(),light)
+ const windows=new T.Mesh(frame.glass.clone(),light)
  windows.name='Fanaux et cabine'
- const panes=frames.glass.attributes.color
+ const panes=frame.glass.attributes.color
  const lit=new T.Color(0xffc270)
  const glass=new T.Color(0x20434c)
  const glow=new T.Color()
@@ -261,7 +278,7 @@ export function sailboat(){
  const tint=windows.geometry.attributes.color
  let previousLight=-1
  hull.name='Coque et gréement'
- const {g,trim}=sails()
+ const {g,trim}=sails(far)
  const sail=new T.Mesh(g,fabric)
  sail.name='Voiles'
  const flag=new T.PlaneGeometry(1,1,16,2),colors=[]

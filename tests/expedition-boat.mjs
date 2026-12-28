@@ -24,3 +24,10 @@ for(const mesh of a.children){
 }
 assert(a.children.length<=4&&triangles<5000)
 console.log('Voilier, éclairage, vent et raccord OK',triangles,'triangles')
+const far=sailboat(true)
+assert.equal(far.children.length,a.children.length)
+const faces=m=>(m.geometry.index?.count??m.geometry.attributes.position.count)/3
+assert(far.children.reduce((n,m)=>n+faces(m),0)<triangles*.28)
+for(const ship of [a,far])ship.children[0].geometry.computeBoundingBox()
+for(const k of ['min','max'])assert(a.children[0].geometry.boundingBox[k].distanceTo(far.children[0].geometry.boundingBox[k])<.055)
+console.log('Même voilier au large',far.children.reduce((n,m)=>n+faces(m),0),'triangles')

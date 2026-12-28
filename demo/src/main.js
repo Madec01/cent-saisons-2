@@ -1,3 +1,4 @@
+import {activity,watch as watchAt,harbourPeriod} from './campaign/daily.js'
 import {response,celebration,gust as lifeGust} from './campaign/life-wave.js'
 import {vigour} from './campaign/living-land.js'
 import {vitality} from './campaign/vitality.js'
@@ -1193,7 +1194,7 @@ function geology(t){
  let spurs=[]
  for(let i=0;i<5;i++){
  let theta=angle+[0,3.04,1.52,4.41,2.38][i]+rand(31+i)*.44
- let l=i<2?.67+rand(41+i)*.47:.94+rand(41+i)*.59
+ let l=i<2?.76+rand(41+i)*.51:1.29+rand(41+i)*.61
  if(shape===1&&i===0)l=1.36
  if(shape===2&&i===1)l=.49
  spurs.push({dx:l*cos(theta),dz:l*sin(theta),l2:l*l,end:peak*(i<2?.65+.26*rand(12+i):.17+.28*rand(12+i)),width:i<2?(shape===3?1.13:.88):.69+.38*rand(50+i)})}
@@ -3220,7 +3221,7 @@ function terrain(t,map){
  let u=x+.27*noise(x*1.35,z*1.35),v=z+.29*noise(x+3,z)
  for(let a of mount){
  let {root,peak,spurs}=a.geo,dx=u-root.x,dz=v-root.z
- let envelope=smooth01((2.29-hypot(u-a.x,v-a.z))/.98)
+ let envelope=smooth01((2.68-hypot(u-a.x,v-a.z))/1.26)
  for(let s of spurs){
  let m=max(0,min(1,(dx*s.dx+dz*s.dz)/s.l2)),dist=hypot(dx-m*s.dx,dz-m*s.dz)
  let level=peak+(s.end-peak)*m-(a.geo.shape===1?.37:.16)*sin(PI*m)
@@ -3228,7 +3229,7 @@ function terrain(t,map){
  h=max(h,level*max(0,1-dist/s.width)**1.17*envelope)}
  const radius=hypot(dx,dz)
  const foot=.12*noise(.91*u+3,.91*v)+.075*noise(u*3,v*3)
- h=max(h,peak*.63*max(0,1-radius/2.28+foot)*envelope)}
+ h=max(h,peak*.63*max(0,1-radius/2.62+foot)*envelope)}
  for(let {a,b,p,dx,dz,len,bend,saddle} of links){
   const f=max(0,min(1,((u-p.x)*dx+(v-p.z)*dz)/len)),arch=sin(PI*f)
   const d=hypot(u-p.x-f*dx*len+dz*bend*arch,v-p.z-f*dz*len-dx*bend*arch)
@@ -6908,7 +6909,7 @@ function stamp33(m,i,x,y,z,w,h,d,rx=0,ry=0,rz=0){
 }
 // Les visiteurs du large sont décoratifs. Ils ne modifient ni habitats ni score.
 const visitors45=[]
-let coastalBoat
+let littleBoat,coastalBoat
 const swimmers45=painted.clone(),swimTime45={value:0}
 swimmers45.onBeforeCompile=shader=>{
  shader.uniforms.swimTime=swimTime45
@@ -6927,7 +6928,7 @@ function launch45(){
   ['Voilier','Son fanion rouge longe les côtes.',2.94,.7]
  ]
  for(const [title,hint,size,phase] of specs){
-  if(!lib[title]){
+  if(title!=='Voilier'&&!lib[title]){
    const [coords,parts]=marineModels[title==='Dauphins'?'Dauphin':title]
    const positions=[],colors=[]
    for(const [hex,indices] of Object.entries(parts)){
@@ -6943,8 +6944,14 @@ function launch45(){
   const members=Array.from({length:pod?3:1},(_,i)=>{
    if(boat){
     const group=figure()
-    cast33(group,title)
-    group.add(coastalBoat??=sailboat())
+    group.add(littleBoat??=sailboat(true),coastalBoat??=sailboat())
+    const trail=figure()
+    const foam=waterline(trail,1.9)
+    group.userData.trail=(time,p)=>{
+     trail.position.set(p.x,sea.position.y+.003,p.z)
+     trail.rotation.y=p.yaw
+     foam(time,.72,night.value)
+    }
     return group
    }
    const body=cast33(theatre,title)
@@ -6975,7 +6982,9 @@ function launch45(){
      const [distant,close]=body.children
      close.visible=follow===view||cv.width/span>(close.visible?70:85)
      distant.visible=!close.visible
-     if(close.visible)close.userData.wave(sec,gale,night.value)
+     const model=close.visible?close:distant
+     model.userData.wave(sec,gale,night.value)
+     body.userData.trail(sec,p)
      h=.009*sin(sec*2.39)+gale*.045*sin(sec*3.1)
      pitch=.043*cos(sec*1.83)+gale*.114*cos(sec*3.1)
      roll=.107+.063*sin(sec*2.67)+gale*.17*sin(sec*2.22)
@@ -7013,7 +7022,7 @@ function launch45(){
  // Un seul lot pour la brume du souffle, les éclaboussures et le sillage.
  const spray=batch33(stone,froth,104)
  motion.push(sec=>{
-  const [whale,pod,boat]=visitors45
+  const [whale,pod]=visitors45
   let count=0
   const t=(sec+2)%10
   if(calf.visible&&calf.position.y>-.064){
@@ -7031,7 +7040,7 @@ function launch45(){
     stamp33(spray,count++,p.x+r*cos(a),.089+2.55*u*(1-u),p.z+r*sin(a),w,w*1.73,w)
    }
   }
-  for(const [group,phase,width] of [[boat,.7,.14],[pod,.37,.056],[whale,.04,.16]]){
+  for(const [group,phase,width] of [[pod,.37,.056],[whale,.04,.16]]){
    for(const [i,body] of group.members.entries()){
     if(!body.visible||body.position.y<-.17)continue
     const splash=group===pod
@@ -7068,9 +7077,9 @@ function launch33(t){
   const animateBoat=smallCraft(boat,k?2:1,region)
   const spray=waterline(hull)
   const shadow=new T.Mesh(contact,oarShadow);shadow.rotation.x=-PI/2;shadow.scale.set(.115,.268,1);hull.add(shadow)
-  const period=k?26:23,travel=period-5
+  const period=harbourPeriod(region,k),travel=period-5
   const pathAt=sec=>route(smooth01(((sec+period*10)%period-1.6)/travel))
-  const boatState={hull,route,safe,period,pathAt,k,t}
+  const boatState={hull,route,safe,period,pathAt,k,t,region,berth:route(0),boat}
   fleet.push(boatState);feature('Sortie de pêche',hull,3.8,dir+.67)
   const update=sec=>{
    let time=sec+(k?12.6:0),p=pathAt(time),next=pathAt(time+.05),prev=pathAt(time-.05)
@@ -9446,35 +9455,57 @@ function angler38(x,y,z,yaw){
  part(fish,0,-.06,0,.021,.052,.022,'79a8b2',stone);part(fish,0,-.109,0,.03,.018,.01,'428493',stone)
  motion.push(sec=>{
   const u=(sec-farmRest)%8.4,k=smooth01((u-3.1)/.79)*(1-smooth01((u-5.8)/.76)),pull=sin(PI*u/8.4)
-  const power=workLight38()
+  const power=workDay().port
   man.move(x,y,z,yaw,0,0,power)
   man.torso.rotation.x=.19-.42*k;man.R.rotation.x=man.L.rotation.x=-1.54-.68*k
   rod.rotation.x=-.31-.95*k-.04*sin(sec*2)
   const [bx,bz]=offset38(x,z,yaw,.03+.026*sin(sec*2),.55-.31*k)
   const [tx,tz]=offset38(x,z,yaw,.033,.044+.451*cos(rod.rotation.x))
   bob.position.set(bx,.006+.009*sin(7*sec)+k*.38,bz)
-  fish.visible=k>.06&&u<5.72;fish.rotation.z=.51*sin(sec*18)
+  fish.visible=k>.06&&u<5.72&&sin(floor((sec-farmRest)/8.4)*7.3+x)>.08;fish.rotation.z=.51*sin(sec*18)
   cord38(line,V38(tx,y+.098-.451*sin(rod.rotation.x),tz),bob.position)
   line.visible=bob.visible=power>.68&&riseAt(x,z,1.16)>.95
  })
 }
 // Le caboteur part après le chargement, revient avec sa pêche et
 // retrouve le même chemin. Un seul quai animé, sur une vraie route du village.
+function workDay(t){
+ return activity(solar,rises415[season],sets415[season],weatherNow.storm,weatherNow.rain,season,t?.vital?.level)
+}
 function tideMarket(){
- const boat=fleet.find(b=>!b.k&&b.t.quayPath?.length>5)
- if(!boat||reducedHouse.matches)return
+ if(reducedHouse.matches)return
+ const docks=fleet.filter(b=>!b.k&&b.t.quayPath?.length>5)
+ for(const boat of docks.slice(0,tier34==='lean'?1:2))unload(boat)
+}
+function unload(boat){
  const {t,period}=boat,route=path38(t.quayPath),a=t.port
  const x=a.x+a.dx,z=a.z+a.dz,angle=Math.atan2(a.nx,a.nz)
- const porter=person38('',x,.083,z,angle,'366862',t.opal?'edb354':'ae512b')
+ const cloth={north:'366862',opal:'306189',wind:'854765',gorges:'a04e34'}[boat.region]
+ const porter=person38('Le retour des pêcheurs',x,.083,z,angle,cloth,t.opal?'edb354':'ae512b')
+ const sailor=person38('',x,.083,z,angle,cloth,'e3b564')
+ const box=basket38(boat.boat,0,.068,-.114,.74)
+ const dockside=figure()
+ dockside.position.set(x+.77*a.nx+.17*a.nz,.091,z+.77*a.nz-.17*a.nx)
+ basket38(dockside,0,0,0,.92)
  const goods=figure(porter.torso,0,.001,.074)
  basket38(goods,0,0,0,.89)
  for(let i=0;i<3;i++)part(goods,(i-1)*.025,.058,.01,.014,.017,.05,i===1?'78a5a3':'b1ccd1',stone)
  motion.push(sec=>{
   const u=(sec+period)%period
-  const outbound=smooth01((u-12.5)/6.7),home=smooth01((u-1.42)/7.6)
-  const fraction=u<10?1-home:outbound
+  const outbound=smooth01((u-period+10.5)/6.7),home=smooth01((u-1.42)/7.6)
+  const fraction=u<min(10,period-10.5)?1-home:outbound
   const close=cv.width/span>(tier34==='lean'?114:52)&&(!cam34||inView34(x,.1,z,3.8))
-  const day=workLight38()*smooth01(fraction*6)
+  const shift=workDay(t),signal=watchAt(u,period)
+  const day=shift.port*smooth01(fraction*6)
+  const p=boat.hull.position
+  const near=close||cv.width/span>94&&(!cam34||inView34(p.x,.1,p.z,1))
+  const occupied=near?shift.port:0
+  sailor.move(p.x,.044+boat.boat.position.y,p.z,boat.hull.rotation.y,0,0,occupied)
+  sailor.shadow.visible=false
+  sailor.R.rotation.x=-.81-1.24*signal.depart+.34*signal.wave
+  sailor.torso.rotation.x=.45*signal.dock+.12*sin(2*sec)
+  box.visible=occupied>.25&&u>period*.57&&signal.load<.5
+  dockside.visible=close&&day>.24&&signal.load>.48&&u<period-1.1
   if(!close||day<.01){porter.root.visible=porter.shadow.visible=false;return}
   const walk=(route.len+.94)*fraction
   const pos=route.at(walk)
@@ -9485,8 +9516,8 @@ function tideMarket(){
    pos.y+=smooth01(f*5)*(.085-pos.y)
    pos.yaw=angle+.67*smooth01((f-.72)/.28)
   }
-  const load=smooth01((u-20.4)/.87)
-  goods.visible=u<10||load>.44
+  const load=signal.load
+  goods.visible=u<10||u>period-1.1
   const speed=min(1,(1-fraction)*9)
   porter.move(pos.x,pos.y,pos.z,pos.yaw+(u<10?PI*smooth01((u-.92)/.7):0),walk*29,speed,day)
   porter.torso.rotation.x=.69*sin(PI*load)
@@ -9545,7 +9576,7 @@ function village38(){
    basket38(buyer.torso,.055,.007,0,.9)
    let pear=part(vendor.R,0,-.073,0,.016,.018,.016,'ffb117')
    motion.push(sec=>{
-    const s=sin(sec*2.23),w=workLight38()
+    const s=sin(sec*2.23),w=workDay().market
     vendor.move(x,a.y,z,a.a,0,0,w);buyer.move(u,a.y,v,a.a+PI,0,0,w)
     vendor.R.rotation.x=-1.92-.55*s;vendor.torso.rotation.x=.23+.17*s
     buyer.L.rotation.x=-1.06-.81*sin(sec*2.23-.67);buyer.head.rotation.x=.21*sin(sec*4);pear.visible=s>-.52
@@ -9608,7 +9639,7 @@ function cart38(route,idx){
   const len=route.len-.61,travel=len/.225,leg=travel+3.1,time=(sec-farmRest+idx*3.1+travel*.22)%(leg*2)
   const back=time>=leg,phase=time%leg,f=min(1,phase/travel),d=.36+len*(back?1-f:f)
   const p=route.at(d),turn=smooth01((phase-travel-.96)/1.8),angle=p.yaw+PI*((back?1:0)+turn)
-  const k=workLight38(),w=.206
+  const k=workDay().harvest,w=.206
   const [x,z]=offset38(p.x,p.z,angle,0,-w),t=groundAt(x,z)
   driver.move(x,t?t.H(x,z)+.018:p.y,z,angle,d*33,phase<travel?1:sin(turn*PI),k)
   driver.R.rotation.x=driver.L.rotation.x=-1.24;driver.torso.rotation.x=.24
@@ -9756,11 +9787,13 @@ function wild38(){
   block38(p.R,0,-.045,.022,.012,.272,.012,'63371f').rotation.x=1.11
   motion.push(sec=>{
    const a=lead38(flock,sec),b=lead38(flock,sec+.27)
+   const evening=workDay(flock).dusk
    const theta=hypot(b.x-a.x,b.z-a.z)<.001?1.95:Math.atan2(b.x-a.x,b.z-a.z)
    const speed=min(1,hypot(b.x-a.x,b.z-a.z)*16)
    p.move(a.x,flock.H(a.x,a.z),a.z,theta,sec*6.8,speed,workLight38())
    p.R.rotation.x=-1.11;p.torso.rotation.y=.27*sin(sec*.92)
    if(!speed)p.L.rotation.x=-.96-.44*sin(3*sec)
+   if(evening>.06)p.L.rotation.x=-evening*(1.68+.46*sin(4*sec))
   })
  }
  for(const v of fauna){

@@ -128,22 +128,38 @@ export function windHabitat(t,{hash,sample,margin,onPath,place,trees,closeup,sea
  if([1,3,4,9].includes(f))closeup(windNames[f],X,.29,Z,4.27,.41)
 }
 
-// Bassins cintrés et plats, avec digues verticales et bordure enherbée.
+// Quatre lames d’eau sur de faibles courbes de niveau, talus enherbés.
 // Le même profil sert à la hauteur du terrain et aux surfaces réfléchissantes.
 // Les digues et leur fond utilisent la même courbe, même au changement de saison.
 const bend=(u,t)=>.167*sin(2.2*u+(t?.x||0)*.62)-.105*u*u+.058*cos(3*u+(t?.z||0))
 export function riceHeight(x,z,h,t){
  const v=z-bend(x,t),r=hypot(x*.84,v)
- return h+(.125+.078*(.87-v)/.44-h)*ease((1.26-r)/.39)
+ return h+(.114+.047*(.87-v)/.44-h)*ease((1.26-r)/.39)
 }
 export function rice(t,{quad,water,season,obj,onPath,ca,sa}){
  for(let row=0;row<4;row++){
-  const mid=.66-row*.44,y=.215+row*.079,l=1.26-.68*mid*mid+.118*sin(t.x+row*.97+t.z*.42)
+  const mid=.66-row*.44,y=.177+row*.047,l=1.26-.68*mid*mid+.118*sin(t.x+row*.97+t.z*.42)
   const at=(u,d,dy)=>{const a=u*l,b=mid+bend(a,t)+d*(1-.64*u**6);return [t.x+ca*a-sa*b,y+dy,t.z+sa*a+ca*b]}
-  const cross=u=>[at(u,-.207,-.19),at(u,-.207,.024),at(u,-.169,.024),at(u,-.155,0),
-   at(u,.155,0),at(u,.17,.024),at(u,.207,.024),at(u,.207,-.19)]
+  function foot(u,side){
+   const p=at(u,side*(.318+.032*cos(6*u+row)),0)
+   p[1]=Math.min(y-.023,t.H(p[0],p[2])-.014)
+   return p
+  }
+  const cross=u=>[foot(u,-1),at(u,-.202,.013),at(u,-.17,.017),at(u,-.147,0),
+   at(u,.147,0),at(u,.166,.014),at(u,.191,.011),foot(u,1)]
   let a=cross(-1)
-  const moss=season===3?'d1e4e1':'88a14a',colors=['777c66',moss,'708744','498f84','708744',moss,'79755b']
+  const moss=['8da358','809948','afa160','d1e4e1'][season],bank=season===3?'abbfc1':'78854d'
+  const colors=[bank,moss,bank,'498f84',bank,moss,bank]
+  function end(sign,edge){
+   const low=edge.map((p,j)=>{
+    const x=p[0]+ca*sign*(.122+.045*sin(j)),z=p[2]+sa*sign*(.122+.045*sin(j))
+    return [x,t.H(x,z)-.014,z]
+   })
+   for(let j=0;j<7;j++){
+    const points=[edge[j],edge[j+1],low[j+1],low[j]]
+    quad(...(sign>0?points:points.reverse()),j%3?bank:moss)
+   }
+  }
   const active=[]
   for(let i=0;i<20;i++){
    const u=(i+.5)/10-1,[x,,z]=at(u,0,0)
@@ -156,8 +172,8 @@ export function rice(t,{quad,water,season,obj,onPath,ca,sa}){
      if(j===3)water()
      quad(a[j],a[j+1],b[j+1],b[j],colors[j])
     }
-    if(!active[i-1])quad(a[0],a[7],a[6],a[1],'75785f')
-    if(!active[i+1])quad(b[1],b[6],b[7],b[0],'75785f')
+    if(!active[i-1])end(-1,a)
+    if(!active[i+1])end(1,b)
     if(season<3)for(const d of [-.082,.082]){
      const [x,,z]=at((i+.5)/10-1,d,0)
      const age=.79+.23*sin(row*2.1+t.z)+.065*cos(i+t.x)

@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.102 et démo 1.62 · La vie des ports et les terrasses
+
+- Même charpente pour le voilier proche et sa version allégée, de 4 566 à 724 triangles. Même courbe des deux voiles, mêmes fenêtres et mêmes hauteurs. Écume diffuse et irrégulière, retrait des deux files de gouttes du voilier.
+- Les caboteurs ont des périodes propres à chaque région. Jusqu’à deux quais disposent d’un marin qui salue et d’un porteur qui reprend le poisson pour le village. Le travail au marché, les récoltes, la pêche et le rappel du troupeau tiennent compte de la lumière, de la pluie ou des saisons. Aucun nouveau collectible.
+- Épaules plus longues autour des sommets du Nord. Dans les Gorges, les corniches se creusent et la neige de hauteur se dépose en poches discontinues. À Séliane, les quatre courbes de niveau sont moins hautes et les talus rejoignent le vrai sol sur les flancs et aux extrémités.
+- Contrôles des douze embarcations régionales, géométries, quatre terrasses, scènes de vie et passage jour-nuit. Pas de modification des règles ou du format de partie.
+
 ## V4.101 et démo 1.61 · Le Souffle de vie, de la lisière à la canopée
 
 - Les douze terrains réutilisent leurs propres espèces. Les massifs et les grands sujets gagnent progressivement en volume, particulièrement à partir du troisième rang. Ancêtres en forêt et floraison de bordure au pâturage. Les édifices conservent leur taille.

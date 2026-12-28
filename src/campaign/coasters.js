@@ -122,13 +122,15 @@ const foam=new T.ShaderMaterial({
  vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:`varying vec2 v;uniform vec3 flow;
  void main(){
-  float t=flow.x,u=v.y,x=abs(v.x-.5);
+  float t=flow.x,u=1.-v.y,x=abs(v.x-.5);
+  float shear=sin(21.*u+7.*v.x-1.6*t)+.5*sin(37.*u-3.9*t+2.*v.x);
+  float flecks=smoothstep(-.8,1.15,sin(77.*v.x+2.7*t+shear)*sin(91.*u-5.*t)+.64*shear);
   float wave=sin(76.*u-6.*t+sin(28.*v.x+2.3*t));
   float crosswave=sin(49.*v.x-17.*u+t);
-  float edge=abs(x-.016-.39*u-.014*wave-.012*crosswave);
+  float edge=abs(x-.016-.32*u-.023*shear-.014*wave-.012*crosswave);
   float thrust=1.-smoothstep(.0,.046+.074*u,edge);
   float aft=smoothstep(.22,.38,u)*(1.-smoothstep(.02,.17,x));
-  float trace=flow.y*(thrust+.52*aft)*(.6+.25*wave+.15*crosswave)*smoothstep(.0,.08,u)*(1.-smoothstep(.23,1.,u));
+  float trace=flow.y*(.72*thrust+.67*aft)*(.43+.57*flecks)*(.65+.2*wave+.15*crosswave)*smoothstep(.0,.08,u)*(1.-smoothstep(.23,1.,u));
   float gold=flow.z*(1.-smoothstep(.016,.14,abs(x-.031*wave)))*(1.-smoothstep(.0,.24,abs(u-.48)))*(.55+.4*crosswave);
   gl_FragColor=vec4(mix(vec3(.81,.95,.93),vec3(1.,.63,.19),clamp(gold*4.,0.,1.)),max(trace,gold));
  }`

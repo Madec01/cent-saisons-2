@@ -25,10 +25,11 @@ export function mesas(mount,links,x,z,base,noise){
  for(const {x:X,z:Z,geo:{root,spurs,peak,shape}} of mount){
   const axis=spurs[0],k=1/Math.sqrt(axis.l2),a=u-root.x,b=v-root.z
   const p=(a*axis.dx+b*axis.dz)*k,q=(a*axis.dz-b*axis.dx)*k+.07*sin(p*5)
-  const d=hypot((shape===1?.58:shape===2?.86:.72)*p,q)+.055*noise(5*u,5*v)
-  const step=.19*ease((1.83-d)/.91)+.26*ease((1.26-d)/.34)+.09*ease((1-d)/.48)+.46*ease((.78-d)/.25)
+  const d=hypot((shape===1?.58:shape===2?.86:.72)*p,q)+.094*noise(5*u,5*v)+.069*sin(4*p-1.7*q)
+  const notch=ease(p/.84)*ease((.58-abs(q-.2*sin(p*3)))/.38)
+  const step=.19*ease((2.12-d)/1.12)+.23*ease((1.38-d)/.47)+.18*ease((1.08-d)/.66)+.4*ease((.88-d)/.51)-.155*notch
   const shoulder=(shape===2?.84:.68)*ease((.62-hypot(p+.48,q-(shape===3?-.79:.81)))/.32)
-  crest=max(crest,peak*max(step,shoulder)*ease((2.32-hypot(u-X,v-Z))/.94))
+  crest=max(crest,peak*max(step,shoulder)*ease((2.72-hypot(u-X,v-Z))/1.23))
  }
  for(const {p,dx,dz,len,bend,saddle} of links){
   const k=min(1,max(0,((u-p.x)*dx+(v-p.z)*dz)/len)),s=sin(PI*k)
@@ -59,7 +60,7 @@ export function gorgeSurface(x,y,z,slope,j,season,h,noise){
  // Les versants sous la première corniche gardent leur couvert. Le grès
  // apparaît uniquement sur les ruptures de pente et les hautes parois.
  if(slope<.071+.05*seam+.092*ease((.66-y)/.28)){
-  if(season===3&&(y<.51||seam+.21*sin(4*x-1.6*z)>.16&&slope<.052))return j<.6?'dee9e8':'cedfe2'
+  if(season===3&&(y<.47||seam+.24*sin(4*x-1.6*z)+.12*cos(8*z+3*x)>.25&&slope<.041&&y<1.46))return j<.6?'dee9e8':'cedfe2'
   if(season!==3&&(y<.66||seam>.09))return gorgeGrass[season][floor(3*j)]
  }
  const stratum=sin(16*y+.93*sin(.7*x+.46*z)+.72*seam)+.48*sin(33*y+.4*z)

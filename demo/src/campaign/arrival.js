@@ -93,11 +93,12 @@ export const surfShader=openWaterShader+`
   float aft=dot(rel,course419.xy);
   float side=abs(dot(rel,vec2(course419.y,-course419.x)));
   float swell=texture2D(detail39,p.xz*.78+time*.052).g;
-  float foam=1.-smoothstep(.0,.13+.06*max(0.,aft),abs(side-.18-.27*aft+.1*(swell-.5)));
+  float eddy=texture2D(detail39,rel*.42+vec2(.044*time,-.18*time)).r;
+  float foam=1.-smoothstep(.0,.14+.085*max(0.,aft),abs(side-.16-.25*aft+.19*(swell-.5)+.22*(eddy-.5)));
   foam=min(1.,foam+.3*(1.-smoothstep(.04,.44,side)));
   water*=1.-.44*exp(-side*side*15.-aft*aft*3.);
   vec3 froth=mix(vec3(.85,.89,.82),vec3(.31,.43,.50),nightMix);
-  water=mix(water,froth,bow419.w*foam*smoothstep(-.4,.12,aft)*(1.-smoothstep(.2,3.9,aft))*(.21+.62*swell));
+  water=mix(water,froth,bow419.w*foam*smoothstep(-.4,.12,aft)*(1.-smoothstep(.2,3.9,aft))*(.14+.55*swell)*(.38+.62*smoothstep(.22,.71,eddy)));
   float dist=-(viewMatrix*vec4(p,1.)).z;
   return mix(water,horizon419,smoothstep(course419.z,course419.w,dist));
  }`
