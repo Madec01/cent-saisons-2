@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V5.0.10 et démo 1.74 · Des arbres à l’échelle des montagnes
+
+- Sur les quatre archipels, les arbres des massifs sont proportionnés à la hauteur du sommet et deviennent plus petits en altitude. La croissance du Souffle de vie et les bosquets de clôture suivent la même règle.
+- Le pied du tronc prend appui sur la facette du sol affichée. Une fois les blocs rocheux en place, les pins peuvent tourner leur couronne vers la lumière. Si le tronc ou le feuillage manque de place, le jeu cherche un replat proche et laisse la paroi nue en dernier recours.
+- Les chutes d’eau, les chemins et les belvédères gardent un passage. Les forêts de plaine, les points et les sauvegardes sont inchangés.
+- Comparaison à cadrage identique avec la V5.0.9 sur une scène de montagne à forte harmonie dans les quatre régions, sous deux angles en WebGL mobile simulé. Tests de pente, d’ancrage, de taille, de stabilité, de roche et de cascade dans tests/alpine.mjs.
+
 ## V5.0.9 et démo 1.73 · L’aperçu du défi paysage
 
 - Avec le rameau ouvert, le défi paysage rejoint le détail de la pose afin de dégager les pourcentages des terres voisines. Sans le calque, l’indication reste au-dessus de la rive.

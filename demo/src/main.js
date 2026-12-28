@@ -1,3 +1,4 @@
+import {mountainGrove} from './campaign/alpine.js'
 import {darkroom,crop as photoCrop} from './campaign/photography.js'
 import {activity,watch as watchAt,harbourPeriod,greeting,glance} from './campaign/daily.js'
 import {response,celebration,gust as lifeGust} from './campaign/life-wave.js'
@@ -2908,7 +2909,7 @@ function flecks39(){
   m.instanceMatrix.needsUpdate=true
  })
 }
-function habitat37(t,map,hash,onPath,trees,win,cover){
+function habitat37(t,map,hash,onPath,trees,win,cover,obj){
  const {x:X,z:Z,f,H}=t
  const life=t.vital?.level||0
  const bloom=growth(t,flowerGrowth),groveSize=growth(t,groveGrowth)
@@ -3114,6 +3115,12 @@ function marineSurface(t){
 }
 const dryGround=groundCache()
 function terrain(t,map){
+ if(t.f!==0)return buildTile(t,map,obj)
+ const grove=mountainGrove(t,lib,obj)
+ const onPath=buildTile(t,map,grove.place)
+ grove.finish(p,onPath)
+}
+function buildTile(t,map,obj){
  const {x:X,z:Z,f,q,r}=t,win=season===3,seed=(q+4)*317+53*(r+4),hash=(i)=>rnd(i,seed);
  let adj=DIRS.map(([u,v])=>map.get(key(q+u,r+v))),near=[t,...adj.filter(Boolean)],mount=near.filter(a=>a.f===0),wet=near.filter(a=>a.f===4),forest=near.filter(a=>a.f===1);
  const beaches=near.filter(a=>a.f===9)
@@ -3123,11 +3130,7 @@ function terrain(t,map){
  let body=waterMap.get(key(q,r)),river=body?.kind==='river'&&!t.inlet
  let ends=wet.filter(a=>a!==t)
  if(f===4&&!river)for(let a of near)if(a.lagoon37===t)ends.push(a)
- if(!t.inlet&&body?.spring===key(q,r)){
-  t.source=map.get(body.peak)
-  t.springPoint={x:X+.32*(t.source.x-X),z:Z+.32*(t.source.z-Z),spring:true}
-  ends.push(t.springPoint)
- }
+ if(t.springPoint)ends.push(t.springPoint)
  if(river)t.stream=streamBed(t,ends,noise)
 
  // Les bras passent par les milieux réels des bords déformés, sans seuil.
@@ -3324,7 +3327,7 @@ function terrain(t,map){
  const n=18
  // L’eau, les parois et les routes intercalées changent la numérotation
  // des sommets. Les triangles du sol gardent le même ordre de pose en pose.
- if(hasShoals())geoInfo.faces=f===4?t.bed36:[]
+ if(f===0||hasShoals())geoInfo.faces=f===4?t.bed36:[]
  // La tuile posée n'existait pas lors du cliché de la saison précédente.
  // Calculer les deux palettes sur les mêmes sommets, sans reconstruire le plateau.
  const affected=seasonSource?.placed
@@ -3887,7 +3890,7 @@ function terrain(t,map){
   }
   return
  }
- habitat37(t,map,hash,onPath,trees,win,cover)
+ habitat37(t,map,hash,onPath,trees,win,cover,obj)
  if(river)bankside(t,hash,noise,margin,onPath,(id,x,z,k,r,dy)=>{
   if(id.startsWith('Bois35')||id==='Saule'){
    if(t.bankTree||t.berths?.length||t.bridge||t.near37.some(n=>n.f===2&&hypot(n.x-x,n.z-z)<3.05))return
@@ -3990,8 +3993,8 @@ function terrain(t,map){
  let rot35=id==='Bois35PinMaritimeOpale'?.23+.64*noise(x,z)+.51*(v-.5):id.startsWith('Bois35PinMaritime')?.27+.44*noise(x,z):w*6
  const size=f===1&&v>.52?leaders:groveSize
  obj(id,x,y-.032,z,scale*size.scale,rot35,size.unfold)
- if(scale>.96&&id==='Bois35Meleze')closeup35('Mélèzes',x,y+.32,z,3.54,.48)
- if(scale>.85&&id.startsWith('Bois35PinMaritime'))closeup35(t.opal?'Pins du vent':'Pins du rivage',x,y+.24,z,3.45,Math.atan2(x-X,z-Z)+.42)
+ if(f!==0&&scale>.96&&id==='Bois35Meleze')closeup35('Mélèzes',x,y+.32,z,3.54,.48)
+ if(f!==0&&scale>.85&&id.startsWith('Bois35PinMaritime'))closeup35(t.opal?'Pins du vent':'Pins du rivage',x,y+.24,z,3.45,Math.atan2(x-X,z-Z)+.42)
  if(scale>.86&&id==='Bois35Erable')closeup35('Érables',x,y+.29,z,3.45,.42)
  if(!t.gorge&&!t.wind&&!t.opal&&dense&&hash(i+739)<.11)obj('Oak',x+.08,y-.035,z-.063,.27+.13*v,w*4)
  }
@@ -3999,6 +4002,7 @@ function terrain(t,map){
  springGarden(t,hash,onPath,trees,(x,z)=>margin(x-X,z-Z),center,crop)
  if(t.vital)cultivate(t,{hash,onPath,crop,season,obj,view:closeup35})
  if(t.refuge)dressRefuge(t,{hash,onPath,crop,season,obj,view:closeup35})
+ return onPath
 }
 import {evaluate} from './game/fauna.js'
 import {KIND_LABEL} from './game/water.js'
@@ -5692,6 +5696,14 @@ function draw(arrival=false,deferPaint=false,plot=null){
    if(last&&marineSurface(t)&&(old.f===4||old.lagoon37)&&!marineSurface(old))t.flood43=true
    if(t.f===4&&old.bed36&&(!marineSurface(t)||t.flood43))t.oldBed=old
   }
+ }
+ // Réserver la cascade avant de planter les versants, même si sa tuile
+ // d’eau est dessinée après la montagne pendant une pose.
+ for(const body of waterMap.bodies)if(body.spring&&!body.inlet43){
+  const first=map.get(body.spring),source=map.get(body.peak)
+  if(!first||!source||first.inlet)continue
+  first.source=source
+  first.springPoint={x:first.x+.32*(source.x-first.x),z:first.z+.32*(source.z-first.z),spring:true}
  }
  for(let t of tileList)if(t!==last&&t!==bridge)terrain(t,map)
  if(last){
