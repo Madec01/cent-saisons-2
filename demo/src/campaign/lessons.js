@@ -93,7 +93,7 @@ export const courses=[
   [1,'Les premiers liens','Une plage près d’un hameau reste neutre, même si la pose rapporte des points. « Détail » te montre chaque voisin.','tray','detail'],
   [2,'Deux terres grandissent','Deux montagnes côte à côte forment un bon lien. Avec une forêt, le lien est excellent. La terre déjà posée en profite elle aussi.','tray'],
   [3,'Les coffres','Rapproche les terrains suggérés en doré dans le Livre. Touche le coffre qui apparaît et résous son énigme pour gagner un fragment.','storyButton'],
-  [6,'Les liens entre les terres','Touche le rameau près du score. Une feuille indique un bon lien, deux un excellent, une branche sèche un désaccord. Retouche-le pour revenir.','vitalToggle'],
+  [6,'Les liens entre les terres','Touche le rameau pour voir l’épanouissement de chaque terre en %. Touche une terre pour isoler sa région, puis le rameau pour revenir.','vitalToggle'],
   [10,'Une terre à la loupe','Garde le doigt sur une terre pour lire ses liens. Un désaccord freine la floraison. De bons voisins peuvent la raviver, même bien plus tard.'],
   [16,'L’harmonie de l’île','Le pourcentage de l’île fixe le bonus des poses positives. Les fractions de point sont gardées pour la suite. Touche le score pour voir le prochain palier.','stats'],
   [23,'Le dernier voisin','Complète le tour d’un groupe. Selon ses liens, les arbres frémissent, les fleurs s’ouvrent ou les habitants fêtent la clôture. L’aperçu indique la prime.'],

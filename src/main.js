@@ -8119,6 +8119,7 @@ function tap(x,y,pressed,waking=false){
  if(visitingHouse&&knockHouse(x,y,r))return
  if($('final').open&&chapterUI.dismissReview(x,y))return
  const plot=shown&&ray.intersectObjects(targets,false)[0]?.object.userData
+ if(!plot&&!waking&&!balcony?.active&&canObserve()&&lens.select(x,y))return
  const hit=canObserve()&&(pressed||nature.pick(camera,x-r.left,y-r.top,r.width,r.height))
  // Ne jamais détourner la confirmation d’une graine ou le point doré du guide.
  const reserved=plot&&(campaign?.target||ghost&&ghost.q===plot.q&&ghost.r===plot.r)

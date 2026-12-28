@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V5.0.8 et démo 1.72 · Le calque d’épanouissement
+
+- Le rameau près du score ouvre la vue des terres. Les pourcentages sur l’île représentent les six rangs locaux d’épanouissement. Le chiffre du rameau et son multiplicateur restent ceux de l’île entière.
+- Un toucher sur une terre isole sa région en or et colore ses voisines. Un liseré vert fin signale un bon lien, un double trait un excellent lien et des tirets corail un désaccord. Un second toucher dans cette région ramène à la vue d’ensemble.
+- Avec le calque ouvert, un appui long affiche le bilan des côtés et leurs signes. Hors calque, la fiche détaillée est conservée. À grande distance les chiffres s’effacent pour ne pas se superposer. Le zoom les fait revenir.
+- Guide et aide actualisés. Aucune modification du calcul de l’harmonie, des scores, des sauvegardes ou de la pose en deux temps. Vérifications tactiles et visuelles sur Portécume, en navigateur mobile simulé.
+
 ## V5.0.7 et démo 1.71 · La fleur du Souvenir
 
 - Lors du survol de fin, la fête du plus grand village prend de l’ampleur avec l’harmonie finale de toute l’île. Les six paliers du Souffle de vie donnent 6, 8, 10, 12, 14 puis 16 tirs. La hauteur et la largeur du bouquet augmentent aussi entre les paliers.

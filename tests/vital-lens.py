@@ -48,7 +48,20 @@ window.oldGuide=()=>{
  ui()
 }
 window.currentSave=()=>campaign.export()
-window.lensFrame=()=>{paint()}
+// En mode sans rendu, le moteur ne met pas à jour la position des cibles.
+window.lensFrame=()=>{paint();grid.updateMatrixWorld(true);hud419.wake()}
+window.pair=()=>{
+ const cells=board.regions('hamlet').find(group=>group.cells.length===2).cells
+ const {x,z}=tileList.find(t=>t.q===cells[0].q&&t.r===cells[0].r)
+ cx=x;cz=z;cy=.13;span=13;angle=.98;yaw=.35
+ paint()
+ return [innerWidth/2,innerHeight/2]
+}
+window.ink=()=>{
+ const canvas=$('vitalLens').querySelector('canvas'),ctx=canvas.getContext('2d')
+ const rgba=(x,y)=>[...ctx.getImageData(x,y,1,1).data]
+ return [rgba(1,1)[3],rgba(canvas.width/2,canvas.height/2)[3]]
+}
 window.lensCase=()=>{
  const t=tileList.find(t=>!t.ruin&&t.f!==0&&t.q!==0&&t.r!==0)
  cx=t.x;cy=.11;cz=t.z;span=13;paint()
@@ -81,12 +94,35 @@ window.lensForecast=()=>{
   p.tap('#account form button')
   p.tap('#vitalToggle')
   p.evaluate('lensFrame()')
-  assert p.is_visible('#vitalLens')
+  assert p.is_visible('#vitalLens .lensKey')
+  assert p.locator('#vitalLens').get_attribute('data-view')=='island'
+  assert p.is_visible('#vitalLens .lensCaption')
   if os.getenv('RENDER'):p.screenshot(path='captures/lens'+str(w)+'.png')
   p.tap('#vitalToggle')
   assert p.is_hidden('#vitalLens')
  p.set_viewport_size(dict(width=360,height=740))
  p.wait_for_timeout(200)
+ x,y=p.evaluate('pair()')
+ p.tap('#vitalToggle')
+ p.evaluate('lensFrame()')
+ assert p.evaluate('ink()[0]===0 && ink()[1]>180')
+ p.touchscreen.tap(x,y)
+ p.evaluate('lensFrame()')
+ assert p.locator('#vitalLens').get_attribute('data-view')=='region'
+ assert '2 terres' in p.inner_text('.lensCaption')
+ p.mouse.move(x,y);p.mouse.down();p.wait_for_timeout(550)
+ p.evaluate('lensFrame()')
+ assert p.locator('#vitalLens').get_attribute('data-view')=='tile'
+ assert 'côté' in p.inner_text('.lensCaption')
+ p.mouse.up()
+ p.evaluate('lensFrame()')
+ assert p.locator('#vitalLens').get_attribute('data-view')=='region'
+ p.touchscreen.tap(x,y)
+ p.evaluate('lensFrame()')
+ assert p.locator('#vitalLens').get_attribute('data-view')=='island'
+ p.tap('#vitalToggle')
+ assert p.evaluate('currentSave()')==before
+ print('Teinte locale, groupe, loupe et retour sans pose OK')
  x,y=p.evaluate('lensCase()')
  p.mouse.move(x,y);p.mouse.down();p.wait_for_timeout(550)
  print('Inspection',p.text_content('#vitalNote'))
@@ -100,6 +136,7 @@ window.lensForecast=()=>{
  p.evaluate('lensFrame()')
  assert p.is_visible('#vitalLens')
  assert 'Harmonie' in p.inner_text('.lensDelta')
+ assert p.is_hidden('.lensCaption') and p.is_hidden('.lensKey')
  assert p.evaluate('currentSave()')==before
  p.tap('#vitalToggle')
  print(total,p.inner_text('#explainPose'))
