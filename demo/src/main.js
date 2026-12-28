@@ -1,4 +1,4 @@
-import {response,gust as lifeGust} from './campaign/life-wave.js'
+import {response,celebration,gust as lifeGust} from './campaign/life-wave.js'
 import {vitality} from './campaign/vitality.js'
 import {cultivate,registerLand,shoreLife,shoreNames} from './campaign/living-land.js'
 import {prepareRefuges,registerRefuges,dressRefuge,highLife,visitorNames} from './campaign/refuges.js'
@@ -4702,7 +4702,7 @@ function paint(){
  const preview=ghost&&grid.visible&&!seasonMode&&!onMap
  const echo=!preview&&!drop?.closed&&drop?.pulse
  const current=preview?expectedClosures:drop?.closed||echo?.groups
- lee.frame(current||noClosures,preview?null:clock-(drop?.start||0),still?(preview?.52:0):responseLevel()*(echo?.strength??1),still)
+ lee.frame(current||noClosures,preview?null:clock-(drop?.start||0),still?(preview?.52:0):responseLevel()*(preview?1:echo?.strength??drop?.festival?.strength??1),still)
  const party=tour44?.village||drop?.village
  celebrateHomes(party,tour44?tour44.elapsed-16.94:clock-(drop?.start||0)-.91,
   still||onMap||preview?0:responseLevel(),!!tour44)
@@ -6270,8 +6270,15 @@ function beginPose(action,prior){
    }
   }
   a.closed=result.closes
+  if(result.vitality&&!reducedHouse.matches){
+   a.festival=celebration({groups:a.closed,tiles:tileList,water:waterMap,season,dark:night.value>.53,
+    storm:weatherNow.storm>.46,awake:onSchedule,lean:tier34==='lean',
+    batch:batch33,leaf:leaf33,paint:leafPaint,stamp:stamp33,color:rgb})
+   if(a.festival.stream?.length)a.wave=a.festival.stream
+   a.duration=max(a.duration,3.63)
+  }
   const village=result.closes.find(g=>g.family==='hamlet')
-  if(village){
+  if(village&&(!a.festival||night.value>.53)){
    a.village=heart(village.cells)
    a.duration=max(a.duration,3.06)
   }
@@ -6307,9 +6314,9 @@ function beginPose(action,prior){
   if(i>=0){before.splice(i,1);continue}
   let p={x:animal.x,z:animal.z},t=1.43+a.spawned.length*.14
   a.spawned.push({animal,t})
-  if(!chorus)item('stars',p,t,.86,{count:9,color:'#fff6da'})
+  if(!chorus&&!a.pulse)item('stars',p,t,.86,{count:9,color:'#fff6da'})
   if(animal.s!=='sheep'||a.spawned.filter(v=>v.animal.s==='sheep').length===1)label(p,habitats[animal.s][0],good,t+.09,-18,false,1.15)
-  if(!chorus&&!action.discovery&&a.spawned.length===1)sound('fauna_arrive',t,.35)
+  if(!chorus&&!a.pulse&&!action.discovery&&a.spawned.length===1)sound('fauna_arrive',t,.35)
  }
  if(before.length){sound('fauna_leave',.94,.26);label(atCell(before[0]),habitats[before[0].species]?.[0]+' · départ','#fff5dc',.98,-20)}
  if(to!==null){
@@ -6370,6 +6377,7 @@ function finishPose(){
  framePose(drop,2)
  seeds444.reset()
  document.body.classList.remove('sowing')
+ drop.festival?.move?.(0,0)
  drop.gust?.(0,0)
  removePiece(drop)
  world.remove(drop.rim);drop.rim.geometry.dispose();restorePose(drop);drop=null;moveLife(0);showScore()
@@ -6432,6 +6440,7 @@ function tickPose(){
   for(let {m,original} of a.growing){m.instanceMatrix.array.set(original);m.instanceMatrix.needsUpdate=true;m.frustumCulled=true}
   ren.shadowMap.needsUpdate=true
  }
+ a.festival?.move?.(t,responseLevel())
  a.gust?.(t,responseLevel())
  if(a.wave.length){
   let f=min(1,max(0,(t-.23)/1.50)),idx=f*(a.wave.length-1)

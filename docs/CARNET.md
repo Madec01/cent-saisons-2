@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.94 et démo 1.54 · Les fêtes du paysage
+
+- La vitalité moyenne du groupe module la brise. Les deux foyers les plus vivants au maximum prennent le relais, un seul en qualité légère. Aucun liseré ajouté.
+- Courant sur le lit des rivières, onde et saut de poisson en eau libre, vols au-dessus des cimes et des cultures, pollinisateurs, pétales et graines portés par le vent. Le troupeau conserve ses petits bonds.
+- Après transmission, les bourgs fêtent le jour par un lâcher de ballons, la nuit par le feu d’artifice. Le survol final reste indépendant. Les animations réduites évitent ces scènes.
+
 ## V4.93 et démo 1.53 · La réponse du paysage
 
 - De un à six bons côtés réels, la brise gagne les terres proches, puis leurs voisines. Aux troisième et quatrième liens, pétales, feuilles ou neige suivent le vent. Au cinquième, l’Arbre répond.
