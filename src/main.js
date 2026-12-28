@@ -1200,11 +1200,11 @@ let homes=[],wheels=[]
 const flues={}
 // Couronnes asymétriques et touffes fleuries. Une géométrie partagée par variété.
 const petals31=[]
-const blossoms=['Sakura','Pommier','Bois35Prunier','Bois35Poirier']
+const blossoms=['Sakura','SakuraClair','Pommier','Bois35Prunier','Bois35Poirier']
 function gardenTree(name,kind,leaves,far=false){
  if(!far&&!name.endsWith('Or'))gardenTree(name+'#far',kind,leaves,true)
  model(name,(box,cyl,roof,put)=>{
-  let tall=kind==='spire',drape=kind==='willow'
+  let tall=kind==='spire',drape=kind==='willow',wide=name.startsWith('SakuraClair')
   cyl('6b4832',.164,.018,.036,.34,7)
   const lobe=(x,y,z,rx,ry,rz,i)=>{
    let g=far?new T.IcosahedronGeometry(1):new T.DodecahedronGeometry(1,0);g.scale(rx,ry,rz)
@@ -1212,7 +1212,7 @@ function gardenTree(name,kind,leaves,far=false){
   }
   for(let i=0;i<7;i++){
    let a=2.4*i,r=tall?.038:drape?.136:.124+.034*sin(14*i)
-   let x=r*cos(a),z=r*sin(a),h=.32+.055*sin(i*1.65)+(tall?i*.038:.0)
+   let x=r*cos(a)*(wide?1.52:1),z=r*sin(a),h=.32+(wide?.095:.055)*sin(i*1.65)+(tall?i*.038:.0)
    if(!far){let start=new T.Vector3(0,.14+.012*i,0),tip=new T.Vector3(x,h,z)
    const twig=new T.CylinderGeometry(.009,.015,start.distanceTo(tip),5)
    twig.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),tip.clone().sub(start).normalize()))
@@ -1230,6 +1230,7 @@ function gardenTree(name,kind,leaves,far=false){
  })
 }
 gardenTree('Sakura','fan',['d05a81','f688a4','ffb1bc','ffcfcc','e77091','ffafb6'])
+gardenTree('SakuraClair','fan',['e6969e','ffd2c9','ffe4dc','fff2e3','eaa3a3','ffe4d5'])
 gardenTree('Pommier','fan',['acbf62','fff5cc','fff9e2','fedbbd','e7dfad','b1cc78'])
 gardenTree('Peuplier','spire',['739338','528039','b6cb4a','85a93c'])
 gardenTree('PeuplierOr','spire',['cf6825','ec982e','ffca4f','ce8020'])
@@ -1698,7 +1699,7 @@ function understory(t,hash,onPath,crop,trees){
 }
 // Les variations de volume utilisent la même courbe sur les anciennes
 // terres et les nouvelles. Hors Souffle, les proportions restent inchangées.
-const crownGrowth=[.77,.82,.9,1.04,1.12,1.26,1.41]
+const crownGrowth=[.77,.82,.9,1.09,1.18,1.31,1.45]
 const groveGrowth=[.69,.75,.83,.97,1.04,1.16,1.26]
 const flowerGrowth=[.45,.56,.7,.87,.96,1.06,1.16]
 const cropGrowth=[.82,.88,.95,1.04,1.1,1.19,1.28]
@@ -2727,6 +2728,7 @@ function meadow39(t,hash,onPath){
  const {x:X,z:Z,f,H}=t
  if(f===5||f===4||f===9&&t.wind)return
  const alpine=f===0,beach=f===9
+ const moist=t.near37?.some(n=>n.f===4||n.f===7)
  const samples=beach?52:alpine?126:f===11?94:f===3&&t.wind?55:172
  for(let i=0;i<samples;i++){
   const a=42000+i*5,x=X+D*(hash(a)-.5),z=Z+4*(hash(a+1)-.5)
@@ -2753,7 +2755,12 @@ function meadow39(t,hash,onPath){
    continue
   }
   const size=(.32+.54*k+.37*patch)*(f===11?.69:f===1?1.28:1)
-  let j=season===2?2:season===1&&patch<.06?3:(f===1||d<.38)?1:0
+  let j=season===2?2:season===1&&patch<.06&&!moist?3:(f===1||d<.38)?1:0
+  if(f===3&&patch>.067&&!t.dry&&y<.32){
+   const reed=moist||patch>.17
+   obj(reed?'Touffe39HautesHerbes':'Corolles39'+(season===0?0:1),x,y-.012,z,size*(reed?.94:1.26),i)
+   continue
+  }
   obj('Touffe39'+j,x,y-.016,z,size,i)
   if(f===3&&!t.dry&&!t.ruin&&r>.19&&r<.52&&patch>.045&&board.closedRegions?.has('meadow:'+key(t.q,t.r))){
    // Les corolles restent rattachées à la prairie lors de la relecture.
@@ -2919,10 +2926,17 @@ function habitat37(t,map,hash,onPath,trees,win,cover){
   // Rangées sur une trame mondiale légèrement irrégulière.
   for(let i=Math.round(X/.66)-4;i<=Math.round(X/.66)+4;i++)for(let j=Math.round(Z/.684)-4;j<=Math.round(Z/.684)+4;j++){
    let x=i*.66+.126*sin(j*.58)+.089*(rnd(i,j+13)-.5),z=j*.684+.077*cos(i*.64)+.081*(rnd(j+23,i)-.5)
+   // Les poches de lumière et les âges suivent le vallon sur les deux terres.
+   const patch=noise(.77*x+6,.77*z-4)
+   if(t.wind){
+    x+=.24*sin(1.43*z)+.185*(rnd(i,j+19)-.5)
+    z+=.21*cos(1.16*x)+.174*(rnd(j+15,i)-.5)
+    if(patch<-.16&&rnd(i,j+41)<.81)continue
+   }
    if(margin(x-X,z-Z)<.009||H(x,z)<.088||H(x,z)>.41||onPath(x,z))continue
    if(t.hive37&&hypot(x-X,z-Z)<.66)continue
-   let k=.89+.29*rnd(i,j+27),r=2.14*i+j
-   const id=t.gorge?'Bois35Abricot':t.wind?'Sakura':(i+18)%3===0?'Bois35Poirier':(i+18)%3===1?'Pommier':'Bois35Prunier'
+   let k=.66+.62*rnd(i,j+27)+.2*patch,r=2.14*i+j+1.35*rnd(i+5,j)
+   const id=t.gorge?'Bois35Abricot':t.wind?(rnd(i+44,j)+.52*patch>.58?'SakuraClair':'Sakura'):(i+18)%3===0?'Bois35Poirier':(i+18)%3===1?'Pommier':'Bois35Prunier'
    const {scale,unfold}=groveSize
    k*=scale
    place(id,x,z,k,r,-.024,unfold);trees.push([x,z]);(t.orchard38??=[]).push({x,z,k,r,id})
@@ -3808,6 +3822,7 @@ function terrain(t,map){
   obj(t.opal?'ArmerieOpale':i%2?'Fleurs':'Boutons-or',x,y-.016,z,(.42+.41*v)*bloom.scale,w*6,bloom.unfold)
  if(f===6&&!dense&&i>33||f===5||f===4||f===2&&edge>.53||!dense&&f===3&&noise(x*.83,z*.83)<.29)continue;
  const spacing=t.gorge?(f===1?.51:.41):f===1?(t.opal?.439:t.wind?.31:.348):t.opal?.35:dense?.265:.305
+ if(f===1&&noise(x*.79+32,z*.79+19)<-.194&&hash(i+993)>.13)continue
  if(i>(dense?372:207)||noise(x*1.48,z*1.48)<(dense?-.225:.05)||trees.some(([u,b])=>hypot(u-x,b-z)<spacing))continue
  trees.push([x,z]);let id='Sapin-0'+(1+i%3);
  let patch=noise(x*.81,z*.81)+.38*noise(x*2,z*2)
@@ -3823,7 +3838,12 @@ function terrain(t,map){
  }
  if(t.gorge)id=f===0||f===1&&v>.16?'Bois35Cedre':v<.35?'Bois35Abricot':v>.71?'Bois35Olivier':'Bois35Cypres'
  if(t.opal&&(f===0||f===1&&v>.19||id==='Bois35PinMaritime'||id.startsWith('Sapin-')))id='Bois35PinMaritimeOpale'
- if(f===1)scale*=1.08+.35*patch
+ if(f===1){
+  const light=min(1,max(0,.56+.92*patch+.51*(edge-.46)))
+  const age=hash(8610+i)
+  scale*=age<.22?.54+.32*light:age>.89?1.12+.32*light:.84+.29*light
+  if(edge<.4&&hash(i+881)<.41&&!adj.some(a=>a?.f===1&&margin(x-a.x,z-a.z)>-.45))scale*=.68
+ }
  if(id==='Bois35PinMaritimeOpale')scale*=.87+.22*w
  let rot35=id==='Bois35PinMaritimeOpale'?.23+.64*noise(x,z)+.51*(v-.5):id.startsWith('Bois35PinMaritime')?.27+.44*noise(x,z):w*6
  const size=f===1&&v>.52?leaders:groveSize
