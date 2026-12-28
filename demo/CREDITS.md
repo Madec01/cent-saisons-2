@@ -92,6 +92,10 @@ Les licences applicables sont [CC BY 4.0](https://creativecommons.org/licenses/b
 | harbour | Gulls on the harbor | Joseph Sardin (BigSoundBank) | CC0 1.0 |
 | winter_air | Wind on bushes with muffled gust of wind, twig branch, close to desert ground | felix.blume | CC0 1.0 |
 
+### Livre des Merveilles
+
+Les aquarelles du Livre des Merveilles et l’illustration du Grand porte-lune ont été générées pour Cent Saisons avec OpenAI. Les deux courts accords originaux *Bois* et *Rives* ont été créés avec OpenAI Sound.
+
 ### [Effets sonores](assets/audio/sfx/credits.json)
 
 | Piste | Source | Auteur | Licence |

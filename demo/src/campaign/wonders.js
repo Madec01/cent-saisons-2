@@ -60,10 +60,22 @@ export const wonders=[
 ].map(([id,title,rule,story,group,first=1])=>({id,title,rule,story,group,first}))
 
 const edition=3
+const byId=new Map(wonders.map(w=>[w.id,w]))
 const noDate=0
 export const catalogue=limit=>wonders.filter(w=>w.first<=limit)
 export const needsHistory=value=>value.wonders?.edition!==edition
 const cache=new WeakMap()
+// Indexer les habitats une fois au lieu de reparcourir le carnet à chaque
+// sauvegarde de l'heure, d'un choix ou d'une page lue.
+const locals=new Map(),birds=[]
+for(const s of species){
+ if(s.trace==='plume'||s.trace==='nid')birds.push(s.id)
+ if(s.group==='merveilleuse')continue
+ for(const i of s.islands){
+  if(!locals.has(i))locals.set(i,[])
+  locals.get(i).push(s.id)
+ }
+}
 const scenes={'local-4':1,'local-5':24,'local-6':25,ocean:3,harvest:10,port:19,valley:20,honey:21,sanctuary:23}
 function boardAwards(game,turns){
  const {board,def}=game,id=def.id,found=new Set()
@@ -98,8 +110,8 @@ export function recordBoard(game,turns,offer){
 }
 function account(data,offer,limit,current){
  const seen=data.nature?.seen||{},restored=[]
- const birds=species.filter(s=>['plume','nid'].includes(s.trace)&&seen[s.id])
- if(birds.length>=3)offer(4,birds.some(s=>seen[s.id].includes(current))?current:seen[birds[2].id][0])
+ const known=birds.filter(id=>seen[id]?.length)
+ if(known.length>=3)offer(4,known.some(id=>seen[id].includes(current))?current:seen[known[2]][0])
  if(seen.kingfisher)offer(37,seen.kingfisher[0])
  if(data.book.items.includes('key'))offer(40,1)
  for(let i=1;i<=limit;i++){
@@ -115,15 +127,16 @@ function account(data,offer,limit,current){
   const book=i===1?data.book:data.books[i]
   if(book.ends.length===3)offer(42,i)
   if(book.lock?.open)offer(i<=7?43:i<=12?44:45,i)
-  const local=species.filter(s=>s.group!=='merveilleuse'&&s.islands.includes(i))
-  const n=local.filter(s=>seen[s.id]?.includes(i)).length
+  const local=locals.get(i)||[]
+  let n=0
+  for(const id of local)if(seen[id]?.includes(i))n++
   if(n>=4)offer(39,i)
   if(n&&n===local.length)offer(36,i)
  }
  for(const [a,b,id] of [[1,3,12],[4,7,13],[8,12,14],[13,18,15],[1,18,50]]){
   if(restored.filter(i=>i>=a&&i<=b).length===b-a+1)offer(id,current>=a&&current<=b?current:b)
  }
- if(restored.length>=5)offer(16,current||restored[4])
+ if(restored.length>=5)offer(16,restored.includes(current)?current:restored[4])
  const forms=data.travellers?.found
  if(forms?.length){
   const island=current||Number(Object.keys(data.travellers.sites)[0])||restored[0]
@@ -136,7 +149,7 @@ function account(data,offer,limit,current){
 
 const encounters={calf:6,aurora:7,meteor:32,migration:35}
 export function observeSky(c,season,hour,passing,w,bolt){
- if(!c?.discoverWonders||!c.game||c.failed||c.blocked)return
+ if(!c?.discoverWonders||!c.game||c.failed||c.blocked||c.developer)return
  const old=c.data.wonders
  const sky=passing?.opacity>.4&&encounters[passing.name]
  const restored=c.memory&&c.data.memories[c.id]
@@ -153,7 +166,7 @@ export function observeSky(c,season,hour,passing,w,bolt){
 
 function register(limit,stamps,when,fresh){
  return (id,island)=>{
-  const w=wonders.find(row=>row.id===id)
+  const w=byId.get(id)
   if(!Number.isInteger(island)||!w||stamps[id]||w.first>limit||island<1||island>limit)return
   stamps[id]={island,when}
   fresh.push(id)

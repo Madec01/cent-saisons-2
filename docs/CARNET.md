@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.85 et démo 1.45 · Les découvertes au rythme du voyage
+
+- À partir de trois découvertes simultanées, le parchemin regroupe les nouveaux cachets. Une annonce recouverte dès son apparition attend le prochain moment libre. Les gestes de jeu restent prioritaires.
+- Le carnet prépare une seule fois la liste des espèces de chaque île. Les grandes fermetures répartissent leurs effets sur douze terres au maximum, cinq en mode discret. La prévision du paysage reste en mémoire entre les deux touchers.
+- Trois campagnes déterministes de 840 poses terminent les 18 îles. Le hasard obtient 13 étoiles et 24 cachets, la priorité aux points 43 étoiles et 28 cachets, la priorité au récit 42 étoiles et 26 cachets. Aucun doublon après réimport. Les seuils restent inchangés.
+- Tests tactiles sur les secrets du livre, les annonces groupées, les fermetures et les trois Graines voyageuses. Transfert des cachets de la démo confirmé. Mesures sur téléphone physique à compléter.
+
 ## V4.84 et démo 1.44 · La Graine des Géants
 
 - Sorgeline transmet la troisième Graine voyageuse, y compris si l’île était déjà restaurée. Sur une forêt, le voisinage choisit le Chêne des âges, le Gardien des cimes ou le Saule des sources. Le souvenir, le score, les vœux et le récit restent intacts.

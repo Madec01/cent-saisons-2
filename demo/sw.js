@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='eeee2b487774feb2'
+const version='35abd562bfa39514'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/naturalist-cover.webp": "aca9f3b260b6c7f3737ebdbdb3ce34010241333bc3a424c0e2373b9d6c0c646c",
@@ -174,7 +174,7 @@ const revisions={
  "assets/wonders/42.webp": "561937aefd6136671a77795fdd1d4e47c79e5a59ec516a0c3d1241faf05af1d8",
  "assets/wonders/43.webp": "55a8ce4c39ca480f9c347baf58c89553a5e8e999f4e791fe6de0d543030b2096",
  "campaign.css": "f9c2eef885f65d8714bce1a2f4ecb3b69719d164c89333ca33c2b6651a5b8804",
- "index.html": "e3f6fe210027eb177c7568d7cb7a767ef1807e5c0f504d5ae38fa0fee491e705",
+ "index.html": "826e98c0fa82bdd942528a436be1f96badb8c10a2bfcc1078fe58703a3de0d2a",
  "manifest.webmanifest": "71fe78a6a135ce8715d7b25ab2215a1d4ba315410f295cec4e97b95f86b6d26d",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
  "nature.css": "aa904176be022e0b156db72832b06e8b5f766f3339aefd51ee61e1f1905d67f3",
@@ -297,8 +297,8 @@ const revisions={
  "src/campaign/waterfront.js": "67f7b8eef85725a9519ecd5ca08669f97ef5949c156f6b6acc0edecaf25ce51a",
  "src/campaign/watershed.js": "9ce7cf6d024f85d6b1c92ebe5cd49cad2b1a0a21c293b1268827e8f55740051b",
  "src/campaign/wish-panel.js": "8b2cc5e61d4686cfc97801839bcffe0612c15edef997c0cb9e1aadf3e80c1382",
- "src/campaign/wonder-book.js": "77e7e9166ab387309f38f8fab803ffd35d4924c170ee67af6482fc503a879063",
- "src/campaign/wonders.js": "a8cb680f068f69ac77cf3e1d0cafd11e76c9b3224f491d8df2e39ccb10b85e11",
+ "src/campaign/wonder-book.js": "06bb36b8f4373bf7b69402e026817338bc1b70b784f57feee8b48d51c4482390",
+ "src/campaign/wonders.js": "9f8681825bdcd99850c58f66d296980b435de480a3a81c016b0487ac46c29010",
  "src/core/math.js": "a1d86c9150ebac0a3333a6c9c7fbe129e8088ecfe3c976c849e04d797a94f78f",
  "src/data/archetypes.js": "dc82ef9ce930aa6eb2606fd48f4bda28bec9ed43c7d49072696be122c4dd97d5",
  "src/data/archipel.js": "22668c982dd0e4bfda20357879055ea0ca838763129b1498229bf48a055e9ebf",
@@ -332,7 +332,7 @@ const revisions={
  "src/giant-grove.js": "3f84510962e0efbaf89b0d4ab2945af6be762657441ca2956ef30df869ae29d0",
  "src/install.js": "a3466bf1422d5cb8116c91a9ad59321e4d14870768c65b2594ee97f2a2a64e0b",
  "src/landmarks.js": "697a385b06a493302b0313df1fb4f8dd6b3169536fc141cf638481487a98c80c",
- "src/main.js": "a23981317158bc42e43b95dd64dc15fc93eea90a583c516cc56b42d1396b00b9",
+ "src/main.js": "7e8e39443ab518cc82e9cff1a580183342499787e6b04084e4ff0ee26df95741",
  "src/screen.js": "c91c990d89607d8762f5fc2b99a451844d8783e4d5614dedf001bb31fe723194",
  "src/travel-seed-art.js": "eaf86bfface9737e6fb1cb8a35fde29ff21bf59a79c9b6f5d4b637052cd8c911",
  "src/update.js": "d4e9bcd279d36d54167ae9085bc5d56aa72e9867b612e76dbd06208fcda73e64",

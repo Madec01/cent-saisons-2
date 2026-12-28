@@ -6117,8 +6117,14 @@ function beginPose(action,prior){
   const reach=max(1,...cells.map(v=>hypot(v.x-center.x,v.z-center.z)))
   if(intensity){
    a.closeRadius=max(a.closeRadius,reach)
-   cells.forEach((v,i)=>item('land',v,time+.7*hypot(v.x-center.x,v.z-center.z)/reach,1.09,
-    {family:reg.family,lead:i===0,seed:v.x*.8-v.z,intensity}))
+   // Une très grande forêt garde la même durée et un nombre borné
+   // de particules, réparties de la lisière proche à la plus lointaine.
+   const count=min(cells.length,intensity<.6?5:12)
+   for(let j=0;j<count;j++){
+    const i=Math.round(j*(cells.length-1)/max(1,count-1)),v=cells[i]
+    item('land',v,time+.7*hypot(v.x-center.x,v.z-center.z)/reach,1.09,
+     {family:reg.family,lead:i===0,seed:v.x*.8-v.z,intensity})
+   }
   }
   label(p,(reg.size>=5?'Grande région':'Région close')+'  '+signed(reg.bonus),gold,time+.31,-28-special*22,false,1.16)
   if(!action.discovery&&special===0){

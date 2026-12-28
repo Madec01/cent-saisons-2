@@ -8,7 +8,14 @@ import {key} from '../src/game/hex.js'
 function run(mode){
  let seed=97
  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
- const c=new Campaign({getItem(){},setItem(){}})
+ const c=new Campaign({getItem(){},setItem(){}},true,true)
+ const earned=new Set()
+ c.onWonders=ids=>{
+  for(const id of ids){
+   assert(!earned.has(id),'Cachet annoncé deux fois')
+   earned.add(id)
+  }
+ }
  let stars=0,items=0,placed=0,wishes=0
  for(let id=1;id<=chapter.length;id++){
   assert.ok(c.open(id))
@@ -38,9 +45,12 @@ function run(mode){
  }
  assert.equal(chapter.length,18)
  assert.equal(placed,840)
- const replay=new Campaign({getItem(){},setItem(){}})
+ const replay=new Campaign({getItem(){},setItem(){}},true,true)
  replay.import(c.export())
  assert.deepEqual(replay.data.memories,c.data.memories)
- console.log(mode,{placed,stars,items,wishes})
+ assert.deepEqual(replay.data.wonders,c.data.wonders)
+ assert(earned.has(50))
+ assert.equal(earned.size,Object.keys(c.data.wonders.stamps).length)
+ console.log(mode,{placed,stars,items,wishes,cachets:earned.size})
 }
 for(const mode of ['hasard','points','récit'])run(mode)

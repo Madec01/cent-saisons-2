@@ -106,15 +106,26 @@ export function wonderBook(c,chapter,ready){
   if(displayed&&displayed.data!==c.data)hide()
   if(!displayed&&!queue.length)return
   if(displayed){
-   if(!ready()||performance.now()>=displayed.until)hide()
+   if(!ready()||performance.now()>=displayed.until){
+    // Un geste peut recouvrir l'annonce presque aussitôt. Laisser une
+    // seconde chance après ce geste, sans répéter un cachet déjà lu.
+    if(performance.now()<displayed.until-2300&&!displayed.retried)
+     queue.unshift({...displayed,retried:true})
+    hide()
+   }
    timer=setTimeout(next,displayed?220:600)
    return
   }
   if(!ready()){timer=setTimeout(next,420);return}
+  // Plusieurs découvertes à la fin d'une île : un seul parchemin.
+  if(queue.length>2&&!queue[0].total){
+   const batch=queue.splice(0)
+   queue.push({...batch[0],total:batch.length,grouped:true})
+  }
   const job=queue.shift(),w=job.w
   const copy=node('span')
   copy.append(node('small',null,job.total?'Livre des Merveilles':'Merveille découverte'),
-   node('strong',null,job.total?job.total+(job.total===1?' cachet retrouvé':' cachets retrouvés'):w.title))
+   node('strong',null,job.grouped?job.total+' nouvelles merveilles':job.total?job.total+(job.total===1?' cachet retrouvé':' cachets retrouvés'):w.title))
   notice.replaceChildren(vignette(w),copy)
   notice.onclick=()=>open(job.total?null:w)
   notice.hidden=false

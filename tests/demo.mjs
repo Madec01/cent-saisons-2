@@ -18,6 +18,14 @@ const moduleFor=name=>import(pathToFileURL(resolve(dir,'src/campaign/'+name+'.js
 const {chapter,Campaign,SAVE_KEY}=await moduleFor('chapter')
 const {regions}=await moduleFor('regions')
 const {species}=await moduleFor('nature-data')
+const {wonders}=await moduleFor('wonders')
+assert.equal(wonders.length,41)
+const illustrations=Object.keys(JSON.parse(read('sw.js').split('revisions=')[1].split('// Runtime')[0])).filter(p=>p.startsWith('assets/wonders/'))
+assert.equal(illustrations.length,41)
+for(const w of wonders){
+ assert.ok(w.first<=7)
+ assert.ok(illustrations.includes('assets/wonders/'+String(w.id).padStart(2,'0')+'.webp'))
+}
 assert.equal(species.length,33)
 const {memoryNote}=await moduleFor('nature-memories')
 assert.equal(species.filter(sp=>memoryNote(sp.id)).length,7)
@@ -76,7 +84,7 @@ assert.equal(demo.limit,7)
 console.log('Démo · sept îles, douze coffres, fin de campagne, reprise et transfert vers le jeu complet OK')
 
 // Une campagne neuve de démo ne transmet pas les pouvoirs des îles absentes.
-const novice=new Campaign(store)
+const novice=new Campaign(store,true,true)
 for(let id=1;id<=7;id++){
  assert.ok(novice.open(id))
  novice.skip()
@@ -96,6 +104,11 @@ for(let id=1;id<=7;id++){
  if(novice.pending)assert.ok(novice.finish())
  assert.equal(!!novice.run.bequest,id===2||id===4)
 }
+const transfer=new Complete(store,true,true)
+transfer.import(novice.export())
+assert.equal(novice.data.wonders.stamps[13].island,7)
+assert.equal(transfer.data.wonders.stamps[13].when,novice.data.wonders.stamps[13].when)
+assert.equal(transfer.data.wonders.stamps[50],undefined)
 main.import(novice.export())
 assert.ok(main.open(8))
 assert.ok(main.knows('power')&&main.knows('pocket'))
