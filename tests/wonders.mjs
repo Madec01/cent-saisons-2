@@ -35,3 +35,64 @@ other.import(saved)
 assert.deepEqual(other.data.wonders,reopened.data.wonders)
 assert.ok(catalogue(7).every(w=>w.first<=7))
 console.log('Cachets du voyage, reprise, stockage et importation OK')
+
+import {observeSky,wonders} from '../src/campaign/wonders.js'
+import {species} from '../src/campaign/nature-data.js'
+assert.deepEqual(wonders.map(w=>w.id),Array.from({length:50},(_,i)=>i+1))
+assert.equal(new Set(wonders.map(w=>w.title)).size,50)
+assert.equal(catalogue(7).length,41)
+const visits=[]
+let export1
+const one={getItem:()=>export1,setItem:(k,v)=>{export1=v}}
+const island=new Campaign(one,true,true)
+island.onWonders=ids=>visits.push(...ids)
+island.open(1)
+island.skip()
+let rewound=0
+while(!island.game.ended){
+ const p=island.game.board.legalCells()[0],before=island.game.score
+ island.place(p.q,p.r)
+ if(island.mayUndo){
+  const acquired=visits.length
+  assert.ok(island.undoSeed())
+  assert.equal(island.game.score,before)
+  island.place(p.q,p.r)
+  assert.equal(visits.length,acquired)
+  rewound++
+ }
+}
+if(island.pending)island.finish()
+assert.ok(rewound>0&&visits.includes(2))
+for(let season=0;season<4;season++){
+ const event={name:['calf','meteor','migration','aurora'][season],opacity:1}
+ observeSky(island,season,11,event,{},null)
+ observeSky(island,season,11,event,{},null)
+}
+for(const id of [6,7,8,32,35])assert.ok(visits.includes(id))
+island.data.nature={seen:Object.fromEntries(species.filter(s=>s.group!=='merveilleuse'&&s.islands.includes(1)).map(s=>[s.id,[1]]))}
+island.save()
+for(const id of [4,36,37,39])assert.ok(visits.includes(id))
+assert.equal(new Set(visits).size,visits.length)
+const return1=new Campaign(one,true,true)
+assert.deepEqual(return1.data.wonders,island.data.wonders)
+const old=JSON.parse(export1)
+old.wonders={edition:1,stamps:{1:{island:4},100:{island:1}}}
+const migrated=new Campaign({getItem:()=>JSON.stringify(old)},true,true)
+assert.equal(migrated.data.wonders.stamps[1],undefined)
+assert.equal(migrated.data.wonders.stamps[100],undefined)
+assert.ok(migrated.recoveredWonders.includes(2))
+assert.ok(migrated.recoveredWonders.includes(36))
+assert.ok(!migrated.recoveredWonders.includes(7))
+console.log('50 merveilles, démo, annulation, observations, migration et saisons OK')
+
+import {readFileSync} from 'node:fs'
+const images=wonders.map(w=>readFileSync(new URL('../assets/wonders/'+String(w.id).padStart(2,'0')+'.webp',import.meta.url)))
+assert.ok(images.every(b=>b.toString('ascii',8,12)==='WEBP'))
+assert.equal(new Set(images.map(b=>b.toString('base64'))).size,50)
+for(const id of [1,4,5,6,7,8,12,13,17,18]){
+ const snapshot=prepare({id,scene:'monument'}).export()
+ const rebuilt=new Campaign({getItem:()=>snapshot,setItem(){}},true,true)
+ assert.equal(rebuilt.blocked,undefined,'migration île '+id)
+ assert.deepEqual(rebuilt.data.best,JSON.parse(snapshot).best)
+}
+console.log('50 illustrations distinctes et reprise sur les quatre régions OK')

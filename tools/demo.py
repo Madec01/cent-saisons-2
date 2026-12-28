@@ -42,7 +42,7 @@ def html(s):
     s = s.replace('Le réveil des îles', 'Démo · Sept îles')
     s = s.replace('Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil.',
                   'Exporte ta partie pour la reprendre dans le jeu complet ou sur un autre appareil.')
-    return re.sub(r"V4[.]\d+(?:[.]\d+)?", "Démo 1.40", s)
+    return re.sub(r"V4[.]\d+(?:[.]\d+)?", "Démo 1.41", s)
 
 edit('index.html', html)
 manifest = json.loads((out/'manifest.webmanifest').read_text())
@@ -109,6 +109,12 @@ def runtime(s):
     s = re.sub(r"^import \{([^}]+)\} from '[^']*/(?:gorge-[^']+|wind-[^']+|loom[^']+|high-sails)\.js';?$", without_region, s, flags=re.M)
     return s.replace('cent-saisons-2.', 'cent-saisons-demo.')
 
+# Supprimer aussi les notices des régions hors démo, en gardant les identifiants.
+demo_wonders = json.loads(subprocess.check_output([
+    'node','--input-type=module','-e',
+    "import {catalogue} from './src/campaign/wonders.js'; console.log(JSON.stringify(catalogue(7).map(w=>String(w.id).padStart(2,'0'))))"
+],cwd=root))
+edit('src/campaign/wonders.js', lambda s: re.sub(r"^ \[(\d+),'.*$",lambda m: m[0] if m[1].zfill(2) in demo_wonders else '',s,flags=re.M))
 for file in (out/'src').rglob('*.js'):
     edit(file, runtime)
     if re.search(r'Hautes-Voiles|cent-saisons-2\.|/developer\.js|/scenarios\.js', file.read_text()):
@@ -120,6 +126,9 @@ demo_species = json.loads(subprocess.check_output([
 ],cwd=out))
 for plate in (out/'assets/nature').glob('*.webp'):
     if plate.stem not in demo_species:
+        plate.unlink()
+for plate in (out/'assets/wonders').glob('*.webp'):
+    if plate.stem not in demo_wonders:
         plate.unlink()
 edit('sw.js', lambda s: s.replace('cent-saisons-2:', 'cent-saisons-demo:'))
 def credits(s):
@@ -167,4 +176,4 @@ shutil.copyfile(root/'tools/offline.mjs', out/'tools/offline.mjs')
 subprocess.run(['node',out/'tools/offline.mjs'],check=True)
 (out/'tools/offline.mjs').unlink()
 (out/'tools').rmdir()
-print(f'Démo 1.40 · {size} Mo · {out}')
+print(f'Démo 1.41 · {size} Mo · {out}')

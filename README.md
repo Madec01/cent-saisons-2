@@ -1,6 +1,8 @@
-# Cent Saisons 2 · V4.80
+# Cent Saisons 2 · V4.81
 
 Après dix années en mer, ton expédition retrouve le Grand Arbre. Le cœur des Sylvènes bat au rythme du sien. Il te confie les dernières graines du Souvenir. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
+Dans **Collections → Livre des Merveilles**, retrouve les 50 cachets illustrés du voyage, dont six secrets. Touche le parchemin qui apparaît après une découverte pour lire son histoire. Ces souvenirs sont facultatifs, sans bonus de score.
+
 
 Avant MaDeC, un message de cinq secondes recommande un casque ou des écouteurs pour une expérience plus immersive. Touche **Passer** une seule fois pour rejoindre le menu dès que le moteur est prêt. L’accueil montre d’abord un vallon printanier, puis ta dernière île restaurée avec ses Graines voyageuses. **Continuer l’aventure** retrouve ta partie ou te rapproche de la prochaine escale, en laissant les nouveaux dessins de la carte se terminer. Depuis l’accueil, **Journal de bord → Revoir l’ouverture** rejoue la signature MaDeC et la naissance du paysage. La musique du menu reprend ensuite au même endroit.
 
@@ -516,7 +518,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.40
+## Démo 1.41
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/100-saisons-2-demo/)
 

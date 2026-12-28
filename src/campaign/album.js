@@ -65,7 +65,7 @@ export async function detachPortrait(id){
  await transaction('readwrite',(_,book)=>book.delete(id))
  portraits.delete(id)
 }
-export function keepPhoto(source,caption,species){
+export function keepPhoto(source,caption,species,stored){
  if(!$('albumHint'))return
  try{
   const sheet=document.createElement('canvas'),s=Math.min(1,1080/Math.max(source.width,source.height))
@@ -83,6 +83,7 @@ export function keepPhoto(source,caption,species){
     if(species){
      const replacement=portraits.has(species)
      portraits.set(species,blob)
+     stored?.()
      notice(replacement?'Photo du carnet remplacée · Cliché ajouté à l’album':'Photo ajoutée au carnet et à l’album')
     }else notice(keys.length===1?'Photo conservée dans Journal de bord → Album du voyageur':'Photo ajoutée à l’album')
    }).catch(()=>notice('Album local indisponible'))

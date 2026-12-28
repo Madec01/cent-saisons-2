@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.81 et démo 1.41 · Cinquante cachets à retrouver
+
+- Cinquante aquarelles originales à découvrir, réparties par thème dans Collections → Livre des Merveilles. Six secrets gardent leur nom et leur dessin cachés. La démo propose les 41 cachets de ses sept îles.
+- Restitution des découvertes attestées par les souvenirs, contes et observations enregistrées. Les phénomènes fugaces sans trace dans les anciennes parties devront être revus. Une annulation ou une revisite ne redonne pas le cachet.
+- Tests sur les quatre régions, annulation et réimport, vérification des 50 fichiers distincts. Sur 320 × 568, les 18 cachets du scénario de reprise tiennent en une annonce qui ouvre le registre.
+
 ## V4.80 et démo 1.40 · Le Livre des Merveilles
 
 - Premier cachet illustré dans Collections, l’écho de Portécume. Le gain de la recette reste inchangé. Le feuillet garde l’île, la date si elle est connue et une courte évocation.

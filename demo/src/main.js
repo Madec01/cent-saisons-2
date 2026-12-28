@@ -54,6 +54,7 @@ import {seaLane} from './campaign/marine.js'
 import {watershed} from './campaign/watershed.js'
 import {linkVillages,trailNodes,countryBend} from './campaign/trails.js'
 import {makeToken,waterPreview} from './campaign/token.js'
+import {observeSky} from './campaign/wonders.js'
 import {wonderBook} from './campaign/wonder-book.js'
 import {naturalist} from './campaign/nature.js'
 import {species as fieldSpecies,dialMinute,inSeasonAndTime} from './campaign/nature-data.js'
@@ -7166,6 +7167,8 @@ function tick33(){
  showWildlife()
  passing=encounters.tick(clock,season,night.value,weatherNow,
   !campaign||firstSpring===0||!!(foyer||onMap||sailing419||tour44||departure||campaign.target),reducedHouse.matches,onSchedule('whale'))
+ if(campaign&&!foyer&&!onMap&&!sailing419&&!tour44&&!departure&&!reading&&!document.hidden&&firstSpring!==0)
+  observeSky(campaign,season,solar,passing,weatherNow,lightning433.field.value.z>.01)
  skyReflection(passing,span,cv.clientWidth/max(1,cv.clientHeight))
 
  squall.value=weatherNow.storm
@@ -7452,7 +7455,12 @@ $('grid').onclick=()=>{
 }
 $('photo').onclick=()=>{grid.visible=false;paint();let a=document.createElement('a');a.download='Cent-Saisons-'+SEASONS[season]+'.png';a.href=cv.toDataURL();a.click()
  const portrait=nature?.photo(cv)
- if(campaign?.game&&(!campaign.developer||!portrait))keepPhoto(cv,campaign.story.name+' · '+seasonNames[season],portrait)
+ if(campaign?.game&&(!campaign.developer||!portrait)){
+  const c=campaign,{id,data}=c
+  keepPhoto(cv,c.story.name+' · '+seasonNames[season],portrait,()=>{
+   if(portrait&&c.discoverWonders&&c.data===data)c.save({photo:id})
+  })
+ }
  grid.visible=shown;paint()};
 function zoom(k,queue=false){nature?.stop(false);if(campaignRoot&&!onMap&&!balcony?.active&&!ghost)firstGesture(campaign,'zoom');balcony?.stop();finishLanding();if(trackingHouse)unfollowHouse();autoFrame=false;mixAt=-1;span=min(board.free?max(65,overviewSpan*1.4):65,max(1.15,span*k));if(queue)cameraDirty34=true;else paint()}
 $('plus').onclick=()=>zoom(.79);$('minus').onclick=()=>zoom(1.26);
