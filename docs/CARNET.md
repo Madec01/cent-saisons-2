@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V5.0.3 et démo 1.67 · Les feux du Souvenir
+
+- Pendant le survol nocturne, douze fusées partent du plus grand hameau. Les fleurs de jade et de corail s’ouvrent de part et d’autre d’une rosace. Un saule d’or laisse retomber ses braises pendant que la caméra s’éloigne. Les couleurs se reflètent sur la mer et éclairent brièvement les toits. Le survol garde sa durée et sa musique.
+- À la clôture d’un village, la fête pyrotechnique tient en quatre tirs rapprochés. Les conditions de déclenchement et les fêtes de jour restent inchangées.
+- Les traînées en volume sont dessinées en un seul appel. La qualité légère réduit les étincelles, les éclairs atténués adoucissent les lueurs et le réglage de réduction des animations coupe le spectacle. Les effets ne persistent pas au retour à la carte. Aucun changement de score ou de sauvegarde.
+
 ## V5.0.2 et démo 1.66 · Les chemins du soir et la fluidité des grandes îles
 
 - Les Sylvènes se répondent en décalé, s’attardent parfois et regagnent les maisons reliées aux chemins à la tombée du jour. Des regards accompagnent brièvement les phénomènes du ciel. Les oies alternent vol battu et plané, avec un axe et un espacement propres à chaque région. Au printemps, les canetons suivent les virages de leur parent.

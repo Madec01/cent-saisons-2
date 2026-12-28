@@ -41,10 +41,43 @@ assert.equal(breeze.uniforms.lakeRipple.value.w,0)
 breeze.frame([],0,1,false)
 assert.equal(breeze.active,false)
 const scene=new T.Scene(),sparks=festivities(T,scene)
-sparks(heart(cells),.83,1,true)
-assert.ok(scene.children[0].visible&&scene.children[0].count>50)
-sparks(heart(cells),.83,0,true)
-assert.ok(!scene.children[0].visible)
-sparks(heart(cells),2.14,1,true)
-assert.ok(!scene.children[0].visible)
-console.log('18 empreintes, cumul, relecture, anciennes sauvegardes, eau, vent et fête OK')
+const batch=scene.children[0],g=batch.geometry,glow=sparks.uniforms.festivalGlow.value
+const center=heart(cells)
+function peak(finale,lean){
+ let largest=0
+ for(let j=0;j<=400;j+=2){
+  const t=j/100
+  sparks(center,t,1,finale,{lean,aspect:lean?1.9:.56,yaw:1.3})
+  const count=g.instanceCount
+  assert.ok(count<g.attributes.strength.count)
+  assert.equal(batch.visible,count>0)
+  assert.ok(Number.isFinite(glow.length()))
+  if(t>=(finale?4:2.1))assert.equal(count,0)
+  largest=Math.max(largest,count)
+  for(const name of ['fromFire','toFire','hue','strength']){
+   const a=g.attributes[name]
+   for(let i=0;i<count*a.itemSize;i++)assert.ok(Number.isFinite(a.array[i]))
+  }
+ }
+ return largest
+}
+for(const finale of [false,true]){
+ const full=peak(finale,false),lean=peak(finale,true)
+ assert.ok(full>800&&lean>200&&lean<full*.5)
+}
+assert.equal(scene.children.length,1)
+sparks(center,2.44,1,true)
+assert.ok(batch.visible&&g.instanceCount>1000)
+const brightness=glow.length()
+assert.ok(brightness>0)
+sparks(center,2.44,1,true,{soft:true})
+assert.ok(glow.length()<brightness*.25)
+sparks(center,2.44,0,true)
+assert.equal(glow.length(),0)
+assert.ok(!batch.visible)
+sparks(center,.83,1,false)
+assert.ok(batch.visible)
+sparks(null,.85,1,false)
+assert.equal(glow.length(),0)
+assert.ok(!batch.visible)
+console.log('18 empreintes, cumul, relecture, anciennes sauvegardes, eau, vent, feux du village et du survol OK')

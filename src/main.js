@@ -4300,7 +4300,7 @@ registerRefuges(model,T)
 registerLand(model,T)
 const lee=shelter(T),celebrateHomes=festivities(T,scene)
 solid.onBeforeCompile=shader=>{
- Object.assign(shader.uniforms,lee.uniforms)
+ Object.assign(shader.uniforms,lee.uniforms,celebrateHomes.uniforms)
  Object.assign(shader.uniforms,sapUniforms)
  shader.uniforms.terrainRegion=seaRegion
  shader.uniforms.sprout=sprout
@@ -4312,7 +4312,7 @@ solid.onBeforeCompile=shader=>{
  shader.uniforms.ice415=thaw;shader.uniforms.deposits=deposits;shader.uniforms.arrival=construction;shader.uniforms.streamPulse=streamPulse;shader.uniforms.seconds=grainTime;shader.uniforms.dusk=blush;shader.uniforms.warmTint=tint
  shader.uniforms.town310={value:town310};shader.uniforms.vista39=vista39;shader.uniforms.detail39=detail39;shader.uniforms.contactMap={value:shadowField};shader.uniforms.occlusion=contactPower;shader.uniforms.matter=texturePower
  shader.vertexShader='varying vec2 id39;varying float groundFace;varying vec3 world29;varying float houseSeed;uniform float seconds;varying vec3 site;\n'+shader.vertexShader.replace('#include <project_vertex>', 'site=transformed;id39=uv;\n#ifdef USE_INSTANCING\ngroundFace=0.;world29=(instanceMatrix*vec4(transformed,1.)).xyz;houseSeed=(distance(color.rgb,vec3(.930,.445,.084))<.009||distance(color.rgb,vec3(.888,.451,.125))<.009||distance(color.rgb,vec3(.847,.402,.098))<.009)?fract(sin(dot(instanceMatrix[3].xz,vec2(23.,17.)))*1983.):-1.;\n#else\ngroundFace=1.;world29=transformed;houseSeed=-1.;\n#endif\n#include <project_vertex>')
- shader.fragmentShader='uniform float terrainRegion;uniform vec4 lakeRipple;\n'+shelterCode+cloudCode+freshWater42+sapGLSL+'uniform sampler2D sapMap;uniform vec3 repair496;uniform vec4 houseLight;uniform vec3 travelTint;uniform float ice415;uniform vec4 deposits;varying vec2 id39;varying float groundFace;uniform sampler2D lightField;varying vec3 world29;varying float houseSeed;uniform vec3 streamPulse,arrival;uniform float dusk;uniform vec3 warmTint;uniform sampler2D contactMap;uniform sampler2D town310;uniform float matter;uniform float occlusion;uniform float seconds;varying vec3 site;\n'+shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+ shader.fragmentShader='uniform vec3 festivalSite,festivalGlow;uniform float terrainRegion;uniform vec4 lakeRipple;\n'+shelterCode+cloudCode+freshWater42+sapGLSL+'uniform sampler2D sapMap;uniform vec3 repair496;uniform vec4 houseLight;uniform vec3 travelTint;uniform float ice415;uniform vec4 deposits;varying vec2 id39;varying float groundFace;uniform sampler2D lightField;varying vec3 world29;varying float houseSeed;uniform vec3 streamPulse,arrival;uniform float dusk;uniform vec3 warmTint;uniform sampler2D contactMap;uniform sampler2D town310;uniform float matter;uniform float occlusion;uniform float seconds;varying vec3 site;\n'+shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
  if(groundFace>.5&&id39.x<-.5){
    vec2 q=site.xz;
    float silt=id39.x< -2.5?0.:clamp(-1.-id39.x,0.,1.);
@@ -4582,6 +4582,11 @@ solid.onBeforeCompile=shader=>{
   float fall=length(world29.xz-strike433.xy)/max(1.,strike433.w);
   outgoingLight+=strike433.z*vec3(.39,.54,.91)*(.17+.85*exp(-5.*fall))*(.36+diffuseColor.rgb);
  }
+ if(dot(festivalGlow,vec3(1.))>.001){
+  vec2 rel=world29.xz-festivalSite.xy;
+  float flare=exp(-.108*dot(rel,rel)*festivalSite.z);
+  outgoingLight+=.088*festivalGlow*flare*(.21+diffuseColor.rgb);
+ }
  // La lune révèle les tons moyens du terrain sans relever les hauts-fonds.
  if(groundFace<.5||id39.x>-.5)
   outgoingLight+=nightMix*vec3(.022,.035,.059)*diffuseColor.rgb;
@@ -4650,7 +4655,7 @@ const banks=shallows(),reflections=waterPreview(scene,lib,detail39,night)
 let showBanks=true
 const seaRegion={value:0}
 const seaCode35=(shelf=false)=>`
- ${shelf?'uniform float seaRegion;':''}
+ ${shelf?'uniform float seaRegion;uniform vec3 festivalSite,festivalGlow;':''}
  uniform vec4 beacons[4];uniform float sideSun;uniform sampler2D depthMap;
  vec3 seaSurface35(vec3 p,float time){
  vec2 v=p.xz+vec2(time*.061,time*.019);
@@ -4752,10 +4757,16 @@ const seaCode35=(shelf=false)=>`
   float shaft=texture2D(lightField,(warped-.29*shoreDir)*mapUV.x+mapUV.yz).r;
   water+=(warmth*.76+shaft*(.29+.48*surf.r))*nightMix*lampMix*vec3(.59,.274,.068);
  }
+ ${shelf?`if(dot(festivalGlow,vec3(1.))>.001){
+  vec2 rel=warped-festivalSite.xy;
+  float across=dot(rel,vec2(shoreDir.y,-shoreDir.x))+.33*wave+.2*roll;
+  float lit=exp(-(.27*across*across+.025*dot(rel,rel))*festivalSite.z);
+  water+=festivalGlow*lit*nightMix*(.041+.26*smoothstep(.57,.92,.6*w+.4*surf.g));
+ }`:''}
  water=mix(water,mix(vec3(.76,.82,.86),vec3(.18,.24,.34),nightMix),sky29.y);
  return mix(water,vec3(.92,.99,.90),foam*(1.-nightMix*.81))+(.064-.047*nightMix)*smoothstep(.88,1.,w);
  }`
-Object.assign(sea.material.uniforms,sapUniforms,surfUniforms,banks.uniforms,reflections.uniforms,emergence,{mapUV,sprout,seaRegion})
+Object.assign(sea.material.uniforms,celebrateHomes.uniforms,sapUniforms,surfUniforms,banks.uniforms,reflections.uniforms,emergence,{mapUV,sprout,seaRegion})
 sea.material.fragmentShader=cloudCode+skyGLSL+wakeUniforms+sapGLSL+`uniform vec4 sprout;uniform sampler2D sapMap;uniform sampler2D banks496;uniform vec2 tide496;uniform sampler2D contactMap;uniform float time;uniform sampler2D lightField;uniform float dusk;uniform vec3 warmTint;varying vec3 p;
  `+seaCode35(true)+surfShader+`void main(){gl_FragColor=vec4(crossing419(seaSurface35(p,time)),1.);}`
 // Au premier plan, dégager la vue juste autour du perron en suivi rapproché.
@@ -5033,8 +5044,9 @@ function paint(){
  const current=preview?expectedClosures:drop?.closed||echo?.groups
  lee.frame(current||noClosures,preview?null:clock-(drop?.start||0),still?(preview?.52:0):responseLevel()*(preview?1:echo?.strength??drop?.festival?.strength??1),still)
  const party=tour44?.village||drop?.village
- celebrateHomes(party,tour44?tour44.elapsed-16.94:clock-(drop?.start||0)-.91,
-  still||onMap||preview?0:responseLevel(),!!tour44)
+ celebrateHomes(party,tour44?tour44.elapsed-15.46:clock-(drop?.start||0)-.91,
+  still||onMap||preview?0:responseLevel(),!!tour44,
+  party&&{yaw:party.heading,width:party.width,aspect:cv.clientWidth/cv.clientHeight,lean:tier34==='lean',soft:$('softFlashes').checked})
  if(onMap){mapView();return}
  const shoresVisible=hasShoals()&&(campaign.pending||departure?.sweeping||grid.visible&&!campaign.game.ended)
  reflections.tick(clock,shoresVisible,paused||reducedHouse.matches)
@@ -6634,7 +6646,7 @@ function beginPose(action,prior){
   }
   const village=result.closes.find(g=>g.family==='hamlet')
   if(village&&(!a.festival||night.value>.53)){
-   a.village=heart(village.cells)
+   a.village={...heart(village.cells),heading:yaw,width:span}
    a.duration=max(a.duration,3.06)
   }
   a.flock=new Set(result.closes.filter(g=>g.family==='meadow').flatMap(g=>g.cells.filter(t=>t.variant===3).map(t=>key(t.q,t.r))))
@@ -8597,7 +8609,11 @@ function launchTour(){
  $('flyName').textContent=campaign.story.name
  $('flight').hidden=false
  const houses=board.regions('hamlet').sort((a,b)=>b.cells.length-a.cells.length)[0]
- if(houses)tour44.village=heart(houses.cells)
+ if(houses){
+  const shot=tour44.plan.frame(17.65,cv.clientWidth/cv.clientHeight,tour44.takeoff)
+  const v=heart(houses.cells)
+  tour44.village={...v,heading:shot.yaw,width:shot.width,y:max(.42,(groundAt(v.x,v.z)?.H(v.x,v.z)??0)+.28)}
+ }
  tour44.gift=transmission(campaign,!ritual)
  if(!departure)document.body.classList.add('flying')
  document.querySelector('main').inert=true
