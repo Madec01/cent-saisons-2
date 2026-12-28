@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V5.0.6 et démo 1.70 · Le ciel derrière les îles
+
+- Correction d’un défaut intermittent des promenades « Balade de l’île » et « Paysages ». En vue Relief, le ciel pouvait recouvrir le terrain, les bâtiments et les embarcations d’un aplat rose ou bleu, en laissant les passants visibles.
+- Le ciel reste au fond de la scène quelle que soit la distance de la caméra. Le cadrage, les mouvements, les couleurs du ciel et les sauvegardes sont inchangés.
+- Défaut reproduit sur une scène portuaire de Portécume. Comparaisons avant/après sur neuf cadrages et éclairages en WebGL mobile simulé. Contrôle des pixels au centre de l’île avec et sans le ciel pendant le recul de la caméra.
+
 ## V5.0.5 et démo 1.69 · Des découvertes au rythme du voyage
 
 - Sur Brindelune, Rocambre et Plumepré, les succès rejoignent le Livre des Merveilles sans interrompre la partie. Le bilan de chaque île regroupe ses cachets dans « Détails ». Touche une illustration pour relire son histoire.

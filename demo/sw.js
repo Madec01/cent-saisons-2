@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='3d3d3390bdb508eb'
+const version='80957d6969f172ec'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/naturalist-cover.webp": "aca9f3b260b6c7f3737ebdbdb3ce34010241333bc3a424c0e2373b9d6c0c646c",
@@ -198,7 +198,7 @@ const revisions={
  "assets/wonders/52.webp": "2330d55c49056075d8d3d2341ab503addf6b440d09bbf078e1933effcd11e4fb",
  "assets/wonders/53.webp": "607b378f14fbdfce1a0e174c2a22cb762b99fc2687d4a44bb907987d3351d1c1",
  "campaign.css": "de921eba29539dd018f972664a7e4eac7ad4b1ca49716cc5c6329b7ddc9dffd6",
- "index.html": "36c79eb1d3513802424b80f2cfaed44d2c067b16977dd4ee0432064e03508fd0",
+ "index.html": "76f8399de4a42f88fe666f610446b65d7a5eecd08971c2841e435356ff566d93",
  "manifest.webmanifest": "71fe78a6a135ce8715d7b25ab2215a1d4ba315410f295cec4e97b95f86b6d26d",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
  "nature.css": "aa904176be022e0b156db72832b06e8b5f766f3339aefd51ee61e1f1905d67f3",
@@ -209,7 +209,7 @@ const revisions={
  "src/campaign/anchoring.js": "0c0a80ef58b36cc03a03e991938d8766d0742db4fae990f38898f3b739cc4ad1",
  "src/campaign/ancient-oak.js": "de9bc3190d7b3c2b66d7bbb73890472c0e368b3d4e89aa79e6282782fb1c5db9",
  "src/campaign/archipelago.js": "977f8b676f0607514b8472abbc13df9191118f45b95038f6b37a9d9e09cb14bd",
- "src/campaign/arrival.js": "30dd6fa1da11512714543f1bc5236008061d6e5a086ce15eb4ce2f9671b5f26c",
+ "src/campaign/arrival.js": "33bdadf27bf505221a4366f46086cd0154b21460be359bd4ca3cc260a7548c53",
  "src/campaign/atlas-guide.js": "a8e8c919698e95b267a1b9daf59ef9b78a0cc59bf220356bb76288e194a2dfaf",
  "src/campaign/atlas-sea.js": "f13624f4014a68a287bd04f64eca4a4d3106b72ccd3c803997686f086734bb5a",
  "src/campaign/beach.js": "a5ec32c40e368fdce8313a295a169f24d4be05d7293c4500ebe7471813fb5a32",

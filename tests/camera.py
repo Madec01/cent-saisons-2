@@ -33,6 +33,29 @@ window.advance=dt=>{
  paint()
  return cameraView()
 }
+// Pendant la balade, la caméra s’éloigne au raccord Relief → Dessus.
+// À cadrage identique, le ciel ne doit recouvrir aucun pixel de l’île.
+window.testDome=()=>{
+ const saved=cameraView()
+ const gl=ren.getContext(),w=gl.drawingBufferWidth,h=gl.drawingBufferHeight
+ const pixels=()=>{
+  ren.render(scene,camera)
+  const data=new Uint8Array(64*64*4)
+  gl.readPixels((w-64)>>1,(h-64)>>1,64,64,gl.RGBA,gl.UNSIGNED_BYTE,data)
+  return data
+ }
+ try{
+  angle=.64;span=5.2;paint()
+  if(!dome.visible||viewDepth<=130)throw Error('Recul insuffisant')
+  const withSky=pixels()
+  dome.visible=false
+  const withoutSky=pixels()
+  return [new Set(withoutSky).size,withSky.some((v,i)=>v!==withoutSky[i]),gl.getError()]
+ }finally{
+  dome.visible=true
+  placeCamera(saved);paint();hud419.wake()
+ }
+}
 window.point=()=>{
  finishPose();finishSeason();paint()
  const site=targets[0].userData
@@ -75,6 +98,9 @@ window.endTest=()=>{
  v=p.evaluate('advance(3.9)')
  assert v['span']<base['span'] and v['angle']<base['angle']
  snap('balade')
+ shades,changed,error=p.evaluate('testDome()')
+ assert shades>12 and not changed and not error,(shades,changed,error)
+ print('Relief · île visible au-delà du rayon du ciel OK',flush=True)
  p.tap('#stillView')
  assert p.evaluate('advance(1)')==v
  p.tap('#stillView')
@@ -99,7 +125,7 @@ window.endTest=()=>{
  assert tilted['angle']>v['angle']+.12 and tilted['span']==v['span'] and tilted['yaw']==v['yaw'],(v,tilted)
  assert p.evaluate('take().placed')==0
  p.tap('#grid')
- assert not p.is_visible('#views3d')
+ p.wait_for_selector('#views3d',state='hidden',timeout=3000)
  assert snap('retour')==base
  p.emulate_media(reduced_motion='reduce')
  p.tap('#grid')

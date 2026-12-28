@@ -169,7 +169,15 @@ export function crossingStage(scene,water){
 export function seaDome(time,grain){
  return new T.Mesh(new T.SphereGeometry(130,24,12),new T.ShaderMaterial({
   uniforms:{time,grain,atmosphere:{value:new T.Vector3(.745,.797,.807)},dark:{value:0},overcast:{value:0}},side:T.BackSide,depthWrite:false,
-  vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  // En Relief, le recul de la caméra peut dépasser le rayon du dôme.
+  // Seule la direction compte pour le ciel. Garder sa profondeur au
+  // plan lointain, même pendant le raccord avec la vue orthographique.
+  vertexShader:`varying vec3 v;
+   void main(){
+    v=position;
+    gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+    gl_Position.z=gl_Position.w;
+   }`,
   fragmentShader:`varying vec3 v;uniform sampler2D grain;uniform float time,dark;uniform vec3 atmosphere;
   uniform float overcast;
   void main(){
