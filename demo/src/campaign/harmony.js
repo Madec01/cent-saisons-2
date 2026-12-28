@@ -15,10 +15,14 @@ const previous=[
  [150,218,295], [152,232,375], [153,212,326], [164,232,350],
 
 ]
-export function thresholds(game,regional=true){
+export function thresholds(game,regional=true,awakened){
  const id=typeof game==='number'?game:game.def.id
  const current=typeof game==='number'?regional:game.cycle?.regional
- return (current?stars:previous)[id-1]?.slice()
+ const list=(current?stars:previous)[id-1]?.slice()
+ // Un souvenir et une reprise commencés avant le Souffle gardent leur barème.
+ const fresh=awakened??(typeof game==='number'?regional:game.breathAt===0)
+ if(list&&id>=4&&fresh)list[2]=Math.round(list[2]*1.16/5)*5
+ return list
 }
 
 // Le candidat s'ajoute à la vue locale uniquement. Pas de modification des

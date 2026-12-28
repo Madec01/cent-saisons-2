@@ -1,3 +1,4 @@
+import {vitality,previewVitality} from '../campaign/vitality.js'
 // Déroulement d'une île : orchestration des règles, saisons, faune, vœux, souffles, fin et bilan.
 // Modèle pur (sans DOM ni canvas) : utilisable en Node pour les tests et le bot.
 import {thresholds} from '../campaign/harmony.js'
@@ -227,7 +228,7 @@ export class Island {
     const pv = preview(this.board, q, r, tile, this.season, this.mods);
     // Livre II : ce que la pose change aux rentes de saison (routes de mer, chaîne de territoire) — dit à part, pas dans le total
     if (pv && this.livre2) { const avant = rentesLivre2(this.board, this.rule); pv.rente = this.board.simulate(() => { this.board.place(q, r, tile); this.board.version++; const apres = rentesLivre2(this.board, this.rule); this.board.tiles.delete(key(q, r)); return apres - avant; }); }
-    return pv;
+    return previewVitality(this,q,r,tile,pv);
   }
 
   canPlace(q, r) { return !this.ended && !!this.current && !this.passagePret && this.board.canPlace(q, r, this.current) && (!this.restrict || this.restrict.has(key(q, r))); }
@@ -360,7 +361,13 @@ export class Island {
     const placedTile = tile;
     const voeuxAvant = this.wishes.map((w) => w.progress);   // pour dire, après la pose, quel vœu a avancé (un fait, pas un jugement)
     if (this.brume) this.jugerCoup(q, r, placedTile);
+    const previousLife=vitality(this)
     const res = apply(this.board, q, r, placedTile, this.season, this.mods);
+    if(previousLife){
+      previewVitality(this,q,r,placedTile,res,previousLife)
+      this.breathCredit=res.vitality.credit
+      this.breathPeak=res.vitality.after.peak
+    }
     this.poses.push({ q, r, t: { ...placedTile }, s: this.season });
     if (this.brume) { this.lireIndice(q, r, false); this.brume.posesSaison.push(key(q, r)); }
     if (this.rule === 'semailles' && Board.isFamily(placedTile, 'orchard')) { const pt = this.board.get(q, r); if (pt) pt.sown = true; }
@@ -369,7 +376,7 @@ export class Island {
     this.score += res.total;
     { const closes = res.closes.reduce((a, c) => a + c.bonus, 0); const base = res.base.reduce((a, b) => a + b.pts, 0); this.tally.closes += closes; this.tally.base += base; this.tally.edges += res.total - closes - base;
       if (!this.garden && (!this.bestMove || res.total > this.bestMove.pts)) this.bestMove = { pts: res.total, family: placedTile.family, season: this.season, closes: res.closes.length }; }
-    const grade = this.garden ? null : gradeMove(res.total, best);
+    const grade = this.garden ? null : gradeMove(res.vitality?.base??res.total, best);
     if (grade === 'master' || grade === 'perfect') this.stats.perfect++;
     if (grade === 'master' || grade === 'perfect' || grade === 'good') { this.stats.streak++; this.stats.bestStreak = Math.max(this.stats.bestStreak, this.stats.streak); } else if (grade === 'meh') this.stats.streak = 0;   // un coup correct ne casse pas la série, il ne la fait pas avancer
     for (const c of res.closes) { this.stats.closed++; this.stats.closedThisSeason++; this.breaths += BALANCE.breaths.close; this.stats.biggestRegion = Math.max(this.stats.biggestRegion, c.size); }

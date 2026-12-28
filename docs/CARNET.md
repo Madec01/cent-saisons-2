@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.88 et démo 1.48 · Les liens du Souvenir
+
+- Le Souffle de vie s’éveille après Plumepré. Chaque contact est évalué une fois, indépendamment de la saison. Diversité, régions closes équilibrées et paysages remarquables favorisent l’harmonie. Le littoral et les sources apportent au plus un palier local, sous conditions.
+- Le multiplicateur courant, de ×1 à ×1,50, concerne les poses positives. Les fractions sont conservées en centièmes. Le guide de score distingue le bonus. Aucun gain rétroactif ou exigence pour naviguer.
+- Les nouveaux départs dès Portécume ajustent la troisième étoile de 16 % environ pour compenser les primes, les deux premières sont conservées. Les souvenirs et reprises antérieurs gardent leurs points et seuils. Annulation, variantes et import reconstruisent le même crédit.
+
 ## V4.87 et démo 1.47 · Les refuges des cimes
 
 - Une montagne dont la région se ferme accueille des conifères du pays, des lichens et des fleurs sur les replats. Côté hameau, des marches montent vers un petit belvédère si le relief le permet. Du côté d’une source, une marche rocheuse partage la chute. Les versants des alpages offrent un abri aux chamois. Un seul nid au plus par massif.

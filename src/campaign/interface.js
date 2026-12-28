@@ -48,7 +48,7 @@ export function campaignUI(c,{refreshThread,renderer,atlasKit,onSail,open,home,s
   $('mission').textContent=story.def.intention+(known?' Ouvre le Livre pour suivre '+volumes[id].hero+'.':'')
   $('islandChallenge').hidden=!free
   $('islandChallenge').textContent='Défi facultatif · '+welcome.title+' — '+welcome.rule
-  const goals=free&&(!run||restart||run.cycle)?thresholds(id,!run||restart||!!run.regional):free?def.starFactors.map(x=>Math.round(x*def.cells)):islandThresholds(def)
+  const goals=free&&(!run||restart||run.cycle)?thresholds(id,!run||restart||!!run.regional,!run||restart||run.breathAt===0||!run.moves.length):free?def.starFactors.map(x=>Math.round(x*def.cells)):islandThresholds(def)
   $('goals').innerHTML=goals.slice(0,3).map((value,i)=>'<span><b>'+stars(i+1)+'</b>'+value+' pts</span>').join('')
   const old=c.data.heritage?.[id]
   $('keepLandscape').hidden=!c.data.travellers?.sites[id]

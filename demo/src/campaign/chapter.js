@@ -1,3 +1,4 @@
+import {attachVitality,recordVitality} from './vitality.js'
 import {press} from './seals.js'
 import {needsHistory,readWonders,recordBoard,prepareWonders} from './wonders.js'
 import {readNature} from './nature-log.js'
@@ -84,11 +85,15 @@ function play(game,q,r){
  }
  return {q,r,s,tile,previous,result,extra,seasonEvents,to:change?SEASONS.indexOf(game.season):null}
 }
-function rebuild(id,{moves,fusions:choices=[],house,free,cycle,guide,intro,regional,branch},observe){
+function rebuild(id,{breathAt,moves,fusions:choices=[],house,free,cycle,guide,intro,regional,branch},observe){
  if(branch!==undefined&&(!free||guide||!Number.isInteger(branch?.season)||branch.season<0||branch.season>3||
    branch.family!==null&&!volumes[id].endings.some(e=>e.family===branch.family)))throw Error('Chemin du souvenir invalide')
  if(!Array.isArray(choices)||choices.length>recipes.length)throw Error('Carnet invalide')
  const game=createRun(id,free),turns=[],fusions=[]
+ if(breathAt!==undefined){
+  if(!Number.isInteger(breathAt)||breathAt<0||breathAt>moves.length)throw Error('Éveil invalide')
+  attachVitality(game,{breathAt})
+ }
  const fork=branch&&branch.season*game.seasonLength
  if(fork>moves.length)throw Error('Saison du souvenir invalide')
  if(fork===0)accent(game,branch.family)
@@ -105,6 +110,7 @@ function rebuild(id,{moves,fusions:choices=[],house,free,cycle,guide,intro,regio
    if(built!==fusions.length||anchored!==!!game.board.garden)break
    if(guide&&game.placements<steps.length||typeof kind!=='string'||!Array.isArray(args)||args.length>4||
     !act(game,anchored?{q:house.q,r:house.r}:null,kind,...args))throw Error('Choix de saison invalide')
+   if(game.breathAt!=null)recordVitality(game)
    index++
   }
  }
@@ -203,6 +209,11 @@ function decode(raw,discover,recovered){
         canCompleteCollection(book,game,id))))throw Error('Dernier tour invalide')
    if(game.score!==run.score||game.ended!==(k!=='runs'||!!run.pending))throw Error('Partie incompatible')
    out[k][id]={moves:run.moves.map(([q,r])=>[q,r]),score:game.score,guide:run.guide,fusions}
+   if(run.breathAt!==undefined)out[k][id].breathAt=run.breathAt
+   if(k!=='runs'&&(game.breathAt!==undefined||id===3&&run.harmony)){
+    game.breathView=true
+    out[k][id].harmony=recordVitality(game)
+   }
    if(run.branch)out[k][id].branch={season:run.branch.season,family:run.branch.family}
    if(run.cycle)out[k][id].cycle=run.cycle
    if(run.cycle&&run.regional===true)out[k][id].regional=true
@@ -270,6 +281,7 @@ function decode(raw,discover,recovered){
   if((out.best[id]||out.stars[id])&&!out.plays[id])throw Error('Record isolé')
   if(out.memories[id]&&out.memories[id].score>(out.best[id]||0))throw Error('Record invalide')
  }
+ if(out.plays[3])out.vitality=true
  readTravellers(value,out,run=>landscapes.get(run))
  // Une sauvegarde de la démo peut arriver juste après sa dernière île.
  out.learned=Math.max(out.learned,milestone(Math.min(chapter.length,unlockedUpTo(out)),0))
@@ -526,7 +538,12 @@ export class Campaign {
     if((!this.developer||this.tutorialTrial)&&this.data.learned<stage.harmony)run.intro=this.data.learned
    }
   }
+  const awake=!!this.data.plays[3]||id>=4
+  // Sceller les points déjà attribués. Les anciennes parties ne profitent
+  // du multiplicateur qu'à partir de la première nouvelle pose.
+  if(awake&&!memory&&run.breathAt===undefined)run.breathAt=run.moves.length
   const {game,turns}=rebuild(id,run)
+  if(awake)game.breathView=true
   if(branch)run.score=game.score
   Object.assign(this,{id,run,game,turns,memory,archive})
   if(!archive)this.recordSeals()
@@ -538,6 +555,7 @@ export class Campaign {
   const {game,run}=this
   if(!run?.cycle||this.memory||this.target||this.blocked||this.data.runs[this.id]!==run)return false
   if(!act(game,run.house,kind,...args))return false
+  recordVitality(game)
   run.cycle.push([game.placements,kind,args,run.fusions.length,!!run.house])
   if(kind==='keep'||kind==='release')this.data.usedPocket=true
   else this.data.sawSeason=true
@@ -609,6 +627,9 @@ export class Campaign {
    data.learned=next
    if(next>=stage.pocket)run.bequest=true
   }
+  if(id===3&&!run.branch){data.vitality=true;game.breathView=true}
+  const harmony=recordVitality(game)
+  if(harmony)run.harmony=harmony
   delete run.pending
   if(run.branch){
    // La trace, les records et les récompenses restent ceux des parties

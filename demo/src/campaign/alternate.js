@@ -17,6 +17,7 @@ export function branchRun(source,at){
   run.house={q,r,at:n}
  }
  if(source.cycle)run.cycle=source.cycle.filter(e=>e[0]<at).map(e=>structuredClone(e))
+ if(source.breathAt!==undefined)run.breathAt=Math.min(source.breathAt,at)
  if(source.regional)run.regional=true
  if(source.intro!==undefined)run.intro=source.intro
  return run
