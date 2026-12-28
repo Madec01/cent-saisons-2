@@ -5,6 +5,7 @@ window.check=()=>{
  leaveTitle()
  foyer=titleIsland({memories:{}})
  campaign=foyer.demo
+ onMap=true // Comme au menu, le plateau décoratif ne porte ni vœux ni objets.
  preparing=true
  function check(cond,msg){if(!cond)throw Error(msg)}
  const town=[[0,0,2],[1,0,2],[-1,0,3],[0,-1,1],[1,-1,5],[2,-1,1],[2,0,5]]

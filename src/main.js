@@ -1991,6 +1991,23 @@ for(let j=0;j<3;j++)model('Muret310'+j,(b,c,r,put)=>{
 })
 // Laisser une bande libre devant la porte et vérifier chaque morceau de clôture
 // contre le terrain, les voies d'accès et les emprises déjà réservées.
+// Des accessoires regroupés par usage, seulement visibles en promenade.
+model('ProcheBuches',(b,c,r,put)=>{
+ for(let j=0;j<3;j++)for(let i=0;i<4-j;i++)
+  put(new T.CylinderGeometry(.017,.016,.137,5),i%2?'986342':'78462e',0,.018+j*.028,(i-1.5+j*.5)*.032,0,0,PI/2)
+ b('c49764',0,.098,0,.159,.012,.139)
+})
+model('ProchePotier',(b,c)=>{
+ b('6d432c',0,.054,0,.178,.017,.093)
+ for(const i of [-1,1])b('76452b',i*.062,.031,0,.015,.057,.086)
+ for(let i=-1;i<=1;i++){
+  c(i?'b36841':'357672',.082,.021,.015,.044,6,i*.049,0)
+  c('eab074',.108,.014,.021,.012,6,i*.049,0)
+ }
+})
+model('ProcheDegres',b=>{
+ for(let i=0;i<3;i++)b(i%2?'a69478':'bca786',0,-.013-i*.013,i*.042,.154,.059,.046)
+})
 function cours310(t,homesHere,lots,lanes,alleys,center,plaza,hash){
  const {x:X,z:Z,H}=t
  const reserved=[]
@@ -2011,6 +2028,11 @@ function cours310(t,homesHere,lots,lanes,alleys,center,plaza,hash){
  for(let [i,h] of homesHere.entries()){
   let a=h.angle,seed=hash(27109+i),side=seed<.5?-1:1
   const sideAt=(u,v)=>[h.x+u*cos(a)+v*sin(a),h.z-u*sin(a)+v*cos(a)]
+  const rank=t.vital?.level||0
+  if(i<2+Math.floor(rank/2)){
+   const [u,v]=sideAt(0,-.252*h.size)
+   add(rank>=3&&i%2===0?'ProchePotier':'ProcheBuches',u,v,a,.087,.91)
+  }
   for(let sign of [side,-side]){
    const [x,z]=sideAt(sign*(widths310[h.house]*h.size*.5+.108),.044)
    if(sign===side&&(seed>.72||h.house.startsWith('Auberge')))add('Tonneaux310',x,z,a+PI*.5,.087,.89)
@@ -3521,7 +3543,21 @@ function terrain(t,map){
  const town=t.vital?.level||0
  const fair=town>=5&&!t.church&&!t.market&&!t.discovery
  let angles=paths.map(a=>Math.atan2(a.z-Z,a.x-X))
- const target=3+floor(hash(614)*2)
+ // La forme suit la rive ou le versant. Les sites de récit gardent leur parvis.
+ const form=t.discovery?'cour':t.port||t.marketDock?'quai':mount.length?'terrasse':
+  t.church?'cour':t.market?'bourg':hash(421)<.68?'rue':'cour'
+ const quay=t.port||t.marketDock
+ const uphill=mount.find(a=>a.f===0)
+ const axis=quay?Math.atan2(quay.nz,quay.nx)+PI/2:
+  uphill?Math.atan2(uphill.z-Z,uphill.x-X)+PI/2:angles[0]??hash(312)*PI
+ const street=form!=='cour'
+ if(street)for(const side of [-1,1]){
+  const x=center.x+1.49*side*cos(axis),z=center.z+1.49*side*sin(axis)
+  if(!angles.some(u=>cos(u-axis)*side>.955)){
+   lane({x,z},side+160,false);angles.push(axis+(side<0?PI:0))
+  }
+ }
+ const target=street?2:3+floor(hash(614)*2)
  while(angles.length<target){
  let best=-1,theta=0
  for(let i=0;i<18;i++){
@@ -3536,7 +3572,9 @@ function terrain(t,map){
  stain310(center.x,center.z,plaza*1.85,plaza*1.49,0,true)
  const plazaStart=p.length
  function paving(i){
- let a=i*PI/9,d=plaza*(.97+.08*hash(710+i%18)),x=center.x+d*cos(a),z=center.z+(t.wind?.76:t.opal?.97:.86)*d*sin(a)
+ const a=i*PI/9,d=plaza*(.97+.08*hash(710+i%18))
+ const u=d*cos(a)*(street?1.13:1),v=d*sin(a)*(street?.69:t.wind?.76:t.opal?.97:.86)
+ const x=center.x+(street?u*cos(axis)-v*sin(axis):u),z=center.z+(street?u*sin(axis)+v*cos(axis):v)
  return [x,H(x,z)+.018,z]}
  for(let i=0;i<18;i++)tri([center.x,H(center.x,center.z)+.018,center.z],paving(i+1),paving(i),stones[i%3?0:1])
  geoInfo.square310=[plazaStart,p.length]
@@ -3571,22 +3609,31 @@ function terrain(t,map){
  for(let i=0;i<380&&lots.length<count;i++){
  if(rebuilding&&homes.length-firstHome310>=3*(firstSpring-1))break
  let x=X+(hash(3000+i*5)-.5)*3.2,z=Z+(hash(3001+i*5)-.5)*3.2
- if(i<32){
+ if(street&&i<56){
+  const u=(i%7-3)*(form==='bourg'?.405:.438)+.056*(hash(897+i)-.5)
+  const side=floor(i/7)%2?1:-1
+  const v=side*(.357+.41*(floor(i/14)%2)+.079*hash(715+i))+(form==='terrasse'?.155*sin(u*3.1):0)
+  x=center.x+u*cos(axis)-v*sin(axis)
+  z=center.z+u*sin(axis)+v*cos(axis)
+ }else if(i<32){
   const a=startAngle+i*2.39996323,radius=plaza+.30+.13*hash(3000+i*5)
   x=center.x+radius*cos(a)
   z=center.z+radius*sin(a)
  }
  let type=1+floor(hash(3002+i*5)*3),size=.75+.31*hash(3003+i*5),rad=[0,.19,.235,.17][type]*size
+ if(form==='bourg')size*=.9
+ if(street&&i<56)rad=max(.173,rad*.96)
  if(margin(x-X,z-Z)<rad+.104||hypot(x-center.x,z-center.z)<plaza+rad||hypot(x-X,z-Z-.98)<.29||lots.some(a=>hypot(a.x-x,a.z-z)<rad+a.rad+.049))continue
  let nearest,dist=.64
- if(i<32){
+ if(!street&&i<32){
   // Laisser passer les rues entre les façades. Un chemin court rejoint la place.
   if(lanes.some(a=>hypot(a.x-x,a.z-z)<rad+.074))continue
   const k=.74*plaza/hypot(x-center.x,z-center.z)
   nearest={x:center.x+(x-center.x)*k,z:center.z+(z-center.z)*k}
   dist=hypot(nearest.x-x,nearest.z-z)
  }else for(let a of lanes){let d=hypot(a.x-x,a.z-z);if(d<dist){dist=d;nearest=a}}
- if(!nearest||dist<rad+.067||H(x,z)<.083||H(x,z)>(t.gorge?.53:.21))continue
+ if(!nearest||dist<rad+.067||H(x,z)<.083||H(x,z)>(t.gorge?.53:form==='terrasse'?.35:.21))continue
+ if(form==='terrasse'&&hypot(H(x+.14,z)-H(x-.14,z),H(x,z+.14)-H(x,z-.14))>.092)continue
  let angle=Math.atan2(nearest.x-x,nearest.z-z)
  let track=Array.from({length:9},(_,j)=>({x:x+(nearest.x-x)*j/8,z:z+(nearest.z-z)*j/8}))
  if(track.some(b=>lots.some(a=>hypot(b.x-a.x,b.z-a.z)<a.rad+.028)))continue
@@ -3603,10 +3650,14 @@ function terrain(t,map){
  homes.push({x,z,angle,house,y:H(x,z)-.024,size:size*(house==='Longere'?.84:1)})
  if(house==='Alpage'&&!monuments.some(a=>a.id==='Chalets'))monuments.push({id:'Chalets',x,z})
  obj(house,x,H(x,z)-.024,z,size*(house==='Longere'?.84:1),angle,extension>0&&t.vital?.fresh&&t.vital.from<extension)
+ if(form==='terrasse'&&H(x,z)>H(nearest.x,nearest.z)+.037)
+  obj('ProcheDegres',x+.152*sin(angle),H(x,z)+.009,z+.152*cos(angle),1,angle)
  if(!win&&!t.gorge&&!t.opal&&!t.wind)fleurir310(x,H(x,z)-.024,z,angle,homes.at(-1).size,widths310[house],house,hash(i+672))
  let bx=x-sin(angle)*(rad+.065),bz=z-cos(angle)*(rad+.065)
  if(hash(800+i)>.53&&margin(bx-X,bz-Z)>.24&&!lanes.some(a=>hypot(a.x-bx,a.z-bz)<.18)&&!lots.some(a=>hypot(a.x-bx,a.z-bz)<a.rad+.05)&&H(bx,bz)>.075){
- if(!win)obj('Jardin',bx,H(bx,bz)-.008,bz,.88,angle);lots.push({x:bx,z:bz,rad:.146})
+ if(!win)obj('Jardin',bx,H(bx,bz)-.008,bz,town>=3?.99:.83,angle)
+ if(!win&&town>=4)obj('Corolles390',bx+.094*cos(angle),H(bx,bz),bz-.094*sin(angle),.78,angle,t.vital.fresh&&t.vital.from<4)
+ lots.push({x:bx,z:bz,rad:.146})
  }else if(hash(800+i)>.52&&!lanes.some(a=>hypot(a.x-bx,a.z-bz)<.18)&&!lots.some(a=>hypot(a.x-bx,a.z-bz)<a.rad+.03)&&margin(bx-X,bz-Z)>.24)obj('Cloture',bx,H(bx,bz)-.02,bz,.66,angle)
  }
  cours310(t,homes.slice(firstHome310),lots,lanes,alleys310,center,plaza,hash)
@@ -7599,6 +7650,11 @@ function prepare34(){
  const refresh=ren.shadowMap.needsUpdate
  const pixels=cv.width/span
  for(let m of world.children)if(m.isInstancedMesh){
+  if(m.name.startsWith('Proche')){
+   m.visible=pixels>(tier34==='lean'?103:53)
+   m.castShadow=false
+   continue
+  }
   const home=/^(MaisonGorge|MaisonVent|MaisonEncre|MaisonSel|MaisonCap|Bretonne|Chalet|Longere|Alpage|Colombages|Brique|Pecheur|Auberge)/.test(m.name)
   if(home&&!lib[m.name+'#far']&&pixels<55&&profile34.far)facade415(m.name)
   const small=lib[m.name+'#far']
