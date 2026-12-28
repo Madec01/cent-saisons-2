@@ -68,7 +68,25 @@ export function campaignUI(c,{refreshThread,renderer,atlasKit,onSail,open,home,s
  $('cancelStart').onclick=()=>$('opening').close()
  $('skip').onclick=skip
  $('preferences').onclick=()=>$('settings').showModal()
- $('backup').onclick=()=>{$('saveResult').textContent=c.failed||c.blocked?warn:'Progression enregistrée sur cet appareil.';$('saves').showModal()}
+ function recovery(){
+  const raw=c.rescue.read(c.storage)
+  $('recoverLocal').hidden=!raw||(!c.blocked&&raw===c.export())
+ }
+ $('backup').onclick=()=>{
+  recovery()
+  $('saveResult').textContent=c.failed||c.blocked?warn:'Progression enregistrée sur cet appareil.'
+  $('saves').showModal()
+ }
+ $('recoverLocal').onclick=()=>{
+  const raw=c.rescue.read(c.storage)
+  if(!raw||!confirm('Remplacer ta campagne par sa copie locale antérieure ? Tu peux d’abord exporter la partie actuelle.'))return
+  try{c.import(raw)}catch{
+   $('saveResult').textContent='Copie indisponible ou incompatible. La campagne actuelle est conservée.'
+   return
+  }
+  cards();recovery()
+  $('saveResult').textContent='Copie de secours restaurée.'
+ }
  $('writefile').onclick=$('exportBeforeReset').onclick=()=>{
   const a=document.createElement('a')
   a.href=URL.createObjectURL(new Blob([c.export()],{type:'application/json'}))
@@ -81,7 +99,7 @@ export function campaignUI(c,{refreshThread,renderer,atlasKit,onSail,open,home,s
   if(!confirm('Remplacer la campagne de cet appareil par cette sauvegarde ?'))return
   try{
    if(file.size>500000)throw Error()
-   c.import(await file.text());cards();$('saveResult').textContent='Progression restaurée.'
+   c.import(await file.text());cards();recovery();$('saveResult').textContent='Progression restaurée.'
   }catch{$('saveResult').textContent='Import impossible. La progression actuelle est conservée.'}
  }
  $('back').onclick=()=>$('guide').close()

@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V5.0 et démo 1.64 · Consolidation des quatre archipels
+
+- Dans Journal de bord → Sauvegardes, une copie de secours permet de revenir à l’ouverture précédente ou à la partie qui précédait un import. Confirmation obligatoire, priorité à la sauvegarde principale si l’espace manque, suppression à la réinitialisation. La démo conserve sa propre copie.
+- L’aide de l’album explique le cadrage, la grille et le retour des marqueurs. Guide et atlas vérifiés pour les 18 îles et les sept de la démo. Le contrôle `node tools/check-region.mjs` prépare la série 19 à 25 sans la rendre accessible.
+- Trois parcours de référence donnent les mêmes résultats qu’en V4.99. Les résultats des 600 autres simulations, le protocole et les limites de mesure sont dans [le bilan V5.0](CONTROLES-V5.md).
+- Sur un même paysage de 46 terres en vue Horizon, après la première image, le rendu passe de 367 641 à 330 767 triangles à 13 h et de 359 041 à 322 287 à 23 h. Mesures Chromium de cette seule scène. Fluidité, chauffe, autonomie et audio encore à apprécier sur appareil réel.
+
 ## V4.103 et démo 1.63 · L’horizon et les cartes postales
 
 - En passant à Horizon, la caméra cherche un passage dégagé entre les reliefs puis laisse le joueur orienter la vue. Les marqueurs de voyage et les objets à trouver s’effacent pendant la promenade. Ciel voilé, profondeur atmosphérique et lune de nuit.

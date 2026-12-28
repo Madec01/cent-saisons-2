@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='20e3bc457ab46f00'
+const version='bdecc7de1bf19ab9'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/naturalist-cover.webp": "aca9f3b260b6c7f3737ebdbdb3ce34010241333bc3a424c0e2373b9d6c0c646c",
@@ -198,7 +198,7 @@ const revisions={
  "assets/wonders/52.webp": "2330d55c49056075d8d3d2341ab503addf6b440d09bbf078e1933effcd11e4fb",
  "assets/wonders/53.webp": "607b378f14fbdfce1a0e174c2a22cb762b99fc2687d4a44bb907987d3351d1c1",
  "campaign.css": "94c377de5a4c89c4b79a26577258cee0479fe063af1eaedea6995364c3a6b7aa",
- "index.html": "52ae55df1fa2182f79636bdbc49c3d5c4817421eb0786aaf3ac1cd8132cb4632",
+ "index.html": "27ac7f9213957d3f1a2b21add5900fbed51d1898e6636440dd7cce76b46d00bc",
  "manifest.webmanifest": "71fe78a6a135ce8715d7b25ab2215a1d4ba315410f295cec4e97b95f86b6d26d",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
  "nature.css": "aa904176be022e0b156db72832b06e8b5f766f3339aefd51ee61e1f1905d67f3",
@@ -218,7 +218,7 @@ const revisions={
  "src/campaign/breakwater.js": "cb3acd631771cf9903bfb4e999cf1539486eb2a819836378c58918226dbd1015",
  "src/campaign/brindelune.js": "525d761c305d69562629feaa5893761bacd217eb4b7427036bcbffa470578f7e",
  "src/campaign/camera.js": "c21cc2b478b7022906283deb03175b095856320ae3c0dcd04f31fecfb9c33121",
- "src/campaign/chapter.js": "f7f0c3745d94683916e00d759167ec105a421609b5029866274af3c3a0e842ff",
+ "src/campaign/chapter.js": "b05f027480a5bd702eb885009df688ff82df28e5cf80c1da031bebf64eaf3e25",
  "src/campaign/chart.js": "2be6111c46353b4d05bfd2b8272f4f5cbb6d10d9a1ce8d4a216c88fb8696f2ae",
  "src/campaign/chronicle.js": "3a089a751cadaa78e488548cae7cda08c87e2840b9ee314458f710e51b36cc79",
  "src/campaign/coastal-tales.js": "8209d158dea269cf18545f315c60078336a64ee3db90930662a94ff087d12a1a",
@@ -252,7 +252,7 @@ const revisions={
  "src/campaign/immersion.js": "2ffdff78fb2ea340f6306060c873b4302beea3c06f8fb16e3a843221d6f97ae4",
  "src/campaign/impressions.js": "8736bfc353b44a52b5f232104bc5c983d034e46efaac221dfa07cdd5bdb1bf6b",
  "src/campaign/inlets.js": "5bf5e762b9f81edc874b8610f3e8427202d7a82d485add515695c71fa4c44252",
- "src/campaign/interface.js": "c207b004457f4b6070fd8743edb2df3498c306e3e0f6ac609da43d1782e6e98b",
+ "src/campaign/interface.js": "189116d2d3327929473ead01bb8071594a982397a30cec184f568fab5738db45",
  "src/campaign/journal.js": "7737e35d69705c0ce14734d632fd6f6c182660d17d6741254b746b1fc957b5a2",
  "src/campaign/landscape.js": "f1a8a5853865aa296c2c90b50918813cf805e8d6641228a4957c52e3704d6912",
  "src/campaign/landscapes.js": "e333c15c336bc5616638de5380634d3d5f75d62c7ffc1674dcb7d3bbc0402566",
@@ -298,6 +298,7 @@ const revisions={
  "src/campaign/relic-view.js": "5a168828bf0eda5733760d1fe9a381a301d583cb80ae2df5d11d33d0e1d37542",
  "src/campaign/relics.js": "7b5cf40f260f8624826362ed8b13268d2d8977b8da2027a581c9f6976e6bedc9",
  "src/campaign/remembrance.js": "3a2169c5e551559681df100d37c779aa9183407ec4685a6a9d1190a852f9aac5",
+ "src/campaign/rescue.js": "05f96c02cdf11aa3f88738621828861a84db7a2f06daa21681cea240f013ab55",
  "src/campaign/residents.js": "80273faa0cbadafdf0f6385a48456b4efd12a4b234036fffa51370dccdf7b044",
  "src/campaign/roaming.js": "7ff01637a34258b80cd78c827297151eff8971bd9c817756a7eec3ef3dd20ccc",
  "src/campaign/roots.js": "4b9d43a15b638a3f6cdcffa06f29eb559f33ce5ac1aa9d823b9928a13bc180e7",
@@ -323,7 +324,7 @@ const revisions={
  "src/campaign/travellers.js": "b936225d823d0b36d2339c42fc82330297592d4f0900e5a37c4b62e46a1e30d3",
  "src/campaign/treasure.js": "e8862814a41e54000d137b5ad7bfb80c7f4441c22f69ec7c5206730677ff2882",
  "src/campaign/tree-models.js": "804164d08d6c20484370b709c629580d69e1f134240799a45138a6eb0bffd421",
- "src/campaign/tutorial.js": "f918c171eaef8cef3a385e4f36c657a1b1be8076a8db9141be55b7d55ce99bc4",
+ "src/campaign/tutorial.js": "aeb8857088fe6e694d982101964e0fceeb789c219846a793563e8bd55d155438",
  "src/campaign/vision.js": "95839001d0da8f5dc0783fac3ca4a3c2281f9ca24648209d2fb280e91143c02c",
  "src/campaign/vital-lens.js": "05abb9b88454379668a38b48eaae7e6079391d90e3909531e19b264f7cc14b20",
  "src/campaign/vitality.js": "9e0a160d3584ae22577932e4369a4ba2e3901f136fe1d9c06e234f37e65b5bd3",

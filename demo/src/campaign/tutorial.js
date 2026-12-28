@@ -174,7 +174,9 @@ export function manual(c,refresh){
  add(nature,'p','Épingle une piste pour garder son indice à l’écran. Touche une fois un animal sur l’île ou choisis « Observer » dans sa fiche. Laisse la caméra le suivre deux secondes pour dessiner son portrait. Touche l’île pour revenir. Sur une île restaurée, choisis « Explorer ». Si le refuge est prêt, sa fiche te permet de rejoindre la bonne saison et la bonne heure.')
  const photos=add(list,'details','')
  add(photos,'summary','Album du voyageur')
- add(photos,'p','Touche l’appareil photo pour télécharger une vue. L’album du Journal de bord garde tes 12 dernières photos et cartes postales sur cet appareil. Pendant une observation, la dernière photo de l’espèce remplace aussi son portrait dans le carnet. Il y reste même si le cliché quitte l’album.')
+ add(photos,'p','En construction, touche l’appareil pour prendre une photo. En promenade, touche-le une fois pour cadrer et une seconde pour photographier. Tu peux figer la scène, changer de format et activer la grille. Elle disparaît sur la photo.')
+ add(photos,'p','Pour une vue dégagée, choisis Horizon. L’île se tourne légèrement si un relief masque la vue. Les trésors reviennent quand tu quittes la promenade.')
+ add(photos,'p','L’album du Journal de bord garde tes 12 dernières photos et cartes postales sur cet appareil. Pendant une observation, la dernière photo de l’espèce remplace aussi son portrait dans le carnet. Il y reste même si le cliché quitte l’album.')
  if(c.data.plays[16]){
   const seeds=add(list,'details','')
   add(seeds,'summary','Graines voyageuses')

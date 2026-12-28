@@ -1,3 +1,4 @@
+import {rescue} from './rescue.js'
 import {attachVitality,recordVitality} from './vitality.js'
 import {press} from './seals.js'
 import {needsHistory,readWonders,recordBoard,prepareWonders} from './wonders.js'
@@ -338,11 +339,14 @@ export class Campaign {
   this.recoveredWonders=[]
   this.free=free
   this.data=blank()
+  let opening
   try{
    this.storage=storage||window.localStorage
    const raw=this.storage.getItem(SAVE_KEY)
    if(raw)this.data=decode(raw,discover,this.recoveredWonders)
+   if(raw)opening=this.export()
   }catch{this.blocked=true}
+  this.rescue=rescue(SAVE_KEY,opening)
  }
  bookFor(id){return volume(this.data,id)}
  get book(){return this.bookFor(this.id)}
@@ -666,13 +670,13 @@ export class Campaign {
   if(this.blocked)return
   if(this.game?.cycle?.intro!==undefined)this.data.learned=Math.max(this.data.learned,learned(this.game))
   const commit=this.discoverWonders&&prepareWonders(this,chapter.length,event)
-  try{this.storage.setItem(SAVE_KEY,this.export());this.failed=false}catch{this.failed=true}
+  try{this.rescue.write(this.storage,this.export());this.failed=false}catch{this.failed=true}
   if(commit)commit(!this.failed)
  }
  resetCampaign(){
   // Ne modifier l’état en mémoire qu’après l’écriture. Les préférences ont leurs propres clés.
   const data=blank()
-  this.storage.setItem(SAVE_KEY,JSON.stringify(data))
+  this.rescue.write(this.storage,JSON.stringify(data),{reset:true})
   this.data=data
   this.blocked=this.failed=this.memory=this.archive=false
   this.id=this.run=this.game=undefined
@@ -681,7 +685,7 @@ export class Campaign {
  export(){return JSON.stringify(this.data)}
  import(raw){
   const found=[],data=decode(raw,this.discoverWonders,found)
-  this.storage.setItem(SAVE_KEY,JSON.stringify(data))
+  this.rescue.write(this.storage,JSON.stringify(data),{replace:!this.blocked})
   this.blocked=this.failed=false;this.data=data
   this.onWonders?.(found,true)
  }
