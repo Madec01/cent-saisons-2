@@ -55,6 +55,7 @@ import {notebook} from './campaign/notebook.js'
 import {transmission} from './campaign/bequest.js'
 import {landscapeGoal} from './campaign/harmony.js'
 import {voyage,takeoffTime,awakeningTime,awakeningFrame,postcard} from './campaign/voyage.js'
+import {smallCraft,waterline} from './campaign/coasters.js'
 import {sailboat} from './campaign/expedition-boat.js'
 import {marineModels} from './campaign/marine-models.js'
 import {seaLane} from './campaign/marine.js'
@@ -6622,42 +6623,6 @@ function stamp33(m,i,x,y,z,w,h,d,rx=0,ry=0,rz=0){
  floater.makeRotationFromEuler(turn33.set(rx,ry,rz,'YXZ')).scale(axis33.set(w,h,d)).setPosition(x,y,z)
  m.setMatrixAt(i,floater)
 }
-// Pointus de pêche, liston peint, bancs, casiers et voiles à la livarde.
-for(let k=0;k<2;k++){
- model('Coque'+k,(b,c,r,put)=>{
-  let rim=k?'215665':'983e2e'
-  for(let j=0;j<14;j++){
-   let t=(j+.5)/14,z=(t-.5)*.49,w=.19*(.15+.85*sin(PI*t)**.64),y=.024+.045*(2*t-1)**4
-   b('693723',0,y-.027,z,w*.86,.062,.037)
-   b(rim,0,y+.004,z,w,.049,.037)
-   b('f7ddab',0,y+.029,z,w+.004,.014,.037)
-   b('975730',0,y+.037,z,w*.81,.008,.036)
-   if(j===3||j===9)b('d19856',0,.08,z,w,.015,.045)
-  }
-  c('513123',.282,.006,.009,.45,6,0,.063)
-  b('d2944a',0,.164,-.044,.014,.014,.251)
-  b('795134',0,.11,-.115,.1,.074,.076)
-  for(let s of [-1,1])b('492e20',s*.031,.115,-.115,.011,.078,.079)
-  c('a25b34',.118,.042,.034,.064,8,0,.137)
-  c('527882',.149,.033,.033,.007,8,0,.137)
-  b('c22724',0,.483,.105,.006,.032,.08)
- })
- model('Voile'+k,(b,c,r,put)=>{
-  const panel=(a,d,e,col)=>{
-   const g=new T.BufferGeometry()
-   g.setAttribute('position',new T.Float32BufferAttribute([...a,...d,...e],3))
-   put(g,col,0,0,0)
-  }
-  for(let side of [-1,1])for(let i=0;i<8;i++){
-   let point=(t,v)=>[.008+.048*sin(PI*v)*(1-t),.17+t*.292,.063+side*(.012+v*(1-t)*(side<0?.248:.142))]
-   let col=i===2?(k?'35828a':'bd5137'):side<0?'ffedbd':'eac99b'
-   for(let j=0;j<4;j++){
-    let a=point(i/8,j/4),d=point(i/8,(j+1)/4),e=point((i+1)/8,(j+1)/4),f=point((i+1)/8,j/4)
-    panel(a,d,e,col);if(i<7)panel(a,e,f,col)
-   }
-  }
- })
-}
 // Les visiteurs du large sont décoratifs. Ils ne modifient ni habitats ni score.
 const visitors45=[]
 let coastalBoat
@@ -6815,11 +6780,11 @@ function launch33(t){
   const safe=p=>tileList.every(g=>margin(p.x-g.x,p.z-g.z)<-.38||g.inlet&&g.water(p.x,p.z)<-.39)&&reefs37.every(g=>hypot(g.x-p.x,g.z-p.z)>g.r+.41)
   while(length>.69&&!Array.from({length:72},(_,i)=>route(i/72)).every(safe))length-=.32
   if(length<=.69)continue
-  let hull=figure(),boat=figure(hull),sail=cast33(boat,'Voile'+k)
-  if(t.wind)sail.visible=false
-  cast33(boat,t.wind?'BarqueVent':'Coque'+k)
-  let shadow=new T.Mesh(contact,oarShadow);shadow.rotation.x=-PI/2;shadow.scale.set(.115,.268,1);hull.add(shadow)
-  let wake=batch33(stone,froth,36)
+  const hull=figure(),boat=figure(hull)
+  const region=t.wind?'wind':t.gorge?'gorges':t.opal?'opal':'north'
+  const animateBoat=smallCraft(boat,k?2:1,region)
+  const spray=waterline(hull)
+  const shadow=new T.Mesh(contact,oarShadow);shadow.rotation.x=-PI/2;shadow.scale.set(.115,.268,1);hull.add(shadow)
   const period=k?26:23,travel=period-5
   const pathAt=sec=>route(smooth01(((sec+period*10)%period-1.6)/travel))
   const boatState={hull,route,safe,period,pathAt,k}
@@ -6834,14 +6799,12 @@ function launch33(t){
    hull.scale.setScalar(riseAt(ox,oz,.93));boat.position.y=.008*sin(sec*2.7+k)+gale*.023*sin(phase)
    boat.rotation.z=.048*sin(sec*2.6+k)+.02*sin(sec*4)+gale*.21*cos(phase*.73)
    boat.rotation.x=.034*sin(sec*2.1)+gale*.135*cos(phase)
-   sail.rotation.y=.31+.12*gustAt(p.x,p.z,sec);sail.scale.y=.74+.26*smooth01(speed*5)
-   for(let j=0;j<36;j++){
-    let s=j%2?1:-1,age=(j/2+sec*9)%18/18,q=pathAt(time-age*1.35)
-    let w=.014*sin(age*PI)*min(1,speed*3)*hull.scale.x
-    let across=s*(.084+.14*age+.016*sin(j+sec*4)),theta=hull.rotation.y
-    stamp33(wake,j,q.x+across*cos(theta)-.13*sin(theta),-.029,q.z-across*sin(theta)-.13*cos(theta),w,.004,w*2.4,0,theta+s*.26)
-   }
-   wake.instanceMatrix.needsUpdate=true
+   const near=cv.width/span>(tier34==='lean'?125:65)
+   const wind=gustAt(p.x,p.z,sec)
+   boat.rotation.x+=.018*sin(phase-.73)+.01*wind
+   boat.rotation.z+=.021*cos(phase*.54+k)
+   animateBoat(sec,wind,night.value,near)
+   spray(sec,min(1,speed*2.7),near?night.value:0)
   }
   motion.push(update)
  }
@@ -7348,7 +7311,7 @@ function gather33(){
   return
  }
  if(campaign&&(!onMap||foyer))launch45()
- moorBoats(tileList,{figure,cast:cast33,motion,view:closeup35,reefs:reefs37,margin,rise:riseAt})
+ moorBoats(tileList,{figure,skiff:(h,t)=>smallCraft(h,0,t.wind?'wind':t.gorge?'gorges':t.opal?'opal':'north'),near:()=>cv.width/span>85,night,motion,view:closeup35,reefs:reefs37,margin,rise:riseAt})
  pondLife415()
  for(let t of tileList)if(t.port)launch33(t)
  for(let r of rows33){

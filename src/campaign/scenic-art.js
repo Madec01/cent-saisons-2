@@ -148,7 +148,7 @@ export function paintSite(t,{obj,view,margin,onPath,lots,hash,season}){
 
 // Un pointu au mouillage. Laisser entièrement libres les sorties de pêche
 // des grands ports et les chenaux encombrés par les récifs.
-export function moorBoats(tiles,{figure,cast,motion,view,reefs,margin,rise}){
+export function moorBoats(tiles,{figure,skiff,near,night,motion,view,reefs,margin,rise}){
  for(const t of tiles){
   if(!t.calling)continue
   const berths=Object.values(t.border).map(edge=>edge.samples[9]).sort((a,b)=>b.nz-a.nz)
@@ -159,9 +159,10 @@ export function moorBoats(tiles,{figure,cast,motion,view,reefs,margin,rise}){
    if(reefs.some(g=>hypot(g.x-x,g.z-z)<g.r+.49))continue
    t.mooring=a
    const hull=figure(undefined,x,-.031,z)
-   cast(hull,t.wind?'BarqueVent':'Coque0')
+   const crew=skiff(hull,t)
    const angle=atan2(a.nx,a.nz)+1.16
    motion.push(sec=>{
+    crew(sec,0,night.value,near())
     const f=sec*2.54-x
     hull.scale.setScalar(.94*rise(t.x,t.z,1.16))
     hull.position.y=-.031+.009*sin(f)

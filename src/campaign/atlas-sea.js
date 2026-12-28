@@ -112,6 +112,10 @@ function ocean(kit,land){
   float foam=clamp(wake+.3*(1.-smoothstep(.04,.44,side)),0.,1.);
   water*=1.-.44*exp(-side*side*15.-aft*aft*3.);
   water=mix(water,vec3(.85,.89,.82),speed*foam*smoothstep(-.4,.12,aft)*(1.-smoothstep(.2,3.9,aft))*(.21+.62*swell));
+  float bow=1.-smoothstep(.0,.062,abs(side-.036-.32*(aft+.48)+.043*(swell-.5)));
+  water+=vec3(.47,.52,.45)*speed*bow*smoothstep(-.5,-.35,aft)*(1.-smoothstep(-.28,.27,aft))*(.36+.6*swell);
+  float reflection=1.-smoothstep(.0,.095,abs(side-.103+.09*(swell-.5)));
+  water+=vec3(.81,.43,.09)*reflection*nightMix*(1.-smoothstep(.0,.49,abs(aft-.45)))*swell;
   // Même profondeur optique que le relief, y compris au ras des vagues.
   float dist=-(viewMatrix*vec4(p,1.)).z;
   water=mix(water,horizon,smoothstep(fogStart,fogEnd,dist));
@@ -203,7 +207,9 @@ export function seaView(renderer,kit,c){
   const night=title?0:smooth((tide-.58)/.4)*coast
   const breeze=.5+.5*sin(time*.16+1.6*p.angle)
   const squall=travelling?smooth((progress-.19)/.17)*(1-smooth((progress-.42)/.26)):0
-  ship.userData.wave(time,squall,night)
+  ship.rotation.z+=.031*sin(time*2.19+.55)*(.36+breeze+squall)
+  ship.rotation.x+=.019*cos(time*1.58)*(.42+breeze+squall)
+  ship.userData.wave(time,.36*breeze+.64*squall,night)
   sun.intensity=2.02-1.79*night-.55*squall-(opal?.28:0)
   air.intensity=1.73-.93*night
   air.color.setHex(opal?0xe5f0ff:0xfffaff).lerp(new T.Color(0x7394ce),night)
