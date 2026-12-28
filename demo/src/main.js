@@ -1,3 +1,4 @@
+import {response,gust as lifeGust} from './campaign/life-wave.js'
 import {vitality} from './campaign/vitality.js'
 import {cultivate,registerLand,shoreLife,shoreNames} from './campaign/living-land.js'
 import {prepareRefuges,registerRefuges,dressRefuge,highLife,visitorNames} from './campaign/refuges.js'
@@ -4699,8 +4700,9 @@ function paint(){
  const renderStart=perfMeter?performance.now():0
  const still=paused||reducedHouse.matches
  const preview=ghost&&grid.visible&&!seasonMode&&!onMap
- const current=preview?expectedClosures:drop?.closed
- lee.frame(current||noClosures,preview?null:clock-(drop?.start||0),still?(preview?.52:0):responseLevel(),still)
+ const echo=!preview&&!drop?.closed&&drop?.pulse
+ const current=preview?expectedClosures:drop?.closed||echo?.groups
+ lee.frame(current||noClosures,preview?null:clock-(drop?.start||0),still?(preview?.52:0):responseLevel()*(echo?.strength??1),still)
  const party=tour44?.village||drop?.village
  celebrateHomes(party,tour44?tour44.elapsed-16.94:clock-(drop?.start||0)-.91,
   still||onMap||preview?0:responseLevel(),!!tour44)
@@ -4713,6 +4715,12 @@ function paint(){
  if(paused&&stillStart)mixAt=-1
  mix31()
  let a=cv.clientWidth/cv.clientHeight;
+ // Un battement unique emprunte le véritable réseau de racines, sans
+ // lancer le survol de fin ni intervenir sur la progression de l’arbre.
+ if(drop?.pulse?.n===6&&islandTree&&!tour44&&!still&&responseLevel()>=.9){
+  const roots=islandTree.roots,age=3.16+1.81*(clock-drop.start-1.11)
+  if(sapVisible(age))roots.pulse.z=roots.sapWave.value.z=age
+ }
  islandTree?.roots.frame(span/max(1,a),tideLight(lightning433.event,lightning433.age,
   reducedHouse.matches||$('softFlashes').checked))
  const sap=islandTree?.roots.sapWave.value
@@ -5758,13 +5766,14 @@ function playSound(name,volume,delay=0){
  if(!buf||!clip)return
  const effects=+$('effectsVolume').value/100
  volume*=2*effects/(1+effects)
+ if(name==='harmonie')volume*=Math.min(1,+$('music').value/45)
  const story=name.startsWith('brinde_')
  const sowing=sowingClips.has(name)
  // Les phases d’une pose se recouvrent brièvement. Garder la place pour
  // le bilan du coup, même si le terrain se lève en même temps.
  if(volume<.001)return
  const active=sources.size-storySounds.size
- if(!story&&(active>=5||(sowing?sowingSounds.size>=3:active-sowingSounds.size>=3)))return
+ if(!story&&name!=='harmonie'&&(active>=5||(sowing?sowingSounds.size>=3:active-sowingSounds.size>=3)))return
  if(name==='shoal'){
   if(audioCtx.currentTime-lastRipple<.19)return
   lastRipple=audioCtx.currentTime
@@ -6203,14 +6212,29 @@ function beginPose(action,prior){
  }
  // Une terre offerte ne rejoue ni le décompte ni les récompenses du dernier tour.
  if(action.offered){tickPose();return}
- if(!result.closes.length&&result.total>0)item('stars',center,a.surge?1.08:.26,.9,{count:7,color:gold})
+ a.pulse=response(result.vitality,action)
+ if(a.pulse){
+  const n=a.pulse.n
+  a.duration=max(a.duration,n===6?3.5:n>=3?3.13:2.79)
+  if(!reducedHouse.matches){
+   if(n>=5)islandTree?.touch(clock+.91)
+   if(!result.closes.length)a.gust=lifeGust({pulse:a.pulse,tiles:tileList,season,
+    batch:batch33,leaf:leaf33,paint:leafPaint,stamp:stamp33,color:rgb,lean:tier34==='lean'})
+  }
+ }
+ if(!a.pulse&&!result.closes.length&&result.total>0)item('stars',center,a.surge?1.08:.26,.9,{count:7,color:gold})
  if(result.total<0)sound('point_bad',.39,.4)
  // La réponse des rives prend le relais du bois. Ne jamais superposer
  // deux cadences de fin, même pour plusieurs régions sur une seule pose.
  const links=result.edges.filter(e=>e.pts>0).length
  const level=Number(satisfaction?.value||1)
  const chorus=result.closes.length>0
- if(!chorus&&!action.discovery&&result.total>=3){
+ if(a.pulse?.n===6){
+  if(!action.replay)sound('harmonie',1.14,.28*min(1,level))
+ }else if(a.pulse&&!chorus&&!action.discovery){
+  const n=a.pulse.n
+  if(n>1)sound(n===2?'bois':wet?'seed_drop':n>=4?'rives':'seed_leaf',1.07,(.11+.024*n)*level)
+ }else if(!chorus&&!action.discovery&&result.total>=3){
   if(links>1)sound('bois',a.surge?.94:.64,.32*level)
   else sound('point_'+min(4,Math.ceil(result.total/3)),.43,.27)
  }
@@ -6257,7 +6281,7 @@ function beginPose(action,prior){
  for(const reg of result.closes){
   const p=heart(reg.cells),time=1.03+special*.23
   if(!special)label(p,(result.closes.length===1?'Région close':result.closes.length+' régions closes')+'  '+signed(result.closes.reduce((n,g)=>n+g.bonus,0)),ice,time+.31,-28,false,1.16)
-  if(!action.discovery&&special===0){
+  if(!action.discovery&&special===0&&a.pulse?.n!==6){
    const large=result.closes.some(r=>r.size>=5)||result.closes.length>1
    const wet=result.closes.some(g=>g.family==='water'||g.family==='marsh')
    const grove=result.closes.some(g=>g.family==='forest'||g.family==='orchard')
@@ -6346,6 +6370,7 @@ function finishPose(){
  framePose(drop,2)
  seeds444.reset()
  document.body.classList.remove('sowing')
+ drop.gust?.(0,0)
  removePiece(drop)
  world.remove(drop.rim);drop.rim.geometry.dispose();restorePose(drop);drop=null;moveLife(0);showScore()
  overlay.hidden=true
@@ -6407,6 +6432,7 @@ function tickPose(){
   for(let {m,original} of a.growing){m.instanceMatrix.array.set(original);m.instanceMatrix.needsUpdate=true;m.frustumCulled=true}
   ren.shadowMap.needsUpdate=true
  }
+ a.gust?.(t,responseLevel())
  if(a.wave.length){
   let f=min(1,max(0,(t-.23)/1.50)),idx=f*(a.wave.length-1)
   let l=a.wave[floor(idx)],r=a.wave[Math.ceil(idx)],w=idx-floor(idx)
@@ -6431,7 +6457,7 @@ function tickPose(){
 }
 $('again').onclick=()=>{
  if(!lastTurn||ghost||paused||seasonMode)return
- finishPose();unlockSound();queued=lastTurn;draw()
+ finishPose();unlockSound();queued={...lastTurn,replay:true};draw()
 }
 const projected=new T.Vector3()
 function drawEffects(){

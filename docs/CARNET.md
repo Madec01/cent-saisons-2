@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.93 et démo 1.53 · La réponse du paysage
+
+- De un à six bons côtés réels, la brise gagne les terres proches, puis leurs voisines. Aux troisième et quatrième liens, pétales, feuilles ou neige suivent le vent. Au cinquième, l’Arbre répond.
+- Au sixième, une pulsation parcourt ses véritables racines avec la phrase originale « Harmonie parfaite », validée après écoute. Un même tour ne cumule pas les signatures sonores. Revoir la pose ne la rejoue pas.
+- Les mouvements réduits et le réglage de satisfaction restent prioritaires. Le bonus côtier ne compte jamais comme un sixième voisin.
+
 ## V4.92 et démo 1.52 · Du lit des rivières aux dunes
 
 - Les rivières gagnent en courant et en vie sur les berges. Au bon relief, une cascade peut se former. Les marais se couvrent de joncs et de saules.

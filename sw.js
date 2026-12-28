@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='ba53d1ed00be5b2c'
+const version='6fd8cd3ff1aa5d91'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/naturalist-cover.webp": "aca9f3b260b6c7f3737ebdbdb3ce34010241333bc3a424c0e2373b9d6c0c646c",
@@ -22,9 +22,10 @@ const revisions={
  "assets/audio/sfx/brinde_tone0.mp3": "25c8c9b5c91dfe15a54cbd2f2cb90d653af6f5e9b791c102edc77845e2352fc5",
  "assets/audio/sfx/brinde_tone1.mp3": "d386fb2221d1eca1462f10258dc3a7c5eb391b7603b368cbe2da6e3326591227",
  "assets/audio/sfx/brinde_tone2.mp3": "bfbe48f2ceffa6977c75019d061da3f9d5cd35d9513347f8e7041b64b46e3ea0",
- "assets/audio/sfx/credits.json": "4626e62c7968c2137684a26ee35e8522e671d107da2fe8df4808493261bd9594",
+ "assets/audio/sfx/credits.json": "ee3d1ee53f407b94d58787b57055ea1aa2e3757c3317061847fd4a473d055ce7",
  "assets/audio/sfx/fauna_arrive.ogg": "9e8d4ef0721f6085c50741b5de3b2edaf2e77a9d6e0ba48a06925dd8e19763f8",
  "assets/audio/sfx/fauna_leave.ogg": "7d484838026dc534150fa0f040ed9750f12847445bd577564e89892646122333",
+ "assets/audio/sfx/harmonie.mp3": "ada0846f21304d2ae5632d6771049b6fc7f2883f9636361e99b2e67851bed86a",
  "assets/audio/sfx/plume.ogg": "6ea48fef63d32035ea2d2ad96416753ec9002337688c0ac65cb1262fbef43d2d",
  "assets/audio/sfx/point_1.ogg": "360a5144f0a1df5e6b1c1b06f79ea79e9711b8158950c1cf2a8d7fba6460e32d",
  "assets/audio/sfx/point_2.ogg": "bf23a8f97338178c14b9ce298820547efaae93a97337f847837fbb43cadac722",
@@ -238,7 +239,7 @@ const revisions={
  "assets/wonders/49.webp": "4072b919905bae686c1be53bcea99ff4c635221fccff188c024b581b1af0534c",
  "assets/wonders/50.webp": "198b82e1b62450ef2ee8141183aaa39ea44810a0b8651c649556fb97121e76f6",
  "campaign.css": "fc5003fdaf1dcf2190e84386b555b05c99d15cfc2a047f287df4ef4301e1dbdb",
- "index.html": "2485db2994b99189326335393e0b735726512d40f9283424c88748045eb7bb3d",
+ "index.html": "1b3daddbe656ae4d6180fa92bc6c02a547963a8baeb0526af0a2aa975aeb8ae1",
  "loom.css": "7345790a42291710968db0aa208aa9431dd499a2462fdb11a26d81cff22da3c3",
  "manifest.webmanifest": "f36b0e5e0a0d3eabd26e12b951c132fcb2224833fd2d828a2a4f235d59a5677a",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
@@ -308,6 +309,7 @@ const revisions={
  "src/campaign/learning.js": "b5f3890364e17467d485c480421d10d9aec6224b32e04016ecc8ad269f9c0c6a",
  "src/campaign/lessons.js": "b2081a1df6f646a3f699171166c608a49cb376620125d7795eaa42fc57dde8e7",
  "src/campaign/letters.js": "66772bed33ab95b57fef2a5b1be790bff5925bb72f241f6574af77c71d779ef0",
+ "src/campaign/life-wave.js": "7075d89d35f382d4dc3143a8a4c3d29a4d14824ee22f560603f858b30f06adf6",
  "src/campaign/living-land.js": "621f7e0ae02f13788addc4dabf986efdec35eae0a2807c39cc3d7d6f5a9204f0",
  "src/campaign/lock-panel.js": "d619cda7a1dde9b45c227d50d456460bebba44cdc652592d08dd4ad447d2f1eb",
  "src/campaign/lock-view.js": "14cf38f932b234aefcbc3f7ac3ddb042ac9ce4ffc00d24f1e15d9e6b609caf7a",
@@ -430,7 +432,7 @@ const revisions={
  "src/giant-grove.js": "3f84510962e0efbaf89b0d4ab2945af6be762657441ca2956ef30df869ae29d0",
  "src/install.js": "031f4395e7b357d6c51db19961beb56c9ff0146df770f6f77b6a6fa4c9f6f00f",
  "src/landmarks.js": "697a385b06a493302b0313df1fb4f8dd6b3169536fc141cf638481487a98c80c",
- "src/main.js": "6f76245636548fd25f254d52652cf16a59f957208d138efb0e73ee3336c0e900",
+ "src/main.js": "14d7131d0bc32c0d7d81cd6e44f59855b33b7ed63c016bc117d77a7176bfb166",
  "src/screen.js": "10a88411f2dcee8d7e5d1c7b0ab03117694cacb3afdf43be77e1bcd29c3ad58b",
  "src/travel-seed-art.js": "eaf86bfface9737e6fb1cb8a35fde29ff21bf59a79c9b6f5d4b637052cd8c911",
  "src/update.js": "f1e40eff128ff3a14aba21fc6e71c5c4ab8b0dce1881d75e0ffd5c11c78e7e04",

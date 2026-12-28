@@ -42,7 +42,7 @@ def html(s):
     s = s.replace('Le réveil des îles', 'Démo · Sept îles')
     s = s.replace('Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil.',
                   'Exporte ta partie pour la reprendre dans le jeu complet ou sur un autre appareil.')
-    return re.sub(r"V4[.]\d+(?:[.]\d+)?", "Démo 1.52", s)
+    return re.sub(r"V4[.]\d+(?:[.]\d+)?", "Démo 1.53", s)
 
 edit('index.html', html)
 manifest = json.loads((out/'manifest.webmanifest').read_text())
@@ -176,4 +176,4 @@ shutil.copyfile(root/'tools/offline.mjs', out/'tools/offline.mjs')
 subprocess.run(['node',out/'tools/offline.mjs'],check=True)
 (out/'tools/offline.mjs').unlink()
 (out/'tools').rmdir()
-print(f'Démo 1.52 · {size} Mo · {out}')
+print(f'Démo 1.53 · {size} Mo · {out}')

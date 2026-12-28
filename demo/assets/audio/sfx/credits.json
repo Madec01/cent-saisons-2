@@ -497,5 +497,14 @@
     "author": "Cent Saisons 2 · Sound",
     "license": "Création originale pour le jeu",
     "note": "Réponse des rives · région close"
+  },
+  "harmonie": {
+    "file": "sfx/harmonie.mp3",
+    "duration": 4.6,
+    "loop": false,
+    "source": "Harmonie parfaite",
+    "author": "Cent Saisons 2 · Sound",
+    "license": "Création originale pour le jeu",
+    "note": "Six bons côtés à la pose"
   }
 }
