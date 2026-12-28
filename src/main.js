@@ -2705,8 +2705,31 @@ model('Pieu37',(b,c)=>{
 })
 model('Piquet37',(b)=>b('844f2a',0,.085,0,.034,.185,.034))
 model('Traverse37',(b)=>{for(let y of [.054,.124])b('b37d43',0,y,0,1.02,.022,.018)})
+model('ProcheFilet',(b,c,r,put)=>{
+ for(const side of [-1,1]){
+  c('58402c',.049,.011,.014,.134,6,side*.094,0)
+  c('d9b677',.117,.012,.013,.012,6,side*.094,0)
+ }
+ for(let i=0;i<8;i++){
+  const u=i/8,v=u+.125
+  const sag=(a,y)=>[.188*a-.094,y-.034*sin(PI*a),.031*sin(PI*a)]
+  for(let j=0;j<3;j++)timber35(put,sag(u,.098-.027*j),sag(v,.098-.027*j),.003,.003,j?'436553':'cdac6d',3)
+  timber35(put,sag(u,.098),sag(v,.036),.002,.002,'54684f',3)
+ }
+})
+model('ProcheRacines',(b,c,r,put)=>{
+ for(let i=-1;i<=1;i++){
+  const joint=[i*.058,.033,.077+.017*i]
+  timber35(put,[0,.02,0],joint,.024,.016,'735139',5)
+  timber35(put,joint,[i*.13,-.077,.18+.024*i],.016,.005,'4d3726',4)
+ }
+})
+model('ProcheVarech',(b,c,r,put)=>{
+ for(let i=-2;i<=2;i++)
+  b(i%2?'526849':'748043',i*.018,.007,.012*sin(i*5),.016,.012,.073+.022*cos(i*4),-.11*i,.33*i)
+})
 model('Ponton37',(b)=>{
- for(let i=0;i<13;i++)b(i%2?'b67a46':'c89462',0,.019,.106*i,.36,.043,.095)
+ for(let i=0;i<13;i++)b(i%2?'b67a46':'c89462',sin(i*4)*.009,.019,.106*i,.354+.032*sin(3.38*i),.043,.099)
  for(let s of [-1,1])for(let i=0;i<=3;i++)b('73502f',s*.165,-.053,.416*i,.041,.396,.041)
 })
 
@@ -2915,6 +2938,7 @@ function habitat37(t,map,hash,onPath,trees,win,cover){
    if(margin(x-X,z-Z)<.06||onPath(x,z)||strand(x,z,noise)<-.015)continue
    const w=cover(x,z),y=H(x,z,w)
    if(w<.18||y<.019||y>.47)continue
+   if(y<.055&&hash(676+i)<.21)place('ProcheVarech',x,z,.88+hash(824+i),i,.004)
    if(y>.118&&noise(x*1.23,z*1.23)>.017)place('Oyat37',x,z,.58+hash(744+i),i)
    else if(w>.45&&y<.103&&i<76)place(i%6?'Conque37':'Etoile37',x,z,.69+.42*hash(i+55),i,.002)
    if(w>.45&&y<.121&&i%57===0)place('BoisFlotte37',x,z,.73+.38*hash(i+12),i)
@@ -3102,6 +3126,10 @@ function terrain(t,map){
  const fields=near.filter(a=>a.f===5),merged=f===5&&fields.length>1
  const rot=t.furrow?.angle??0,ca=cos(rot),sa=sin(rot)
  function crop(x,z){
+ if(t.wind&&f===5){
+  const u=(x-X)*ca+(z-Z)*sa,v=(z-Z)*ca-(x-X)*sa
+  return abs(u)<1.55&&abs(v)<1.35
+ }
  if(merged){
  let u=x+.21*noise(x*1.6,z*1.6),v=z+.23*noise(z,x)
  let width=1.24+.52*noise(x*.66,z*.66)+.17*sin(1.86*x+z)
@@ -3503,6 +3531,8 @@ function terrain(t,map){
  let a=t.port,x=a.x+a.dx,z=a.z+a.dz,angle=Math.atan2(a.nx,a.nz)
  lane({x:x-.12*a.nx,z:z-.12*a.nz},84,true)
  mark('Port',x,.057,z,1,angle)
+ obj('ProcheFilet',x+.31*a.nx+.115*a.nz,.079,z+.31*a.nz-.115*a.nx,1.15,angle+PI/2)
+ obj('ProcheDegres',x-.08*a.nx,.112,z-.08*a.nz,1.21,angle)
  lots.push({x,z,rad:.32})
  let l=t.beacon,px=l.x+l.dx-.25*l.nx,pz=l.z+l.dz-.25*l.nz
  mark('Phare',px,H(px,pz)-.02,pz,.9,angle)
@@ -3767,7 +3797,13 @@ function terrain(t,map){
   return
  }
  habitat37(t,map,hash,onPath,trees,win,cover)
- if(river)bankside(t,hash,noise,margin,onPath,(id,x,z,k,r,dy)=>obj(id,x,H(x,z)+dy,z,k,r),win)
+ if(river)bankside(t,hash,noise,margin,onPath,(id,x,z,k,r,dy)=>{
+  if(id.startsWith('Bois35')||id==='Saule'){
+   if(t.bankTree||t.berths?.length||t.bridge||t.near37.some(n=>n.f===2&&hypot(n.x-x,n.z-z)<3.05))return
+   t.bankTree=true;trees.push([x,z])
+  }
+  obj(id,x,H(x,z)+dy,z,k,r)
+ },win)
  if(f===4&&!river&&!t.inlet){
   const village=adj.find(a=>a?.f===2&&!a.dormant)
   if(village&&!t.berths&&!village.port&&!village.lakePier){
@@ -3775,7 +3811,9 @@ function terrain(t,map){
    for(let r=1.48;r>.7;r-=.055){
     const x=X+r*dx,z=Z+r*dz,y=H(x,z)
     if(y<.075||y>.16||H(x-.28*dx,z-.28*dz)>.01||water(x-.73*dx,z-.73*dz)>-.14)continue
-    obj('Ponton37',x,y-.012,z,.72,Math.atan2(-dx,-dz))
+    const heading=Math.atan2(-dx,-dz)
+    obj('Ponton37',x,y-.012,z,.72,heading)
+    obj('ProcheFilet',x-.086*dz-.51*dx,y+.016,z+.086*dx-.51*dz,.91,heading+PI/2)
     village.lakePier=true;lots.push({x,z,rad:.32});break
    }
   }
@@ -4263,8 +4301,11 @@ solid.onBeforeCompile=shader=>{
    float moss=rock39*smoothstep(.52,.75,stone.g+.24*patch39)*(1.-smoothstep(.42,1.13,site.y));
    base39=mix(base39,vec3(.118,.184,.058),moss*.52);
  }else if(site.y>-.07&&vColor.r>vColor.b){
-   float wet=(1.-smoothstep(-.018,.034,site.y+.006*sin(seconds*2.3+q.x+q.y)+.018*(grain.g-.5)));
-   base39*=vec3(1.,.98,.93)*(1.+flecks+.14*patch39-.34*wet);
+   float runup=.5+.5*sin(seconds*1.72+q.x*.96+q.y*1.27+1.6*mottled.g);
+   float wet=1.-smoothstep(-.008,.061,site.y-.018*runup+.029*(grain.g-.5));
+   float fringe=1.-smoothstep(.0,.009,abs(site.y-.004-.016*runup+.007*(grain.g-.5)));
+   base39+=vec3(.29,.33,.31)*fringe*runup*(.28+.55*mottled.r);
+   base39*=vec3(1.,.98,.93)*(1.+flecks+.14*patch39-.41*wet);
    base39+=vec3(.07,.094,.1)*wet*mottled.g;
  }else base39*=1.+flecks*.67+.1*patch39;
  // Les rangs de pierres suivent les mêmes coordonnées à travers les raccords.
