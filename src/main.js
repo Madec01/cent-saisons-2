@@ -1,3 +1,4 @@
+import {prepareRefuges,registerRefuges,dressRefuge,highLife,visitorNames} from './campaign/refuges.js'
 import {stampResult,cardEdition} from './campaign/impressions.js'
 import {promisedSite} from './campaign/landscapes.js'
 import {shelter,shelterCode,heart,festivities} from './campaign/shorelight.js'
@@ -892,7 +893,7 @@ $('natural').onclick=()=>{
  for(const id of ['wind','hour','shade','surface','direct','lamps'])$(id).value=$(id).defaultValue
  wanderer?.advance(solar,clock);controls();light();moveLife(0);paint()
 }
-function obj(id,x,y,z,k,angle=0){
+function obj(id,x,y,z,k,angle=0,unfold=false){
  if(/^(Bois35|Sakura|Pommier|Peuplier|Saule|Sapin-|Birch|Oak)/.test(id)&&k>.54){
   const g=lib[id];if(!g.boundingBox)g.computeBoundingBox()
   trees33.push({x,y:y+g.boundingBox.max.y*k+.014,z,k,shed:!/^Sapin-0[12]/.test(id)&&!evergreen35.test(id)})
@@ -905,7 +906,7 @@ function obj(id,x,y,z,k,angle=0){
  m.scale(new T.Vector3(k*(.81+.39*a),k,k*(.86+.32*b)))
  m.multiply(new T.Matrix4().makeRotationZ((a-b)*.14))
  }else m.scale(new T.Vector3(k,k,k))
- m.setPosition(x,y,z);(instances[id]??=[]).push(m)}
+ m.setPosition(x,y,z);if(unfold)m.unfold=true;(instances[id]??=[]).push(m)}
 let submeshes=[]
 function flush(){
  if(p.length){
@@ -933,7 +934,10 @@ function flush(){
   submeshes=[]
   mesh(g)
  }
-p=[];c=[];for(let [id,list] of Object.entries(instances)){let o=new T.InstancedMesh(lib[id],/^Culture36/.test(id)?straw:/Touffe39|Corolles39|Ajonc37|BruyereRose37|BruyereViolette37|Oyat37|Massette37|Bouquet|Bois35|Sakura|Pommier|Peuplier|Saule|Couronne|Sapin|Meleze|Oak|Birch|Honey|Rust|Snow|Roseaux|Fleurs|Boutons/.test(id)?foliage:solid,list.length);list.forEach((v,i)=>o.setMatrixAt(i,v));o.name=id;if(o.material===straw)bindCrops34(o,list);o.castShadow=o.material!==straw&&!id.startsWith('Bouquet');o.receiveShadow=true;world.add(o)}instances={}}
+p=[];c=[];for(let [id,list] of Object.entries(instances)){let o=new T.InstancedMesh(lib[id],/^Culture36/.test(id)?straw:/Touffe39|Corolles39|Ajonc37|BruyereRose37|BruyereViolette37|Oyat37|Massette37|Bouquet|Bois35|Sakura|Pommier|Peuplier|Saule|Couronne|Sapin|Meleze|Oak|Birch|Honey|Rust|Snow|Roseaux|Fleurs|Boutons/.test(id)?foliage:solid,list.length);list.forEach((v,i)=>{
+  o.setMatrixAt(i,v)
+  if(v.unfold)(o.userData.unfold??=[]).push(i)
+ });o.name=id;if(o.material===straw)bindCrops34(o,list);o.castShadow=o.material!==straw&&!id.startsWith('Bouquet');o.receiveShadow=true;world.add(o)}instances={}}
 function rnd(i,j=0){let t=Math.imul(i,374761393)^Math.imul(j,668265263);t=Math.imul(t^(t>>>13),1274126177);return ((t^(t>>>16))>>>0)/4294967296}
 function noise(x,z){let a=floor(x),b=floor(z),u=x-a,v=z-b;u*=u*(3-2*u);v*=v*(3-2*v);return ((1-u)*rnd(a,b)+u*rnd(a+1,b))*(1-v)+v*((1-u)*rnd(a,b+1)+u*rnd(a+1,b+1))-.5}
 function cell(q,r,f){return {q,r,f,x:D*(q+r/2),z:3*r}}
@@ -3667,6 +3671,7 @@ function terrain(t,map){
   }
  }
  meadow39(t,hash,(x,z)=>onPath(x,z)||f===2&&hypot(x-center.x,z-center.z)<(t.market||t.church?.505:.325))
+ if(t.refuge&&f>=7)dressRefuge(t,{hash,onPath,crop,season,obj,view:closeup35})
  if(f>=7)return
  // Une silhouette dominante sur le bord de la clairière, loin des
  // chemins et des ruines. Le pied du grand arbre reste libre.
@@ -3730,6 +3735,7 @@ function terrain(t,map){
  }
  understory(t,hash,onPath,crop,trees)
  springGarden(t,hash,onPath,trees,(x,z)=>margin(x-X,z-Z),center,crop)
+ if(t.refuge)dressRefuge(t,{hash,onPath,crop,season,obj,view:closeup35})
 }
 import {evaluate} from './game/fauna.js'
 import {KIND_LABEL} from './game/water.js'
@@ -4022,6 +4028,7 @@ const houseLight={value:new T.Vector4()}
 const travelTint={value:new T.Vector3()}
 const sprout={value:new T.Vector4(0,0,1,1)}
 for(const j of [0,1])lib['Corolles39Ouvertes'+j]=lib['Corolles39'+j]
+registerRefuges(model,T)
 const lee=shelter(T),celebrateHomes=festivities(T,scene)
 solid.onBeforeCompile=shader=>{
  Object.assign(shader.uniforms,lee.uniforms)
@@ -5024,6 +5031,22 @@ function riverRoute(map){
    descent.push([x,h,z,(m.gorge?.151:.112)+.055*(1-f)+.017*sin(f*16),smooth01(f*7)])
    if(h>(m.f===6?.37:m.gorge?m.geo.peak*.96:m.wind?m.geo.peak*.83:.89)&&i>17)break
   }
+  // Une marche de pierre divise la chute sans inventer un autre lit.
+  if(m.f===0&&m.refuge&&body.kind==='river'&&descent.length>10){
+   const lip=Math.floor(descent.length*.48)
+   for(let i=lip;i<descent.length;i++){
+    const s=i-lip
+    descent[i][1]=max(descent[i-1][1],descent[i][1]+.124*(s===0?.34:1)*smooth01((9-s)/6))
+    descent[i][3]*=1+.22*sin(s*1.67)*max(0,1-s/6)
+   }
+   const [x,y,z]=descent[lip-1]
+   m.refuge.falls={x,y,z}
+   springs.push({x,y,z})
+   for(const side of [-1,1]){
+    const [u,h,v]=descent[lip+1]
+    obj('WetRoc-02',u+side*.145*dz/D,h-.09,v-side*.145*dx/D,.82,side,m.refuge.fresh)
+   }
+  }
   for(const a of descent.reverse())append(...a)
   const pool=path.at(-1).len; springs.push(path.at(-1))
   const exit=body.exit35
@@ -5238,6 +5261,7 @@ function draw(arrival=false,deferPaint=false,plot=null){
  if(campaign?.game?.board===board&&!onMap&&!foyer)planLandscapes(campaign.game,map,waterMap)
  // Une pousse peut se produire avant le premier tour ou entre deux tours.
  const last=action&&!paused?map.get(key(action.q,action.r)):null
+ if(campaign&&firstSpring!==0)prepareRefuges(board,map,last&&!action.offered?action.result.closes:[])
  const bridge=last&&action.bridge?map.get(key(action.bridge.q,action.bridge.r)):null
  if(!paused&&!preparing&&bankMode36===mode){
   for(const t of tileList)if(t.f===4||t.lagoon37){
@@ -5631,6 +5655,11 @@ function mixLevels(seconds=clock){
   winter_air:win?bed*.13:0,
   stream:0
  }
+ // Une seule respiration du vent existant pour tout le massif.
+ if(drop?.closed?.some(g=>g.family==='rock')&&!reducedHouse.matches){
+  const u=min(1,max(0,(clock-drop.start-.48)/2.34))
+  targets[win?'winter_air':'wind']+=bed*.092*sin(PI*u)**2*breeze.value*(1-wet)*min(1,responseLevel())
+ }
  const width=span/max(1,.85*cv.clientWidth/max(1,cv.clientHeight))
  const music=closeMix({
   tiles:tileList,animals:fauna,springs,cx,cz,width:onMap?Infinity:width,night:n,rain:wet,wind:breeze.value,
@@ -5784,7 +5813,7 @@ function tintLeaves(prior=null,time=4){
  }
 }
 let seasonSource=null,seasonFade=null
-const seasonalName=/^(Balcon310|Treille310|Touffe39|Corolles39|Nenuphar37|Fruits37|Pommes37|BruyereRose37|BruyereViolette37|Ajonc37|Massette37|Wheat|Moisson|Semis|Fleurs|Boutons|Bouquet|Roseaux|Jardin|Champignon)/
+const seasonalName=/^(Lichen87|Gerbe87|Cagette36|Ruche37|Balcon310|Treille310|Touffe39|Corolles39|Nenuphar37|Fruits37|Pommes37|BruyereRose37|BruyereViolette37|Ajonc37|Massette37|Wheat|Moisson|Semis|Fleurs|Boutons|Bouquet|Roseaux|Jardin|Champignon)/
 function lightSnapshot(){
  return {light:sun.color.clone(),sky:sky.color.clone(),pos:sun.position.clone(),strength:sun.intensity,
   night:night.value,skyStrength:sky.intensity,side:sunSide.value,tint:tint.value.clone(),blush:blush.value,
@@ -6154,6 +6183,19 @@ function beginPose(action,prior){
     a.growing.push({m,original,delays,flower:true})
    }
   }
+  if(!reducedHouse.matches){
+   for(const m of world.children){
+    const indices=m.userData.unfold
+    if(!indices||a.objects.includes(m)||a.growing.some(g=>g.m===m))continue
+    const original=m.instanceMatrix.array.slice(),delays=new Float32Array(m.count).fill(-2)
+    for(const i of indices){
+     const x=original[i*16+12],z=original[i*16+14]
+     delays[i]=.79+.33*rnd(i,84)+.14*sin(x+.6*z)
+    }
+    m.frustumCulled=false
+    a.growing.push({m,original,delays,unfold:indices})
+   }
+  }
   a.closed=result.closes
   const village=result.closes.find(g=>g.family==='hamlet')
   if(village){
@@ -6170,8 +6212,8 @@ function beginPose(action,prior){
    const large=result.closes.some(r=>r.size>=5)||result.closes.length>1
    const wet=result.closes.some(g=>g.family==='water'||g.family==='marsh')
    const grove=result.closes.some(g=>g.family==='forest'||g.family==='orchard')
-   const cue=wet?'seed_drop':grove?'seed_leaf':'rives'
-   sound(cue,wet||grove?1.32:max(1.58,totalAt)+.15,(large?.22:.16)*level)
+   const cue=wet?'seed_drop':grove?'seed_leaf':result.closes.some(g=>g.family==='rock')?null:'rives'
+   if(cue)sound(cue,wet||grove?1.32:max(1.58,totalAt)+.15,(large?.22:.16)*level)
   }
   special++
  }
@@ -6289,7 +6331,16 @@ function tickPose(){
   const lift=a.surge?0:campaign?-.48*(1-smooth01((t-.12)/.38))+.024*sin(u*13)*Math.exp(-u*6):.86*(1-fall*fall)+.088*abs(sin(u*20))*Math.exp(-u*9)
   a.rim.visible=lift>.002;a.rim.position.y=lift
   for(let m of a.objects)m.position.y=lift
-  for(let {m,original,delays,crop,tree,flower} of a.growing){
+  for(let {m,original,delays,crop,tree,flower,unfold} of a.growing){
+   if(unfold){
+    const arr=m.instanceMatrix.array
+    for(const i of unfold){
+     const k=max(.001,smooth01((t-delays[i])/.68))
+     for(const j of [0,1,2,4,5,6,8,9,10])arr[16*i+j]=original[16*i+j]*k
+    }
+    m.instanceMatrix.needsUpdate=true
+    continue
+   }
    const arr=m.instanceMatrix.array
    for(let i=0;i<m.count;i++){
     let f=min(1,max(0,(t-delays[i])/(tree?.67:crop?.51:flower?.44:.37))),g=max(.001,crop?smooth01(f):1+2.35*(f-1)**3+1.35*(f-1)**2)
@@ -7039,11 +7090,13 @@ const pollinators=[]
 function insects33(){
  if(season>1||nectar.length<4)return
  const garden=tileList.find(t=>t.apiary)?.apiary
- let groups=min(7,Math.ceil(nectar.length/44))
+ const pockets=tileList.filter(t=>t.refuge?.bloom).map(t=>t.refuge.bloom).slice(0,2)
+ let groups=min(7,max(Math.ceil(nectar.length/44),pockets.length+1))
  for(let i=0;i<groups;i++){
   let a=nectar[floor((.4+i*.618)%1*nectar.length)]
   if(i===0)a=nectar.find(p=>hypot(p.x,p.z)<1.36&&trees33.every(c=>hypot(c.x-p.x,c.z-p.z)>.54)&&nectar.filter(n=>hypot(n.x-p.x,n.z-p.z)<.55).length>5)||a
   if(i===0&&garden)a=nectar.find(p=>hypot(garden.x-p.x,garden.z-p.z)<.56)||a
+  if(pockets[i-1])a=pockets[i-1]
   let near=nectar.filter(b=>{let d=hypot(b.x-a.x,b.z-a.z);return d>.16&&d<.59&&abs(b.y-a.y)<.16})
   if(!near.length)continue
   for(let j=0;j<2;j++){
@@ -7121,7 +7174,7 @@ function pondLife415(){
  const shoals=[],wings=[]
  const trails=waterMap.bodies.map(b=>b.drift415).filter(p=>p?.length>6).slice(0,3)
  const calm=t=>t.f===4&&!t.inlet&&!t.stream
- for(const t of tileList.slice().sort((a,b)=>Number(calm(b))-Number(calm(a)))){
+ for(const t of tileList.slice().sort((a,b)=>Number(calm(b))-Number(calm(a))||Number(!!b.refuge)-Number(!!a.refuge))){
   if(t.f===7&&season<2&&wings.length<4)wings.push(t)
   if(t.f!==4||t.bridge||shoals.length>=4)continue
   const phi=t.q*3.71+t.r*5.2
@@ -7173,7 +7226,10 @@ function pondLife415(){
   group.instanceMatrix.needsUpdate=true
  })
 }
+const cliffStarts=new Map()
+let cliffVisitors=[]
 function gather33(){
+ cliffVisitors=[]
  visitors45.length=0
  if(firstSpring===0){
   breakers({tiles:tileList,reefs:reefs37,batch:batch33,stamp:stamp33,motion,stone,froth,weather:weatherNow,rise:riseAt})
@@ -7197,6 +7253,11 @@ function gather33(){
  for(let p of springs)spray33(p)
  breakers({tiles:tileList,reefs:reefs37,batch:batch33,stamp:stamp33,motion,stone,froth,weather:weatherNow,rise:riseAt})
  birdsOver33();insects33();leafStorm33();village38();flecks39();jets310()
+ if(campaign&&!foyer&&!onMap)cliffVisitors=highLife({
+  tiles:tileList,theatre,motion,weather:weatherNow,season,clock,starts:cliffStarts,night,wind:breeze,
+  detail:()=>cv.width/span,lean:()=>tier34==='lean',reduced:reducedHouse.matches,response:responseLevel,
+  feature,stamp:stamp33,batch:batch33,mist:mist33,plume:plumeGeo,stone,froth
+ })
  if(tileList[0]?.wind)windLife({tiles:tileList,homes,lib,batch:batch33,stamp:stamp33,motion,rise:riseAt,
   gust:gustAt,feature,figure,part,bench,stone,painted,night,weather:weatherNow,mist:mist33,plume:plumeGeo,closeup:closeup35})
  villageLife({theatre,homes,monuments,tiles:tileList,paths:paths28,season,night,breeze,light:workLight38,
@@ -8178,6 +8239,7 @@ function sendCard(){
  }
 }
 function clearIsland(){
+ cliffStarts.clear()
  prints.reset()
  nature?.clear()
  travelTools?.reset()
@@ -8693,10 +8755,10 @@ if(campaignRoot){
   wait:meetWildlife,cancelWait:endFieldTime,
   name:id=>id<=campaign.limit?chapter[id-1]?.name:null,
   playing:()=>!onMap&&!foyer&&!sailing419&&!!campaign.game,
-  animalName:id=>habitats[id]?.[0],
+  animalName:id=>visitorNames[id]||habitats[id]?.[0],
   prefer:()=>preferThread(campaign),
   period:()=>season*24+floor(dialMinute(solar)/60),
-  state:()=>({tiles:tileList,old:fauna.concat(visitors45.slice(0,2).flatMap(v=>[...v.members,...(v.calf?[v.calf]:[])].map(body=>({s:v.species,body,marine:true})))),season,hour:solar,sites:travelTools.visible(),preview:travelTools.preview}),
+  state:()=>({tiles:tileList,old:fauna.concat(cliffVisitors,visitors45.slice(0,2).flatMap(v=>[...v.members,...(v.calf?[v.calf]:[])].map(body=>({s:v.species,body,marine:true})))),season,hour:solar,sites:travelTools.visible(),preview:travelTools.preview}),
   hints:()=>!onMap&&(shown||campaign.memory)&&!ghost&&!seasonMode&&!choosingHouse&&!departure&&!campaign.pending&&!travelTools.active,
   refresh(){ui();paint()},
   sound(type){
@@ -8718,7 +8780,7 @@ if(campaignRoot){
   },
   track(v,p,age,type){
    const f=reducedHouse.matches?1:smooth01(min(1,age/900))
-   const scale=(type==='whale'?3.55:['gull','eagle','vulture','swallow'].includes(type)?2.7:1.88)*max(1,v.aspect)
+   const scale=(type==='whale'?3.55:['gull','eagle','vulture','swallow','kite87','tern87','crag87'].includes(type)?2.7:1.88)*max(1,v.aspect)
    span=v.span+(scale-v.span)*f;angle=v.angle+((type?.66:.97)-v.angle)*f
    cx=v.cx+(p.x-v.cx)*f;cy=v.cy+(p.y+(type?.087:0)-v.cy)*f;cz=v.cz+(p.z-v.cz)*f
   },

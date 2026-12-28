@@ -67,7 +67,8 @@ function actor(row,tiles,old,season,spawn,formation,snowStep){
  const flying=!trace&&(fly.has(type)||flock)
  const sea=sp.sea&&(!trace||sp.trace==='vague')
  const wet=sea||!trace&&swimmers.has(type)&&(t.family==='water'||t.water(t.x,t.z)<0)
- const base=id==='moonmoth'?{x:t.x,z:t.z,y:.14}:(sea&&berth(t,tiles))||clearing(t,wet,seed)
+ const shelf=ready&&type==='goat'&&t.refuge?.shelf
+ const base=shelf?{...shelf,r:.046}:id==='moonmoth'?{x:t.x,z:t.z,y:.14}:(sea&&berth(t,tiles))||clearing(t,wet,seed)
  const art=trace?traceArt(sp):animalArt(sp),root=art.root
  const kin=flock?[animalArt(sp),animalArt(sp)]:brood?[animalArt(sp,true)]:[]
  const group=new T.Group()
@@ -108,6 +109,7 @@ function actor(row,tiles,old,season,spawn,formation,snowStep){
   const u=x+radius*cos(angle),v=z+radius*.69*sin(angle),dir=Math.atan2(-.69*cos(angle),-sin(angle))
   let h=wet?.008+.014*sin(tick*5):Math.max(.005,t.H(u,v))
   if(flying)h=Math.max(0,base.y)+(id==='moonmoth'?.57:small.has(type)?.33:flock?2.32:1.48)+.12*sin(tick*3)
+  if(flying&&t.refuge&&t.geo&&(type==='eagle'||type==='vulture'))h=Math.max(h,t.geo.peak+.59+.15*sin(tick))
   if(dive)h-=type==='whale'?.15*sin((cycle-.69)/.31*PI):h*.955*sin(cycle/.24*PI)
   if(jump)h+=(sea?.41:.107)*sin(cycle/(sea?.27:.12)*PI)
   root.position.set(u,h,v);root.rotation.y=dir

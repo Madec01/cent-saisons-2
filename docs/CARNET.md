@@ -12,6 +12,14 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.87 et démo 1.47 · Les refuges des cimes
+
+- Une montagne dont la région se ferme accueille des conifères du pays, des lichens et des fleurs sur les replats. Côté hameau, des marches montent vers un petit belvédère si le relief le permet. Du côté d’une source, une marche rocheuse partage la chute. Les versants des alpages offrent un abri aux chamois. Un seul nid au plus par massif.
+- Le dégel emprunte la pente au printemps. Les mélèzes changent de couleur, les oiseaux partent en groupe en automne, la poudreuse glisse sur les pentes en hiver. Brume entre les sommets, passage du milan et envol de chocards ou de sternes. Les visiteurs peuvent être suivis au toucher et ne demandent aucune fiche supplémentaire.
+- Les onze autres terrains ont leurs propres détails. Sous-bois et champignons, bancs et murets, prairies butinées, gerbes, ajoncs, bruyères, roseaux, nénuphars, bois flotté, ruches, cagettes et abreuvoirs dépendent de la saison et de la place disponible. Le décor pousse aussi sur les anciennes terres à la fermeture.
+- Les passages s’espacent après la pose. Nuit, tempête, effets discrets et mouvements réduits sont pris en compte. Le souffle du massif utilise le vent du jeu. Aucun nouveau bonus, objectif, son à télécharger ou champ de sauvegarde. Les souvenirs retrouvent leurs détails depuis les régions déjà fermées.
+- Contrôles dans tests/refuges.mjs et tests/refuges.py sur les douze terrains, les quatre saisons, la fermeture à Brindelune et les souvenirs des quatre archipels. Rendu mobile simulé sous Chromium, à contrôler sur téléphone pour la fluidité et le mixage.
+
 ## V4.86 et démo 1.46 · Les empreintes du voyage et les terres en fête
 
 - Dix-huit gravures originales pour le bilan. L’encre verte désigne le plus grand ensemble contigu, la bleue un paysage remarquable et la rouge un archipel restauré sur sa dernière île. L’empreinte varie selon le papier et la pression. Toucher les tampons ouvre leurs explications. Le Livre conserve les motifs des différentes restaurations et la carte postale les imprime avec la date connue.

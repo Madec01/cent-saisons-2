@@ -276,7 +276,7 @@ export function naturalist(c,scene,view){
   if(!focus)return
   const a=field.find(focus.id)
   const root=focus.root||a?.root
-  if(!root){stop();return}
+  if(!root||focus.free&&!root.visible){stop();return}
   const age=performance.now()-focus.start
   view.track(focus.view,root.position,age,focus.trace?null:a?.row.sp.type||focus.id)
   if(focus.free){focus.done=age>=900;return}
