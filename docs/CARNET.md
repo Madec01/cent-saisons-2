@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.78 et démo 1.38 · Le souffle des régions
+
+- Après la pose, un souffle traverse la végétation et les cultures. Les rives réagissent selon le terrain, la saison et le temps, avec des envols, des ondulations, du pollen, des pétales ou la lueur des foyers. Une impulsion rejoint l’Arbre du Souvenir.
+- Trois intensités dans Son et image. Le mode discret conserve les indices et la réduction des animations supprime la célébration. Les gestes restent disponibles.
+- Contrôle du double contour et des phases de la pose sur Brindelune en vue tactile simulée. La prime versée est celle annoncée.
+
 ## V4.77 et démo 1.37 · Les rives se dessinent
 
 - Le premier toucher souligne le contour extérieur des groupes qui vont se fermer, ainsi que les bons voisinages. Le bouton Détail annonce la prime incluse dans le total, même pour plusieurs fermetures simultanées.

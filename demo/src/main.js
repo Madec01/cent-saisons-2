@@ -1,4 +1,4 @@
-import {shine} from './campaign/shorelight.js'
+import {shine,celebration,rootReturn} from './campaign/shorelight.js'
 import {previewBeyond} from './campaign/epilogue.js'
 import {snowTracks} from './campaign/snow-tracks.js'
 import {snowLight} from './campaign/snow.js'
@@ -4424,9 +4424,10 @@ for(let mat of [straw,foliage]){
  mat.customProgramCacheKey=()=>mat===straw?'crops':'trees'
  mat.onBeforeCompile=shader=>{
  solid.onBeforeCompile(shader);shader.uniforms.gust=breeze;shader.uniforms.squall=squall;shader.uniforms.loomGust=loomGust;shader.uniforms.aisle38=aisle38;shader.uniforms.houseSight=houseSight
+ shader.uniforms.closingBreeze=closingBreeze
  shader.fragmentShader=shader.fragmentShader.replace('if(groundFace<.5&&vColor.r>','if(false&&vColor.r>')
  if(mat===straw)shader.vertexShader=shader.vertexShader.replace('#include <color_vertex>','vColor.xyz=color.xyz;')
- shader.vertexShader='uniform vec4 aisle38,houseSight;\n'+windCode+shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+ shader.vertexShader='uniform vec4 aisle38,houseSight,closingBreeze;\n'+windCode+shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
  #ifdef USE_INSTANCING_COLOR
  if(instanceColor.g<.5){
    float a36=atan(1.67*sideSun);
@@ -4451,6 +4452,10 @@ for(let mat of [straw,foliage]){
    transformed*=1.-nearHouse*.96;
  }
  float gustNow=windAt(instanceMatrix[3].xz,seconds);
+ if(closingBreeze.w>0.){
+   float d=distance(instanceMatrix[3].xz,closingBreeze.xy);
+   gustNow+=closingBreeze.w*(1.-smoothstep(.0,1.8,abs(d-closingBreeze.z)));
+ }
  float sway=pow(max(position.y,0.),1.65)*gustNow*${mat===straw?'1.05':'.206'};
  transformed.x+=sway;transformed.z+=.24*sway;`)
  }}
@@ -4601,6 +4606,12 @@ const promiseCanvas=document.createElement('canvas')
 promiseCanvas.id='promisedCoast';promiseCanvas.hidden=true
 promiseCanvas.setAttribute('aria-hidden','true')
 cv.after(promiseCanvas)
+const satisfaction=$('satisfaction')
+if(satisfaction){
+ satisfaction.value=read('satisfaction','1')
+ satisfaction.onchange=()=>save('satisfaction',satisfaction.value)
+}
+function responseLevel(){return reducedHouse.matches?0:Number(satisfaction?.value||1)}
 const promiseGlow=shine(promiseCanvas,new T.Vector3())
 const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),.029),point=new T.Vector3();
 let preparing=false
@@ -5952,6 +5963,7 @@ function moveGround(a,time){
 
 const atCell=t=>({x:D*(t.q+t.r/2),z:3*t.r})
 const gold='#ffdc87',ice='#a4eaff',good='#a9f3c7',bad='#ffab99'
+const closingBreeze={value:new T.Vector4(0,0,0,0)}
 function beginPose(action,prior){
  perfMeter?.animation()
  let {q,r,f,tile,result,meshes,seasonEvents,to,extra,previous}=action
@@ -6069,18 +6081,28 @@ function beginPose(action,prior){
   flight(center,result.total,totalAt+.47,result.total>0?gold:bad)
  }
  let special=0
- for(let reg of result.closes){
-  let cells=reg.cells.map(atCell).sort((a,b)=>hypot(a.x-center.x,a.z-center.z)-hypot(b.x-center.x,b.z-center.z))
-  let p=cells[0],time=.52+special*.27,span=min(.76,cells.length*.085)
-  cells.forEach((v,i)=>item('ring',v,time+span*i/cells.length,.8,{color:gold,radius:1.58}))
-  item('stars',p,time+.09,1.17,{count:min(32,10+reg.size*3),color:gold})
-  label(p,'Région close  '+signed(reg.bonus),gold,time+.15,-28-special*22,false,1.27)
-  if(!action.discovery&&special===0)sound(reg.size>=5?'region_big':'region_close',time+.11,.39)
-  if(reg.size>=5){
-   cells.slice(0,12).forEach((v,i)=>item('stars',v,time+.15+i*.076,1.08,{count:6,color:gold}))
-   item('banner',center,1.45,1.7,{text:(reg.size>=10?'Immense région':'Grande région')+' · '+reg.size+' cases',color:gold})
+ const intensity=responseLevel()
+ if(result.closes.length&&intensity){
+  a.closePower=intensity
+  a.closeRadius=0
+ }
+ for(const reg of result.closes){
+  const cells=reg.cells.map(atCell).sort((a,b)=>hypot(a.x-center.x,a.z-center.z)-hypot(b.x-center.x,b.z-center.z))
+  const p=cells[0],time=1.03+special*.23
+  const reach=max(1,...cells.map(v=>hypot(v.x-center.x,v.z-center.z)))
+  if(intensity){
+   a.closeRadius=max(a.closeRadius,reach)
+   cells.forEach((v,i)=>item('land',v,time+.7*hypot(v.x-center.x,v.z-center.z)/reach,1.09,
+    {family:reg.family,lead:i===0,seed:v.x*.8-v.z,intensity}))
   }
+  label(p,(reg.size>=5?'Grande région':'Région close')+'  '+signed(reg.bonus),gold,time+.31,-28-special*22,false,1.16)
+  if(!action.discovery&&special===0)sound(reg.size>=5?'region_big':'region_close',time+.11,.39)
   special++
+ }
+ if(a.closePower&&islandTree&&intensity>.6){
+  const start=1.76+.18*(special-1)
+  item('sap',center,start,.83,{end:islandTree.origin,intensity})
+  a.touchAt=start+.76
  }
  let river=waterMap.get(key(q,r))
  if(f===0)river=waterMap.bodies.find(b=>b.kind==='river'&&b.cells.some(c=>hypot(c.q-q+(c.r-r)*.5,(c.r-r)*.866)<1.02))
@@ -6124,6 +6146,7 @@ function restorePose(a){
  perfMeter?.settled()
  a.roots?.dispose()
  a.surge?.finish()
+ closingBreeze.value.w=0
  emergence.repair496.value.z=4
  moveGround(a,9)
  for(let m of a.objects)m.position.y=0
@@ -6175,6 +6198,11 @@ function tickPose(){
  const shoreAge=a.hand?shoreTime(t,touchWater):t
  if(a.roots){a.roots.age.value=shoreAge;a.roots.mesh.visible=shoreAge>=0&&t<1.97}
  if(departure)lastWave(t)
+ if(a.closePower){
+  const phase=smooth01((t-1.02)/1.07)
+  closingBreeze.value.set(a.center.x,a.center.z,phase*a.closeRadius,.83*sin(phase*PI)*a.closePower)
+  if(t>=a.touchAt){islandTree?.touch(clock);delete a.touchAt}
+ }
  framePose(a,t)
  construction.value.set(a.center.x,a.center.z,t)
  if(t>=a.duration){finishPose();if(showEnd)finishChapter();return}
@@ -6293,7 +6321,9 @@ function drawEffects(){
   if(f<0||f>1)continue
   let [x,y]=screen(e),out=1-smooth01((f-.62)/.38),alpha=smooth01(f/.10)*out
   paintFX.save()
-  if(e.kind==='ring'){
+  if(e.kind==='land')celebration(paintFX,e,f,screen,px,season,weatherNow,night.value,e.intensity)
+  else if(e.kind==='sap')rootReturn(paintFX,e,e.end,f,screen,e.intensity)
+  else if(e.kind==='ring'){
    let r=e.radius*px*(1-(1-f)**3)
    paintFX.lineWidth=1.3+1.6*(1-f);paintFX.strokeStyle=e.color;paintFX.globalAlpha=.76*(1-f)**1.4
    paintFX.beginPath();paintFX.ellipse(x,y,r,r*sin(angle),0,0,2*PI);paintFX.stroke()
