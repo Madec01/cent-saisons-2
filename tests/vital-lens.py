@@ -139,6 +139,8 @@ window.lensForecast=()=>{
  assert p.is_hidden('.lensCaption') and p.is_hidden('.lensKey')
  assert p.evaluate('currentSave()')==before
  p.tap('#vitalToggle')
+ assert p.is_hidden('#cycleHint')
+ assert 'Défi paysage' in p.inner_text('.lensChallenge')
  print(total,p.inner_text('#explainPose'))
  assert p.is_visible('.lensDelta')
  p.tap('#explainPose')

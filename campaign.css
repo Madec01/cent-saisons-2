@@ -2156,3 +2156,5 @@ body:is(.travellingSeeds,.inField,.previewing,.sowing,.choosingHouse) #wonderNot
 #vitalLens[data-view=tile] .lensKey span:before{border:none;content:'+';font:bold 12px system-ui}
 #vitalLens[data-view=tile] .lensKey .best:before{content:'++'}
 #vitalLens[data-view=tile] .lensKey .bad:before{content:'−'}
+.navigator main:has(#explainPose:not([hidden]) .lensChallenge) #cycleHint{display:none}
+.lensChallenge{font:italic 13px Georgia,serif;color:#fff4c8}

@@ -123,7 +123,11 @@ export function vitalityLens(cv,camera,groundAt,request){
  function forecast(){
   const detail=$('explainPose')
   detail.querySelector('.lensDelta')?.remove()
+  detail.querySelector('.lensChallenge')?.remove()
   if(local&&!detail.hidden){
+   const tip=$('cycleHint')
+   if(active&&!tip.hidden&&tip.textContent.startsWith('✿ Défi paysage'))
+    add(detail,'span',' · '+tip.textContent).className='lensChallenge'
    const {before,after}=preview
    const change=before.percent===after.percent?before.percent+' % stable':before.percent+' → '+after.percent+' %'
    const rise=preview.changes.filter(c=>c.from>0&&c.to>=3).length

@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='d0ad1528ccb2f858'
+const version='087f6f6bf34ef460'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/naturalist-cover.webp": "aca9f3b260b6c7f3737ebdbdb3ce34010241333bc3a424c0e2373b9d6c0c646c",
@@ -197,8 +197,8 @@ const revisions={
  "assets/wonders/51.webp": "67e6abf7b7c98db3edc7b383ec4b610ee07a43d70424c72eb16b3677102babce",
  "assets/wonders/52.webp": "2330d55c49056075d8d3d2341ab503addf6b440d09bbf078e1933effcd11e4fb",
  "assets/wonders/53.webp": "607b378f14fbdfce1a0e174c2a22cb762b99fc2687d4a44bb907987d3351d1c1",
- "campaign.css": "c67f696b1e978f30aa68275a75b2894e03e650c209682069581d9efe2b882433",
- "index.html": "8bf388c5d8a8ac13cc32810b491584606242daf2150d6278ea56fce955245a25",
+ "campaign.css": "5651b3c3cd2e3584dfc865608054e98814ed46a309744addf45c996959e78ce9",
+ "index.html": "513bd0f2f624341c9309281a6fe1835cf64387ecc9e47cbc28da07398f2693eb",
  "manifest.webmanifest": "71fe78a6a135ce8715d7b25ab2215a1d4ba315410f295cec4e97b95f86b6d26d",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
  "nature.css": "aa904176be022e0b156db72832b06e8b5f766f3339aefd51ee61e1f1905d67f3",
@@ -327,7 +327,7 @@ const revisions={
  "src/campaign/tree-models.js": "804164d08d6c20484370b709c629580d69e1f134240799a45138a6eb0bffd421",
  "src/campaign/tutorial.js": "75ed84d1dddeb1fbe7b5a0b22a01c35001cd783e0e5b911f863c32518b14fd40",
  "src/campaign/vision.js": "95839001d0da8f5dc0783fac3ca4a3c2281f9ca24648209d2fb280e91143c02c",
- "src/campaign/vital-lens.js": "9783471239a3e4491b9485bc08daf20f3165fac5b6601ce8f54ceebb688a6ed1",
+ "src/campaign/vital-lens.js": "04b3f693bda626f1310cb26368fcc5daaf60b3ca5cdc36bba1dc48c26c993bf5",
  "src/campaign/vitality.js": "9e0a160d3584ae22577932e4369a4ba2e3901f136fe1d9c06e234f37e65b5bd3",
  "src/campaign/volumes.js": "92b9b86ec90dbc9263cada074018e07241dcb0002aa64a5c3a59fa5909643536",
  "src/campaign/voyage.js": "ac55826d80960b37c7ac75155ab8489159f75d534c8f8700b1fadd7c83f058b8",
