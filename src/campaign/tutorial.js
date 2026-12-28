@@ -2,10 +2,10 @@ import {previewLinks} from './vital-lens.js'
 import {promisedSite} from './landscapes.js'
 import {promiseLabel} from './shorelight.js'
 import {landscapeGoal} from './harmony.js'
-import {cameraGestures,cameraWalk,fieldLinks,guideHidden,courses,terrain,links,lesson,teaching,breakdown,tileName,signed} from './lessons.js'
+import {cameraGestures,cameraWalk,fieldLinks,canTeach,guideHidden,courses,terrain,links,lesson,teaching,breakdown,tileName,signed} from './lessons.js'
 
 const $=id=>document.getElementById(id)
-let dismissed,highlighted
+let dismissed,highlighted,resumed
 
 // Les repères restent attachés aux commandes pendant un zoom ou une rotation.
 // Une seule cible à la fois, sans calque au-dessus de la zone tactile.
@@ -87,14 +87,11 @@ function openScore(c,rows,total,candidate,life,restartAdvice){
  previewLinks(body,life,candidate,c.id)
  if(life&&c.id===4){
   add(body,'p','++ excellent, + bon, • neutre, − défavorable. Les liens font grandir les deux terres. Les points peuvent varier selon la saison.')
-  if(c.data.guideOff&&!c.developer){
+  if(guideHidden(c)&&!c.developer){
    const resume=add(body,'button','Réactiver les conseils du jeu')
    resume.type='button'
    resume.onclick=()=>{
-    delete c.data.guideOff
-    delete c.data.harmonyExplained
-    dismissed=null
-    c.save()
+    resumeGuide(c)
     $('account').close()
     restartAdvice()
    }
@@ -110,6 +107,13 @@ function openScore(c,rows,total,candidate,life,restartAdvice){
  }
  $('account').showModal()
  $('account').scrollTop=0
+}
+
+export function resumeGuide(c){
+ dismissed=null
+ resumed={game:c.game,at:c.game.placements}
+ if(c.id===4)delete c.data.harmonyExplained
+ c.setLessons(true)
 }
 
 // Même contenu en partie et en relecture, y compris sur une île déjà terminée.
@@ -185,17 +189,11 @@ export function manual(c,refresh){
   add(seeds,'p','Les Gorges transforment l’eau selon ses rives.'+(c.data.plays[18]?' Les Bâtisseurs s’installent sur un village ou sur une terre voisine.':''))
  }
  const toggle=$('lessonToggle')
- toggle.hidden=!c.game.cycle||!courses[c.id-1]||c.game.ended||!!c.data.plays[c.id]||c.developer&&!c.tutorialTrial
- toggle.textContent=guideHidden(c)?'Réactiver les conseils':'Masquer les conseils'
+ toggle.hidden=!canTeach(c)
+ toggle.textContent=teaching(c)?'Masquer les conseils pour cette île':'Reprendre le guide'
  toggle.onclick=()=>{
-  dismissed=null
-  c.data.guideOff=!guideHidden(c)
-  if(c.id===1)delete c.data.skipLanding
-  if(c.data.guideOff&&c.target)c.skip()
-  else{
-   if(!c.data.guideOff&&c.id===1&&!c.game.placements&&!c.run.cycle.length)c.run.guide=true
-   c.save()
-  }
+  if(teaching(c)){clearGesture();c.setLessons(false)}
+  else resumeGuide(c)
   $('guide').close()
   refresh()
  }
@@ -262,7 +260,11 @@ export function teach(c,ghost,shown,choosing,mode,preview,restartAdvice){
   const [,title,text,focus]=intro
   step={title,text,focus}
  }
- if(step?.title===intro[1]&&c.data.harmonyExplained&&!c.tutorialTrial)return
+ if(step?.title===intro[1]&&c.data.harmonyExplained&&!c.tutorialTrial)step=null
+ if(!step&&active&&!mode&&resumed?.game===g&&resumed.at===g.placements&&!tip.querySelector('.threadNote')){
+  const next=courses[c.id-1].lessons.some(([at])=>at>g.placements)
+  step={title:'Guide réactivé',text:next?'Les prochains conseils apparaîtront au fil des poses.':'Tu peux relire les conseils dans ☰ → Guide et objectif.'}
+ }
  if(!step||muted(c,step))return
  const prior=!advice.hidden&&!c.target&&Array.from(tip.childNodes)
  if(step.title===intro[1])introduced.add(g)

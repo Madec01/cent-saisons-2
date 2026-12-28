@@ -76,6 +76,13 @@ window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
  snap('arbre',True)
  p.touchscreen.tap(155,318)
  assert p.evaluate('state()[0]===0&&!state()[4]')
+ p.tap('#skip')
+ assert p.is_hidden('#lessonName') and 'Reprendre le guide' in p.inner_text('#tip')
+ p.tap('#help')
+ assert p.is_visible('#resumeGuide')
+ snap('reprise')
+ p.tap('#resumeGuide')
+ assert p.is_visible('#skip') and p.is_visible('#lessonName')
  for i in range(7):
   assert p.is_visible('#lessonName')
   assert p.is_hidden('#storyButton')==(i<4)
@@ -160,6 +167,15 @@ window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
   assert result[:2]==[id,n],result
   assert text in p.inner_text('#advice'),p.inner_text('#advice')
   assert p.locator('main .lessonFocus').count()==1,(id,n)
+  if id==2 and n==0:
+   p.tap('#help')
+   assert p.is_hidden('#resumeGuide')
+   p.tap('#howTo')
+   p.tap('#lessonToggle')
+   assert p.is_hidden('#lessonName')
+   p.tap('#help')
+   p.tap('#resumeGuide')
+   assert 'source' in p.inner_text('#tip')
   if id==1 and n==13:
    assert p.is_visible('#clock.lessonFocus')
    snap('heure',True)

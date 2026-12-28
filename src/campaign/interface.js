@@ -410,6 +410,8 @@ export function campaignUI(c,{refreshThread,renderer,atlasKit,onSail,open,home,s
   $('advice').classList.toggle('freeCoast',wet)
   $('tip').textContent=ghost?'Touche à nouveau la même case pour poser.':t?t[2]:id===1&&g.placements===7&&c.run.guide?'À toi de jouer. Chaque point blanc ouvre de nouvelles rives.':g.inSeason===0&&id>1&&!g.placements?story.def.intention:advice[s.index]
   if(g.board.free&&!t&&!ghost&&!g.placements&&id===1)$('tip').textContent='Touche un point blanc pour faire émerger la terre.'
+  if(id===1&&!t&&!ghost&&!g.placements&&c.run.lessons===false)
+   $('tip').textContent='Pose librement. Pour retrouver les conseils, touche ☰ puis « Reprendre le guide ».'
   const wishHint=wishes.hud(ghost)
   const hint=wishHint||!!t||!g.placements&&id===1
   $('advice').hidden=done||!shown||choosing||!hint||(offer&&!$('tip').querySelector('.threadNote'))

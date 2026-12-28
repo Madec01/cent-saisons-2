@@ -1378,7 +1378,8 @@ body:has(#dragTile) #tray .canKeep{opacity:.35}
 #lessonBook{padding:10px 0 4px}
 #lessonBook summary{padding:11px 0;cursor:pointer;font:600 14px/1.4 system-ui;color:#18554f}
 #lessonBook>summary{font:normal 21px Georgia}
-#lessonToggle{background:#e2eee2;color:#1b5449;width:100%;margin:4px 0 12px}
+#islandMenu #resumeGuide{grid-column:1/-1}
+#resumeGuide,#lessonToggle{background:#e2eee2;color:#1b5449;width:100%;margin:4px 0 12px}
 #lessonBook details{border-top:1px solid #24524d33}
 #lessonList details>div{padding:10px 0}
 #lessonList .currentLesson{background:#f3e7c7;border-radius:10px;padding:10px}

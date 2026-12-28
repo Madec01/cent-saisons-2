@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V5.0.4 et démo 1.68 · Retrouver le guide en cours de partie
+
+- « Passer le guide » sur Brindelune et « Masquer les conseils pour cette île » s’appliquent à la tentative en cours. Les conseils reviennent sur la prochaine île inédite. Les anciennes sauvegardes qui coupaient tout le guide retrouvent les leçons au-delà de Brindelune.
+- Dans le menu ☰, « Reprendre le guide » revient en tête quand les conseils sont coupés, y compris pendant une nouvelle tentative sur une île restaurée. Entre deux leçons, un court rappel confirme la reprise. « Guide et objectif » conserve les leçons à relire.
+- Les points dorés de Brindelune reprennent si les premières poses suivent toujours le parcours. Sur un tracé différent, le guide explique les poses libres. Le plateau et les points restent en place.
+
 ## V5.0.3 et démo 1.67 · Les feux du Souvenir
 
 - Pendant le survol nocturne, douze fusées partent du plus grand hameau. Les fleurs de jade et de corail s’ouvrent de part et d’autre d’une rosace. Un saule d’or laisse retomber ses braises pendant que la caméra s’éloigne. Les couleurs se reflètent sur la mer et éclairent brièvement les toits. Le survol garde sa durée et sa musique.

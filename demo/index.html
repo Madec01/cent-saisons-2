@@ -59,7 +59,7 @@
   <button id="travellerDone">Terminer</button>
  </div>
  <button id="playHouse" hidden>✦ Poser la maison <small>Hors tour</small></button>
- <div id="advice"><div aria-live="polite"><b id="lessonName" hidden></b><span id="tip"></span></div><button id="skip">Passer le guide</button><button id="dismissLesson" aria-label="Fermer ce conseil" hidden>×</button></div>
+ <div id="advice"><div aria-live="polite"><b id="lessonName" hidden></b><span id="tip"></span></div><button id="skip" aria-label="Passer le guide pour cette île">Passer le guide</button><button id="dismissLesson" aria-label="Fermer ce conseil" hidden>×</button></div>
  <button id="explainPose" aria-live="polite" aria-haspopup="dialog" aria-controls="account" hidden></button>
  <div class="row">
   <button id="pocket" hidden>
@@ -368,7 +368,7 @@
   <button id="preferences">Son et image</button>
   <button id="installGame">Installer</button>
  </div>
- <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>Démo 1.67</small></div>
+ <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>Démo 1.68</small></div>
  <div id="updateStatus" role="status"></div>
  <h3>Avancé</h3>
  <div class="mapOptions">
@@ -408,6 +408,7 @@
  <div class="kicker">Cent Saisons</div>
  <h2 id="menuTitle">Menu de l’île</h2>
  <div class="tools42">
+  <button id="resumeGuide" hidden>Reprendre le guide</button>
   <button id="plus">＋ Zoom avant</button><button id="minus">− Zoom arrière</button>
   <button id="rotate">↻ Pivoter</button><button id="fit">⌖ Recentrer</button>
   <button id=life33>Vie</button><button id=animals aria-controls="naturalist" aria-haspopup="dialog">Carnet du naturaliste</button>
@@ -415,7 +416,7 @@
   <button id="satchel" hidden aria-haspopup="dialog" aria-controls="tale"><svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.6" aria-hidden="true"><path d="M8 5V3Q8 1 10 1h4q2 0 2 2v2M3 5h18l1 11q0 3-3 3H5q-3 0-3-3ZM3 8q9 7 18 0"/><rect x="10" y="10" width="4" height="4" rx="1"/></svg> Sacoche</button>
   <button id="islandFeedback" aria-haspopup="dialog">Donner mon avis</button>
   <button id="undoSeed" hidden>Annuler la dernière pose</button>
-  <button id="howTo">Aide et objectif</button><button class="primary">Fermer</button>
+  <button id="howTo">Guide et objectif</button><button class="primary">Fermer</button>
  </div>
  <button id="shoals" hidden aria-pressed="true">Fonds immergés</button>
 
@@ -454,10 +455,10 @@
  <div class="kicker">Carnet de voyage</div><h2 id="storyTitle"></h2>
  <details id="lessonBook">
   <summary>Le guide des îles</summary>
+  <button id="lessonToggle" hidden></button>
   <p><strong>À ton rythme.</strong> Dessine une île qui te plaît et prends le temps de la regarder vivre. Si tu aimes les défis, vise les trois étoiles ou cherche à battre ton record. Tu peux changer d’envie à chaque pose. Aucun score n’est requis pour avancer.</p>
   <p>Chaque tuile est une graine du Souvenir. Les pierres près de l’arbre sont les vestiges du premier hameau. Elles comptent déjà comme un hameau pour les liens et les points. Les premières graines feront revenir ses habitants.</p>
   <details><summary>Observer et déplacer la vue</summary><p id="cameraGuide"></p></details>
-  <button id="lessonToggle" hidden></button>
   <div id="lessonList"></div>
   <details id="linkGuide" open><summary>Les liens entre les tuiles</summary>
    <label>Graine <select id="linkTile"></select></label>
@@ -570,7 +571,7 @@
 </dialog>
 
 <dialog id="saves">
- <div class="kicker">Cent Saisons · Démo 1.67</div><h2>Sauvegardes</h2>
+ <div class="kicker">Cent Saisons · Démo 1.68</div><h2>Sauvegardes</h2>
  <p>Chaque pose est sauvegardée dans ce navigateur. La progression reste propre à cet appareil et à cette adresse web.</p>
  <p>Exporte ta partie pour la reprendre dans le jeu complet ou sur un autre appareil. L’import remplace la progression de la campagne après confirmation.</p>
  <input id="loadfile" type="file" accept=".json,application/json" hidden>

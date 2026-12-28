@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V5.0.3
+# Cent Saisons 2 · V5.0.4
 
 Après dix années en mer, ton expédition retrouve le Grand Arbre. Le cœur des Sylvènes bat au rythme du sien. Il te confie les dernières graines du Souvenir. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 Dans **Collections → Livre des Merveilles**, retrouve les 53 cachets illustrés du voyage, dont six secrets. Touche le parchemin qui apparaît après une découverte pour lire son histoire. Ces souvenirs sont facultatifs, sans bonus de score.
@@ -95,7 +95,7 @@ Le premier chapitre réunit les trois îles de l’Archipel du Nord. Il suffit d
 
 Au premier toucher, le terrain apparaît en aperçu sous l’eau. Choisis une autre rive pour comparer ou retouche la même case. La graine se détache alors de la tuile active dans ton inventaire et décrit un arc vers la case choisie. Chaque famille possède sa forme, du gland à la perle d’eau. Au contact de l’eau, une onde se forme, les racines répondent et la terre se soulève. La première pose guidée de Brindelune rapproche brièvement la caméra. Tu peux reprendre la main. Le réglage de réduction des animations de ton appareil limite ces mouvements.
 
-À la première visite, les conseils suivent les poses. **Passer le guide** libère immédiatement le placement et masque les leçons, tout en conservant le rythme des découvertes. Les étoiles restent facultatives.
+À la première visite, les conseils suivent les poses. **Passer le guide** libère le placement sur Brindelune. Les conseils reviennent sur la prochaine île inédite. Pour les retrouver plus tôt ou pendant une nouvelle tentative, touche **☰ → Reprendre le guide**. Le point doré revient si tes premières poses suivent toujours le parcours. Sinon, les conseils accompagnent tes poses libres. Les étoiles restent facultatives.
 
 - **Archipel du Nord**. Sème tes premières graines, observe les liens, les saisons et les points. À Brindelune, le Livre apparaît après quatre poses et les vœux après sept. Les premières poses comptent déjà. Rocambre et Plumepré te laissent explorer les légendes, les régions closes et les habitats. Rocambre te confie une cosse pour conserver une graine en réserve dès Plumepré.
 - **Brumes d’Opale**. À Portécume, les coffres dissimulent les fragments des tuiles légendaires. Dès le printemps de Selbrune, Éclosion te permet de faire pousser une terre supplémentaire.
@@ -120,7 +120,7 @@ Chaque île propose un défi de paysage facultatif. Consulte sa règle et ta pro
 
 Touche **Détail** pendant un aperçu pour lire le calcul par voisin, les primes et les éventuelles fermetures. Ferme le détail pour revenir à la même case. Les points supplémentaires de fin de saison apparaissent ensuite dans le score en haut.
 
-Un trait doré entoure la commande indiquée par le guide. Dans **☰ → Aide et objectif**, relis les leçons, vérifie les voisins possibles d’une graine et active ou masque les conseils. Dans le jeu complet, **Développeur → Tutoriel · Tour au choix** permet de revoir chaque étape sur les dix-huit îles sans toucher à la campagne. **Transmission de l’arbre · Survol** apparaît pour les neuf îles du tableau.
+Un trait doré entoure la commande indiquée par le guide. Dans **☰ → Guide et objectif**, relis les leçons, vérifie les voisins possibles d’une graine et active ou masque les conseils. Dans le jeu complet, **Développeur → Tutoriel · Tour au choix** permet de revoir chaque étape sur les dix-huit îles sans toucher à la campagne. **Transmission de l’arbre · Survol** apparaît pour les neuf îles du tableau.
 
 ## Revenir sur une île
 
@@ -170,12 +170,12 @@ Touche ou clique à côté d’une fenêtre pour la fermer. Si une confirmation 
 1. Choisis une île. Les sept premières poses de Brindelune sont guidées. Tu peux quitter le guide quand tu veux.
 2. Les points blancs marquent les hauts-fonds accessibles. Pendant le guide, suis le point doré. Touche une case pour voir le reflet du terrain et les points. Les côtés verts indiquent les bonus et les rouges les pénalités. **Touche à nouveau la même case pour poser, sans limite de temps.** Une autre case déplace l’aperçu. Touche le vide pour annuler.
 3. Chaque feuille de la branche marque un tour de saison. En bas, le trait doré entoure la tuile à poser. Les deux suivantes se trouvent à sa droite. Touche le score pour connaître les points du dernier tour et les seuils des étoiles.
-4. L’œil lance une promenade rapprochée. Touche **Rester ici** pour t’arrêter ou retouche l’œil pour retrouver ton cadrage. Dans le menu **☰**, **Vie** et **Carnet du naturaliste** rapprochent la caméra des habitants et des animaux. Fais glisser l’île pour reprendre la main. Écarte deux doigts pour zoomer, pince pour reculer et tourne les deux doigts pour pivoter. Brindelune explique ces gestes dès la deuxième pose. Retrouve-les dans **☰ → Aide et objectif → Observer et déplacer la vue**. Ouvre **☰ → Recentrer** pour retrouver la vue générale.
+4. L’œil lance une promenade rapprochée. Touche **Rester ici** pour t’arrêter ou retouche l’œil pour retrouver ton cadrage. Dans le menu **☰**, **Vie** et **Carnet du naturaliste** rapprochent la caméra des habitants et des animaux. Fais glisser l’île pour reprendre la main. Écarte deux doigts pour zoomer, pince pour reculer et tourne les deux doigts pour pivoter. Brindelune explique ces gestes dès la deuxième pose. Retrouve-les dans **☰ → Guide et objectif → Observer et déplacer la vue**. Ouvre **☰ → Recentrer** pour retrouver la vue générale.
 5. Le bilan conserve ton record et le dernier paysage terminé. **Revoir mon île** réouvre ce souvenir, même si tu as entamé une nouvelle tentative.
 
 Chaque tuile légendaire agrandit l’île. Touche un point doré pour voir la terre émerger et le monument apparaître. **Autre rive** remet la côte dans son état initial. **Poser ici** fixe la terre et ouvre de nouveaux rivages sans consommer de graine.
 
-Hors guide et en dehors des choix en cours, les commandes s’effacent après quelques secondes. Un premier toucher les réveille sans jouer. La boussole en haut à gauche revient à la sélection des îles. Utilise **☰ → Aide et objectif** pour relire les règles et **☰ → Recommencer l’île** pour repartir de la première tuile. Après confirmation, seule la tentative de cette île est remplacée. Les records, les souvenirs et les découvertes restent disponibles. Les réglages de son, lumière et météo restent disponibles. Les saisons suivent les poses. Le bouton **Animer** lance les mouvements si le navigateur a demandé de les réduire.
+Hors guide et en dehors des choix en cours, les commandes s’effacent après quelques secondes. Un premier toucher les réveille sans jouer. La boussole en haut à gauche revient à la sélection des îles. Utilise **☰ → Guide et objectif** pour relire les règles et **☰ → Recommencer l’île** pour repartir de la première tuile. Après confirmation, seule la tentative de cette île est remplacée. Les records, les souvenirs et les découvertes restent disponibles. Les réglages de son, lumière et météo restent disponibles. Les saisons suivent les poses. Le bouton **Animer** lance les mouvements si le navigateur a demandé de les réduire.
 
 Les chemins de terre relient les bourgs sur les terres praticables et empruntent les ponts existants. Ils évoluent avec les poses. Le tracé visuel ne change pas les règles de points. Lors du changement de saison, la dernière tuile et les rives remodelées changent de couleur avec le reste de l’île.
 
@@ -531,7 +531,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.67
+## Démo 1.68
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/100-saisons-2-demo/)
 

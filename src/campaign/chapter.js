@@ -210,6 +210,7 @@ function decode(raw,discover,recovered){
         canCompleteCollection(book,game,id))))throw Error('Dernier tour invalide')
    if(game.score!==run.score||game.ended!==(k!=='runs'||!!run.pending))throw Error('Partie incompatible')
    out[k][id]={moves:run.moves.map(([q,r])=>[q,r]),score:game.score,guide:run.guide,fusions}
+   if(k==='runs'&&typeof run.lessons==='boolean')out[k][id].lessons=run.lessons
    if(run.breathAt!==undefined)out[k][id].breathAt=run.breathAt
    if(k!=='runs'&&(game.breathAt!==undefined||id===3&&run.harmony)){
     game.breathView=true
@@ -295,7 +296,9 @@ function decode(raw,discover,recovered){
   }
  }
  if(value.prologue===true)out.prologue=true
- if(value.guideOff===true)out.guideOff=true
+ // Les anciens boutons « Passer » et « Masquer » écrivaient le même
+ // drapeau global. Ne le reprendre que sur le premier débarquement en cours.
+ if(value.guideOff===true&&out.runs[1]&&!out.plays[1])out.guideOff=true
  if(value.skipLanding===true)out.skipLanding=true
  if(value.harmonyExplained===true)out.harmonyExplained=true
  if(value.treeMet===true)out.treeMet=true
@@ -538,6 +541,10 @@ export class Campaign {
   }
   if(memory&&(!run||restart))return false
   if(!run||restart){
+   if(id===1&&restart){
+    delete this.data.skipLanding
+    delete this.data.guideOff
+   }
    run={moves:[],fusions:[],score:0,guide:id===1&&!this.data.plays[1]&&!this.data.guideOff&&!this.data.skipLanding}
    if(this.free||chapter[id-1].def.free){
     run.free=true;run.cycle=[];run.regional=true
@@ -571,6 +578,20 @@ export class Campaign {
   return true
  }
  skip(){this.run.guide=false;this.save()}
+ setLessons(enabled){
+  const {run,data,id,game}=this
+  if(!game?.cycle||this.memory||game.ended||this.blocked)return
+  delete data.guideOff
+  if(id===1)delete data.skipLanding
+  run.lessons=enabled
+  // Reprendre le point doré seulement si toutes les poses le permettent.
+  // Une bifurcation ou un choix de saison doit rester libre et rechargeable.
+  if(id===1&&game.placements<steps.length){
+   run.guide=enabled&&!data.plays[1]&&!run.branch&&!run.house&&!run.cycle.length&&
+    run.moves.every(([q,r],i)=>steps[i][0]===q&&steps[i][1]===r)
+  }
+  this.save()
+ }
  allowed(q,r){
   const t=this.target,h=this.run.house
   return !(h&&h.q===q&&h.r===r)&&(!t||q===t[0]&&r===t[1])&&this.game.canPlace(q,r)
@@ -583,12 +604,13 @@ export class Campaign {
    !this.run.house&&this.run===this.data.runs[this.id]&&this.undoGuard()===m.after
  }
  undoGuard(){
-  const {hour,...rest}=this.run
+  const {hour,lessons,...rest}=this.run
   return JSON.stringify([rest,this.book.items,this.book.count,this.book.lock])
  }
  undoSeed(){
   if(!this.mayUndo)return false
   const run=this.lastSeed.before
+  if(this.run.lessons!==undefined)run.lessons=this.run.lessons
   const {game,turns}=rebuild(this.id,run)
   this.lastSeed=null
   this.run=this.data.runs[this.id]=run
@@ -637,6 +659,11 @@ export class Campaign {
   const harmony=recordVitality(game)
   if(harmony)run.harmony=harmony
   delete run.pending
+  delete run.lessons
+  if(id===1){
+   delete data.guideOff
+   delete data.skipLanding
+  }
   if(run.branch){
    // La trace, les records et les récompenses restent ceux des parties
    // complètes. Seul le Livre est commun aux différents chemins.

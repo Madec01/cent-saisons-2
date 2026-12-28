@@ -14,7 +14,8 @@ import {snowLight} from './campaign/snow.js'
 import {bindAlbum,keepPhoto} from './campaign/album.js'
 import {coastalModels,distanceModel} from './campaign/distance.js'
 import {dismissOnBackdrop} from './campaign/dismiss.js'
-import {teach,confirmHarmonyLesson,preferThread,manual,guidePanel,nightHint,firstGesture,clearGesture,observationHint} from './campaign/tutorial.js'
+import {guideHidden,canTeach,teaching} from './campaign/lessons.js'
+import {resumeGuide,teach,confirmHarmonyLesson,preferThread,manual,guidePanel,nightHint,firstGesture,clearGesture,observationHint} from './campaign/tutorial.js'
 import {sapGLSL,sapVisible} from './campaign/roots.js'
 import {tempest,tideLight} from './campaign/storm.js'
 import {sowing,firstDrift,touchWater} from './campaign/seeds.js'
@@ -5852,7 +5853,7 @@ function showScore(){
  const value=drop?drop.display:score
  if(campaign&&!onMap){
   const n=campaign.game.thresholds.filter(v=>v<=value).length
-  const first=campaign.id===1&&!campaign.memory&&!campaign.data.plays[1]&&!campaign.data.guideOff&&!campaign.data.skipLanding&&(!campaign.developer||campaign.tutorialTrial)
+  const first=campaign.id===1&&!campaign.memory&&!campaign.data.plays[1]&&!guideHidden(campaign)&&(!campaign.developer||campaign.tutorialTrial)
   const turns=campaign.game.placements
   const stats=$('stats')
   // Garder le centre de la cible pendant le vol des premiers points.
@@ -8398,7 +8399,7 @@ function storyProgress(found,first=false){
   if(first&&islandTree&&campaign.id===1&&!campaign.memory&&!campaign.data.plays[1]&&!campaign.data.treeMet&&
      !ghost&&!document.querySelector('dialog[open]')){
    listenToTree(true)
-   if(!paused&&!reducedHouse.matches&&autoFrame&&shown&&!fingers.size&&!campaign.data.guideOff&&!campaign.data.skipLanding)
+   if(!paused&&!reducedHouse.matches&&autoFrame&&shown&&!fingers.size&&!guideHidden(campaign))
     treeVisit={start:performance.now(),at:islandTree.origin}
    campaign.data.treeMet=true
    campaign.save()
@@ -9347,7 +9348,7 @@ if(campaignRoot){
    return focusSite(w.site,true,wishViews.find(v=>v.id===w.id))
   },
   open:(...args)=>{autoFrame=true;openIsland(...args)},home:showMap,
-  skip:()=>{campaign.data.skipLanding=true;campaign.skip();ghost=null;draw();fit()},
+  skip:()=>{campaign.setLessons(false);ghost=null;draw();fit()},
   icons,index:visualTile,names:tileNames,bookNames:id=>isGorge(id)?gorgeNames:isWind(id)?windNames:names,seasons:Object.fromEntries(SEASONS.map((s,index)=>[s,{name:seasonNames[index],index}]))
  })
  bookUI=notebook(campaign,{
@@ -9516,9 +9517,14 @@ if(campaignRoot){
  document.addEventListener('pointerdown',e=>{
   if(treeVisit&&e.target!==cv){hideTreeNotice();paint()}
  },true)
+ $('resumeGuide').onclick=()=>{
+  resumeGuide(campaign)
+  ghost=null;refreshPreview()
+ }
  $('help').onclick=()=>{
+  $('resumeGuide').hidden=!canTeach(campaign)||teaching(campaign)
   $('undoSeed').hidden=!campaign.mayUndo||!!seasonMode||choosingHouse
-  menu.showModal();guidePanel(campaign,menu)
+  menu.showModal();menu.scrollTop=0;guidePanel(campaign,menu)
  }
  $('undoSeed').onclick=()=>{
   if(!campaign.mayUndo||seasonMode||choosingHouse)return

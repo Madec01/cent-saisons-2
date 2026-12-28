@@ -116,10 +116,13 @@ export const courses=[
 
 ]
 
-export const guideHidden=c=>c.data.guideOff||c.id===1&&c.data.skipLanding
+export const guideHidden=c=>!!(c.data.guideOff||c.id===1&&c.data.skipLanding||c.run?.lessons===false)
+export function canTeach(c){
+ return !!courses[c.id-1]&&!!c.game?.cycle&&!c.memory&&!c.game.ended&&!c.blocked&&
+  (!c.developer||!!c.tutorialTrial)
+}
 export function teaching(c){
- return !!courses[c.id-1]&&!!c.game?.cycle&&!c.memory&&!c.game.ended&&
-  (!c.developer||c.tutorialTrial)&&!c.data.plays[c.id]&&!guideHidden(c)
+ return canTeach(c)&&(!c.data.plays[c.id]||c.run?.lessons===true)&&!guideHidden(c)
 }
 
 export function lesson(c,mode,ghost){
