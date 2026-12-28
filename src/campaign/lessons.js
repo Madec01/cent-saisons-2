@@ -31,7 +31,7 @@ export function breakdown(g,q,r,p){
 }
 
 export const cameraGestures='Glisse un doigt pour explorer. Écarte deux doigts pour zoomer, pince pour reculer. Tourne-les pour pivoter. ☰ → Recentrer.'
-export const cameraWalk='Touche l’œil pour te promener. Glisse pour t’arrêter et observer les habitants. Retouche l’œil pour reprendre la construction.'
+export const cameraWalk='Touche l’œil pour te promener. Choisis Dessus, Relief ou Horizon. Glisse deux doigts ensemble pour incliner la vue. Retouche l’œil pour revenir.'
 export const fieldLinks='Un champ contre un hameau rapporte 2 points hors hiver. Le vert indique un gain et le rouge une perte.'
 
 // Les numéros sont les poses déjà effectuées. Réserver, ouvrir un livre,

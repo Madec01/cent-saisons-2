@@ -85,11 +85,29 @@ window.endTest=()=>{
  p.mouse.up()
  stop=p.evaluate('advance(2)')
  assert p.evaluate('advance(2)')==stop
+ for angle,name in [(1.11,'Dessus'),(.57,'Relief'),(.185,'Horizon')]:
+  p.get_by_role('button',name=name,exact=True).tap()
+  v=p.evaluate('advance(1.4)')
+  assert abs(v['angle']-angle)<1e-6
+  assert p.evaluate('advance(1)')==v
+ touch=p.context.new_cdp_session(p)
+ for kind,y in [('Start',260),('Move',283),('Move',355),('End',0)]:
+  pts=[dict(id=k,x=x,y=y) for k,x in enumerate([130,230])] if y else []
+  touch.send('Input.dispatchTouchEvent',dict(type='touch'+kind,touchPoints=pts))
+ touch.detach()
+ tilted=p.evaluate('advance(1)')
+ assert tilted['angle']>v['angle']+.12 and tilted['span']==v['span'] and tilted['yaw']==v['yaw'],(v,tilted)
+ assert p.evaluate('take().placed')==0
  p.tap('#grid')
+ assert not p.is_visible('#views3d')
  assert snap('retour')==base
  p.emulate_media(reduced_motion='reduce')
  p.tap('#grid')
  assert not p.is_visible('#stillView')
+ p.set_viewport_size(dict(width=320,height=568))
+ p.get_by_role('button',name='Horizon',exact=True).tap()
+ assert p.evaluate('take().angle')==.185
+ p.set_viewport_size(dict(width=360,height=740))
  assert p.evaluate('advance(1)')==p.evaluate('advance(3)')
  p.tap('#grid')
  assert snap('reduite')==base
@@ -135,6 +153,8 @@ window.endTest=()=>{
  p.tap('#grid')
  p.evaluate('advance(6)')
  assert snap('cime')['span']<after['span']
+ p.get_by_role('button',name='Horizon',exact=True).tap()
+ assert p.evaluate('advance(1.4).angle')<.19
  p.tap('#grid')
  assert snap('ensemble')==after
  p.tap('#place')

@@ -18,10 +18,10 @@ import {sowing,firstDrift,touchWater} from './campaign/seeds.js'
 import {anchoring} from './campaign/anchoring.js'
 import {grove,memoryTree} from './campaign/memory-tree.js'
 import {beachCover} from './campaign/beach.js'
-import {frameIsland,buildPitch,viewpoints,lookout} from './campaign/camera.js'
+import {frameIsland,buildPitch,viewpoints,lookout,tiltGesture} from './campaign/camera.js'
 import {furrows,clearing,strand,bankside,dryCover} from './campaign/landscape.js'
 import {immersion,miniatures} from './campaign/immersion.js'
-import {crossingStage,surfUniforms,surfShader,handover} from './campaign/arrival.js'
+import {lens as focusLens,seaDome,crossingStage,surfUniforms,surfShader,handover} from './campaign/arrival.js'
 import {opalBuilding,localHome,buildOpal} from './campaign/opal-homes.js'
 import {isOpal,isWind} from './campaign/regions.js'
 import {windLife} from './campaign/wind-life.js'
@@ -4907,6 +4907,53 @@ $('visit').onclick=()=>{
  follow=null;let a=homes[homeNo++%homes.length];cx=a.x;cz=a.z;cy=.19;yaw=a.angle+.51;span=max(1.38,1.18*cv.clientWidth/cv.clientHeight);$('atlas').close();paint()
 }
 let mode=2,board,history=[],score,choice=0,ghost=null,shown=true,hand,selected=0,best=0;
+// Réutiliser la projection de la traversée. Le repère du terrain et la
+// largeur du plan visé restent identiques quand la perspective s’ouvre.
+const dome=seaDome(grainTime,detail39)
+dome.visible=false
+scene.add(dome)
+let viewDepth=0,viewSlope=0
+function clearHorizon(){
+ if(!dome.visible)return
+ dome.visible=false
+ viewDepth=viewSlope=0
+ scene.fog.near=1e5;scene.fog.far=2e5
+ surfUniforms.bow419.value.w=0
+}
+function landscapeCamera(tx,ty,tz,pitch,a,k){
+ // Un col au premier plan relève le regard. Le cadrage suit le relief
+ // pendant la rotation et le zoom sans traverser le sol.
+ const distance=span/max(.12,min(1.34,.9*a))
+ const depth=distance/max(.018,k)
+ const dx=sin(yaw),dz=cos(yaw)
+ let height=ty
+ const ground=(x,z)=>max(0,groundAt(x,z)?.H(x,z)??0)
+ height=max(height,ground(tx,tz)+.19)
+ let lift=0
+ const length=min(16,depth*cos(pitch))
+ for(let i=1;i<=24;i++){
+  const d=length*i/24
+  const gap=ground(tx+dx*d,tz+dz*d)+.18-height-d*Math.tan(pitch)
+  lift=max(lift,gap*smooth01(i/6))
+ }
+ ty+=(height-ty+lift)*smooth01(k*2)
+ viewDepth=depth;viewSlope=k/depth
+ camera.position.set(tx+dx*cos(pitch)*depth,ty+depth*sin(pitch),tz+dz*cos(pitch)*depth)
+ camera.lookAt(tx,ty,tz);camera.updateMatrixWorld()
+ camera.far=max(160,depth+145)
+ focusLens(camera,span,a,depth,k,camera.far)
+ dome.visible=true;dome.position.copy(camera.position)
+ const color=surfUniforms.horizon419.value.set(.745,.797,.807)
+ color.lerp(sunsetLine,blush.value*.82).lerp(nightLine,night.value)
+ dome.material.uniforms.atmosphere.value.copy(color)
+ dome.material.uniforms.dark.value=night.value
+ const fog=scene.fog
+ fog.color.setRGB(color.x,color.y,color.z,T.SRGBColorSpace)
+ fog.near=depth+max(5,span*1.6);fog.far=depth+max(32,span*4)
+ surfUniforms.bow419.value.w=-1
+ surfUniforms.course419.value.set(0,0,fog.near,fog.far)
+}
+const sunsetLine=new T.Vector3(.94,.703,.57),nightLine=new T.Vector3(.12,.19,.31)
 let overviewSpan=0,yaw=0,angle=.756,span=10,cx=0,cz=0,cy=.46;
 const noClosures=[]
 let expectedClosures=noClosures
@@ -4979,8 +5026,13 @@ function paint(){
  const distance=board?.free?max(55,span*1.6*max(1,1/a)):55
  camera.far=max(140,distance*2.5)
  sea.scale.setScalar(board?.free?max(2,distance/30):1)
- camera.position.set(tx+sin(yaw)*cos(pitch)*distance,ty+distance*sin(pitch),tz+cos(yaw)*cos(pitch)*distance);
- camera.lookAt(tx,ty,tz);camera.updateProjectionMatrix();camera.updateMatrixWorld()
+ const perspective=balcony?.active?smooth01((.69-pitch)/.42)*smooth01((23-span/max(1,a))/13):0
+ if(perspective>.013)landscapeCamera(tx,ty,tz,pitch,a,perspective)
+ else{
+  clearHorizon()
+  camera.position.set(tx+sin(yaw)*cos(pitch)*distance,ty+distance*sin(pitch),tz+cos(yaw)*cos(pitch)*distance)
+  camera.lookAt(tx,ty,tz);camera.updateProjectionMatrix();camera.updateMatrixWorld()
+ }
  travelModels.face(camera,span/cv.clientWidth,clock)
  seeds444.tick(clock,camera,cv,yaw,paused||reducedHouse.matches,drop)
  if(campaignRoot&&shown&&!drop&&!ghost&&!trackingHouse&&!fingers.size)observationHint(campaign,nature,camera)
@@ -7759,7 +7811,8 @@ let cam34
 function inView34(x,y,z,margin){
  if(sailing419)return true
  const e=cam34
- return abs(x*e[0]+y*e[4]+z*e[8]+e[12])<camera.right+margin&&abs(x*e[1]+y*e[5]+z*e[9]+e[13])<camera.top+margin
+ const scale=viewSlope?max(0,1-viewSlope*(x*e[2]+y*e[6]+z*e[10]+e[14]+viewDepth)):1
+ return abs(x*e[0]+y*e[4]+z*e[8]+e[12])<camera.right*scale+margin&&abs(x*e[1]+y*e[5]+z*e[9]+e[13])<camera.top*scale+margin
 }
 // Un exemplaire compact est réservé aux gros plans. La carte intégrale reste
 // disponible pour la carte d'ombres, les animations de pose et les sauvegardes.
@@ -7918,7 +7971,13 @@ function tap(x,y,pressed,waking=false){
  if(frost){frost.frame=null;finishFrost();paint()}
  if(cameraDirty34)paint()
  const r=cv.getBoundingClientRect()
- ray.setFromCamera(new T.Vector2((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2),camera)
+ const cursor=new T.Vector2((x-r.left)/r.width*2-1,1-(y-r.top)/r.height*2)
+ if(viewSlope){
+  // La matrice intermédiaire n’est ni une caméra perspective standard
+  // ni celle du plateau. Utiliser deux points du rayon réellement affiché.
+  const start=new T.Vector3(cursor.x,cursor.y,-1).unproject(camera)
+  ray.set(start,new T.Vector3(cursor.x,cursor.y,1).unproject(camera).sub(start).normalize())
+ }else ray.setFromCamera(cursor,camera)
  if(travelTools?.active&&travelTools.tap(travelModels.pick(camera,x-r.left,y-r.top,r.width,r.height)))return
  if(visitingHouse&&knockHouse(x,y,r))return
  if($('final').open&&chapterUI.dismissReview(x,y))return
@@ -7973,7 +8032,7 @@ function tap(x,y,pressed,waking=false){
  if(hasShoals()&&ghost)playSound('shoal',.13)
  refreshPreview()
 }
-let fingers=new Map(),moved=false,origin,swipe=false,pressedAnimal
+let tilt=null,tiltStart,fingers=new Map(),moved=false,origin,swipe=false,pressedAnimal
 cv.onpointerdown=e=>{
  if(treeVisit){
   const close=treeVisit.zoom>.04
@@ -7983,6 +8042,8 @@ cv.onpointerdown=e=>{
  finishLanding()
  follow=null;cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,e)
  moved=fingers.size>1;origin=e
+ if(fingers.size===2)tiltStart={span,yaw}
+ tilt=balcony?.active&&fingers.size===2?tiltGesture([...fingers.values()],angle,cv.clientHeight):null
  pressedAnimal=null
  if(!moved&&canObserve()){
   const r=cv.getBoundingClientRect()
@@ -8007,6 +8068,14 @@ cv.onpointermove=e=>{
   if(trackingHouse)unfollowHouse()
   const next=[...fingers.values()],l=distance(next)
   if(l>12&&distance(prev)>12){
+   const pitch=tilt?.(next)
+   if(pitch!==undefined){
+    // Les événements des deux doigts arrivent séparément. Éliminer la
+    // petite rotation provisoire produite par le premier des deux.
+    span=tiltStart.span;yaw=tiltStart.yaw
+    balcony.tilt();angle=pitch;cameraDirty34=true
+    return
+   }
    yaw+=bearing(next)-bearing(prev)
    zoom(distance(prev)/l,true)
   }
@@ -8026,7 +8095,7 @@ cv.onpointermove=e=>{
  hud419?.move()
  if(trackingHouse)unfollowHouse()
  autoFrame=false
- const k=span/cv.clientWidth,x=(old.clientX-e.clientX)*k,z=(old.clientY-e.clientY)*k/sin(angle)
+ const k=span/cv.clientWidth,x=(old.clientX-e.clientX)*k,z=(old.clientY-e.clientY)*k/max(.34,sin(angle))
  cx+=x*cos(yaw)+z*sin(yaw);cz+=-x*sin(yaw)+z*cos(yaw);cameraDirty34=true
 }
 cv.onpointerup=e=>{
@@ -8563,6 +8632,7 @@ function clearIsland(){
  clearGesture()
  dryGround.clear()
  balcony?.close()
+ clearHorizon()
  encounters.reset(clock)
  passing=null
  skyReflection(null)
@@ -9111,7 +9181,7 @@ if(campaignRoot){
  document.addEventListener('click',e=>{
   if(nature.watching&&e.target.closest('button')&&!e.target.closest('#fieldNote,#fieldReturn,#photo,#pause,#naturalist,#photoAlbum')){nature.stop();ui();paint()}
  },true)
- balcony=lookout($('toolbar'),$('grid'),reducedHouse)
+ balcony=lookout($('toolbar'),$('grid'),reducedHouse,view=>{placeCamera(view);paint()})
  window.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&balcony.active&&!document.querySelector('dialog[open]'))endLookout()
  })

@@ -2041,3 +2041,24 @@ body:is(.travellingSeeds,.inField,.previewing,.sowing,.choosingHouse) #wonderNot
  .navigator main footer #explainPose:has(.lensDelta){padding-block:3px;font-size:12px}
  .lensDelta{font-size:11px}
 }
+
+/* Les angles restent dans la promenade. Le photographe peut attendre que
+   les commandes s’effacent ou cadrer sans quitter le paysage. */
+.navigator main #toolbar #views3d:not([hidden]){
+ display:flex;position:absolute;bottom:47px;left:50%;transform:translateX(-50%);
+ padding:2px;border-radius:26px;background:#082f37bf;box-shadow:0 1px 5px #071e2e29;
+ border:1px solid #fff3cb42;pointer-events:auto
+}
+.navigator main #toolbar #views3d button{
+ position:static;width:auto;min-width:70px;min-height:44px;
+ font:16px Georgia,serif;padding:0 12px;color:#fff4d4;background:none;
+ box-shadow:none;border:0;border-radius:24px;text-shadow:0 1px 3px #153432
+}
+.navigator main #toolbar #views3d button[aria-pressed=true]{
+ color:#193f3d;background:#f7e7bd;text-shadow:none
+}
+.navigator.quiet main #toolbar #views3d{pointer-events:none}
+@media(min-width:650px) and (max-height:510px){
+ .navigator.contemplating main #toolbar #views3d:not([hidden]){bottom:0;left:calc(50% - 85px)}
+ .navigator.contemplating main #toolbar #stillView{left:calc(50% + 136px)}
+}

@@ -12,6 +12,14 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.99 et démo 1.59 · Trois regards sur l’île
+
+- Dans la promenade ouverte par l’œil, « Dessus », « Relief » et « Horizon » cadrent le même lieu. Le choix interrompt la balade. « Reprendre la balade » la relance depuis le point de vue choisi. L’œil restitue le cadrage de jeu.
+- Glisser deux doigts ensemble vers le haut ou le bas incline la caméra. Pincer et tourner restent disponibles. La construction garde ses gestes et sa projection d’origine.
+- La perspective s’ouvre progressivement avec l’inclinaison. Le ciel de la traversée rejoint la mer dans la brume. La caméra tient compte du relief entre le regard et le sujet. En mouvements réduits ou à l’arrêt, le changement d’angle est immédiat.
+- Leçon de la huitième pose de Brindelune et aide de la caméra actualisées. Aucun changement de sauvegarde, de score ni de placement.
+- Vérification sous Chromium tactile simulé en 320 × 568, 360 × 740 et 740 × 360, retour à la construction et à l’île terminée. Captures WebGL du même village de jour et de nuit. La charge graphique augmente quand l’horizon laisse voir davantage de terres. La fluidité reste à valider sur téléphone physique.
+
 ## V4.98 et démo 1.58 · Les îles en miniature
 
 - Mer. Barques, pêcheurs et marchands partagent des coques et voilures adaptées aux quatre mers. Le navigateur tient la barre. Sillage, roulis et fanal varient avec la marche et la nuit.

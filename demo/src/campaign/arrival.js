@@ -83,7 +83,11 @@ export const surfShader=openWaterShader+`
  uniform vec4 bow419,course419;
  uniform vec3 horizon419;
  vec3 crossing419(vec3 water){
-  if(bow419.w<=0.)return water;
+  if(bow419.w<0.){
+   float range=-(viewMatrix*vec4(p,1.)).z;
+   return mix(water,horizon419,smoothstep(course419.z,course419.w,range));
+  }
+  if(bow419.w==0.)return water;
   vec2 rel=(p.xz-bow419.xy)/max(.02,bow419.z);
   if(offshore419.x>0.)water=mix(water,openWater(rel,time,offshore419.y),offshore419.x);
   float aft=dot(rel,course419.xy);
@@ -159,4 +163,19 @@ export function crossingStage(scene,water){
   bow419.value.w=0
  }
  return {draw,end}
+}
+
+export function seaDome(time,grain){
+ return new T.Mesh(new T.SphereGeometry(130,24,12),new T.ShaderMaterial({
+  uniforms:{time,grain,atmosphere:{value:new T.Vector3(.745,.797,.807)},dark:{value:0}},side:T.BackSide,depthWrite:false,
+  vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader:`varying vec3 v;uniform sampler2D grain;uniform float time,dark;uniform vec3 atmosphere;
+  void main(){
+   vec3 d=normalize(v);
+   vec2 q=d.xz*.066/(max(d.y,0.)+.09)+time*.001;
+   vec2 cloud=texture2D(grain,q).rg;
+   float haze=smoothstep(.43,.76,cloud.x*.88+.12*cloud.y);
+   vec3 sky=mix(atmosphere,mix(vec3(.39,.61,.75),vec3(.029,.05,.106),dark),smoothstep(.0,.42,d.y));
+   gl_FragColor=vec4(mix(sky,mix(vec3(.95,.94,.89),atmosphere,dark),haze*.7*smoothstep(.0,.09,d.y)),1.);
+  }`}))
 }

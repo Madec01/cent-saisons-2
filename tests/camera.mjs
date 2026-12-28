@@ -55,3 +55,22 @@ while(guide.target){
  assert.ok(guide.place(q,r))
 }
 assert.equal(guide.game.placements,7)
+
+import {inclined,tiltGesture} from '../src/campaign/camera.js'
+const frame={cx:9,cy:.35,cz:3,yaw:.71,span:21,angle:1,aspect:.55}
+for(const i of [0,1,2]){
+ const v=inclined(frame,i)
+ assert.equal(v.cx,frame.cx)
+ assert.equal(v.cz,frame.cz)
+ assert.equal(v.yaw,frame.yaw)
+ assert.ok(v.span<=frame.span)
+}
+const pts=(y,z)=>[{clientY:y},{clientY:z}]
+const move=tiltGesture(pts(100,140),.57,650)
+assert.equal(move(pts(70,140)),undefined)
+assert.ok(move(pts(70,109))<.57)
+assert.equal(move(pts(-800,-760)),.105)
+assert.equal(move(pts(800,840)),1.38)
+const turn=tiltGesture(pts(100,140),.57,650)
+assert.equal(turn(pts(80,160)),undefined)
+assert.equal(turn(pts(180,220)),undefined)

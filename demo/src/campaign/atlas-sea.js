@@ -1,5 +1,5 @@
 import {sailboat} from './expedition-boat.js'
-import {handover,openWaterShader} from './arrival.js'
+import {seaDome,handover,openWaterShader} from './arrival.js'
 import {regions} from './regions.js'
 import {harbourLife} from './harbour-life.js'
 import * as T from '../../vendor/three.module.min.js'
@@ -157,18 +157,7 @@ export function seaView(renderer,kit,c){
  sun.position.set(-11,21,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024)
  Object.assign(sun.shadow.camera,{left:-19,right:19,top:19,bottom:-19,near:.1,far:57})
  sun.shadow.bias=-.00032;sun.shadow.normalBias=.021
- const sky=new T.Mesh(new T.SphereGeometry(130,24,12),new T.ShaderMaterial({
-  uniforms:{time:u.time,grain:kit.detail39,atmosphere:{value:V(.745,.797,.807)},dark:{value:0}},side:T.BackSide,depthWrite:false,
-  vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`varying vec3 v;uniform sampler2D grain;uniform float time,dark;uniform vec3 atmosphere;
-  void main(){
-   vec3 d=normalize(v);
-   vec2 q=d.xz*.066/(max(d.y,0.)+.09)+time*.001;
-   vec2 cloud=texture2D(grain,q).rg;
-   float haze=smoothstep(.43,.76,cloud.x*.88+.12*cloud.y);
-   vec3 sky=mix(atmosphere,mix(vec3(.39,.61,.75),vec3(.029,.05,.106),dark),smoothstep(.0,.42,d.y));
-   gl_FragColor=vec4(mix(sky,mix(vec3(.95,.94,.89),atmosphere,dark),haze*.7*smoothstep(.0,.09,d.y)),1.);
-  }`}))
+ const sky=seaDome(u.time,kit.detail39)
  scene.add(sky)
  scene.background=new T.Color(0xbecbce);scene.fog=new T.Fog(0xbecbce,18,57)
  const air=new T.HemisphereLight(0xfffaff,0xbac6ce,1.73)

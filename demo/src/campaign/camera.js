@@ -93,57 +93,112 @@ export function drift(from,sites,aspect){
  }
 }
 
-// Les commandes de construction attendent hors de l’écran jusqu’au retour.
-// Un seul bouton supplémentaire, local à la contemplation, fige le cadre sans
-// arrêter ni les habitants ni le cycle du jour.
-export function lookout(toolbar,eye,reduced){
+// Les trois angles ont le même point de visée. Sur un grand plateau,
+// le premier passage à l’horizon rapproche la caméra de ce point.
+export const angles=[1.11,.57,.185]
+export function inclined(view,index){
+ const ratio=max(1,view.aspect)
+ const span=index===0?view.span:min(view.span,(index===1?6.6:4.7)*ratio)
+ return {...view,angle:angles[index],span}
+}
+
+// Attendre un vrai glissement commun aux deux doigts. Sur mobile un seul
+// doigt change par événement, même pour un pincement symétrique.
+export function tiltGesture(pair,angle,height){
+ const start=pair.map(p=>p.clientY)
+ let mode=''
+ return points=>{
+  if(mode==='zoom')return
+  const a=points[0].clientY-start[0],b=points[1].clientY-start[1]
+  if(!mode){
+   if(a*b<0&&Math.abs(a-b)>19){mode='zoom';return}
+   if(a*b<=0||min(Math.abs(a),Math.abs(b))<8)return
+   if(Math.abs(a-b)>max(18,Math.abs(a+b)*.38))return
+   mode='tilt'
+  }
+  return max(.105,min(1.38,angle+(a+b)*.94/height))
+ }
+}
+
+export function lookout(toolbar,eye,reduced,repaint){
  const button=document.createElement('button')
  button.id='stillView'
  button.hidden=true
- toolbar.append(button)
- let saved,move,hold=false,manual=false
+ const strip=document.createElement('div')
+ strip.id='views3d'
+ strip.setAttribute('role','group')
+ strip.setAttribute('aria-label','Angle de vue')
+ const presets=['Dessus','Relief','Horizon'].map((name,i)=>{
+  const el=document.createElement('button')
+  el.type='button';el.textContent=name
+  el.onclick=()=>choose(i)
+  strip.append(el)
+  return el
+ })
+ strip.hidden=true
+ toolbar.append(button,strip)
+ let saved,move,hold=false,manual=false,transition,anchor,still
  function label(){
   button.textContent=hold?'Reprendre la balade':'Rester ici'
   button.hidden=!saved||!move
+  strip.hidden=!saved
+ }
+ function mark(index){
+  presets.forEach((b,i)=>b.setAttribute('aria-pressed',String(index===i)))
  }
  function stop(){
-  if(!saved||!move||manual)return
-  manual=true
-  hold=true
+  transition=null
+  if(!saved||manual)return
+  manual=hold=true
   label()
+ }
+ function choose(index){
+  stop()
+  const from=anchor(),to=inclined(from,index)
+  transition={from,to,age:0}
+  mark(index)
+  if(still||reduced.matches){transition=null;repaint(to)}
  }
  function close(){
   if(!saved)return
   const previous=saved
-  saved=move=null;button.onclick=null
+  saved=move=transition=anchor=null;button.onclick=null
   document.body.classList.remove('contemplating')
   eye.setAttribute('aria-pressed','false')
   label()
   return previous
  }
- function start(view,anchor,sites,aspect,still,ended){
-  saved=view
+ function start(view,readView,sites,aspect,frozen,ended){
+  saved=view;anchor=readView;still=frozen
   hold=manual=false
   move=still?null:drift(view,sites,aspect)
   document.body.classList.add('contemplating')
   eye.setAttribute('aria-pressed','true')
   eye.textContent=eye.title=ended?'Revoir toute l’île':'Reprendre la construction'
-  label()
+  mark(1);label()
   button.onclick=()=>{
    hold=!hold
    if(!hold&&manual){
     const current=anchor()
+    transition=null
     move=drift(current,sites,current.aspect)
-    manual=false
+    manual=false;mark(1)
    }
    label()
   }
   if(still)return drift(view,sites,aspect)(3.9)
  }
  function advance(dt){
+  if(transition){
+   transition.age+=dt
+   const u=reduced.matches?1:min(1,transition.age/1.26)
+   const view=interpolate(transition.from,transition.to,u)
+   if(u===1)transition=null
+   return view
+  }
   if(!move||hold)return
   if(reduced.matches){stop();move=null;label();return}
   return move(dt)
  }
- return {get active(){return !!saved},start,stop,close,advance}
+ return {get active(){return !!saved},start,stop,close,advance,tilt(){stop();mark(-1)}}
 }
