@@ -486,7 +486,7 @@ export function floatingVillage(renderer,ship){
   ship.visible=true
   ship.position.copy(f.boat);ship.position.y+=.024*sin(clock*2.7)
   ship.rotation.set(.039*sin(2.4*clock),.017*sin(clock),(.07+.14*f.wind)*sin(1.7*clock),'YXZ')
-  ship.scale.setScalar(1.34);ship.userData.wave(clock)
+  ship.scale.setScalar(1.34);ship.userData.wave(clock,f.wind,1-f.dawn)
   u.boat.value.set(f.boat.x,f.boat.z,f.go)
   camera.position.copy(f.eye)
   camera.lookAt(f.focus);camera.fov=f.fov;camera.aspect=aspect;camera.updateProjectionMatrix()

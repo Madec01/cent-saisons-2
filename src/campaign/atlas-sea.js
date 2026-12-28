@@ -1,3 +1,4 @@
+import {sailboat} from './expedition-boat.js'
 import {handover,openWaterShader} from './arrival.js'
 import {regions} from './regions.js'
 import {harbourLife} from './harbour-life.js'
@@ -10,7 +11,7 @@ const {sin,cos,min,max,PI}=Math
 const smooth=x=>{x=max(0,min(1,x));return x*x*(3-2*x)}
 const mix=(a,b,t)=>a+(b-a)*t
 
-// Bateau de la faune marine, vu de dos au ras de la houle à l’approche.
+// Faune marine, vue au ras de la houle à l’approche.
 function hull(name){
  const [coords,parts]=marineModels[name]
  const vertex=[],color=[]
@@ -28,68 +29,6 @@ function hull(name){
  g.computeVertexNormals()
  return new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.88}))
 }
-function sailboat(){
- const ship=new T.Group()
- ship.add(hull('Voilier'))
- const rail=[],wood=new T.MeshStandardMaterial({color:0x985230})
- function rod(a,b,r){
-  const u=new T.Vector3(...a),v=new T.Vector3(...b),dir=v.clone().sub(u)
-  const beam=new T.CylinderGeometry(r,r,dir.length(),6,1,true)
-  beam.applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize()))
-  beam.translate(...u.lerp(v,.5).toArray())
-  rail.push(...beam.toNonIndexed().attributes.position.array)
-  beam.dispose()
- }
- for(const s of [-1,1]){
-  rod([s*.097,.14,-.415],[0,.91,.08],.003)
-  rod([s*.103,.145,-.416],[s*.158,.127,-.22],.008)
-  rod([s*.158,.127,-.22],[s*.14,.12,.128],.008)
- }
- for(let i=0;i<5;i++)rod([-.102,.092-i*.03,-.419],[.102,.092-i*.03,-.419],.012)
- // Deux voiles bordées de toile, gonflées et orientées de part et d’autre du mât.
- const canvas=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:1,emissive:0x412b16})
- for(const side of [-1,1]){
-  const sail=new T.PlaneGeometry(1,1,18,16),pos=sail.attributes.position,colors=[]
-  const edge=[],foot=[]
-  for(let i=0;i<pos.count;i++){
-   const h=pos.getY(i)+.5,u=pos.getX(i)+.5
-   const billow=.106*sin(PI*u)*(.4+.6*sin(PI*h))
-   const reach=(side===1?.43:.29)*(1-h**1.32)*u
-   const x=-side*(.014+reach+billow*.63)
-   const z=.078+side*(reach*.86+billow+.016)
-   const y=.23+h*(side===1?.65:.59)+.043*u*(1-h)-.024*sin(PI*u)*(1-h)
-   pos.setXYZ(i,x,y,z)
-   const color=new T.Color(i%19===0||i%19===18||i>=304?0xbf671d:side===1?0xd6ac6c:0xf0dfbb)
-   color.multiplyScalar(.91+.09*cos(u*PI*8))
-   colors.push(color.r,color.g,color.b)
-   if(i%19===18)edge.push([x,y,z])
-   if(i>=304)foot.push([x,y,z])
-  }
-  sail.setAttribute('color',new T.Float32BufferAttribute(colors,3))
-  sail.computeVertexNormals()
-  ship.add(new T.Mesh(sail,canvas))
-  for(const seam of [foot,edge])for(let i=1;i<seam.length;i++)rod(seam[i-1],seam[i],.003)
-  rod(edge.at(-1),[0,.13,side===1?.477:-.419],.003)
- }
- const rig=new T.BufferGeometry()
- rig.setAttribute('position',new T.Float32BufferAttribute(rail,3))
- rig.computeVertexNormals()
- ship.add(new T.Mesh(rig,wood))
- const pennant=new T.Mesh(new T.PlaneGeometry(.245,.064,10,1),new T.MeshBasicMaterial({color:0xc8361e,side:T.DoubleSide}))
- pennant.position.set(-.122,.921,.08)
- ship.add(pennant)
- ship.userData.wave=t=>{
-  const p=pennant.geometry.attributes.position
-  for(let i=0;i<p.count;i++){
-   const k=.5-p.getX(i)/.245
-   p.setZ(i,k*.038*sin(8*k-5*t))
-   p.setY(i,(i<11?.031:-.031)*(1-.29*k)+k*.018*sin(7*k-5*t))
-  }
-  p.needsUpdate=true
- }
- return ship
-}
-
 // Mouettes articulées au-dessus du sillage.
 function gull(){
  const bird=new T.Group()
@@ -260,11 +199,11 @@ export function seaView(renderer,kit,c){
   ship.scale.setScalar(scale)
   ship.rotation.set(.039*sin(2.4*time),yaw+PI,.07*sin(1.7*time)-.052*close,'YXZ')
   ship.position.copy(position);ship.position.y=.045+.026*sin(time*2.7)
-  ship.userData.wave(time)
   const opal=area.sea.id==='opal',tide=.5-.5*cos(time*.092)
   const night=title?0:smooth((tide-.58)/.4)*coast
   const breeze=.5+.5*sin(time*.16+1.6*p.angle)
   const squall=travelling?smooth((progress-.19)/.17)*(1-smooth((progress-.42)/.26)):0
+  ship.userData.wave(time,squall,night)
   sun.intensity=2.02-1.79*night-.55*squall-(opal?.28:0)
   air.intensity=1.73-.93*night
   air.color.setHex(opal?0xe5f0ff:0xfffaff).lerp(new T.Color(0x7394ce),night)

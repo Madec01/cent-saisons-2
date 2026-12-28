@@ -128,7 +128,7 @@ export function crossingStage(scene,water){
   boat.scale.setScalar(scale)
   boat.rotation.set(.039*sin(2.4*time),heading+PI,.07*sin(1.7*time)-.052*flight.close,'YXZ')
   boat.position.copy(ship);boat.position.y=.045+.026*sin(time*2.7)
-  boat.userData.wave(time)
+  boat.userData.wave(time,0,night)
   surfUniforms.offshore419.value.set(1-ease(t,handover,.283),area.sea.id==='opal'?1:0)
   bow419.value.set(ship.x,ship.z,scale,max(.0001,flight.speed))
   course419.value.set(forward.x,forward.z,fog.near,fog.far)

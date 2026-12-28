@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='794bf8b6370f8af0'
+const version='c01cac16a5f6a62d'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/naturalist-cover.webp": "aca9f3b260b6c7f3737ebdbdb3ce34010241333bc3a424c0e2373b9d6c0c646c",
@@ -246,7 +246,7 @@ const revisions={
  "assets/wonders/52.webp": "2330d55c49056075d8d3d2341ab503addf6b440d09bbf078e1933effcd11e4fb",
  "assets/wonders/53.webp": "607b378f14fbdfce1a0e174c2a22cb762b99fc2687d4a44bb907987d3351d1c1",
  "campaign.css": "32ab59a71dc7ed8c8620d8130ac29c25b01e9972869bf1a074eacb586e5d3b06",
- "index.html": "0d304b7105e0f9520fe2252d7c7aac9356f0f4a759c619f4c29fdb22bac75ec0",
+ "index.html": "5861b4060ca45d94dc49f34a18b8be64450d04254a1968bd3670571d2c2fef33",
  "loom.css": "7345790a42291710968db0aa208aa9431dd499a2462fdb11a26d81cff22da3c3",
  "manifest.webmanifest": "f36b0e5e0a0d3eabd26e12b951c132fcb2224833fd2d828a2a4f235d59a5677a",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
@@ -258,9 +258,9 @@ const revisions={
  "src/campaign/anchoring.js": "0c0a80ef58b36cc03a03e991938d8766d0742db4fae990f38898f3b739cc4ad1",
  "src/campaign/ancient-oak.js": "de9bc3190d7b3c2b66d7bbb73890472c0e368b3d4e89aa79e6282782fb1c5db9",
  "src/campaign/archipelago.js": "f38c80d0b48cee73fe78ec06c373fb1fab8d443997e37589e23b394d6381701e",
- "src/campaign/arrival.js": "67b462e70fd8e45f254c415659051ca08a78b23468cd2655c00a3ef0b611383b",
+ "src/campaign/arrival.js": "82a1b2a8516a403c8145a1c9206e4d4881e5ed993c2038d48ea999273ca8e559",
  "src/campaign/atlas-guide.js": "a8e8c919698e95b267a1b9daf59ef9b78a0cc59bf220356bb76288e194a2dfaf",
- "src/campaign/atlas-sea.js": "4e7d1df3bcf6a96ab869b0a878293761bc6adb35d806ffc90bf448df884b8f7d",
+ "src/campaign/atlas-sea.js": "65a470596ba297d104106d61f351568185c61085333ea084b8c6a7296b14ee92",
  "src/campaign/beach.js": "a5ec32c40e368fdce8313a295a169f24d4be05d7293c4500ebe7471813fb5a32",
  "src/campaign/bequest.js": "81e799169e8bf4205b5db518aebbb5584e54a9756c0a1042d25d9c2ed10e0c3e",
  "src/campaign/book.js": "5e79759f3895a71889ca8e2937be50212dee70f9aae46b340f49f6bcc2aa1d57",
@@ -282,9 +282,10 @@ const revisions={
  "src/campaign/enchantment.js": "608d9c1e43fed6f0d73cfe27fc72ec5c84e806d6e1335a9ebb9c890d5ead08c7",
  "src/campaign/encremer.js": "7764b058427d8370687742976aea84d2506e2c40ce7fdf5ce0718126520816eb",
  "src/campaign/engraving.js": "1b42b6c9e51f38e7e9996973abaa3e0ddaf13cd784beee740aed4fd410eb309c",
+ "src/campaign/expedition-boat.js": "626695fb07ee98799c6108acbdbed1a3776505db8914e36534a0054cfa09bbfc",
  "src/campaign/feedback.js": "ef86c9e7e23de2f4b6b2ec0366d919104c25397ad258d5ed59369ef073ec717e",
  "src/campaign/first-voyage.js": "8a49047e57e74e02c15905170d708b2de32d60755bd5411eb9078b191abe9cde",
- "src/campaign/floating-village.js": "6029a2a4f1251b90ff2864c4266fd8e91ba4634f7c7786f219e1ee6cd21f1416",
+ "src/campaign/floating-village.js": "984821fe5030a2f58885332ba41aca618c1084e872463d84445f3cce66c34f04",
  "src/campaign/free-island.js": "adad315b293973d5d714e88d4b3cb247b00b60f36e2f1cc762d8cbecd346e3b1",
  "src/campaign/frost.js": "853f78c904ad5b907ee9c5f06278c8b8e9dea6a6ed70f0c3f7913e01a0ef4ebb",
  "src/campaign/gorge-echo.js": "c4ce2ceb6611cc320c3a57d0ca37a7c37550c94dbe26cc04162c7efdee29ff87",
@@ -439,7 +440,7 @@ const revisions={
  "src/giant-grove.js": "3f84510962e0efbaf89b0d4ab2945af6be762657441ca2956ef30df869ae29d0",
  "src/install.js": "031f4395e7b357d6c51db19961beb56c9ff0146df770f6f77b6a6fa4c9f6f00f",
  "src/landmarks.js": "697a385b06a493302b0313df1fb4f8dd6b3169536fc141cf638481487a98c80c",
- "src/main.js": "c5a312232aa3a3396a4edd1acf0273547aa18937bef72af712c4849c39734eef",
+ "src/main.js": "f0b66f49a31be333bd94b7d37b831cb3687016d38bbf6b5b25470f9166c0a1e1",
  "src/screen.js": "10a88411f2dcee8d7e5d1c7b0ab03117694cacb3afdf43be77e1bcd29c3ad58b",
  "src/travel-seed-art.js": "eaf86bfface9737e6fb1cb8a35fde29ff21bf59a79c9b6f5d4b637052cd8c911",
  "src/update.js": "f1e40eff128ff3a14aba21fc6e71c5c4ab8b0dce1881d75e0ffd5c11c78e7e04",

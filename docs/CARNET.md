@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.97.1 et démo 1.57.1 · Le voilier du navigateur
+
+- Le prologue, la mer de l’atlas et l’approche d’une île partagent une coque galbée à bordés de bois, un pont latté, une cabine vitrée, une barre à roue et deux fanaux. La rose des vents de la voile se retrouve sur le tableau arrière.
+- Les voiles cousues se gonflent au vent et la flamme rouge se déploie en tête de mât. Les fenêtres prennent une teinte ambrée le soir. Le suivi du voilier au large utilise le même modèle en gros plan et conserve la silhouette légère à distance.
+- Les quatre maillages du voilier détaillé rassemblent 4 458 triangles. Les deux scènes partagent la coque et la toile peinte, tout en gardant leurs propres animations et éclairages. Contrôle du vent, de la nuit et du retour à l’état initial dans tests/expedition-boat.mjs. Rendu vérifié sous Chromium avec WebGL logiciel, fluidité à confirmer sur téléphone.
+
 ## V4.97 et démo 1.57 · Des premiers bourgeons à la pleine floraison
 
 - Les douze terrains du Souffle de vie gagnent en contraste entre l’enracinement et l’harmonie parfaite. Les jeunes arbres et les floraisons de départ sont plus modestes. Les forêts et vergers déploient leurs couronnes. Les hameaux complètent leurs rues aux rangs 2, 3, 5 et 6 selon la place libre.

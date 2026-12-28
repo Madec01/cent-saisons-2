@@ -55,6 +55,7 @@ import {notebook} from './campaign/notebook.js'
 import {transmission} from './campaign/bequest.js'
 import {landscapeGoal} from './campaign/harmony.js'
 import {voyage,takeoffTime,awakeningTime,awakeningFrame,postcard} from './campaign/voyage.js'
+import {sailboat} from './campaign/expedition-boat.js'
 import {marineModels} from './campaign/marine-models.js'
 import {seaLane} from './campaign/marine.js'
 import {planLandscapes,paintSite,moorBoats,localScenery} from './campaign/scenic-art.js'
@@ -6655,6 +6656,7 @@ for(let k=0;k<2;k++){
 }
 // Les visiteurs du large sont décoratifs. Ils ne modifient ni habitats ni score.
 const visitors45=[]
+let coastalBoat
 const swimmers45=painted.clone(),swimTime45={value:0}
 swimmers45.onBeforeCompile=shader=>{
  shader.uniforms.swimTime=swimTime45
@@ -6687,8 +6689,14 @@ function launch45(){
   }
   const boat=title==='Voilier',pod=title==='Dauphins'
   const members=Array.from({length:pod?3:1},(_,i)=>{
+   if(boat){
+    const group=figure()
+    cast33(group,title)
+    group.add(coastalBoat??=sailboat())
+    return group
+   }
    const body=cast33(theatre,title)
-   if(!boat)body.material=swimmers45
+   body.material=swimmers45
    if(i===2)body.scale.setScalar(.81)
    return body
   })
@@ -6711,6 +6719,11 @@ function launch45(){
     let pitch=0,roll=0,h=0
     if(boat){
      const gale=weatherNow.storm
+     // Garder le petit modèle à distance, avec une marge pour éviter les bascules au zoom.
+     const [distant,close]=body.children
+     close.visible=follow===view||cv.width/span>(close.visible?70:85)
+     distant.visible=!close.visible
+     if(close.visible)close.userData.wave(sec,gale,night.value)
      h=.009*sin(sec*2.39)+gale*.045*sin(sec*3.1)
      pitch=.043*cos(sec*1.83)+gale*.114*cos(sec*3.1)
      roll=.107+.063*sin(sec*2.67)+gale*.17*sin(sec*2.22)
