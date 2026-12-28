@@ -1,3 +1,5 @@
+import {vitality} from './campaign/vitality.js'
+import {cultivate,registerLand} from './campaign/living-land.js'
 import {prepareRefuges,registerRefuges,dressRefuge,highLife,visitorNames} from './campaign/refuges.js'
 import {vitalityLens} from './campaign/vital-lens.js'
 import {stampResult,cardEdition} from './campaign/impressions.js'
@@ -908,7 +910,7 @@ function obj(id,x,y,z,k,angle=0,unfold=false){
  m.scale(new T.Vector3(k*(.81+.39*a),k,k*(.86+.32*b)))
  m.multiply(new T.Matrix4().makeRotationZ((a-b)*.14))
  }else m.scale(new T.Vector3(k,k,k))
- m.setPosition(x,y,z);if(unfold)m.unfold=true;(instances[id]??=[]).push(m)}
+ m.setPosition(x,y,z);if(unfold)m.unfold=unfold;(instances[id]??=[]).push(m)}
 let submeshes=[]
 function flush(){
  if(p.length){
@@ -939,6 +941,7 @@ function flush(){
 p=[];c=[];for(let [id,list] of Object.entries(instances)){let o=new T.InstancedMesh(lib[id],/^Culture36/.test(id)?straw:/Touffe39|Corolles39|Ajonc37|BruyereRose37|BruyereViolette37|Oyat37|Massette37|Bouquet|Bois35|Sakura|Pommier|Peuplier|Saule|Couronne|Sapin|Meleze|Oak|Birch|Honey|Rust|Snow|Roseaux|Fleurs|Boutons/.test(id)?foliage:solid,list.length);list.forEach((v,i)=>{
   o.setMatrixAt(i,v)
   if(v.unfold)(o.userData.unfold??=[]).push(i)
+  if(typeof v.unfold==='number')(o.userData.initialSize??=[])[i]=v.unfold
  });o.name=id;if(o.material===straw)bindCrops34(o,list);o.castShadow=o.material!==straw&&!id.startsWith('Bouquet');o.receiveShadow=true;world.add(o)}instances={}}
 function rnd(i,j=0){let t=Math.imul(i,374761393)^Math.imul(j,668265263);t=Math.imul(t^(t>>>13),1274126177);return ((t^(t>>>16))>>>0)/4294967296}
 function noise(x,z){let a=floor(x),b=floor(z),u=x-a,v=z-b;u*=u*(3-2*u);v*=v*(3-2*v);return ((1-u)*rnd(a,b)+u*rnd(a+1,b))*(1-v)+v*((1-u)*rnd(a,b+1)+u*rnd(a+1,b+1))-.5}
@@ -3678,7 +3681,9 @@ function terrain(t,map){
  // Une silhouette dominante sur le bord de la clairière, loin des
  // chemins et des ruines. Le pied du grand arbre reste libre.
  let crown
- if(f===1&&(t.sanctuary||hash(843)<.64||!q&&!r)){
+ const life=t.vital?.level||0
+ const ancient=t.sanctuary||hash(843)<.64||!q&&!r
+ if(f===1&&(ancient||life>=5)){
   for(let i=0;i<7;i++){
    const a=hash(2710)*PI*2+i*2.4,r=.78+.22*hash(2700+i)
    const x=X+r*cos(a),z=Z+r*sin(a),h=H(x,z)
@@ -3686,7 +3691,10 @@ function terrain(t,map){
    if([1,-1].some(v=>onPath(x+v*.22,z)||onPath(x,z+v*.22)||abs(h-H(x+v*.18,z))>.048||abs(h-H(x,z+v*.18))>.048))continue
    const id=t.gorge?'Bois35Cedre':t.wind?'Bois35Erable':t.opal?'Bois35PinMaritimeOpale':'Bois35Ancetre'
    const scale=(t.gorge?1.58:t.wind?1.67:t.opal?1.52:1.04)+hash(2770)*.16+(t.sanctuary?.16:0)
-   obj(id,x,h-.029,z,scale,t.opal?.22+.24*noise(x,z):a)
+   const canopy=n=>1+(n>=3?.083:0)+(n>=5?.092:0)+(n===6?.084:0)
+   const before=canopy(t.vital?.from||0),after=canopy(life)
+   const grew=t.vital?.fresh&&after>before
+   obj(id,x,h-.029,z,scale*after,t.opal?.22+.24*noise(x,z):a,grew&&(!ancient&&t.vital.from<5||before/after))
    trees.push([x,z]);crown={x,z}
    if(t.sanctuary)closeup35(t.sanctuary,x,h+.59,z,4.2,.53)
    closeup35(t.gorge?'Cèdre des corniches':t.wind?'Érable des cimes':t.opal?'Grand pin du vent':'Chêne centenaire',x,h+.411,z,3.65,.42)
@@ -3729,7 +3737,9 @@ function terrain(t,map){
  if(f===1)scale*=1.08+.35*patch
  if(id==='Bois35PinMaritimeOpale')scale*=.87+.22*w
  let rot35=id==='Bois35PinMaritimeOpale'?.23+.64*noise(x,z)+.51*(v-.5):id.startsWith('Bois35PinMaritime')?.27+.44*noise(x,z):w*6
- obj(id,x,y-.032,z,scale,rot35)
+ const up=n=>f===1&&n>=3&&v>.52?1+.068*(n-2):1
+ const spread=up(life),before=up(t.vital?.from||0)
+ obj(id,x,y-.032,z,scale*spread,rot35,t.vital?.fresh&&before<spread&&before/spread)
  if(scale>.96&&id==='Bois35Meleze')closeup35('Mélèzes',x,y+.32,z,3.54,.48)
  if(scale>.85&&id.startsWith('Bois35PinMaritime'))closeup35(t.opal?'Pins du vent':'Pins du rivage',x,y+.24,z,3.45,Math.atan2(x-X,z-Z)+.42)
  if(scale>.86&&id==='Bois35Erable')closeup35('Érables',x,y+.29,z,3.45,.42)
@@ -3737,6 +3747,7 @@ function terrain(t,map){
  }
  understory(t,hash,onPath,crop,trees)
  springGarden(t,hash,onPath,trees,(x,z)=>margin(x-X,z-Z),center,crop)
+ if(t.vital&&[0,1,3].includes(f))cultivate(t,{hash,onPath,crop,season,obj,view:closeup35})
  if(t.refuge)dressRefuge(t,{hash,onPath,crop,season,obj,view:closeup35})
 }
 import {evaluate} from './game/fauna.js'
@@ -4031,6 +4042,7 @@ const travelTint={value:new T.Vector3()}
 const sprout={value:new T.Vector4(0,0,1,1)}
 for(const j of [0,1])lib['Corolles39Ouvertes'+j]=lib['Corolles39'+j]
 registerRefuges(model,T)
+registerLand(model,T)
 const lee=shelter(T),celebrateHomes=festivities(T,scene)
 solid.onBeforeCompile=shader=>{
  Object.assign(shader.uniforms,lee.uniforms)
@@ -4808,6 +4820,7 @@ function seasonTap(t,same){
  // act() déplace l’objet du plateau en place. Conserver son ancien
  // relief et la vue avant que draw() ne libère les lots du terrain.
  const origin=from&&tileList.find(v=>v.q===from.q&&v.r===from.r)
+ const priorLife=vitality(campaign.game)
  if(!campaign.act(kind,t.q,t.r,...(from?[from.q,from.r]:[]))){
   seasonChoice(null);return
  }
@@ -4824,7 +4837,7 @@ function seasonTap(t,same){
  }
  // Les dons et Éclosion ajoutent un terrain sans avancer la file.
  // Le Grand gel, lui, transporte la terre existante avec son propre vol.
- syncCampaign(false,true,null,origin?null:t)
+ syncCampaign(false,true,null,origin?null:t,priorLife)
  if(flight){frost=flight;frost.start=clock}
  if(autoFrame)fit(!!(flight||drop))
  else paint()
@@ -5265,6 +5278,16 @@ function draw(arrival=false,deferPaint=false,plot=null){
  // Une pousse peut se produire avant le premier tour ou entre deux tours.
  const last=action&&!paused?map.get(key(action.q,action.r)):null
  if(campaign&&firstSpring!==0)prepareRefuges(board,map,last&&!action.offered?action.result.closes:[])
+ const life=campaign?.game?.board===board&&!onMap?vitality(campaign.game):null
+ if(life){
+  const before=last&&(action.result?.vitality?.before||action.priorLife)
+  for(const [k,t] of map){
+   const now=life.cells.get(k)
+   if(!now||t.legend||t.dormant||t.landscape)continue
+   const from=before?before.cells.get(k)?.level||0:now.level
+   t.vital={...now,from,fresh:!!before&&from<now.level,placed:last?{q:last.q,r:last.r}:null}
+  }
+ }
  const bridge=last&&action.bridge?map.get(key(action.bridge.q,action.bridge.r)):null
  if(!paused&&!preparing&&bankMode36===mode){
   for(const t of tileList)if(t.f===4||t.lagoon37){
@@ -6146,6 +6169,19 @@ function beginPose(action,prior){
  }else{
   sound('tile_place_'+timbre,.205,wet?.29:.40);sound(wet?'rise':'tile_bounce',.305,wet?.105:.16)
  }
+ if(!reducedHouse.matches){
+  for(const m of world.children){
+   const indices=m.userData.unfold
+   if(!indices||a.objects.includes(m)||a.growing.some(g=>g.m===m))continue
+   const original=m.instanceMatrix.array.slice(),delays=new Float32Array(m.count).fill(-2)
+   for(const i of indices){
+    const x=original[i*16+12],z=original[i*16+14]
+    delays[i]=.79+.33*rnd(i,84)+.14*sin(x+.6*z)
+   }
+   m.frustumCulled=false
+   a.growing.push({m,original,delays,unfold:indices})
+  }
+ }
  // Une terre offerte ne rejoue ni le décompte ni les récompenses du dernier tour.
  if(action.offered){tickPose();return}
  if(!result.closes.length&&result.total>0)item('stars',center,a.surge?1.08:.26,.9,{count:7,color:gold})
@@ -6188,19 +6224,6 @@ function beginPose(action,prior){
     }
     m.frustumCulled=false
     a.growing.push({m,original,delays,flower:true})
-   }
-  }
-  if(!reducedHouse.matches){
-   for(const m of world.children){
-    const indices=m.userData.unfold
-    if(!indices||a.objects.includes(m)||a.growing.some(g=>g.m===m))continue
-    const original=m.instanceMatrix.array.slice(),delays=new Float32Array(m.count).fill(-2)
-    for(const i of indices){
-     const x=original[i*16+12],z=original[i*16+14]
-     delays[i]=.79+.33*rnd(i,84)+.14*sin(x+.6*z)
-    }
-    m.frustumCulled=false
-    a.growing.push({m,original,delays,unfold:indices})
    }
   }
   a.closed=result.closes
@@ -6342,7 +6365,8 @@ function tickPose(){
    if(unfold){
     const arr=m.instanceMatrix.array
     for(const i of unfold){
-     const k=max(.001,smooth01((t-delays[i])/.68))
+     const start=m.userData.initialSize?.[i]||0
+     const k=max(.001,start+(1-start)*smooth01((t-delays[i])/.68))
      for(const j of [0,1,2,4,5,6,8,9,10])arr[16*i+j]=original[16*i+j]*k
     }
     m.instanceMatrix.needsUpdate=true
@@ -7097,7 +7121,7 @@ const pollinators=[]
 function insects33(){
  if(season>1||nectar.length<4)return
  const garden=tileList.find(t=>t.apiary)?.apiary
- const pockets=tileList.filter(t=>t.refuge?.bloom).map(t=>t.refuge.bloom).slice(0,2)
+ const pockets=tileList.filter(t=>t.refuge?.bloom||t.meadowBloom).sort((a,b)=>(b.vital?.level||0)-(a.vital?.level||0)).map(t=>t.meadowBloom||t.refuge.bloom).slice(0,3)
  let groups=min(7,max(Math.ceil(nectar.length/44),pockets.length+1))
  for(let i=0;i<groups;i++){
   let a=nectar[floor((.4+i*.618)%1*nectar.length)]
@@ -7911,7 +7935,7 @@ const visualTile=t=>t.family==='ruins'?3:t.family==='meadow'&&t.variant===3?11:k
 function offeredPose({q,r},f){
  return paused||reducedHouse.matches?null:{q,r,f,offered:true}
 }
-function syncCampaign(placed,reframe=false,seedOrigin=null,bonus=null){
+function syncCampaign(placed,reframe=false,seedOrigin=null,bonus=null,priorLife=null){
  if(!placed)loomGust.value.x=-100
  const g=campaign.game
  board=g.board;score=g.score;choice=g.current?visualTile(g.current):0
@@ -7930,6 +7954,7 @@ function syncCampaign(placed,reframe=false,seedOrigin=null,bonus=null){
   else queued=offeredPose(bonus,visualTile(board.get(bonus.q,bonus.r)))
  }
  if(queued){
+  if(priorLife)queued.priorLife=priorLife
   queued.seedOrigin=seedOrigin
   const piece=grid.getObjectByName('Miniature')
   if(piece){grid.remove(piece);queued.piece=piece}
@@ -9333,7 +9358,7 @@ function deer38(){
    }
    if(points.length>=15){
     const end=points.at(-1),d=min(1,...m.trunks.map(([x,z])=>hypot(x-end.x,z-end.z)))
-    const score=d+.018*points.length
+    const score=d+.018*points.length+(t.vital?.level>=5?.42:0)
     if(score>top38){trail=path38(points);top38=score}
    }
   }

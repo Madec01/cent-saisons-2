@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict'
+import {cultivate} from '../src/campaign/living-land.js'
+
+function run(f,level,season=1,region='',pts=1){
+ const t={q:1,r:-1,x:0,z:0,f,near37:[],trunks:[],geo:{peak:1.9},edges:[],
+  H(x,z){return f===0?.12+1.5*Math.max(0,1-Math.hypot(x,z)/1.62):.14},
+  water(){return 1},
+  vital:{level,from:Math.max(0,level-1),fresh:true,links:[{tile:{q:2,r:-1,family:'forest'},pts}]}}
+ if(region)t[region]=1
+ const decor=[]
+ cultivate(t,{hash:i=>Math.abs(Math.sin(i*12.23))%1,crop:()=>false,onPath:()=>false,season,view(){},
+  obj:(id,...v)=>{assert.ok(v.slice(0,5).every(Number.isFinite),id);decor.push([id,...v])}})
+ return decor
+}
+for(const f of [0,1,3]){
+ for(let l=1;l<=6;l++){
+  const list=run(f,l)
+  assert.ok(list.some(row=>row.at(-1)),[f,l])
+  assert.deepEqual(list,run(f,l))
+  for(const region of ['opal','wind','gorge'])for(let s=0;s<4;s++)run(f,l,s,region)
+ }
+}
+assert.ok(run(3,0,1,'',-1).some(a=>a[0]==='Bloc390'))
+assert.ok(run(3,6,1,'wind').some(a=>a[0]==='Bouquet90Vent'))
+assert.ok(run(0,6,1,'gorge').some(a=>a[0]==='Bois35Cedre'))
+console.log('Paliers des terres et lisières · OK')

@@ -74,7 +74,7 @@ export function dressRefuge(t,{hash,onPath,crop,season,obj,view}){
  const ref=t.refuge
  if(!ref||t.dormant||t.legend||t.dry||t.landscape)return
  const near=ref.near,winter=season===3,taken=[]
- const vacant=(p,r)=>!onPath(p.x,p.z)&&!t.trunks.some(([x,z])=>hypot(x-p.x,z-p.z)<r)&&!taken.some(a=>d2(p,a)<r)
+ const vacant=(p,r)=>!t.buds?.some(a=>d2(p,a)<r+a.r)&&!onPath(p.x,p.z)&&!t.trunks.some(([x,z])=>hypot(x-p.x,z-p.z)<r)&&!taken.some(a=>d2(p,a)<r)
  function plant(id,p,k=1,dy=-.013,rotation=p.a){
   obj(id,p.x,p.y+dy,p.z,k,rotation,ref.fresh)
   taken.push(p)
@@ -224,7 +224,10 @@ const pulse=(age,duration,fade)=>ease(age/fade)*ease((duration-age)/fade)
 // Le temps des passages appartient à l’île. Les poses suivantes reconstruisent
 // la scène, sans relancer un envol ni réinitialiser la ronde des rapaces.
 export function highLife({tiles,theatre,motion,weather,season,clock,starts,night,wind,detail,lean,reduced,response=()=>1,feature,stamp,batch,mist,plume,stone,froth}){
- const peaks=tiles.filter(t=>t.refuge&&t.f===0)
+ // Les massifs ouverts les plus vivants peuvent déjà accueillir les
+ // visiteurs. La fermeture garde la priorité et son envol particulier.
+ const peaks=tiles.filter(t=>t.f===0&&(t.refuge||t.vital?.level>=3))
+  .map(t=>t.refuge?t:{...t,refuge:{near:t.near37,ledge:t.aerie,pasture:t.vital.level>=5}})
  const residents=[]
  if(!peaks.length)return residents
  for(const t of peaks)if(t.refuge.fresh)starts.set(key(t.q,t.r),clock+.18)
@@ -239,7 +242,7 @@ export function highLife({tiles,theatre,motion,weather,season,clock,starts,night
  }
  // Les oiseaux ne traversent pas les cols, même quand les silhouettes
  // voisines sont plus hautes que le perchoir de départ.
- const t=bands[0]||peaks[0]
+ const t=bands[0]||peaks.reduce((a,b)=>(b.vital?.level||0)>(a.vital?.level||0)?b:a)
  const summit=max(...tiles.filter(p=>p.f===0&&p.geo&&d2(p,t)<5.4).map(p=>p.geo.peak),t.geo.peak)
  const nest=peaks.find(a=>a.refuge.nest)
  const roof=t.geo.root
@@ -275,7 +278,7 @@ export function highLife({tiles,theatre,motion,weather,season,clock,starts,night
   // ou s'éloignent en migration avant l'hiver.
   const led=t.refuge.nest||t.refuge.shelf||{...roof,y:t.geo.peak}
   const coast=!!t.edges?.length
-  for(let i=0;i<(season===2?5:3);i++){
+  for(let i=0;i<(t.refuge.ridge?(season===2?5:3):0);i++){
    const bird=visitors(coast?'tern87':'crag87',coast?'gull':'swallow',coast?'b5c5ce':'394353')
    const root=bird.root
    motion.push(time=>{
@@ -316,7 +319,8 @@ export function highLife({tiles,theatre,motion,weather,season,clock,starts,night
 
  // Une seule bande de brume, modelée par le vent, entre deux sommets.
  const col=bands.find(t=>t.refuge.ridge.length>1)
- const puffs=batch(plume,mist,(col?9:0)+12)
+ const summitMist=peaks.find(p=>p.vital?.level===6)
+ const puffs=batch(plume,mist,(col||summitMist?9:0)+12)
  const dust=batch(stone,froth,26)
  const origin=roof
  // Le dégel et les coulées épousent la pente réelle. Sur un replat,
@@ -344,7 +348,15 @@ export function highLife({tiles,theatre,motion,weather,season,clock,starts,night
  motion.push(time=>{
   let count=0,snow=0
   const k=clamp(wind.value*1.3),local=ease((detail()-11)/32)*min(1.12,response())
-  if(col){
+  if(summitMist&&(!col||!col.refuge.fresh)){
+   const front=(time+phase)%53
+   const strength=local*pulse(front,34,8)*(.063+weather.cloud*.093)
+   if(strength>.002)for(let i=0;i<9;i++){
+    const x=summitMist.x+.63*cos(i*2.4)+.31*sin(time*.27+i)
+    const z=summitMist.z+.72*sin(i*2.4)
+    stamp(puffs,count++,x,summitMist.geo.peak*.58+.12*sin(time*.28+i),z,1.61,strength,1)
+   }
+  }else if(col){
    const wave=(time+phase)%44
    const strength=local*pulse(wave,24,6)*ease((age(col,time)-.72)/2)*(.09+weather.cloud*.065)
    if(strength>.002)for(let i=0;i<9;i++){
