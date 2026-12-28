@@ -81,5 +81,5 @@ for(const t of [0,5,16,22,29]){
  scene.updateMatrixWorld()
  scene.traverse(m=>assert(m.matrixWorld.elements.every(Number.isFinite)))
 }
-assert.deepEqual(views,['Le pont suspendu','Cerf-volant','Les grues blanches'])
+assert.deepEqual(views,['Cerf-volant','Les grues blanches'])
 console.log('Hautes-Voiles ·',Object.keys(windModels).length,'modèles Blender, quatre gradins, miniatures, déplacements et reliefs vérifiés.')

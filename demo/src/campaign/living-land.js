@@ -286,8 +286,16 @@ export function cultivate(t,{hash,onPath,crop,season,obj,view}){
   }
  }else if(f===4||f===7){
   const wet=f===7,swift=t.stream||t.inlet
+  if(t.canyon){
+   // La végétation reste sur les corniches, au-dessus des rapides.
+   for(let i=1;i<=L;i++){
+    const p=spot(200+i,.085,p=>p.y>.25&&t.water(p.x,p.z)>.37,.076)
+    put(i,win||i%2?'WetRoc-02':'Fougere',p,.58+.06*i,.085,-.032)
+   }
+   return
+  }
   const bank=p=>t.water(p.x,p.z)<.38&&p.y<.195
-  const edge=(i,r=.08)=>spot(i,r,bank,.113)
+  const edge=(i,r=.08)=>spot(i,r,p=>bank(p)&&(!t.stream||r<.18||t.water(p.x,p.z)>.215),.113)
   put(1,win?'Roc-01':'Roseaux',edge(93),.88)
   if(L>=2)put(2,win||swift?'WetRoc-02':'Massette37',edge(94),.81,.08,-.032)
   if(!win&&!swift&&L>=2){
@@ -305,7 +313,7 @@ export function cultivate(t,{hash,onPath,crop,season,obj,view}){
   }
   if(L>=4)put(4,wet?'Saule':'Bois35Aulne',edge(96,.18),1.35,.18,-.045)
   if(L>=5){
-   copse(5,215,wet?'Saule':'Bois35Aulne',1.46,bank)
+   if(!t.stream)copse(5,215,wet?'Saule':'Bois35Aulne',1.46,bank)
    t.hide=edge(97,.13)
    if(wet)put(5,'Nid87',edge(98,.1),.83,.1,.005)
   }

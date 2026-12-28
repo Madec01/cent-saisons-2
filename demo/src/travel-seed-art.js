@@ -59,17 +59,7 @@ export function travelSeedArt(group,tile,options){
     block(i%2?strata[3]:strata[2],.18,.79+.71*cos(a),.89*sin(a),.36,.25,.23,0,0,a)
    }
    for(const z of [-.86,.86])block(strata[1],.18,.52,z,.41,.83,.31)
-  }else if(v===0){
-   // La passerelle suit une chaînette peu profonde.
-   for(let i=-8;i<=8;i++){
-    const z=i*.139,y=.65+.21*z*z
-    block(timber,-.25,y,z,.38,.04,.126)
-    for(const side of [-1,1]){
-     block(bark,-.25+.17*side,y+.18,z,.02,.018,.158,0,0,-.4*z)
-     if(!(i%4))block(bark,-.25+.17*side,y+.06,z,.038,.34,.038)
-    }
-   }
-  }else{
+  }else if(v===2){
    for(let i=0;i<7;i++)block(timber,1.08,.24,-.78+i*.113,.4,.045,.103)
    for(const z of [-.76,-.13])for(const x of [.91,1.24])block(bark,x,.115,z,.05,.38,.05)
   }

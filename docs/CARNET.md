@@ -12,6 +12,14 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V5.0.11 et démo 1.75 · Le torrent et les pics de jade
+
+- Les sommets de jade et le Ravin boisé retrouvent leurs silhouettes libres. Les ponts des villages prolongent les chemins sur les deux berges. Aucun pont supplémentaire ne barre une gorge sauvage.
+- Quand une rivière rejoint la mer entre deux versants, la vallée suit les méandres d’un bout à l’autre du massif. Une petite vasque s’ouvre sous la chute et le courant accélère dans les étranglements. Si la mer se referme, les eaux enclavées gardent leur lac. Le guide de Rocambre explique comment composer ce paysage.
+- Les couches de roche, les corniches, les replats arborés et les ravins secs varient avec le relief et la région. Les plantations du Souffle de vie restent sur les corniches, les grues décoratives cherchent une rive calme et les indices en forme de rides suivent le cours d’eau.
+- La Graine des Gorges réutilise le lit du torrent sur une rivière compatible, sans superposer un décor à l’eau. Les règles de pose, le score historique et les sauvegardes sont inchangés.
+- Contrôles sur six orientations, raccord des sols, embouchures et sauvegardes. Rendus WebGL en portrait simulé dans les quatre archipels.
+
 ## V5.0.10 et démo 1.74 · Des arbres à l’échelle des montagnes
 
 - Sur les quatre archipels, les arbres des massifs sont proportionnés à la hauteur du sommet et deviennent plus petits en altitude. La croissance du Souffle de vie et les bosquets de clôture suivent la même règle.

@@ -34,7 +34,7 @@ export function travellerScene(){
  function populate(c,tiles,ui,season,theatre,night,cloud,reduced){
   if(!c.memory)return
   for(const t of tiles){
-   if(t.landscape){
+   if(t.landscape&&!t.ravine?.seed){
     const group=new T.Group()
     group.position.set(t.x,t.f===4?0:.14,t.z)
     theatre.add(group)

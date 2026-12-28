@@ -73,3 +73,18 @@ for(const [q,r] of DIRS){
 }
 assert.equal(dryCover(dry,2.7,0,noise),0)
 console.log('Lacs, source, bras mort, fourche, chenal, mer extérieure, six axes, stabilité des règles et sécheresse OK')
+
+// Les parois de part et d’autre ne doivent pas faire remonter la mer jusqu’à la cascade.
+for(let i=0;i<6;i++){
+ const [q,r]=DIRS[i],[u,v]=DIRS[(i+1)%6]
+ const line=[0,1,2,3].map(n=>[n*q,n*r]),exit=[[4*q,4*r]]
+ const peaks=[[-q,-r],[u,v],[-u,-v],[q+u,r+v],[q-u,r-v]]
+ for(const reverse of [false,true]){
+  const valley=scene(line,peaks,exit,reverse)
+  assert.equal(valley.coastal.size,0)
+  assert.equal(valley.bodies[0].peak,key(-q,-r))
+  assert.deepEqual(valley.bodies[0].chain,line.map(p=>key(...p)))
+  assert.equal(scene(line,peaks,[],reverse).bodies[0].kind,'mountainLake')
+ }
+}
+console.log('Défilés dans les six directions, cascade dans l’axe et lac si le débouché se ferme OK')

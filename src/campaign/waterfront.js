@@ -110,7 +110,27 @@ export function streamBed(t,ends,noise){
    points.push(p)
   }
  }
- const width=(x,z)=>streamWidth(x,z,noise)
+ const ease=k=>k<=0?0:k>=1?1:k*k*(3-2*k)
+ // Respecter les accès aux ponts, les quais et les chenaux des marais.
+ function clearance(x,z){
+  let k=1
+  for(const n of t.pool.protectedBeds)k*=ease((hypot(n.x-x,n.z-z)-2.01)/.86)
+  return k
+ }
+ function gorge(x,z){
+  if(!t.pool)return 0
+  let k=0
+  for(const a of t.canyon||[])for(const v of a.beds)k=max(k,ease((3.45-hypot(x-v.x,z-v.z))/2.17))
+  return k*clearance(x,z)
+ }
+ function basin(x,z){
+  if(!t.pool)return 0
+  return t.pool.strength*clearance(x,z)*ease((1.21-hypot(x-t.pool.x,z-t.pool.z)+.16*noise(x*2,z*2))/.88)
+ }
+ const width=(x,z)=>{
+  const w=streamWidth(x,z,noise)
+  return t.pool?w+gorge(x,z)*(min(.218,w*.77)-w)+.395*basin(x,z):w
+ }
  function distance(x,z){
   const radius=width(x,z)
   let d=10
@@ -135,5 +155,5 @@ export function streamBed(t,ends,noise){
   }
   return d
  }
- return {arms,distance,width,signature:(t.bridge?'pont|':'')+targets.map(p=>[p.x,p.z,p.waterKind].join(',')).join('|')}
+ return {arms,distance,width,basin,gorge,signature:(t.bridge?'pont|':'')+targets.map(p=>[p.x,p.z,p.waterKind].join(',')).join('|')}
 }

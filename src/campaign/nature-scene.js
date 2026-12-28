@@ -42,7 +42,7 @@ function actor(row,tiles,old,season,spawn,formation,snowStep){
  const {sp,tile,ready}=row,trace=!ready
  let t=tiles.get(key(tile.q,tile.r))
  // La semelle de la montagne offre une surface plus lisible que son sommet.
- if(trace&&t?.family==='rock'){
+ if(trace&&(t?.family==='rock'||t?.canyon&&sp.trace!=='vague')){
   const bank=neighbors(t.q,t.r).map(p=>tiles.get(key(...p))).filter(v=>v?.H&&v.water&&!['water','rock','marsh'].includes(v.family))
   t=bank.find(v=>sp.pattern.includes(v.family))||bank[0]||t
  }
@@ -84,9 +84,18 @@ function actor(row,tiles,old,season,spawn,formation,snowStep){
  const brood=!trace&&spawn&&season===0&&families.has(type)
  const flying=!trace&&(fly.has(type)||flock)
  const sea=sp.sea&&(!trace||sp.trace==='vague')
- const wet=sea||!trace&&swimmers.has(type)&&(t.family==='water'||t.water(t.x,t.z)<0)
+ const wave=trace&&sp.trace==='vague'
+ const wet=sea||wave||!trace&&swimmers.has(type)&&(t.family==='water'||t.water(t.x,t.z)<0)
  const shelf=ready&&type==='goat'&&t.refuge?.shelf
  const base=shelf?{...shelf,r:.046}:id==='moonmoth'?{x:t.x,z:t.z,y:.14}:(sea&&berth(t,tiles))||clearing(t,wet,seed)
+ // Les rides suivent le vrai chenal, même si le milieu de la tuile est rocheux.
+ if(wave&&t.stream&&!sea){
+  let depth=0
+  for(const arm of t.stream.arms)for(const p of arm.points){
+   const room=Math.min(-t.water(p.x,p.z),1.65-hypot(p.x-t.x,p.z-t.z))
+   if(room>depth){depth=room;Object.assign(base,{x:p.x,z:p.z,y:0,r:room})}
+  }
+ }
  const art=trace?traceArt(sp):animalArt(sp),root=art.root
  const kin=flock?[animalArt(sp),animalArt(sp)]:brood?[animalArt(sp,true)]:[]
  const group=new T.Group()
@@ -97,6 +106,7 @@ function actor(row,tiles,old,season,spawn,formation,snowStep){
  if(trace){
   root.position.set(x,Math.max(0,base.y)+.018,z)
   root.rotation.y=seed
+  if(wave&&t.stream&&!sea)root.scale.setScalar(Math.min(1,r/.22))
   // Une petite empreinte peut chevaucher un talus. Plaquer uniquement
   // ses sommets sur le terrain, sans toucher à la géométrie partagée.
   if(!sea&&sp.trace!=='vague'){

@@ -4,7 +4,7 @@ export function groundCache(){
  const plots=new Map()
  function get(t,adjacent,hills,season,dry,outgoing,enabled){
   const key=t.q+','+t.r
-  if(!enabled||outgoing||t.dormant||t.rim||t.legend||t.f===5||t.aprons||t.berths||
+  if(!enabled||t.dryPass||t.canyon||outgoing||t.dormant||t.rim||t.legend||t.f===5||t.aprons||t.berths||
      t.f===4||t.f===7||adjacent.some(n=>n?.f===4||n?.f===7)){
    plots.delete(key);return null
   }

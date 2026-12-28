@@ -3,28 +3,8 @@
 const {sin,cos,min,max,hypot,PI}=Math
 
 export function windLife({tiles,homes,lib,batch,stamp,motion,rise,gust,feature,figure,part,bench,stone,
- painted,night,weather,mist,plume,closeup}){
+ painted,night,weather,mist,plume}){
  const peaks=tiles.filter(t=>t.f===0)
- for(const a of peaks)for(const b of a.near37)if(b.f===0&&b.x>a.x){
-  // La flèche du tablier et les gardes-corps partagent les mêmes deux ancrages.
-  const p=a.geo.root,q=b.geo.root,dx=q.x-p.x,dz=q.z-p.z,L=hypot(dx,dz)
-  const angle=Math.atan2(dx,dz),s=sin(angle),c=cos(angle)
-  const x=p.x+.27*s,z=p.z+.27*c,u=q.x-.27*s,v=q.z-.27*c,y=a.H(x,z),h=b.H(u,v)
-  const root=figure(),count=32,len=L-.54
-  root.position.set(x,y,z);root.rotation.y=angle
-  for(let i=0;i<count;i++){
-   const k=(i+.5)/count,dip=sin(k*PI),Y=(h-y)*k-.28*dip
-   const plank=part(root,0,Y,k*len,.206,.018,len/count*.96,i%3?'a06034':'7c4529',bench)
-   plank.rotation.x=-Math.atan((h-y-.28*PI*cos(k*PI))/len)
-   for(const side of [-1,1]){
-    if(i%4===0||i===count-1)part(root,.097*side,Y+.054,k*len,.014,.194,.014,'6b422d',bench)
-    const line=part(root,.097*side,Y+.133-.032*dip,k*len,.013,.012,len/count*1.14,'d9b678',bench)
-    line.rotation.x=-Math.atan((h-y-.312*PI*cos(k*PI))/len)
-   }
-  }
-  closeup('Le pont suspendu',(x+u)/2,(y+h)/2-.22,(z+v)/2,4.85,angle+1.39)
-  motion.push(()=>{root.scale.setScalar(min(rise(x,z,.85),rise(u,v,.85)))})
- }
  if(peaks.length){
   const n=peaks.length*6,cloud=batch(plume,mist,n)
   motion.push(sec=>{
@@ -77,10 +57,11 @@ export function windLife({tiles,homes,lib,batch,stamp,motion,rise,gust,feature,f
  // Poser les grues sur une berge réelle à une faible distance du plan d'eau.
  let cranes=0
  for(const t of tiles){
-  if(cranes>=4||t.f!==4&&t.f!==7||t.inlet)continue
+  if(cranes>=4||t.f!==4&&t.f!==7||t.inlet||t.canyon)continue
   for(let i=0;i<94;i++){
    const a=i*2.4,r=.43+i*.012,x=t.x+r*cos(a),z=t.z+r*sin(a),y=t.H(x,z)
    if(y<.016||y>.073||t.water(x,z)>.123||t.berths)continue
+   if(t.stream&&([-.11,.11].some(d=>Math.abs(t.H(x+d,z)-y)>.045||Math.abs(t.H(x,z+d)-y)>.045)))continue
    const crane=figure(),body=figure(crane),wings=[]
    for(const side of [-1,1]){
     part(crane,side*.025,.077,0,.009,.171,.009,'343633',bench)

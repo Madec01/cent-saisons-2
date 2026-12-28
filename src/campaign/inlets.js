@@ -24,7 +24,7 @@ export function inlets(board,water,open){
   // Deux parois opposées peuvent faire classer une anse comme rivière par
   // les règles du score. Conserver les vraies sources à la tête des vallées.
   const fjord=flanked&&!broad
-  if(body.kind==='river'&&!fjord)continue
+  if(body.kind==='river'&&(!fjord||body.spring&&body.chain.length>1&&!mouths.has(body.spring)))continue
   const through=coasts.some(a=>coasts.some(b=>{
    const dq=a.q-b.q,dr=a.r-b.r
    return Math.abs(a.j-b.j)===3 && Math.max(Math.abs(dq),Math.abs(dr),Math.abs(dq+dr))>=1

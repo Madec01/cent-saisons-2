@@ -31,7 +31,11 @@ export function watershed(board){
   for(const t of cells){
    const around=at(t).map(p=>board.get(...p)).filter(Boolean)
    links.set(t,around.filter(n=>reg.keys.has(id(n))))
-   const relief=around.find(n=>n.family==='rock')||around.find(n=>n.family==='hill')
+   // En tête de vallée, prendre la paroi dans le prolongement du lit.
+   // Une source latérale pourrait couper le premier virage.
+   const next=links.get(t)[0]
+   const upstream=next&&board.get(2*t.q-next.q,2*t.r-next.r)
+   const relief=upstream?.family==='rock'?upstream:around.find(n=>n.family==='rock')||around.find(n=>n.family==='hill')
    if(relief)springs.set(t,relief)
   }
   function add(kind,part,source){

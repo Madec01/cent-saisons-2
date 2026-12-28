@@ -71,6 +71,7 @@ export const courses=[
   [21,'Les veillées','En hiver, deux hameaux au bord de la même eau gelée rapportent ensemble 3 points.','branch']
  ],extra:[
   ['Du sommet à l’océan','Fais serpenter une rivière de la montagne à la mer. Au moins une graine d’eau doit se trouver à l’intérieur de l’île, sans toucher la mer.'],
+  ['Les gorges','Prolonge une rivière jusqu’à la mer et place une montagne sur chaque rive. Le torrent se fraie un chemin entre les parois.'],
   ['Jusqu’à la mer','Une nouvelle embouchure vaut +3. Un étang près d’une prairie ou d’un marais rapporte 1 point au changement de saison.'],
   ['Les mauvaises paires','Un hameau contre une montagne perd 1 point. Un autre bord peut compenser. En hiver, le lien entre champ et hameau ne rapporte rien.'],
   ['Les récoltes','Une prairie entre forêt et eau fleurit en été. Un champ près de l’eau s’irrigue. Les deux premières évolutions gagnent chacune 3 points.'],
