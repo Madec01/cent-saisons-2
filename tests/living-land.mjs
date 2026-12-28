@@ -24,3 +24,13 @@ assert.ok(run(3,0,1,'',-1).some(a=>a[0]==='Bloc390'))
 assert.ok(run(3,6,1,'wind').some(a=>a[0]==='Bouquet90Vent'))
 assert.ok(run(0,6,1,'gorge').some(a=>a[0]==='Bois35Cedre'))
 console.log('Paliers des terres et lisières · OK')
+for(const f of [2,5,10,11]){
+ for(const region of ['','opal','wind','gorge']){
+  for(let l=1;l<=6;l++)for(let s=0;s<4;s++)run(f,l,s,region)
+ }
+}
+assert.ok(run(2,2).some(a=>a[0]==='Lessive91'))
+assert.ok(run(2,6,1,'opal').some(a=>a[0]==='TourOpale'))
+assert.ok(run(5,5,1,'gorge').some(a=>a[0]==='FermeGorge'))
+assert.ok(run(10,4).some(a=>a[0]==='Ruche37'))
+assert.ok(run(11,2).some(a=>a[0]==='Abreuvoir37'))

@@ -6,6 +6,15 @@ const woodland=t=>t.gorge?'Bois35Cedre':t.wind?'Bois35PinMaritime':t.opal?'Bois3
 const blossom=t=>t.opal?'ArmerieOpale':t.wind?'Bouquet3':t.gorge?'Bouquet1':'Bouquet2'
 
 export function registerLand(model,T){
+ model('Lessive91',b=>{
+  for(const s of [-1,1])b('8d673f',s*.165,.092,0,.013,.191,.013)
+  b('c4ae84',0,.17,0,.33,.007,.006)
+  for(let i=0;i<3;i++){
+   const h=i===1?.061:.099
+   b(['f2eadc','bc7564','9aabb7'][i],(i-1)*.091,.173-h/2,0,.074,h,.011,.04*sin(i))
+   b('bd9565',(i-1)*.091,.175,0,.011,.018,.014)
+  }
+ })
  // Trois hampes aux teintes de la région, visibles de près et peu coûteuses.
  for(const [suffix,colour] of Object.entries({Nord:'8295cd',Opale:'db82a1',Vent:'9b86c2',Gorge:'ed9543'})){
   model('Bouquet90'+suffix,(b,c,r,put)=>{
@@ -28,6 +37,7 @@ export function cultivate(t,{hash,onPath,crop,season,obj,view}){
  if(!v||t.dormant||t.ruin||t.legend||t.dry||t.landscape)return
  const {f,x:X,z:Z}=t,win=season===3,L=v.level
  const taken=t.buds=[]
+ const local=t.wind?'Vent':t.gorge?'Gorge':t.opal?'Opale':''
  const at=(x,z,a)=>({x,z,y:t.H(x,z),a})
  function clear(p,r,steep){
   if(p.y<.03||dist(p,t)>1.65||onPath(p.x,p.z)||f===5&&crop(p.x,p.z))return false
@@ -112,5 +122,66 @@ export function cultivate(t,{hash,onPath,crop,season,obj,view}){
   clump(4,blossom(t),5,32,1.13)
   clump(5,tall,4,37,1.1)
   clump(6,tall,6,41,1.32)
+ }else if(f===2){
+  const outside=p=>dist(p,t)>.79&&p.y>.083&&p.y<.34
+  if(!win)put(1,'Jardin',spot(50,.14,outside),.78,.14)
+  if(L>=2)put(2,win?'Banc310':'Lessive91',spot(51,.18,outside,.034),.86,.18)
+  if(L>=3)put(3,'Tonneaux310',spot(52,.091,outside),.88,.096)
+  if(L>=4){
+   const person=spot(53,.13,p=>outside(p)&&dist(t,p)<1.17,.029)
+   if(person)t.host={...person,yaw:atan2(X-person.x,Z-person.z),title:'Le jardin du bourg'}
+   if(!win)clump(4,blossom(t),3,54,.96)
+  }
+  if(L>=5){
+   const p=spot(57,.13,outside,.031)
+   put(5,'Cagette36',p,.95,.13)
+  }
+  if(L===6){
+   const p=spot(58,.23,outside,.037)
+   if(p)put(6,'Tour'+local,p,.64,.24,-.024)
+  }
+ }else if(f===5){
+  const slope=p=>p.y>.078&&p.y<.31
+  clump(1,blossom(t),3,59,.97)
+  if(L>=2&&!win)put(2,t.wind?'Pieu37':'Jardin',spot(62,.13,slope),.81,.13)
+  if(L>=3)put(3,season===2?'Gerbe87':'Panier36',spot(63,.11,slope),1.01,.11)
+  if(L>=4&&!win){
+   const p=spot(64,.13,slope,.033)
+   if(p)t.host={...p,yaw:atan2(X-p.x,Z-p.z),title:'Le glanage'}
+  }
+  if(L>=5)put(5,t.farm?'Charrette36':'Ferme'+local,spot(65,.24,slope,.031),.72,.24,-.021)
+  if(L===6){
+   put(6,'Tonneaux310',spot(66,.14,slope),1,.13)
+   if(!win)clump(6,tall,3,67)
+  }
+ }else if(f===10){
+  const free=p=>!t.hive37||dist(t,p)>.72
+  clump(1,blossom(t),3,70)
+  if(L>=2)put(2,'Jardin',spot(73,.11,free),.65,.115)
+  if(L>=3){
+   if(!t.hive37)t.apiary=put(3,'Ruche37',spot(74,.17,free),.92,.17)
+   t.meadowBloom=clump(3,'Boutons-or',4,75)
+  }
+  if(L>=4)put(4,t.gorge?'Bois35Olivier':t.wind?'Bois35Erable':'Bois35Noyer',spot(79,.23,free),1.03,.22,-.031)
+  if(L>=5&&!win){
+   const p=spot(80,.12,free)
+   put(5,season===2?'Cagette36':'Panier36',p,.94,.13)
+   if(p&&season===2)put(5,'Pommes37',p,.7,.08,.063)
+  }
+  if(L===6)put(6,t.gorge?'Bois35Abricot':t.wind?'Sakura':'Bois35Poirier',spot(81,.22,free),1.46,.22,-.035)
+ }else if(f===11){
+  const verge=p=>dist(p,t)>.55&&dist(p,t)<1.1&&(!t.shed37||p.z>Z-.2)
+  clump(1,'Corolles390',3,82,.73)
+  if(L>=2){
+   const id=t.shed37?'Muret3100':'Abreuvoir37'
+   if(put(2,id,spot(85,.16,verge),.92,.16))t.waterTrough=!t.shed37
+  }
+  if(L>=3)put(3,'Botte36',spot(86,.12,verge),.9,.12)
+  if(L>=4)put(4,'Panier36',spot(87,.1,verge),.92,.1)
+  if(L>=5)put(5,'Muret3101',spot(88,.13,verge),.9,.13)
+  if(L===6){
+   put(6,woodland(t),spot(89,.19,verge),1.13,.19,-.036)
+   clump(6,tall,3,90)
+  }
  }
 }

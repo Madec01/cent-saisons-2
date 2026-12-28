@@ -2761,7 +2761,8 @@ function flecks39(){
 }
 function habitat37(t,map,hash,onPath,trees,win,cover){
  const {x:X,z:Z,f,H}=t
- const place=(id,x,z,k,r=0,offset=-.01)=>obj(id,x,H(x,z)+offset,z,k,r)
+ const life=t.vital?.level||0
+ const place=(id,x,z,k,r=0,offset=-.01,unfold=false)=>obj(id,x,H(x,z)+offset,z,k,r,unfold)
  const sample=i=>[X+(hash(i*7+1057)-.5)*D,Z+(hash(i*7+3125)-.5)*4]
  if(t.gorge)gorgeHabitat(t,{hash,sample,margin,onPath,place,closeup:closeup35,season,noise,cover})
  else if(t.wind)windHabitat(t,{hash,sample,margin,onPath,place,trees,closeup:closeup35,season,noise,cover})
@@ -2885,11 +2886,15 @@ function habitat37(t,map,hash,onPath,trees,win,cover){
    if(t.hive37&&hypot(x-X,z-Z)<.66)continue
    let k=.89+.29*rnd(i,j+27),r=2.14*i+j
    const id=t.gorge?'Bois35Abricot':t.wind?'Sakura':(i+18)%3===0?'Bois35Poirier':(i+18)%3===1?'Pommier':'Bois35Prunier'
-   place(id,x,z,k,r,-.024);trees.push([x,z]);(t.orchard38??=[]).push({x,z,k,r,id})
-   if(!t.wind&&!win&&season>0)place('Fruits37',x,z,k*(id==='Pommier'?1:.86),r,-.025)
+   const grown=n=>n<2?1:1+.071+.023*(n-2)
+   const start=grown(t.vital?.from||0),after=grown(life),unfold=t.vital?.fresh&&after>start&&start/after
+   k*=after
+   place(id,x,z,k,r,-.024,unfold);trees.push([x,z]);(t.orchard38??=[]).push({x,z,k,r,id})
+   if(!t.wind&&!win&&season>0)place('Fruits37',x,z,k*(id==='Pommier'?1:.86),r,-.025,unfold)
    if(!win&&i%2===0)place('Bouquet'+(abs(j)%5),x+.18,z,.83,i)
   }
   if(t.hive37){
+   if(life>=3)t.apiary={x:X,y:H(X,Z),z:Z}
    for(let i=-1;i<=1;i++)place('Ruche37',X+i*.325,Z-.094,.87,.24)
    if(!win)for(let i=0;i<25;i++){
     let x=X+.55*sin(i*2.4),z=Z+.55*cos(i*2.4)
@@ -2908,15 +2913,17 @@ function habitat37(t,map,hash,onPath,trees,win,cover){
    if(clearing(t,x,z,noise)||margin(x-X,z-Z)<.22||onPath(x,z)||H(x,z)<.08)continue
    place(i%7?'Oyat37':'Boutons-or',x,z,.36+hash(256+i)*.32,i)
   }
+  const newByre=!t.shed37&&life>=5
+  if(newByre)t.shed37=true
   if(t.shed37){
    const x=X-.57,z=Z-.59
-   place(t.gorge?'Bergerie37Gorge':t.wind?'Bergerie37Vent':t.opal?'Bergerie37Opale':'Bergerie37',x,z,1.02,.16,-.034);trees.push([x,z])
+   place(t.gorge?'Bergerie37Gorge':t.wind?'Bergerie37Vent':t.opal?'Bergerie37Opale':'Bergerie37',x,z,life>=5?1.14:1.02,.16,-.034,life>=5&&t.vital.fresh&&t.vital.from<5&&(newByre||1.02/1.14));trees.push([x,z])
    place('Abreuvoir37',X+.256,Z-.78,1.13,.19)
    if(!win)for(let i=0;i<3;i++)place('Botte36',x-.151+i*.16,z+.365,.94,0)
    closeup35('Bergerie',x+.31,H(x,z)+.254,z+.4,3.25,.25)
   }
-  for(let i=0;i<5;i++){
-   const x=X+[-.78,-.32,.19,.63,.41][i],z=Z+[.09,.45,.06,.36,-.383][i]
+  for(let i=0;i<(life>=3?6:5);i++){
+   const x=X+[-.78,-.32,.19,.63,.41,.81][i],z=Z+[.09,.45,.06,.36,-.383,.17][i]
    ;(t.animals??=[]).push({species:'sheep',index:i,x,z})
   }
   closeup35(t.opal?'Pâturages du bocage':'Pâturages',X,.253,Z,4.16,.33)
@@ -3456,7 +3463,7 @@ function terrain(t,map){
  for(let i=0;i<18;i++){
  let ang=i*2.39+(t.mill?1.26:hash(491)*6.28),x=X+cos(ang)*.909,z=Z+sin(ang)*.909
  if(H(x,z)<.094||onPath(x,z)||lots.some(a=>hypot(a.x-x,a.z-z)<1)||lanes.some(a=>hypot(a.x-x,a.z-z)<.46))continue
- mark('Ferme',x,H(x,z)-.021,z,.87,ang+PI/2);lots.push({x,z,rad:.41})
+ t.farm=true;mark('Ferme',x,H(x,z)-.021,z,.87,ang+PI/2);lots.push({x,z,rad:.41})
  lane({x:x-.45*cos(ang),z:z-.45*sin(ang)},97,true)
  break
  }}
@@ -3494,6 +3501,8 @@ function terrain(t,map){
  }
 
  if(f===2){
+ const town=t.vital?.level||0
+ const fair=town>=5&&!t.church&&!t.market&&!t.discovery
  let angles=paths.map(a=>Math.atan2(a.z-Z,a.x-X))
  const target=3+floor(hash(614)*2)
  while(angles.length<target){
@@ -3519,7 +3528,12 @@ function terrain(t,map){
   mark(model,center.x,H(center.x,center.z)+.019,center.z,1,-.35)
  }else if(t.church)mark('Eglise',center.x,H(center.x,center.z)-.024,center.z,.91,-.36);else {
  mark(t.market?'Fontaine':'Puits',center.x,H(center.x,center.z)+.007,center.z,t.market?.74:.93)
- if(t.market)obj('Guirlande310',center.x,H(center.x,center.z),center.z-.078,1,0)
+ if(t.market||fair)obj('Guirlande310',center.x,H(center.x,center.z),center.z-.078,1,0,fair&&t.vital.fresh&&t.vital.from<5)
+ if(fair){
+  const x=center.x+.24,z=center.z-.042,y=H(x,z)+.007
+  obj(t.gorge?'EtalGorge':t.wind?'EtalVent':t.opal?'EtalOpale':'Etal',x,y,z,.71,-.41,t.vital.fresh&&t.vital.from<5)
+  monuments.push({id:'Etal',x,y,z,k:.71,a:-.41})
+ }
  if(t.market)for(let k of [-1,1]){
  let x=center.x+k*.277,z=center.z-.061
  if(k<0)mark('Etal',x,H(x,z)+.007,z,.94,-k*.42)
@@ -3532,7 +3546,8 @@ function terrain(t,map){
  const rebuilding=!q&&!r&&firstSpring!==null&&firstSpring<4
  // D’abord les façades autour du puits, puis la seconde rangée le long des chemins.
  const startAngle=angles[0]+.37
- let count=11+floor(hash(829)*4)
+ const ordinary=11+floor(hash(829)*4)
+ let count=ordinary+(town>=3?1:0)+(town>=6?1:0)
  for(let i=0;i<380&&lots.length<count;i++){
  if(rebuilding&&homes.length-firstHome310>=3*(firstSpring-1))break
  let x=X+(hash(3000+i*5)-.5)*3.2,z=Z+(hash(3001+i*5)-.5)*3.2
@@ -3555,17 +3570,19 @@ function terrain(t,map){
  let angle=Math.atan2(nearest.x-x,nearest.z-z)
  let track=Array.from({length:9},(_,j)=>({x:x+(nearest.x-x)*j/8,z:z+(nearest.z-z)*j/8}))
  if(track.some(b=>lots.some(a=>hypot(b.x-a.x,b.z-a.z)<a.rad+.028)))continue
+ const extension=lots.length>=ordinary?(lots.length>=ordinary+1?6:3):0
  alleys310.push(...track);lots.push({x,z,rad});road(track,.032,dust,.012)
  paths28.at(-1)[0].porch=true
  let style=hash(i+2609),house=mount.length&&style<.66?'Alpage':t.port&&style<.49?'Pecheur':style<.24?'Longere':style<.46?'Colombages':style<.64?'Brique':'Chalet-0'+type
  if(t.gorge)house='MaisonGorge'+floor(style*3)
  if(t.wind)house='MaisonVent'+floor(style*3)
  if(t.opal)house=localHome(campaign.id,style)
+ if(extension===6)house=t.gorge?'AubergeGorge':t.wind?'AubergeVent':t.opal?'AubergeOpale':'Auberge'
  if(t.market&&!homes.some(v=>v.house.startsWith('Auberge'))){house=t.gorge?'AubergeGorge':t.wind?'AubergeVent':t.opal?'AubergeOpale':'Auberge';monuments.push({id:'Auberge',x,z})}
  stain310(x,z,.44*size,.385*size,angle)
  homes.push({x,z,angle,house,y:H(x,z)-.024,size:size*(house==='Longere'?.84:1)})
  if(house==='Alpage'&&!monuments.some(a=>a.id==='Chalets'))monuments.push({id:'Chalets',x,z})
- obj(house,x,H(x,z)-.024,z,size*(house==='Longere'?.84:1),angle)
+ obj(house,x,H(x,z)-.024,z,size*(house==='Longere'?.84:1),angle,extension>0&&t.vital?.fresh&&t.vital.from<extension)
  if(!win&&!t.gorge&&!t.opal&&!t.wind)fleurir310(x,H(x,z)-.024,z,angle,homes.at(-1).size,widths310[house],house,hash(i+672))
  let bx=x-sin(angle)*(rad+.065),bz=z-cos(angle)*(rad+.065)
  if(hash(800+i)>.53&&margin(bx-X,bz-Z)>.24&&!lanes.some(a=>hypot(a.x-bx,a.z-bz)<.18)&&!lots.some(a=>hypot(a.x-bx,a.z-bz)<a.rad+.05)&&H(bx,bz)>.075){
@@ -3675,6 +3692,7 @@ function terrain(t,map){
   }
  }
  meadow39(t,hash,(x,z)=>onPath(x,z)||f===2&&hypot(x-center.x,z-center.z)<(t.market||t.church?.505:.325))
+ if(t.vital&&f>=10)cultivate(t,{hash,onPath,crop,season,obj,view:closeup35})
  if(t.refuge&&f>=7)dressRefuge(t,{hash,onPath,crop,season,obj,view:closeup35})
  if(f>=7)return
  // Une silhouette dominante sur le bord de la clairière, loin des
@@ -3746,7 +3764,7 @@ function terrain(t,map){
  }
  understory(t,hash,onPath,crop,trees)
  springGarden(t,hash,onPath,trees,(x,z)=>margin(x-X,z-Z),center,crop)
- if(t.vital&&[0,1,3].includes(f))cultivate(t,{hash,onPath,crop,season,obj,view:closeup35})
+ if(t.vital&&[0,1,2,3,5].includes(f))cultivate(t,{hash,onPath,crop,season,obj,view:closeup35})
  if(t.refuge)dressRefuge(t,{hash,onPath,crop,season,obj,view:closeup35})
 }
 import {evaluate} from './game/fauna.js'
@@ -3777,8 +3795,8 @@ function showWildlife(){
 }
 function spawn(a,t){
  let s=a.species,sheep=s==='sheep',cow=s==='cow',frog=s==='frog',horse=s==='horse',bird=['duck','chicken','owl','penguin'].includes(s),owl=s==='owl',hare=s==='rabbit',bear=s==='bear',elk=s==='moose',duck=s==='duck',hen=s==='chicken',peng=s==='penguin'
- let body=new T.Group(),head=new T.Group(),legs=[],fur=sheep?'fff8dc':cow?'f9eacc':frog?'83ac39':horse?'a3552a':hare?'ead2ac':bear?'61382a':elk?'955130':duck?'a58360':owl?'704426':hen?'fff1ce':'243340',dark='30201e',cream='fff1cc',gold='ff9e22'
- let k=sheep?(a.index===3?.048:.069):cow?.104:frog?.036:horse?.102:elk?.118:bear?.111:hare?.055:owl?.065:.067
+ let body=new T.Group(),head=new T.Group(),legs=[],fur=sheep?(t.vital?.level===6&&a.index===2?'90715c':'fff8dc'):cow?'f9eacc':frog?'83ac39':horse?'a3552a':hare?'ead2ac':bear?'61382a':elk?'955130':duck?'a58360':owl?'704426':hen?'fff1ce':'243340',dark='30201e',cream='fff1cc',gold='ff9e22'
+ let k=sheep?(a.index===5?.041:a.index===3?.048:.069):cow?.104:frog?.036:horse?.102:elk?.118:bear?.111:hare?.055:owl?.065:.067
  const footprint=new T.Mesh(contact,shade);footprint.rotation.x=-PI/2;footprint.scale.set(1.15*k,.67*k,1);live.add(footprint)
  live.add(body);body.scale.setScalar(k);body.add(head)
  let y=sheep?.97:cow?1.05:frog?.46:horse?1.27:elk?1.12:duck?.32:bird?.74:.72
@@ -3844,6 +3862,7 @@ function spawn(a,t){
     let next=ground.near37.find(a=>a.f===11&&margin(u-a.x,w-a.z)>-.68)
     if(!next)return false
    }
+   if(ground.buds?.some(b=>b.r>.12&&hypot(b.x-u,b.z-w)<b.r+.062))return false
    if(ground.shed37&&hypot(u-ground.x+.57,w-ground.z+.59)<.54)return false
    if(ground.shed37&&hypot(u-ground.x-.256,w-ground.z+.78)<.29)return false
    return ground.H(u,w)>.069&&ground.H(u,w)<.49
@@ -5842,7 +5861,7 @@ function tintLeaves(prior=null,time=4){
  }
 }
 let seasonSource=null,seasonFade=null
-const seasonalName=/^(Lichen87|Gerbe87|Cagette36|Ruche37|Balcon310|Treille310|Touffe39|Corolles39|Nenuphar37|Fruits37|Pommes37|BruyereRose37|BruyereViolette37|Ajonc37|Massette37|Wheat|Moisson|Semis|Fleurs|Boutons|Bouquet|Roseaux|Jardin|Champignon)/
+const seasonalName=/^(Lessive91|Lichen87|Gerbe87|Cagette36|Ruche37|Balcon310|Treille310|Touffe39|Corolles39|Nenuphar37|Fruits37|Pommes37|BruyereRose37|BruyereViolette37|Ajonc37|Massette37|Wheat|Moisson|Semis|Fleurs|Boutons|Bouquet|Roseaux|Jardin|Champignon)/
 function lightSnapshot(){
  return {light:sun.color.clone(),sky:sky.color.clone(),pos:sun.position.clone(),strength:sun.intensity,
   night:night.value,skyStrength:sky.intensity,side:sunSide.value,tint:tint.value.clone(),blush:blush.value,
@@ -9170,7 +9189,20 @@ function angler38(x,y,z,yaw){
 function village38(){
  const has=title=>workers38.some(v=>v.title===title)
  let n=0
- for(const t of tileList){
+ const ordered=tileList.slice().sort((a,b)=>(b.vital?.level||0)-(a.vital?.level||0))
+ for(const t of ordered.filter(t=>t.host).slice(0,tier34==='lean'?1:2)){
+  const {x,y,z,yaw,title}=t.host
+  const p=person38(title,x,y,z,yaw,t.f===2?'86698c':'998047')
+  basket38(p.torso,-.061,.014,.017,.89)
+  motion.push(sec=>{
+   p.move(x,y,z,yaw,0,0,workLight38())
+   const wave=.5+.5*sin(sec*1.41+x)
+   p.L.rotation.x=-1.24
+   p.R.rotation.x=-.83-.59*wave
+   p.torso.rotation.x=t.f===2?.07*wave:.18+.54*wave
+  })
+ }
+ for(const t of ordered){
   if(t.f===10&&n++<2)orchardWork38(t)
   if(t.pier38&&!has('Pêche à la ligne')&&season!==3){
    let a=t.pier38,yaw=Math.atan2(a.dx,a.dz)
@@ -9409,7 +9441,7 @@ function frog38(animal,t){
 }
 function wild38(){
  deer38()
- const flock=tileList.find(t=>t.f===11&&t.shed37)||tileList.find(t=>t.f===11)
+ const flock=tileList.find(t=>t.f===11&&t.vital?.level>=4)||tileList.find(t=>t.f===11&&t.shed37)||tileList.find(t=>t.f===11)
  if(flock){
   const p=person38('Le berger et son troupeau',flock.x,.22,flock.z,0,'985026','6b4d2e',2.52,.23,.55)
   block38(p.R,0,-.045,.022,.012,.272,.012,'63371f').rotation.x=1.11

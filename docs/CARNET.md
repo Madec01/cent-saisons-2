@@ -12,6 +12,11 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.91 et démo 1.51 · Les terres habitées
+
+- Des habitations peuvent s’ajouter sur les places encore libres, puis des étals, une guirlande et une auberge selon le village et son architecture.
+- Les pâturages voient grandir leur troupeau et leur bergerie. Les champs s’enrichissent autour des cultures, les vergers gagnent en ampleur et accueillent des ruches. Chemins et monuments gardent la priorité.
+
 ## V4.90 et démo 1.50 · La forêt, la prairie et le versant
 
 - Chaque terre garde son emplacement et répond à ses voisines, même tard dans la partie. Les nouvelles pousses se déplient sur place, y compris après un don.

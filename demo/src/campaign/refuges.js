@@ -176,7 +176,7 @@ export function dressRefuge(t,{hash,onPath,crop,season,obj,view}){
   8:['BruyereRose37','BruyereViolette37','Ajonc37'],
   9:['Oyat37','BoisMort415','Oyat37'],
   10:season===2?['Cagette36','Cagette36']:['Ruche37','Fleurs','Fleurs'],
-  11:[t.shed37?'Touffe391':'Abreuvoir37','Touffe392','Boutons-or']
+  11:[t.shed37||t.waterTrough?'Touffe391':'Abreuvoir37','Touffe392','Boutons-or']
  }
  const palette=byType[t.f]
  if(!palette)return
