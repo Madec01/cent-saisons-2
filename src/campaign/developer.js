@@ -1,5 +1,5 @@
 import {milestone} from './learning.js'
-import {diagnostics} from './performance.js'
+import {diagnostics,benchmark} from './performance.js'
 import {locks} from './locks.js'
 import {volumes} from './volumes.js'
 import {chapter} from './chapter.js'
@@ -131,6 +131,20 @@ export function developer(c,{launch,location,leave,measure}){
   panel.showModal()
   panel.scrollTop=0
  }
+ if(measure)benchmark(panel,(view,meter)=>{
+  // Le banc mesure la scène, sans restaurer les dix-sept îles précédentes.
+  const trial=sandbox(null,true)
+  for(let i=1;i<view.id;i++)trial.data.plays[i]=1
+  trial.data.guideOff=trial.data.skipLanding=true
+  if(!trial.open(view.id))throw Error('Île indisponible')
+  for(let i=0;i<Math.min(view.turn,trial.setup(view.id,true).poses-2);i++){
+   const target=nearestPlot(trial)
+   if(!target||!trial.place(target.q,target.r))throw Error('Pose de diagnostic impossible')
+  }
+  panel.close();$('islandMenu').close()
+  measure(meter)
+  launch(trial,view)
+ },()=>{startMeter();if(!panel.open)open();panel.scrollTop=0})
  $('devMap').onclick=$('devMenu').onclick=$('devEnd').onclick=open
  $('devExit').onclick=leave
  $('devMark').onclick=()=>{

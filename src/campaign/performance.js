@@ -117,3 +117,67 @@ export function diagnostics(c,measure){
  reset.onclick=enable
  return enable
 }
+
+// Les huit essais utilisent chacun une campagne temporaire. Les préparations
+// de plateau sont exclues des mesures, les premières images de pose sont incluses.
+export const trials=[
+ ['Premiers pas',1,2,9],['Rivages',4,22,14],['Cerisiers',8,30,17],
+ ['Grande île',12,54,13],['Orage nocturne',18,46,22,'storm'],
+ ['Enracinement',12,42,10,'rooting'],['Saison',12,44,16,'season'],
+ ['Horizon',18,45,19,'horizon']
+]
+export function benchmark(panel,stage,restore){
+ const button=document.createElement('button'),stop=document.createElement('button')
+ button.id='devBench';button.type=stop.type='button'
+ button.textContent='Diagnostic automatique · 8 scènes'
+ document.getElementById('devPlay').before(button)
+ Object.assign(stop.style,{position:'fixed',top:'42%',left:'6px',zIndex:200,background:'#103f43ee',color:'#fff3ce',borderRadius:'18px',padding:'10px'})
+ const result=document.createElement('div')
+ result.hidden=true
+ result.innerHTML='<textarea readonly aria-label="Résultats du diagnostic" rows="8" style="width:100%;font-size:13px"></textarea><button type="button">Copier les mesures</button>'
+ panel.prepend(result)
+ const copy=result.lastChild
+ copy.onclick=async()=>{
+  try{await navigator.clipboard.writeText(result.firstChild.value);copy.textContent='Mesures copiées'}
+  catch{result.firstChild.select();copy.textContent='Sélection à copier'}
+ }
+ let cancel
+ stop.onclick=()=>cancel?.()
+ button.onclick=async()=>{
+  if(cancel)return
+  const lines=[document.querySelector('.release small').textContent+' · '+innerWidth+' × '+innerHeight+' · '+devicePixelRatio+'×']
+  let done=false
+  cancel=()=>{done=true}
+  document.body.append(stop)
+  try{
+   for(const [name,id,n,hour,scene='turn'] of trials){
+    stop.textContent=lines.length+'/8 · Arrêter'
+    const samples=[]
+    let first
+    stage({id,turn:n,hour,scene,weather:scene==='storm'?'storm':'clear'},performanceMeter(s=>{
+     first=s.first??first
+     if(s.fps!=null)samples.push({...s})
+    }))
+    let elapsed=0,previous=performance.now()
+    while(!done&&elapsed<6500){
+     await new Promise(resolve=>setTimeout(resolve,200))
+     if(panel.open){done=true;break}
+     const now=performance.now()
+     if(!document.hidden)elapsed+=Math.min(now-previous,1400)
+     previous=now
+    }
+    if(done){lines.push('Interrompu');break}
+    const s=samples.at(-1)
+    if(!s){lines.push(name+' · mesure indisponible');continue}
+    const fps=samples.map(v=>v.fps).sort((a,b)=>a-b)
+    lines.push(name+' · '+s.profile+' · '+fps[Math.floor(fps.length/2)]+' FPS médians, min '+fps[0]+' · pic '+Math.max(...samples.map(v=>v.peak))+' ms'+
+     (first!=null?' · pose '+first+' ms':'')+' · '+s.triangles+' triangles · '+s.calls+' appels · '+s.geometries+' géométries · '+s.textures+' textures'+(s.heap?' · JS '+s.heap+' Mio':''))
+   }
+  }catch(error){lines.push('Essai interrompu · '+error.message)}
+  finally{
+   stop.remove();cancel=null
+   result.firstChild.value=lines.join('\n');result.hidden=false;copy.textContent='Copier les mesures'
+   restore()
+  }
+ }
+}

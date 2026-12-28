@@ -155,7 +155,7 @@ await reportLoad('Création des villages')
 const solid=new T.MeshStandardMaterial({vertexColors:true,roughness:1,side:T.DoubleSide});
 let world=new T.Group(),grid=new T.Group(),targets=[],p=[],c=[],instances={},tileList,season;
 scene.add(world,grid);
-function clear(g){for(let o of [...g.children]){if(o.isInstancedMesh){o.userData.view34?.dispose();o.dispose()}else o.geometry.dispose();if(o.material!==solid&&o.material!==straw&&o.material!==foliage)o.material.dispose();g.remove(o)}}
+function clear(g){for(let o of [...g.children]){if(o.isInstancedMesh){o.userData.view34?.dispose();o.userData.far34?.dispose();o.dispose()}else o.geometry.dispose();if(o.material!==solid&&o.material!==straw&&o.material!==foliage)o.material.dispose();g.remove(o)}}
 function mesh(g,cast=true){let m=new T.Mesh(g,solid);m.castShadow=cast;m.receiveShadow=true;world.add(m)}
 function tri(a,b,d,h){p.push(a[0],a[1],a[2],b[0],b[1],b[2],d[0],d[1],d[2]);let col=rgb(h);for(let i=0;i<3;i++)c.push(col.r,col.g,col.b)}
 function quad(a,b,d,e,h){tri(a,b,d,h);tri(a,d,e,h)}
@@ -434,6 +434,8 @@ function moveLife(dt){
  if(mist){
  let idx=0
  for(let [i,p] of chimneys.entries()){
+ if(cam34&&camera.right>0&&!sailing419&&!inView34(p.x,p.y,p.z,1.9))continue
+ if(tier34==='lean'&&cv.width/span<26&&i%2)continue
  const draft=lee.air(p.x,p.z)
  for(let j=0;j<10;j++){
  let age=(clock*(.32+.089*rnd(i,40))+j/10+rnd(i,725))%1
@@ -442,7 +444,7 @@ function moveLife(dt){
  puffMatrix.makeScale(w,(1-age)**1.55*.48*grow,1);puffMatrix.setPosition(p.x+drift+.04*age*sin(age*12+i+clock),p.y+span,p.z+.12*drift+.033*sin(clock*1.8+i)*age)
  mist.setMatrixAt(idx++,puffMatrix)
  }}
- mist.instanceMatrix.needsUpdate=true
+ mist.count=idx;mist.instanceMatrix.needsUpdate=true
  }
 }
 const direct={value:.78},lamps={value:.52},lampPower={value:0}
@@ -3400,12 +3402,6 @@ function terrain(t,map){
  function land(a,b,d,inner){
  if(geoInfo.faces)geoInfo.faces.push(p.length)
  else if(f===4)t.bed36.push(p.length)
- if(inner&&reuse){
-  const j=cached.index
-  for(let i=j;i<j+9;i++){p.push(cached.positions[i]);c.push(cached.colors[i])}
-  cached.index+=9
-  return
- }
  // Prolonger la couleur des petits fonds dans les passes du marais.
  if(marine||t.tidalMouths?.length)contour43(a,b,d)
  p.push(a[0],a[1],a[2],d[0],d[1],d[2],b[0],b[1],b[2])
@@ -3430,8 +3426,7 @@ function terrain(t,map){
  }
  for(let k=0;k<6;k++){
  let a=PI/6+k*PI/3,b=a+PI/3,L=[];
- for(let i=0;i<=n;i++){L[i]=[];for(let j=0;j<=n-i;j++){
- if(reuse&&i+j<n-1)continue
+ for(let i=0;i<=n;i++){L[i]=[];for(let j=reuse?max(0,n-i-1):0;j<=n-i;j++){
  let x=X+2*(i*cos(a)+j*cos(b))/n,z=Z+2*(i*sin(a)+j*sin(b))/n;
  if(i*j&&i+j<n){const jitter=f===4?.036:.09;x+=jitter*(hash(712*k+51*i+j)-.5);z+=jitter*(hash(73*k+90*i+j)-.5)}
  let [u,v,e,rock]=tide(t,x,z),sand=cover(u,v),height=H(u,v,sand)
@@ -3443,6 +3438,16 @@ function terrain(t,map){
  
  L[i][j]=[u,height,v,e,rock,sand]}}
  for(let i=0;i<n;i++)for(let j=0;j<n-i;j++){
+ // Chaque rangée intérieure contient deux triangles par cellule, puis
+ // un dernier triangle avant la couture. Conserver les indices de pose.
+ if(reuse&&j===0&&i<n-1){
+  const count=2*(n-i)-3,end=cached.index+9*count
+  if(geoInfo.faces)for(let k=0;k<count;k++)geoInfo.faces.push(p.length+9*k)
+  for(let k=cached.index;k<end;k++){p.push(cached.positions[k]);c.push(cached.colors[k])}
+  cached.index=end;j=n-i-2
+  land(L[i+1][j],L[i+1][j+1],L[i][j+1],false)
+  continue
+ }
  land(L[i][j],L[i+1][j],L[i][j+1],i+j<n-1)
  if(i+j<n-1)land(L[i+1][j],L[i+1][j+1],L[i][j+1],i+j<n-2)}
  if(t.rim)for(let i=0;i<n;i++)t.rim.push(L[n-i][i])
@@ -4193,7 +4198,7 @@ $('animals').onclick=()=>{
  $('book').showModal()
 }
 let stamp=0,cameraDirty34=false,graphicsLost=false,reading=false
-const pages45=['wonderBook','naturalist','notebook','tale','guide','residents','islandMenu','account','logbook','saves','devPanel','cyclePanel','journal33','lockPanel','treasure']
+const pages45=['photoAlbum','impressions','saves','installInfo','confirmReset','emptyCollection','wonderBook','naturalist','notebook','tale','guide','residents','islandMenu','account','logbook','devPanel','cyclePanel','journal33','lockPanel','treasure']
 function resetTiming45(){
  stamp=performance.now()
  budget34.reset()
@@ -7816,33 +7821,52 @@ function inView34(x,y,z,margin){
 }
 // Un exemplaire compact est réservé aux gros plans. La carte intégrale reste
 // disponible pour la carte d'ombres, les animations de pose et les sauvegardes.
+function compactBatch(m,geometry){
+ const out=new T.InstancedMesh(geometry,m.material,m.count)
+ out.frustumCulled=out.castShadow=false;out.receiveShadow=true
+ out.instanceMatrix.setUsage(T.DynamicDrawUsage)
+ if(m.instanceColor)out.instanceColor=new T.InstancedBufferAttribute(new Float32Array(m.count*3),3).setUsage(T.DynamicDrawUsage)
+ m.add(out)
+ return out
+}
 function subset34(m){
- let view=m.userData.view34
- if(!view){
-  view=new T.InstancedMesh(m.geometry,m.material,m.count)
-  view.frustumCulled=false;view.receiveShadow=true;view.castShadow=false
-  view.instanceMatrix.setUsage(T.DynamicDrawUsage)
-  if(m.instanceColor)view.instanceColor=new T.InstancedBufferAttribute(new Float32Array(m.count*3).fill(1),3).setUsage(T.DynamicDrawUsage)
-  m.userData.view34=view;m.add(view)
- }
+ const view=m.userData.view34??=compactBatch(m,m.geometry)
+ const small=m.userData.distance.mid||lib[m.name+'#far']
+ const split=viewSlope>.015&&small&&m.geometry===lib[m.name]&&tier34!=='rich'
+ const far=split?(m.userData.far34??=compactBatch(m,small)):null
+ if(!split&&m.userData.far34)m.userData.far34.visible=false
  view.geometry=m.geometry
  const state=view.userData
  if(state.cx!==cx||state.cy!==cy||state.cz!==cz||state.yaw!==yaw||state.angle!==angle||
-    state.span!==span||state.top!==camera.top||state.matrix!==m.instanceMatrix.version||state.tint!==m.instanceColor?.version){
-  Object.assign(state,{cx,cy,cz,yaw,angle,span,top:camera.top,matrix:m.instanceMatrix.version,tint:m.instanceColor?.version})
-  const src=m.instanceMatrix.array,dst=view.instanceMatrix.array
-  let n=0
+    state.span!==span||state.top!==camera.top||state.matrix!==m.instanceMatrix.version||state.tint!==m.instanceColor?.version||
+    state.far!==far||state.pixels!==cv.width||state.tier!==tier34||state.slope!==viewSlope||state.height!==cam34[14]){
+  Object.assign(state,{cx,cy,cz,yaw,angle,span,top:camera.top,matrix:m.instanceMatrix.version,tint:m.instanceColor?.version,
+   far,pixels:cv.width,tier:tier34,slope:viewSlope,height:cam34[14]})
+  const src=m.instanceMatrix.array,e=cam34
+  const cutoff=cv.width/span/(tier34==='lean'?95:65)
+  const flags=far?(state.flags??=new Uint8Array(m.count)):null
+  view.count=0
+  if(far)far.count=0
   for(let i=0;i<m.count;i++){
-   let start=i*16
-   if(!inView34(src[start+12],src[start+13],src[start+14],.98))continue
+   const start=i*16,x=src[start+12],y=src[start+13],z=src[start+14]
+   if(!inView34(x,y,z,.98))continue
+   let batch=view
+   if(far){
+    const scale=1-viewSlope*(x*e[2]+y*e[6]+z*e[10]+e[14]+viewDepth)
+    flags[i]=scale>max(1.23,cutoff)*(flags[i]?.93:1.07)?1:0
+    if(flags[i])batch=far
+   }
+   const n=batch.count++,dst=batch.instanceMatrix.array
    for(let k=0;k<16;k++)dst[n*16+k]=src[start+k]
-   if(view.instanceColor)for(let k=0;k<3;k++)view.instanceColor.array[3*n+k]=m.instanceColor.array[3*i+k]
-   n++
+   if(batch.instanceColor)for(let k=0;k<3;k++)batch.instanceColor.array[3*n+k]=m.instanceColor.array[3*i+k]
   }
-  view.count=n;view.instanceMatrix.needsUpdate=true
-  if(view.instanceColor)view.instanceColor.needsUpdate=true
+  for(const out of [view,far])if(out){
+   out.instanceMatrix.needsUpdate=true
+   if(out.instanceColor)out.instanceColor.needsUpdate=true
+  }
  }
  m.layers.disable(0);view.visible=view.count>0
+ if(far)far.visible=far.count>0
 }
 function prepare34(){
  prints.view(cv.width/span,1-thaw.value)
@@ -7877,6 +7901,7 @@ function prepare34(){
   else{
    m.layers.enable(0)
    if(m.userData.view34)m.userData.view34.visible=false
+   if(m.userData.far34)m.userData.far34.visible=false
   }
  }
  if(refresh)lastShadow34=clock
@@ -9234,6 +9259,8 @@ if(campaignRoot){
    scene:$('final').open?'result':'turn',weather:$('weather').value,hour:solar,season
   }),
   launch(trial,view){
+   if(balcony.active)endLookout()
+   if(paused){paused=false;pause()}
    leaveTitle()
    if($('final').open)chapterUI.leave()
    // Les modules du Livre et des vœux partagent cet objet. Remplacer aussi
@@ -9280,6 +9307,14 @@ if(campaignRoot){
    else if(view.scene==='storm'||view.scene==='tide'){
     lightning433.reset(view.scene==='tide'?'tide':true)
     stamp=performance.now()
+   }
+   else if(view.scene==='season'){
+    $('season').selectedIndex=(season+1)%4
+    takeSeasonSnapshot();draw()
+   }
+   else if(view.scene==='horizon'){
+    $('grid').click()
+    document.querySelectorAll('#views3d button')[2].click()
    }
    else if(view.scene==='rooting'){
     const target=board.legalCells().find(v=>campaign.allowed(v.q,v.r))

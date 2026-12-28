@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.100 et démo 1.60 · Diagnostic et coût de la promenade
+
+- Dans les scénarios DEV, « Diagnostic automatique » enchaîne huit essais sur des copies temporaires, du premier rivage à l’horizon, avec orage, pose et saison. Les mesures se copient depuis le panneau. Le diagnostic reste hors de la démo.
+- En perspective, les grands lots de végétation distinguent les modèles proches des silhouettes du fond. Les variations de zoom conservent une marge avant de changer de modèle. Les ombres continuent d’utiliser les originaux.
+- Le cache des sols secs reprend des rangées entières. Contrôle sommet par sommet et teinte par teinte sur Brindelune, Selbrune et Célestève. Identité confirmée, sans gain de temps démontré dans le navigateur logiciel.
+- Moins de fumée hors champ et en qualité légère. Mise au repos dans l’album et les panneaux de lecture supplémentaires. La mesure physique du débit, de la chauffe et de la batterie reste ouverte.
+
 ## V4.99 et démo 1.59 · Trois regards sur l’île
 
 - Dans la promenade ouverte par l’œil, « Dessus », « Relief » et « Horizon » cadrent le même lieu. Le choix interrompt la balade. « Reprendre la balade » la relance depuis le point de vue choisi. L’œil restitue le cadrage de jeu.
