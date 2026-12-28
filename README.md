@@ -1,4 +1,4 @@
-# Cent Saisons 2 · V4.96
+# Cent Saisons 2 · V4.97
 
 Après dix années en mer, ton expédition retrouve le Grand Arbre. Le cœur des Sylvènes bat au rythme du sien. Il te confie les dernières graines du Souvenir. Le journal **La mémoire du monde** conserve un court récit illustré par île restaurée. Touche le croquis dans la marge de l’atlas pour lire la dernière découverte, ou les feuillets pour les retrouver toutes.
 Dans **Collections → Livre des Merveilles**, retrouve les 53 cachets illustrés du voyage, dont six secrets. Touche le parchemin qui apparaît après une découverte pour lire son histoire. Ces souvenirs sont facultatifs, sans bonus de score.
@@ -135,6 +135,8 @@ Touche **le nom du pouvoir** sous la branche. Pour Éclosion et Abondance, chois
 Touche **la branche ou le nom de la saison** pour consulter les règles déjà découvertes. Les feuilles se colorent de gauche à droite, une par pose. Le petit bourgeon rond au cœur doré apparaît quand un pouvoir est prêt et disparaît après utilisation. Les sept poses guidées de Brindelune restent facultatives. La première prairie près de l’Arbre du Souvenir vaut deux points.
 
 Après **Plumepré**, les trois arbres du Nord transmettent le **Souffle de vie**. À Portécume, touche le rameau à côté du score pour révéler les liens ou garde le doigt sur une terre pour l’inspecter. Les liens font aussi grandir les anciennes terres. Une branche sèche signale une friction. Deux feuilles indiquent une excellente entente.
+
+Du premier au sixième rang, les couronnes des arbres se déploient, les berges se boisent et les hameaux se peuplent autour de leur place. À partir du troisième rang, les fleurs des prairies poussent en massifs. La place libre, les chemins et la saison déterminent les détails visibles.
 
 L’harmonie de l’île tient compte des liens, de la variété, des paysages remarquables et des groupes refermés. Le multiplicateur courant s’applique aux poses positives. À 20, 40, 60, 75 puis 90 %, il passe à ×1,05, ×1,15, ×1,25, ×1,40 puis ×1,50. Les fractions restent acquises pour les poses suivantes. Une côte ou une source peut aider une terre à prospérer, mais seuls six voisins favorables déclenchent la phrase musicale. Les anciens souvenirs restent visitables à leur score d’origine.
 
@@ -525,7 +527,7 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Ouvre [le jeu en local](http://127.0.0.1:8000/). Le site ne nécessite aucune compilation. Les modules, les modèles et les sons sont chargés depuis le dépôt avec des chemins relatifs. La racine de `main` est publiée sur GitHub Pages.
 
-## Démo 1.56
+## Démo 1.57
 
 [Ouvrir la démo sur téléphone](https://madec01.github.io/100-saisons-2-demo/)
 

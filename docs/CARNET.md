@@ -12,6 +12,14 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.97 et démo 1.57 · Des premiers bourgeons à la pleine floraison
+
+- Les douze terrains du Souffle de vie gagnent en contraste entre l’enracinement et l’harmonie parfaite. Les jeunes arbres et les floraisons de départ sont plus modestes. Les forêts et vergers déploient leurs couronnes. Les hameaux complètent leurs rues aux rangs 2, 3, 5 et 6 selon la place libre.
+- Dès le troisième rang, les prairies gagnent des massifs aux couleurs de la région. La neige y laisse quelques touffes givrées. Les pentes et les berges accueillent des bosquets. Cultures, rizières, bergeries, plages et landes se développent avec leurs voisins.
+- Les éléments qui prennent de l’ampleur sur une ancienne terre repartent de leur taille précédente. Les massifs ont un modèle simplifié à distance. Le tutoriel du Souffle et le guide précisent la progression. Les règles des affinités, du score et des clôtures restent identiques.
+- Comparaison des douze terrains aux rangs 0, 1, 3 et 6 sur une même scène de printemps dans les Brumes d’Opale. Contrôle du rendu sous Chromium avec WebGL logiciel. Fluidité à confirmer sur téléphone physique.
+- Les 68 scripts JavaScript, démo comprise, passent. Les essais WebGL couvrent quatre îles et une pose à six bons côtés qui fait grandir trois anciennes terres. Les trois parcours de campagne terminent les 18 îles et restituent les souvenirs après export.
+
 ## V4.96 et démo 1.56 · Le fruit du Souvenir
 
 - 53 merveilles illustrées dans la campagne et 44 en démo. Trois chemins récompense trois bons côtés dès la pose. Au cœur du paysage accepte une progression sur plusieurs tours. Le fruit du Souvenir demande 90 % d’harmonie finale.
