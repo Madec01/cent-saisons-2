@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.89 et démo 1.49 · Le regard du jardinier
+
+- Un rameau près des étoiles révèle les liens fertiles et les frictions. Le calque suit la caméra, laisse les gestes libres et s’efface à la sortie.
+- Un appui de 480 ms sur une terre montre son état et ses voisinages. Un glissement annule l’inspection. Le score ouvre le détail de l’harmonie.
+- Le premier toucher de pose annonce le multiplicateur, l’évolution de l’île et les terres qui changent. Contrôles tactiles en portrait et paysage.
+
 ## V4.88 et démo 1.48 · Les liens du Souvenir
 
 - Le Souffle de vie s’éveille après Plumepré. Chaque contact est évalué une fois, indépendamment de la saison. Diversité, régions closes équilibrées et paysages remarquables favorisent l’harmonie. Le littoral et les sources apportent au plus un palier local, sous conditions.

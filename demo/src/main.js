@@ -1,4 +1,5 @@
 import {prepareRefuges,registerRefuges,dressRefuge,highLife,visitorNames} from './campaign/refuges.js'
+import {vitalityLens} from './campaign/vital-lens.js'
 import {stampResult,cardEdition} from './campaign/impressions.js'
 import {promisedSite} from './campaign/landscapes.js'
 import {shelter,shelterCode,heart,festivities} from './campaign/shorelight.js'
@@ -4731,6 +4732,7 @@ function paint(){
  wave.render(camera,clock)
  if(frost)drawFrost()
  if(drop)drawEffects()
+ lens.frame(campaign&&!onMap&&!drop&&!tour44&&!departure&&!nature?.watching&&!sailing419&&!foyer&&!balcony?.active)
 
 }
 function fit(glide=false){
@@ -5372,7 +5374,9 @@ function ui(){
   seasonHUD(campaign,ghost,seasonMode,seasonChoice,choosingHouse)
   nature?.updateQuill()
   expectedClosures=!seasonMode&&ghost?estimate?.closes||[]:[]
+  lens.update(campaign,estimate,(!campaign.game.ended||campaign.memory)&&!choosingHouse&&!seasonMode)
   teach(campaign,ghost,shown,choosingHouse,seasonMode,estimate)
+  lens.forecast()
   if(campaign.memory)chapterUI.seasonButtons(season)
   travelTools?.hud()
   nature?.hint()
@@ -5426,6 +5430,7 @@ function settleSeason(s){
  for(let a of animals)if(!a.noBonus)events.push({type:'fauna',q:a.q,r:a.r,pts:BALANCE.points.faunaSeason})
  return events
 }
+const lens=vitalityLens(cv,camera,groundAt,()=>{cameraDirty34=true})
 function showScore(){
  const value=drop?drop.display:score
  if(campaign&&!onMap){
@@ -5450,6 +5455,7 @@ $('stats').onclick=()=>{
   if(strong)p.className='subtotal'
   $('balance').append(p)
  }
+ if(campaign)lens.report($('balance'),line)
  if(lastTurn){
   let {s,f,result,seasonEvents,to}=lastTurn
   line('Dernière pose · '+names[f],seasonNames[s],true)
@@ -7681,6 +7687,9 @@ cv.onpointerdown=e=>{
   const r=cv.getBoundingClientRect()
   pressedAnimal=nature.pick(camera,e.clientX-r.left,e.clientY-r.top,r.width,r.height)
  }
+ lens.cancel()
+ if(!moved&&canObserve()&&!balcony?.active&&!campaign?.target&&!treeVisit)
+  lens.press(e,()=>fingers.size===1&&fingers.has(e.pointerId)&&!moved&&canObserve())
  swipe=!balcony?.active&&!moved&&e.pointerType==='touch'&&campaign?.memory&&!onMap&&!tour44&&
   (span>=overviewSpan*.94||$('final').open&&!$('houseVisit').hidden)
 }
@@ -7689,6 +7698,7 @@ const bearing=([a,b])=>Math.atan2(b.clientY-a.clientY,b.clientX-a.clientX)
 cv.onpointermove=e=>{
  let old=fingers.get(e.pointerId)
  if(!old)return
+ if(distance([origin,e])>7)lens.cancel()
  const prev=[...fingers.values()]
  fingers.set(e.pointerId,e)
  if(fingers.size>1){
@@ -7721,6 +7731,7 @@ cv.onpointermove=e=>{
 cv.onpointerup=e=>{
  if(!fingers.delete(e.pointerId))return
  const hit=pressedAnimal;pressedAnimal=null
+ if(lens.cancel()){swipe=false;return}
  if(swipe){
   swipe=false
   const dx=e.clientX-origin.clientX,dy=e.clientY-origin.clientY
@@ -7733,8 +7744,9 @@ cv.onpointerup=e=>{
  if((!waking||hit&&!hit.trace)&&!moved&&!fingers.size&&e.button===0&&distance([origin,e])<=7)
   tap(hit?origin.clientX:e.clientX,hit?origin.clientY:e.clientY,hit,waking)
 }
-cv.onpointercancel=e=>{pressedAnimal=null;fingers.delete(e.pointerId);moved=true;swipe=false}
-cv.onwheel=e=>{if(treeVisit)hideTreeNotice();e.preventDefault();hud419?.move();zoom(e.deltaY<0?.89:1.12,true)}
+cv.onlostpointercapture=()=>lens.cancel()
+cv.onpointercancel=e=>{lens.cancel();pressedAnimal=null;fingers.delete(e.pointerId);moved=true;swipe=false}
+cv.onwheel=e=>{lens.cancel();if(treeVisit)hideTreeNotice();e.preventDefault();hud419?.move();zoom(e.deltaY<0?.89:1.12,true)}
 // Réserver les deux lisières du bilan sans rogner l’île ni bloquer les gestes.
 let reviewFrame=null,landing=null
 function finishLanding(){
@@ -8242,6 +8254,7 @@ function sendCard(){
  }
 }
 function clearIsland(){
+ lens.reset()
  cliffStarts.clear()
  prints.reset()
  nature?.clear()
@@ -8271,7 +8284,7 @@ function clearIsland(){
 }
 // Le modèle de campagne est reconstruit une seule fois. L’atlas conserve
 // l’horloge de la traversée et le bouton Passer jusqu’au dernier plan.
-const hud419=campaignRoot&&immersion(cv,()=>balcony?.active||!nature?.watching&&!onMap&&!ghost&&!seasonMode&&!choosingHouse&&!campaign.target&&
+const hud419=campaignRoot&&immersion(cv,()=>balcony?.active||!lens.active&&!nature?.watching&&!onMap&&!ghost&&!seasonMode&&!choosingHouse&&!campaign.target&&
  !campaign.pending&&!campaign.game.ended&&!tour44&&!fingers.size&&$('playHouse').hidden&&!$('advice').classList.contains('teaching'))
 const stage419=crossingStage(scene,sea)
 let aspect419,marks419,light419

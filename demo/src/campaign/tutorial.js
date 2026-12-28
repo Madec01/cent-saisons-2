@@ -1,3 +1,4 @@
+import {previewLinks} from './vital-lens.js'
 import {promisedSite} from './landscapes.js'
 import {promiseLabel} from './shorelight.js'
 import {landscapeGoal} from './harmony.js'
@@ -70,7 +71,7 @@ function add(parent,tag,text){
  return node
 }
 
-function openScore(c,rows,total,candidate){
+function openScore(c,rows,total,candidate,life){
  const g=c.game
  const body=$('balance')
  body.replaceChildren()
@@ -83,6 +84,7 @@ function openScore(c,rows,total,candidate){
  add(body,'h3','Aperçu · '+tileName(g.current,g.def.id))
  for(const [text,pts] of rows)row(text,pts)
  row('Total de la pose',total).className='subtotal'
+ previewLinks(body,life)
  add(body,'p','Chaque côté compte une fois. Les points du changement de saison sont calculés séparément. Rien n’est posé tant que tu ne retouches pas la case.')
  if(!c.knows('harmony')&&!c.target){
   const before=landscapeGoal(g),after=landscapeGoal(g,candidate)
@@ -199,7 +201,7 @@ export function teach(c,ghost,shown,choosing,mode,preview){
    label.textContent=preview.closes.length?promiseLabel(c.id,preview.closes)+' ':'✧ '+site.title+' '
    detail.prepend(label)
   }
-  detail.onclick=()=>openScore(c,rows,preview.total,{q:ghost.q,r:ghost.r,tile:g.current})
+  detail.onclick=()=>openScore(c,rows,preview.total,{q:ghost.q,r:ghost.r,tile:g.current},preview.vitality)
   detail.hidden=false
   $('info').hidden=true
   const step=active&&lesson(c)

@@ -17,7 +17,19 @@
  <button id="home" aria-label="Retour à la carte" title="Retour à la carte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.4"/><path d="M12 0v4m0 16v4M0 12h4m16 0h4M16 5l-2 9-6 5 2-9z"/><path fill="currentColor" d="M16 5l-2 9-4-4z"/></svg></button>
  <div class="heading"><small id="number"></small><h1 id="islandTitle"></h1></div>
  <button id="storyButton" hidden aria-haspopup="dialog"><svg viewBox="0 0 24 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 5Q8 1 1 3V17Q8 15 12 19Q16 15 23 17V3Q16 1 12 5V19"/></svg><span>Livre <b id="storyCount"></b></span></button>
- <button id="stats" aria-label="Points et étoiles"></button>
+ <div id="scoreBranch"> <button id="stats" aria-label="Points et étoiles"></button>
+  <button id="vitalToggle" aria-pressed="false" aria-controls="vitalLens" hidden>
+   <svg viewBox="0 0 30 27" aria-hidden="true" fill="currentColor">
+    <path d="M2 25Q9 13 24 6" fill="none" stroke="#fff1b7" stroke-width="1.7" stroke-linecap="round"/>
+    <path d="M6 20Q1 17 4 9Q10 13 6 20"/>
+    <path class="bud" d="M9 19Q15 16 21 21Q12 24 9 19"/>
+    <path class="bud" d="M11 15Q8 10 12 4Q16 10 11 15"/>
+    <path class="bud" d="M15 14Q23 10 26 15Q18 19 15 14"/>
+    <path class="bud" d="M18 10Q15 6 21 1Q22 6 18 10"/>
+    <path class="bud" fill="#ffdd86" d="M21 8Q24 1 30 3Q27 10 21 8"/>
+   </svg><span></span>
+  </button>
+ </div>
  <button id="help" aria-label="Menu de l’île" aria-haspopup="dialog" aria-controls="islandMenu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
 </header>
 <nav aria-label="Tour">
@@ -36,7 +48,7 @@
  <button id="fieldQuill" aria-label="Carnet du naturaliste" aria-haspopup="dialog" aria-controls="naturalist" hidden>Naturaliste</button>
 </nav>
 <div hidden><select id="preset" disabled></select><select id="season" disabled><option>Printemps</option><option>Été</option><option>Automne</option><option>Hiver</option></select></div>
-<section><canvas></canvas><span id="cycleHint" hidden></span><div id=label>Préparation du paysage…</div><div id=water></div><button id="rover" hidden aria-pressed="false">✦ Maison</button><div class="skyTools"><button id=clock aria-haspopup="dialog" aria-controls="settings"></button><button id="playSky" class="sky" aria-haspopup="dialog" aria-label="Météo"></button></div><button id="dawn415" title="Toucher pour avancer jusqu’au matin, maintenir pour accélérer ×4" hidden>☾ Jusqu’à l’aube</button><div id="wishNews" role="status" hidden></div><button id="taleNews" aria-haspopup="dialog" aria-live="polite" hidden></button><div id=toolbar><button id=grid title="Afficher ou masquer les cases">Masquer les cases</button><button id=pause title="Arrêter ou reprendre les animations">Pause</button><button id=photo aria-label="Photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/></svg></button><button id=again aria-label="Revoir la pose" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 8M3 4v7h7M11 8l5 4-5 4z"/></svg></button></div></section>
+<section><canvas></canvas><div id="vitalLens" hidden aria-hidden="true"><canvas></canvas></div><span id="cycleHint" hidden></span><div id=label>Préparation du paysage…</div><div id=water></div><button id="rover" hidden aria-pressed="false">✦ Maison</button><div class="skyTools"><button id=clock aria-haspopup="dialog" aria-controls="settings"></button><button id="playSky" class="sky" aria-haspopup="dialog" aria-label="Météo"></button></div><button id="dawn415" title="Toucher pour avancer jusqu’au matin, maintenir pour accélérer ×4" hidden>☾ Jusqu’à l’aube</button><div id="wishNews" role="status" hidden></div><button id="taleNews" aria-haspopup="dialog" aria-live="polite" hidden></button><div id=toolbar><button id=grid title="Afficher ou masquer les cases">Masquer les cases</button><button id=pause title="Arrêter ou reprendre les animations">Pause</button><button id=photo aria-label="Photo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/></svg></button><button id=again aria-label="Revoir la pose" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 3 8M3 4v7h7M11 8l5 4-5 4z"/></svg></button></div></section>
 
 <footer>
  <button id="travellerEntry" aria-haspopup="dialog" hidden></button>
@@ -62,6 +74,7 @@
   <div id="tray"></div><button id="cycleCancel" hidden>Annuler</button><button id="place" hidden>Construire</button></div>
  <div id="info" role="status"></div>
 </footer></main>
+<div id="vitalNote" role="status" hidden></div>
 <div id="treeNotice" role="status" hidden><b></b><span></span></div>
 <div id="mailNotice" role="status" hidden></div>
 <dialog id="visitMode" aria-labelledby="visitName">
@@ -355,7 +368,7 @@
   <button id="preferences">Son et image</button>
   <button id="installGame">Installer</button>
  </div>
- <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>Démo 1.48</small></div>
+ <div class="release"><button id="updateGame" type="button">Mettre à jour</button><small>Démo 1.49</small></div>
  <div id="updateStatus" role="status"></div>
  <h3>Avancé</h3>
  <div class="mapOptions">
@@ -557,7 +570,7 @@
 </dialog>
 
 <dialog id="saves">
- <div class="kicker">Cent Saisons · Démo 1.48</div><h2>Sauvegardes</h2>
+ <div class="kicker">Cent Saisons · Démo 1.49</div><h2>Sauvegardes</h2>
  <p>Chaque pose est sauvegardée dans ce navigateur. La progression reste propre à cet appareil et à cette adresse web.</p>
  <p>Exporte ta partie pour la reprendre dans le jeu complet ou sur un autre appareil. L’import remplace la progression de la campagne après confirmation.</p>
  <input id="loadfile" type="file" accept=".json,application/json" hidden>
