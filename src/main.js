@@ -1,5 +1,5 @@
 import {vitality} from './campaign/vitality.js'
-import {cultivate,registerLand} from './campaign/living-land.js'
+import {cultivate,registerLand,shoreLife,shoreNames} from './campaign/living-land.js'
 import {prepareRefuges,registerRefuges,dressRefuge,highLife,visitorNames} from './campaign/refuges.js'
 import {vitalityLens} from './campaign/vital-lens.js'
 import {stampResult,cardEdition} from './campaign/impressions.js'
@@ -3692,7 +3692,7 @@ function terrain(t,map){
   }
  }
  meadow39(t,hash,(x,z)=>onPath(x,z)||f===2&&hypot(x-center.x,z-center.z)<(t.market||t.church?.505:.325))
- if(t.vital&&f>=10)cultivate(t,{hash,onPath,crop,season,obj,view:closeup35})
+ if(t.vital&&f>=7)cultivate(t,{hash,onPath,crop,season,obj,view:closeup35})
  if(t.refuge&&f>=7)dressRefuge(t,{hash,onPath,crop,season,obj,view:closeup35})
  if(f>=7)return
  // Une silhouette dominante sur le bord de la clairière, loin des
@@ -3764,7 +3764,7 @@ function terrain(t,map){
  }
  understory(t,hash,onPath,crop,trees)
  springGarden(t,hash,onPath,trees,(x,z)=>margin(x-X,z-Z),center,crop)
- if(t.vital&&[0,1,2,3,5].includes(f))cultivate(t,{hash,onPath,crop,season,obj,view:closeup35})
+ if(t.vital)cultivate(t,{hash,onPath,crop,season,obj,view:closeup35})
  if(t.refuge)dressRefuge(t,{hash,onPath,crop,season,obj,view:closeup35})
 }
 import {evaluate} from './game/fauna.js'
@@ -5066,7 +5066,7 @@ function riverRoute(map){
    if(h>(m.f===6?.37:m.gorge?m.geo.peak*.96:m.wind?m.geo.peak*.83:.89)&&i>17)break
   }
   // Une marche de pierre divise la chute sans inventer un autre lit.
-  if(m.f===0&&m.refuge&&body.kind==='river'&&descent.length>10){
+  if(m.f===0&&(m.refuge||first.vital?.level>=5)&&body.kind==='river'&&descent.length>10){
    const lip=Math.floor(descent.length*.48)
    for(let i=lip;i<descent.length;i++){
     const s=i-lip
@@ -5074,11 +5074,11 @@ function riverRoute(map){
     descent[i][3]*=1+.22*sin(s*1.67)*max(0,1-s/6)
    }
    const [x,y,z]=descent[lip-1]
-   m.refuge.falls={x,y,z}
+   if(m.refuge)m.refuge.falls={x,y,z}
    springs.push({x,y,z})
    for(const side of [-1,1]){
     const [u,h,v]=descent[lip+1]
-    obj('WetRoc-02',u+side*.145*dz/D,h-.09,v-side*.145*dx/D,.82,side,m.refuge.fresh)
+    obj('WetRoc-02',u+side*.145*dz/D,h-.09,v-side*.145*dx/D,.82,side,m.refuge?.fresh||first.vital?.fresh)
    }
   }
   for(const a of descent.reverse())append(...a)
@@ -5118,7 +5118,7 @@ function riverRoute(map){
    const dx=path[i+1].x-path[i-1].x,dz=path[i+1].z-path[i-1].z,L=hypot(dx,dz)
    if(L<.001)continue
    const phase=sin(a.x*4.2-a.z*1.31)
-   const height=.109+.055*phase
+   const height=.109+.055*phase+(tile.vital?.level>=3?.025:0)
    for(const side of [-1,1]){
     for(let j=0;j<3;j++){
      const sideway=side*(.092+j*.089+.023*phase)
@@ -7223,8 +7223,8 @@ function pondLife415(){
  const shoals=[],wings=[]
  const trails=waterMap.bodies.map(b=>b.drift415).filter(p=>p?.length>6).slice(0,3)
  const calm=t=>t.f===4&&!t.inlet&&!t.stream
- for(const t of tileList.slice().sort((a,b)=>Number(calm(b))-Number(calm(a))||Number(!!b.refuge)-Number(!!a.refuge))){
-  if(t.f===7&&season<2&&wings.length<4)wings.push(t)
+ for(const t of tileList.slice().sort((a,b)=>Number(calm(b))-Number(calm(a))||Number(b.vital?.level>=3)-Number(a.vital?.level>=3)||Number(!!b.refuge)-Number(!!a.refuge))){
+  if((t.f===7||calm(t)&&t.vital?.level>=4)&&season<2&&wings.length<4)wings.push(t)
   if(t.f!==4||t.bridge||shoals.length>=4)continue
   const phi=t.q*3.71+t.r*5.2
   for(let j=0;j<9;j++){
@@ -7307,6 +7307,10 @@ function gather33(){
   detail:()=>cv.width/span,lean:()=>tier34==='lean',reduced:reducedHouse.matches,response:responseLevel,
   feature,stamp:stamp33,batch:batch33,mist:mist33,plume:plumeGeo,stone,froth
  })
+ if(campaign&&!foyer&&!onMap)cliffVisitors.push(...shoreLife({
+  tiles:tileList,theatre,motion,weather:weatherNow,season,night,cast:cast33,
+  detail:()=>cv.width/span,lean:()=>tier34==='lean',reduced:reducedHouse.matches
+ }))
  if(tileList[0]?.wind)windLife({tiles:tileList,homes,lib,batch:batch33,stamp:stamp33,motion,rise:riseAt,
   gust:gustAt,feature,figure,part,bench,stone,painted,night,weather:weatherNow,mist:mist33,plume:plumeGeo,closeup:closeup35})
  villageLife({theatre,homes,monuments,tiles:tileList,paths:paths28,season,night,breeze,light:workLight38,
@@ -8812,7 +8816,7 @@ if(campaignRoot){
   wait:meetWildlife,cancelWait:endFieldTime,
   name:id=>id<=campaign.limit?chapter[id-1]?.name:null,
   playing:()=>!onMap&&!foyer&&!sailing419&&!!campaign.game,
-  animalName:id=>visitorNames[id]||habitats[id]?.[0],
+  animalName:id=>visitorNames[id]||shoreNames[id]||habitats[id]?.[0],
   prefer:()=>preferThread(campaign),
   period:()=>season*24+floor(dialMinute(solar)/60),
   state:()=>({tiles:tileList,old:fauna.concat(cliffVisitors,visitors45.slice(0,2).flatMap(v=>[...v.members,...(v.calf?[v.calf]:[])].map(body=>({s:v.species,body,marine:true})))),season,hour:solar,sites:travelTools.visible(),preview:travelTools.preview}),

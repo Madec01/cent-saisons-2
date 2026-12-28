@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.92 et démo 1.52 · Du lit des rivières aux dunes
+
+- Les rivières gagnent en courant et en vie sur les berges. Au bon relief, une cascade peut se former. Les marais se couvrent de joncs et de saules.
+- Les passages suivent les collines, les landes se parsèment de fleurs et les plages laissent apparaître coquillages et vasques. Les visiteurs restent limités et se retirent la nuit ou par gros temps.
+- Vérification des douze familles avec les modèles du moteur, les quatre régions et les variantes saisonnières.
+
 ## V4.91 et démo 1.51 · Les terres habitées
 
 - Des habitations peuvent s’ajouter sur les places encore libres, puis des étals, une guirlande et une auberge selon le village et son architecture.

@@ -1,3 +1,4 @@
+import {animalArt} from './nature-art.js'
 // Les paliers ajoutent des détails à des positions stables. Aucun tirage dans
 // la file, aucune mécanique de score ni de modification des terrains logiques.
 const {hypot,abs,sin,cos,max,min,atan2,PI}=Math
@@ -6,6 +7,24 @@ const woodland=t=>t.gorge?'Bois35Cedre':t.wind?'Bois35PinMaritime':t.opal?'Bois3
 const blossom=t=>t.opal?'ArmerieOpale':t.wind?'Bouquet3':t.gorge?'Bouquet1':'Bouquet2'
 
 export function registerLand(model,T){
+ model('Coquilles92',(b,c,r,put)=>{
+  for(let i=0;i<4;i++)put(new T.IcosahedronGeometry(1).scale(.027,.016,.02),i%2?'f6e8cd':'e9b693',.066*cos(i*2.4),.008,.057*sin(i*2.4),0,i)
+ })
+ model('Vasque92',(b,c,r,put)=>{
+  c('5b9e9c',.021,.151,.137,.017,10)
+  for(let i=0;i<11;i++){
+   const a=i*PI*2/11
+   put(new T.IcosahedronGeometry(1).scale(.065,.049+.02*sin(i*4),.069),i%2?'9a8272':'756a60',.16*cos(a),.019,.15*sin(a),0,i)
+  }
+ })
+ model('Crabe92',(b,c,r,put)=>{
+  put(new T.IcosahedronGeometry(1).scale(.041,.024,.038),'c46335',0,.031,0)
+  for(const s of [-1,1]){
+   for(let j=0;j<3;j++)b('995332',s*.044,.014,(j-1)*.025,.054,.007,.008,-s*.54)
+   put(new T.OctahedronGeometry(.019),'ed8647',s*.036,.043,.044)
+   b('312632',s*.015,.051,.022,.009,.009,.009)
+  }
+ })
  model('Lessive91',b=>{
   for(const s of [-1,1])b('8d673f',s*.165,.092,0,.013,.191,.013)
   b('c4ae84',0,.17,0,.33,.007,.006)
@@ -183,5 +202,111 @@ export function cultivate(t,{hash,onPath,crop,season,obj,view}){
    put(6,woodland(t),spot(89,.19,verge),1.13,.19,-.036)
    clump(6,tall,3,90)
   }
+ }else if(f===4||f===7){
+  const wet=f===7,swift=t.stream||t.inlet
+  const bank=p=>t.water(p.x,p.z)<.38&&p.y<.195
+  const edge=(i,r=.08)=>spot(i,r,bank,.113)
+  put(1,win?'Roc-01':'Roseaux',edge(93),.88)
+  if(L>=2)put(2,win||swift?'WetRoc-02':'Massette37',edge(94),.81,.08,-.032)
+  if(!win&&!swift&&L>=2){
+   for(let i=0;i<34;i++){
+    const a=hash(8618)*6.28+i*2.39,d=.8+hash(952+i)*.76
+    const p=at(X+d*cos(a),Z+d*sin(a),a)
+    if(p.y>-.05||t.water(p.x,p.z)>-.124||onPath(p.x,p.z))continue
+    put(2,t.wind?'Nenuphar37Lotus':'Nenuphar37',{...p,y:0},1.15,.095,-.004)
+    break
+   }
+  }
+  if(L>=3)put(3,'WetRoc-02',edge(95),.71,.095,-.042)
+  if(L>=4)put(4,wet?'Saule':'Bois35Aulne',edge(96,.18),.86,.18,-.045)
+  if(L>=5){
+   t.hide=edge(97,.13)
+   if(wet)put(5,'Nid87',edge(98,.1),.83,.1,.005)
+  }
+  if(L===6){
+   put(6,t.wind?'Bois35Erable':'Saule',edge(99,.23),1.27,.23,-.047)
+   if(!win)put(6,'Massette37',edge(100),1.17)
+  }
+ }else if(f===6){
+  if(!win)put(1,t.opal?'Ajonc37':'Fougere',spot(101),1.37)
+  clump(2,blossom(t),3,102)
+  if(L>=2)put(2,woodland(t),spot(105,.18,()=>true,.12),.86,.18,-.036)
+  // Les pas suivent une courbe de niveau sans couper un chemin existant.
+  if(L>=3){
+   const start=hash(917)*6.28
+   for(let i=0;i<7;i++){
+    const a=start+i*.205,d=1.03+.086*sin(i)
+    const p=at(X+d*cos(a),Z+d*sin(a),a)
+    if(clear(p,.067,.069))put(3,'Pas87',p,.76,.062,-.01,-a)
+   }
+  }
+  if(L>=4){
+   put(4,t.gorge?'Bois35Olivier':woodland(t),spot(106,.16),.86,.16,-.03)
+   t.hide=spot(107,.15)
+  }
+  if(L>=5)put(5,t.wind||t.gorge||t.opal?woodland(t):'Bois35Ancetre',spot(108,.21,()=>true,.15),1.35,.21,-.064)
+  clump(6,tall,4,109,1.3)
+ }else if(f===8){
+  clump(1,'Ajonc37',2,113,.93)
+  clump(2,'BruyereRose37',3,115,1.08)
+  clump(3,'BruyereViolette37',4,118,1.16)
+  if(L>=4)put(4,t.gorge?'Bois35Olivier':'Bois35PinMaritimeOpale',spot(122,.18),.71,.18,-.024)
+  if(L>=5){
+   t.hide=spot(123,.12)
+   t.meadowBloom=clump(5,tall,3,124,1.23)
+  }
+  clump(6,blossom(t),6,127,1.47)
+ }else if(f===9){
+  const low=p=>p.y<.163
+  const coast=!!t.edges?.length
+  put(1,coast?'Coquilles92':'Roc-01',spot(134),coast?1:.48,.08,-.005)
+  if(L>=2)put(2,'BoisMort415',spot(135,.2,low),.68,.2,-.034)
+  clump(2,'Oyat37',2,136)
+  clump(3,t.opal?'ArmerieOpale':'Oyat37',4,138,1.16)
+  if(L>=4){
+   if(coast)t.hide=spot(142,.16,low,.026)
+   put(4,'WetRoc-02',spot(143,.11,low),.73,.11,-.04)
+  }
+  if(L>=5&&coast)put(5,'Vasque92',spot(144,.19,low,.024),.96,.19,-.014)
+  if(L>=5)put(5,'Roc-02',spot(145,.14),.88,.14,-.037)
+  if(L===6){
+   if(coast)t.roost=spot(146,.17)
+   put(6,t.gorge?'Bois35Olivier':'Bois35PinMaritimeOpale',spot(147,.23,p=>p.y>.106),1.11,.23,-.052)
+  }
  }
+}
+
+export const shoreNames={egret92:'Aigrette des berges',runner92:'Lapin de garenne',tern92:'Goéland des dunes',crab92:'Crabe des sables'}
+
+// Deux visiteurs au plus, sans entrée dans le carnet des espèces.
+export function shoreLife({tiles,theatre,motion,weather,season,night,detail,lean,reduced,cast}){
+ const residents=[]
+ if(season===3)return residents
+ const sites=tiles.filter(t=>t.hide||t.roost).sort((a,b)=>b.vital.level-a.vital.level)
+ for(const t of sites){
+  const beach=t.f===9,hare=t.f===6||t.f===8
+  const id=beach?'crab92':hare?'runner92':'egret92'
+  for(const [s,p] of [[id,t.hide],['tern92',t.roost]]){
+   if(!p||residents.some(r=>r.s===s))continue
+   const art=s==='crab92'?null:animalArt({type:beach?'gull':hare?'rabbit':'heron',id:s,color:hare?'ab8261':'e4e6d9',name:shoreNames[s]})
+   const body=art?.root||cast(theatre,'Crabe92')
+   if(art)theatre.add(body)
+   body.visible=false
+   residents.push({s,body,k:.11})
+   motion.push(time=>{
+    const f=reduced?0:time+p.a
+    const light=(1-night.value)*(1-weather.storm)
+    body.visible=light>.12&&detail()>17
+    if(!body.visible)return
+    const d=art?0:.086*sin(f*1.78)*max(0,sin(f*.63))
+    const x=p.x+d*cos(p.a),z=p.z+d*sin(p.a)
+    body.position.set(x,art?p.y:t.H(x,z),z)
+    body.rotation.y=-p.a+.13*sin(f*.91)
+    body.scale.setScalar(light*(art?.78:1))
+    art?.move(f,hare?'graze':'idle',.5+.5*sin(f),detail()>112)
+   })
+   if(residents.length>=(lean()?1:2))return residents
+  }
+ }
+ return residents
 }
