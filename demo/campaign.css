@@ -1946,7 +1946,10 @@ body:is(.travellingSeeds,.inField,.previewing,.sowing,.choosingHouse) #wonderNot
 #islandInk .imprint:last-child:not(:nth-child(2)){transform:rotate(-4deg)}
 #final .resultLine{gap:clamp(5px,2.2vw,14px);flex-wrap:wrap}
 #final #summary{white-space:nowrap}
+#islandInk:has(.imprint:nth-child(4)) .imprint{--diameter:clamp(31px,9vw,43px)}
+#islandInk .imprint:nth-child(4):last-child{transform:rotate(4deg)}
 #sealDetails{margin-bottom:10px}
+#sealDetails>p{margin:8px 0;font:15px/1.35 Georgia}
 #sealDetails>strong{font:italic 16px Georgia;color:#ffdfa3}
 .inkBook>div{display:flex;align-items:center;gap:12px;padding:8px 0;font:14px/1.35 Georgia}
 .inkBook b{display:block;margin-bottom:3px;font-size:16px}

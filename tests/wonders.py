@@ -45,7 +45,7 @@ window.review=()=>{
  p.wait_for_function('window.review!==undefined')
  p.tap('#collections')
  p.tap('#firstWonders')
- assert p.locator('.wonderGrid button').count()==50
+ assert p.locator('.wonderGrid button').count()==53
  p.select_option('#wonderPages select','Secrets')
  assert p.locator('.wonderGrid button').count()==6
  assert p.locator('.wonderGrid img').count()==0

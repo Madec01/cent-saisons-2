@@ -87,13 +87,14 @@ export function postcard(canvas,name,score,stars,{plates=[],date=""}={}){
  c.fillStyle='#fff9e8';c.fillRect(0,0,w,h)
  const cut=Math.min(canvas.width,canvas.height*1.35)
  c.drawImage(canvas,(canvas.width-cut)/2,(canvas.height-cut/1.35)/2,cut,cut/1.35,40,40,1120,830)
- const width=1060-plates.length*175
+ const step=plates.length>3?142:174,width=1060-plates.length*(step+1)
  c.fillStyle='#19463d';c.font='96px Italianno, cursive';c.fillText(name,58,979,width)
  c.fillStyle='#785733';c.font='27px Georgia'
  c.fillText('Cent Saisons    ·    '+score+' pts    ·    '+'★'.repeat(stars)+'☆'.repeat(3-stars)+(date?'    ·    '+date:''),60,1046,width)
  plates.forEach((plate,i)=>{
   c.save()
-  c.translate(1061-174*(plates.length-i-1),983+(i%2?7:-5));c.rotate([-.15,.09,-.07][i])
+  c.translate(1061-step*(plates.length-i-1),983+(i%2?7:-5));c.rotate([-.15,.09,-.07,.08][i])
+  if(plates.length>3)c.scale(.835,.835)
   c.drawImage(plate,-93,-93,186,186)
   c.restore()
  })

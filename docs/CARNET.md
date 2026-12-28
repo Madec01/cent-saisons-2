@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.96 et démo 1.56 · Le fruit du Souvenir
+
+- 53 merveilles illustrées dans la campagne et 44 en démo. Trois chemins récompense trois bons côtés dès la pose. Au cœur du paysage accepte une progression sur plusieurs tours. Le fruit du Souvenir demande 90 % d’harmonie finale.
+- Quatre gravures à l’encre pour les paliers de 40, 60, 75 et 90 %. Seule la meilleure empreinte finale s’ajoute à chaque bilan. Le détail conserve le maximum atteint pendant la partie, la carte postale accueille quatre tampons.
+- Tests de reprise depuis la V4.87, d’annulation et de lecture des souvenirs. À Portécume, vérification au douzième tour de six bons voisins, trois anciennes terres en croissance, une seule phrase musicale programmée et une pulsation de sève.
+- Essais tactiles simulés en 320 × 568 et 568 × 320. Deux parcours automatiques sur 18 îles donnent 16 et 49 étoiles sur 54. Deux essais orientés harmonie à Portécume et Selbrune atteignent 90 %. Performances et mixage à confirmer sur téléphone physique.
+
 ## V4.95 et démo 1.55 · Les trois arbres du Nord
 
 - Après Plumepré, les trois Arbres du Souvenir transmettent le Souffle de vie. Le feuillet reste consultable. À Portécume, les explications se répartissent sur les tours 0, 3, 6, 10, 16 et 23.

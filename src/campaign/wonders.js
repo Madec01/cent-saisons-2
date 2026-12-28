@@ -1,5 +1,6 @@
 // Les cachets sont une mémoire du voyage, indépendante du calcul des points.
 // Une empreinte reste acquise si on revient sur sa dernière graine.
+import {key} from '../game/hex.js'
 import {landscapes} from './landscapes.js'
 import {species} from './nature-data.js'
 import {residents} from './residents.js'
@@ -56,10 +57,13 @@ export const wonders=[
  [47,'Le lit du géant','Sculpte les rives d’une ancienne île avec la graine des Gorges.','L’eau n’avait pas changé de voix. Les falaises lui donnaient une seconde mesure.',G,16],
  [48,'Une seconde vie','Transforme un bourg avec la graine des Bâtisseurs.','Tout avait grandi, sauf le banc où nous nous étions assis le premier soir.',G,18],
  [49,'L’observatoire','Découvre trois formes différentes avec les graines voyageuses.','De la tour, on pouvait suivre les métamorphoses des côtes sur trois cartes superposées.',G,16],
- [50,'Le Grand Arbre','Rends leurs racines aux dix-huit premières îles.','Dix-huit îles respiraient à l’unisson. Sous la mer, un arbre se souvenait de nous.',V,18]
+ [50,'Le Grand Arbre','Rends leurs racines aux dix-huit premières îles.','Dix-huit îles respiraient à l’unisson. Sous la mer, un arbre se souvenait de nous.',V,18],
+ [51,'Trois chemins','Avec le Souffle de vie, crée au moins trois bons liens en une seule pose.','Trois sentiers partaient du même arbre. À chaque embranchement, une hirondelle attendait.',P,4],
+ [52,'Au cœur du paysage','Avec le Souffle de vie, fais grandir une terre jusqu’au sixième rang, même peu à peu.','La plus vieille terre de l’île a fleuri la dernière. Elle attendait le retour des hirondelles.',P,4],
+ [53,'Le fruit du Souvenir','Restaure une île avec au moins 90 % d’harmonie finale.','Nous avons attendu la nuit pour le cueillir. Dans le creux de nos mains, il faisait encore jour.',N,4]
 ].map(([id,title,rule,story,group,first=1])=>({id,title,rule,story,group,first}))
 
-const edition=3
+const edition=4
 const byId=new Map(wonders.map(w=>[w.id,w]))
 const noDate=0
 export const catalogue=limit=>wonders.filter(w=>w.first<=limit)
@@ -79,7 +83,12 @@ for(const s of species){
 const scenes={'local-4':1,'local-5':24,'local-6':25,ocean:3,harvest:10,port:19,valley:20,honey:21,sanctuary:23}
 function boardAwards(game,turns){
  const {board,def}=game,id=def.id,found=new Set()
- for(const t of turns){
+ // Les reprises antérieures au don sont aussi rejouées par le moteur.
+ // Leurs liens existent pour le rendu, pas pour les découvertes.
+ for(const [index,t] of turns.entries()){
+  const life=game.breathAt!=null&&index>=game.breathAt?t.result.vitality:null
+  if(life?.after.cells.get(key(t.q,t.r))?.good>=3)found.add(51)
+  if(life?.changes.some(c=>c.to===6))found.add(52)
   for(const b of t.result.base){
    if(b.pts<=0)continue
    if(id===4&&b.label==='écho')found.add(1)
@@ -102,8 +111,8 @@ function boardAwards(game,turns){
 export function recordBoard(game,turns,offer){
  const b=game.board
  let saved=cache.get(b)
- if(!saved||saved.version!==b.version||saved.garden!==b.garden||saved.n!==turns.length){
-  saved={version:b.version,garden:b.garden,n:turns.length,ids:boardAwards(game,turns)}
+ if(!saved||saved.version!==b.version||saved.garden!==b.garden||saved.breathAt!==game.breathAt||saved.n!==turns.length){
+  saved={version:b.version,garden:b.garden,breathAt:game.breathAt,n:turns.length,ids:boardAwards(game,turns)}
   cache.set(b,saved)
  }
  for(const n of saved.ids)offer(n,game.def.id)
@@ -119,6 +128,8 @@ function account(data,offer,limit,current){
   if(!memory&&!run)continue
   if(i===4)offer(11,4)
   if(memory){
+   if(memory.breathAt===0&&memory.harmony?.perfect)offer(52,i)
+   if(memory.breathAt!=null&&memory.breathAt<memory.moves.length&&memory.harmony?.percent>=90)offer(53,i)
    restored.push(i)
    offer(2,i)
   }

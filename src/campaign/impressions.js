@@ -71,7 +71,7 @@ let edition
 const struck=new WeakSet()
 export function stampResult(c,sound){
  const {id,run,game}=c,sea=homeSea(id)
- const ids=impressions(game,!run.branch&&id===sea.islands.at(-1)&&sea.islands.every(i=>c.data.plays[i]))
+ const ids=impressions(game,!run.branch&&id===sea.islands.at(-1)&&sea.islands.every(i=>c.data.plays[i]),run.harmony)
  const marks=$('islandInk'),details=$('sealDetails')
  marks.replaceChildren()
  marks.setAttribute('aria-label','Voir les tampons · '+ids.map(k=>sealTitle(k,sea)).join(', '))
@@ -83,14 +83,20 @@ export function stampResult(c,sound){
  const date=run.stampedAt?new Date(run.stampedAt).toLocaleDateString('fr-FR',{year:'numeric',month:'long',day:'numeric'}):''
  const heading=document.createElement('strong')
  heading.textContent='Tampons de l’île'+(date?' · '+date:'')
- details.replaceChildren(heading,catalog(ids,id))
+ details.replaceChildren(heading)
+ if(run.harmony&&game.breathAt!=null){
+  const line=document.createElement('p')
+  line.textContent='Harmonie finale '+run.harmony.percent+' % · Meilleure harmonie '+run.harmony.peak+' %'
+  details.append(line)
+ }
+ details.append(catalog(ids,id))
  const plates=ids.map(k=>print(k,id))
  edition={plates,date}
  marks.append(...plates)
  if(!struck.has(run)&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   struck.add(run)
   plates.forEach((plate,i)=>{
-   const tilt=[-10,7,-4][i]
+   const tilt=[-10,7,-4,4][i]
    const anim=plate.animate([
     {opacity:0,transform:'translateY(-13px) rotate('+tilt+'deg) scale(1.46)'},
     {opacity:1,transform:'rotate('+tilt+'deg) scale(.93)',offset:.66},

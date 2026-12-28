@@ -38,9 +38,9 @@ console.log('Cachets du voyage, reprise, stockage et importation OK')
 
 import {observeSky,wonders} from '../src/campaign/wonders.js'
 import {species} from '../src/campaign/nature-data.js'
-assert.deepEqual(wonders.map(w=>w.id),Array.from({length:50},(_,i)=>i+1))
-assert.equal(new Set(wonders.map(w=>w.title)).size,50)
-assert.equal(catalogue(7).length,41)
+assert.deepEqual(wonders.map(w=>w.id),Array.from({length:53},(_,i)=>i+1))
+assert.equal(new Set(wonders.map(w=>w.title)).size,53)
+assert.equal(catalogue(7).length,44)
 const visits=[]
 let export1
 const one={getItem:()=>export1,setItem:(k,v)=>{export1=v}}
@@ -83,16 +83,16 @@ assert.equal(migrated.data.wonders.stamps[100],undefined)
 assert.ok(migrated.recoveredWonders.includes(2))
 assert.ok(migrated.recoveredWonders.includes(36))
 assert.ok(!migrated.recoveredWonders.includes(7))
-console.log('50 merveilles, démo, annulation, observations, migration et saisons OK')
+console.log('53 merveilles, démo, annulation, observations, migration et saisons OK')
 
 import {readFileSync} from 'node:fs'
 const images=wonders.map(w=>readFileSync(new URL('../assets/wonders/'+String(w.id).padStart(2,'0')+'.webp',import.meta.url)))
 assert.ok(images.every(b=>b.toString('ascii',8,12)==='WEBP'))
-assert.equal(new Set(images.map(b=>b.toString('base64'))).size,50)
+assert.equal(new Set(images.map(b=>b.toString('base64'))).size,53)
 for(const id of [1,4,5,6,7,8,12,13,17,18]){
  const snapshot=prepare({id,scene:'monument'}).export()
  const rebuilt=new Campaign({getItem:()=>snapshot,setItem(){}},true,true)
  assert.equal(rebuilt.blocked,undefined,'migration île '+id)
  assert.deepEqual(rebuilt.data.best,JSON.parse(snapshot).best)
 }
-console.log('50 illustrations distinctes et reprise sur les quatre régions OK')
+console.log('53 illustrations distinctes et reprise sur les quatre régions OK')

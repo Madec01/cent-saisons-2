@@ -73,6 +73,7 @@ function finish(score){
  const keys=['fusions','guide','moves','score','stampedAt']
  assert.ok(Number.isSafeInteger(c.run.stampedAt))
  keys.unshift('found')
+ if(c.id===3){keys.splice(3,0,'harmony');assert.ok(Number.isInteger(c.run.harmony.percent))}
  assert.deepEqual(Object.keys(c.run).sort(),keys)
 }
 
