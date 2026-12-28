@@ -1662,7 +1662,10 @@ function understory(t,hash,onPath,crop,trees){
    while(d<1.78&&crop(X+d*cos(a),Z+d*sin(a)))d+=.05
    let x=X+(d+.074)*cos(a),z=Z+(d+.074)*sin(a)
    if(margin(x-X,z-Z)<.12||noise(x,z)<.06||onPath(x,z)||H(x,z)<.087)continue
-   obj('Haie',x,H(x,z)-.028,z,.78+.49*hash(425+i),-a+1.57)
+   if(t.wind||t.near37?.some(n=>n.f===5&&hypot(n.x-x,n.z-z)<2.06))continue
+   if(t.opal||t.gorge){
+    if(i%3===0)obj(t.opal?'Muret310Opale':'Muret3102',x,H(x,z)-.017,z,1.08,-a+1.57)
+   }else obj('Haie',x,H(x,z)-.028,z,.78+.49*hash(425+i),-a+1.57)
   }
  }
  if(f===1){
@@ -2681,9 +2684,9 @@ function fence37(t,map,hash){
   const a=-j*PI/3,dx=cos(a),dz=sin(a)
   let last
   for(let i=0;i<=6;i++){
-   const b=(i/6-.5)*1.57,dist=1.328+.084*sin(i*1.4+j)+.097*noise(X+b,Z+j)
+   const b=(i/6-.5)*1.57,dist=1.31+.143*sin(j*2.7+X-Z)+.13*b*cos(j+Z)+.25*noise(X+dx*1.2-dz*b,Z+dz*1.2+dx*b)
    const x=X+dx*dist-dz*b,z=Z+dz*dist+dx*b,y=H(x,z)
-   if(y<.066||y>.52||other?.f===2&&i===3){last=null;continue}
+   if(y<.066||y>.52||other?.f===2&&i===3||!other&&j===floor(hash(804)*6)&&i>1&&i<5){last=null;continue}
    obj('Piquet37',x,y-.012,z,1,i)
    if(last){
     const len=hypot(last.x-x,last.z-z),a=Math.atan2(last.z-z,last.x-x)
@@ -3101,12 +3104,13 @@ function terrain(t,map){
  function crop(x,z){
  if(merged){
  let u=x+.21*noise(x*1.6,z*1.6),v=z+.23*noise(z,x)
- let width=1.19+.44*noise(x*.66,z*.66)+.13*sin(3*x+z)
+ let width=1.24+.52*noise(x*.66,z*.66)+.17*sin(1.86*x+z)
  if(fields.some(a=>hypot(a.x-u,a.z-v)<width))return true
  for(let a of fields)for(let b of fields)if(a.x<b.x&&hypot(a.x-b.x,a.z-b.z)<3.5&&line(u,v,a,b)<width-.085)return true
  return false}
  const u=t.furrow.column(x,z)*.174,v=t.furrow.along(x,z)
- return (abs(u+.12*sin(v*2)+.09*v)/1.31)**3+(abs(v+.14*sin(2*u))/.99)**3+.41*noise(x*2,z*2)<1}
+ const phase=.7*X-.48*Z
+ return (abs(u+.16*sin(v*2+phase)+.12*v)/1.31)**3+(abs(v+.14*sin(2*u-phase))/(1.07+.085*cos(phase)))**3+.42*noise(x*1.52,z*1.52)<1}
  
  function H(x,z,w=cover(x,z)){
  let h=.12+.09*noise(x*1.6,z*1.6);
@@ -3142,7 +3146,11 @@ function terrain(t,map){
   h=max(h,(height+.16*noise(2*u,2*v))*max(0,1-d/(1.25+.51*arch))**1.12)}
  h+=min(1,max(0,(h-.16)*3))*(.21*noise(x*3,z*3)+.14*noise(x*6,z*6)+.052*sin(13*x+5*z))}
   if(t.gorge&&(f===2||f===3&&!t.legend&&!t.ruin))h=gorgeGrade(t,x,z,h,margin,noise)
-  if(t.wind&&f===5)h=riceHeight((x-X)*ca+(z-Z)*sa,(z-Z)*ca-(x-X)*sa,h)
+  if(t.wind&&f===5)h=riceHeight((x-X)*ca+(z-Z)*sa,(z-Z)*ca-(x-X)*sa,h,t)
+  else if(t.gorge&&f===5){
+   const ledge=t.furrow.column(x,z)*.174
+   h+=.026*(1.55+sin(ledge*1.97)+.53*Math.tanh(5*sin(ledge*7.7)))*smooth01(margin(x-X,z-Z)/.39)
+  }
   else if(f===5&&t.crop36==='vigne')h+=.133*smooth01(margin(x-X,z-Z))*(1+.64*sin(x*.93+z*.51))
   // Un même éperon des deux côtés de la jointure montagne / fjord.
   for(const [inlet,peak] of walls){
@@ -3737,7 +3745,8 @@ function terrain(t,map){
  const cropId='Culture36'+(type==='maraichage'&&Math.abs(i)%6===3?'bette':type)
  const rotation=type==='soleil'?.28*(hash(i*51+j)-.5):type==='vigne'?-rot:rot*.14+.22*(hash(178*i+j)-.5)
  const scale=type==='vigne'?1.075+.165*hash(81*i+j):type==='jardin'?1.25:type==='maraichage'?1.27:type==='lavande'||type==='safran'?1.29:.81+.21*hash(81*i+j)
- const variation=type==='vigne'?1:.86+.195*hash(781+i*143+j)+.21*noise(x*1.9,z*1.9)
+ const stand=.77+.24*sin(.84*floor(i/3)+X+season*.73)+.16*noise(x*.51,z*.51)
+ const variation=type==='vigne'?1:(.9+.195*hash(781+i*143+j)+.19*noise(x*1.9,z*1.9))*min(1.06,stand+.14)
  obj(cropId,x,H(x,z)-.009,z,scale*variation*grain.scale,rotation+(type==='vigne'||type==='soleil'?0:.266*(hash(i*136+j)-.5)),grain.unfold)
  registerCrop34(t,i,j,cropId)
  if((season===1&&(type==='soleil'||type==='lavande')||season===2&&type==='safran')&&hash(i*171+j)>.94)nectar.push({x,y:H(x,z)+.205,z})
@@ -4333,7 +4342,9 @@ solid.onBeforeCompile=shader=>{
  if(groundFace>.5&&id39.y>1.5){
    if(id39.y>2.5){
     float gleam=sin(site.x*8.+sin(site.z*29.)+seconds)*cos(site.z*47.-seconds*1.4);
-    diffuseColor.rgb+=vec3(.033,.074,.068)*(.55+.45*gleam)+vec3(.15)*smoothstep(.85,1.,gleam);
+    float mirror=texture2D(detail39,site.xz*vec2(.31,.67)+vec2(.002*seconds,.012*gleam)).g;
+    diffuseColor.rgb*=.78+.36*mirror;
+    diffuseColor.rgb+=vec3(.067,.126,.133)*smoothstep(.32,.68,mirror)+vec3(.17)*smoothstep(.81,1.,gleam);
     diffuseColor.rgb=mix(diffuseColor.rgb,warmTint,dusk*.21);
     diffuseColor.rgb=mix(vec3(.51,.68,.75),diffuseColor.rgb,ice415);
    }else diffuseColor.rgb=mix(vec3(.73,.82,.86),diffuseColor.rgb,ice415);

@@ -130,15 +130,16 @@ export function windHabitat(t,{hash,sample,margin,onPath,place,trees,closeup,sea
 
 // Bassins cintrés et plats, avec digues verticales et bordure enherbée.
 // Le même profil sert à la hauteur du terrain et aux surfaces réfléchissantes.
-const bend=u=>.169*sin(2.2*u)-.114*u*u
-export function riceHeight(x,z,h){
- const v=z-bend(x),r=hypot(x*.84,v)
+// Les digues et leur fond utilisent la même courbe, même au changement de saison.
+const bend=(u,t)=>.167*sin(2.2*u+(t?.x||0)*.62)-.105*u*u+.058*cos(3*u+(t?.z||0))
+export function riceHeight(x,z,h,t){
+ const v=z-bend(x,t),r=hypot(x*.84,v)
  return h+(.125+.078*(.87-v)/.44-h)*ease((1.26-r)/.39)
 }
 export function rice(t,{quad,water,season,obj,onPath,ca,sa}){
  for(let row=0;row<4;row++){
-  const mid=.66-row*.44,y=.215+row*.079,l=1.195-.81*mid*mid
-  const at=(u,d,dy)=>{const a=u*l,b=mid+bend(a)+d*(1-.82*u**6);return [t.x+ca*a-sa*b,y+dy,t.z+sa*a+ca*b]}
+  const mid=.66-row*.44,y=.215+row*.079,l=1.26-.68*mid*mid+.118*sin(t.x+row*.97+t.z*.42)
+  const at=(u,d,dy)=>{const a=u*l,b=mid+bend(a,t)+d*(1-.64*u**6);return [t.x+ca*a-sa*b,y+dy,t.z+sa*a+ca*b]}
   const cross=u=>[at(u,-.207,-.19),at(u,-.207,.024),at(u,-.169,.024),at(u,-.155,0),
    at(u,.155,0),at(u,.17,.024),at(u,.207,.024),at(u,.207,-.19)]
   let a=cross(-1)
@@ -159,7 +160,9 @@ export function rice(t,{quad,water,season,obj,onPath,ca,sa}){
     if(!active[i+1])quad(b[1],b[6],b[7],b[0],'75785f')
     if(season<3)for(const d of [-.082,.082]){
      const [x,,z]=at((i+.5)/10-1,d,0)
-     obj(season===2?'Touffe39Epis':'Touffe39Riz',x,y-.006,z,season===0?.47:.87,i)
+     const age=.79+.23*sin(row*2.1+t.z)+.065*cos(i+t.x)
+     if(season===2&&age<.67&&i>7)continue
+     obj(season===2?'Touffe39Epis':'Touffe39Riz',x,y-.006,z,(season===0?.47:.96)*age,i)
     }
    }
    a=b
