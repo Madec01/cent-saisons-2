@@ -184,7 +184,7 @@ export function shoreSites(tiles,origin,ratio){
  const sites=[]
  if(tiles.length<3)return sites
  const limit=min(5,1+floor(ratio*5))
- const berths=tiles.flatMap(t=>[t.marketDock,t.port,t.beacon,...(t.berths||[])]).filter(Boolean)
+ const berths=tiles.flatMap(t=>[t.marketDock,t.port,t.beacon,t.mooring,...(t.berths||[])]).filter(Boolean)
  for(const t of tiles){
   if(t.legend||t.f===4||t.f===7||t.lagoon37||t.inlet||!t.edges?.length)continue
   let best,score=.12

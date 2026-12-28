@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.82 et démo 1.42 · Les paysages qui prennent vie
+
+- Vallée sauvage, Terres prospères, Escale maritime, Sanctuaire naturel et Terre des abeilles. Rochers et fougères au bord de l’eau, moulin, barque au mouillage, grands arbres et ruches suivent les lieux disponibles.
+- Un premier toucher affiche le nom du nouveau paysage. Une fermeture reste prioritaire si les deux coïncident. Le second toucher confirme et le nom apparaît brièvement au-dessus du terrain. Le mode discret conserve l’aperçu.
+- L’ordre des poses ne change pas la reconnaissance du paysage. Aucun deuxième barème de points. Vérification des cinq vues dans le moteur, du moulin partagé et de l’aperçu de la prairie de Brindelune.
+
 ## V4.81 et démo 1.41 · Cinquante cachets à retrouver
 
 - Cinquante aquarelles originales à découvrir, réparties par thème dans Collections → Livre des Merveilles. Six secrets gardent leur nom et leur dessin cachés. La démo propose les 41 cachets de ses sept îles.

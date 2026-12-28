@@ -82,3 +82,17 @@ export function previewLandscapes(game,{q,r},tile=game.current){
   }finally{b.remove(q,r)}
  })
 }
+
+// Le HUD et le second toucher consultent la même prédiction. L’heure ou
+// la rotation de la caméra ne changent pas le paysage.
+const lastView=new WeakMap()
+export function promisedSite(game,spot){
+ const b=game.board,tile=game.current
+ if(!spot||!tile)return
+ const token=[b.version,b.garden,spot.q,spot.r,tile.family,tile.variant].join('/')
+ const old=lastView.get(b)
+ if(old?.token===token)return old.site
+ const site=previewLandscapes(game,spot,tile)[0]
+ lastView.set(b,{token,site})
+ return site
+}

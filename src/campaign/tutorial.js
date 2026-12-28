@@ -1,3 +1,4 @@
+import {promisedSite} from './landscapes.js'
 import {promiseLabel} from './shorelight.js'
 import {landscapeGoal} from './harmony.js'
 import {cameraGestures,cameraWalk,fieldLinks,courses,terrain,links,lesson,teaching,breakdown,tileName,signed} from './lessons.js'
@@ -190,10 +191,11 @@ export function teach(c,ghost,shown,choosing,mode,preview){
   const rows=breakdown(g,ghost.q,ghost.r,preview)
   const nonzero=rows.filter(([,v])=>v)
   detail.textContent='Aperçu  '+signed(preview.total)+' pts  ·  Détail ›'
-  if(preview.closes.length){
+  const site=promisedSite(g,ghost)
+  if(preview.closes.length||site){
    const label=document.createElement('span')
    label.className='closePromise'
-   label.textContent=promiseLabel(c.id,preview.closes)+' '
+   label.textContent=preview.closes.length?promiseLabel(c.id,preview.closes)+' ':'✧ '+site.title+' '
    detail.prepend(label)
   }
   detail.onclick=()=>openScore(c,rows,preview.total,{q:ghost.q,r:ghost.r,tile:g.current})

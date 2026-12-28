@@ -1,3 +1,4 @@
+import {promisedSite} from './campaign/landscapes.js'
 import {shine,celebration,rootReturn} from './campaign/shorelight.js'
 import {snowTracks} from './campaign/snow-tracks.js'
 import {snowLight} from './campaign/snow.js'
@@ -50,6 +51,7 @@ import {landscapeGoal} from './campaign/harmony.js'
 import {voyage,takeoffTime,awakeningTime,awakeningFrame,postcard} from './campaign/voyage.js'
 import {marineModels} from './campaign/marine-models.js'
 import {seaLane} from './campaign/marine.js'
+import {planLandscapes,paintSite,moorBoats} from './campaign/scenic-art.js'
 import {watershed} from './campaign/watershed.js'
 import {linkVillages,trailNodes,countryBend} from './campaign/trails.js'
 import {makeToken,waterPreview} from './campaign/token.js'
@@ -3424,6 +3426,7 @@ function terrain(t,map){
  let a=j*2.4+.68,x=X+.73*cos(a),z=Z+.73*sin(a)
  if(H(x,z)<.094||onPath(x,z))continue
  if(paths.length)lane({x,z},74,true);mark('Moulin',x,H(x,z)-.014,z,1,-.28)
+ if(t.harvest)closeup35(t.harvest,x,H(x,z)+.3,z,3.8,.31)
  lots.push({x,z,rad:.27});break}}
 
  if(t.marketDock){
@@ -3558,6 +3561,7 @@ function terrain(t,map){
  else if(!win)obj(i%2?'Fleurs':'Boutons-or',x,H(x,z)-.01,z,.65,i)
  }
  }
+ if(t.honey||t.harvest||t.valley)paintSite(t,{obj,view:closeup35,margin,onPath,lots,hash,season})
  if(!t.wind)workRow33(t,rot,crop,onPath)
  const ix=merged?Math.round(t.furrow.column(X,Z)):0,iz=merged?Math.round(t.furrow.along(X,Z)/.103):0
  if(f===5&&t.wind)rice(t,{quad,season,obj,onPath,ca,sa,water(){
@@ -3655,16 +3659,17 @@ function terrain(t,map){
  // Une silhouette dominante sur le bord de la clairière, loin des
  // chemins et des ruines. Le pied du grand arbre reste libre.
  let crown
- if(f===1&&(hash(843)<.64||!q&&!r)){
+ if(f===1&&(t.sanctuary||hash(843)<.64||!q&&!r)){
   for(let i=0;i<7;i++){
    const a=hash(2710)*PI*2+i*2.4,r=.78+.22*hash(2700+i)
    const x=X+r*cos(a),z=Z+r*sin(a),h=H(x,z)
    if(h<.093||h>.3||t.clear37?.length||onPath(x,z)||lots.some(p=>hypot(p.x-x,p.z-z)<p.rad+.49))continue
    if([1,-1].some(v=>onPath(x+v*.22,z)||onPath(x,z+v*.22)||abs(h-H(x+v*.18,z))>.048||abs(h-H(x,z+v*.18))>.048))continue
    const id=t.gorge?'Bois35Cedre':t.wind?'Bois35Erable':t.opal?'Bois35PinMaritimeOpale':'Bois35Ancetre'
-   const scale=(t.gorge?1.58:t.wind?1.67:t.opal?1.52:1.04)+hash(2770)*.16
+   const scale=(t.gorge?1.58:t.wind?1.67:t.opal?1.52:1.04)+hash(2770)*.16+(t.sanctuary?.16:0)
    obj(id,x,h-.029,z,scale,t.opal?.22+.24*noise(x,z):a)
    trees.push([x,z]);crown={x,z}
+   if(t.sanctuary)closeup35(t.sanctuary,x,h+.59,z,4.2,.53)
    closeup35(t.gorge?'Cèdre des corniches':t.wind?'Érable des cimes':t.opal?'Grand pin du vent':'Chêne centenaire',x,h+.411,z,3.65,.42)
    break
   }
@@ -5186,6 +5191,7 @@ function draw(arrival=false,deferPaint=false,plot=null){
  reset33();rows33.length=fleet.length=pollinators.length=hands33.length=birds33.length=0;
  populate();ren.shadowMap.needsUpdate=true;let map=new Map(tileList.map(t=>[key(t.q,t.r),t]));
  map.joints=new Map();connectDistricts(map);farms36(map);shores=outline(map);estuaries35(map);ecology37(map);planSites(map);linkVillages(map);map.ridges41=ridges41(map)
+ if(campaign?.game?.board===board&&!onMap&&!foyer)planLandscapes(campaign.game,map)
  // Une pousse peut se produire avant le premier tour ou entre deux tours.
  const last=action&&!paused?map.get(key(action.q,action.r)):null
  const bridge=last&&action.bridge?map.get(key(action.bridge.q,action.bridge.r)):null
@@ -6986,10 +6992,12 @@ for(let [n,color] of ['ff8831','61c8ff','ffed9d','e5fbef'].entries())model('Aile
 const pollinators=[]
 function insects33(){
  if(season>1||nectar.length<4)return
+ const garden=tileList.find(t=>t.apiary)?.apiary
  let groups=min(7,Math.ceil(nectar.length/44))
  for(let i=0;i<groups;i++){
   let a=nectar[floor((.4+i*.618)%1*nectar.length)]
   if(i===0)a=nectar.find(p=>hypot(p.x,p.z)<1.36&&trees33.every(c=>hypot(c.x-p.x,c.z-p.z)>.54)&&nectar.filter(n=>hypot(n.x-p.x,n.z-p.z)<.55).length>5)||a
+  if(i===0&&garden)a=nectar.find(p=>hypot(garden.x-p.x,garden.z-p.z)<.56)||a
   let near=nectar.filter(b=>{let d=hypot(b.x-a.x,b.z-a.z);return d>.16&&d<.59&&abs(b.y-a.y)<.16})
   if(!near.length)continue
   for(let j=0;j<2;j++){
@@ -7126,6 +7134,7 @@ function gather33(){
   return
  }
  if(campaign&&(!onMap||foyer))launch45()
+ moorBoats(tileList,{figure,cast:cast33,motion,view:closeup35,reefs:reefs37,margin,rise:riseAt})
  pondLife415()
  for(let t of tileList)if(t.port)launch33(t)
  for(let r of rows33){
@@ -8501,9 +8510,15 @@ function submitCampaign(bridge=null){
   seasonSource.placed={q:ghost.q,r:ghost.r}
  }
  campaign.run.hour=solar
+ const vista=promisedSite(g,ghost)
  campaign.place(ghost.q,ghost.r)
  const reframe=!g.ended&&autoFrame
  syncCampaign(true,reframe,seedOrigin,bridge)
+ if(vista&&drop&&!reducedHouse.matches&&responseLevel()>.6){
+  const at=atCell(vista),start=drop.closePower?2.45:1.88
+  drop.items.push({kind:'text',x:at.x,z:at.z,text:'✧ '+vista.title,start,life:1.35,color:gold,y:17})
+  drop.duration=max(drop.duration,start+1.35)
+ }
  if(paused)playSound('tile_place_1',.44)
  if(reframe)fit(board.free&&!reducedHouse.matches)
 }

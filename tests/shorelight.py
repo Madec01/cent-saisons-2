@@ -30,15 +30,15 @@ with sync_playwright() as pw:
 
 import {prepare,moves,sandbox} from './campaign/scenarios.js'
 
-window.doubleClose=()=>{
+window.doubleClose=(index=14)=>{
  const trial=sandbox(null,true)
  trial.open(1);trial.skip()
- for(const move of moves.slice(0,14))trial.place(...move)
+ for(const move of moves.slice(0,index))trial.place(...move)
  Object.assign(campaign,trial)
  openIsland(1)
  chapterUI.clearNews()
  solar=11;autoSun=false;light()
- const [q,r]=moves[14]
+ const [q,r]=moves[index]
  ghost=cell(q,r,0)
  const old=campaign.export()
  refreshPreview()
@@ -50,6 +50,7 @@ window.captureClose=t=>{
  if(t===0){
   submitCampaign()
   const cues=drop.sounds.filter(e=>/^(bois|rives|region_|point_)/.test(e.name))
+  if(drop.items.some(e=>e.text==="✧ Terre des abeilles"))return "ruches"
   if(cues.map(e=>e.name).join()!=='bois,rives'||cues[0].time>=cues[1].time)throw Error('Superposition de cadences')
  }
  if(t!=null){
@@ -77,6 +78,9 @@ window.captureClose=t=>{
   if t==None:initial=state[-1]
   else:assert state[1]==2 and state[-1]==initial+total
   if os.getenv('RENDER'):p.screenshot(path='captures/close-'+str(t)+'.png')
+ total,label=p.evaluate('doubleClose(11)')
+ assert 'Terre des abeilles' in label,label
+ assert p.evaluate('captureClose',0)=='ruches'
  assert not errors,errors[:1]
  b.close()
 srv.shutdown()
