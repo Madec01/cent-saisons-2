@@ -156,3 +156,7 @@ Six coups de tonnerre distincts issus de trois prises de son sur le terrain. Ext
 ## Terres des Gorges
 
 Les cinq instrumentaux de la région ont été générés avec OpenAI Sound pour Cent Saisons 2, puis normalisés et encodés en MP3 à 112 kbit/s. G0 accompagne la traversée (*Le chant du défilé*). G1 à G4 suivent les saisons (*Les amandiers*, *Sur les terrasses de safran*, *Le vent des corniches*, *Sous la pierre endormie*).
+
+## Tampons des îles
+
+Les gravures dans `assets/seals` ont été générées pour Cent Saisons 2 avec OpenAI Image. Le jeu simule la pression irrégulière de l’encre sur le papier.

@@ -1,3 +1,4 @@
+import {shelf as stampShelf} from './impressions.js'
 import {pin} from './thread.js'
 import {bequest} from './bequest.js'
 import {locks,fragmentCount,solved} from './locks.js'
@@ -221,6 +222,7 @@ export function storyBook(c,{refreshThread,sound,icons,names,bookNames,collect,c
    }
    front.after(shelf)
   }
+  stampShelf(content,c,island)
   content.querySelectorAll('.taleTabs button').forEach((el,i)=>el.onclick=()=>{tab=i;list()})
   function note(text){
    const p=document.createElement('p');p.className='taleNote';p.textContent=text;content.append(p)

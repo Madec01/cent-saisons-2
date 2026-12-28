@@ -57,7 +57,7 @@ export const courses=[
  ],extra:[
   ['Les rives libres','Compare deux points blancs, puis retouche ton préféré pour planter. Touche le large pour annuler.'],
   ['Les cachets','Touche le petit parchemin qui accompagne ta découverte. Tes illustrations restent dans Collections → Livre des Merveilles. Aucun cachet n’est nécessaire pour continuer.'],
-  ['Fermer une région','Quand tu combles la dernière case libre autour d’un groupe, un contour doré annonce sa fermeture. La prime est déjà comprise dans l’aperçu.'],
+  ['Fermer une région','Quand tu combles la dernière case libre autour d’un groupe, un souffle traverse le paysage avant la fermeture. La prime est déjà comprise dans l’aperçu.'],
   ['Les paysages','Au premier toucher, un nom peut annoncer un nouveau paysage. Retouche pour le créer. Les points restent ceux du « Détail ».'],
   ['Les habitants','Lison cherche deux terrains voisins. Basile avance à chaque saison. À partir de la huitième pose, Alba prépare des fleurs ou des lampions selon le voisin du hameau.'],
   ['La récolte','À l’arrivée de l’automne, chaque verger rapporte 2 points par hameau voisin.']

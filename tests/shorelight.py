@@ -51,14 +51,14 @@ window.captureClose=t=>{
   submitCampaign()
   const cues=drop.sounds.filter(e=>/^(bois|rives|region_|point_)/.test(e.name))
   if(drop.items.some(e=>e.text==="✧ Terre des abeilles"))return "ruches"
-  if(cues.map(e=>e.name).join()!=='bois,rives'||cues[0].time>=cues[1].time)throw Error('Superposition de cadences')
+  if(cues.map(e=>e.name).join()!=='rives'||drop.items.some(e=>['stars','land','sap'].includes(e.kind)))throw Error('Superposition de cadences')
  }
  if(t!=null){
   clock=drop.start+t;tickPose();moveLife(0)
  }
  paint()
  window.takeShot=false
- return [promiseCanvas.hidden,campaign.game.stats.closed,drop?.display,score]
+ return [!lee.active,campaign.game.stats.closed,drop?.display,score]
 }
 '''
   p.route('**/src/'+source+'.js',lambda route,request,body=body:route.fulfill(content_type='application/javascript',body=body))
@@ -74,7 +74,7 @@ window.captureClose=t=>{
  for t in (None,0,1.35,2.1):
   state=p.evaluate('captureClose',t)
   print(t,state)
-  assert state[0]==(t!=None)
+  assert state[0]==(t==0)
   if t==None:initial=state[-1]
   else:assert state[1]==2 and state[-1]==initial+total
   if os.getenv('RENDER'):p.screenshot(path='captures/close-'+str(t)+'.png')

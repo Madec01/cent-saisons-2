@@ -1,3 +1,4 @@
+import {press} from './seals.js'
 import {needsHistory,readWonders,recordBoard,prepareWonders} from './wonders.js'
 import {readNature} from './nature-log.js'
 import {readTravellers,archiveLandscape} from './travellers.js'
@@ -259,6 +260,7 @@ function decode(raw,discover,recovered){
    if(run.pending)out[k][id].pending=true
    for(const {id} of fusions)if(!out.discovered.includes(id))out.discovered.push(id)
    if(Number.isFinite(run.hour)&&run.hour>=0&&run.hour<24)out[k][id].hour=run.hour
+   if(k!=='runs')press(out,out[k][id],game,run.stampedAt,value.impressions?.[id])
    cacheSurvey(id,out[k][id],game)
    if(history)recordBoard(game,turns,(n,i)=>{if(!history.has(n))history.set(n,i)})
    if(k==='heritage'||k==='memories'&&value.travellers?.sites?.[id])landscapes.set(out[k][id],game.board)
@@ -624,6 +626,7 @@ export class Campaign {
    data.memories[id]=run
    data.lastRestored=id
   }
+  press(data,run,game,Date.now())
   cacheSurvey(id,run,game)
   delete data.runs[id]
   this.memory=true

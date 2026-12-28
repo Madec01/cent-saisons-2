@@ -20,7 +20,7 @@ def worker_files():
     return json.loads((root/'sw.js').read_text().split('revisions=')[1].split('// Runtime')[0])
 
 # Une liste fermée de ressources du jeu, sans modèles de travail ni outils.
-exclude = re.compile(r'src/(campaign/(gorge-.*|wind-.*|loom.*|developer|performance|scenarios)|data/(high-sails|gorge-.*))\.js|assets/audio/soundtrack/(V[1-9ABC]|cimes|voiles|G[0-4])\.mp3')
+exclude = re.compile(r'assets/seals/(wind|gorges)\.webp|src/(campaign/(gorge-.*|wind-.*|loom.*|developer|performance|scenarios)|data/(high-sails|gorge-.*))\.js|assets/audio/soundtrack/(V[1-9ABC]|cimes|voiles|G[0-4])\.mp3')
 for name in [*worker_files(), 'sw.js', 'LICENSE', 'CREDITS.md', 'vendor/LICENSE-three.txt',
              'assets/atlas/OFL.txt', 'assets/audio/soundtrack/credits.json']:
     if name=='loom.css' or exclude.fullmatch(name):
@@ -42,7 +42,7 @@ def html(s):
     s = s.replace('Le réveil des îles', 'Démo · Sept îles')
     s = s.replace('Exporte tes parties pour les transférer vers une autre adresse ou un autre appareil.',
                   'Exporte ta partie pour la reprendre dans le jeu complet ou sur un autre appareil.')
-    return re.sub(r"V4[.]\d+(?:[.]\d+)?", "Démo 1.45", s)
+    return re.sub(r"V4[.]\d+(?:[.]\d+)?", "Démo 1.46", s)
 
 edit('index.html', html)
 manifest = json.loads((out/'manifest.webmanifest').read_text())
@@ -157,7 +157,7 @@ preview_edits('src/main.js', [
     ("import {snowTracks}", "import {previewBeyond} from './campaign/epilogue.js'\nimport {snowTracks}"),
     ("if(graphicsLost||reading){stamp=now;return}", "if(graphicsLost||reading||$('beyond')?.open){stamp=now;return}"),
     ("clearDeparture();ui();openResult()}", "clearDeparture();ui();openResult(true)}"),
-    ("function openResult(){\n unfollowHouse()\n chapterUI.end()", "function openResult(first=false){\n unfollowHouse()\n chapterUI.end()\n previewBeyond(campaign,first)"),
+    ("function openResult(){\n stampResult(campaign,playSound)\n unfollowHouse()\n chapterUI.end()", "function openResult(first=false){\n stampResult(campaign,playSound)\n unfollowHouse()\n chapterUI.end()\n previewBeyond(campaign,first)"),
     (" const dawn=complete&&!tour44.replay", " const first=!tour44.replay\n const dawn=complete&&first"),
     (" try{openResult()}finally{preparing=false}", " try{openResult(first)}finally{preparing=false}"),
 ])
@@ -176,4 +176,4 @@ shutil.copyfile(root/'tools/offline.mjs', out/'tools/offline.mjs')
 subprocess.run(['node',out/'tools/offline.mjs'],check=True)
 (out/'tools/offline.mjs').unlink()
 (out/'tools').rmdir()
-print(f'Démo 1.45 · {size} Mo · {out}')
+print(f'Démo 1.46 · {size} Mo · {out}')

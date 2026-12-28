@@ -81,16 +81,22 @@ export function voyage(board,water,title,startYaw){
 }
 
 // Impression d’une image du rendu WebGL, avec un cadre et une légende.
-export function postcard(canvas,name,score,stars){
+export function postcard(canvas,name,score,stars,{plates=[],date=""}={}){
  const card=document.createElement('canvas'),w=card.width=1200
  const h=card.height=1096,c=card.getContext('2d')
  c.fillStyle='#fff9e8';c.fillRect(0,0,w,h)
  const cut=Math.min(canvas.width,canvas.height*1.35)
  c.drawImage(canvas,(canvas.width-cut)/2,(canvas.height-cut/1.35)/2,cut,cut/1.35,40,40,1120,830)
- c.textAlign='center'
- c.fillStyle='#19463d';c.font='54px Georgia';c.fillText(name,600,955,1100)
- c.fillStyle='#87612f';c.font='28px sans-serif'
- c.fillText('CENT SAISONS    ·    '+score+' pts    ·    '+'★'.repeat(stars)+'☆'.repeat(3-stars),600,1028)
+ const width=1060-plates.length*175
+ c.fillStyle='#19463d';c.font='96px Italianno, cursive';c.fillText(name,58,979,width)
+ c.fillStyle='#785733';c.font='27px Georgia'
+ c.fillText('Cent Saisons    ·    '+score+' pts    ·    '+'★'.repeat(stars)+'☆'.repeat(3-stars)+(date?'    ·    '+date:''),60,1046,width)
+ plates.forEach((plate,i)=>{
+  c.save()
+  c.translate(1061-174*(plates.length-i-1),983+(i%2?7:-5));c.rotate([-.15,.09,-.07][i])
+  c.drawImage(plate,-93,-93,186,186)
+  c.restore()
+ })
  const link=document.createElement('a')
  link.download='Cent-Saisons-'+name.replace(/[^\p{L}\d]+/gu,'-')+'.jpg'
  link.href=card.toDataURL('image/jpeg',.94)

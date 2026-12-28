@@ -70,7 +70,8 @@ function finish(score){
  assert.equal(c.data.plays[c.id],1)
  assert.equal(c.data.best[c.id],score)
  assert.deepEqual(c.wishes,state)
- const keys=['fusions','guide','moves','score']
+ const keys=['fusions','guide','moves','score','stampedAt']
+ assert.ok(Number.isSafeInteger(c.run.stampedAt))
  keys.unshift('found')
  assert.deepEqual(Object.keys(c.run).sort(),keys)
 }

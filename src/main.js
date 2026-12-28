@@ -1,5 +1,6 @@
+import {stampResult,cardEdition} from './campaign/impressions.js'
 import {promisedSite} from './campaign/landscapes.js'
-import {shine,celebration,rootReturn} from './campaign/shorelight.js'
+import {shelter,shelterCode,heart,festivities} from './campaign/shorelight.js'
 import {snowTracks} from './campaign/snow-tracks.js'
 import {snowLight} from './campaign/snow.js'
 import {bindAlbum,keepPhoto} from './campaign/album.js'
@@ -399,9 +400,10 @@ function moveLife(dt){
  if(mist){
  let idx=0
  for(let [i,p] of chimneys.entries()){
+ const draft=lee.air(p.x,p.z)
  for(let j=0;j<10;j++){
  let age=(clock*(.32+.089*rnd(i,40))+j/10+rnd(i,725))%1
- let span=age*(.66+.23*rnd(i,10)),drift=span*(.33*breeze.value+.41*gustAt(p.x,p.z,clock-age))
+ let span=age*(.66+.23*rnd(i,10)),drift=span*((.33+.23*draft)*breeze.value+.41*gustAt(p.x,p.z,clock-age))
  let grow=riseAt(p.x,p.z,.61+.78*age),w=(.077+age*.29)*grow
  puffMatrix.makeScale(w,(1-age)**1.55*.48*grow,1);puffMatrix.setPosition(p.x+drift+.04*age*sin(age*12+i+clock),p.y+span,p.z+.12*drift+.033*sin(clock*1.8+i)*age)
  mist.setMatrixAt(idx++,puffMatrix)
@@ -2709,6 +2711,10 @@ function meadow39(t,hash,onPath){
   const size=(.32+.54*k+.37*patch)*(f===11?.69:f===1?1.28:1)
   let j=season===2?2:season===1&&patch<.06?3:(f===1||d<.38)?1:0
   obj('Touffe39'+j,x,y-.016,z,size,i)
+  if(f===3&&!t.dry&&!t.ruin&&r>.19&&r<.52&&patch>.045&&board.closedRegions?.has('meadow:'+key(t.q,t.r))){
+   // Les corolles restent rattachées à la prairie lors de la relecture.
+   obj('Corolles39Ouvertes'+(season===0?0:1),x,y-.012,z,1.08+size*.7,i)
+  }
   if(season<2&&k>.54&&r>.43&&patch>.087&&f!==1)
     obj('Corolles39'+(season===1||noise(x,z)<0?1:0),x,y-.012,z,size*1.16,i+.79)
  }
@@ -3877,6 +3883,11 @@ function spawn(a,t){
  px+=dx*l/d;pz+=dz*l/d;walk+=l
  }
  let hop=frog&&moving?.042*abs(sin(walk*21)):hare&&moving?.072*abs(sin(walk*11)):0
+ const frolic=sheep&&!paused&&!reducedHouse.matches&&drop?.flock?.has(key(t.q,t.r))&&night.value<.65
+ if(frolic){
+  const age=clock-drop.start-1.08-.17*(a.index%4)
+  if(age>0&&age<.52)hop+=.14*Math.sin(Math.PI*age/.52)*Math.min(1,responseLevel())
+ }
  const rest38=sheep&&!moving?smooth01(night.value*1.35):0
  if(objective?.drink&&gap<.17)dir=PI/2
  this.x=px;this.z=pz
@@ -3887,6 +3898,7 @@ function spawn(a,t){
  footprint.rotation.z=body.rotation.y
  head.rotation.z=(!moving&&(sheep||cow||rest>.44)&&!owl?(cow||sheep?-1.07:-.65)*max(0,sin(v*2.8+seedWalk)):0)+.064*sin(v*2.1+x)
  head.rotation.y=(moving?.12:.52)*sin(v*1.48+z+rest*5)
+ if(frolic)head.rotation.z+=min(.64,hop*4.4)
  if(objective?.drink&&gap<.17)head.rotation.z=-1.24+.12*sin(5*v)
  legs.forEach((l,i)=>l.rotation.z=moving?.39*sin(walk*27+(i===0||i===3?0:PI)):rest38*1.32)
  }})
@@ -4009,7 +4021,10 @@ const sapUniforms={sapWave:{value:new T.Vector4(0,0,-10,1)},sapMap:{value:null}}
 const houseLight={value:new T.Vector4()}
 const travelTint={value:new T.Vector3()}
 const sprout={value:new T.Vector4(0,0,1,1)}
+for(const j of [0,1])lib['Corolles39Ouvertes'+j]=lib['Corolles39'+j]
+const lee=shelter(T),celebrateHomes=festivities(T,scene)
 solid.onBeforeCompile=shader=>{
+ Object.assign(shader.uniforms,lee.uniforms)
  Object.assign(shader.uniforms,sapUniforms)
  shader.uniforms.sprout=sprout
  shader.uniforms.mapUV=mapUV
@@ -4020,12 +4035,13 @@ solid.onBeforeCompile=shader=>{
  shader.uniforms.ice415=thaw;shader.uniforms.deposits=deposits;shader.uniforms.arrival=construction;shader.uniforms.streamPulse=streamPulse;shader.uniforms.seconds=grainTime;shader.uniforms.dusk=blush;shader.uniforms.warmTint=tint
  shader.uniforms.town310={value:town310};shader.uniforms.vista39=vista39;shader.uniforms.detail39=detail39;shader.uniforms.contactMap={value:shadowField};shader.uniforms.occlusion=contactPower;shader.uniforms.matter=texturePower
  shader.vertexShader='varying vec2 id39;varying float groundFace;varying vec3 world29;varying float houseSeed;uniform float seconds;varying vec3 site;\n'+shader.vertexShader.replace('#include <project_vertex>', 'site=transformed;id39=uv;\n#ifdef USE_INSTANCING\ngroundFace=0.;world29=(instanceMatrix*vec4(transformed,1.)).xyz;houseSeed=(distance(color.rgb,vec3(.930,.445,.084))<.009||distance(color.rgb,vec3(.888,.451,.125))<.009||distance(color.rgb,vec3(.847,.402,.098))<.009)?fract(sin(dot(instanceMatrix[3].xz,vec2(23.,17.)))*1983.):-1.;\n#else\ngroundFace=1.;world29=transformed;houseSeed=-1.;\n#endif\n#include <project_vertex>')
- shader.fragmentShader=cloudCode+freshWater42+sapGLSL+'uniform sampler2D sapMap;uniform vec3 repair496;uniform vec4 houseLight;uniform vec3 travelTint;uniform float ice415;uniform vec4 deposits;varying vec2 id39;varying float groundFace;uniform sampler2D lightField;varying vec3 world29;varying float houseSeed;uniform vec3 streamPulse,arrival;uniform float dusk;uniform vec3 warmTint;uniform sampler2D contactMap;uniform sampler2D town310;uniform float matter;uniform float occlusion;uniform float seconds;varying vec3 site;\n'+shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+ shader.fragmentShader='uniform vec4 lakeRipple;\n'+shelterCode+cloudCode+freshWater42+sapGLSL+'uniform sampler2D sapMap;uniform vec3 repair496;uniform vec4 houseLight;uniform vec3 travelTint;uniform float ice415;uniform vec4 deposits;varying vec2 id39;varying float groundFace;uniform sampler2D lightField;varying vec3 world29;varying float houseSeed;uniform vec3 streamPulse,arrival;uniform float dusk;uniform vec3 warmTint;uniform sampler2D contactMap;uniform sampler2D town310;uniform float matter;uniform float occlusion;uniform float seconds;varying vec3 site;\n'+shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
  if(groundFace>.5&&id39.x<-.5){
    vec2 q=site.xz;
    float silt=id39.x< -2.5?0.:clamp(-1.-id39.x,0.,1.);
    float deep=id39.y<-.5?-1.-id39.y:id39.y;
-   float moving=1.-.6*silt;
+   float draft=shelterAt(q,seconds)*ice415*shelterFlow.y;
+   float moving=1.-.6*silt+.27*draft;
    vec4 drift=texture2D(detail39,q*.19+seconds*vec2(.014,.004));
    vec4 surf=texture2D(detail39,q*vec2(.34,.75)+.09*drift.rg+seconds*vec2(-.011,.008));
    float patch415=(drift.r-.5)*.49+(surf.g-.5)*.16;
@@ -4034,8 +4050,9 @@ solid.onBeforeCompile=shader=>{
    vec2 dir=normalize(cameraPosition.xz-q+.0001);
    vec2 uv=(q+.074*(surf.rg-.5)+.11*(drift.rg-.5)-dir*.29)*mapUV.x+mapUV.yz;
    float occlusion415=texture2D(contactMap,uv).r;
-   float wave=sin(q.y*32.+q.x*6.+4.*surf.r+seconds*1.69);
-   float glint=smoothstep(.671,.96,surf.b+.147*wave)*smoothstep(.34,.71,drift.g);
+   float wave=sin(q.y*32.+q.x*6.+4.*surf.r+seconds*1.69+
+    1.65*draft*sin(q.x*4.+q.y*2.-seconds*2.9));
+   float glint=smoothstep(.671-.059*draft,.96,surf.b+.147*wave)*smoothstep(.34,.71,drift.g);
    pool*=mix(.5,1.,occlusion415)*(.96+.77*patch415+.047*moving*wave);
    pool+=vec3(.014,.096,.081)*smoothstep(.39,.75,drift.r+.2*surf.g-.11)*(1.-silt);
    pool+=vec3(.031,.185,.14)*(1.-silt)*(1.-depth)*(1.-smoothstep(.0,.074,abs(.55*surf.g+.45*drift.g-.5)));
@@ -4047,6 +4064,13 @@ solid.onBeforeCompile=shader=>{
     float phase=fract(seconds*1.47+fract(sin(dot(cell,vec2(4.71,7.36)))*137.));
     float circle=1.-smoothstep(.012,.065,abs(length(center)-.44*phase));
     pool+=vec3(.081,.123,.14)*circle*(1.-phase)*deposits.z;
+   }
+   if(lakeRipple.w>0.&&draft>0.&&shelterFlow.x>0.){
+    float age=clamp((shelterFlow.z-.69)/1.94,0.,1.);
+    float d=distance(q,lakeRipple.xy)+.072*(surf.g-.5);
+    float crest=d-lakeRipple.z*age*(1.32-.32*age);
+    float swell=exp(-6.*crest*crest)*cos(crest*11.);
+    pool+=draft*vec3(.21,.32,.32)*(swell+.38*exp(-19.*pow(abs(crest+.62),2.)))*(.7+.4*drift.r);
    }
    float surge=streamPulse.z*exp(-dot(q-streamPulse.xy,q-streamPulse.xy)*.91);
    pool+=vec3(.19,.42,.49)*surge;
@@ -4251,7 +4275,12 @@ solid.onBeforeCompile=shader=>{
  }
  float lit=texture2D(lightField,world29.xz*mapUV.x+mapUV.yz).r;
  vec2 sky29=weather29(world29.xz,seconds);
+ float air=shelterAt(world29.xz,seconds);
  outgoingLight*=sky29.x;
+ if(air>0.){
+   float opening=air*(1.-.76*cloudMix)*(1.-.43*deposits.y);
+   outgoingLight*=1.+opening*mix(vec3(.32,.265,.163),vec3(.11,.23,.35),nightMix);
+ }
  if(strike433.z>.001){
   float fall=length(world29.xz-strike433.xy)/max(1.,strike433.w);
   outgoingLight+=strike433.z*vec3(.39,.54,.91)*(.17+.85*exp(-5.*fall))*(.36+diffuseColor.rgb);
@@ -4264,7 +4293,7 @@ solid.onBeforeCompile=shader=>{
  if(distance(vColor.rgb,vec3(1.,.644,.135))<.009)outgoingLight+=vec3(1.7,1.12,.42)*nightMix*lampMix;
  if(houseSeed>=0.){
  float power=smoothstep(.02+houseSeed*.6,.38+houseSeed*.6,nightMix);
- outgoingLight+=vec3(1.16,.52,.11)*power*lampMix;}
+ outgoingLight+=vec3(1.16,.52,.11)*(power+air*.22*(1.-.68*power))*lampMix;}
  outgoingLight=mix(outgoingLight,mix(vec3(.69,.76,.82),vec3(.127,.175,.273),nightMix),sky29.y*clamp(1.-world29.y*.6,0.,1.)*(.63+.2*vista39));
  #include <opaque_fragment>`)
  Object.assign(shader.uniforms,{depthMap:{value:depthMap},beacons:{value:beaconRays},sideSun:sunSide})
@@ -4436,10 +4465,9 @@ for(let mat of [straw,foliage]){
  mat.customProgramCacheKey=()=>mat===straw?'crops':'trees'
  mat.onBeforeCompile=shader=>{
  solid.onBeforeCompile(shader);shader.uniforms.gust=breeze;shader.uniforms.squall=squall;shader.uniforms.loomGust=loomGust;shader.uniforms.aisle38=aisle38;shader.uniforms.houseSight=houseSight
- shader.uniforms.closingBreeze=closingBreeze
  shader.fragmentShader=shader.fragmentShader.replace('if(groundFace<.5&&vColor.r>','if(false&&vColor.r>')
  if(mat===straw)shader.vertexShader=shader.vertexShader.replace('#include <color_vertex>','vColor.xyz=color.xyz;')
- shader.vertexShader='uniform vec4 aisle38,houseSight,closingBreeze;\n'+windCode+shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+ shader.vertexShader=shelterCode+'uniform vec4 aisle38,houseSight;\n'+windCode+shader.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
  #ifdef USE_INSTANCING_COLOR
  if(instanceColor.g<.5){
    float a36=atan(1.67*sideSun);
@@ -4464,9 +4492,10 @@ for(let mat of [straw,foliage]){
    transformed*=1.-nearHouse*.96;
  }
  float gustNow=windAt(instanceMatrix[3].xz,seconds);
- if(closingBreeze.w>0.){
-   float d=distance(instanceMatrix[3].xz,closingBreeze.xy);
-   gustNow+=closingBreeze.w*(1.-smoothstep(.0,1.8,abs(d-closingBreeze.z)));
+ if(shelterArea.w>0.){
+   vec2 trunk=instanceMatrix[3].xz;
+   float wind=shelterAt(trunk,seconds)*shelterFlow.y;
+   gustNow+=wind*(.73+.26*sin(seconds*2.6-trunk.x*.82-trunk.y*.39))*min(1.,gust*1.5);
  }
  float sway=pow(max(position.y,0.),1.65)*gustNow*${mat===straw?'1.05':'.206'};
  transformed.x+=sway;transformed.z+=.24*sway;`)
@@ -4614,22 +4643,27 @@ $('visit').onclick=()=>{
 }
 let mode=2,board,history=[],score,choice=0,ghost=null,shown=true,hand,selected=0,best=0;
 let overviewSpan=0,yaw=0,angle=.756,span=10,cx=0,cz=0,cy=.46;
-const promiseCanvas=document.createElement('canvas')
-promiseCanvas.id='promisedCoast';promiseCanvas.hidden=true
-promiseCanvas.setAttribute('aria-hidden','true')
-cv.after(promiseCanvas)
+const noClosures=[]
+let expectedClosures=noClosures
 const satisfaction=$('satisfaction')
 if(satisfaction){
  satisfaction.value=read('satisfaction','1')
  satisfaction.onchange=()=>save('satisfaction',satisfaction.value)
 }
 function responseLevel(){return reducedHouse.matches?0:Number(satisfaction?.value||1)}
-const promiseGlow=shine(promiseCanvas,new T.Vector3())
+
 const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),.029),point=new T.Vector3();
 let preparing=false
 function paint(){
  if(preparing||graphicsLost)return
  const renderStart=perfMeter?performance.now():0
+ const still=paused||reducedHouse.matches
+ const preview=ghost&&grid.visible&&!seasonMode&&!onMap
+ const current=preview?expectedClosures:drop?.closed
+ lee.frame(current||noClosures,preview?null:clock-(drop?.start||0),still?(preview?.52:0):responseLevel(),still)
+ const party=tour44?.village||drop?.village
+ celebrateHomes(party,tour44?tour44.elapsed-16.94:clock-(drop?.start||0)-.91,
+  still||onMap||preview?0:responseLevel(),!!tour44)
  if(onMap){mapView();return}
  const shoresVisible=hasShoals()&&(campaign.pending||departure?.sweeping||grid.visible&&!campaign.game.ended)
  reflections.tick(clock,shoresVisible,paused||reducedHouse.matches)
@@ -4689,7 +4723,7 @@ function paint(){
  wave.render(camera,clock)
  if(frost)drawFrost()
  if(drop)drawEffects()
- if(ghost||!promiseCanvas.hidden)promiseGlow.frame(camera,cv,clock,paused||reducedHouse.matches,grid.visible&&!seasonMode&&ghost)
+
 }
 function fit(glide=false){
  const from=glide?[cx,cy,cz,span]:null
@@ -4857,7 +4891,7 @@ function gridMarks(name,shape,cells,color,opacity){
  return batch
 }
 function guides(origin){
- promiseGlow.select(null)
+ expectedClosures=[]
  clear(grid);targets=[];grid.visible=shown;
  if(!ghost)reflections.release(clock,!!origin)
  if(campaign&&(onMap||campaign.game.ended&&!choosingHouse)){
@@ -5312,7 +5346,7 @@ function ui(){
   const estimate=chapterUI.hud(seasonMode?null:ghost,shown,choosingHouse)
   seasonHUD(campaign,ghost,seasonMode,seasonChoice,choosingHouse)
   nature?.updateQuill()
-  promiseGlow.select(!seasonMode&&ghost?estimate:null)
+  expectedClosures=!seasonMode&&ghost?estimate?.closes||[]:[]
   teach(campaign,ghost,shown,choosingHouse,seasonMode,estimate)
   if(campaign.memory)chapterUI.seasonButtons(season)
   travelTools?.hud()
@@ -5980,7 +6014,7 @@ function moveGround(a,time){
 
 const atCell=t=>({x:D*(t.q+t.r/2),z:3*t.r})
 const gold='#ffdc87',ice='#a4eaff',good='#a9f3c7',bad='#ffab99'
-const closingBreeze={value:new T.Vector4(0,0,0,0)}
+
 function beginPose(action,prior){
  perfMeter?.animation()
  let {q,r,f,tile,result,meshes,seasonEvents,to,extra,previous}=action
@@ -6032,7 +6066,7 @@ function beginPose(action,prior){
   const original=m.instanceMatrix.array.slice(),delays=[],restored=sprouting.includes(m)
   const crop=/^Culture36/.test(m.name)
   const tree=/Oak|Bois35|Sakura|Pommier|Peuplier|Saule|Sapin|Meleze|Rust|Birch|Snow|Honey|Couronne/.test(m.name)
-  const flower=m.name.startsWith('Bouquet')
+  const flower=m.name.startsWith('Bouquet')||m.name.startsWith('Corolles39Ouvertes')
   for(let i=0;i<m.count;i++){
    let x=original[i*16+12],z=original[i*16+14]
    let distance=hypot(x-center.x,z-center.z)
@@ -6061,7 +6095,7 @@ function beginPose(action,prior){
  }
  a.rim=new T.Mesh(geometry(verts,colors),solid);world.add(a.rim)
  for(let m of a.extras)m.visible=false
- if(!a.surge){
+ if(!a.surge&&!result?.closes?.length){
   item('dust',center,.22,.85,{color:wet?ice:season===3?'#effbff':'#f6deb1'})
   item('ring',center,.22,.75,{color:wet?ice:'#fff1c7',radius:1.75})
  }
@@ -6078,15 +6112,15 @@ function beginPose(action,prior){
  }
  // Une terre offerte ne rejoue ni le décompte ni les récompenses du dernier tour.
  if(action.offered){tickPose();return}
- if(result.total>0)item('stars',center,a.surge?1.08:.26,.9,{count:7,color:gold})
+ if(!result.closes.length&&result.total>0)item('stars',center,a.surge?1.08:.26,.9,{count:7,color:gold})
  if(result.total<0)sound('point_bad',.39,.4)
  // La réponse des rives prend le relais du bois. Ne jamais superposer
  // deux cadences de fin, même pour plusieurs régions sur une seule pose.
  const links=result.edges.filter(e=>e.pts>0).length
  const level=Number(satisfaction?.value||1)
  const chorus=result.closes.length>0
- if(!action.discovery&&result.total>=3){
-  if(links>1||chorus)sound('bois',a.surge?.94:.64,(chorus?.23:.32)*level)
+ if(!chorus&&!action.discovery&&result.total>=3){
+  if(links>1)sound('bois',a.surge?.94:.64,.32*level)
   else sound('point_'+min(4,Math.ceil(result.total/3)),.43,.27)
  }
  let delay=a.surge?1.32:1.02
@@ -6106,41 +6140,44 @@ function beginPose(action,prior){
   flight(center,result.total,totalAt+.47,result.total>0?gold:bad)
  }
  let special=0
- const intensity=responseLevel()
- if(result.closes.length&&intensity){
-  a.closePower=intensity
-  a.closeRadius=0
- }
- for(const reg of result.closes){
-  const cells=reg.cells.map(atCell).sort((a,b)=>hypot(a.x-center.x,a.z-center.z)-hypot(b.x-center.x,b.z-center.z))
-  const p=cells[0],time=1.03+special*.23
-  const reach=max(1,...cells.map(v=>hypot(v.x-center.x,v.z-center.z)))
-  if(intensity){
-   a.closeRadius=max(a.closeRadius,reach)
-   // Une très grande forêt garde la même durée et un nombre borné
-   // de particules, réparties de la lisière proche à la plus lointaine.
-   const count=min(cells.length,intensity<.6?5:12)
-   for(let j=0;j<count;j++){
-    const i=Math.round(j*(cells.length-1)/max(1,count-1)),v=cells[i]
-    item('land',v,time+.7*hypot(v.x-center.x,v.z-center.z)/reach,1.09,
-     {family:reg.family,lead:i===0,seed:v.x*.8-v.z,intensity})
+ if(chorus){
+  if(!reducedHouse.matches&&result.closes.some(g=>g.family==='meadow')){
+   const fresh=new Set(result.closes.filter(g=>g.family==='meadow').flatMap(g=>g.cells.map(t=>key(t.q,t.r))))
+   for(const m of world.children){
+    if(!m.name.startsWith('Corolles39Ouvertes')||a.objects.includes(m))continue
+    const original=m.instanceMatrix.array.slice(),delays=[]
+    for(let i=0;i<m.count;i++){
+     const x=original[16*i+12],z=original[16*i+14],spot=groundAt(x,z)
+     delays.push(spot&&fresh.has(key(spot.q,spot.r))?.8+.49*rnd(i,52)+.22*sin(x+z):-2)
+    }
+    m.frustumCulled=false
+    a.growing.push({m,original,delays,flower:true})
    }
   }
-  label(p,(reg.size>=5?'Grande région':'Région close')+'  '+signed(reg.bonus),gold,time+.31,-28-special*22,false,1.16)
+  a.closed=result.closes
+  const village=result.closes.find(g=>g.family==='hamlet')
+  if(village){
+   a.village=heart(village.cells)
+   a.duration=max(a.duration,3.06)
+  }
+  a.flock=new Set(result.closes.filter(g=>g.family==='meadow').flatMap(g=>g.cells.filter(t=>t.variant===3).map(t=>key(t.q,t.r))))
+  a.duration=max(a.duration,2.85)
+ }
+ for(const reg of result.closes){
+  const p=heart(reg.cells),time=1.03+special*.23
+  if(!special)label(p,(result.closes.length===1?'Région close':result.closes.length+' régions closes')+'  '+signed(result.closes.reduce((n,g)=>n+g.bonus,0)),ice,time+.31,-28,false,1.16)
   if(!action.discovery&&special===0){
    const large=result.closes.some(r=>r.size>=5)||result.closes.length>1
-   sound('rives',max(1.58,totalAt)+.15,(large?.44:.34)*level)
+   const wet=result.closes.some(g=>g.family==='water'||g.family==='marsh')
+   const grove=result.closes.some(g=>g.family==='forest'||g.family==='orchard')
+   const cue=wet?'seed_drop':grove?'seed_leaf':'rives'
+   sound(cue,wet||grove?1.32:max(1.58,totalAt)+.15,(large?.22:.16)*level)
   }
   special++
  }
- if(a.closePower&&islandTree&&intensity>.6){
-  const start=1.76+.18*(special-1)
-  item('sap',center,start,.83,{end:islandTree.origin,intensity})
-  a.touchAt=start+.76
- }
  let river=waterMap.get(key(q,r))
  if(f===0)river=waterMap.bodies.find(b=>b.kind==='river'&&b.cells.some(c=>hypot(c.q-q+(c.r-r)*.5,(c.r-r)*.866)<1.02))
- if(river?.kind==='river'&&!river.inlet43){
+ if(!chorus&&river?.kind==='river'&&!river.inlet43){
   // La lumière suit les mêmes courbes que le courant, y compris au dégel.
   a.wave=river.streamPath||river.cells.map(atCell)
   let end=a.wave.at(-1)
@@ -6155,7 +6192,7 @@ function beginPose(action,prior){
   if(i>=0){before.splice(i,1);continue}
   let p={x:animal.x,z:animal.z},t=1.43+a.spawned.length*.14
   a.spawned.push({animal,t})
-  item('stars',p,t,.86,{count:9,color:'#fff6da'})
+  if(!chorus)item('stars',p,t,.86,{count:9,color:'#fff6da'})
   if(animal.s!=='sheep'||a.spawned.filter(v=>v.animal.s==='sheep').length===1)label(p,habitats[animal.s][0],good,t+.09,-18,false,1.15)
   if(!chorus&&!action.discovery&&a.spawned.length===1)sound('fauna_arrive',t,.35)
  }
@@ -6168,7 +6205,7 @@ function beginPose(action,prior){
   scored.forEach((e,i)=>{
    let k=key(e.q,e.r),line=posCounts.get(k)||0;posCounts.set(k,line+1)
    let p=atCell(e),when=1.68+i*min(.13,1.7/scored.length)
-   item('ring',p,when,.68,{color:ice,radius:.94})
+   if(!chorus)item('ring',p,when,.68,{color:ice,radius:.94})
    if(line<2)label(p,(reasons[e.type]||e.type)+' '+signed(e.pts),ice,when,-6-line*24,false,.93)
    flight(p,e.pts,when+.39,ice)
    if(!chorus&&!action.discovery&&i===0)sound('point_2',when+.99,.20)
@@ -6180,7 +6217,7 @@ function restorePose(a){
  perfMeter?.settled()
  a.roots?.dispose()
  a.surge?.finish()
- closingBreeze.value.w=0
+
  emergence.repair496.value.z=4
  moveGround(a,9)
  for(let m of a.objects)m.position.y=0
@@ -6232,11 +6269,6 @@ function tickPose(){
  const shoreAge=a.hand?shoreTime(t,touchWater):t
  if(a.roots){a.roots.age.value=shoreAge;a.roots.mesh.visible=shoreAge>=0&&t<1.97}
  if(departure)lastWave(t)
- if(a.closePower){
-  const phase=smooth01((t-1.02)/1.07)
-  closingBreeze.value.set(a.center.x,a.center.z,phase*a.closeRadius,.83*sin(phase*PI)*a.closePower)
-  if(t>=a.touchAt){islandTree?.touch(clock);delete a.touchAt}
- }
  framePose(a,t)
  construction.value.set(a.center.x,a.center.z,t)
  if(t>=a.duration){finishPose();if(showEnd)finishChapter();return}
@@ -6290,7 +6322,7 @@ function tickPose(){
  for(let e of a.sounds)if(!e.done&&t>=e.time){e.done=true;playSound(e.name,e.vol)}
  for(let e of a.flights)if(!e.paid&&t>=e.start+.64){
   e.paid=true;a.display+=e.pts;showScore()
-  if(!a.lastBump||t-a.lastBump>.11){
+  if(!a.closed&&(!a.lastBump||t-a.lastBump>.11)){
    a.lastBump=t
    $('stats').animate?.([{transform:'scale(1)',color:'#ffdf9a'},{transform:'scale(1.13)',color:'#ffce62',offset:.38},{transform:'scale(1)'}],{duration:280})
   }
@@ -6355,9 +6387,7 @@ function drawEffects(){
   if(f<0||f>1)continue
   let [x,y]=screen(e),out=1-smooth01((f-.62)/.38),alpha=smooth01(f/.10)*out
   paintFX.save()
-  if(e.kind==='land')celebration(paintFX,e,f,screen,px,season,weatherNow,night.value,e.intensity)
-  else if(e.kind==='sap')rootReturn(paintFX,e,e.end,f,screen,e.intensity)
-  else if(e.kind==='ring'){
+  if(e.kind==='ring'){
    let r=e.radius*px*(1-(1-f)**3)
    paintFX.lineWidth=1.3+1.6*(1-f);paintFX.strokeStyle=e.color;paintFX.globalAlpha=.76*(1-f)**1.4
    paintFX.beginPath();paintFX.ellipse(x,y,r,r*sin(angle),0,0,2*PI);paintFX.stroke()
@@ -6388,7 +6418,7 @@ function drawEffects(){
   else badge(x,y+e.y-24*f,e.text,e.color,e.big?21:R.width<480?12:14,alpha)
  }
  paintFX.restore()
- if(!a.flights.length)return
+ if(a.closed||!a.flights.length)return
  const target=$('stats').getBoundingClientRect()
  const ex=target.left+target.width*.25,ey=target.top+target.height*.5
  for(let e of a.flights){
@@ -7055,7 +7085,7 @@ function leafStorm33(){
   leaves.count=Math.ceil(count*profile34.particles)
   for(let i=0;i<leaves.count;i++){
    const {p,offset,rate}=falling[i]
-   let a=(sec*rate+offset)%1,g=gustAt(p.x,p.z,sec-a),w=breeze.value
+   let a=(sec*rate+offset)%1,g=gustAt(p.x,p.z,sec-a),w=breeze.value*(1+.85*lee.air(p.x,p.z))
    let x=p.x+.13*sin(i)+a*(.36*w+.47*g)+.13*sin(9*a+i),z=p.z+.17*cos(i)+.29*a*w+.11*sin(13*a+i)
    let h=(groundAt(x,z)?.H(x,z)??-.03)+.022
    let y=max(h,p.y-.09-(p.y-h)*a**1.25+.064*sin(i+12*a))
@@ -7938,6 +7968,7 @@ function finishChapter(){
  else launchTour()
 }
 function openResult(){
+ stampResult(campaign,playSound)
  unfollowHouse()
  chapterUI.end()
  const box=$('highlights')
@@ -7996,6 +8027,8 @@ function launchTour(){
  $('weather').value='clear'
  $('flyName').textContent=campaign.story.name
  $('flight').hidden=false
+ const houses=board.regions('hamlet').sort((a,b)=>b.cells.length-a.cells.length)[0]
+ if(houses)tour44.village=heart(houses.cells)
  tour44.gift=transmission(campaign,!ritual)
  if(!departure)document.body.classList.add('flying')
  document.querySelector('main').inert=true
@@ -8137,7 +8170,7 @@ function sendCard(){
   span=(2*all.radius+2)*max(1.13,cv.clientWidth/cv.clientHeight*.87)
   solar=rises415[season]+3.3
   light();paint()
-  const card=postcard(cv,campaign.story.name,score,campaign.game.result.stars)
+  const card=postcard(cv,campaign.story.name,score,campaign.game.result.stars,cardEdition())
   keepPhoto(card,campaign.story.name+' · '+score+' pts')
  }finally{
   ;({cx,cy,cz,angle,span,follow,solar,reviewFrame}=old)
@@ -8531,7 +8564,7 @@ function submitCampaign(bridge=null){
  const reframe=!g.ended&&autoFrame
  syncCampaign(true,reframe,seedOrigin,bridge)
  if(vista&&drop&&!reducedHouse.matches&&responseLevel()>.6){
-  const at=atCell(vista),start=drop.closePower?2.45:1.88
+  const at=atCell(vista),start=drop.closed?2.45:1.88
   drop.items.push({kind:'text',x:at.x,z:at.z,text:'✧ '+vista.title,start,life:1.35,color:gold,y:17})
   drop.duration=max(drop.duration,start+1.35)
  }

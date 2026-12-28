@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.86 et démo 1.46 · Les empreintes du voyage et les terres en fête
+
+- Dix-huit gravures originales pour le bilan. L’encre verte désigne le plus grand ensemble contigu, la bleue un paysage remarquable et la rouge un archipel restauré sur sa dernière île. L’empreinte varie selon le papier et la pression. Toucher les tampons ouvre leurs explications. Le Livre conserve les motifs des différentes restaurations et la carte postale les imprime avec la date connue.
+- Le premier toucher annonce toujours les points. Un souffle dans la végétation et des reflets remplacent les liserés dorés. Après la pose, une onde traverse l’eau libre, le vent agite les feuillages et les épis, des fleurs poussent dans les prairies closes aux beaux jours et les moutons bondissent en journée. Les fleurs reviennent avec la saison.
+- Les hameaux fêtent leur fermeture au-dessus des toits. Au survol du soir, le plus grand village tire un bouquet avant l’arrivée des étoiles. Sans village, le ciel reste calme. Les effets suivent le réglage d’intensité et la réduction des animations.
+- Les anciennes parties retrouvent leurs tampons depuis les paysages enregistrés, sans date inventée. Aucun changement de points ou de progression. Contrôles sur double fermeture, sauvegardes, animations et carte postale sur petit écran simulé.
+
 ## V4.85 et démo 1.45 · Les découvertes au rythme du voyage
 
 - À partir de trois découvertes simultanées, le parchemin regroupe les nouveaux cachets. Une annonce recouverte dès son apparition attend le prochain moment libre. Les gestes de jeu restent prioritaires.
