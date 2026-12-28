@@ -98,9 +98,6 @@ window.endTest=()=>{
  v=p.evaluate('advance(3.9)')
  assert v['span']<base['span'] and v['angle']<base['angle']
  snap('balade')
- shades,changed,error=p.evaluate('testDome()')
- assert shades>12 and not changed and not error,(shades,changed,error)
- print('Relief · île visible au-delà du rayon du ciel OK',flush=True)
  p.tap('#stillView')
  assert p.evaluate('advance(1)')==v
  p.tap('#stillView')
@@ -124,6 +121,8 @@ window.endTest=()=>{
  tilted=p.evaluate('advance(1)')
  assert tilted['angle']>v['angle']+.12 and tilted['span']==v['span'] and tilted['yaw']==v['yaw'],(v,tilted)
  assert p.evaluate('take().placed')==0
+ # Attendre le retour des commandes après le geste à deux doigts.
+ p.wait_for_function("!document.body.classList.contains('looking')",timeout=3000)
  p.tap('#grid')
  p.wait_for_selector('#views3d',state='hidden',timeout=3000)
  assert snap('retour')==base
@@ -185,6 +184,14 @@ window.endTest=()=>{
  assert snap('ensemble')==after
  p.tap('#place')
  assert p.is_visible('#final')
+ # La lecture synchrone de la carte graphique peut dépasser le délai
+ # de veille des commandes sur un rendu logiciel. L’isoler des gestes.
+ p.tap('#inspectIsland')
+ p.tap('#grid')
+ p.evaluate('advance(3.9)')
+ shades,changed,error=p.evaluate('testDome()')
+ assert shades>12 and not changed and not error,(shades,changed,error)
+ print('Relief · île visible au-delà du rayon du ciel OK',flush=True)
  assert not errors,errors[:2]
  print('Vue libre, arrêt, gestes, reprise, guide en paysage, réduction des mouvements et Célestève terminée OK')
  b.close()
