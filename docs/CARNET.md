@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V4.101 et démo 1.61 · Le Souffle de vie, de la lisière à la canopée
+
+- Les douze terrains réutilisent leurs propres espèces. Les massifs et les grands sujets gagnent progressivement en volume, particulièrement à partir du troisième rang. Ancêtres en forêt et floraison de bordure au pâturage. Les édifices conservent leur taille.
+- Les désaccords limitent la floraison jusqu’à 28 %. Un nouveau lien peut la raviver. Le rang et le score restent intacts. Les mentions remarquable, rare et exceptionnelle correspondent aux rangs 4, 5 et 6, y compris sur les anciennes terres.
+- L’aperçu indique les évolutions ou la fraction de point reportée. Le détail explicite le calcul. Le guide de Portécume et l’appui long expliquent la floraison freinée. La réponse sonore des liens reste brève et la signature complète réservée aux six côtés.
+- Vérification des quatre saisons, quatre régions, scores, crédit, reprise et annulation. Le script tools/voyages.mjs compare six stratégies de construction sur les dix-huit îles.
+
 ## V4.100 et démo 1.60 · Diagnostic et coût de la promenade
 
 - Dans les scénarios DEV, « Diagnostic automatique » enchaîne huit essais sur des copies temporaires, du premier rivage à l’horizon, avec orage, pose et saison. Les mesures se copient depuis le panneau. Le diagnostic reste hors de la démo.

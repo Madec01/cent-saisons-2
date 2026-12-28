@@ -93,8 +93,8 @@ export const courses=[
   [2,'Deux terres grandissent','Deux montagnes côte à côte forment un bon lien. Avec une forêt, le lien est excellent. La terre déjà posée en profite elle aussi.','tray'],
   [3,'Les coffres','Rapproche les terrains suggérés en doré dans le Livre. Touche le coffre qui apparaît et résous son énigme pour gagner un fragment.','storyButton'],
   [6,'Les liens entre les terres','Touche le rameau près du score. Une feuille indique un bon lien, deux un excellent, une branche sèche un désaccord. Retouche-le pour revenir.','vitalToggle'],
-  [10,'Une terre à la loupe','Garde le doigt sur une terre déjà semée pour découvrir ses liens et sa vitalité. Relâche pour revenir au paysage.'],
-  [16,'L’harmonie de l’île','Un bon lien peut faire grandir une terre sans faire monter la moyenne de l’île. Touche le score pour voir à quel pourcentage tes poses gagneront davantage.','stats'],
+  [10,'Une terre à la loupe','Garde le doigt sur une terre pour lire ses liens. Un désaccord freine la floraison. De bons voisins peuvent la raviver, même bien plus tard.'],
+  [16,'L’harmonie de l’île','Le pourcentage de l’île fixe le bonus des poses positives. Les fractions de point sont gardées pour la suite. Touche le score pour voir le prochain palier.','stats'],
   [23,'Le dernier voisin','Complète le tour d’un groupe. Selon ses liens, les arbres frémissent, les fleurs s’ouvrent ou les habitants fêtent la clôture. L’aperçu indique la prime.'],
  ],extra:[
   ['L’écho de Portécume','Une eau entre montagne et hameau suffit pour le paysage. Pour les 3 points d’écho, place l’eau en dernier. Touche « Détail » pour vérifier tes gains.'],

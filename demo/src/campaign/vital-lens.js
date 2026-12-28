@@ -5,6 +5,8 @@ import {key} from '../game/hex.js'
 import {links,tileName} from './lessons.js'
 import {vitality,tiers} from './vitality.js'
 
+const rare=['','','','','Terre remarquable','Terre rare','Terre exceptionnelle']
+export const savedCredit=n=>n?' · '+(n/100).toFixed(2).replace('.',',')+' pt reporté':''
 const factor=n=>'×'+n.toFixed(2).replace('.',',')
 const stages=['Naissance','Enracinement','Croissance','Épanouissement','Prospérité','Abondance','Harmonie parfaite']
 const $=id=>document.getElementById(id)
@@ -43,11 +45,15 @@ export function previewLinks(box,v,candidate,island){
  for(const {tile,pts} of local?.links||[]){
   add(line,'span',mark(pts)+'  '+tileName(candidate.tile,island)+' et '+tileName(tile,island)+' · lien '+quality(pts))
  }
- if(changes.length)add(line,'span',count(changes.length))
+ if(changes.length){
+  const best=changes.reduce((a,b)=>a.to>b.to?a:b)
+  const place=after.cells.get(id(best))?.tile
+  add(line,'span',count(changes.length)+(rare[best.to]&&place?' · '+rare[best.to]+' ('+tileName(place,island)+')':''))
+ }
  if(local?.good&&after.percent<=before.percent)
   add(line,'span','Un bon voisin fait grandir sa terre. Le pourcentage tient compte de tous les liens de l’île et de leur diversité.')
  if(base>0&&v.factor>1){
-  add(line,'span',base+' pts '+factor(v.factor)+' · '+(bonus?'+'+bonus+' pt'+(bonus>1?'s':''):'aucun point entier en plus')+'. Les fractions se cumulent.')
+  add(line,'span',base+' pts '+factor(v.factor)+' · '+(bonus?'+'+bonus+' pt'+(bonus>1?'s':''):'aucun point entier en plus')+savedCredit(v.credit)+'. Les fractions se cumulent.')
  }
  if(before.factor!==after.factor)add(line,'span','Dès la prochaine pose · '+factor(after.factor))
 }
@@ -109,7 +115,9 @@ export function vitalityLens(cv,camera,groundAt,request){
   if(local&&!detail.hidden){
    const {before,after}=preview
    const change=before.percent===after.percent?before.percent+' % stable':before.percent+' → '+after.percent+' %'
-   const line=add(detail,'span','Harmonie '+change+' · '+matchSummary(local.links))
+   const rise=preview.changes.filter(c=>c.from>0&&c.to>=3).length
+   const line=add(detail,'span','Harmonie '+change+' · '+matchSummary(local.links)+
+    (rise?' · '+count(rise):preview.credit?savedCredit(preview.credit):''))
    line.className='lensDelta'
    line.dataset.trend=Math.sign(after.percent-before.percent)
   }
@@ -161,6 +169,8 @@ export function vitalityLens(cv,camera,groundAt,request){
    for(let i=0;i<6;i++)add(petals,'i','').className=i<cell.level?'green':''
    const details=cell.links.map(l=>mark(l.pts)+' '+tileName(l.tile,island)+' ('+quality(l.pts)+')')
    if(cell.coastal)details.push('Lien naturel +1')
+   if(rare[cell.level])details.push(rare[cell.level])
+   if(2*cell.bad>Math.max(0,cell.good-2))details.push('Floraison freinée')
    add(note,'span',details.join(' · ')||'Aucune affinité pour le moment')
    const advice=links(cell.tile.family,island).filter(a=>a[1]>0).sort((a,b)=>b[1]-a[1])
    if(advice.length&&cell.level<6&&cell.links.length<6)

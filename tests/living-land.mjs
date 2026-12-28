@@ -62,3 +62,9 @@ for(const region of ['','opal','wind','gorge']){
  }
 }
 console.log('Croissance des couronnes, massifs et bosquets · OK')
+
+import {vigour} from '../src/campaign/living-land.js'
+assert.equal(vigour({bad:0,good:2}),1)
+assert(vigour({bad:2,good:2})<vigour({bad:2,good:4}))
+assert.equal(vigour({bad:1,good:4}),1)
+assert(vigour({bad:6,good:0})>=.72)

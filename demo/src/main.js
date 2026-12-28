@@ -1,4 +1,5 @@
 import {response,celebration,gust as lifeGust} from './campaign/life-wave.js'
+import {vigour} from './campaign/living-land.js'
 import {vitality} from './campaign/vitality.js'
 import {growth,cultivate,registerLand,shoreLife,shoreNames} from './campaign/living-land.js'
 import {prepareRefuges,registerRefuges,dressRefuge,highLife,visitorNames} from './campaign/refuges.js'
@@ -5610,7 +5611,7 @@ function draw(arrival=false,deferPaint=false,plot=null){
    const now=life.cells.get(k)
    if(!now||t.legend||t.dormant||t.landscape)continue
    const from=before?before.cells.get(k)?.level||0:now.level
-   t.vital={...now,from,fresh:!!before&&from<now.level,placed:last?{q:last.q,r:last.r}:null}
+   t.vital={...now,priorVigour:before?vigour(before.cells.get(k)):undefined,from,fresh:!!before&&from<now.level,placed:last?{q:last.q,r:last.r}:null}
   }
  }
  const bridge=last&&action.bridge?map.get(key(action.bridge.q,action.bridge.r)):null
@@ -6531,7 +6532,7 @@ function beginPose(action,prior){
   if(!action.replay)sound('harmonie',1.14,.28*min(1,level))
  }else if(a.pulse&&!chorus&&!action.discovery){
   const n=a.pulse.n
-  if(n>1)sound(n===2?'bois':wet?'seed_drop':n>=4?'rives':'seed_leaf',1.07,(.11+.024*n)*level)
+  if(n>1)sound(n===2?'bois':n>=4?'rives':wet?'seed_drop':'seed_leaf',1.07,(.09+.025*n)*level)
  }else if(!chorus&&!action.discovery&&result.total>=3){
   if(links>1)sound('bois',a.surge?.94:.64,.32*level)
   else sound('point_'+min(4,Math.ceil(result.total/3)),.43,.27)

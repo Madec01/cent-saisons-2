@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='165395128ad605e0'
+const version='5e896ad9486bda64'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/naturalist-cover.webp": "aca9f3b260b6c7f3737ebdbdb3ce34010241333bc3a424c0e2373b9d6c0c646c",
@@ -198,7 +198,7 @@ const revisions={
  "assets/wonders/52.webp": "2330d55c49056075d8d3d2341ab503addf6b440d09bbf078e1933effcd11e4fb",
  "assets/wonders/53.webp": "607b378f14fbdfce1a0e174c2a22cb762b99fc2687d4a44bb907987d3351d1c1",
  "campaign.css": "463b6c866f5966866987b0b547a4e255459f5d3b3ffd2613c649a6b2fce3ddde",
- "index.html": "cf89139d0ec3ee2ade7baa7687f68688ff0877a911bb1ab3eb9f111952b37f65",
+ "index.html": "f95936f992312e1924b101b8a05940f31a73e8f8dda8669b356ca8334c073f1f",
  "manifest.webmanifest": "71fe78a6a135ce8715d7b25ab2215a1d4ba315410f295cec4e97b95f86b6d26d",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
  "nature.css": "aa904176be022e0b156db72832b06e8b5f766f3339aefd51ee61e1f1905d67f3",
@@ -257,10 +257,10 @@ const revisions={
  "src/campaign/landscapes.js": "e333c15c336bc5616638de5380634d3d5f75d62c7ffc1674dcb7d3bbc0402566",
  "src/campaign/last-leaf.js": "74fd61c1db9959743840621000db2e86b8f19ef991314749fd6a2f3580fef534",
  "src/campaign/learning.js": "b5f3890364e17467d485c480421d10d9aec6224b32e04016ecc8ad269f9c0c6a",
- "src/campaign/lessons.js": "f1c81ed6b58c9aaa57d9e2eb0371ac82b0eee21788adc7327991071d2f5e4d0e",
+ "src/campaign/lessons.js": "ecb2886f8cee89c94792b2ec4d5b2739b530544edb1b32b3a6fe9634caa58fbb",
  "src/campaign/letters.js": "66772bed33ab95b57fef2a5b1be790bff5925bb72f241f6574af77c71d779ef0",
  "src/campaign/life-wave.js": "2e9365300fce98eee2d7c8de73d0e9a30cee19839e71149b3a76bf083de1ad57",
- "src/campaign/living-land.js": "74e185e487de4b155c84f9abf8500461edde9526283179947e922fe06783c240",
+ "src/campaign/living-land.js": "568b341bd65346527b6885c7a83fc67f704d70082c3ef283dfd53b3f12f176a6",
  "src/campaign/lock-panel.js": "18d3b5df73c056a2f2316bbf6879b595c51db36098cc6f4d8ae16b6595140f9a",
  "src/campaign/lock-view.js": "5cf2435e5183af0a0bb4c668ca7eea5afdaf0b6b1b6bf3fb9699c76133177c3f",
  "src/campaign/locks.js": "04f562b869156241504f2147e2d325698a0e51f7c303d622c0cc77c564060384",
@@ -323,7 +323,7 @@ const revisions={
  "src/campaign/tree-models.js": "804164d08d6c20484370b709c629580d69e1f134240799a45138a6eb0bffd421",
  "src/campaign/tutorial.js": "f918c171eaef8cef3a385e4f36c657a1b1be8076a8db9141be55b7d55ce99bc4",
  "src/campaign/vision.js": "95839001d0da8f5dc0783fac3ca4a3c2281f9ca24648209d2fb280e91143c02c",
- "src/campaign/vital-lens.js": "335690f9b7499cabae26c5233b418fa6457d54898c4f9fbca456ce19c99e7865",
+ "src/campaign/vital-lens.js": "05abb9b88454379668a38b48eaae7e6079391d90e3909531e19b264f7cc14b20",
  "src/campaign/vitality.js": "9e0a160d3584ae22577932e4369a4ba2e3901f136fe1d9c06e234f37e65b5bd3",
  "src/campaign/volumes.js": "92b9b86ec90dbc9263cada074018e07241dcb0002aa64a5c3a59fa5909643536",
  "src/campaign/voyage.js": "ac55826d80960b37c7ac75155ab8489159f75d534c8f8700b1fadd7c83f058b8",
@@ -365,7 +365,7 @@ const revisions={
  "src/giant-grove.js": "3f84510962e0efbaf89b0d4ab2945af6be762657441ca2956ef30df869ae29d0",
  "src/install.js": "a3466bf1422d5cb8116c91a9ad59321e4d14870768c65b2594ee97f2a2a64e0b",
  "src/landmarks.js": "697a385b06a493302b0313df1fb4f8dd6b3169536fc141cf638481487a98c80c",
- "src/main.js": "25966353671d968c963d9c947e4ab197a77ca671b99f9e1f08067e3d6ffc20f1",
+ "src/main.js": "903d297baa29be05fb5bec9a2b55939012bb87365080ec6aad5f243de0637142",
  "src/screen.js": "c91c990d89607d8762f5fc2b99a451844d8783e4d5614dedf001bb31fe723194",
  "src/travel-seed-art.js": "eaf86bfface9737e6fb1cb8a35fde29ff21bf59a79c9b6f5d4b637052cd8c911",
  "src/update.js": "d4e9bcd279d36d54167ae9085bc5d56aa72e9867b612e76dbd06208fcda73e64",

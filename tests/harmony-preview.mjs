@@ -38,3 +38,7 @@ assert.ok(teaching(restored))
 restored.data.guideOff=true
 assert.equal(teaching(restored),false)
 console.log('Portécume, reprise du guide, liens neutres et mixtes OK')
+
+import {savedCredit} from '../src/campaign/vital-lens.js'
+assert.equal(savedCredit(0),'')
+assert.equal(savedCredit(75),' · 0,75 pt reporté')

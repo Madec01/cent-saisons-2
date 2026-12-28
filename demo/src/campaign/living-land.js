@@ -8,6 +8,12 @@ const blossom=t=>t.opal?'ArmerieOpale':t.wind?'Bouquet3':t.gorge?'Bouquet1':'Bou
 
 // Même emplacement à chaque rang. Sur une ancienne terre, l'animation
 // repart de la taille réellement affichée avant la pose voisine.
+// Un côté sec retient une partie de la floraison. Un voisin nourricier
+// compense progressivement ce manque sans abaisser le rang déjà atteint.
+export function vigour(v){
+ const debt=Math.max(0,2*(v?.bad||0)-Math.max(0,(v?.good||0)-2))
+ return 1-Math.min(.28,.064*debt)
+}
 export function growth(t,curve){
  const v=t.vital
  if(!v||t.dry||t.dormant||t.ruin||t.legend||t.landscape)return {scale:1,unfold:false}
@@ -109,7 +115,16 @@ export function cultivate(t,{hash,onPath,crop,season,obj,view}){
  }
  function put(n,id,p,k=1,r=.075,offset=-.011,angle=p?.a){
   if(!p||n>L)return
-  obj(id,p.x,p.y+offset,p.z,k,angle,v.fresh&&v.from<n)
+  const flowers=/^(Bouquet|Corolles|Fougere|Bruyere|Oyat|Roseaux|Armerie|Massette|Champignon|Lichen|Boutons|Jardin|Nenuphar|Ajonc)/.test(id)
+  const trees=/^(Bois35|Sapin|Saule|Sakura|Pommier|Peuplier)/.test(id)
+  // Les grands sujets se lisent de loin. Les installations gardent leurs proportions.
+  const rank=[1,1.04,1.08,1.16,1.22,1.28,1.36]
+  const scale=level=>flowers?rank[level]:trees?1+.52*(rank[level]-1):1
+  const bloom=flowers?vigour(v):1
+  const before=scale(v.from??L)*(flowers?(v.priorVigour??bloom):1)
+  const now=scale(L)*bloom
+  const unfold=v.fresh&&v.from<n?true:before<now-.001?before/now:false
+  obj(id,p.x,p.y+offset,p.z,k*now,angle,unfold)
   taken.push({...p,r})
   if(/^(Bois35|Sapin|Saule|Sakura|Pommier)/.test(id))t.trunks.push([p.x,p.z])
   if(r>=.2)(t.lots??=[]).push({...p,rad:r})
@@ -177,6 +192,8 @@ export function cultivate(t,{hash,onPath,crop,season,obj,view}){
   if(!win)put(1,'Fougere',spot(8),1.18)
   clump(2,blossom(t),3,9,.88)
   if(L>=3&&!win)put(3,'Lichen87',spot(12),1.22)
+  if(L>=4)put(4,pine,spot(324,.17),1.28,.17,-.05)
+  if(L===6)put(6,t.wind?'Bois35Erable':t.gorge?'Bois35Cedre':t.opal?woodland(t):'Bois35Ancetre',spot(326,.24),1.79,.24,-.064)
   if(L>=4){
    put(4,'Souche35',spot(13,.13),.79,.11)
    if(!win)clump(4,'Champignon',3,14)
@@ -261,6 +278,7 @@ export function cultivate(t,{hash,onPath,crop,season,obj,view}){
   }
   if(L>=3)put(3,'Botte36',spot(86,.12,verge),1.29,.12)
   if(L>=4)put(4,'Panier36',spot(87,.1,verge),.92,.1)
+  if(L>=4&&!win)clump(4,blossom(t),3,319,1.06)
   if(L>=5)put(5,'Muret3101',spot(88,.13,verge),.9,.13)
   if(L===6){
    put(6,woodland(t),spot(89,.19,verge),1.53,.19,-.036)
