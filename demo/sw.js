@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='53a7524db5b41402'
+const version='ac0ff4bdb12f9c18'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/naturalist-cover.webp": "aca9f3b260b6c7f3737ebdbdb3ce34010241333bc3a424c0e2373b9d6c0c646c",
@@ -198,7 +198,7 @@ const revisions={
  "assets/wonders/52.webp": "2330d55c49056075d8d3d2341ab503addf6b440d09bbf078e1933effcd11e4fb",
  "assets/wonders/53.webp": "607b378f14fbdfce1a0e174c2a22cb762b99fc2687d4a44bb907987d3351d1c1",
  "campaign.css": "1c60ad733ed5d8f39c004bf5a6b50c4731763a892f94fb8651589fab88d7a3b6",
- "index.html": "57c31ad17f5737bf91325f3c3392e79b3f48517950991c0b495e5f942121eb21",
+ "index.html": "a8339dd2c29bbe36c05bfae2f7b70ec5088001090019cc5cd7163dbede620773",
  "manifest.webmanifest": "71fe78a6a135ce8715d7b25ab2215a1d4ba315410f295cec4e97b95f86b6d26d",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
  "nature.css": "aa904176be022e0b156db72832b06e8b5f766f3339aefd51ee61e1f1905d67f3",
@@ -222,7 +222,7 @@ const revisions={
  "src/campaign/chapter.js": "d4d06f38da33b399e2c80bd22ef5dee18643ead2d70218cba12166af8e22a3e4",
  "src/campaign/chart.js": "35c41e147fe2e13207b41f851694d6bc36a4823335c965917f4ff7cb629373f2",
  "src/campaign/chronicle.js": "3a089a751cadaa78e488548cae7cda08c87e2840b9ee314458f710e51b36cc79",
- "src/campaign/close-foley.js": "f599495f67f8c4ad77801b819957366d7017b989827ab0334e2c3559e859e685",
+ "src/campaign/close-foley.js": "40c8a3e7182bc4f09744c6fd8291fbbe772be13a918f7f0c4e3746b040aaae57",
  "src/campaign/coastal-tales.js": "8209d158dea269cf18545f315c60078336a64ee3db90930662a94ff087d12a1a",
  "src/campaign/coasters.js": "edb5d7d861360aa3507d44d2ce06c4b739ece73ffe3542ca86c5223e7598b050",
  "src/campaign/companions.js": "9bbaa0d6971536eee8423bb69e74975422e5bdf4e9bd8d151010118a5f2722a8",
@@ -299,6 +299,7 @@ const revisions={
  "src/campaign/prologue.js": "48aa24b0a5409375f1d5352e43960beb41ab148d3e7fcb1eaa05bdd3ffb2cc8b",
  "src/campaign/ravines.js": "297d9c9f847726d2b1e05b047843a05d783ebeec3f5b2940cee3d89ace35df0e",
  "src/campaign/refuges.js": "71588df1f58fd847dadd7f763490d3882fe1311a01b0e32303b280df1b029d77",
+ "src/campaign/regional-ear.js": "458e475a8bfa4330f019396b564200705bdadff749e8c1e30f736196758bdfe9",
  "src/campaign/regions.js": "1994f9ca100c6daacc819608185b859217f56a20b1b19cca02573be490742e78",
  "src/campaign/relic-view.js": "f54dc22d106ae87ce80e08bc29704266736a872df136b73bcb03fd3eacc0e5da",
  "src/campaign/relics.js": "7b5cf40f260f8624826362ed8b13268d2d8977b8da2027a581c9f6976e6bedc9",
@@ -376,7 +377,7 @@ const revisions={
  "src/giant-grove.js": "3f84510962e0efbaf89b0d4ab2945af6be762657441ca2956ef30df869ae29d0",
  "src/install.js": "a3466bf1422d5cb8116c91a9ad59321e4d14870768c65b2594ee97f2a2a64e0b",
  "src/landmarks.js": "697a385b06a493302b0313df1fb4f8dd6b3169536fc141cf638481487a98c80c",
- "src/main.js": "3fdf682563744b4d0d7e7bbe365291ad05e93e6eb81c39ae7c470c9744321420",
+ "src/main.js": "16dfc77e0e9a8fd95216d7c71f3cabc28a6ac3532f82962727f6c26ddf0c2be6",
  "src/screen.js": "c91c990d89607d8762f5fc2b99a451844d8783e4d5614dedf001bb31fe723194",
  "src/travel-seed-art.js": "c57bf927276e476455edb31b634485f311da7877ee5e733b5ecc3658d6fa5f70",
  "src/update.js": "d4e9bcd279d36d54167ae9085bc5d56aa72e9867b612e76dbd06208fcda73e64",

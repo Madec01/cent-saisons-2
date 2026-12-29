@@ -1,6 +1,7 @@
 import {springBed,edgeHeight} from './campaign/springs.js'
 import {mountainGrove,footing} from './campaign/alpine.js'
 import {darkroom,crop as photoCrop} from './campaign/photography.js'
+import {regionalEar} from './campaign/regional-ear.js'
 import {closeFoley} from './campaign/close-foley.js'
 import {activity,watch as watchAt,harbourPeriod,greeting,glance} from './campaign/daily.js'
 import {response,celebration,gust as lifeGust} from './campaign/life-wave.js'
@@ -6265,6 +6266,9 @@ function mixLevels(seconds=clock){
   mist:haze.value,ringing:!!ringing,
   winter:win,thaw:thaw.value,center:groundAt(cx,cz)
  },volume,targets)
+ const rustle=regionalEar(targets,tileList,{cx,cz,width,night:n,rain:wet,season,time:seconds,
+  breeze:breeze.value,centre:groundAt(cx,cz),volume,ringing:!!ringing})
+ if(rustle)hearGesture(rustle,cx,cz)
  targets[themes[season]]=+$('music').value/100*(1-.28*n-.14*wet)*music*(1-.26*weatherNow.storm)
  return targets
 }

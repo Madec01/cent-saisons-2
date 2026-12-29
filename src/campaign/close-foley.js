@@ -1,6 +1,7 @@
 // Courtes prises de terrain, au tempo du geste et à la vitesse de la prise.
 // Nom du fichier dans la banque, gain, délai entre deux gestes similaires.
 const gestures={
+ bamboo:['seed_leaf',.19,12],
  walk:['fauna_leave',.32,7],
  porch:['brinde_shutter',.33,9],
  line:['seed_drop',.31,5],
