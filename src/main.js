@@ -2587,9 +2587,10 @@ function ecology37(map){
   if(t.f===7)t.inlet37=find(4)
   if(t.f===4||t.f===7){
    t.channels415=near.filter(a=>a.f===7||t.f===7&&a.f===4)
-   t.fens415=[t,...near].filter(a=>a.f===7)
    if(t.f===7)t.tidalMouths=t.channels415.filter(a=>a.inlet)
   }
+  // La rive de galets partage le limon de l’étang voisin avec son bassin.
+  if(t.f===4||t.f===7||t.lagoon37)t.fens415=[t,...near].filter(a=>a.f===7)
   if(t.f===8)t.stones37=find(0)||find(6)
   if(t.f===10)t.hive37=find(3)||find(11)||find(5)
   if(t.f===11)t.shed37=find(2)||find(6)
@@ -3337,8 +3338,10 @@ function buildTile(t,map,obj){
      silt=max(silt,smooth01((2.61-r)/1.52))
     }
     v.silt415=-1-silt
-    // L’eau des reliefs reste plus claire que les estuaires et les tourbières.
-    v.depth415=smooth01((.032-h)/.20)*(t.wind&&!marine&&f===4?.72:1)
+    // Même profondeur optique sur les deux rives du raccord.
+    // En montagne, le limon assombrit progressivement l’eau claire.
+    const clarity=t.wind&&!marine?.72+.28*silt:1
+    v.depth415=smooth01((.032-h)/.20)*clarity
    }
    geoInfo.waterUV.push(2*j++,t.flood43?-3:t.pool?-1+.42*t.stream.basin(x,z):v.silt415,river?-1-v.depth415:v.depth415)
   }

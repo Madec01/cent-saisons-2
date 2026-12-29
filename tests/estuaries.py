@@ -1,4 +1,4 @@
-"""Miralys, embouchures dans les six directions, à la pose et au réaffichage."""
+"""Miralys, embouchures, rives de galets et étangs aux lotus."""
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 import os,threading
 from pathlib import Path
@@ -66,12 +66,55 @@ window.estuaries=()=>{
  }
  return marks
 }
+// Comparer les attributs du shader aux sommets communs, même après
+// ajout de lotus ou changement de saison. Le quai reste en eau douce.
+window.lagoonTrial=()=>{
+ const b=board=campaign.game.board=new EstuaryBoard(80)
+ const lay=(q,r,f)=>b.place(q,r,{family:keys[f],variant:1,rare:false,id:f})
+ for(let r=-1;r<=1;r++)for(let q=-1;q<=2;q++){
+  lay(q,r,r===0&&q===0?4:r===0&&q===1?9:r===-1&&q===0?2:3)
+ }
+ const measurements=[]
+ for(const stage of ['bassin','lotus','hiver','reprise']){
+  if(stage==='lotus'){b.tiles.delete(key(0,1));lay(0,1,7)}
+  if(stage==='reprise')dryGround.clear()
+  $('season').selectedIndex=stage==='hiver'?3:1
+  draw(false,true)
+  const basin=tileList.find(t=>t.f===4),sand=tileList.find(t=>t.f===9)
+  if(sand.lagoon37!==basin||basin.inlet)throw Error('Lagon intérieur absent')
+  function samples(t){
+   const {geo,start,end}=t.bank,{position,uv}=geo.attributes,points=new Map()
+   for(let i=start/3;i<end/3;i++){
+    if(uv.getX(i)>=-.5)continue
+    points.set(position.getX(i)+','+position.getZ(i),[uv.getX(i),uv.getY(i)])
+   }
+   return points
+  }
+  const water=samples(basin)
+  let shared=0
+  for(const a of tileList.filter(t=>t.f===9||t.f===7)){
+   let count=0
+   for(const [id,p] of samples(a)){
+    const q=water.get(id)
+    if(!q)continue
+    if(Math.abs(p[0]-q[0])>1e-5||Math.abs(p[1]-q[1])>1e-5)
+     throw Error(stage+' : teinte discontinue sur la rive '+a.f+' '+[p,q])
+    count++
+   }
+   if(count<2)throw Error(stage+' : raccord absent sur la rive '+a.f)
+   shared+=count
+  }
+  measurements.push([stage,shared])
+ }
+ return measurements
+}
 '''
   p.route('**/src/'+source+'.js',lambda route,request,body=body:route.fulfill(content_type='application/javascript',body=body))
  p.goto(url)
  p.wait_for_selector('#prologue',state='detached')
  p.wait_for_function('window.estuaries!==undefined')
  marks=p.evaluate('estuaries()')
+ print(p.evaluate('lagoonTrial()'))
  print(marks)
  assert len(marks)==12 and marks[::2]==marks[1::2]
  for foam,tide,rim in marks:

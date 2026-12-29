@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V5.0.17 et démo 1.81 · Le bassin et la rive de galets
+
+- À Miralys, la diagonale sombre qui traversait le bassin près de la rive de galets disparaît. À profondeur égale, les deux côtés du lagon ont désormais la même teinte.
+- Le limon des étangs aux lotus colore progressivement les eaux voisines. Le mélange suit la distance aux roseaux, y compris au raccord des tuiles.
+- Aucune modification des règles, des sauvegardes ni du son.
+
 ## V5.0.16 et démo 1.80 · La rivière rejoint la mer
 
 - À Miralys et sur les autres îles, les hauts-fonds et l’écume suivent les deux rives de l’embouchure. Le courant rejoint la mer sans bande claire en travers du chenal.
