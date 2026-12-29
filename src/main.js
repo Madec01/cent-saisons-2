@@ -6156,13 +6156,36 @@ function showMusic(title,index,available){
 }
 if($('nextMusic'))$('nextMusic').onclick=()=>activeTune?regionScore.stop():scoreMusic?.next()
 let mixAt=-1,hasGesture=false
-for(let [id,val] of [['music',37],['ambience',23],['effectsVolume',27],['thunderVolume',35]]){
+import {sliders as mixControls,identify,volumes,presets as audioPresets} from './campaign/sound-profiles.js'
+const profileMenu=$('soundProfile'),mixValues=()=>mixControls.map(id=>+$(id).value)
+let settingMix=false
+for(const [i,id] of mixControls.entries()){
+ const val=audioPresets.balanced[i]
  const slider=$(id)
  const key=id==='music'?'vol31music':'vol33'+id
  slider.value=read(key,id==='ambience'?min(val,read('vol31ambience',val)):val)
  function volume(){ $(id+'Text').textContent=slider.value+' %' }
  volume()
- slider.oninput=()=>{volume();save(key,+slider.value);if(id==='thunderVolume')adjustThunder();if(id==='effectsVolume'&&+slider.value===0)for(let source of sources)source.stop();mixAt=-1;mix31()}
+ slider.oninput=()=>{
+  volume();save(key,+slider.value)
+  if(!settingMix){
+   profileMenu.value='custom'
+   save('soundProfile','custom')
+   save('personalMix',mixValues())
+  }
+  if(id==='thunderVolume')adjustThunder();if(id==='effectsVolume'&&+slider.value===0)for(let source of sources)source.stop();mixAt=-1;mix31()}
+}
+profileMenu.value=identify(mixValues(),read('soundProfile',''))
+profileMenu.onchange=()=>{
+ const values=mixValues()
+ if(read('soundProfile','')==='custom'||!read('personalMix',null))save('personalMix',values)
+ const next=volumes(profileMenu.value,values,read('personalMix',values))
+ settingMix=true
+ try{
+  mixControls.forEach((id,i)=>{$(id).value=next[i]})
+  for(const id of mixControls)$(id).oninput()
+  save('soundProfile',profileMenu.value)
+ }finally{settingMix=false}
 }
 const thunderNotes=new Set(),storms=new Map()
 $('softFlashes').checked=read('softFlashes',false)

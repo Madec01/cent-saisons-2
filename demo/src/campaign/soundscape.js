@@ -105,6 +105,12 @@ export function ambiencePlayer(ctx,output,url){
  let decoder
  function start(id,slot){
   if(slot.node||!slot.buffer||!slot.level)return
+  if(!slot.space){
+   slot.space=['village','harbour','stream','birds','herd','lake'].includes(id)?
+    locate(ctx,output):{input:output,aim(){}}
+   slot.filter.connect(slot.space.input)
+   slot.space.aim(slot.x??0,slot.z??-1)
+  }
   const node=ctx.createBufferSource()
   node.buffer=slot.buffer
   node.loop=true
@@ -126,6 +132,9 @@ export function ambiencePlayer(ctx,output,url){
   slot.node?.stop()
   slot.node?.disconnect()
   slot.node=null
+  slot.filter.disconnect()
+  slot.space?.release?.()
+  slot.space=null
   slot.idleSince=ctx.currentTime
  }
  async function load(id,slot){
@@ -153,10 +162,7 @@ export function ambiencePlayer(ctx,output,url){
    const filter=ctx.createBiquadFilter()
    filter.type='lowpass';filter.frequency.value=17000;filter.Q.value=-3
    gain.connect(filter)
-   const space=['village','harbour','stream','birds','herd','lake'].includes(id)?
-    locate(ctx,output):{input:output,aim(){}}
-   filter.connect(space.input)
-   tracks.set(id,{space,filter,gain,level:0,starts:0,retry:0})
+   tracks.set(id,{filter,gain,level:0,starts:0,retry:0})
   }
   for(const [id,slot] of tracks){
    const pos=pan[id],shade=pos?.shade||0
@@ -169,7 +175,7 @@ export function ambiencePlayer(ctx,output,url){
    }
    const x=pos?.x??pos??0,z=pos?.z??-1
    if(x!==slot.x||z!==slot.z){
-    slot.x=x;slot.z=z;slot.space.aim(x,z)
+    slot.x=x;slot.z=z;slot.space?.aim(x,z)
    }
    if(slot.shade!==shade){
     slot.shade=shade
@@ -238,13 +244,13 @@ export function locate(ctx,output){
 }
 
 export function reliefMix(tiles,animals,springs,cx,cz,width,yaw,ground,birds=[]){
- const pan=bearings(tiles,animals,springs,cx,cz,width,yaw)
+ const pan={}
  if(width>=8.5)return pan
  const focus=smooth((8.5-width)/5.5)
  const sources={},dist={}
  function seek(id,p){
   const dx=p.x-cx,dz=p.z-cz,d=Math.hypot(dx,dz)
-  if(d>2.65||d>=(dist[id]??Infinity))return
+  if(!Number.isFinite(d)||d>2.65||d>=(dist[id]??Infinity))return
   sources[id]=p;dist[id]=d
  }
  for(const t of tiles){

@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='5d554609393a5533'
+const version='286a30cbc61c95fb'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/naturalist-cover.webp": "aca9f3b260b6c7f3737ebdbdb3ce34010241333bc3a424c0e2373b9d6c0c646c",
@@ -198,7 +198,7 @@ const revisions={
  "assets/wonders/52.webp": "2330d55c49056075d8d3d2341ab503addf6b440d09bbf078e1933effcd11e4fb",
  "assets/wonders/53.webp": "607b378f14fbdfce1a0e174c2a22cb762b99fc2687d4a44bb907987d3351d1c1",
  "campaign.css": "1c60ad733ed5d8f39c004bf5a6b50c4731763a892f94fb8651589fab88d7a3b6",
- "index.html": "e8c67afed6284a4c36b48205757a53f29c4b2f84b9b4b7041412cbd905186054",
+ "index.html": "1d78d204cae8fe4001830e03f20ad1cee25fdaf1271459f288aa12738449b129",
  "manifest.webmanifest": "71fe78a6a135ce8715d7b25ab2215a1d4ba315410f295cec4e97b95f86b6d26d",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
  "nature.css": "aa904176be022e0b156db72832b06e8b5f766f3339aefd51ee61e1f1905d67f3",
@@ -323,7 +323,8 @@ const revisions={
  "src/campaign/sky.js": "ef9fdc9a15129bba07ba373735bd2efc13142466309ac8e5a3f1d66154f0830c",
  "src/campaign/snow-tracks.js": "79b0a74f6008190ee26fd9a45cb0fab345be282c9d523af48e852d059490e7f9",
  "src/campaign/snow.js": "bd26bd6decc42a69dc5969a617ae8318cc87e73e239b9c724d9579e9b4171787",
- "src/campaign/soundscape.js": "d9fd31124c7b7760e7035a8e17918710648124ea944ec7044cc7c52f649fb07a",
+ "src/campaign/sound-profiles.js": "36aaa23ea1825cfa5b2cbfc395d3951c53294c760078652e14ac6afff31ff926",
+ "src/campaign/soundscape.js": "a2508cb98f4b9b3e7372b61f89d19d58703c3e6abd6452f300d6503943c26e48",
  "src/campaign/springs.js": "c49e835149f0bc515513d4d2653f1d715aaef6e6773d96e95d3ea928646e279f",
  "src/campaign/storm.js": "c04c6f3c1dd0ce028e4a33f495fa84870ea4ae7d08ad9b3eda8fe675d83ab80a",
  "src/campaign/thread.js": "86fdeb13fae47ce9825d39966514a32d78ab0a89a050e6748afc87a168aac982",
@@ -379,7 +380,7 @@ const revisions={
  "src/giant-grove.js": "3f84510962e0efbaf89b0d4ab2945af6be762657441ca2956ef30df869ae29d0",
  "src/install.js": "a3466bf1422d5cb8116c91a9ad59321e4d14870768c65b2594ee97f2a2a64e0b",
  "src/landmarks.js": "697a385b06a493302b0313df1fb4f8dd6b3169536fc141cf638481487a98c80c",
- "src/main.js": "96c61fa758baa1aaf0d64c3130d71e2a1f2e3b006e26d429ebfa821037ee0125",
+ "src/main.js": "424051a577e53c74e8759141ece9eef2d6ae0c6b1f7869ad64b57e2506427602",
  "src/screen.js": "c91c990d89607d8762f5fc2b99a451844d8783e4d5614dedf001bb31fe723194",
  "src/travel-seed-art.js": "c57bf927276e476455edb31b634485f311da7877ee5e733b5ecc3658d6fa5f70",
  "src/update.js": "d4e9bcd279d36d54167ae9085bc5d56aa72e9867b612e76dbd06208fcda73e64",
