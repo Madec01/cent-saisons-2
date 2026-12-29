@@ -12,6 +12,11 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V5.8 et démo 1.89 · Une éclaircie au bout de l’île
+
+- Les averses traversent le paysage. La lumière, les gouttes et les ronds sur les bassins suivent le même front. En se rapprochant, on entend la pluie du lieu que l’on regarde.
+- Dans l’orage, la pluie reste plus soutenue. Le réglage de réduction des mouvements ralentit le passage du front.
+
 ## V5.7 et démo 1.88 · Trois façons d’écouter
 
 - Dans Son, passe d’Équilibré à Immersion pour entendre le paysage de plus près, ou à Musical pour laisser la première place aux morceaux. « Mes réglages » rappelle les derniers volumes choisis à la main. Les pistes coupées restent muettes lors d’un changement de profil.

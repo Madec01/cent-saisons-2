@@ -18,6 +18,7 @@ import {seedResonance} from './campaign/resonance.js'
 import {shelter,shelterCode,heart,festivities,finaleFor} from './campaign/shorelight.js'
 import {previewBeyond} from './campaign/epilogue.js'
 import {snowTracks} from './campaign/snow-tracks.js'
+import {climateBand,localCover,frontGLSL} from './campaign/weather-front.js'
 import {snowLight} from './campaign/snow.js'
 import {bindAlbum,keepPhoto} from './campaign/album.js'
 import {coastalModels,distanceModel} from './campaign/distance.js'
@@ -490,19 +491,25 @@ function moveLife(dt){
 const direct={value:.78},lamps={value:.52},lampPower={value:0}
 const night={value:0},cloud={value:0},haze={value:0}
 const mapUV={value:new T.Vector3(1/32,.5,.5)}
-const cloudCode=`uniform vec4 strike433;uniform vec3 mapUV;uniform sampler2D detail39;uniform float vista39;uniform float nightMix,cloudMix,mistMix,lampMix,sunPower;
+const band58={value:new T.Vector4(.23,.08,.28,.04)}
+function localRain(x,z){
+ return weatherNow.rain*localCover(band58.value,x,z,clock)
+}
+const cloudCode=frontGLSL+`uniform vec4 strike433;uniform vec3 mapUV;uniform sampler2D detail39;uniform float vista39;uniform float nightMix,cloudMix,mistMix,lampMix,sunPower;
 // Même ciel sur la mer, les terres et les habitants. Les couches glissent
 // en coordonnées monde, avec des orientations et des vitesses distinctes.
 vec2 weather29(vec2 q,float sec){
  if(cloudMix+mistMix<.001)return vec2(1.,0.);
- vec2 wind=vec2(.23,.062)*sec;
+ vec2 wind=band58.xy*(sec*band58.z*4.);
  vec2 broad=texture2D(detail39,mat2(.0076,.0051,-.0051,.0076)*(q-wind)+.32).rg-.5;
  vec2 curl=vec2(broad.x-.24*broad.y,broad.x*.46+.61*broad.y);
  vec2 bank=texture2D(detail39,mat2(.019,-.012,.013,.017)*(q-wind*.79)+.123*curl+.74).rg-.5;
  vec2 tuft=texture2D(detail39,mat2(.027,.043,-.043,.027)*(q-wind*1.08)+.09*bank+.12*curl).rg-.5;
  float cover=smoothstep(-.26,.24,.63*broad.x+.59*bank.x+.31*tuft.x+.12*broad.y);
  float veil=.48+.37*bank.x+.35*broad.y+.25*tuft.x+.12*bank.y;
- return vec2(1.-cloudMix*(.055+.245*cover),mistMix*clamp(veil,.18,.77));
+ float front=frontRain(q,sec);
+ float sky=mix(.13,.96,front)*(.105+.255*cover);
+ return vec2(1.-cloudMix*sky,mistMix*clamp(veil,.18,.77)*(.73+.27*front));
 }`
 const lightCanvas=document.createElement('canvas');lightCanvas.width=lightCanvas.height=768
 const lc=lightCanvas.getContext('2d'),lanternMap=new T.CanvasTexture(lightCanvas);lanternMap.flipY=false
@@ -651,15 +658,19 @@ function atmosphere(){
   if(!(wet?rain:snow).visible)continue
   const buffer=wet?drops:flakes,travel=(clock*(wet?5:.81))%6
   const n=Math.round(N*(foyer ? .34 : 1)*profile34.particles*min(1,.4+span*.045))
-  ;(wet?rainGeo:snowGeo).setDrawRange(0,n*(wet?2:1))
+  let count=0
   for(let i=0;i<n;i++){
    let h=(rnd(i,6)*6+6-travel)%6
    let u=(rnd(i,19)-.5)*width+min(1,width*.1)*(.33*sin(i+clock)-.12*h)*breeze.value
    let v=(rnd(i,20)-.5)*height+2
    let x=cx+u*ca+v*sa,z=cz-u*sa+v*ca
-   if(wet){buffer.setXYZ(i*2,x,h,z);buffer.setXYZ(i*2+1,x+.056*breeze.value,h-.18,z)}
-   else buffer.setXYZ(i,x,h,z)
+   // Une trouée assèche aussi les rideaux de pluie vus au loin.
+   const density=localCover(band58.value,x,z,clock)
+   if(rnd(i,92)>(wet?density:.33+.67*density))continue
+   if(wet){buffer.setXYZ(count++,x,h,z);buffer.setXYZ(count++,x+.056*breeze.value,h-.18,z)}
+   else buffer.setXYZ(count++,x,h,z)
   }
+  ;(wet?rainGeo:snowGeo).setDrawRange(0,count)
   buffer.needsUpdate=true
  }
 }
@@ -687,6 +698,7 @@ scene.add(sheet)
 const lightning433=tempest(scene,sheet)
 function climate(dt){
  const w=weatherNow,layer=deposits.value
+ climateBand(seaRegion.value,w.storm,reducedHouse.matches,band58.value)
  prints.tick(dt,w.snow)
  const dry=[.037,.067,.028,.018][season]
  layer.x=min(1,max(0,layer.x+dt*(w.rain*(.095+.031*w.storm)-dry*(1-w.rain))))
@@ -4395,7 +4407,7 @@ solid.onBeforeCompile=shader=>{
  shader.uniforms.repair496=emergence.repair496
  shader.uniforms.houseLight=houseLight
  shader.uniforms.travelTint=travelTint
- Object.assign(shader.uniforms,{strike433:lightning433.field,nightMix:night,lampMix:lamps,sunPower:direct,cloudMix:cloud,mistMix:haze,lightField:{value:lanternMap}})
+ Object.assign(shader.uniforms,{band58,strike433:lightning433.field,nightMix:night,lampMix:lamps,sunPower:direct,cloudMix:cloud,mistMix:haze,lightField:{value:lanternMap}})
  shader.uniforms.ice415=thaw;shader.uniforms.deposits=deposits;shader.uniforms.arrival=construction;shader.uniforms.streamPulse=streamPulse;shader.uniforms.seconds=grainTime;shader.uniforms.dusk=blush;shader.uniforms.warmTint=tint
  shader.uniforms.town310={value:town310};shader.uniforms.vista39=vista39;shader.uniforms.detail39=detail39;shader.uniforms.contactMap={value:shadowField};shader.uniforms.occlusion=contactPower;shader.uniforms.matter=texturePower
  shader.vertexShader='varying vec3 cliffNormal;varying vec2 id39;varying float groundFace;varying vec3 world29;varying float houseSeed;uniform float seconds;varying vec3 site;\n'+shader.vertexShader.replace('#include <project_vertex>', 'cliffNormal=normal;site=transformed;id39=uv;\n#ifdef USE_INSTANCING\ngroundFace=0.;world29=(instanceMatrix*vec4(transformed,1.)).xyz;houseSeed=(distance(color.rgb,vec3(.930,.445,.084))<.009||distance(color.rgb,vec3(.888,.451,.125))<.009||distance(color.rgb,vec3(.847,.402,.098))<.009)?fract(sin(dot(instanceMatrix[3].xz,vec2(23.,17.)))*1983.):-1.;\n#else\ngroundFace=1.;world29=transformed;houseSeed=-1.;\n#endif\n#include <project_vertex>')
@@ -4433,7 +4445,7 @@ solid.onBeforeCompile=shader=>{
     vec2 center=fract(q*3.3)-.5;
     float phase=fract(seconds*1.47+fract(sin(dot(cell,vec2(4.71,7.36)))*137.));
     float circle=1.-smoothstep(.012,.065,abs(length(center)-.44*phase));
-    pool+=vec3(.081,.123,.14)*circle*(1.-phase)*deposits.z;
+    pool+=vec3(.081,.123,.14)*circle*(1.-phase)*deposits.z*frontRain(q,seconds);
    }
    if(seedBreeze.w==3.&&draft>0.){
     float ripples=sin(q.x*8.+q.y*5.+surf.g*3.-shelterFlow.z*4.);
@@ -4752,7 +4764,7 @@ solid.onBeforeCompile=shader=>{
  }
  #endif`)
 }
-Object.assign(sea.material.uniforms,{strike433:lightning433.field,nightMix:night,lampMix:lamps,sunPower:direct,cloudMix:cloud,mistMix:haze,lightField:{value:lanternMap}})
+Object.assign(sea.material.uniforms,{band58,strike433:lightning433.field,nightMix:night,lampMix:lamps,sunPower:direct,cloudMix:cloud,mistMix:haze,lightField:{value:lanternMap}})
 sea.material.uniforms.beacons={value:beaconRays};sea.material.uniforms.dusk=blush;sea.material.uniforms.warmTint=tint;sea.material.uniforms.sideSun=sunSide
 const seeds444=sowing(scene)
 const banks=shallows(),reflections=waterPreview(scene,lib,detail39,night)
@@ -5152,6 +5164,7 @@ const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),.029),point=n
 let preparing=false
 function paint(){
  if(preparing||graphicsLost)return
+ climateBand(seaRegion.value,weatherNow.storm,reducedHouse.matches,band58.value)
  const renderStart=perfMeter?performance.now():0
  const still=paused||reducedHouse.matches
  const preview=ghost&&grid.visible&&!seasonMode&&!onMap
@@ -6258,7 +6271,9 @@ function interval33(time,period,duration,offset,id){
 }
 let ringing=null
 function mixLevels(seconds=clock){
- const wet=weatherNow.rain,n=night.value,win=season===3
+ const listeningWidth=span/max(1,.85*cv.clientWidth/max(1,cv.clientHeight))
+ const ear=smooth01((10-listeningWidth)/6)
+ const wet=weatherNow.rain+(localRain(cx,cz)-weatherNow.rain)*ear,n=night.value,win=season===3
  const volume=paused&&!(stillStart&&campaign)?0:+$('ambience').value/100
  // La vue d’ensemble appartient à toute l’île. Déplacer la caméra ne
  // change ni la brise ni les passages des oiseaux et des grillons.
@@ -6286,7 +6301,7 @@ function mixLevels(seconds=clock){
   const u=min(1,max(0,(clock-drop.start-.48)/2.34))
   targets[win?'winter_air':'wind']+=bed*.092*sin(PI*u)**2*breeze.value*(1-wet)*min(1,responseLevel())
  }
- const width=span/max(1,.85*cv.clientWidth/max(1,cv.clientHeight))
+ const width=listeningWidth
  const music=closeMix({
   tiles:tileList,animals:fauna,springs,cx,cz,width:onMap?Infinity:width,night:n,rain:wet,wind:breeze.value,
   mist:haze.value,ringing:!!ringing,
@@ -6310,8 +6325,8 @@ function mix31(){
  const heard=Object.entries(levels).filter(([id])=>id!==themes[season]).map(([,level])=>level)
  const rainWeight=(levels.rain||0)/max(.001,...heard)
  airSpace.update(acoustics(tileList,{x:cx,z:cz,width:outside?Infinity:width,
-  season:outside?1:season,snow:outside?0:deposits.value.y,rain:rainWeight*weatherNow.rain}))
- if(!outside&&width<6&&rainWeight>.25&&weatherNow.rain>.46){
+  season:outside?1:season,snow:outside?0:deposits.value.y,rain:rainWeight*localRain(cx,cz)}))
+ if(!outside&&width<6&&rainWeight>.25&&localRain(cx,cz)>.46){
   const spot=groundAt(cx,cz)
   const tick=clock+.9*sin(clock*.37)
   if(spot?.f===2&&tick%9.4<.35)hearGesture('eaves',spot.x,spot.z)
@@ -8072,7 +8087,7 @@ function adapt34(now){
 const actorMaterial34=new T.MeshStandardMaterial({flatShading:true,roughness:1})
 // Même brume que le sol pour éviter que les passants se détachent à l’aube.
 actorMaterial34.onBeforeCompile=shader=>{
- Object.assign(shader.uniforms,{detail39,mistMix:haze,cloudMix:cloud,nightMix:night,seconds:grainTime})
+ Object.assign(shader.uniforms,{band58,detail39,mistMix:haze,cloudMix:cloud,nightMix:night,seconds:grainTime})
  shader.vertexShader='varying vec3 actor415;\n'+shader.vertexShader.replace('#include <project_vertex>',`
   actor415=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;
   #include <project_vertex>`)
