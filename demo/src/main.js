@@ -18,7 +18,7 @@ import {seedResonance} from './campaign/resonance.js'
 import {shelter,shelterCode,heart,festivities,finaleFor} from './campaign/shorelight.js'
 import {previewBeyond} from './campaign/epilogue.js'
 import {snowTracks} from './campaign/snow-tracks.js'
-import {climateBand,localCover,dampSoil,snowDepth,frontGLSL,windPulse,windPulseGLSL} from './campaign/weather-front.js'
+import {sunShafts,climateBand,localCover,dampSoil,snowDepth,frontGLSL,windPulse,windPulseGLSL} from './campaign/weather-front.js'
 import {snowLight} from './campaign/snow.js'
 import {bindAlbum,keepPhoto} from './campaign/album.js'
 import {coastalModels,distanceModel} from './campaign/distance.js'
@@ -505,7 +505,8 @@ vec2 weather29(vec2 q,float sec){
  float veil=.48+.37*bank.x+.35*broad.y+.25*tuft.x+.12*bank.y;
  float front=frontRain(q,sec);
  float sky=mix(.13,.96,front)*(.105+.255*cover);
- return vec2(1.-cloudMix*sky,mistMix*clamp(veil,.18,.77)*(.73+.27*front));
+ float opening=(1.-nightMix)*(1.-smoothstep(.08,.47,front))*(1.-cover);
+ return vec2(1.-cloudMix*sky+.116*opening*cloudMix,mistMix*clamp(veil,.18,.77)*(.73+.27*front));
 }`
 const lightCanvas=document.createElement('canvas');lightCanvas.width=lightCanvas.height=768
 const lc=lightCanvas.getContext('2d'),lanternMap=new T.CanvasTexture(lightCanvas);lanternMap.flipY=false
@@ -5204,10 +5205,13 @@ if(satisfaction){
 function responseLevel(){return reducedHouse.matches?0:Number(satisfaction?.value||1)}
 
 const ray=new T.Raycaster(),plane=new T.Plane(new T.Vector3(0,1,0),.029),point=new T.Vector3();
+const shafts=sunShafts(T,scene,band58,mapUV,detail39,grainTime)
 let preparing=false
 function paint(){
  if(preparing||graphicsLost)return
  climateBand(seaRegion.value,weatherNow.storm,reducedHouse.matches,band58.value)
+ shafts(!onMap&&!foyer&&!sailing419&&!reducedHouse.matches&&tier34!=='lean',
+  weatherNow,night.value,sun,yaw,span)
  const renderStart=perfMeter?performance.now():0
  const still=paused||reducedHouse.matches
  const preview=ghost&&grid.visible&&!seasonMode&&!onMap

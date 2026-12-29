@@ -35,6 +35,22 @@ window.weatherInit=()=>{
  shown=grid.visible=false;autoSun=false
  ren.setPixelRatio(1);ren.setSize(360,530,false)
 }
+window.weatherThaw=()=>{
+ takeSeasonSnapshot()
+ $('weather').value='clear'
+ $('season').selectedIndex=0
+ updateWeather(0,6,true)
+ draw(false,true)
+ const result=[]
+ for(const t of [0,1.25,2.5]){
+  clock=seasonFade.start+t
+  moveSeason()
+  grainTime.value=clock
+  window.takeShot=true;paint();window.takeShot=false
+  result.push([thaw.value,deposits.value.y,ren.getContext().getError(),cv.toDataURL('image/jpeg',.963)])
+ }
+ return result
+}
 window.weatherShot=([kind,s,h,t,width])=>{
  $('weather').value=kind
  $('season').selectedIndex=s
@@ -62,7 +78,9 @@ window.weatherShot=([kind,s,h,t,width])=>{
  import base64
  p.wait_for_function('window.weatherInit!==undefined')
  p.evaluate('weatherInit()')
- for args in [['rain',1,14,9,20],['snow',3,10,19,10],['clouds',0,8,7,10],['storm',2,18,18,15]]:
+ melting=os.getenv('WEATHER_THAW')
+ scenes=[['snow',3,10,19,10]] if melting else [['rain',1,14,9,20],['snow',3,10,19,10],['clouds',0,8,7,10],['storm',2,18,18,15]]
+ for args in scenes:
   info=p.evaluate('weatherShot',args)
   print(args,info[:-1],flush=True)
   assert info[0] and not info[1] and not errors,errors[:2]
@@ -70,5 +88,12 @@ window.weatherShot=([kind,s,h,t,width])=>{
   if args[0]=='snow':assert info[5]>0
   name=os.getenv('WEATHER_TAG','meteo')
   Path('captures/'+name+'-'+args[0]+'.jpg').write_bytes(base64.b64decode(info[-1].split(',')[1]))
+ if melting:
+  thaw=p.evaluate('weatherThaw()')
+  for ice,snow,code,photo in thaw:
+   print('dégel',ice,snow,code,flush=True)
+   assert not code and not errors and snow<=1-ice,errors[:2]
+   Path('captures/'+name+'-thaw'+str(ice)+'.jpg').write_bytes(base64.b64decode(photo.split(',')[1]))
+  assert [i[0] for i in thaw]==[0,.5,1]
  b.close()
 srv.shutdown()

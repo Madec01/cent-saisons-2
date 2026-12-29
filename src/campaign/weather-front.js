@@ -63,3 +63,59 @@ export function snowDepth(amount,dt,w,dry,night){
  const thaw=(dry*(1-.55*night)+.099*w.rain)*(1-w.snow)
  return Math.max(0,Math.min(1,amount+dt*(w.snow*.096-thaw)))
 }
+
+// Une seule nappe verticale, inclinée vers le soleil. Les fentes du banc
+// nuageux sont projetées sur le sol et restent en place lors d'une rotation.
+export function sunShafts(T,scene,band58,mapUV,detail39,time){
+ const strength={value:0},rise={value:new T.Vector2()},tint={value:new T.Color()}
+ const material=new T.ShaderMaterial({
+  uniforms:{band58,detail39,time,strength,rise,tint},
+  transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,
+  vertexShader:`
+   uniform vec2 rise;
+   varying vec2 ground;
+   varying vec2 extent;
+   void main(){
+     extent=uv;
+     vec4 p=modelMatrix*vec4(position,1.);
+     ground=p.xz;
+     p.xz+=p.y*rise;
+     gl_Position=projectionMatrix*viewMatrix*p;
+   }`,
+  fragmentShader:frontGLSL+`
+   uniform float time,strength;
+   uniform sampler2D detail39;
+   uniform vec3 tint;
+   varying vec2 ground;
+   varying vec2 extent;
+   void main(){
+     float sky=frontRain(ground,time);
+     float opening=1.-smoothstep(.19,.89,sky);
+     vec2 shaft=texture2D(detail39,ground*.031-band58.xy*time*.086).rg;
+     float window=smoothstep(.35,.8,.58*shaft.x+.42*shaft.y);
+     float fade=smoothstep(.0,.53,extent.y)*(1.-smoothstep(.48,1.,extent.y));
+     fade*=1.-smoothstep(.24,.5,abs(extent.x-.5));
+     gl_FragColor=vec4(tint,strength*window*opening*fade);
+   }`
+ })
+ material.forceSinglePass=true
+ const mesh=new T.Mesh(new T.PlaneGeometry(1,1),material)
+ mesh.visible=false
+ mesh.frustumCulled=false
+ scene.add(mesh)
+ return function frame(available,weather,night,sun,yaw,span){
+  const light=(1-night)*(1-weather.rain)*(1-weather.snow)
+  const power=light*(.084*weather.cloud+.036*weather.haze)
+  mesh.visible=!!available&&power>.004&&span<32
+  if(!mesh.visible)return
+  const {x,y,z}=mapUV.value
+  const reach=Math.min(24,.81/x)
+  mesh.scale.set(reach,5.6,1)
+  mesh.position.set((.5-y)/x,2.8,(.5-z)/x)
+  mesh.rotation.y=yaw
+  const slope=Math.max(16,sun.position.y)
+  rise.value.set(sun.position.x/slope,sun.position.z/slope)
+  tint.value.copy(sun.color)
+  strength.value=power*Math.min(1,(32-span)/12)*Math.min(1,sun.intensity*.78)
+ }
+}

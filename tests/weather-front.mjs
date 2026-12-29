@@ -40,3 +40,15 @@ assert.ok(snowDepth(1,6,sun,.037,1)>snowDepth(1,6,sun,.037,0))
 assert.ok(snowDepth(1,6,{...sun,rain:1},.037,0)<snowDepth(1,6,sun,.037,0))
 assert.equal(snowDepth(1,120,sun,.037,0),0)
 console.log('Accumulation, dégel nocturne et redoux pluvieux OK')
+import {sunShafts} from '../src/campaign/weather-front.js'
+import * as T from '../vendor/three.module.min.js'
+const scene=new T.Scene(),shaftSun=new T.DirectionalLight('#fff',1.8)
+shaftSun.position.set(-11,24,1)
+const shafts=sunShafts(T,scene,f,{value:new T.Vector3(1/32,.5,.5)})
+const veil=scene.children[0]
+for(const [available,night,span,rain,visible] of [[true,0,9,0,true],[true,1,7,0,false],[true,0,34,0,false],[true,0,12,1,false],[false,0,7,0,false]]){
+ shafts(available,{rain,cloud:.97,haze:.04,snow:0},night,shaftSun,.65,span)
+ assert.equal(veil.visible,visible)
+}
+assert.ok(!veil.material.depthWrite&&veil.material.transparent)
+console.log('Éclaircies · rendu allégé, pluie, nuit et retrait en vue large OK')
