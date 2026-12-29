@@ -177,7 +177,8 @@ export const shelfShader=/*glsl*/`
    float depth496=cover+.39*(sand.r-.5)+.24*(stone.r-.5)+.085*(sand.g-.5);
    float shelf=smoothstep(.19,.87,depth496)*smoothstep(.04,.31,cover);
    float height=.11+.22*focus+.36*min(1.,cover)+.62*(stone.r-.5)+.41*(sand.g-.5)+.19*(sand.r-.5);
-   float alpha=shelf*(.62+.23*focus);
+   // Le sable des cases immergées se dissipe dans le courant.
+   float alpha=shelf*(.62+.23*focus)*(1.-smoothstep(.07,.92,depth35.g));
    vec3 floorColor=mix(vec3(.07,.55,.55),vec3(.83,.86,.61),smoothstep(.31,.71,height));
    // Dalles de schiste et petits herbiers dans le sable.
    float foliage496=stone.g+.24*(sand.r-.5);

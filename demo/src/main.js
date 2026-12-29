@@ -3212,8 +3212,11 @@ function buildTile(t,map,obj){
  }
  return min(d+.104*noise(4*x,4*z),hypot(x-X,z-Z)-.24)}
  const marine=marineSurface(t)
+ const mouths35=near.filter(a=>a.outlet).map(a=>a.outlet)
+ // À l'embouchure, le bord extérieur du plateau traverse le chenal.
+ // Suivre les deux rives réellement émergées pour les hauts-fonds.
+ if(marine||t.outlet)for(const a of t.edges)for(const point of a.samples)point.carved43=true
  if(marine){
-  for(const a of t.edges)for(const point of a.samples)point.carved43=true
   coast43.overlays.push(()=>{
    // Les hauts-fonds abrités amortissent les vagues vers le fond de la baie.
    const x=768+48*X,z=768+48*Z,r=48*2.35
@@ -3446,6 +3449,25 @@ function buildTile(t,map,obj){
   }
  }
  if(a[5]||d[5]||b[5])shadeLand37(t,a,d,b,season,9)
+ // Les deux rives peuvent appartenir à des terres voisines. Un seul
+ // dégradé en coordonnées du monde, jusque dans le sable au bord de mer.
+ if(mouths35.length&&min(a[1],b[1],d[1])<.17){
+  for(const e of mouths35)for(let i=p.length-9;i<p.length;i+=3){
+   const u=p[i],v=p[i+2],dist=(u-e.x)**2+(v-e.z)**2
+   if(dist>3.61)continue
+   const h=p[i+1]+.021*noise(u*4.1,v*4.1)
+   const k=smooth01((3.61-dist)/2.3)*smooth01((.155-h)/.066)
+   if(!k)continue
+   const clay=rgb(win?'9fb4c5':t.wind?'898b71':'9e8d68')
+   const sand=rgb(win?'d5e0df':t.wind?'c2b891':'dac392')
+   const green=rgb(win?'e4e9ec':grass[1])
+   const wet=smooth01((h+.036)/.086),grassMix=smooth01((h-.024)/.085)
+   for(let j=0;j<3;j++){
+    const ch='rgb'[j],silt=clay[ch]+wet*(sand[ch]-clay[ch])
+    c[i+j]+=k*(silt+grassMix*(green[ch]-silt)-c[i+j])
+   }
+  }
+ }
  if(t.dormant&&y>.06&&!win){
   const k=(firstSpring===0?.89:.46)*smooth01((y-.06)/.067)*
    smooth01((1.84-hypot(x-X,z-Z)+.33*noise(x*1.6,z*1.6))/.72)
@@ -3462,7 +3484,7 @@ function buildTile(t,map,obj){
  if(geoInfo.faces)geoInfo.faces.push(p.length)
  else if(f===4)t.bed36.push(p.length)
  // Prolonger la couleur des petits fonds dans les passes du marais.
- if(marine||t.tidalMouths?.length)contour43(a,b,d)
+ if(marine||t.outlet||t.tidalMouths?.length)contour43(a,b,d)
  p.push(a[0],a[1],a[2],d[0],d[1],d[2],b[0],b[1],b[2])
  if(outgoing){
   paintFace(a,b,d,seasonSource.season,grassThen)
@@ -4687,7 +4709,7 @@ solid.onBeforeCompile=shader=>{
  #ifndef USE_INSTANCING
  if(id39.x<-.5){
    float sea35=texture2D(depthMap,site.xz*mapUV.x+mapUV.yz).g;
-   transformed.y-=.026*smoothstep(.04,.96,sea35);
+   transformed.y-=.027*smoothstep(.04,.96,sea35);
  }
  #endif
  #include <project_vertex>`)
@@ -4699,8 +4721,10 @@ solid.onBeforeCompile=shader=>{
    if(id39.x< -2.5){
     float delay=.31+min(.88,length(site.xz-arrival.xy)*.093);
     current=smoothstep(delay,delay+.78,arrival.z);
-    if(current>=1.)discard;
    }
+   // Une seule surface au débouché, y compris pendant une pose.
+   // Le fond marin et les reflets restent ainsi continus sous le courant.
+   if(current>=.98)discard;
    if(current>.001){
     float blend=smoothstep(.02,.94,current+.055*sin(site.z*9.+site.x*6.-seconds*1.3));
     if(id39.y<-.5){
@@ -4779,12 +4803,12 @@ const seaCode35=(shelf=false)=>`
  bay=mix(bay,vec3(.233,.761,.683),shallows*.86);
  bay=mix(bay,vec3(.65,.781,.637),smoothstep(.78,.97,shoal)*.72);
  bay+=vec3(.033,.087,.07)*(caustic*shallows+chop+.3*roll*tide39+(.26-.16*farWater)*wave);
- ${shelf?`
  // Au large, une nuance de bleu, de nacre ou de jade selon la région.
  // L’écume et les reflets restent communs au voyage et à l’île.
- vec3 localSea=seaRegion<.5?vec3(-.003,-.006,.014):
-   seaRegion<1.5?vec3(.058,.034,.027):seaRegion<2.5?vec3(.011,.047,-.044):vec3(-.011,.036,.048);
- bay+=localSea*(1.-.68*shallows)*(1.-dusk);`:''}
+ float archipelago=${shelf?'seaRegion':'terrainRegion'};
+ vec3 localSea=archipelago<.5?vec3(-.003,-.006,.014):
+   archipelago<1.5?vec3(.058,.034,.027):archipelago<2.5?vec3(.011,.047,-.044):vec3(-.011,.036,.048);
+ bay+=localSea*(1.-.68*shallows)*(1.-dusk);
  water+=((bay-mix(mix(vec3(.085,.325,.45),vec3(.27,.63,.69),t),vec3(.34,.77,.73),depth*.60))*(1.-dusk*.82));
  ${shelf?'float bankRelief496=0.;'+shelfShader:''}
  ${shelf?'reflection*=smoothstep(.2,.8,sprout.w);':''}

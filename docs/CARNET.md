@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V5.0.16 et démo 1.80 · La rivière rejoint la mer
+
+- À Miralys et sur les autres îles, les hauts-fonds et l’écume suivent les deux rives de l’embouchure. Le courant rejoint la mer sans bande claire en travers du chenal.
+- Au débouché, la rivière et la mer partagent la couleur de l’archipel. Le sable immergé s’estompe dans le courant et le limon se fond progressivement dans la berge.
+- Ces retouches concernent le paysage. Les règles de pose, les scores et les sauvegardes restent inchangés.
+
 ## V5.0.15 et démo 1.79 · Les sources des pics de jade
 
 - Sur les pics de jade, les cascades naissent à flanc de roche, sous les sommets et les pagodes. Le courant suit les replats jusqu’au bassin et s’arrête au premier col au lieu de franchir le vide entre deux pics. Au dégel, l’eau reprend le même lit lorsqu’elle rejoint le même bassin.

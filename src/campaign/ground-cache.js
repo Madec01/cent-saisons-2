@@ -3,7 +3,7 @@
 function footprint(t,adjacent,hills,season,dry,body,faces){
  const key=a=>a&&[a.q,a.r]
  const rows=[t.f,t.wind,t.opal,t.gorge,season,dry,faces,t.ruin,t.portal37?.dx,t.portal37?.dz,
-  adjacent.map(n=>n&&[n.f,n.dry,n.waterKind,n.inlet?.name,n.lagoon37===t]),hills.map(key),
+  adjacent.map(n=>n&&[n.f,n.dry,n.waterKind,n.inlet?.name,n.lagoon37===t,n.outlet?.x,n.outlet?.z]),hills.map(key),
   t.crop36,t.furrow?.signature,t.inlet?.name,t.inlet?.width,t.inlet?.sides,
   t.waterKind,!!body?.fedBy,t.stream?.signature,t.springPoint?.x,t.springPoint?.z,
   key(t.lagoon37),t.lagoon37?.inlet?.name,key(t.dryPass?.a),key(t.dryPass?.b)]
