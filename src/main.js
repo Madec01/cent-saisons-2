@@ -1,3 +1,4 @@
+import {valleyMist} from './campaign/valley-mist.js'
 import {springBed,edgeHeight} from './campaign/springs.js'
 import {mountainGrove,footing} from './campaign/alpine.js'
 import {darkroom,crop as photoCrop} from './campaign/photography.js'
@@ -5288,6 +5289,7 @@ function paint(){
   if(balcony?.active&&o.parent.visible){o.parent.visible=false;o.userData.hiddenOnWalk=true}
   else if(!balcony?.active&&o.userData.hiddenOnWalk){o.parent.visible=true;delete o.userData.hiddenOnWalk}
  }
+ driftMist?.(clock,haze.value,deposits.value.x*(1-weatherNow.rain),tier34,shown||span>16,reducedHouse.matches,!departure&&!sailing419&&!foyer)
  travelModels.face(camera,span/cv.clientWidth,clock,balcony?.active)
  seeds444.tick(clock,camera,cv,yaw,paused||reducedHouse.matches,drop)
  if(campaignRoot&&shown&&!drop&&!ghost&&!trackingHouse&&!fingers.size)observationHint(campaign,nature,camera)
@@ -5929,6 +5931,7 @@ function draw(arrival=false,deferPaint=false,plot=null){
   closeup35('Arbre du Souvenir',x,y,z,2.77,.32)
   views.at(-1).pitch=.49
  }
+ driftMist=campaign&&!onMap&&!foyer?gatherMist(tileList,theatre):null
  wishViews=campaign&&!onMap?celebrate({theatre,figure,part,block:block38,stone,tiles:tileList,night,breeze,motion,groundAt,rise:riseAt},campaign.wishes):[]
  relicViews=campaign&&!onMap?placeRelics(campaign.markers,{theatre,cell,motion,riseAt,groundAt,wind:gustAt,born:relicBirths,view:()=>({yaw,span,width:cv.clientWidth})}):[]
  lanterns()
@@ -7224,6 +7227,8 @@ function drawEffects(){
 // sont partagés entre les scènes, les groupes temporaires sont vidés au recalcul.
 const theatre=new T.Group(), motion=[], views=[],springs=[],trees33=[],nectar=[]
 const bench=new T.BoxGeometry(1,1,1),painted=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.86})
+const gatherMist=valleyMist(detail39,night,blush)
+let driftMist=null
 const mist33=plumeMat.clone()
 mist33.fragmentShader=plumeMat.fragmentShader.replace('vec3(.96,.92,.84)','vec3(.88,.97,1.)').replace('vec3(.92,.66,.54)','vec3(.05,.09,.16)').replace('dusk),fade','min(1.,dusk*1.85)),fade')
 scene.add(theatre)

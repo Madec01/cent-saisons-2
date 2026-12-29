@@ -12,6 +12,10 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V5.13 et démo 1.94 · La brume des vallées
+
+- La brume s’attarde dans les creux et laisse ressortir les hauteurs. Elle s’allège en vue large pour garder les rives lisibles.
+
 ## V5.12 et démo 1.93 · La lumière entre les nuages
 
 - Les trouées laissent filtrer de doux rayons de jour. Leur éclat dépend de la couverture du ciel.
