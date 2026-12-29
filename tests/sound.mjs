@@ -96,3 +96,10 @@ assert.equal(scene(null,chime,0).carillon||0,0)
 assert.ok(scene(null,{...chime,width:6}).carillon<bronze)
 assert.ok(scene(null,{...chime,mist:1}).carillon>bronze)
 assert.ok(scene(null,{...chime,night:1}).carillon<bronze)
+
+import {loopJoin} from '../src/campaign/soundscape.js'
+const samples=Float32Array.from({length:4000},(_,i)=>Math.cos(i*.05))
+const start=loopJoin({sampleRate:1000,numberOfChannels:1,length:4000,getChannelData:()=>samples},4)
+assert.equal(start,.48)
+assert.ok(Math.abs(samples[3999]-samples[480])<.055)
+console.log('Boucle fondue, sans trou au raccord OK')

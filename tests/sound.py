@@ -107,8 +107,9 @@ with sync_playwright() as pw:
   p.wait_for_timeout(1000)
   assert p.evaluate('rms()')<.0001
   assert p.evaluate('Array.from(tracksAudio.values()).every(s=>!s.node)')
- p.evaluate('listenAt(0,0,24)')
- quiet()
+ p.evaluate('setClock(44);listenAt(0,0,24)')
+ p.wait_for_timeout(900)
+ assert p.evaluate('rms()')>.0001
  check(0,0,'village')
  p.eval_on_selector('#ambience','el=>{el.value=0;el.oninput()}')
  quiet()

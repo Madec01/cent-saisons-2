@@ -75,6 +75,8 @@ export function closeMix({tiles,animals,springs,cx,cz,width,night,rain,wind,mist
   lake:(fresh&&!still)||center?.inlet?0:lake*.50*thaw,
   rain:rain*.48
  }
+ // Même sur une place vide à minuit, conserver le souffle du paysage.
+ if(targets.wind!==undefined&&!winter)local.wind=max(local.wind,.047*(1-.78*rain))
  // Les coefficients compensent les différences de niveau des prises de son.
  // Le zoom croise les deux plans sans amplifier le réglage de l’utilisateur.
  for(const [id,value] of Object.entries(local))targets[id]=(targets[id]||0)*(1-focus)+level*focus*value
@@ -85,6 +87,19 @@ export function closeMix({tiles,animals,springs,cx,cz,width,night,rain,wind,mist
 
 // Les ambiances passent par le contexte débloqué par le premier toucher.
 // Un déplacement de caméra peut ainsi démarrer une boucle sans nouveau clic.
+export function loopJoin(buffer,duration){
+ const end=Math.min(buffer.length,Math.floor(duration*buffer.sampleRate))
+ const n=Math.min(Math.floor(.48*buffer.sampleRate),Math.floor(end/6))
+ for(let ch=0;ch<buffer.numberOfChannels;ch++){
+  const data=buffer.getChannelData(ch)
+  for(let i=0;i<n;i++){
+   const a=(i+.5)*Math.PI/(2*n)
+   data[end-n+i]=data[end-n+i]*Math.cos(a)+data[i]*Math.sin(a)
+  }
+ }
+ return n/buffer.sampleRate
+}
+
 export function ambiencePlayer(ctx,output,url){
  const tracks=new Map()
  let decoder
@@ -96,12 +111,13 @@ export function ambiencePlayer(ctx,output,url){
   // Entrer sur une phrase audible et éviter les longues fins silencieuses.
   const birds=id==='birds'
   const offset=birds?[2.1,10.6,24.8,35.9][slot.starts%4]:id==='harbour'?4.1:0
+  node.loopStart=slot.begin
   node.loopEnd=slot.end
   node.connect(slot.gain)
   slot.gain.gain.cancelScheduledValues(ctx.currentTime)
   slot.gain.gain.setValueAtTime(0,ctx.currentTime)
   slot.gain.gain.setTargetAtTime(slot.level,ctx.currentTime,.18)
-  node.start(0,offset)
+  node.start(0,max(offset,slot.begin))
   slot.starts++
   slot.node=node
  }
@@ -121,14 +137,7 @@ export function ambiencePlayer(ctx,output,url){
    const buffer=await decoder.decodeAudioData(await r.arrayBuffer())
    // Adoucir la jonction de la boucle, même sur une coupe au milieu du MP3.
    slot.end=min(buffer.duration,id==='birds'?39:id==='harbour'?33:buffer.duration)
-   const end=Math.floor(slot.end*buffer.sampleRate),fade=Math.floor(.025*buffer.sampleRate)
-   for(let ch=0;ch<buffer.numberOfChannels;ch++){
-    const data=buffer.getChannelData(ch)
-    for(let i=0;i<fade;i++){
-     data[i]*=i/fade
-     data[end-1-i]*=i/fade
-    }
-   }
+   slot.begin=loopJoin(buffer,slot.end)
    slot.buffer=buffer
    start(id,slot)
   }catch{

@@ -6218,7 +6218,7 @@ function mixLevels(seconds=clock){
  if(foyer)return {sea:volume*.12,wind:volume*.036,birds:win?0:volume*.10*(1-n)*interval33(seconds,28,8,2,1),[themes[season]]:0}
  if(onMap||sailing419)return {sea:volume*(chapterUI.atlas.travelling?.26:.13),wind:volume*.045,[themes[season]]:+$('music').value/100*.65}
  const gate=(period,duration,offset,k)=>interval33(seconds,period,duration,offset,k)
- const rest=1-smooth01(((seconds%51)-37)/2)*smooth01((51-seconds%51)/2)
+ const rest=.84+.10*sin(.117*seconds)+.06*cos(.193*seconds)
  const bed=volume*rest
  let green=0
  for(const t of tileList)if([1,3,5,7,10,11].includes(t.f))green++
@@ -6227,7 +6227,7 @@ function mixLevels(seconds=clock){
  const targets={
   birds:life*.14*(1-n)*max(dawn415?.71:0,gate(29,8,2,1)),
   crickets:life*.19*n*max(dawn415?.68:0,gate(34,9,3,2)),
-  wind:win?0:bed*(.17*breeze.value+.08*weatherNow.storm)*(1-.7*wet),
+  wind:win?0:bed*max(.058,.17*breeze.value+.08*weatherNow.storm)*(1-.7*wet),
   rain:bed*.22*wet,
   winter_air:win?bed*.13:0,
   stream:0
