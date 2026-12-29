@@ -13,3 +13,14 @@ for(let i=0;i<4;i++){
  assert.ok(rain.every((_,j)=>localCover(f,j,34,11)>=.52))
 }
 console.log('Passage des fronts sur quatre archipels, orage et mode réduit OK')
+
+import {windPulse} from '../src/campaign/weather-front.js'
+for(let i=0;i<4;i++){
+ climateBand(i,0,false,f)
+ for(let t=0;t<42;t+=.1){
+  const w=windPulse(f,2,4,t,0),g=windPulse(f,2,4,t,1)
+  assert.ok(w>=-.1&&g>=w&&g<2.1)
+  assert.ok(Math.abs(g-windPulse(f,2.01,4,t,1))<.06)
+ }
+}
+console.log('Continuité des rafales et force du grain OK')

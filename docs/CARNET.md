@@ -12,6 +12,10 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V5.9 et démo 1.90 · Le vent dans les cimes
+
+- Les rafales se déplacent en suivant les nuages. Elles traversent les cultures et font frémir la végétation à leur passage. Le rythme varie d’un archipel à l’autre.
+
 ## V5.8 et démo 1.89 · Une éclaircie au bout de l’île
 
 - Les averses traversent le paysage. La lumière, les gouttes et les ronds sur les bassins suivent le même front. En se rapprochant, on entend la pluie du lieu que l’on regarde.

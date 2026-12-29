@@ -25,3 +25,24 @@ export const frontGLSL=`
    float v=.5+.46*cos(wave+.64*sin(across+wave*.31))+.16*sin(across*1.67+wave*.53);
    return mix(band58.w,1.,smoothstep(.1,.75,v));
  }`
+
+// Les rafales suivent la course des nuages. L'onde large précède les
+// frémissements plus courts qui brisent l'uniformité des plantations.
+export function windPulse(field,x,z,t,storm){
+ const wave=t*field.z-(x*field.x+z*field.y)
+ const fine=wave*5.7
+ const broad=Math.max(0,Math.sin(wave*1.35+.59*Math.sin(z*.62-x*.34)))
+ const surge=broad*broad
+ return .32+.5*surge+.24*Math.sin(fine)+.14*Math.sin(fine*1.83+z*2)+
+  storm*(.29+.48*surge+.1*Math.sin(fine*2.7))
+}
+export const windPulseGLSL=`
+ uniform vec4 band58;
+ float windPulse(vec2 q,float t,float storm){
+   float wave=t*band58.z-dot(q,band58.xy);
+   float fine=wave*5.7;
+   float broad=max(0.,sin(wave*1.35+.59*sin(q.y*.62-q.x*.34)));
+   float surge=broad*broad;
+   return .32+.5*surge+.24*sin(fine)+.14*sin(fine*1.83+q.y*2.)+
+    storm*(.29+.48*surge+.1*sin(fine*2.7));
+ }`

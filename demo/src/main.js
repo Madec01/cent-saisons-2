@@ -18,7 +18,7 @@ import {seedResonance} from './campaign/resonance.js'
 import {shelter,shelterCode,heart,festivities,finaleFor} from './campaign/shorelight.js'
 import {previewBeyond} from './campaign/epilogue.js'
 import {snowTracks} from './campaign/snow-tracks.js'
-import {climateBand,localCover,frontGLSL} from './campaign/weather-front.js'
+import {climateBand,localCover,frontGLSL,windPulse,windPulseGLSL} from './campaign/weather-front.js'
 import {snowLight} from './campaign/snow.js'
 import {bindAlbum,keepPhoto} from './campaign/album.js'
 import {coastalModels,distanceModel} from './campaign/distance.js'
@@ -281,10 +281,9 @@ let paths28=[],walkers=[],chimneys=[],mist,autoSun=false,solar=9
 // À la fermeture du métier, une onde de vent parcourt les cultures et la canopée.
 const loomGust={value:new T.Vector3(-100,0,0)}
 const squall={value:0}
-const windCode=`uniform float gust,squall;
+const windCode=windPulseGLSL+`uniform float gust,squall;
 uniform vec3 loomGust;
 float windAt(vec2 q,float t){
- float phase=t*1.65-q.x*1.83-q.y*.7;
  float loomTime=(t-loomGust.x)*.36;
  float pulse=0.;
  if(loomTime>=0.&&loomTime<=1.){
@@ -292,12 +291,9 @@ float windAt(vec2 q,float t){
    pulse=1.-smoothstep(.6,4.,d);
  }
  // Même rafale pour les cimes, les voiles et les lanternes.
- float gale=squall*(.61+.28*sin(phase*.48)+.17*sin(phase*2.7));
- return gust*(gale+pulse+.49+.38*sin(phase)+.23*sin(phase*1.93+q.y*2.)+.105*sin(phase*4.1));}`
+ return gust*(windPulse(q,t,squall)+pulse);}`
 function gustAt(x,z,t){
- let p=t*1.65-x*1.83-z*.7
- const gale=weatherNow.storm*(.61+.28*sin(p*.48)+.17*sin(p*2.7))
- return breeze.value*(gale+.49+.38*sin(p)+.23*sin(p*1.93+z*2)+.105*sin(p*4.1))
+ return breeze.value*windPulse(band58.value,x,z,t,weatherNow.storm)
 }
 const plumeGeo=new T.PlaneGeometry(1,1)
 const plumeMat=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{dusk:blush},vertexShader:`
@@ -1358,7 +1354,8 @@ function springBreeze(){
   let size=.017*sin(PI*age)*min(1,breeze.value*2)*riseAt(p.x,p.z,.92)
   petalMatrix.makeRotationFromEuler(turn33.set(clock*2.7+i,clock+i,clock*2+i))
   petalMatrix.scale(axis33.set(size,size*.53,size))
-  petalMatrix.setPosition(p.x+.14*cos(i*8)+age*(.38+.48*rnd(i,52))*breeze.value,p.y+.36*p.k*(1-age)+.03*sin(clock*4+i),p.z+.12*sin(clock*1.4+i)+.17*age)
+  const flight=age*(.73*breeze.value+gustAt(p.x,p.z,clock-age*3.1))*(1.15+.93*rnd(i,52))
+  petalMatrix.setPosition(p.x+.14*cos(i*8)+flight*band58.value.x,p.y+.36*p.k*(1-age)+.03*sin(clock*4+i),p.z+.12*sin(clock*1.4+i)+flight*band58.value.y)
   blossomDust.setMatrixAt(i,petalMatrix)
  }
  blossomDust.instanceMatrix.needsUpdate=true
@@ -4930,13 +4927,21 @@ for(let mat of [straw,foliage]){
    float wind=shelterAt(trunk,seconds)*shelterFlow.y;
    gustNow+=wind*(.73+.26*sin(seconds*2.6-trunk.x*.82-trunk.y*.39))*min(1.,gust*1.5);
  }
- float sway=pow(max(position.y,0.),1.65)*gustNow*${mat===straw?'1.05':'.206'};
- vec2 direction=vec2(1.,.24);
+ // Courbure au sommet et pied fixe. Le vent est fourni dans le
+ // repère de l’île, même quand les arbres ont chacun leur rotation.
+ float stem=max(position.y,0.);
+ float bend=${mat===straw?'1.16':'.18+.52*(1.-smoothstep(.07,.37,stem))'};
+ float sway=min(.33*stem,pow(stem,1.73)*gustNow*bend);
+ vec2 direction=normalize(band58.xy);
+ vec2 right=instanceMatrix[0].xz,forward=instanceMatrix[2].xz;
  if(seedBreeze.z>0.&&shelterArea.w>0.){
   vec2 delta=seedBreeze.xy-instanceMatrix[3].xz;
   direction=mix(direction,delta/max(.1,length(delta)),min(1.,shelterAt(instanceMatrix[3].xz,seconds)*1.6)*shelterFlow.y);
  }
- transformed.xz+=sway*direction;`)
+ vec2 axis=vec2(dot(right,direction),dot(forward,direction));
+ axis/=max(.001,length(axis));
+ transformed.xz+=sway*axis;
+ transformed.y-=.26*sway*sway/max(.12,stem);`)
  }}
 function ears(id,palette,spring){
  model(id,(box,cyl,roof,put)=>{
