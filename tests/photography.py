@@ -19,6 +19,7 @@ with sync_playwright() as pw:
  p=b.new_page(viewport={'width':360,'height':740},service_workers='block',has_touch=True,is_mobile=True)
  errors=[]
  p.on('pageerror',lambda e: (errors.append(e.stack),print(e.stack,flush=True)))
+ p.on('console',lambda msg:errors.append(msg.text) if msg.type=='error' else None)
  p.set_default_timeout(180000)
  p.add_init_script("""document.addEventListener('DOMContentLoaded',()=>{skipLogo.click();skipLogo.click()})""")
  for source,call in [('main','ren.render(scene,camera)'),('campaign/atlas-sea','renderer.render(scene,camera)')]:
@@ -64,6 +65,10 @@ window.testState=()=>[balcony.active,photoStill,window.markers()]
  p.tap('#photoBar button:nth-of-type(2)')
  assert p.evaluate("testState()")==[True,True,[False,False]]
  assert p.evaluate("photoFrame.classList.contains('thirds')")
+ p.tap('#photoBar button:nth-of-type(4)')
+ assert p.evaluate('photoBar.scrollWidth<=photoBar.clientWidth+1')
+ p.evaluate('advance(0)')
+ assert p.evaluate('testState()')[:2]==[True,True]
  for fmt in ['square','card']:
   p.select_option('#photoBar select',fmt)
   with p.expect_download() as save:
@@ -73,7 +78,7 @@ window.testState=()=>[balcony.active,photoStill,window.markers()]
    w,h=[int.from_bytes(data[i:i+4],'big') for i in [16,20]]
    assert w==h and w>=300
   else:assert data[:2]==bytes((255,216))
- p.tap('#photoBar button:nth-of-type(4)')
+ p.tap('#photoBar button:nth-of-type(5)')
  p.tap('#grid')
  assert not p.is_visible('#photoBar')
  p.evaluate('advance(2)')

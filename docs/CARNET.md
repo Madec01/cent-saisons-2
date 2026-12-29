@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V5.17 et démo 1.98 · La mise au point
+
+- En promenade, ouvre le cadre photo et touche « Focale ». L’image se fige, le sujet au centre reste net et les autres plans s’adoucissent selon leur distance. Touche de nouveau « Focale » pour retrouver le cadrage précédent.
+- L’effet est réservé au mode photo et désactivé à sa fermeture. La définition du calcul de profondeur est plafonnée. Le relief des ombres de contact a été légèrement renforcé de près.
+- Les averses et les flocons réutilisent leurs positions initiales. Le jeu ne transmet à la carte graphique que la partie utile de leurs données lors des mises à jour.
+
 ## V5.16 et démo 1.97 · Sept instants à guetter
 
 - Au retour du calme, des pétales s’envolent, les lucioles s’allument en vague ou un sillage prend la couleur du plancton. Dans d’autres conditions, un halo d’hiver, un reflet sur les racines, une nappe de brume ou une cascade irisée peuvent se laisser surprendre.

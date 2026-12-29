@@ -1,3 +1,4 @@
+import {portraitLens} from './campaign/photo-focus.js'
 import {wonder} from './campaign/afterglow.js'
 import {patience,crossing} from './campaign/squall-life.js'
 import {catchment} from './campaign/runoff.js'
@@ -625,8 +626,14 @@ function lanterns(){
  lanternMap.needsUpdate=true
 }
 const rainGeo=new T.BufferGeometry(),snowGeo=new T.BufferGeometry(),N=1050
+// La distribution de départ des gouttes ne dépend ni de la caméra ni
+// de la saison. Garder la même suite de positions quand la qualité change.
+const rainSeeds=Array.from({length:N},(_,i)=>({
+ mass:rnd(i,37),base:6*rnd(i,6),u:rnd(i,19)-.5,v:rnd(i,20)-.5,threshold:rnd(i,92)
+}))
 const drops=new T.BufferAttribute(new Float32Array(N*6),3),flakes=new T.BufferAttribute(new Float32Array(N*3),3)
 rainGeo.setAttribute('position',drops);snowGeo.setAttribute('position',flakes)
+drops.setUsage(T.DynamicDrawUsage);flakes.setUsage(T.DynamicDrawUsage)
 const rain=new T.LineSegments(rainGeo,new T.LineBasicMaterial({color:0xc2e9ff,transparent:true,opacity:.38,depthWrite:false}))
 const snow=new T.Points(snowGeo,new T.PointsMaterial({color:0xffffff,size:2.6,transparent:true,opacity:.86,depthWrite:false}))
 // Un flocon de profil présente des bords plus doux qu'un carré de pixels.
@@ -676,14 +683,14 @@ function atmosphere(){
   if(!(wet?rain:snow).visible)continue
   const buffer=wet?drops:flakes
   const breezeX=band58.value.x*breeze.value,breezeZ=band58.value.y*breeze.value
-  const n=Math.round(N*(foyer ? .34 : 1)*profile34.particles*min(1,.4+span*.045))
+  const n=min(N,Math.round(N*(foyer ? .34 : 1)*profile34.particles*min(1,.4+span*.045)))
   let count=0
   for(let i=0;i<n;i++){
-   const mass=rnd(i,37)
+   const seed=rainSeeds[i],mass=seed.mass
    const travel=(clock*(wet?4.7+mass*2.35:.48+.59*mass))%6
-   let h=(rnd(i,6)*6+6-travel)%6
-   let u=(rnd(i,19)-.5)*width
-   let v=(rnd(i,20)-.5)*height+2
+   let h=(seed.base+6-travel)%6
+   let u=seed.u*width
+   let v=seed.v*height+2
    let x=cx+u*ca+v*sa,z=cz-u*sa+v*ca
    const lean=wet?(.82+.55*weatherNow.storm)*(1-.32*mass):1.24-.48*mass
    if(!wet){
@@ -693,7 +700,7 @@ function atmosphere(){
    x-=h*breezeX*lean;z-=h*breezeZ*lean
    // Une trouée assèche aussi les rideaux de pluie vus au loin.
    const density=localCover(band58.value,x,z,clock)
-   if(rnd(i,92)>(wet?density:.33+.67*density))continue
+   if(seed.threshold>(wet?density:.33+.67*density))continue
    if(wet){
     const len=.102+.104*mass+.042*weatherNow.storm
     buffer.setXYZ(count++,x,h,z)
@@ -702,7 +709,11 @@ function atmosphere(){
    else buffer.setXYZ(count++,x,h,z)
   }
   ;(wet?rainGeo:snowGeo).setDrawRange(0,count)
-  buffer.needsUpdate=true
+  buffer.clearUpdateRanges()
+  if(count){
+   buffer.addUpdateRange(0,count*3)
+   buffer.needsUpdate=true
+  }
  }
 }
 const profiles={
@@ -4371,7 +4382,7 @@ $('animals').onclick=()=>{
  }
  $('book').showModal()
 }
-let photoTools,photoStill=false
+let photoTools,photoStill=false,photoFocus=false,focusPass
 let stamp=0,cameraDirty34=false,graphicsLost=false,reading=false
 const pages45=['photoAlbum','impressions','saves','installInfo','confirmReset','emptyCollection','wonderBook','naturalist','notebook','tale','guide','residents','islandMenu','account','logbook','devPanel','cyclePanel','journal33','lockPanel','treasure']
 function resetTiming45(){
@@ -4549,7 +4560,7 @@ solid.onBeforeCompile=shader=>{
  float cover31=1.-smoothstep(1.69,1.81,max(dist31.x,dist31.y*.866+dist31.x*.5));
  float ready31=smoothstep(.35,1.03,arrival.z-.15*length(dist31));
  ao=mix(ao,1.,cover31*(1.-ready31));
- diffuseColor.rgb*=mix(vec3(1.),vec3(.18,.22,.29),occlusion*(1.-ao));
+ diffuseColor.rgb*=mix(vec3(1.),vec3(.18,.22,.29),occlusion*(1.-ao)*(1.+.12*ao*(1.-vista39)));
  vec2 q=site.xz;
  vec4 grain=texture2D(detail39,q*.233);
  vec4 mottled=texture2D(detail39,q*.67+.086*grain.rg);
@@ -4612,7 +4623,7 @@ solid.onBeforeCompile=shader=>{
    }
    if(road>.5)path=mix(path,vColor.rgb,.37*(1.-snow310));
    path=mix(path,vec3(.64,.613,.561)*(.8+.34*grain.r)+.19*path,snow310*.92);
-   path*=mix(vec3(1.),vec3(.22,.26,.33),occlusion*(1.-ao));
+   path*=mix(vec3(1.),vec3(.22,.26,.33),occlusion*(1.-ao)*(1.+.12*ao*(1.-vista39)));
    base39=mix(base39,path,packed310);
  }
  diffuseColor.rgb=mix(diffuseColor.rgb,base39,matter);
@@ -5341,6 +5352,7 @@ function paint(){
   positionClue(pt)
  }
  wave.render(camera,clock)
+ if(photoFocus&&photoTools?.active)(focusPass??=portraitLens(ren)).expose(scene,camera,span)
  if(frost)drawFrost()
  if(drop)drawEffects()
  lens.frame(campaign&&!onMap&&(!drop||ghost)&&!tour44&&!departure&&!nature?.watching&&!sailing419&&!foyer&&!balcony?.active)
@@ -9705,7 +9717,11 @@ if(campaignRoot){
  },true)
  balcony=lookout($('toolbar'),$('grid'),reducedHouse,view=>{placeCamera(view);paint()},
   (x,z)=>max(0,groundAt(x,z)?.H(x,z)??0),foregroundRocks)
- photoTools=darkroom(shootPhoto,v=>{photoStill=v;resetTiming45()},()=>balcony.stop())
+ photoTools=darkroom(shootPhoto,v=>{photoStill=v;resetTiming45()},()=>balcony.stop(),v=>{
+  photoFocus=v
+  if(!v)focusPass?.release()
+  cameraDirty34=true
+ })
  window.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&balcony.active&&!document.querySelector('dialog[open]')&&!photoTools.close())endLookout()
  })

@@ -2114,7 +2114,13 @@ body:is(.travellingSeeds,.inField,.previewing,.sowing,.choosingHouse) #wonderNot
  color:#fff4d4;background:#123d42;border:0;box-shadow:none;padding:0 8px;min-height:44px;
  font:15px Georgia,serif;border-radius:23px;margin:0
 }
-#photoBar select{min-width:0;width:125px}
+#photoBar select{min-width:0;width:119px}
+#photoBar:not([hidden]){width:max-content}
+@media(max-width:390px){
+ #photoBar:not([hidden]){padding-inline:3px}
+ #photoBar button[aria-pressed]{min-width:38px;padding-inline:5px}
+ #photoBar select{flex:1 1 98px;width:98px}
+}
 #photoBar button{background:transparent;min-width:38px}
 #photoBar button[aria-pressed=true]{color:#173935;background:#f7e7bd}
 #walkRoute{height:44px;text-align:center;max-width:64vw}

@@ -5,7 +5,7 @@ export function crop(width,height,format){
  const w=Math.min(width,height*ratio),h=Math.min(height,width/ratio)
  return {x:(width-w)*.5,y:(height-h)*.5,w,h}
 }
-export function darkroom(shoot,freeze,stop){
+export function darkroom(shoot,freeze,stop,focus){
  const controls=document.createElement('div')
  controls.id='photoBar'
  controls.hidden=true
@@ -17,12 +17,13 @@ export function darkroom(shoot,freeze,stop){
  <button aria-pressed="false">Grille</button>
  <button aria-pressed="false">Figer</button>
  <button aria-pressed="false" title="Rendu jusqu’à 2 048 pixels">HD</button>
+ <button aria-pressed="false" aria-label="Mise au point au centre et arrêt sur image" title="Mise au point au centre et arrêt sur image">Focale</button>
  <button aria-label="Fermer le cadrage">×</button>`
  const guide=document.createElement('div')
  guide.id='photoFrame';guide.hidden=true
  guide.setAttribute('aria-hidden','true')
  document.body.append(guide,controls)
- const [grid,pause,hd,exit]=controls.querySelectorAll('button')
+ const [grid,pause,hd,portrait,exit]=controls.querySelectorAll('button')
  const format=controls.querySelector('select')
  const checked=b=>b.getAttribute('aria-pressed')==='true'
  const toggle=b=>{b.setAttribute('aria-pressed',String(!checked(b)));return checked(b)}
@@ -32,10 +33,26 @@ export function darkroom(shoot,freeze,stop){
  }
  format.onchange=mark
  grid.onclick=()=>guide.classList.toggle('thirds',toggle(grid))
- pause.onclick=()=>{stop();freeze(toggle(pause))}
+ let held=false
+ function changeLens(){
+  const enabled=toggle(portrait)
+  if(enabled){
+   stop()
+   held=checked(pause)
+   if(!held)freeze(toggle(pause))
+  }else if(!held&&checked(pause))freeze(toggle(pause))
+  focus(enabled)
+ }
+ portrait.onclick=changeLens
+ pause.onclick=()=>{
+  stop()
+  if(checked(portrait)){held=true;changeLens()}
+  freeze(toggle(pause))
+ }
  hd.onclick=()=>toggle(hd)
  function close(){
   if(controls.hidden)return false
+  if(checked(portrait))changeLens()
   controls.hidden=guide.hidden=true
   if(checked(pause)){toggle(pause);freeze(false)}
   window.removeEventListener('resize',mark)
