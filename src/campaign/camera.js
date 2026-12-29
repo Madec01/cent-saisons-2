@@ -104,19 +104,22 @@ export function inclined(view,index){
 
 // Attendre un vrai glissement commun aux deux doigts. Sur mobile un seul
 // doigt change par événement, même pour un pincement symétrique.
-export function tiltGesture(pair,angle,height){
+export function tiltGesture(pair,angle,height,building=false){
  const start=pair.map(p=>p.clientY)
+ const dx=pair[1].clientX-pair[0].clientX
  let mode=''
  return points=>{
   if(mode==='zoom')return
   const a=points[0].clientY-start[0],b=points[1].clientY-start[1]
   if(!mode){
-   if(a*b<0&&Math.abs(a-b)>19){mode='zoom';return}
+   const spread=points[1].clientX-points[0].clientX-dx
+   if((building&&Math.abs(spread)>18)||a*b<0&&Math.abs(a-b)>19){mode='zoom';return}
    if(a*b<=0||min(Math.abs(a),Math.abs(b))<8)return
    if(Math.abs(a-b)>max(18,Math.abs(a+b)*.38))return
    mode='tilt'
   }
-  return max(.105,min(1.38,angle+(a+b)*.94/height))
+  const pitch=angle+(a+b)*.94/height
+  return building?max(2*Math.PI/9,min(4*Math.PI/9,pitch)):max(.105,min(1.38,pitch))
  }
 }
 

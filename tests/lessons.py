@@ -96,7 +96,7 @@ window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
    assert '☆' not in p.inner_text('#stats')
   if i==2:
    assert '☆' in p.inner_text('#stats')
-   assert all(x in p.inner_text('#tip') for x in ('Glisse','Écarte','pince','pivoter','Recentrer'))
+   assert all(x in p.inner_text('#tip') for x in ('Glisse','Écarte','pince','pivoter','incliner','Recentrer'))
    assert p.is_visible('#help.lessonFocus')
    p.tap('#help')
    assert p.is_visible('#fit.lessonChoice')
@@ -148,7 +148,7 @@ window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
  assert len(lessons)==3 and lessons[0].startswith('Brindelune') and lessons[1:]==['Carnet du naturaliste','Album du voyageur'],lessons
  assert 'Réserve' not in p.inner_text('#guide')
  assert 'Aucun score' in p.inner_text('#lessonBook')
- assert all(x in p.text_content('#cameraGuide') for x in ('pivoter','Recentrer','l’œil'))
+ assert all(x in p.text_content('#cameraGuide') for x in ('pivoter','incliner','Recentrer','l’œil'))
  p.select_option('#linkTile','hamlet')
  assert 'Champ' in p.inner_text('#linkPairs') and '-1' in p.inner_text('#linkPairs')
  p.tap('#lessonToggle')
@@ -158,7 +158,7 @@ window.shot=()=>{clock+=.8;window.takeShot=true;paint();window.takeShot=false}
  p.tap('#howTo')
  p.tap('#lessonToggle')
  assert p.is_visible('#lessonName')
- for id,n,text in [(1,8,'l’œil'),(1,9,'Aucune étoile'),(1,13,'durée'),(1,15,'quatre fois'),
+ for id,n,text in [(1,8,'l’œil'),(1,9,'Aucune étoile'),(1,10,'Deux pulsations'),(1,13,'durée'),(1,15,'quatre fois'),
                    (2,0,'source'),(2,8,'sentiers'),(2,21,'veillées'),(3,0,'réserve'),(3,6,'habitats'),(3,22,'village'),(3,31,'fins'),
                    (4,3,'coffres'),(5,0,'Éclosion'),(6,4,'brise-vent'),(7,0,'encre'),
                    (8,3,'métier'),(9,13,'Marée basse'),(10,28,'Abondance'),(11,42,'Grand gel'),(13,2,'pierres'),(14,0,'cédraie'),(14,13,'cosse'),

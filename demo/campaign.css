@@ -2206,3 +2206,9 @@ body:is(.travellingSeeds,.inField,.previewing,.sowing,.choosingHouse) #wonderNot
  #vitalLens .lensKey{left:auto;right:calc(var(--east) + 6px);text-align:left}
  #vitalLens .lensKey span{display:block;margin:0}
 }
+
+/* Le geste de la réserve garde la priorité sur le simple toucher. */
+.navigator:not(.quiet,.contemplating,.departing,.inField) #tray .current[role=button]:not(.canKeep){
+ pointer-events:auto;touch-action:manipulation;cursor:pointer;user-select:none
+}
+.navigator #tray .current[role=button]:focus-visible{outline:2px solid #ffe4a0;border-radius:20px}

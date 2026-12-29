@@ -17,7 +17,8 @@ export function shelter(T){
  mask.needsUpdate=true
  const area=new T.Vector4(),flow=new T.Vector3()
  const ripple=new T.Vector4()
- const uniforms={lakeRipple:{value:ripple},shelterArea:{value:area},shelterFlow:{value:flow},shelterMap:{value:mask}}
+ const seed=new T.Vector4()
+ const uniforms={seedBreeze:{value:seed},lakeRipple:{value:ripple},shelterArea:{value:area},shelterFlow:{value:flow},shelterMap:{value:mask}}
  let token='',size=0,last=null
  function select(groups){
   if(groups===last)return
@@ -50,6 +51,7 @@ export function shelter(T){
   mask.needsUpdate=true
  }
  function frame(groups,time,level,still){
+  seed.set(0,0,0,0)
   select(groups)
   if(!size)return
   const preview=time==null
@@ -57,18 +59,27 @@ export function shelter(T){
   area.w=k*(.79+.085*Math.min(5,size))*level
   flow.set(preview?0:1,still?0:1,preview?0:time)
  }
+ // La même carte de vent sert aux éclaircies et aux clôtures, jamais les
+ // deux en même temps. Le front de la brise converge vers la future terre.
+ function resonate(groups,amount,t,still,goal){
+  select(groups)
+  const family=groups[0].family
+  seed.set(goal?.x??0,goal?.z??0,goal?1:0,family==='sand'?2:family==='water'?3:1)
+  area.w=amount
+  flow.set(0,still?0:1,still?1.3:t)
+ }
  function air(x,z){
   if(!area.w||!flow.y)return 0
   const u=Math.floor((x-area.x)*area.z*n),v=Math.floor((z-area.y)*area.z*n)
   if(u<0||u>=n||v<0||v>=n)return 0
   return area.w*pixels[v*n+u]/255
  }
- return {frame,air,uniforms,get active(){return !!area.w},get size(){return size}}
+ return {frame,resonate,air,uniforms,get active(){return !!area.w},get size(){return size}}
 }
 
 export const shelterCode=`
 uniform sampler2D shelterMap;
-uniform vec4 shelterArea;
+uniform vec4 shelterArea,seedBreeze;
 uniform vec3 shelterFlow;
 float shelterAt(vec2 p,float t){
  if(shelterArea.w<=0.)return 0.;
@@ -76,6 +87,12 @@ float shelterAt(vec2 p,float t){
  float time=t*shelterFlow.y;
  float leaf=texture2D(shelterMap,uv).r;
  float fold=sin(p.x*.83+p.y*.63+sin(p.y*1.12)-time*1.85);
+ if(seedBreeze.w>0.){
+  float distanceToSeed=length(p-seedBreeze.xy)*shelterArea.z;
+  float sweep=mix(dot(uv,vec2(.73,.41)),1.-distanceToSeed,seedBreeze.z);
+  float breeze=sweep-.49*shelterFlow.z+.045*fold;
+  return leaf*shelterArea.w*(.68+.54*exp(-21.*breeze*breeze)+.09*fold);
+ }
  float front=dot(uv,vec2(.81,.37))-.74*(shelterFlow.z-.8);
  float breath=mix(.88+.12*fold,.58+.65*exp(-5.*front*front)+.15*fold,shelterFlow.x);
  return leaf*breath*shelterArea.w;

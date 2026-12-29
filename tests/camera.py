@@ -123,6 +123,7 @@ window.endTest=()=>{
  assert p.evaluate('take().placed')==0
  # Attendre le retour des commandes après le geste à deux doigts.
  p.wait_for_function("!document.body.classList.contains('looking')",timeout=3000)
+ p.wait_for_timeout(300)  # Chromium peut encore supprimer le clic juste après la fin du geste tactile.
  p.tap('#grid')
  p.wait_for_selector('#views3d',state='hidden',timeout=3000)
  assert snap('retour')==base

@@ -12,6 +12,13 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V5.0.14 et démo 1.78 · La résonance des graines
+
+- En construction, fais glisser deux doigts ensemble vers le haut ou le bas pour incliner la vue entre 40° et 80°. L’île garde son inclinaison d’une pose à l’autre. Dans le menu, « Recentrer » rétablit aussi l’angle initial.
+- Quand une graine arrive en main, une éclaircie traverse les terres de sa famille pendant quelques secondes. Les cerisiers laissent voler des pétales, le vent passe dans les bois et les champs, les eaux se rident et une vague remonte les plages. Touche la graine en main pour retrouver ces repères. Tu peux toujours la faire glisser vers la réserve.
+- Les points teintés prolongent une région. Quand un point bat deux fois, il permet de réunir des régions séparées. Au premier toucher, leur mouvement converge vers la future terre. Le second toucher confirme la pose. En mouvements réduits, la taille et la teinte des repères suffisent.
+- Le guide de Brindelune explique ces gestes et le manuel permet de les retrouver. Les règles, les points et les sauvegardes restent inchangés.
+
 ## V5.0.13 et démo 1.77 · Des îles plus fluides, un calque plus léger
 
 - Quand tu poses une graine, le jeu réutilise les sols restés identiques. Il vérifie les raccords du relief, les sillons, les rives et le tracé des gorges. Il recalcule les berges en mouvement, les terrains transformés et les transitions saisonnières qui en ont besoin. Les décors et les chemins continuent à évoluer.

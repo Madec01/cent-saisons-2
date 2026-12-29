@@ -30,7 +30,7 @@ export function breakdown(g,q,r,p){
  return rows
 }
 
-export const cameraGestures='Glisse un doigt pour explorer. Écarte deux doigts pour zoomer, pince pour reculer. Tourne-les pour pivoter. ☰ → Recentrer.'
+export const cameraGestures='Glisse un doigt pour explorer. Écarte deux doigts ou pince pour zoomer. Tourne-les pour pivoter. Glisse-les ensemble vers le haut ou le bas pour incliner. ☰ → Recentrer.'
 export const cameraWalk='Touche l’œil et choisis Dessus, Relief ou Horizon. Glisse deux doigts pour incliner. En haut, choisis ta balade. Retouche l’œil pour revenir.'
 export const fieldLinks='Un champ contre un hameau rapporte 2 points hors hiver. Le vert indique un gain et le rouge une perte.'
 
@@ -48,6 +48,7 @@ export const courses=[
   [7,'Les vœux','À toi de choisir tes rives. Touche le cœur puis « Suivre ce vœu » pour le garder en vue. Les vœux exaucés se replient.','wishes'],
   [8,'Une promenade',cameraWalk,'grid'],
   [9,'Les étoiles','Aucune étoile n’est nécessaire pour continuer. Plante toutes tes graines à ton rythme. Touche le score pour revoir tes points.','stats'],
+  [10,'La résonance des graines','Touche la graine en main pour éclairer ses régions. Un point teinté les prolonge. Deux pulsations indiquent que la pose les réunira.','tray'],
   [11,'Une plume sur l’île','Touche un animal sur l’île. En deux secondes, son portrait rejoint le Carnet du naturaliste. Ouvre-le avec la plume à droite.','fieldQuill'],
   [13,'À l’heure de l’île','Touche l’heure à gauche pour régler la durée du jour. Dans « Nuit », choisis « Accélérer chaque nuit » pour rejoindre automatiquement le matin.','clock','day'],
   [15,'Jusqu’à l’aube','Le soir, touche « Jusqu’à l’aube » pour passer la nuit en mode manuel. Maintiens pour aller quatre fois plus vite. Relâche pour reprendre le rythme précédent.','clock','night'],

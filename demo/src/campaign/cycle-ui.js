@@ -187,8 +187,11 @@ function stopDrag(){
 }
 function allowDrag(el){
  el.classList.add('canKeep')
+ let dragged=false
+ el.addEventListener('click',e=>{if(dragged&&e.detail)e.stopImmediatePropagation()},true)
  el.onpointerdown=e=>{
   if(!e.isPrimary||e.button!==0||drag)return
+  dragged=false
   el.setPointerCapture(e.pointerId)
   const img=el.querySelector('img'),rect=img.getBoundingClientRect()
   const image=img.cloneNode()
@@ -201,6 +204,7 @@ function allowDrag(el){
   const {image,x,y}=drag
   if(!image.isConnected){
    if(Math.hypot(e.clientX-x,e.clientY-y)<7)return
+   dragged=true
    document.body.append(image)
   }
   image.style.left=e.clientX+'px'

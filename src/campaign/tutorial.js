@@ -166,7 +166,7 @@ export function manual(c,refresh){
   add(breath,'p','L’harmonie multiplie progressivement les gains positifs de pose, jusqu’à ×1,50. Les étoiles restent facultatives. Touche le score pour connaître le prochain palier.')
   add(breath,'p','La clôture célèbre un groupe entouré. Sa vitalité influence la fête. Les prés se couvrent de fleurs, le vent traverse les bois et les lacs se rident.')
  }
- $('cameraGuide').textContent=cameraGestures+' '+cameraWalk
+ $('cameraGuide').textContent=cameraGestures+' '+cameraWalk+' Touche la graine en main pour retrouver les régions de sa famille. Les points teintés les prolongent. Un point qui bat deux fois relie plusieurs régions. Essaie la pose pour les voir réagir ensemble.'
  for(const [i,course] of courses.entries()){
   if(i>=c.limit||i+1!==c.id&&!c.data.plays[i+1])continue
   const current=c.id===i+1&&!c.data.plays[c.id]

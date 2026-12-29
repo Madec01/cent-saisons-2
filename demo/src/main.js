@@ -9,6 +9,7 @@ import {prepareRefuges,registerRefuges,dressRefuge,highLife,visitorNames} from '
 import {vitalityLens} from './campaign/vital-lens.js'
 import {stampResult,cardEdition} from './campaign/impressions.js'
 import {promisedSite} from './campaign/landscapes.js'
+import {seedResonance} from './campaign/resonance.js'
 import {shelter,shelterCode,heart,festivities,finaleFor} from './campaign/shorelight.js'
 import {previewBeyond} from './campaign/epilogue.js'
 import {snowTracks} from './campaign/snow-tracks.js'
@@ -4343,6 +4344,7 @@ const sprout={value:new T.Vector4(0,0,1,1)}
 for(const j of [0,1])lib['Corolles39Ouvertes'+j]=lib['Corolles39'+j]
 registerRefuges(model,T)
 registerLand(model,T)
+const resonance=seedResonance(T)
 const lee=shelter(T),celebrateHomes=festivities(T,scene)
 solid.onBeforeCompile=shader=>{
  Object.assign(shader.uniforms,lee.uniforms,celebrateHomes.uniforms)
@@ -4392,6 +4394,10 @@ solid.onBeforeCompile=shader=>{
     float phase=fract(seconds*1.47+fract(sin(dot(cell,vec2(4.71,7.36)))*137.));
     float circle=1.-smoothstep(.012,.065,abs(length(center)-.44*phase));
     pool+=vec3(.081,.123,.14)*circle*(1.-phase)*deposits.z;
+   }
+   if(seedBreeze.w==3.&&draft>0.){
+    float ripples=sin(q.x*8.+q.y*5.+surf.g*3.-shelterFlow.z*4.);
+    pool+=draft*vec3(.11,.18,.17)*smoothstep(.59,.99,ripples);
    }
    if(lakeRipple.w>0.&&draft>0.&&shelterFlow.x>0.){
     float age=clamp((shelterFlow.z-.69)/1.94,0.,1.);
@@ -4626,6 +4632,11 @@ solid.onBeforeCompile=shader=>{
    outgoingLight=mix(outgoingLight,mix(vec3(.64,.74,.75),vec3(.126,.184,.26),nightMix),valley);
  }
  if(air>0.){
+   if(seedBreeze.w>0.){
+    float luminance=dot(outgoingLight,vec3(.21,.72,.07));
+    outgoingLight=max(vec3(0.),mix(vec3(luminance),outgoingLight,1.+.21*air));
+    outgoingLight+=air*mix(vec3(.045,.037,.021),vec3(.011,.019,.027),nightMix);
+   }
    float opening=air*(1.-.76*cloudMix)*(1.-.43*deposits.y);
    outgoingLight*=1.+opening*mix(vec3(.32,.265,.163),vec3(.11,.23,.35),nightMix);
  }
@@ -4751,6 +4762,11 @@ const seaCode35=(shelf=false)=>`
  float foamy=smoothstep(.24,.79,surf.r+.64*(surf.g-.43)+.28*(surf.b-.5));
  float foam=(.11+.89*foamy)*(.51*crest*tide39+.61*smoothstep(.78,.97,d+chop+.056*roll));
  foam+=.79*smoothstep(.21,.72,reef+.86*chop)*foamy*(.62+.38*sin(time*2.41+4.*reef+wave+4.*surf.r));
+ ${shelf?`if(seedBreeze.w>=2.&&shelterArea.w>0.&&d>.19){
+  float wash=shelterAt(p.xz,time)*shelterFlow.y;
+  float runup=d-.26-.62*smoothstep(.22,2.1,shelterFlow.z)+.094*wave+.15*chop;
+  foam+=.47*wash*foamy*exp(-68.*runup*runup);
+ }`:''}
  foam=clamp(foam,0.,.92)*(1.-smoothstep(.05,.81,depth35.g));
  vec2 shoreDir=normalize(cameraPosition.xz-p.xz+.0001);
  vec2 warped=p.xz+.065*vec2(wave,roll)+.106*(surf.rg-.5);
@@ -4817,8 +4833,8 @@ const seaCode35=(shelf=false)=>`
  water=mix(water,mix(vec3(.76,.82,.86),vec3(.18,.24,.34),nightMix),sky29.y);
  return mix(water,vec3(.92,.99,.90),foam*(1.-nightMix*.81))+(.064-.047*nightMix)*smoothstep(.88,1.,w);
  }`
-Object.assign(sea.material.uniforms,celebrateHomes.uniforms,sapUniforms,surfUniforms,banks.uniforms,reflections.uniforms,emergence,{mapUV,sprout,seaRegion})
-sea.material.fragmentShader=cloudCode+skyGLSL+wakeUniforms+sapGLSL+`uniform vec4 sprout;uniform sampler2D sapMap;uniform sampler2D banks496;uniform vec2 tide496;uniform sampler2D contactMap;uniform float time;uniform sampler2D lightField;uniform float dusk;uniform vec3 warmTint;varying vec3 p;
+Object.assign(sea.material.uniforms,lee.uniforms,celebrateHomes.uniforms,sapUniforms,surfUniforms,banks.uniforms,reflections.uniforms,emergence,{mapUV,sprout,seaRegion})
+sea.material.fragmentShader=shelterCode+cloudCode+skyGLSL+wakeUniforms+sapGLSL+`uniform vec4 sprout;uniform sampler2D sapMap;uniform sampler2D banks496;uniform vec2 tide496;uniform sampler2D contactMap;uniform float time;uniform sampler2D lightField;uniform float dusk;uniform vec3 warmTint;varying vec3 p;
  `+seaCode35(true)+surfShader+`void main(){gl_FragColor=vec4(crossing419(seaSurface35(p,time)),1.);}`
 // Au premier plan, dégager la vue juste autour du perron en suivi rapproché.
 const houseSight={value:new T.Vector4()}
@@ -4861,7 +4877,12 @@ for(let mat of [straw,foliage]){
    gustNow+=wind*(.73+.26*sin(seconds*2.6-trunk.x*.82-trunk.y*.39))*min(1.,gust*1.5);
  }
  float sway=pow(max(position.y,0.),1.65)*gustNow*${mat===straw?'1.05':'.206'};
- transformed.x+=sway;transformed.z+=.24*sway;`)
+ vec2 direction=vec2(1.,.24);
+ if(seedBreeze.z>0.&&shelterArea.w>0.){
+  vec2 delta=seedBreeze.xy-instanceMatrix[3].xz;
+  direction=mix(direction,delta/max(.1,length(delta)),min(1.,shelterAt(instanceMatrix[3].xz,seconds)*1.6)*shelterFlow.y);
+ }
+ transformed.xz+=sway*direction;`)
  }}
 function ears(id,palette,spring){
  model(id,(box,cyl,roof,put)=>{
@@ -5074,6 +5095,7 @@ function landscapeCamera(tx,ty,tz,pitch,a,k){
  surfUniforms.course419.value.set(0,0,fog.near,fog.far)
 }
 const sunsetLine=new T.Vector3(.94,.703,.57),nightLine=new T.Vector3(.12,.19,.31)
+let constructionPitch=null
 let overviewSpan=0,yaw=0,angle=.756,span=10,cx=0,cz=0,cy=.46;
 const noClosures=[]
 let expectedClosures=noClosures
@@ -5093,7 +5115,14 @@ function paint(){
  const preview=ghost&&grid.visible&&!seasonMode&&!onMap
  const echo=!preview&&!drop?.closed&&drop?.pulse
  const current=preview?expectedClosures:drop?.closed||echo?.groups
- lee.frame(current||noClosures,preview?null:clock-(drop?.start||0),still?(preview?.52:0):responseLevel()*(preview?1:echo?.strength??drop?.festival?.strength??1),still)
+ const occupied=drop&&(clock-drop.start<.96||current?.length&&clock-drop.start<2.8)
+ const matching=resonance.frame({
+  allowed:campaign&&shown&&grid.visible&&!onMap&&!tour44&&!foyer&&!sailing419&&!departure&&
+   !seasonMode&&!choosingHouse&&!treeVisit&&!lens.active&&!nature?.watching&&!campaign.game.ended,
+  wait:!preview&&occupied,now:clock,still,level:still?.76:min(1.18,.4+.6*responseLevel()),lee,
+  batch:batch33,stamp:stamp33,leaf:leaf33,paint:leafPaint,lean:tier34==='lean',season
+ })
+ if(!matching)lee.frame(current||noClosures,preview?null:clock-(drop?.start||0),still?(preview?.52:0):responseLevel()*(preview?1:echo?.strength??drop?.festival?.strength??1),still)
  const party=tour44?.village||drop?.village
  celebrateHomes(party,tour44?tour44.elapsed-15.46:clock-(drop?.start||0)-.91,
   still||onMap||preview?0:responseLevel(),!!tour44,
@@ -5201,7 +5230,7 @@ function fit(glide=false){
   // Tous les points permis restent accessibles. Le guide peut ignorer les
   // rivages encore interdits, même quand ils dépassent de part et d’autre.
   const spots=playing||choosingHouse?targets.map(t=>t.userData):[]
-  angle=buildPitch(w,h)
+  angle=playing&&constructionPitch!==null?constructionPitch:buildPitch(w,h)
   ;({cx,cy,cz,span}=frameIsland(tileList,spots,reviewFrame?.w||w,reviewFrame?.h||h,yaw,angle,
    {guided,playing,review:!!reviewFrame}))
  }else{
@@ -5337,6 +5366,16 @@ function preview42(t){
   mark.rotation.y=-angle;grid.add(mark)
  }
 }
+// Un toucher de la graine rejoue la brise. Le glisser vers la réserve
+// conserve la capture du doigt et ne doit pas produire un second geste.
+function recallSeed(){
+ if(!campaign||!shown||onMap||seasonMode||choosingHouse||campaign.game.ended||campaign.target)return
+ if(ghost){ghost=null;refreshPreview()}
+ if(resonance.replay()){
+  if(lens.active)$('vitalToggle').click()
+  paint()
+ }
+}
 function refreshPreview(){
  if(campaign){guides();ui();paint()}
  else draw()
@@ -5360,6 +5399,7 @@ function gridMarks(name,shape,cells,color,opacity){
  return batch
 }
 function guides(origin){
+ resonance.prepare(campaign?.game,tileList,ghost,campaign&&!onMap&&!campaign.game.ended&&!seasonMode&&!choosingHouse&&!campaign.target)
  expectedClosures=[]
  clear(grid);targets=[];grid.visible=shown;
  if(!ghost)reflections.release(clock,!!origin)
@@ -5406,14 +5446,19 @@ function guides(origin){
  gridMarks('Cases futures',futureFill,later,0x166071,.06)
  gridMarks('Contours futurs',futureRim,later,0xe2ffff,.28)
  if(wet)banks.refresh(shoals,clock,!paused&&!reducedHouse.matches,tileList,origin)
+ const drawDots=cells=>{
+  const batch=gridMarks('Points de pose',availableDot,cells,0xfffdf1,.82)
+  resonance.markers(batch,cells)
+  return batch
+ }
  if(!wet||!showBanks){
   gridMarks('Contours jouables',availableRim,free,0xf6fff9,.64)
-  gridMarks('Points de pose',availableDot,free,0xfffdf1,.82)
+  drawDots(free)
  }else{
   // Les nouveaux points suivent le sable. Leur surface tactile reste active.
   banks.markers(free,cells=>[
    gridMarks('Ombre des points de pose',dotShadow,cells,0x125257,.37),
-   gridMarks('Points de pose',availableDot,cells,0xfffdf1,.82)
+   drawDots(cells)
   ])
  }
 }
@@ -5884,6 +5929,16 @@ function ui(){
   $('shoals').setAttribute('aria-pressed',String(showBanks))
   const estimate=chapterUI.hud(seasonMode?null:ghost,shown,choosingHouse)
   seasonHUD(campaign,ghost,seasonMode,seasonChoice,choosingHouse)
+  const current=$('tray').querySelector('.current')
+  if(current&&shown&&!campaign.target&&!seasonMode&&!choosingHouse){
+   current.setAttribute('role','button')
+   current.tabIndex=0
+   current.setAttribute('aria-label',current.title+' · Retrouver les régions de cette graine')
+   current.onclick=recallSeed
+   current.onkeydown=e=>{
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();recallSeed()}
+   }
+  }
   nature?.updateQuill()
   expectedClosures=!seasonMode&&ghost?estimate?.closes||[]:[]
   lens.update(campaign,estimate,(!campaign.game.ended||campaign.memory)&&!choosingHouse&&!seasonMode,ghost)
@@ -8291,8 +8346,9 @@ cv.onpointerdown=e=>{
  finishLanding()
  follow=null;cv.setPointerCapture(e.pointerId);fingers.set(e.pointerId,e)
  moved=fingers.size>1;origin=e
- if(fingers.size===2)tiltStart={span,yaw}
- tilt=balcony?.active&&fingers.size===2?tiltGesture([...fingers.values()],angle,cv.clientHeight):null
+ if(fingers.size===2)tiltStart={span,yaw,cx,cz,autoFrame}
+ const building=campaign&&shown&&!campaign.game.ended&&!onMap&&!tour44&&!sailing419&&!departure&&!foyer&&!balcony?.active
+ tilt=(building||balcony?.active)&&fingers.size===2?tiltGesture([...fingers.values()],angle,cv.clientHeight,!!building):null
  pressedAnimal=null
  if(!moved&&canObserve()){
   const r=cv.getBoundingClientRect()
@@ -8322,7 +8378,10 @@ cv.onpointermove=e=>{
     // Les événements des deux doigts arrivent séparément. Éliminer la
     // petite rotation provisoire produite par le premier des deux.
     span=tiltStart.span;yaw=tiltStart.yaw
-    balcony.tilt();angle=pitch;cameraDirty34=true
+    cx=tiltStart.cx;cz=tiltStart.cz
+    if(balcony?.active)balcony.tilt()
+    else{constructionPitch=pitch;autoFrame=tiltStart.autoFrame}
+    angle=pitch;cameraDirty34=true
     return
    }
    yaw+=bearing(next)-bearing(prev)
@@ -8880,6 +8939,9 @@ function sendCard(){
  }
 }
 function clearIsland(){
+ constructionPitch=null
+ resonance.reset()
+ lee.frame(noClosures,0,0,true)
  lens.reset()
  cliffStarts.clear()
  prints.reset()
@@ -9559,7 +9621,7 @@ if(campaignRoot){
   $('guide').showModal()
   $('guide').scrollTop=0
  }
- $('fit').onclick=()=>{autoFrame=true;fit()}
+ $('fit').onclick=()=>{constructionPitch=null;autoFrame=true;fit()}
  $('season').onchange=$('preset').onchange=null
  await reportLoad('Premier regard sur l’archipel')
  configure34();window.onresize=resize;showMap(true);pause()
