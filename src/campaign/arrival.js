@@ -168,7 +168,7 @@ export function crossingStage(scene,water){
 
 export function seaDome(time,grain){
  return new T.Mesh(new T.SphereGeometry(130,24,12),new T.ShaderMaterial({
-  uniforms:{time,grain,atmosphere:{value:new T.Vector3(.745,.797,.807)},dark:{value:0},overcast:{value:0}},side:T.BackSide,depthWrite:false,
+  uniforms:{time,grain,halo:{value:0},atmosphere:{value:new T.Vector3(.745,.797,.807)},dark:{value:0},overcast:{value:0}},side:T.BackSide,depthWrite:false,
   // En Relief, le recul de la caméra peut dépasser le rayon du dôme.
   // Seule la direction compte pour le ciel. Garder sa profondeur au
   // plan lointain, même pendant le raccord avec la vue orthographique.
@@ -179,7 +179,7 @@ export function seaDome(time,grain){
     gl_Position.z=gl_Position.w;
    }`,
   fragmentShader:`varying vec3 v;uniform sampler2D grain;uniform float time,dark;uniform vec3 atmosphere;
-  uniform float overcast;
+  uniform float overcast,halo;
   void main(){
    vec3 d=normalize(v);
    vec2 q=d.xz*.066/(max(d.y,0.)+.09)+time*.001;
@@ -195,6 +195,10 @@ export function seaDome(time,grain){
    float moon=length(d-normalize(vec3(-.25,.285,-1.)));
    float bright=(.89*(1.-smoothstep(.044,.048,moon))+.17*exp(-9.*moon));
    sky+=vec3(.85,.89,.83)*(bright+.52*speck)*dark*smoothstep(.02,.17,d.y)*(1.-overcast);
+   if(halo>0.){
+    vec3 ring=(moon-vec3(.212,.221,.231))/.023;
+    sky+=halo*dark*smoothstep(.03,.16,d.y)*(.083*exp(-ring*ring)+.062*exp(-6.*moon));
+   }
    gl_FragColor=vec4(mix(sky,mix(vec3(.95,.94,.89),atmosphere,dark),haze*.7*smoothstep(.0,.09,d.y)),1.);
   }`}))
 }

@@ -183,7 +183,7 @@ export function memoryTree({campaign,tiles,detail,clock,action,season,night,redu
  // Les pétales ne sont créés que pour le plan final. La même horloge
  // pilote la caméra et les effets, même sur un téléphone peu rapide.
  let driftingPetals
- function move(time,index,still=false,awakening){
+ function move(time,index,still=false,awakening,aura=0){
   const scene=awakening!==undefined&&!reduced&&!still&&ratio===1
   const age=scene?awakening:-10
   sapAge.value=age
@@ -193,7 +193,10 @@ export function memoryTree({campaign,tiles,detail,clock,action,season,night,redu
   const garland=ease((life-37)/35)
   const growth=previous+(ratio-previous)*ease(dt/1.48)
   roots.move(t,growth,dt,age)
-  if(coast)coast.age.value=action?dt:5
+  if(coast){
+   coast.age.value=action?dt:5
+   coast.mesh.material.uniforms.aura.value=scene||reduced?0:aura*(.72+.28*sin(.89*t))
+  }
   softPulse.value=action&&!scene?ease(dt/.44)*(1-ease((dt-.44)/.8))*(.31+.25*night.value):0
   const burst=scene?ease((age-1.6)/1.07)*(1-ease((age-3.54)/1.41)):final?ease((dt-.32)/.51)*(1-ease((dt-1.11)/1.4)):0
   const glow=reduced||still?0:1-ease((time-flash)/1.62)

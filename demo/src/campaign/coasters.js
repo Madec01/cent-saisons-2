@@ -118,9 +118,9 @@ export function smallCraft(group,kind,region){
 }
 // Un seul plan transparent par coque visible, sans particules à longue portée.
 const foam=new T.ShaderMaterial({
- transparent:true,depthWrite:false,uniforms:{flow:{value:new T.Vector3()}},
+ transparent:true,depthWrite:false,uniforms:{flow:{value:new T.Vector4()}},
  vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:`varying vec2 v;uniform vec3 flow;
+ fragmentShader:`varying vec2 v;uniform vec4 flow;
  void main(){
   float t=flow.x,u=1.-v.y,x=abs(v.x-.5);
   float shear=sin(21.*u+7.*v.x-1.6*t)+.5*sin(37.*u-3.9*t+2.*v.x);
@@ -133,17 +133,19 @@ const foam=new T.ShaderMaterial({
   float trace=flow.y*(.72*thrust+.67*aft)*(.43+.57*flecks)*(.65+.2*wave+.15*crosswave)*smoothstep(.0,.08,u)*(1.-smoothstep(.23,1.,u));
   float ripple=abs(u-.458+.013*crosswave);
   float gold=flow.z*(1.-smoothstep(.012,.098,abs(x-.025*wave)))*(1.-smoothstep(.006,.107,ripple))*(.36+.19*crosswave)*(.62+.38*flecks);
-  gl_FragColor=vec4(mix(vec3(.81,.95,.93),vec3(.99,.78,.42),clamp(gold*2.7,0.,1.)),max(trace,gold));
+  vec3 lace=mix(vec3(.81,.95,.93),vec3(.17,.91,.94),flow.w);
+  trace*=1.+flow.w*(.68+1.94*flecks);
+  gl_FragColor=vec4(mix(lace,vec3(.99,.78,.42),clamp(gold*2.7,0.,1.)),max(trace,gold));
  }`
 })
 export function waterline(root,scale=1){
  const mesh=new T.Mesh(water,foam)
- const flow=new T.Vector3()
+ const flow=new T.Vector4()
  mesh.onBeforeRender=()=>{foam.uniforms.flow.value.copy(flow);foam.uniformsNeedUpdate=true}
  mesh.rotation.x=-PI/2;mesh.scale.setScalar(scale)
  mesh.position.set(0,.01,-.49*scale);root.add(mesh)
- return (time,speed,night)=>{
+ return (time,speed,night,plankton=0)=>{
   mesh.visible=speed>.02||night>.04
-  flow.set(time,speed*(.84-.5*night),night)
+  flow.set(time,speed*(.84-.5*night),night,plankton)
  }
 }

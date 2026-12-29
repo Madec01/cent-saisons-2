@@ -58,7 +58,7 @@ function timber(){
   const [bark,heart,moss]=species[kind].map(n=>({value:new T.Color(n).convertLinearToSRGB()}))
   const age={value:0}
   const material=new T.ShaderMaterial({transparent:true,depthWrite:false,
-   uniforms:{age,bark,heart,moss,night,detail,sapWave:{value:new T.Vector4(0,0,-10,1)}},vertexShader,fragmentShader})
+   uniforms:{age,bark,heart,moss,night,detail,aura:{value:0},sapWave:{value:new T.Vector4(0,0,-10,1)}},vertexShader,fragmentShader})
   const mesh=new T.Mesh(geometry,material)
   mesh.name=name
   mesh.renderOrder=1
@@ -131,7 +131,7 @@ const fragmentShader=sapGLSL+/*glsl*/`
  varying float germ;
  uniform vec3 bark,heart,moss;
  uniform sampler2D detail;
- uniform float night;
+ uniform float night,aura;
  void main(){
   vec3 n=normalize(vNormal);
   float s=vGrain.z,a=atan(vGrain.y,vGrain.x);
@@ -149,6 +149,7 @@ const fragmentShader=sapGLSL+/*glsl*/`
   float rim=1.-smoothstep(.0,.022,abs(vWater.z-vWater.x));
   wood=mix(wood,vec3(.69,.85,.77),rim*.51*noiseWood.g);
   wood*=mix(vec3(1.),vec3(.24,.38,.49),night);
+  wood+=vec3(.095,.315,.27)*aura*rim*(.29+noiseWood.g);
   if(sapWave.z>0.)wood+=vec3(.69,.45,.12)*sapLight(vRootXZ)*(.85-.29*groove);
   wood+=vec3(.29,.19,.075)*germ*(1.-.6*groove)*(1.-.47*night);
   float cover=(1.-smoothstep(.0,.36,vWater.x))*(1.-.42*water);

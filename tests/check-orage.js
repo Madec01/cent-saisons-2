@@ -28,9 +28,15 @@ window.check=()=>{
   })
  }
  check(tracks.some(f=>f().indoors),'aucun habitant à l’abri')
+ const first=fleet[0]
+ for(let j=0;j<90;j++){clock+=.2;moveLife(.2);tick33()}
+ check(first.hull.position.distanceTo(new T.Vector3(first.berth.x,-.032,first.berth.z))<.001,'bateau rentré')
  squallAt(0);moveLife(.05)
- check(!tracks.some(f=>f().indoors)&&birds33.every(b=>b.root.visible),'retour au calme')
- check(boat.rotation.z===roll&&posts.every(p=>!p.userData.lamp.rotation.z),'fin du vent')
+ check(tracks.some(f=>f().indoors)&&birds33.every(b=>b.root.visible),'attente sous les porches')
+ check(posts.every(p=>!p.userData.lamp.rotation.z),'fin du vent')
+ for(let j=0;j<60;j++){clock+=.2;moveLife(.2);tick33()}
+ check(!tracks.some(f=>f().indoors),'sortie après le grain')
+ check(hypot(first.hull.position.x-first.berth.x,first.hull.position.z-first.berth.z)>.1,'nouveau départ')
  test(34)
  const spray=theatre.getObjectByName('Déferlantes')
  check(spray&&!spray.visible,'écume inactive')

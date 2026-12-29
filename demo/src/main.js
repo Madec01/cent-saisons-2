@@ -1,3 +1,4 @@
+import {wonder} from './campaign/afterglow.js'
 import {patience,crossing} from './campaign/squall-life.js'
 import {catchment} from './campaign/runoff.js'
 import {valleyMist} from './campaign/valley-mist.js'
@@ -662,7 +663,9 @@ function atmosphere(){
  a.flames.forEach((f,j)=>{f.scale.y=(.095+.035*sin(11*clock+j*2))*power;f.visible=power>.02;f.rotation.z=-.22*breeze.value+.14*sin(clock*9+j)})}
  if(lampPower.value>.003)for(let [i,a] of flies.entries()){
  a.o.position.set(a.x+.18*sin(clock+i),.33+.14*cos(clock*.74+2*i),a.z+.21*sin(.65*clock+i))
- a.o.scale.setScalar((1-weatherNow.rain)*.116*max(0,sin(clock*1.9+i)))}
+ const shine=rareSky.flies*(.5+.5*cos(a.x*1.4+.84*a.z-1.6*clock))
+ a.o.position.y+=shine*(.19+.13*sin(i+clock))
+ a.o.scale.setScalar((1-weatherNow.rain)*(.116*max(0,sin(clock*1.9+i))+.128*shine))}
  rain.visible=weatherNow.rain>.001;snow.visible=weatherNow.snow>.001
  rain.material.opacity=(.35+.44*lightning433.field.value.z)*weatherNow.rain*(1-.5*night.value)
  snow.material.opacity=.78*weatherNow.snow*(1-.5*night.value)
@@ -743,6 +746,7 @@ function climate(dt){
   for(const name of ['near1','mid1','far1','near2','mid2','far2'])stormClip(name)
 
 }
+const magicSky=wonder(),rareSky=magicSky.out
 const weatherNow={cloud:0,haze:0,rain:0,snow:0,storm:0}
 let front=null
 function smooth01(t){t=min(1,max(0,t));return t*t*(3-2*t)}
@@ -1385,11 +1389,16 @@ function springBreeze(){
  blossomDust.count=count
  for(let i=0;i<count;i++){
   const p=petals31[i%petals31.length],age=(clock*(.26+.09*rnd(i))+rnd(i,74))%1
-  let size=.017*sin(PI*age)*min(1,breeze.value*2)*riseAt(p.x,p.z,.92)
+  const gust=rareSky.blossom*(.63+.37*sin(p.x*1.6-clock*1.19))
+  let size=.017*sin(PI*age)*min(1,breeze.value*2+gust)*(1+.59*gust)*riseAt(p.x,p.z,.92)
   petalMatrix.makeRotationFromEuler(turn33.set(clock*2.7+i,clock+i,clock*2+i))
   petalMatrix.scale(axis33.set(size,size*.53,size))
   const flight=age*(.73*breeze.value+gustAt(p.x,p.z,clock-age*3.1))*(1.15+.93*rnd(i,52))
   petalMatrix.setPosition(p.x+.14*cos(i*8)+flight*band58.value.x,p.y+.36*p.k*(1-age)+.03*sin(clock*4+i),p.z+.12*sin(clock*1.4+i)+flight*band58.value.y)
+  if(gust>0){
+   petalMatrix.elements[13]+=.18*gust*age*sin(i+5*age)
+   petalMatrix.elements[14]+=.39*gust*age*cos(i+4*age)
+  }
   blossomDust.setMatrixAt(i,petalMatrix)
  }
  blossomDust.instanceMatrix.needsUpdate=true
@@ -5322,7 +5331,7 @@ function paint(){
   if(balcony?.active&&o.parent.visible){o.parent.visible=false;o.userData.hiddenOnWalk=true}
   else if(!balcony?.active&&o.userData.hiddenOnWalk){o.parent.visible=true;delete o.userData.hiddenOnWalk}
  }
- driftMist?.(clock,haze.value,deposits.value.x*(1-weatherNow.rain),tier34,shown||span>16,reducedHouse.matches,!departure&&!sailing419&&!foyer)
+ driftMist?.(clock,haze.value+.49*rareSky.cloud,deposits.value.x*(1-weatherNow.rain),tier34,shown||span>16,reducedHouse.matches,!departure&&!sailing419&&!foyer)
  travelModels.face(camera,span/cv.clientWidth,clock,balcony?.active)
  seeds444.tick(clock,camera,cv,yaw,paused||reducedHouse.matches,drop)
  if(campaignRoot&&shown&&!drop&&!ghost&&!trackingHouse&&!fingers.size)observationHint(campaign,nature,camera)
@@ -5966,7 +5975,7 @@ function draw(arrival=false,deferPaint=false,plot=null){
  islandTree=campaign&&memoryTree({campaign,onSchedule,tiles:tileList,mapUV:mapUV.value,detail:detail39,clock,season,night,reduced:reducedHouse.matches,action:last&&!action.offered?action:null})
  if(islandTree){
   theatre.add(islandTree.root)
-  motion.push(time=>islandTree.move(time,season,paused,tour44?.ritual?tour44.ritual.age+tour44.elapsed:undefined))
+  motion.push(time=>islandTree.move(time,season,paused,tour44?.ritual?tour44.ritual.age+tour44.elapsed:undefined,rareSky.sap))
   const {x,y,z}=islandTree.origin
   closeup35('Arbre du Souvenir',x,y,z,2.77,.32)
   views.at(-1).pitch=.49
@@ -7271,6 +7280,15 @@ const gatherMist=valleyMist(detail39,night,blush)
 let driftMist=null
 const mist33=plumeMat.clone()
 mist33.fragmentShader=plumeMat.fragmentShader.replace('vec3(.96,.92,.84)','vec3(.88,.97,1.)').replace('vec3(.92,.66,.54)','vec3(.05,.09,.16)').replace('dusk),fade','min(1.,dusk*1.85)),fade')
+// L'irisation se limite aux gouttelettes déjà en suspension.
+mist33.uniforms.iris={value:0}
+mist33.fragmentShader='uniform float iris;'+mist33.fragmentShader.replace('fade*a);',`fade*a);
+ if(iris>0.){
+  float shift=coord.y+.55*coord.x;
+  vec3 tint=vec3(1.,.925,.84)-vec3(.034,.12,.17)*sin(shift*10.+vec3(.2,2.,4.));
+  gl_FragColor.rgb=mix(gl_FragColor.rgb,tint,iris);
+  gl_FragColor.a*=1.+1.8*iris;
+ }`)
 scene.add(theatre)
 let follow=null
 function figure(parent=theatre,x=0,y=0,z=0){
@@ -7342,7 +7360,7 @@ function launch45(){
     group.userData.trail=(time,p)=>{
      trail.position.set(p.x,sea.position.y+.003,p.z)
      trail.rotation.y=p.yaw
-     foam(time,.72,night.value)
+     foam(time,.72,night.value,rareSky.plankton)
     }
     return group
    }
@@ -7495,7 +7513,7 @@ function launch33(t){
    boat.rotation.z+=.021*cos(phase*.54+k)
    if(near&&u>.012&&u<.029&&speed>.027)hearGesture('moor',p.x,p.z)
    animateBoat(sec,wind,night.value,near)
-   spray(sec,min(1,speed*2.7),near?night.value:0)
+   spray(sec,min(1,speed*2.7),near?night.value:0,rareSky.plankton)
   }
   motion.push(update)
  }
@@ -7930,7 +7948,7 @@ function spray33(p){
   }
   cloudlet.count=Math.ceil(6*profile34.particles)
   for(let j=0;j<cloudlet.count;j++){
-   let a=(sec*.62+j/cloudlet.count)%1,w=.17+.22*a
+   let a=(sec*.62+j/cloudlet.count)%1,w=(.17+.22*a)*(1+.61*rareSky.spray)
    stamp33(cloudlet,j,p.x+.118*cos(j)+a*.16*breeze.value,p.y+.035+.21*a,p.z+.105*sin(j),w,strength*.068*sin(PI*a),1)
   }
   splash.instanceMatrix.needsUpdate=cloudlet.instanceMatrix.needsUpdate=true
@@ -8057,6 +8075,12 @@ function tick33(){
   !campaign||firstSpring===0||!!(foyer||onMap||sailing419||tour44||departure||campaign.target),reducedHouse.matches,onSchedule('whale'))
  if(campaign&&!foyer&&!onMap&&!sailing419&&!tour44&&!departure&&!reading&&!document.hidden&&firstSpring!==0)
   observeSky(campaign,season,solar,passing,weatherNow,lightning433.field.value.z>.01,!shown&&!reviewFrame&&!$('final').open)
+ magicSky.tick(clock,campaign?.id||0,season,night.value,weatherNow,deposits.value.x,{
+  roots:islandTree?.ratio===1&&islandTree.sites?.length,flies:flies.length,boats:fleet.length||visitors45.some(v=>v.title==='Voilier'),
+  blossom:petals31.length,springs:springs.length,valley:!!driftMist
+ },!campaign||!!(foyer||onMap||sailing419||tour44||departure||campaign.target||reducedHouse.matches||firstSpring===0),passing)
+ dome.material.uniforms.halo.value=rareSky.halo
+ mist33.uniforms.iris.value=rareSky.spray
  skyReflection(passing,span,cv.clientWidth/max(1,cv.clientHeight))
 
  squall.value=weatherNow.storm
