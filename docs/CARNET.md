@@ -12,6 +12,11 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V5.6 et démo 1.87 · La réponse des terres
+
+- La levée d’une graine reprend la matière de son terrain. Quand une ancienne terre s’épanouit, elle peut répondre à la nouvelle venue.
+- Les points ne font plus tinter de clochettes à chaque pose. Plusieurs clôtures simultanées partagent une seule réponse. La signature des six bons côtés reste réservée à cette réussite.
+
 ## V5.5 et démo 1.86 · La pluie sur les toits
 
 - En se rapprochant, la pluie change de timbre entre pierres, toitures, arbres et bassins. Des gouttes ponctuent le passage sous les avant-toits et les feuilles humides.

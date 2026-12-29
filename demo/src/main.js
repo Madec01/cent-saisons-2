@@ -3,6 +3,7 @@ import {mountainGrove,footing} from './campaign/alpine.js'
 import {darkroom,crop as photoCrop} from './campaign/photography.js'
 import {acousticSpace,acoustics} from './campaign/air-and-stone.js'
 import {regionalEar} from './campaign/regional-ear.js'
+import {landing as landingSound,growthAnswer,closure} from './campaign/land-sounds.js'
 import {closeFoley} from './campaign/close-foley.js'
 import {activity,watch as watchAt,harbourPeriod,greeting,glance} from './campaign/daily.js'
 import {response,celebration,gust as lifeGust} from './campaign/life-wave.js'
@@ -6747,16 +6748,18 @@ function beginPose(action,prior){
   item('dust',center,.22,.85,{color:wet?ice:season===3?'#effbff':'#f6deb1'})
   item('ring',center,.22,.75,{color:wet?ice:'#fff1c7',radius:1.75})
  }
- const timbre=[4,2,3,1,1,2,4,1,2,1,2,3][f]||1
+ const terrain=f===11?'pasture':keys[f]
+ const [impact,weight]=landingSound(terrain,season)
  if(tile.legend){
   sound('rise',.18,.09)
  }else if(a.surge){
   sound('seed_drop',touchWater-.055,.22)
   sound('seed_leaf',touchWater+.17,.115)
   sound('rise',touchWater+.2,.105)
-  sound('tile_place_'+timbre,.67,wet?.23:.31)
+  sound(impact,.67,weight)
  }else{
-  sound('tile_place_'+timbre,.205,wet?.29:.40);sound(wet?'rise':'tile_bounce',.305,wet?.105:.16)
+  sound(impact,.205,weight)
+  if(impact!=='tile_bounce')sound(wet?'rise':'tile_bounce',.305,wet?.105:.13)
  }
  if(!reducedHouse.matches){
   for(const m of world.children){
@@ -6794,10 +6797,11 @@ function beginPose(action,prior){
   if(!action.replay)sound('harmonie',1.14,.28*min(1,level))
  }else if(a.pulse&&!chorus&&!action.discovery){
   const n=a.pulse.n
-  if(n>1)sound(n===2?'bois':n>=4?'rives':wet?'seed_drop':'seed_leaf',1.07,(.09+.025*n)*level)
+  const reply=n===2?'bois':n>=4?'rives':growthAnswer(result.vitality,action,terrain,season)
+  sound(reply,1.07,(.075+.027*n)*level)
  }else if(!chorus&&!action.discovery&&result.total>=3){
   if(links>1)sound('bois',a.surge?.94:.64,.32*level)
-  else sound('point_'+min(4,Math.ceil(result.total/3)),.43,.27)
+  else if(links)sound(growthAnswer(null,action,terrain,season),1.07,.116*level)
  }
  let delay=a.surge?1.32:1.02
  for(let e of result.edges){
@@ -6851,10 +6855,8 @@ function beginPose(action,prior){
   if(!special)label(p,(result.closes.length===1?'Région close':result.closes.length+' régions closes')+'  '+signed(result.closes.reduce((n,g)=>n+g.bonus,0)),ice,time+.31,-28,false,1.16)
   if(!action.discovery&&special===0&&a.pulse?.n!==6){
    const large=result.closes.some(r=>r.size>=5)||result.closes.length>1
-   const wet=result.closes.some(g=>g.family==='water'||g.family==='marsh')
-   const grove=result.closes.some(g=>g.family==='forest'||g.family==='orchard')
-   const cue=wet?'seed_drop':grove?'seed_leaf':result.closes.some(g=>g.family==='rock')?null:'rives'
-   if(cue)sound(cue,wet||grove?1.32:max(1.58,totalAt)+.15,(large?.22:.16)*level)
+   const cue=closure(result.closes,season)
+   if(cue)sound(cue,cue==='rives'?max(1.58,totalAt)+.15:1.32,(large?.22:.16)*level)
   }
   special++
  }
