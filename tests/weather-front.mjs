@@ -24,3 +24,12 @@ for(let i=0;i<4;i++){
  }
 }
 console.log('Continuité des rafales et force du grain OK')
+import {dampSoil} from '../src/campaign/weather-front.js'
+const clear={cloud:0,rain:0,storm:0},storm={cloud:1,rain:1,storm:1}
+assert.equal(dampSoil(0,10,storm,.067,0),1)
+assert.ok(dampSoil(1,8,clear,.067,0)<dampSoil(1,8,clear,.067,1))
+assert.equal(dampSoil(1,120,clear,.067,1),0)
+let wet=0
+for(let n=0;n<60;n++)wet=dampSoil(wet,1/60,storm,.028,1)
+assert.ok(Math.abs(wet-dampSoil(0,1,storm,.028,1))<.0001)
+console.log('Pluie, séchage nocturne et indépendance de la cadence OK')

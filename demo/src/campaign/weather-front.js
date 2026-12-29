@@ -24,6 +24,10 @@ export const frontGLSL=`
    float across=dot(q,vec2(-band58.y,band58.x));
    float v=.5+.46*cos(wave+.64*sin(across+wave*.31))+.16*sin(across*1.67+wave*.53);
    return mix(band58.w,1.,smoothstep(.1,.75,v));
+ }
+ // Le sillage humide, retardé par rapport au rideau de pluie.
+ float frontWet(vec2 q,float sec){
+   return .18+.48*frontRain(q,sec-1.6)+.34*frontRain(q,sec-4.9);
  }`
 
 // Les rafales suivent la course des nuages. L'onde large précède les
@@ -46,3 +50,11 @@ export const windPulseGLSL=`
    return .32+.5*surge+.24*sin(fine)+.14*sin(fine*1.83+q.y*2.)+
     storm*(.29+.48*surge+.1*sin(fine*2.7));
  }`
+
+// L'eau reste plus longtemps la nuit et sous une couverture épaisse.
+// L'accumulation reste linéaire et indépendante du nombre d'images.
+export function dampSoil(amount,dt,w,dry,night){
+ const evaporation=dry*(1-.41*night)*(1-.24*w.cloud)*(1-w.rain)
+ const downpour=w.rain*(.095+.031*w.storm)
+ return Math.max(0,Math.min(1,amount+dt*(downpour-evaporation)))
+}

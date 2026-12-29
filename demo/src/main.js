@@ -18,7 +18,7 @@ import {seedResonance} from './campaign/resonance.js'
 import {shelter,shelterCode,heart,festivities,finaleFor} from './campaign/shorelight.js'
 import {previewBeyond} from './campaign/epilogue.js'
 import {snowTracks} from './campaign/snow-tracks.js'
-import {climateBand,localCover,frontGLSL,windPulse,windPulseGLSL} from './campaign/weather-front.js'
+import {climateBand,localCover,dampSoil,frontGLSL,windPulse,windPulseGLSL} from './campaign/weather-front.js'
 import {snowLight} from './campaign/snow.js'
 import {bindAlbum,keepPhoto} from './campaign/album.js'
 import {coastalModels,distanceModel} from './campaign/distance.js'
@@ -652,18 +652,27 @@ function atmosphere(){
  for(let kind=0;kind<2;kind++){
   const wet=kind===0
   if(!(wet?rain:snow).visible)continue
-  const buffer=wet?drops:flakes,travel=(clock*(wet?5:.81))%6
+  const buffer=wet?drops:flakes
+  const breezeX=band58.value.x*breeze.value,breezeZ=band58.value.y*breeze.value
   const n=Math.round(N*(foyer ? .34 : 1)*profile34.particles*min(1,.4+span*.045))
   let count=0
   for(let i=0;i<n;i++){
+   const mass=rnd(i,37)
+   const travel=(clock*(wet?4.7+mass*2.35:.81))%6
    let h=(rnd(i,6)*6+6-travel)%6
-   let u=(rnd(i,19)-.5)*width+min(1,width*.1)*(.33*sin(i+clock)-.12*h)*breeze.value
+   let u=(rnd(i,19)-.5)*width+(wet?0:min(1,width*.1)*(.33*sin(i+clock)-.12*h)*breeze.value)
    let v=(rnd(i,20)-.5)*height+2
    let x=cx+u*ca+v*sa,z=cz-u*sa+v*ca
+   const lean=wet?(.82+.55*weatherNow.storm)*(1-.32*mass):0
+   x-=h*breezeX*lean;z-=h*breezeZ*lean
    // Une trouée assèche aussi les rideaux de pluie vus au loin.
    const density=localCover(band58.value,x,z,clock)
    if(rnd(i,92)>(wet?density:.33+.67*density))continue
-   if(wet){buffer.setXYZ(count++,x,h,z);buffer.setXYZ(count++,x+.056*breeze.value,h-.18,z)}
+   if(wet){
+    const len=.102+.104*mass+.042*weatherNow.storm
+    buffer.setXYZ(count++,x,h,z)
+    buffer.setXYZ(count++,x+len*breezeX*lean,h-len,z+len*breezeZ*lean)
+   }
    else buffer.setXYZ(count++,x,h,z)
   }
   ;(wet?rainGeo:snowGeo).setDrawRange(0,count)
@@ -697,7 +706,7 @@ function climate(dt){
  climateBand(seaRegion.value,w.storm,reducedHouse.matches,band58.value)
  prints.tick(dt,w.snow)
  const dry=[.037,.067,.028,.018][season]
- layer.x=min(1,max(0,layer.x+dt*(w.rain*(.095+.031*w.storm)-dry*(1-w.rain))))
+ layer.x=dampSoil(layer.x,dt,w,dry,night.value)
  layer.y=min(1,max(0,layer.y+dt*(w.snow*.096-(1-w.snow)*(dry+.099*w.rain))))
  layer.z=w.rain
  const storm=tour44||onMap||sailing419||foyer||weatherType!=='storm'?0:w.storm
@@ -4408,7 +4417,7 @@ solid.onBeforeCompile=shader=>{
  shader.uniforms.ice415=thaw;shader.uniforms.deposits=deposits;shader.uniforms.arrival=construction;shader.uniforms.streamPulse=streamPulse;shader.uniforms.seconds=grainTime;shader.uniforms.dusk=blush;shader.uniforms.warmTint=tint
  shader.uniforms.town310={value:town310};shader.uniforms.vista39=vista39;shader.uniforms.detail39=detail39;shader.uniforms.contactMap={value:shadowField};shader.uniforms.occlusion=contactPower;shader.uniforms.matter=texturePower
  shader.vertexShader='varying vec3 cliffNormal;varying vec2 id39;varying float groundFace;varying vec3 world29;varying float houseSeed;uniform float seconds;varying vec3 site;\n'+shader.vertexShader.replace('#include <project_vertex>', 'cliffNormal=normal;site=transformed;id39=uv;\n#ifdef USE_INSTANCING\ngroundFace=0.;world29=(instanceMatrix*vec4(transformed,1.)).xyz;houseSeed=(distance(color.rgb,vec3(.930,.445,.084))<.009||distance(color.rgb,vec3(.888,.451,.125))<.009||distance(color.rgb,vec3(.847,.402,.098))<.009)?fract(sin(dot(instanceMatrix[3].xz,vec2(23.,17.)))*1983.):-1.;\n#else\ngroundFace=1.;world29=transformed;houseSeed=-1.;\n#endif\n#include <project_vertex>')
- shader.fragmentShader='varying vec3 cliffNormal;uniform vec3 festivalSite,festivalGlow;uniform float terrainRegion;uniform vec4 lakeRipple;\n'+shelterCode+cloudCode+freshWater42+sapGLSL+'uniform sampler2D sapMap;uniform vec3 repair496;uniform vec4 houseLight;uniform vec3 travelTint;uniform float ice415;uniform vec4 deposits;varying vec2 id39;varying float groundFace;uniform sampler2D lightField;varying vec3 world29;varying float houseSeed;uniform vec3 streamPulse,arrival;uniform float dusk;uniform vec3 warmTint;uniform sampler2D contactMap;uniform sampler2D town310;uniform float matter;uniform float occlusion;uniform float seconds;varying vec3 site;\n'+shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+ shader.fragmentShader='uniform float rainSun;varying vec3 cliffNormal;uniform vec3 festivalSite,festivalGlow;uniform float terrainRegion;uniform vec4 lakeRipple;\n'+shelterCode+cloudCode+freshWater42+sapGLSL+'uniform sampler2D sapMap;uniform vec3 repair496;uniform vec4 houseLight;uniform vec3 travelTint;uniform float ice415;uniform vec4 deposits;varying vec2 id39;varying float groundFace;uniform sampler2D lightField;varying vec3 world29;varying float houseSeed;uniform vec3 streamPulse,arrival;uniform float dusk;uniform vec3 warmTint;uniform sampler2D contactMap;uniform sampler2D town310;uniform float matter;uniform float occlusion;uniform float seconds;varying vec3 site;\n'+shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
  if(groundFace>.5&&id39.x<-.5){
    vec2 q=site.xz;
    float silt=id39.x< -2.5?0.:clamp(-1.-id39.x,0.,1.);
@@ -4611,11 +4620,22 @@ solid.onBeforeCompile=shader=>{
      hollow=3.*(wetGrain.r-.5);
      pattern32=2.*(wetGrain.g-.5);
    }
-   float film=smoothstep(1.11,1.31,hollow+.23*pattern32+.21*deposits.x)*up32*lowland*deposits.x;
-   float sheen=deposits.x*up32*(.45+.32*pattern32);
-   outgoingLight*=1.-deposits.x*(.067+.129*up32);
+   float humidity=deposits.x*mix(1.,frontWet(p32,seconds),deposits.z);
+   // Les dépressions restent miroitantes quand les points hauts sèchent.
+   float pocket=smoothstep(.57,1.1,hollow+.23*pattern32)*up32*lowland;
+   float wetness=clamp(humidity*(1.55+pocket-.64*norm32.y)-.14*(1.-humidity),0.,1.);
+   float film=smoothstep(.99,1.3,hollow+.23*pattern32+.21*humidity)*up32*lowland*humidity;
+   float sheen=wetness*up32*(.45+.32*pattern32);
+   outgoingLight*=1.-wetness*(.06+.135*up32);
    outgoingLight+=vec3(.014,.021,.022)*sheen*(1.-.8*nightMix);
-   outgoingLight=mix(outgoingLight,vec3(.19,.26,.27)*(1.-.83*nightMix),film*.39);
+   outgoingLight=mix(outgoingLight,vec3(.19,.26,.27)*(1.-.83*nightMix),film*.46);
+   if(vista39<.8&&wetness>.01&&norm32.y>.16){
+     // Les tuiles luisent en lumière rasante, sans matériau supplémentaire.
+     vec3 toSun=normalize(vec3(rainSun,.94-.58*abs(rainSun),.39));
+     vec3 halfSun=normalize(normalize(cameraPosition-world29)+toSun);
+     float gloss=pow(max(0.,dot(halfSun,norm32)),36.)*(.54+.34*pattern32);
+     outgoingLight+=mix(vec3(.132,.14,.15),warmTint*.18,dusk)*gloss*wetness*(1.-nightMix)*(1.-.66*cloudMix);
+   }
  }
  ${snowLight}
  if(groundFace>.5&&world29.y>.39){
@@ -4709,7 +4729,7 @@ solid.onBeforeCompile=shader=>{
  outgoingLight+=vec3(1.39,.68,.18)*(power+air*.22*(1.-.68*power))*lampMix;}
  outgoingLight=mix(outgoingLight,mix(vec3(.69,.76,.82),vec3(.127,.175,.273),nightMix),sky29.y*clamp(1.-world29.y*.6,0.,1.)*(.63+.2*vista39));
  #include <opaque_fragment>`)
- Object.assign(shader.uniforms,{depthMap:{value:depthMap},beacons:{value:beaconRays},sideSun:sunSide})
+ Object.assign(shader.uniforms,{depthMap:{value:depthMap},beacons:{value:beaconRays},sideSun:sunSide,rainSun:sunSide})
  shader.vertexShader='uniform vec4 sprout;uniform vec3 mapUV;uniform float sideSun;uniform sampler2D depthMap;\n'+shader.vertexShader.replace('#include <project_vertex>',`
  if(sprout.w<1.){
    vec2 root=world29.xz;
