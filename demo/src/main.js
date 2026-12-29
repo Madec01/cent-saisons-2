@@ -1,6 +1,7 @@
 import {springBed,edgeHeight} from './campaign/springs.js'
 import {mountainGrove,footing} from './campaign/alpine.js'
 import {darkroom,crop as photoCrop} from './campaign/photography.js'
+import {acousticSpace,acoustics} from './campaign/air-and-stone.js'
 import {regionalEar} from './campaign/regional-ear.js'
 import {closeFoley} from './campaign/close-foley.js'
 import {activity,watch as watchAt,harbourPeriod,greeting,glance} from './campaign/daily.js'
@@ -6070,7 +6071,7 @@ $('stats').onclick=()=>{
 }
 let soundEnabled=read('audio3',true),audioCtx,bank={},sources=new Set()
 let prepared=false,ambiences,audioBus
-let localFoley
+let localFoley,airSpace
 function hearGesture(id,x,z){
  if(!audioCtx||!soundEnabled||!hasGesture||audioCtx.state!=='running'||document.hidden||
     paused||onMap||foyer||sailing419||tour44||drop||$('memoryFilm')?.open||$('chronicle')?.open)return
@@ -6279,7 +6280,20 @@ function mix31(){
  mixAt=audioCtx.currentTime
  const levels=mixLevels()
  const output=audioOutput()
- ambiences??=ambiencePlayer(audioCtx,output,id=>asset('audio/soundtrack/'+id+'.mp3'))
+ airSpace??=acousticSpace(audioCtx,output)
+ const outside=onMap||foyer||sailing419||tour44
+ const width=span/max(1,.85*cv.clientWidth/max(1,cv.clientHeight))
+ const heard=Object.entries(levels).filter(([id])=>id!==themes[season]).map(([,level])=>level)
+ const rainWeight=(levels.rain||0)/max(.001,...heard)
+ airSpace.update(acoustics(tileList,{x:cx,z:cz,width:outside?Infinity:width,
+  season:outside?1:season,snow:outside?0:deposits.value.y,rain:rainWeight*weatherNow.rain}))
+ if(!outside&&width<6&&rainWeight>.25&&weatherNow.rain>.46){
+  const spot=groundAt(cx,cz)
+  const tick=clock+.9*sin(clock*.37)
+  if(spot?.f===2&&tick%9.4<.35)hearGesture('eaves',spot.x,spot.z)
+  if((spot?.f===1||spot?.f===10)&&tick%12.3<.35)hearGesture('wetLeaf',spot.x,spot.z)
+ }
+ ambiences??=ambiencePlayer(audioCtx,airSpace.input,id=>asset('audio/soundtrack/'+id+'.mp3'))
  flightScore??=flightMusic(audioCtx,output,asset('audio/soundtrack/survol.mp3'))
  seaScore??=flightMusic(audioCtx,flightScore.seasons,asset('audio/soundtrack/large.mp3'))
  regionScore??=regionalMusic(audioCtx,seaScore.seasons,

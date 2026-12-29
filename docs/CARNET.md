@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V5.5 et démo 1.86 · La pluie sur les toits
+
+- En se rapprochant, la pluie change de timbre entre pierres, toitures, arbres et bassins. Des gouttes ponctuent le passage sous les avant-toits et les feuilles humides.
+- La neige étouffe les aigus et une réflexion courte et filtrée accompagne le son des gorges. Les morceaux restent indépendants.
+- La mer de l’atlas reçoit la teinte régionale attendue par le shader partagé.
+
 ## V5.4 et démo 1.85 · Les voix des quatre archipels
 
 - Les sous-bois et les bêtes du Nord, les ports d’Opale, les bambous et bassins des Hautes-Voiles et le vent des Gorges prennent chacun une couleur sonore distincte.

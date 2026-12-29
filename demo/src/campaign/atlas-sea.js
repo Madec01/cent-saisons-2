@@ -82,7 +82,7 @@ export function layout(w,h,sea=regions[0]){
  return {sea,points,reefs:[],distance,aspect,wide,launch:location(wide?(sea.id==='gorges'?.32:.11):.14,wide?.54:.718)}
 }
 function ocean(kit,land){
- const u={horizon:{value:V(.745,.797,.807)},detail39:kit.detail39,depthMap:{value:land.depth},contactMap:{value:land.contact},lightField:{value:land.contact},
+ const u={terrainRegion:{value:0},horizon:{value:V(.745,.797,.807)},detail39:kit.detail39,depthMap:{value:land.depth},contactMap:{value:land.contact},lightField:{value:land.contact},
   offshore:{value:0},alpine:{value:0},opal:{value:0},fogStart:{value:0},fogEnd:{value:0},time:{value:0},cloudMix:{value:.28},mistMix:{value:.035},nightMix:{value:0},lampMix:{value:0},sunPower:{value:.8},vista39:{value:.66},
   warmTint:{value:V(1,.83,.62)},sideSun:{value:1},dusk:{value:0},beacons:{value:Array.from({length:4},()=>new T.Vector4())},
   mapUV:{value:V(1/64,.5,.5)},boat:{value:new T.Vector2()},heading:{value:new T.Vector2()},speed:{value:0},size:{value:1}}
@@ -92,7 +92,7 @@ function ocean(kit,land){
   p=(modelMatrix*vec4(position,1.)).xyz;
   gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
  }`,fragmentShader:kit.cloudCode+`
- uniform sampler2D contactMap, lightField;
+ uniform float terrainRegion;uniform sampler2D contactMap, lightField;
  uniform vec3 horizon;uniform float offshore,opal,alpine;uniform vec3 warmTint; uniform float dusk,time,speed,size,fogStart,fogEnd;
  uniform vec2 boat,heading;
  varying vec3 p;

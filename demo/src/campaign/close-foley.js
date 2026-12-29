@@ -2,6 +2,8 @@
 // Nom du fichier dans la banque, gain, délai entre deux gestes similaires.
 const gestures={
  bamboo:['seed_leaf',.19,12],
+ eaves:['shoal',.17,6],
+ wetLeaf:['seed_leaf',.14,8],
  walk:['fauna_leave',.32,7],
  porch:['brinde_shutter',.33,9],
  line:['seed_drop',.31,5],
