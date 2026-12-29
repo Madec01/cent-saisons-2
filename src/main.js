@@ -1,6 +1,7 @@
 import {springBed,edgeHeight} from './campaign/springs.js'
 import {mountainGrove,footing} from './campaign/alpine.js'
 import {darkroom,crop as photoCrop} from './campaign/photography.js'
+import {closeFoley} from './campaign/close-foley.js'
 import {activity,watch as watchAt,harbourPeriod,greeting,glance} from './campaign/daily.js'
 import {response,celebration,gust as lifeGust} from './campaign/life-wave.js'
 import {vigour} from './campaign/living-land.js'
@@ -345,6 +346,7 @@ function buildLife(){
  const foot=new T.Mesh(contact,shade);foot.rotation.x=-PI/2;foot.scale.set(.045,.03,1);live.add(foot)
  let next=null,prior=null,remaining=0,stop=0,speed=.18+.115*rnd(i,733),dist=0,seed=12,heading=0
  let escaping=false
+ let footsteps=0,inside=false
  const resident={root,until:-1,next:3+i,partner:null}
  neighbours.push(resident)
  let saved=previousSteps[i]
@@ -427,11 +429,18 @@ function buildLife(){
  const direction=greet?Math.atan2(guest.x-x,guest.z-z):heading
  root.rotation.y+=Math.atan2(sin(direction-root.rotation.y),cos(direction-root.rotation.y))*min(1,dt*11)
  const grown=riseAt(x,z,1.04)
- root.visible=!(run&&p.porch)
+ const tucked=!!(run&&p.porch)
+ if(tucked&&!inside)hearGesture('porch',x,z)
+ inside=tucked
+ root.visible=!tucked
  const wet=weatherNow.rain*(p.refuge===undefined?1:1-smooth01(storm*4))
  root.scale.setScalar((.89+.19*rnd(i,72))*grown*(1-.98*smooth01(night.value))*(1-.79*smooth01(wet)));foot.visible=root.visible&&root.scale.x>.66
  stride+=((greet||stop>0||!root.visible?0:1)-stride)*(1-Math.exp(-11*dt))
  root.rotation.x=.21*stride*storm
+ if(foot.visible&&stride>.82&&dist>footsteps){
+  footsteps=dist+.93+.78*rnd(i,72)
+  hearGesture('walk',x,z)
+ }
  const gait=dist*(31+3*rnd(i,71))
  root.position.set(x,y+.002+(1.-cos(gait*2))*.0023*stride,z);foot.position.set(x,y+.004,z)
  if(dt&&foot.visible)prints.follow(root,"boot",x,y,z)
@@ -6059,6 +6068,18 @@ $('stats').onclick=()=>{
 }
 let soundEnabled=read('audio3',true),audioCtx,bank={},sources=new Set()
 let prepared=false,ambiences,audioBus
+let localFoley
+function hearGesture(id,x,z){
+ if(!audioCtx||!soundEnabled||!hasGesture||audioCtx.state!=='running'||document.hidden||
+    paused||onMap||foyer||sailing419||tour44||drop||$('memoryFilm')?.open||$('chronicle')?.open)return
+ const width=span/max(1,.85*cv.clientWidth/max(1,cv.clientHeight))
+ if(width>=7||abs(x-cx)>3||abs(z-cz)>3)return
+ localFoley??=closeFoley(audioCtx,audioOutput(),bank,clips)
+ localFoley.play(id,x,z,{cx,cz,width,yaw,volume:+$('ambience').value/100})
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)localFoley?.stop()})
+$('sound').addEventListener('change',()=>{if(!$('sound').checked)localFoley?.stop()})
+$('ambience').addEventListener('input',()=>{if(!+$('ambience').value)localFoley?.stop()})
 function audioOutput(){
  if(!audioBus){
   audioBus=audioCtx.createDynamicsCompressor()
@@ -7316,6 +7337,7 @@ function launch33(t){
    const wind=gustAt(p.x,p.z,sec)
    boat.rotation.x+=.018*sin(phase-.73)+.01*wind
    boat.rotation.z+=.021*cos(phase*.54+k)
+   if(near&&u>.012&&u<.029&&speed>.027)hearGesture('moor',p.x,p.z)
    animateBoat(sec,wind,night.value,near)
    spray(sec,min(1,speed*2.7),near?night.value:0)
   }
@@ -9852,6 +9874,7 @@ function angler38(x,y,z,yaw){
   fish.visible=k>.06&&u<5.72&&sin(floor((sec-farmRest)/8.4)*7.3+x)>.08;fish.rotation.z=.51*sin(sec*18)
   cord38(line,V38(tx,y+.098-.451*sin(rod.rotation.x),tz),bob.position)
   line.visible=bob.visible=power>.68&&riseAt(x,z,1.16)>.95
+  if(line.visible&&u>6.49&&u<6.73)hearGesture('line',bx,bz)
  })
 }
 // Le caboteur part après le chargement, revient avec sa pêche et
@@ -9893,6 +9916,7 @@ function unload(boat){
   sailor.torso.rotation.x=.45*signal.dock+.12*sin(2*sec)
   box.visible=occupied>.25&&u>period*.57&&signal.load<.5
   dockside.visible=close&&day>.24&&signal.load>.48&&u<period-1.1
+  if(dockside.visible&&signal.load<.76)hearGesture('basket',x,z)
   if(!close||day<.01){porter.root.visible=porter.shadow.visible=false;return}
   const walk=(route.len+.94)*fraction
   const pos=route.at(walk)
@@ -10033,6 +10057,10 @@ function cart38(route,idx){
   group.position.copy(p);group.rotation.set(p.slope*cos(angle-p.yaw),angle,0,'YXZ')
   group.scale.setScalar(k*riseAt(p.x,p.z,1.04));group.visible=k>.01
   goods.scale.setScalar(back?smooth01((phase-travel)/.88):1-smooth01((phase-travel)/.88))
+  if(group.scale.x>.35){
+   if(phase>.74&&phase<1.01)hearGesture('axle',p.x,p.z)
+   if(phase>travel+.59&&phase<travel+.84)hearGesture('load',p.x,p.z)
+  }
   shadow.position.set(p.x,p.y+.004,p.z);shadow.visible=group.scale.x>.42
   for(let m of wheels)m.rotation.x=(back?2*len-d:d)/.067
  })

@@ -12,6 +12,11 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V5.3 et démo 1.84 · La vie du quai et des chemins
+
+- En gros plan, les pas, les entrées sous les porches, la ligne du pêcheur, les départs du port et le déchargement de la charrette s’entendent au rythme des gestes.
+- Des extraits de prises existantes sont espacés dans le temps. Un seul geste s’entend au premier plan, réglable avec les ambiances.
+
 ## V5.2 et démo 1.83 · L’oreille du voyageur
 
 - En se rapprochant, le village, les hirondelles, le troupeau et l’eau s’orientent selon la caméra. Le relief assourdit les sons masqués. Le vent reste diffus.
