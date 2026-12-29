@@ -1,3 +1,4 @@
+import {patience,crossing} from './campaign/squall-life.js'
 import {catchment} from './campaign/runoff.js'
 import {valleyMist} from './campaign/valley-mist.js'
 import {springBed,edgeHeight} from './campaign/springs.js'
@@ -368,13 +369,15 @@ function buildLife(){
    if(next)remaining=hypot(next.x-p.x,next.z-p.z)
   }
  }
- tracks.push(()=>({indoors:escaping&&p.porch===true,x:root.position.x,z:root.position.z,seed,angle:root.rotation.y,dist,stop}))
+ const caution=patience(rnd(i,543),saved?.dryUntil)
+ tracks.push(()=>({dryUntil:caution.until,indoors:escaping&&p.porch===true,x:root.position.x,z:root.position.z,seed,angle:root.rotation.y,dist,stop}))
  function rand(){return rnd(i+52,seed++)}
  walkers.push(dt=>{
- const storm=weatherNow.storm
+ const storm=weatherNow.storm,rainHere=rainAtSite(p.x,p.z)
+ const refuge=caution.check(clock,rainHere,weatherNow.snow,storm)
  const home=night.value>.22+.31*rnd(i,544)
- if(!routesReady&&(storm>.04||home)){shelters(paths28);routesReady=true}
- const run=(home||storm>.05+.18*rnd(i,543))&&p.refuge!==undefined
+ if(!routesReady&&(refuge||home)){shelters(paths28);routesReady=true}
+ const run=(home||refuge)&&p.refuge!==undefined
  if(run&&resident.partner){
   resident.partner.until=resident.until=-1
   resident.partner.partner=null;resident.partner=null
@@ -391,7 +394,7 @@ function buildLife(){
  escaping=run
  // Un salut mutuel ne change ni les itinéraires ni la fuite par mauvais temps.
  if(resident.partner&&clock>=resident.until)resident.partner=null
- if(dt&&clock>=resident.next&&!run&&night.value<.22&&weatherNow.rain<.22&&
+ if(dt&&clock>=resident.next&&!run&&night.value<.22&&rainHere<.22&&
     cv.width/span>55&&tier34!=='lean'&&!reducedHouse.matches){
   resident.next=clock+.31
   for(const other of neighbours){
@@ -410,7 +413,7 @@ function buildLife(){
  }
  const greet=!run&&clock<resident.until
  if(stop>0)stop-=dt
- let budget=greet||stop>0?0:dt*speed*(1+.47*weatherNow.rain+2.05*smooth01(storm*3))
+ let budget=greet||stop>0?0:dt*speed*(1+.47*rainHere+(refuge?.33:0)+1.72*smooth01(storm*3))
  for(let loop=0;loop<12&&budget>0;loop++){
  if(!next){
  if(run)next=p.homeward
@@ -425,8 +428,8 @@ function buildLife(){
  remaining-=d;dist+=d;budget-=d
  if(remaining<.00001){prior=p;p=next;next=null
  if(run)continue
- if(weatherNow.rain<.28&&night.value<.42&&monuments.some(a=>a.id==='Etal'&&hypot(a.x-p.x,a.z-p.z)<.31)&&rand()<.22){stop=1.6+rand()*2.2;break}
- if((p.links.length===1||p.links.length>=3&&rand()<.09)){stop=(.55+rand()*2.9)*(1-.68*weatherNow.rain);break}}
+ if(rainHere<.28&&night.value<.42&&monuments.some(a=>a.id==='Etal'&&hypot(a.x-p.x,a.z-p.z)<.31)&&rand()<.22){stop=1.6+rand()*2.2;break}
+ if((p.links.length===1||p.links.length>=3&&rand()<.09)){stop=(.55+rand()*2.9)*(1-.68*rainHere);break}}
  }
  let u=next?1-remaining/max(.00001,hypot(next.x-p.x,next.z-p.z)):0
  let q=next||p,x=p.x+(q.x-p.x)*u,y=p.y+(q.y-p.y)*u,z=p.z+(q.z-p.z)*u
@@ -438,10 +441,10 @@ function buildLife(){
  if(tucked&&!inside)hearGesture('porch',x,z)
  inside=tucked
  root.visible=!tucked
- const wet=weatherNow.rain*(p.refuge===undefined?1:1-smooth01(storm*4))
+ const wet=p.refuge===undefined?.56*rainHere:0
  root.scale.setScalar((.89+.19*rnd(i,72))*grown*(1-.98*smooth01(night.value))*(1-.79*smooth01(wet)));foot.visible=root.visible&&root.scale.x>.66
  stride+=((greet||stop>0||!root.visible?0:1)-stride)*(1-Math.exp(-11*dt))
- root.rotation.x=.21*stride*storm
+ root.rotation.x=(.11*rainHere+.13*storm)*stride
  if(foot.visible&&stride>.82&&dist>footsteps){
   footsteps=dist+.93+.78*rnd(i,72)
   hearGesture('walk',x,z)
@@ -457,6 +460,10 @@ function buildLife(){
   const cue=greeting(clock-resident.start,resident.reply,resident.chat)
   limbs[3].rotation.x=-cue.arm
   face.rotation.x=cue.nod;face.rotation.y*=.18
+ }else if(rainHere>.18&&!reducedHouse.matches&&tier34!=='lean'){
+  const hood=smooth01((rainHere-.18)/.5)
+  limbs[3].rotation.x+=( -2.38+.09*sin(gait)-limbs[3].rotation.x)*hood
+  face.rotation.x+=.24*hood
  }else if(!run&&passing&&tier34!=='lean'&&!reducedHouse.matches&&cv.width/span>55){
   const u=glance(passing,rnd(i,714))
   face.rotation.x-=.46*u
@@ -4231,16 +4238,18 @@ function spawn(a,t){
   if(!owl&&[.25,.5,.75,1].every(f=>valid(px+f*(old.tx-px),pz+f*(old.tz-pz)))){tx=old.tx;tz=old.tz}
  }
  let hiding=false,cover=null
- fauna.push({s,x,z,body,footprint,shadow:true,k,q:t.q,r:t.r,snapshot:()=>({s,index:a.index,q:t.q,r:t.r,px,pz,tx,tz,dir,wait,walk,seedWalk,rest}),update(v,dt=0){
+ const caution=patience(rnd((a.index||0)+t.q,t.r+88),old?.dryUntil)
+ fauna.push({s,x,z,body,footprint,shadow:true,k,q:t.q,r:t.r,snapshot:()=>({dryUntil:caution.until,s,index:a.index,q:t.q,r:t.r,px,pz,tx,tz,dir,wait,walk,seedWalk,rest}),update(v,dt=0){
  if(this.dive38)return
  const storm=weatherNow.storm
- const flee=storm>.18&&!owl&&!duck&&!peng&&!frog
+ const rainHere=rainAtSite(px,pz)
+ const flee=!owl&&!duck&&!peng&&!frog&&caution.check(v,rainHere,weatherNow.snow,storm)
  if(flee!==hiding){
   hiding=flee
   cover=null
   if(flee){
    // La bergerie reste prioritaire. Sinon, suivre les abris locaux.
-   if((sheep||cow)&&t.shed37)cover=wildlifeGoal38(t,s,a.index,v,px,pz)
+   if((sheep||cow)&&t.shed37)cover=wildlifeGoal38(t,s,a.index,v,px,pz,true)
    else cover=findCover(t,homes,px,pz,a.index||0,valid)
    if(cover){tx=px;tz=pz;wait=0}
   }
@@ -4268,7 +4277,7 @@ function spawn(a,t){
  if(moving){
  let dx=tx-px,dz=tz-pz
  dir=Math.atan2(-dz,dx)
- let l=min(d,dt*(1+(cover?storm*.97:0))*(sheep?.254:horse?.39:hare?.53:peng?.105:duck?.22:.155)*(.65+.7*rest))
+ let l=min(d,dt*(1+(cover?max(storm,rainHere*.61)*.97:0))*(sheep?.254:horse?.39:hare?.53:peng?.105:duck?.22:.155)*(.65+.7*rest))
  px+=dx*l/d;pz+=dz*l/d;walk+=l
  }
  let hop=frog&&moving?.042*abs(sin(walk*21)):hare&&moving?.072*abs(sin(walk*11)):0
@@ -4291,6 +4300,11 @@ function spawn(a,t){
   const u=glance(passing,rnd(floor(x*141),floor(z*239)))
   head.rotation.z+=(.43-head.rotation.z)*u
   head.rotation.y+=.32*u*sin(passing.age*1.6)
+ }
+ if(!reducedHouse.matches&&tier34!=='lean'&&!moving){
+  if(hiding)head.rotation.z-=.23*rainHere
+  else if(duck||frog)head.rotation.z+=.32*rainHere*sin(3.13*v+z)
+  else if(v-caution.until<.87)head.rotation.y+=.36*sin(28*v)*sin(PI*(v-caution.until)/.87)
  }
  if(frolic)head.rotation.z+=min(.64,hop*4.4)
  if(objective?.drink&&gap<.17)head.rotation.z=-1.24+.12*sin(5*v)
@@ -5884,6 +5898,7 @@ function draw(arrival=false,deferPaint=false,plot=null){
  indexTerrain()
  for(const [q,r,f,v] of presets[mode]||[])if(v&&f===5)tileList.find(t=>t.q===q&&t.r===r).variety36=v
  if(mode===24||mode===19)for(const t of tileList)if(t.f===5)t.variety36='ble'
+ previousFleet=fleet.filter(b=>b.board===board)
  reset33();rows33.length=fleet.length=pollinators.length=hands33.length=birds33.length=0;
  populate();ren.shadowMap.needsUpdate=true;let map=new Map(tileList.map(t=>[key(t.q,t.r),t]));
  dryGround.retain(map)
@@ -7434,6 +7449,7 @@ function launch45(){
  })
 }
 const fleet=[]
+let previousFleet=[]
 function launch33(t){
  let a=t.port,ox=a.x+a.dx,oz=a.z+a.dz,dir=Math.atan2(a.nx,a.nz)
  for(let sign of [1,-1]){
@@ -7455,10 +7471,15 @@ function launch33(t){
   const shadow=new T.Mesh(contact,oarShadow);shadow.rotation.x=-PI/2;shadow.scale.set(.115,.268,1);hull.add(shadow)
   const period=harbourPeriod(region,k),travel=period-5
   const pathAt=sec=>route(smooth01(((sec+period*10)%period-1.6)/travel))
-  const boatState={hull,route,safe,period,pathAt,k,t,region,berth:route(0),boat}
+  const previous=previousFleet.find(b=>b.k===k&&b.t.q===t.q&&b.t.r===t.r)
+  const caution=patience(.6+.31*k,previous?.caution.until)
+  const sail=crossing(period,clock+(k?12.6:0),previous?.time)
+  const boatState={hull,route,safe,period,pathAt,k,t,region,berth:route(0),boat,board,caution}
   fleet.push(boatState);feature('Sortie de pêche',hull,3.8,dir+.67)
   const update=sec=>{
-   let time=sec+(k?12.6:0),p=pathAt(time),next=pathAt(time+.05),prev=pathAt(time-.05)
+   const retreat=caution.check(sec,rainAtSite(ox,oz),weatherNow.snow,weatherNow.storm)
+   const time=boatState.time=sail(sec+(k?12.6:0),retreat)
+   let p=pathAt(time),next=pathAt(time+.05),prev=pathAt(time-.05)
    let dx=next.x-prev.x,dz=next.z-prev.z,speed=hypot(dx,dz)*10
    let u=smooth01(((time%period)-1.6)/travel)
    let b=route(u-.0005),c=route(u+.0005)
@@ -7520,7 +7541,7 @@ function birdsOver33(){
   feature('Vol des hirondelles',root,3.8,.24);if(b.roof)feature('Hirondelles sur les toits',root,2.52,.58)
   motion.push(sec=>{
    let phase=(sec+i*4.391)%(2*leg),back=phase>=leg,f=smooth01((phase%leg-.7)/duration)
-   const hide=smooth01((weatherNow.storm-.075*i)/.52)
+   const hide=smooth01((max(weatherNow.storm,.66*rainAtSite(a.x,a.z))-.075*i)/.52)
    const u=(back?1-f:f)*(1-hide),air=sin(PI*u),spread=smooth01(air*11)
    let x=a.x+dx*u,z=a.z+dz*u,h=a.y+(b.y-a.y)*u+arch*air
    root.position.set(x,h,z);root.rotation.order='YXZ'
@@ -7860,7 +7881,7 @@ function insects33(){
     let x=p.x+(q.x-p.x)*t+.06*lift*sin(sec*5+i),z=p.z+(q.z-p.z)*t+.065*lift*cos(sec*5+j)
     let y=p.y+(q.y-p.y)*t+.094+lift*((bee?.09:.18)+.035*sin(sec*9+i))
     body.position.set(x,y,z);body.rotation.y=Math.atan2(q.x-p.x,q.z-p.z)+.36*sin(sec*4)
-    body.scale.setScalar((1-night.value)*(1-weatherNow.rain)*(1-weatherNow.snow)*riseAt(x,z,1.15))
+    body.scale.setScalar((1-night.value)*(1-rainAtSite(x,z))*(1-weatherNow.snow)*riseAt(x,z,1.15))
     wings.forEach((m,k)=>m.rotation.z=(k?1:-1)*(.49+.69*sin(sec*(bee?43:23)+i)))
    })
   }
@@ -10014,7 +10035,7 @@ function angler38(x,y,z,yaw){
 // Le caboteur part après le chargement, revient avec sa pêche et
 // retrouve le même chemin. Un seul quai animé, sur une vraie route du village.
 function workDay(t){
- return activity(solar,rises415[season],sets415[season],weatherNow.storm,weatherNow.rain,season,t?.vital?.level)
+ return activity(solar,rises415[season],sets415[season],weatherNow.storm,t?rainAtSite(t.x,t.z):weatherNow.rain,season,t?.vital?.level)
 }
 function tideMarket(){
  if(reducedHouse.matches)return
@@ -10035,7 +10056,7 @@ function unload(boat){
  basket38(goods,0,0,0,.89)
  for(let i=0;i<3;i++)part(goods,(i-1)*.025,.058,.01,.014,.017,.05,i===1?'78a5a3':'b1ccd1',stone)
  motion.push(sec=>{
-  const u=(sec+period)%period
+  const u=boat.time??(sec+period)%period
   const outbound=smooth01((u-period+10.5)/6.7),home=smooth01((u-1.42)/7.6)
   const fraction=u<min(10,period-10.5)?1-home:outbound
   const close=cv.width/span>(tier34==='lean'?114:52)&&(!cam34||inView34(x,.1,z,3.8))
@@ -10264,11 +10285,11 @@ function lead38(t,time){
  const f=(time*(season===1?.193:.171))%6,j=floor(f),s=smooth01(f-j)
  const trail=[[.62,.63],[-.65,.53],[-.92,-.04],[.18,.05],[.79,-.56],[.74,.22],[.62,.63]]
  const [x,z]=trail[j],next=trail[j+1]
- const gather=max(smooth01((solar-sets415[season]+1.65)/1.34),1-smooth01((solar-rises415[season])/.94),smooth01(weatherNow.rain))
+ const gather=max(smooth01((solar-sets415[season]+1.65)/1.34),1-smooth01((solar-rises415[season])/.94),smooth01(rainAtSite(t.x,t.z)))
  return {x:t.x+(x+(next[0]-x)*s)*(1-gather)-.36*gather,z:t.z+(z+(next[1]-z)*s)*(1-gather)+.15*gather}
 }
-function wildlifeGoal38(t,s,i,sec,x,z){
- const wet=weatherNow.rain>.46||weatherNow.snow>.54,rest=night.value>.68
+function wildlifeGoal38(t,s,i,sec,x,z,sheltering=false){
+ const wet=sheltering||rainAtSite(x,z)>.46||weatherNow.snow>.54,rest=night.value>.68
  if(s==='sheep'||s==='cow'&&t.f===11){
   let j=i??6,k=j*2.39
   if((wet||rest||weatherNow.storm>.18)&&t.shed37)return {x:t.x-.57+.44*cos(k),z:t.z+.124+.11*sin(k),shelter:true}

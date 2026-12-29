@@ -12,6 +12,10 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V5.15 et démo 1.96 · Un abri pour le grain
+
+- À l’approche d’une averse, les habitants rejoignent un abri à leur rythme. La vie du port évolue aussi au passage du grain.
+
 ## V5.14 et démo 1.95 · De la source au bassin
 
 - Les couleurs des berges se reflètent dans l’eau. Les cascades réagissent progressivement au passage de la pluie.
