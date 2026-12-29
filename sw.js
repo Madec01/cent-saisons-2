@@ -1,5 +1,5 @@
 // Liste générée par node tools/offline.mjs
-const version='03ec7ccab2ab2dba'
+const version='0dfe55e8ee3b9ec8'
 const revisions={
  "assets/atlas/Italianno.ttf": "8b9f528dfeccad7f1572ee10d50823cae5105b8ed69f71b124684c834b940a07",
  "assets/atlas/naturalist-cover.webp": "aca9f3b260b6c7f3737ebdbdb3ce34010241333bc3a424c0e2373b9d6c0c646c",
@@ -246,7 +246,7 @@ const revisions={
  "assets/wonders/52.webp": "2330d55c49056075d8d3d2341ab503addf6b440d09bbf078e1933effcd11e4fb",
  "assets/wonders/53.webp": "607b378f14fbdfce1a0e174c2a22cb762b99fc2687d4a44bb907987d3351d1c1",
  "campaign.css": "911cb35a57eb8d676a11c79c1cd7562aad8b992229b38e300e40c3ab3fc8a304",
- "index.html": "45124a84aadcee40eb3c1c50603e391f99e21260f3b28cb73395eb041edd900b",
+ "index.html": "e63583d319ea0af063517b51d98f7a13689b4ea54421c1c411822d2d4065e32a",
  "loom.css": "7345790a42291710968db0aa208aa9431dd499a2462fdb11a26d81cff22da3c3",
  "manifest.webmanifest": "f36b0e5e0a0d3eabd26e12b951c132fcb2224833fd2d828a2a4f235d59a5677a",
  "mise-a-jour.html": "ec2bd22660848843b4c8beb001fb15eff2a8da821bda277a6cd2edbc146a4e16",
@@ -374,6 +374,7 @@ const revisions={
  "src/campaign/resonance.js": "1fc7564be247d66a34e2a3b427056b7b7bb16e71eb616e2925f2e7a56a0ba952",
  "src/campaign/roaming.js": "7ff01637a34258b80cd78c827297151eff8971bd9c817756a7eec3ef3dd20ccc",
  "src/campaign/roots.js": "4b9d43a15b638a3f6cdcffa06f29eb559f33ce5ac1aa9d823b9928a13bc180e7",
+ "src/campaign/runoff.js": "01ca4b3276740a36ac590c6cf67545ca3507dbc1ac2ab759f0532f46df9656f5",
  "src/campaign/scenarios.js": "8e6bf69db5e9591d448b5268dc85786d6f030b28d73d6bcdc4e10adc696ed1b0",
  "src/campaign/scenic-art.js": "12d5a20441b5860b0aa4141d6d2186938a8bba379cfd66c8fb9791e37f3bd46f",
  "src/campaign/seals.js": "d2009ed58ff75d627f700a349fc1e6646facd62d69986b90acf6faf64bddafd7",
@@ -458,7 +459,7 @@ const revisions={
  "src/giant-grove.js": "3f84510962e0efbaf89b0d4ab2945af6be762657441ca2956ef30df869ae29d0",
  "src/install.js": "031f4395e7b357d6c51db19961beb56c9ff0146df770f6f77b6a6fa4c9f6f00f",
  "src/landmarks.js": "697a385b06a493302b0313df1fb4f8dd6b3169536fc141cf638481487a98c80c",
- "src/main.js": "07bd5781353eb0c7c572167b90747f083d7e4059a102bd2c38308470d5f6c4e4",
+ "src/main.js": "62edd656cace52ee58baf24d84736866b39d298f18d784c69994e06ccb156114",
  "src/screen.js": "10a88411f2dcee8d7e5d1c7b0ab03117694cacb3afdf43be77e1bcd29c3ad58b",
  "src/travel-seed-art.js": "c57bf927276e476455edb31b634485f311da7877ee5e733b5ecc3658d6fa5f70",
  "src/update.js": "f1e40eff128ff3a14aba21fc6e71c5c4ab8b0dce1881d75e0ffd5c11c78e7e04",

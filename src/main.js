@@ -1,3 +1,4 @@
+import {catchment} from './campaign/runoff.js'
 import {valleyMist} from './campaign/valley-mist.js'
 import {springBed,edgeHeight} from './campaign/springs.js'
 import {mountainGrove,footing} from './campaign/alpine.js'
@@ -255,10 +256,13 @@ function imprint(id,x,z,k,r){
  }
  const w=(b.x-a.x)*24*k,h=(b.z-a.z)*24*k
  ink.save();ink.translate(768+48*x,768+48*z);ink.rotate(-r)
+ // Rouge : ombre de contact inchangée. Vert et bleu : feuillage et bâti,
+ // renvoyés dans l'eau sans ajouter de texture ni de rendu miroir.
+ const tint=tree?'0,211,0':house?'0,0,211':'0,0,0'
  function bloom(w,h,o){
   ink.save();ink.scale(max(1,w),max(1,h))
   let grad=ink.createRadialGradient(0,0,0,0,0,1)
-  grad.addColorStop(0,'rgba(0,0,0,'+o+')');grad.addColorStop(.4,'rgba(0,0,0,'+.51*o+')');grad.addColorStop(1,'rgba(0,0,0,0)')
+  for(const [u,a] of [[0,o],[.4,.51*o],[1,0]])grad.addColorStop(u,'rgba('+tint+','+a+')')
   ink.fillStyle=grad;ink.fillRect(-1,-1,2,2);ink.restore()
  }
  if(tree){bloom(w*1.94,h*1.94,.47);bloom(w*.76,h*.76,.87)}
@@ -266,7 +270,7 @@ function imprint(id,x,z,k,r){
   ink.translate((b.x+a.x)*24*k,(b.z+a.z)*24*k)
   bloom(w*2.38,h*2.38,.76)
   if(house){
-   ink.fillStyle='rgba(0,0,0,.19)'
+   ink.fillStyle='rgba('+tint+',.19)'
    for(let f=.57;f<=1.36;f+=.092)ink.fillRect(-w*f,-h*f,w*2*f,h*2*f)
   }else bloom(w*1.26,h*1.26,.78)
  }
@@ -4444,11 +4448,22 @@ solid.onBeforeCompile=shader=>{
    vec3 pool=freshWater(depth,silt);
    vec2 dir=normalize(cameraPosition.xz-q+.0001);
    vec2 uv=(q+.074*(surf.rg-.5)+.11*(drift.rg-.5)-dir*.29)*mapUV.x+mapUV.yz;
-   float occlusion415=texture2D(contactMap,uv).r;
+   vec3 nearBank=texture2D(contactMap,uv).rgb;
+   float occlusion415=nearBank.r;
    float wave=sin(q.y*32.+q.x*6.+4.*surf.r+seconds*1.69+
     1.65*draft*sin(q.x*4.+q.y*2.-seconds*2.9));
    float glint=smoothstep(.671-.059*draft,.96,surf.b+.147*wave)*smoothstep(.34,.71,drift.g);
    pool*=mix(.5,1.,occlusion415)*(.96+.77*patch415+.047*moving*wave);
+   if(vista39<.82){
+    float slope=clamp(length(cameraPosition.xz-q)/max(1.,cameraPosition.y),.24,2.1);
+    vec2 wobble=(.06+.16*deposits.z)*(surf.rg-.5)+.055*wave*dir;
+    vec3 mirrored=.28*nearBank+.44*texture2D(contactMap,uv+mapUV.x*(wobble-dir*.48*slope)).rgb
+     +.28*texture2D(contactMap,uv+mapUV.x*(wobble-dir*1.03*slope)).rgb;
+    vec2 bankShade=max(vec2(0.),mirrored.gb-mirrored.rr);
+    vec3 foliage=mix(vec3(.015,.104,.065),vec3(.236,.114,.072),bankShade.y/(.01+bankShade.x+bankShade.y));
+    float shelter=(1.-mirrored.r)*(.89-.38*deposits.z)*(1.-smoothstep(.41,.82,vista39));
+    pool=mix(pool,foliage,shelter*(.55+.45*drift.g));
+   }
    float basin=clamp((id39.x+1.)*2.38,0.,1.);
    if(basin>.001){
     float facing=texture2D(contactMap,uv-dir*.58*mapUV.x+.002*(surf.rg-.5)).r;
@@ -4860,7 +4875,8 @@ const seaCode35=(shelf=false)=>`
  foam=clamp(foam,0.,.92)*(1.-smoothstep(.05,.81,depth35.g));
  vec2 shoreDir=normalize(cameraPosition.xz-p.xz+.0001);
  vec2 warped=p.xz+.065*vec2(wave,roll)+.106*(surf.rg-.5);
- float reflection=1.-(.56*texture2D(contactMap,(warped-shoreDir*.26)*mapUV.x+mapUV.yz).r+.29*texture2D(contactMap,(warped-shoreDir*.51)*mapUV.x+mapUV.yz).r+.15*texture2D(contactMap,(warped-shoreDir*.84)*mapUV.x+mapUV.yz).r);
+ vec3 reflected=.56*texture2D(contactMap,(warped-shoreDir*.26)*mapUV.x+mapUV.yz).rgb+.29*texture2D(contactMap,(warped-shoreDir*.51)*mapUV.x+mapUV.yz).rgb+.15*texture2D(contactMap,(warped-shoreDir*.84)*mapUV.x+mapUV.yz).rgb;
+ float reflection=1.-reflected.r;
  float caustic=1.-smoothstep(.005,.062,abs(.44*surf.g+.56*drift.g-.5));
  vec3 bay=mix(vec3(.045,.296,.414),vec3(.118,.579,.615),t+.56*chop*(1.-.52*vista39));
  bay=mix(bay,vec3(.233,.761,.683),shallows*.86);
@@ -4876,6 +4892,8 @@ const seaCode35=(shelf=false)=>`
  ${shelf?'float bankRelief496=0.;'+shelfShader:''}
  ${shelf?'reflection*=smoothstep(.2,.8,sprout.w);':''}
  water*=1.-.51*reflection;
+ ${shelf?`water+=reflection*(1.-dusk)*(.18+.21*surf.g)*(
+  (reflected.g-reflected.r)*vec3(.019,.094,-.08)+(reflected.b-reflected.r)*vec3(.17,.043,-.055));`:''}
  float sparkle=mix(smoothstep(.75,.99,w+.19*chop),.66*smoothstep(.75,.92,.6*wakes39.g+.4*surf.g),farRipples);
  water+=vec3(.36,.51,.51)*sunPower*sparkle*(.05+.76*smoothstep(.41,.78,wakes39.r))*(1.-cloudMix)*(.75-.71*dusk);
  water+=vec3(.014,.047,.034)*depth35.g*(.70+.14*wave);
@@ -5597,7 +5615,10 @@ for(const id of ['Roc-01','Roc-02','Roc-03']){
  }
  lib['Wet'+id]=g
 }
+const rainAtSite=(x,z)=>typeof localRain==='function'?localRain(x,z):weatherNow.rain
+const runoff=catchment()
 function riverRoute(map){
+ const catchmentAt=runoff(board)
  clear(rapids)
  for(const body of waterMap.bodies){
   if(body.inlet43||!body.spring)continue
@@ -5726,18 +5747,20 @@ function riverRoute(map){
   const geom=new T.BufferGeometry()
   geom.setAttribute('position',new T.Float32BufferAttribute(P,3))
   geom.setAttribute('flow',new T.Float32BufferAttribute(uv,4));geom.setIndex(indices)
+  const freshet=catchmentAt(body.spring,clock)
+  motion.push(now=>freshet.tick(now,rainAtSite(m.x,m.z)))
   const material=new T.ShaderMaterial({transparent:true,side:T.DoubleSide,depthWrite:false,
-   uniforms:{sec:grainTime,day:night,melt:thaw,detail39,dusk:blush,warmTint:tint,cloudMix:cloud,pool:{value:pool},reach35:{value:path.at(-1).len},growth:construction},
+   uniforms:{flow:freshet.flow,advance:freshet.advance,sec:grainTime,day:night,melt:thaw,detail39,dusk:blush,warmTint:tint,cloudMix:cloud,pool:{value:pool},reach35:{value:path.at(-1).len},growth:construction},
    vertexShader:`attribute vec4 flow;varying vec4 stream;varying vec2 location;
     void main(){location=position.xz;stream=flow;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
    fragmentShader:freshWater42+`
     varying vec4 stream;varying vec2 location;
     uniform sampler2D detail39;
-    uniform float sec,day,melt,pool,reach35,dusk,cloudMix;uniform vec3 growth,warmTint;
+    uniform float sec,day,melt,pool,reach35,dusk,cloudMix,flow,advance;uniform vec3 growth,warmTint;
     void main(){
      float x=stream.x,d=stream.y,rapid=max(0.,-stream.z),f=clamp(stream.z,0.,1.),plunge=max(0.,stream.z-1.);
      // Deux échelles de remous entraînées par le courant, plus rapides sur les pentes.
-     float run=stream.w-sec;
+     float run=stream.w-sec-advance;
      vec4 swash=texture2D(detail39,vec2(.18*x,.31*run)+.033*location);
      vec4 mist=texture2D(detail39,vec2(.33*x,.54*run)+.21*swash.rg+.09*location);
      float lane=x+.23*(swash.r-.5)+.095*(mist.g-.5);
@@ -5746,6 +5769,7 @@ function riverRoute(map){
      float curl=sin(19.*run+6.*mist.r+3.1*lane+sin(7.*lane+8.*d));
      float crest=smoothstep(.42,.82,swash.g+.19*curl)*smoothstep(.41,.69,mist.b);
      float foam=smoothstep(.54,.79,eddy+.14*impact)*(.34+.66*mist.b)+.66*crest*f+plunge*(.31+.25*curl+.26*eddy);
+     foam+=flow*(.12+.31*crest)*(.37+f+.83*rapid+.54*impact);
      float glint=smoothstep(.68,.95,mist.r)*(.23+.77*swash.g);
      vec3 tone=freshWater(.37+.39*(swash.g-.5),0.);
      tone*=.84+.55*(eddy-.5)+.095*curl*f;
@@ -5760,7 +5784,7 @@ function riverRoute(map){
      opacity=mix(max(opacity*winter,.19*impact),opacity,melt);
      vec2 offset=abs(location-growth.xy);
      float placed=smoothstep(1.65,1.8,max(offset.x,offset.x*.5+offset.y*.866));
-     float alpha=opacity*(1.-smoothstep(.76,1.,abs(lane)))*smoothstep(0.,.16,d)*smoothstep(0.,.75,reach35-d);
+     float alpha=opacity*(1.-smoothstep(.69+.14*flow,.92+.08*flow,abs(lane)))*smoothstep(0.,.16,d)*smoothstep(0.,.75,reach35-d);
      gl_FragColor=vec4(tone,alpha*max(placed,smoothstep(.55,1.2,growth.z)));
      #include <colorspace_fragment>
     }`})
