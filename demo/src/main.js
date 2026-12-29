@@ -18,7 +18,7 @@ import {seedResonance} from './campaign/resonance.js'
 import {shelter,shelterCode,heart,festivities,finaleFor} from './campaign/shorelight.js'
 import {previewBeyond} from './campaign/epilogue.js'
 import {snowTracks} from './campaign/snow-tracks.js'
-import {climateBand,localCover,dampSoil,frontGLSL,windPulse,windPulseGLSL} from './campaign/weather-front.js'
+import {climateBand,localCover,dampSoil,snowDepth,frontGLSL,windPulse,windPulseGLSL} from './campaign/weather-front.js'
 import {snowLight} from './campaign/snow.js'
 import {bindAlbum,keepPhoto} from './campaign/album.js'
 import {coastalModels,distanceModel} from './campaign/distance.js'
@@ -616,6 +616,13 @@ const drops=new T.BufferAttribute(new Float32Array(N*6),3),flakes=new T.BufferAt
 rainGeo.setAttribute('position',drops);snowGeo.setAttribute('position',flakes)
 const rain=new T.LineSegments(rainGeo,new T.LineBasicMaterial({color:0xc2e9ff,transparent:true,opacity:.38,depthWrite:false}))
 const snow=new T.Points(snowGeo,new T.PointsMaterial({color:0xffffff,size:2.6,transparent:true,opacity:.86,depthWrite:false}))
+// Un flocon de profil présente des bords plus doux qu'un carré de pixels.
+snow.material.onBeforeCompile=shader=>{
+ shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+  vec2 edge=gl_PointCoord-.5;
+  diffuseColor.a*=1.-smoothstep(.043,.25,dot(edge,edge));
+  #include <opaque_fragment>`)
+}
 rain.frustumCulled=snow.frustumCulled=false;scene.add(rain,snow)
 function atmosphere(){
  springBreeze()
@@ -658,12 +665,16 @@ function atmosphere(){
   let count=0
   for(let i=0;i<n;i++){
    const mass=rnd(i,37)
-   const travel=(clock*(wet?4.7+mass*2.35:.81))%6
+   const travel=(clock*(wet?4.7+mass*2.35:.48+.59*mass))%6
    let h=(rnd(i,6)*6+6-travel)%6
-   let u=(rnd(i,19)-.5)*width+(wet?0:min(1,width*.1)*(.33*sin(i+clock)-.12*h)*breeze.value)
+   let u=(rnd(i,19)-.5)*width
    let v=(rnd(i,20)-.5)*height+2
    let x=cx+u*ca+v*sa,z=cz-u*sa+v*ca
-   const lean=wet?(.82+.55*weatherNow.storm)*(1-.32*mass):0
+   const lean=wet?(.82+.55*weatherNow.storm)*(1-.32*mass):1.24-.48*mass
+   if(!wet){
+    const eddy=sin(i*3.1+clock*(.73+.42*mass)+.46*sin(clock+i))
+    x+=1.46*breezeZ*eddy;z-=1.46*breezeX*eddy
+   }
    x-=h*breezeX*lean;z-=h*breezeZ*lean
    // Une trouée assèche aussi les rideaux de pluie vus au loin.
    const density=localCover(band58.value,x,z,clock)
@@ -707,7 +718,8 @@ function climate(dt){
  prints.tick(dt,w.snow)
  const dry=[.037,.067,.028,.018][season]
  layer.x=dampSoil(layer.x,dt,w,dry,night.value)
- layer.y=min(1,max(0,layer.y+dt*(w.snow*.096-(1-w.snow)*(dry+.099*w.rain))))
+ layer.y=snowDepth(layer.y,dt,w,dry,night.value)
+ layer.w=w.snow
  layer.z=w.rain
  const storm=tour44||onMap||sailing419||foyer||weatherType!=='storm'?0:w.storm
  lightning433.tick(dt,storm,reducedHouse.matches||$('softFlashes').checked,
@@ -4470,7 +4482,13 @@ solid.onBeforeCompile=shader=>{
     // Givre fixé au monde, indépendant des textures de courant qui défilent.
     vec4 frost=texture2D(detail39,q*.28);
     vec4 grit=texture2D(detail39,q*.83+.03*frost.rg);
-    float shelf=1.-smoothstep(.15,.83,deep+.35*(frost.r-.5));
+    // Le dégel gagne la glace depuis les eaux profondes. Les anses à
+    // l'ombre restent prises en dernier, à la même adresse malgré la caméra.
+    float shadeIce=1.-texture2D(contactMap,q*mapUV.x+mapUV.yz).r;
+    float edgeIce=deep+.35*(frost.r-.5)+.09*(grit.b-.5)-.28*shadeIce;
+    float shelf=1.-smoothstep(.15,.83,edgeIce);
+    float meltIce=ice415*(1.-ice415);
+    float localThaw=clamp(ice415+meltIce*(1.72*edgeIce-.8),0.,1.);
     float veil=.49*frost.r+.24*frost.g+.19*grit.r+.08*grit.b;
     vec3 glass=mix(pool,vec3(.39,.64,.74),clamp(.24+.78*veil+.22*shelf,.28,.91));
     glass*=.65+.54*veil+.16*(grit.g-.5);
@@ -4483,7 +4501,7 @@ solid.onBeforeCompile=shader=>{
     float snow=smoothstep(.555,.74,veil+.101*shelf+.068*(grit.a-.5));
     glass=mix(glass,vec3(.78,.89,.92),min(1.,.79*crack+.74*snow));
     float openWater=id39.y<-.5?smoothstep(.74,.99,deep)*smoothstep(.42,.69,1.-veil+.11*grit.g):0.;
-    pool=mix(glass,pool,ice415+(1.-ice415)*.74*openWater);
+    pool=mix(glass,pool,localThaw+(1.-localThaw)*.74*openWater);
    }
    diffuseColor.rgb=pool;
  }else if(groundFace>.5){

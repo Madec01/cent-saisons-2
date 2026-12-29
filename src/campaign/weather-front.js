@@ -58,3 +58,8 @@ export function dampSoil(amount,dt,w,dry,night){
  const downpour=w.rain*(.095+.031*w.storm)
  return Math.max(0,Math.min(1,amount+dt*(downpour-evaporation)))
 }
+
+export function snowDepth(amount,dt,w,dry,night){
+ const thaw=(dry*(1-.55*night)+.099*w.rain)*(1-w.snow)
+ return Math.max(0,Math.min(1,amount+dt*(w.snow*.096-thaw)))
+}

@@ -17,13 +17,19 @@ export const snowLight = `
    if(groundFace>.5){
      vec2 uv=q*mapUV.x+mapUV.yz;
      shade=1.-texture2D(contactMap,uv).r;
-     lee=1.-texture2D(contactMap,uv-vec2(.21,.065)*mapUV.x).r;
+     lee=1.-texture2D(contactMap,uv-normalize(band58.xy)*.22*mapUV.x).r;
      vec2 tracks=texture2D(town310,uv).rg;
      packedPath=max(step(.5,id39.x),smoothstep(.15,.83,max(tracks.r,tracks.g)+.22*(drift.g-.5)));
    }
    float high=smoothstep(.16,.88,world29.y);
    float deposit=.50*relief+.24*shade+.22*lee+.26*high-.15*packedPath;
-   float melt=cover475+clamp(deposit,-.31,.38);
+   // Une bourrasque charge le versant sous le vent. Dès le redoux, les
+   // faces au soleil et les chemins se dégagent avant les creux abrités.
+   float shelter=dot(normalize(band58.xy),face.xz);
+   float carried=deposits.w*deposits.y*(.18*(frontWet(q,seconds)-.61)+.14*shelter);
+   float exposure=(1.-nightMix)*(1.-.72*cloudMix)*(1.-shade)*(.48+.32*rainSun*face.x);
+   float retreat=cover475*(1.-cover475)*(.67*exposure+.43*packedPath-.37*lee);
+   float melt=cover475+clamp(deposit+carried,-.31,.38)-retreat;
    float powder=smoothstep(.40,.68,melt)*flatness*smoothstep(.007,.062,world29.y);
    // Le vent découvre les dalles exposées, la neige reste à l'abri des ressauts.
    float scour=.31*face.x-.18*face.z+.43*relief+.24*(drift.b-.5);

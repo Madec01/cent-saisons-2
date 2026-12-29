@@ -33,3 +33,10 @@ let wet=0
 for(let n=0;n<60;n++)wet=dampSoil(wet,1/60,storm,.028,1)
 assert.ok(Math.abs(wet-dampSoil(0,1,storm,.028,1))<.0001)
 console.log('Pluie, séchage nocturne et indépendance de la cadence OK')
+import {snowDepth} from '../src/campaign/weather-front.js'
+const sun={...clear,snow:0},flakes={...sun,snow:1}
+assert.equal(snowDepth(0,12,flakes,.037,0),1)
+assert.ok(snowDepth(1,6,sun,.037,1)>snowDepth(1,6,sun,.037,0))
+assert.ok(snowDepth(1,6,{...sun,rain:1},.037,0)<snowDepth(1,6,sun,.037,0))
+assert.equal(snowDepth(1,120,sun,.037,0),0)
+console.log('Accumulation, dégel nocturne et redoux pluvieux OK')
