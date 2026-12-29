@@ -12,6 +12,12 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V5.0.15 et démo 1.79 · Les sources des pics de jade
+
+- Sur les pics de jade, les cascades naissent à flanc de roche, sous les sommets et les pagodes. Le courant suit les replats jusqu’au bassin et s’arrête au premier col au lieu de franchir le vide entre deux pics. Au dégel, l’eau reprend le même lit lorsqu’elle rejoint le même bassin.
+- Dans les gorges, la neige, la mousse et les nuances de la roche se rejoignent sur les parois. Les corniches restent saillantes.
+- Un pincement juste avant le survol final pouvait agrandir toute la page sur téléphone. Le jeu garde désormais la main pendant la transition. Le zoom de l’île reste disponible au bilan et dans « Explorer ».
+
 ## V5.0.14 et démo 1.78 · La résonance des graines
 
 - En construction, fais glisser deux doigts ensemble vers le haut ou le bas pour incliner la vue entre 40° et 80°. L’île garde son inclinaison d’une pose à l’autre. Dans le menu, « Recentrer » rétablit aussi l’angle initial.

@@ -2247,3 +2247,8 @@ body:is(.travellingSeeds,.inField,.previewing,.sowing,.choosingHouse) #wonderNot
  pointer-events:auto;touch-action:manipulation;cursor:pointer;user-select:none
 }
 .navigator #tray .current[role=button]:focus-visible{outline:2px solid #ffe4a0;border-radius:20px}
+
+/* Dès la dernière pose, main devient inerte avant que le survol apparaisse.
+   Pendant ce raccord, Chrome viserait la page à la place du canevas. */
+html:has(body.departing),html:has(body.flying),
+.navigator:not(.atlas) main,.navigator #final{touch-action:none}

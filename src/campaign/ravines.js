@@ -136,3 +136,45 @@ export function dryCut(link,x,z,h,noise){
  const cut=ease((.52-abs(side))/.41)*ease((.23-abs(along-.5))/.16)
  return h-max(0,h-.19-.065*noise(x*4,z*4))*cut*.81
 }
+
+// Les parois sont triangulées pour le relief. Raccorder leur matière par
+// sommet, sans souder la géométrie des sols, des bords ou de l'eau.
+export function weatherRock(g,banks){
+ const p=g.attributes.position.array,c=g.attributes.color.array,n=g.attributes.normal.array
+ const vertices=new Map(),rows=[]
+ for(const bank of banks){
+  if(!bank.cliff)continue
+  for(const start of bank.faces||bank.bed){
+   for(let i=start;i<start+9;i+=3){
+    const y=p[i+1]
+    if(y<.075)continue
+    // Les bords de deux secteurs sont identiques à l'arrondi près.
+    const key=Math.round(p[i]*4096)*4194304+Math.round(p[i+2]*4096)
+    let v=vertices.get(key)
+    if(!v){
+     v={r:0,g:0,b:0,x:0,y:0,z:0,count:0,indices:[]}
+     vertices.set(key,v);rows.push(v)
+    }
+    v.r+=c[i];v.g+=c[i+1];v.b+=c[i+2]
+    v.x+=n[i];v.y+=n[i+1];v.z+=n[i+2]
+    v.count++;v.indices.push(i)
+   }
+  }
+ }
+ for(const v of rows){
+  const length=hypot(v.x,v.y,v.z)||1
+  const x=v.x/length,y=v.y/length,z=v.z/length
+  for(const i of v.indices){
+   const blend=ease((p[i+1]-.075)/.14)
+   // Préserver les cassures franches des corniches.
+   const k=blend*.76*ease((n[i]*x+n[i+1]*y+n[i+2]*z-.23)/.51)
+   const u=n[i]+k*(x-n[i]),a=n[i+1]+k*(y-n[i+1]),b=n[i+2]+k*(z-n[i+2])
+   const l=hypot(u,a,b)||1
+   n[i]=u/l;n[i+1]=a/l;n[i+2]=b/l
+   const mix=blend*.96
+   c[i]+=mix*(v.r/v.count-c[i])
+   c[i+1]+=mix*(v.g/v.count-c[i+1])
+   c[i+2]+=mix*(v.b/v.count-c[i+2])
+  }
+ }
+}

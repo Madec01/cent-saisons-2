@@ -6,7 +6,9 @@ export const snowLight = `
  if(cover475>.001&&world29.y>.007&&(groundFace<.5||(id39.x>-.5&&id39.y<1.5))){
    vec2 q=world29.xz;
    vec3 dx=dFdx(world29),dz=dFdy(world29);
-   float up=normalize(cross(dx,dz)).y;
+   vec3 face=normalize(cross(dx,dz));
+   if(groundFace>.5&&world29.y>.10)face=normalize(mix(face,cliffNormal,smoothstep(.10,.32,world29.y)));
+   float up=face.y;
    float flatness=smoothstep(.57,.975,up);
    vec4 bank=texture2D(detail39,mat2(.026,.019,-.017,.041)*q+.69);
    vec4 drift=texture2D(detail39,mat2(.081,-.051,.065,.132)*q+.13*(bank.rg-.5)+.28);
@@ -24,7 +26,6 @@ export const snowLight = `
    float melt=cover475+clamp(deposit,-.31,.38);
    float powder=smoothstep(.40,.68,melt)*flatness*smoothstep(.007,.062,world29.y);
    // Le vent découvre les dalles exposées, la neige reste à l'abri des ressauts.
-   vec3 face=normalize(cross(dx,dz));
    float scour=.31*face.x-.18*face.z+.43*relief+.24*(drift.b-.5);
    float exposed=high*groundFace*smoothstep(-.16,.19,scour+1.23*(1.-up));
    powder*=1.-exposed*(terrainRegion>2.5?.92:.72);

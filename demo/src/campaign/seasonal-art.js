@@ -1,6 +1,7 @@
+import {springBed,meltBed,edgeHeight} from './springs.js'
 import * as T from '../../vendor/three.module.min.js'
 
-const {PI,sin,cos,hypot,min,max,abs}=Math
+const {floor,PI,sin,cos,hypot,min,max,abs}=Math
 const paint=new T.MeshStandardMaterial({vertexColors:true,roughness:.92,side:T.DoubleSide})
 // Même bruit de matière que les rapides du plateau. Les UV de la source
 // mesurent la distance parcourue, les triangles de neige restent immobiles.
@@ -13,7 +14,9 @@ waterPaint.onBeforeCompile=shader=>{
  shader.fragmentShader='uniform float flowTime;uniform sampler2D grain;varying vec2 brook;\n'+
   shader.fragmentShader.replace('#include <color_fragment>',`
    #include <color_fragment>
-   if(brook.y>=0.){
+   if(brook.y<0.){
+    diffuseColor.a*=smoothstep(.65,.86,brook.x);
+   }else{
     vec2 p=vec2(.21*brook.x,.41*(brook.y-flowTime));
     vec4 ripple=texture2D(grain,p);
     vec4 froth=texture2D(grain,p*1.72+.17*ripple.rg);
@@ -72,50 +75,39 @@ function spring(t,snow,group,part,stone,animate,phase,fresh,sprouts){
   for(let i=0;i<3;i++)c.push(color.r,color.g,color.b)
  }
  const peak=t.geo?.root||t
+ const top=max(.48,t.geo?.peak||t.H(peak.x,peak.z))
  if(t.bank?.geo){
   const pos=t.bank.geo.attributes.position.array
-  const top=max(.48,t.geo?.peak||t.H(peak.x,peak.z))
-  const point=i=>[pos[i],pos[i+1]+.01,pos[i+2]]
+  const point=i=>[pos[i],pos[i+1]+.008,pos[i+2],pos[i+1]/top,-1]
   function face(i){
-   const h=(pos[i+1]+pos[i+4]+pos[i+7])/3
-   if(h>top*(.67+.062*sin(pos[i]*12+pos[i+2]*7)))
-    triangle(point(i),point(i+3),point(i+6),h>.84*top?0xfffdf3:0xd9e8ef)
+   if(max(pos[i+1],pos[i+4],pos[i+7])>.61*top)
+    triangle(point(i),point(i+3),point(i+6),0xf0f6f7)
   }
   if(t.bank.faces)for(const i of t.bank.faces)face(i)
   else for(let i=t.bank.start;i<t.bank.end;i+=9)face(i)
  }
  const summit=p.length/3
- const water=t.near37?.find(v=>v.f===4)
- // Une rivière issue de ce sommet possède déjà sa propre cascade.
- const existing=t.near37?.find(v=>v.source===t&&v.stream)
- const a=existing?Math.atan2(existing.x-t.x,existing.z-t.z):water?Math.atan2(water.x-t.x,water.z-t.z):.55*sin(phase)
+ // Le torrent de fonte rejoint la cascade du bassin, y compris si c'est
+ // un lac. Sans eau voisine, chercher un replat sur la même montagne.
+ const existing=t.near37?.find(v=>v.source===t&&v.fallPath?.length)
+ const water=existing||t.near37?.find(v=>v.f===4&&!v.inlet)
+ const a=water?Math.atan2(water.x-t.x,water.z-t.z):.55*sin(phase)
  const dx=sin(a),dz=cos(a)
- let length=snow?.56:water?2.68:1.28
- if(existing&&!snow){
-  const first=existing.stream.arms.find(arm=>arm.to.spring)?.points.at(-1)
-  if(first)length=hypot(first.x-t.x,first.z-t.z)*.42
- }
- const path=[],n=snow?9:32
- let bottom=-.01
- for(let i=n;i>=0;i--){
-  const k=i/n,r=.19+k*(length-.19),bend=(snow?.023:.067)*sin(8*k+phase)*sin(PI*k)
-  const x=t.x+r*dx+dz*bend+(peak.x-t.x)*(1-k),z=t.z+r*dz-dx*bend+(peak.z-t.z)*(1-k)
-  const w=(snow?.058:.091)*(.93+.15*sin(k*16)+.34*k)
-  const ground=r>1.73&&water?water:t
-  bottom=max(bottom,ground.H(x,z)+.024,ground.H(x+dz*w,z-dx*w)+.015,ground.H(x-dz*w,z+dx*w)+.015)
-  path[i]=new T.Vector3(x,bottom,z)
-  if(i%3===1&&(!existing||i<n*.74)){
-   const side=i%2?1:-1
-   const sx=x+side*dz*w*1.25,sz=z-side*dx*w*1.25,h=ground.H(sx,sz)
-   const size=min(.19,.045+abs(bottom-h)*.42)
-   part(group,sx,(h+bottom)*.5-.025,sz,.063,size,.076,i%4?'706d65':'998f7f',stone)
-  }
-  path[i].width=w
+ const flowBed=existing?null:water&&!snow?
+  springBed(t,water,{x:water.x-.84*dx,z:water.z-.84*dz}):meltBed(t,a,snow)
+ const path=[]
+ if(flowBed)for(const v of flowBed.path.reverse()){
+  const p=new T.Vector3(v.x,v.y,v.z)
+  p.width=v.radius*.77
+  path.push(p)
  }
  let previous,run=0
  for(const [i,v] of path.entries()){
   if(i)run+=v.distanceTo(path[i-1])
-  const row=[-1,0,1].map(s=>[v.x+dz*v.width*s,v.y-.036*abs(s),v.z-dx*v.width*s,s,run])
+  const row=[-1,0,1].map(side=>{
+   const x=v.x+flowBed.dz*v.width*side,z=v.z-flowBed.dx*v.width*side
+   return [x,side?edgeHeight(flowBed.height,x,z,v.y):v.y,z,side,run]
+  })
   if(previous)for(let j=0;j<2;j++){
    const tint=path[i-1].y-v.y>.065?0x89d7cd:j?0x65b6ad:0x5caea8
    triangle(previous[j],previous[j+1],row[j],tint)
@@ -136,16 +128,19 @@ function spring(t,snow,group,part,stone,animate,phase,fresh,sprouts){
   const start=snow?0:summit
   geo.setDrawRange(0,start+Math.floor((geo.attributes.position.count-start)*k/3)*3)
  })
+ const stream=existing?.fallPath||path
+ const focus=stream[floor((stream.length-1)*.41)]||{x:peak.x,z:peak.z,y:top}
+ if(stream.length<2)return {...focus,yaw:a}
  const drops=Array.from({length:snow?2:5},()=>part(group,0,0,0,.014,.009,.017,'dffaff',stone))
  animate(sec=>{
   for(const [j,m] of drops.entries()){
-   const u=((sec*.65+j*.381)%1)*n,i=Math.floor(u)
-   m.visible=u<=flow*n
-   m.position.lerpVectors(path[i],path[i+1],u-i)
+   const u=((sec*.65+j*.381)%1)*(stream.length-1),i=Math.floor(u)
+   m.visible=u<=flow*(stream.length-1)
+   m.position.lerpVectors(stream[i],stream[i+1],u-i)
    m.position.y+=.012*abs(sin(sec*9+j))
   }
  })
- return {...path[Math.floor(n*.41)],yaw:a}
+ return {...focus,yaw:a}
 }
 
 export function bloomArt({tiles,events,theatre,figure,part,block,stone,night,motion,rise,clock,season,

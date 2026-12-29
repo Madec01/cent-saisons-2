@@ -1,3 +1,4 @@
+import {springBed,edgeHeight} from './campaign/springs.js'
 import {mountainGrove,footing} from './campaign/alpine.js'
 import {darkroom,crop as photoCrop} from './campaign/photography.js'
 import {activity,watch as watchAt,harbourPeriod,greeting,glance} from './campaign/daily.js'
@@ -67,7 +68,7 @@ import {sailboat} from './campaign/expedition-boat.js'
 import {marineModels} from './campaign/marine-models.js'
 import {seaLane} from './campaign/marine.js'
 import {planLandscapes,paintSite,moorBoats,localScenery} from './campaign/scenic-art.js'
-import {planRavines,carveValleys,incision,strata,dryPasses,dryCut} from './campaign/ravines.js'
+import {planRavines,carveValleys,incision,strata,weatherRock,dryPasses,dryCut} from './campaign/ravines.js'
 import {watershed} from './campaign/watershed.js'
 import {linkVillages,trailNodes,countryBend} from './campaign/trails.js'
 import {makeToken,waterPreview} from './campaign/token.js'
@@ -998,6 +999,7 @@ function flush(){
    }
    g.setAttribute('uv',new T.BufferAttribute(uv,2))
   }
+  if(submeshes.some(t=>t.cliff))weatherRock(g,submeshes)
   for(let a of submeshes)a.geo=g
   submeshes=[]
   mesh(g)
@@ -3340,6 +3342,7 @@ function buildTile(t,map,obj){
   }
  }
  submeshes.push(geoInfo)
+ geoInfo.cliff=!!(t.canyon||t.dryPass||f===0&&t.wind)
  const n=18
  // L’eau, les parois et les routes intercalées changent la numérotation
  // des sommets. Les triangles du sol gardent le même ordre de pose en pose.
@@ -4358,8 +4361,8 @@ solid.onBeforeCompile=shader=>{
  Object.assign(shader.uniforms,{strike433:lightning433.field,nightMix:night,lampMix:lamps,sunPower:direct,cloudMix:cloud,mistMix:haze,lightField:{value:lanternMap}})
  shader.uniforms.ice415=thaw;shader.uniforms.deposits=deposits;shader.uniforms.arrival=construction;shader.uniforms.streamPulse=streamPulse;shader.uniforms.seconds=grainTime;shader.uniforms.dusk=blush;shader.uniforms.warmTint=tint
  shader.uniforms.town310={value:town310};shader.uniforms.vista39=vista39;shader.uniforms.detail39=detail39;shader.uniforms.contactMap={value:shadowField};shader.uniforms.occlusion=contactPower;shader.uniforms.matter=texturePower
- shader.vertexShader='varying vec2 id39;varying float groundFace;varying vec3 world29;varying float houseSeed;uniform float seconds;varying vec3 site;\n'+shader.vertexShader.replace('#include <project_vertex>', 'site=transformed;id39=uv;\n#ifdef USE_INSTANCING\ngroundFace=0.;world29=(instanceMatrix*vec4(transformed,1.)).xyz;houseSeed=(distance(color.rgb,vec3(.930,.445,.084))<.009||distance(color.rgb,vec3(.888,.451,.125))<.009||distance(color.rgb,vec3(.847,.402,.098))<.009)?fract(sin(dot(instanceMatrix[3].xz,vec2(23.,17.)))*1983.):-1.;\n#else\ngroundFace=1.;world29=transformed;houseSeed=-1.;\n#endif\n#include <project_vertex>')
- shader.fragmentShader='uniform vec3 festivalSite,festivalGlow;uniform float terrainRegion;uniform vec4 lakeRipple;\n'+shelterCode+cloudCode+freshWater42+sapGLSL+'uniform sampler2D sapMap;uniform vec3 repair496;uniform vec4 houseLight;uniform vec3 travelTint;uniform float ice415;uniform vec4 deposits;varying vec2 id39;varying float groundFace;uniform sampler2D lightField;varying vec3 world29;varying float houseSeed;uniform vec3 streamPulse,arrival;uniform float dusk;uniform vec3 warmTint;uniform sampler2D contactMap;uniform sampler2D town310;uniform float matter;uniform float occlusion;uniform float seconds;varying vec3 site;\n'+shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
+ shader.vertexShader='varying vec3 cliffNormal;varying vec2 id39;varying float groundFace;varying vec3 world29;varying float houseSeed;uniform float seconds;varying vec3 site;\n'+shader.vertexShader.replace('#include <project_vertex>', 'cliffNormal=normal;site=transformed;id39=uv;\n#ifdef USE_INSTANCING\ngroundFace=0.;world29=(instanceMatrix*vec4(transformed,1.)).xyz;houseSeed=(distance(color.rgb,vec3(.930,.445,.084))<.009||distance(color.rgb,vec3(.888,.451,.125))<.009||distance(color.rgb,vec3(.847,.402,.098))<.009)?fract(sin(dot(instanceMatrix[3].xz,vec2(23.,17.)))*1983.):-1.;\n#else\ngroundFace=1.;world29=transformed;houseSeed=-1.;\n#endif\n#include <project_vertex>')
+ shader.fragmentShader='varying vec3 cliffNormal;uniform vec3 festivalSite,festivalGlow;uniform float terrainRegion;uniform vec4 lakeRipple;\n'+shelterCode+cloudCode+freshWater42+sapGLSL+'uniform sampler2D sapMap;uniform vec3 repair496;uniform vec4 houseLight;uniform vec3 travelTint;uniform float ice415;uniform vec4 deposits;varying vec2 id39;varying float groundFace;uniform sampler2D lightField;varying vec3 world29;varying float houseSeed;uniform vec3 streamPulse,arrival;uniform float dusk;uniform vec3 warmTint;uniform sampler2D contactMap;uniform sampler2D town310;uniform float matter;uniform float occlusion;uniform float seconds;varying vec3 site;\n'+shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
  if(groundFace>.5&&id39.x<-.5){
    vec2 q=site.xz;
    float silt=id39.x< -2.5?0.:clamp(-1.-id39.x,0.,1.);
@@ -4443,7 +4446,7 @@ solid.onBeforeCompile=shader=>{
  patch39+=.26*(country-.5);
  float flecks=(grain.b-.5)*.18+(mottled.b-.5)*.13+(grain.a-.5)*.12;
  vec3 rockN=normalize(cross(dFdx(site),dFdy(site)));
- float slope39=1.-abs(rockN.y);
+ float slope39=1.-abs(mix(rockN,normalize(cliffNormal),smoothstep(.10,.31,site.y)).y);
  float green39=smoothstep(-.105,.075,vColor.g-vColor.r)*smoothstep(0.,.08,vColor.r-vColor.b);
  vec3 palette=mix(vec3(.58,.8,.91),vec3(1.17,1.08,.67),smoothstep(-.4,.42,patch39));
  vec3 base39=diffuseColor.rgb;
@@ -5505,65 +5508,37 @@ function riverRoute(map){
    const b=path.at(-1)
    path.push({x,y,z,r,fall,len:b?b.len+hypot(x-b.x,y-b.y,z-b.z):0})
   }
-  const dx=m.x-first.x,dz=m.z-first.z
-  const {x:tx,z:tz}=first.springPoint
-  let bottom=-.004
-  const descent=[]
-  for(let i=0;i<=36;i++){
-   let f=i/36,bend=.086*sin(f*8)*sin(PI*f)
-   let x=tx+(m.x-tx)*f*.83+bend*dz/D,z=tz+(m.z-tz)*f*.83-bend*dx/D
-   let g=groundAt(x,z)||first
-   let peak=max(...[-.10,0,.10].map(v=>g.H(x+v*dz/D,z-v*dx/D)))
-   // Couvrir le raccord entre l'escarpement et la première section du lit.
-   if(margin(x-m.x,z-m.z)>-.19)peak=max(peak,m.H(x,z))
-   bottom=max(bottom,peak+.039)
-   let h=bottom+.014*sin(PI*f)
-   if(i>2&&i%2===1)for(let side of [-1,1]){
-    // Les rapides des Gorges laissent la paroi à nu. Seules les banquettes
-    // et la vasque retiennent des blocs, sans deux rangs le long de la chute.
-    if((m.gorge||first.ravine)&&(h-descent.at(-1)[1]>.075||rnd(i+83,side)<.48))continue
-    let r=(m.gorge?.21+.157*rnd(i,side):.19+.062*rnd(i,side))*side
-    let size=.43+.65*rnd(i,16+side)
-    const rx=x+r*dz/D,rz=z-r*dx/D
-    if(m.gorge||first.ravine){
-     const y=groundAt(rx,rz)?.H(rx,rz)
-     if(y===undefined||y<-.037||abs(h-y)>.14)continue
-     obj(m.gorge?'Bloc39Gres':'WetRoc-02',rx,y-.073*size,rz,size,i*2.4)
-    }else obj((season===3?'Roc-0':'WetRoc-0')+(i%3+1),rx,h-.067,rz,size,i*2.4)
-    if(i%8===3){
-     const u=rx+.094*side*dz/D,v=rz-.094*side*dx/D,y=groundAt(u,v)?.H(u,v)
-     if(y>.035&&abs(y-h)<.14)obj('Fougere',u,y-.017,v,1.15,i)
-    }
-   }
-   descent.push([x,h,z,(m.gorge?.151:.112)+.055*(1-f)+.017*sin(f*16),smooth01(f*7)])
-   if(h>(m.f===6?.37:m.gorge?m.geo.peak*.96:m.wind?m.geo.peak*.83:.89)&&i>17)break
+  const {path:descent,height,dx,dz}=springBed(m,first,first.springPoint)
+  if(!descent.length)continue
+  const head=descent.at(-1)
+  // Les pierres prennent appui sur la berge, jamais sur le niveau du jet.
+  for(let i=3;i<descent.length;i+=3){
+   const {x,y,z,radius}=descent[i]
+   const side=rnd(i,16)>.5?1:-1,r=side*(radius+.068)
+   const u=x+r*dz,v=z-r*dx,h=height(u,v)
+   if(h==null||h<-.03||abs(h-y)>.13)continue
+   const size=.49+.47*rnd(i,side)
+   obj(m.gorge?'Bloc39Gres':'WetRoc-02',u,h-.068*size,v,size,i*2.4)
+   if(i%4===0&&h>.05&&abs(h-y)<.065)obj('Fougere',u,h-.017,v,.85,i)
   }
-  // Une marche de pierre divise la chute sans inventer un autre lit.
-  if(m.f===0&&(m.refuge||first.ravine&&m.geo.peak>1.46||first.vital?.level>=5)&&body.kind==='river'&&descent.length>10){
-   const lip=Math.floor(descent.length*.48)
-   for(let i=lip;i<descent.length;i++){
-    const s=i-lip
-    descent[i][1]=max(descent[i-1][1],descent[i][1]+.124*(s===0?.34:1)*smooth01((9-s)/6))
-    descent[i][3]*=1+.22*sin(s*1.67)*max(0,1-s/6)
-   }
-   const [x,y,z]=descent[lip-1]
-   if(m.refuge)m.refuge.falls={x,y,z}
-   springs.push({x,y,z})
-   for(const side of [-1,1]){
-    const [u,h,v]=descent[lip+1]
-    const x=u+side*.145*dz/D,z=v-side*.145*dx/D,y=groundAt(x,z)?.H(x,z)
-    if(y!=null&&abs(y-h)<.12)obj('WetRoc-02',x,y-.068,z,.82,side,m.refuge?.fresh||first.vital?.fresh)
+  for(const a of descent.reverse())append(a.x,a.y,a.z,a.radius,smooth01(hypot(a.x-first.springPoint.x,a.z-first.springPoint.z)/.31))
+  first.fallPath=path.slice()
+  // L'écume suit le premier ressaut réel de la paroi.
+  if(head.y>.32&&body.kind==='river'&&(m.refuge||first.ravine||first.vital?.level>=5)){
+   const lip=path.find((p,i)=>i>1&&p.y>.07&&path[i-2].y-p.y>.11&&path[i+1]&&p.y-path[i+1].y<.036)
+   if(lip){
+    if(m.refuge)m.refuge.falls=lip
+    springs.push(lip)
    }
   }
-  for(const a of descent.reverse())append(...a)
   // Deux blocs ancrés dans le talus masquent la naissance du filet.
   const source=path[0],basin=path.at(-1)
   for(const sign of [-1,1]){
    const offset=sign*(source.r+.048)
-   const x=source.x+offset*dz/D,z=source.z-offset*dx/D
-   const y=m.H(x,z)
-   if(abs(source.y-y)<.24)obj(m.gorge?'Bloc39Gres':'WetRoc-02',x,min(y,source.y)-.07,z,sign>0?1.68:1.41,sign*1.27)
-   const u=basin.x+.29*sign*dz/D,v=basin.z-.29*sign*dx/D
+   const x=source.x+offset*dz,z=source.z-offset*dx
+   const y=height(x,z)
+   if(source.y>.11&&y!=null&&abs(source.y-y)<.19)obj(m.gorge?'Bloc39Gres':'WetRoc-02',x,y-.087,z,sign>0?1.21:1.06,sign*1.27)
+   const u=basin.x+.29*sign*dz,v=basin.z-.29*sign*dx
    const h=groundAt(u,v)?.H(u,v)
    if(h!=null&&h>-.09&&h<.085)obj('WetRoc-03',u,h-.046,v,.73,sign)
   }
@@ -5639,13 +5614,14 @@ function riverRoute(map){
     a.rapid=max(a.rapid||0,(.37+.17*sin(7*a.len))*bed.stream.gorge(a.x,a.z)*(1-bed.stream.basin(a.x,a.z)))
    }
    flowTime+=segment/(.48+.38*a.fall+1.6*grade+.45*(a.rapid||0))
-   for(let side of [-1,1]){
+   // Le centre reste posé sur le lit lorsque les deux rives sont en dévers.
+   for(let side=-1;side<=1;side++){
     const width=k*side*(1+a.fall*(.12*sin(a.len*14+side*2)+.066*cos(a.len*8)))
-    P.push(a.x+vz*width,a.y,a.z-vx*width)
-    uv.push(side,a.len,a.rapid?-a.rapid:a.fall*(m.gorge?1+.81*grade:1),flowTime)
+    const x=a.x+vz*width,z=a.z-vx*width
+    P.push(x,side&&a.fall?edgeHeight(height,x,z,a.y):a.y,z)
+    uv.push(side,a.len,a.rapid?-a.rapid:a.fall*(1+(m.gorge?.81:.37)*grade),flowTime)
    }
-   let n=i*2
-   if(i)indices.push(n-2,n-1,n,n-1,n+1,n)
+   if(i)for(let n=3*i;n<=3*i+1;n++)indices.push(n-3,n-2,n,n-2,n+1,n)
   }
   const geom=new T.BufferGeometry()
   geom.setAttribute('position',new T.Float32BufferAttribute(P,3))
