@@ -102,7 +102,7 @@ export function tempest(scene,sheet,random=Math.random){
    return
   }
   active=true
-  for(const note of rolling)if((note.left-=dt)<=0)thunder(note.name)
+  for(const note of rolling)if((note.left-=dt)<=0)thunder(note.name,note.hit)
   rolling=rolling.filter(n=>n.left>0)
   wait-=dt
   age+=dt
@@ -116,7 +116,7 @@ export function tempest(scene,sheet,random=Math.random){
     (trial==='tide'||view.coast(pos.x,pos.z))
    const k=event.range
    last[k]=last[k]?3-last[k]:1+Math.floor(random()*2)
-   rolling.push({name:k+last[k],left:event.delay})
+   rolling.push({name:k+last[k],hit:pos,left:event.delay})
    wait=trial?5.4:random()<.18?3.5+random()*2:random()<.21?24+random()*10:8+random()*9
    field.value.set(pos.x,pos.z,0,view.span/max(1,view.aspect))
    if(event.kind!=='cloud'&&!soft){

@@ -150,23 +150,30 @@ export function ambiencePlayer(ctx,output,url){
    if(level<.006||tracks.has(id))continue
    const gain=ctx.createGain()
    gain.gain.value=0
-   const stereo=ctx.createStereoPanner?.()
-   if(stereo){gain.connect(stereo);stereo.connect(output)}
-   else gain.connect(output)
-   tracks.set(id,{stereo,gain,level:0,starts:0,retry:0})
+   const filter=ctx.createBiquadFilter()
+   filter.type='lowpass';filter.frequency.value=17000;filter.Q.value=-3
+   gain.connect(filter)
+   const space=['village','harbour','stream','birds','herd','lake'].includes(id)?
+    locate(ctx,output):{input:output,aim(){}}
+   filter.connect(space.input)
+   tracks.set(id,{space,filter,gain,level:0,starts:0,retry:0})
   }
   for(const [id,slot] of tracks){
-   const value=levels[id]||0
+   const pos=pan[id],shade=pos?.shade||0
+   const value=(levels[id]||0)*(1-.48*shade)
    const v=value<.006?0:value
    if(!v&&slot.buffer&&ctx.currentTime-slot.idleSince>45)slot.buffer=null
    if(v&&!slot.buffer&&!slot.loading&&ctx.currentTime>=slot.retry){
     slot.loading=true
     load(id,slot)
    }
-   const x=pan[id]||0
-   if(slot.stereo&&x!==slot.x){
-    slot.x=x
-    slot.stereo.pan.setTargetAtTime(x,ctx.currentTime,.18)
+   const x=pos?.x??pos??0,z=pos?.z??-1
+   if(x!==slot.x||z!==slot.z){
+    slot.x=x;slot.z=z;slot.space.aim(x,z)
+   }
+   if(slot.shade!==shade){
+    slot.shade=shade
+    slot.filter.frequency.setTargetAtTime(17000-15100*shade,ctx.currentTime,.15)
    }
    if(v===slot.level)continue
    // Suivre rapidement le recul, y compris pendant les pas intermédiaires.
@@ -208,5 +215,58 @@ export function bearings(tiles,animals,springs,cx,cz,width,yaw){
  }
  for(const a of animals)if(a.body.visible&&['cow','sheep'].includes(a.s))source('herd',a.body.position)
  for(const p of springs)source('stream',p)
+ return pan
+}
+
+// Repère de l'écran. Garder l'auditeur Web Audio à son origine pour
+// que chaque source puisse s'orienter sans déplacer les autres bus.
+export function locate(ctx,output){
+ const node=ctx.createPanner?.()
+ if(!node?.positionX){
+  const pan=ctx.createStereoPanner?.()
+  if(pan)pan.connect(output)
+  return {input:pan||output,aim:x=>pan?.pan.setTargetAtTime(x,ctx.currentTime,.12),release:()=>pan?.disconnect()}
+ }
+ node.panningModel='HRTF'
+ node.rolloffFactor=0
+ node.connect(output)
+ return {input:node,aim(x,depth=-1){
+  const now=ctx.currentTime
+  node.positionX.setTargetAtTime(x,now,.14)
+  node.positionZ.setTargetAtTime(Math.min(-.28,depth),now,.14)
+ },release:()=>node.disconnect()}
+}
+
+export function reliefMix(tiles,animals,springs,cx,cz,width,yaw,ground,birds=[]){
+ const pan=bearings(tiles,animals,springs,cx,cz,width,yaw)
+ if(width>=8.5)return pan
+ const focus=smooth((8.5-width)/5.5)
+ const sources={},dist={}
+ function seek(id,p){
+  const dx=p.x-cx,dz=p.z-cz,d=Math.hypot(dx,dz)
+  if(d>2.65||d>=(dist[id]??Infinity))return
+  sources[id]=p;dist[id]=d
+ }
+ for(const t of tiles){
+  if(t.f===2)seek('village',t)
+  if(t.port||t.marketDock)seek('harbour',t.port||t.marketDock)
+  if(t.f===4&&!t.inlet)seek(t.waterKind==='river'?'stream':'lake',t)
+  if(t.f===1||t.f===10)seek('birds',t)
+ }
+ for(const a of animals)if(a.body.visible&&['cow','sheep'].includes(a.s))seek('herd',a.body.position)
+ for(const p of springs)seek('stream',p)
+ for(const b of birds)if(b.root.visible)seek('birds',b.root.position)
+ for(const [id,p] of Object.entries(sources)){
+  const dx=p.x-cx,dz=p.z-cz
+  const side=dx*Math.cos(yaw)-dz*Math.sin(yaw)
+  const front=dx*Math.sin(yaw)+dz*Math.cos(yaw)
+  let shade=0
+  if(dist[id]>.8)for(let i=1;i<5;i++){
+   const k=i/5,x=cx+dx*k,z=cz+dz*k
+   const t=ground(x,z)
+   if(t?.f===0||t?.f===6)shade=Math.max(shade,smooth((t.H(x,z)-.48-k*(p.y||0))/.84))
+  }
+  pan[id]={x:focus*.92*Math.tanh(side*2.8/width),z:-1+focus*.36*Math.tanh(front),shade:focus*shade}
+ }
  return pan
 }

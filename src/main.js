@@ -55,7 +55,7 @@ import {treasure} from './campaign/treasure.js'
 import {monument} from './campaign/monuments.js'
 import {placeRelics,shape as opalShape} from './campaign/relic-view.js'
 import {rotation,seasonalMusic,flightMusic,regionalMusic} from './campaign/music.js'
-import {closeMix,ambiencePlayer,bearings} from './campaign/soundscape.js'
+import {closeMix,ambiencePlayer,reliefMix,locate} from './campaign/soundscape.js'
 import {landmarks} from './landmarks.js'
 import {celebrate} from './village/celebrations.js'
 import {notebook} from './campaign/notebook.js'
@@ -6165,18 +6165,20 @@ function stormClip(name){
   .then(bytes=>audioCtx.decodeAudioData(bytes)).catch(()=>{storms.delete(name);return null}))
  return storms.get(name)
 }
-async function thunder(name){
+async function thunder(name,hit){
  if(!audioCtx||!hasGesture||!+$('thunderVolume').value)return
  const sceneAtStrike=campaign?.game,when=audioCtx.currentTime
  const buffer=await stormClip(name)
  if(!buffer||audioCtx.currentTime-when>.65||sceneAtStrike!==campaign?.game||
   paused||onMap||document.hidden||tour44||weatherType!=='storm')return
  const source=audioCtx.createBufferSource(),gain=audioCtx.createGain()
- source.buffer=buffer;source.connect(gain);gain.connect(audioOutput())
+ const direction=locate(audioCtx,audioOutput())
+ if(hit)direction.aim(Math.tanh(3*((hit.x-cx)*cos(yaw)-(hit.z-cz)*sin(yaw))/span))
+ source.buffer=buffer;source.connect(gain);gain.connect(direction.input)
  const level=({near1:.64,near2:.72,mid1:.28,mid2:.38,far1:.16,far2:.21})[name]
  const n={source,gain,level}
  gain.gain.value=level*+$('thunderVolume').value/100
- source.onended=()=>{source.disconnect();gain.disconnect();thunderNotes.delete(n)}
+ source.onended=()=>{source.disconnect();gain.disconnect();direction.release();thunderNotes.delete(n)}
  thunderNotes.add(n)
  source.start()
 }
@@ -6271,7 +6273,7 @@ function mix31(){
  if(!onMap&&!tour44)lastMusicSeason=season+(isGorge(campaign?.id)?8:isWind(campaign?.id)?4:0)
  scoreMusic.update(lastMusicSeason,levels[themes[season]])
  delete levels[themes[season]]
- ambiences.update(levels,balcony?.active?bearings(tileList,fauna,springs,cx,cz,span/max(1,cv.clientWidth/cv.clientHeight),yaw):undefined)
+ ambiences.update(levels,!onMap&&!foyer?reliefMix(tileList,fauna,springs,cx,cz,span/max(1,cv.clientWidth/cv.clientHeight),yaw,groundAt,birds33):undefined)
 }
 
 // Une prise absente reste silencieuse. Les variantes sont des passages de

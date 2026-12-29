@@ -103,3 +103,10 @@ const start=loopJoin({sampleRate:1000,numberOfChannels:1,length:4000,getChannelD
 assert.equal(start,.48)
 assert.ok(Math.abs(samples[3999]-samples[480])<.055)
 console.log('Boucle fondue, sans trou au raccord OK')
+
+import {reliefMix} from '../src/campaign/soundscape.js'
+const sources=[{f:2,x:1.55,z:0}]
+const field=yaw=>reliefMix(sources,[],[],0,0,3,yaw,()=>({f:0,H:()=>2}))
+assert.ok(field(0).village.x>0&&field(Math.PI).village.x<0)
+assert.equal(field(0).village.shade,1)
+assert.equal(reliefMix(sources,[],[],0,0,3,0,()=>null).village.shade,0)

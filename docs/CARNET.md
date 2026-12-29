@@ -12,6 +12,11 @@ Chaque région comporte une île de plus que la précédente. Le Nord compte tro
 
 Chaque région aura sa propre mécanique. Le Nord conserve la recherche d’objets. Les Brumes d’Opale utilisent des coffrets à mécanismes. Les Hautes-Voiles font tisser trois fils sur un métier. Les Terres des Gorges utilisent les Échos de pierre. Les régions suivantes auront chacune une nouvelle règle à définir avec le joueur.
 
+## V5.2 et démo 1.83 · L’oreille du voyageur
+
+- En se rapprochant, le village, les hirondelles, le troupeau et l’eau s’orientent selon la caméra. Le relief assourdit les sons masqués. Le vent reste diffus.
+- Le tonnerre conserve la position de l’impact pendant son trajet. Spatialisation binaurale Web Audio avec repli stéréo.
+
 ## V5.1 et démo 1.82 · Le souffle continu de l’île
 
 - La brise évolue sans la coupure périodique de la vue générale. La pluie reste audible pendant les pauses entre deux morceaux.
